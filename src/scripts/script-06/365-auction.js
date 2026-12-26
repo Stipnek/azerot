@@ -44,11 +44,12 @@
     if (!auctionDialog || !auctionDialog.open) auctionTell(news); else if (S.hero.auction.tick !== tick) auctionDraw(news.map(auctionLine).pop());
   }, 30000);
 
-  let auctionDialog = null, auctionTab = 'lots', auctionPick = '', auctionGot = null; /* auctionGot — только что купленное: { item, count } */
+  let auctionDialog = null, auctionTab = 'lots', auctionPick = '', auctionGot = null, auctionAsk = 1; /* auctionAsk — цена, выбранная для своих вещей; auctionGot — только что купленное: { item, count } */
   const auctionFilter = { wear: true, better: false, kind: '', sort: 'cheap' };
   const AUCTION_SORT = { cheap: ['Сначала дешёвые', function (a, b) { return a.buy - b.buy; }], dear: ['Сначала дорогие', function (a, b) { return b.buy - a.buy; }], soon: ['Скоро конец', function (a, b) { return a.end - b.end; }],
     level: ['По уровню', function (a, b) { return (auctionItem(a.id).requiredLevel || 1) - (auctionItem(b.id).requiredLevel || 1); }] };
   const AUCTION_TIME = ['Мало', 'Средне', 'Долго', 'Очень долго']; /* слова Classic: до 30 минут, 2 и 8 часов, дольше */
+  const AUCTION_ASK = ['Дешевле', 'Обычная', 'Дороже'];
   function auctionWeapon(i) { return !!i.weaponType && !i.shield; }
   function auctionShown(hero, item) {
     const f = auctionFilter, k = f.kind;
@@ -70,7 +71,7 @@
     if (auctionTab === 'lots') return [['', a.lots.filter(function (l) { return auctionShown(hero, auctionItem(l.id)); }).sort(AUCTION_SORT[auctionFilter.sort][1]).map(lot)]];
     if (auctionTab === 'bids') return [['', a.lots.filter(function (l) { return l.who === 2 || l.was; }).map(lot)], ['Итоги', ended(['won'])]];
     return [['На торгах', a.sales.map(function (l) { return { key: 'sale:' + l.no, item: auctionItem(l.id), n: l.n, note: left(l), buy: l.pay, sale: l }; })],
-      ['В сумке', auctionBag(hero).map(function (i) { const n = auctionPart(hero, i); return { key: 'bag:' + i.id, item: i, n: n, note: '', buy: B.auction.pay(i, n), bag: i }; })], ['Итоги', ended(['sold', 'back'])]];
+      ['В сумке', auctionBag(hero).map(function (i) { const n = auctionPart(hero, i); return { key: 'bag:' + i.id, item: i, n: n, note: '', buy: B.auction.pay(i, n, auctionAsk), bag: i }; })], ['Итоги', ended(['sold', 'back'])]];
   }
   function auctionRowHtml(hero, row) {
     const i = row.item, need = i.requiredLevel || 1, mark = row.mark = gearMark(hero, i), high = need > hLevel('me');
@@ -88,7 +89,7 @@
     if (row.lot) { const to = B.auction.next(row.lot), cost = B.auction.buyCost(row.lot); acts = act('bid', 'Ставка', to, row.lot.who === 2 || to >= row.lot.buy || S.money < to) + act('buy', 'Выкуп', cost, S.money < cost); }
     else acts = row.sale ? act('withdraw', 'Снять', 0) : act('sell', 'Выставить', row.buy, S.money < B.auction.deposit(row.item, row.n));
     const dep = row.sale ? row.sale.dep : row.bag ? B.auction.deposit(row.item, row.n) : 0;
-    return '<div class="ui-panel auction-info" role="group" aria-label="' + esc(row.item.name) + '"><span class="ui-slot">' + azItemIconHtml(row.item) + '</span><div class="auction-text">' + vendorTipHtml(hero, { item: row.item, name: row.item.name, color: row.item.color, mark: row.mark, act: 'buy' }) + (dep ? '<span class="' + (row.bag && S.money < dep ? 'r' : '') + '">Залог ' + moneyHtml(dep) + '</span>' : '') + '</div><div class="auction-acts">' + acts + '</div></div>';
+    return '<div class="ui-panel auction-info" role="group" aria-label="' + esc(row.item.name) + '"><span class="ui-slot">' + azItemIconHtml(row.item) + '</span><div class="auction-text">' + vendorTipHtml(hero, { item: row.item, name: row.item.name, color: row.item.color, mark: row.mark, act: 'buy' }) + (dep ? '<span class="' + (row.bag && S.money < dep ? 'r' : '') + '">Залог ' + moneyHtml(dep) + '</span>' : '') + '</div>' + (row.bag ? '<div class="auction-acts" role="group" aria-label="Цена">' + AUCTION_ASK.map(function (t, k) { return '<button type="button" class="ui-card auction-ask" data-auction-ask="' + k + '" aria-pressed="' + (k === auctionAsk) + '">' + t + '</button>'; }).join('') + '</div>' : '') + '<div class="auction-acts">' + acts + '</div></div>';
   }
   /* Окно шире телефона — подробности справа от списка, иначе — под строкой. */
   function auctionWide() { return matchMedia('(min-width: 700px)').matches; }
@@ -117,7 +118,7 @@
     if ((act === 'bid' || act === 'buy') && (!lot || sum !== (act === 'bid' ? B.auction.next(lot) : B.auction.buyCost(lot)))) { auctionDraw(news.length ? auctionLine(news[news.length - 1]) : lot ? 'Новая цена' : 'Лот ушёл'); return; }
     if (act === 'bid') { const cost = B.auction.bid(a, no, S.money); if (!cost) return; S.money -= cost; }
     else if (act === 'buy') { const got = B.auction.buy(a, no, S.money); if (!got) return; S.money -= got.cost; addInventoryItem(hero, got.id, got.n); auctionGot = { item: auctionItem(got.id), count: got.n }; say = AUCTION_NEWS.won; }
-    else if (act === 'sell') { const item = auctionBag(hero).find(function (i) { return i.id === no; }); if (!item) { auctionDraw(); return; } const n = auctionPart(hero, item); const dep = B.auction.deposit(item, n); if (S.money < dep) { auctionDraw(); return; } takeInventoryItem(hero, item.id, n); S.money -= dep; B.auction.sell(a, item.id, n, auctionShop()); }
+    else if (act === 'sell') { const item = auctionBag(hero).find(function (i) { return i.id === no; }); if (!item) { auctionDraw(); return; } const n = auctionPart(hero, item); const dep = B.auction.deposit(item, n); if (S.money < dep) { auctionDraw(); return; } takeInventoryItem(hero, item.id, n); S.money -= dep; B.auction.sell(a, item.id, n, auctionShop(), auctionAsk); }
     else { const l = B.auction.withdraw(a, no); if (l) addInventoryItem(hero, l.id, l.n); }
     auctionSave(); auctionDraw(say);
     if (auctionGot) auctionDialog.querySelector('.auction-list').scrollTop = 0;
@@ -137,6 +138,7 @@
       if (at('close')) d.close();
       else if (tab) { auctionTab = tab.dataset.auctionTab; auctionPick = ''; auctionGot = null; auctionDraw(); d.querySelector('.auction-list').scrollTop = 0; }
       else if (row) { const key = row.dataset.auctionRow; auctionPick = key === auctionPick && !auctionWide() ? '' : key; auctionGot = null; auctionDraw(); const b = d.querySelector('[data-auction-row="' + key + '"]'), info = b.nextElementSibling; b.focus({ preventScroll: true }); (!auctionWide() && info && info.matches('.auction-info') ? info : b).scrollIntoView({ block: 'nearest' }); }
+      else if (at('ask')) { auctionAsk = +at('ask').dataset.auctionAsk; auctionDraw(); d.querySelector('[data-auction-ask="' + auctionAsk + '"]').focus({ preventScroll: true }); }
       else if (act) auctionAct(act.dataset.auctionAct, +act.dataset.sum);
       else if (ev.target.closest('[data-loot-wear]')) setTimeout(auctionDraw); /* надел покупку (lootTap, 360) — стрелки уже другие */
     });
