@@ -56,12 +56,13 @@
     if (f.wear && (itemRed(hero, item) || item.consumable && consumableWhy(item))) return false;
     return !f.better || vendorBetter(hero, item);
   }
-  /* Что герой может выставить: вещи аукциона из сумки — без надетых, стоящих в ячейках и нужных заданию. */
+  /* Что герой может выставить: вещи аукциона из сумки — без персональных (020, hero.bound), стоящих в ячейках и нужных заданию. */
+  function auctionFree(hero, item) { return inventoryCount(hero.items, item.id) - (gearBinds(item) ? boundCount(hero, item) : gearWornKeys(hero, item).length); }
   function auctionBag(hero) {
     const goods = new Set(B.auctionGoods.gear.concat(B.auctionGoods.use));
-    return gearItems.filter(function (i) { return goods.has(i.baseId || i.id) && i.price > 0 && !itemKept(hero, i) && bagItemCount(hero, i) > 0; });
+    return gearItems.filter(function (i) { return goods.has(i.baseId || i.id) && i.price > 0 && !itemKept(hero, i) && auctionFree(hero, i) > 0; });
   }
-  function auctionPart(hero, item) { return Math.min(bagItemCount(hero, item), item.stack || 1); }
+  function auctionPart(hero, item) { return Math.min(auctionFree(hero, item), item.stack || 1); }
   function auctionRows(hero) {
     const a = hero.auction, now = Date.now(), left = function (l) { return AUCTION_TIME[B.auction.time(l.end, now)]; };
     const lot = function (l) { return { key: 'lot:' + l.no, item: auctionItem(l.id), n: l.n, note: l.who === 2 ? 'Ваша ставка' : l.was ? 'Перебили' : left(l), cls: l.who === 2 ? 'g' : l.was ? 'r' : '', left: left(l), bid: l.bid || l.first, buy: l.buy, lot: l }; };
@@ -85,8 +86,9 @@
     const act = function (name, text, sum, off) { return '<button type="button" class="btn" data-auction-act="' + name + '" data-sum="' + sum + '"' + (off ? ' disabled' : '') + '>' + text + (sum ? '<span>' + moneyHtml(sum) + '</span>' : '') + '</button>'; };
     let acts;
     if (row.lot) { const to = B.auction.next(row.lot), cost = B.auction.buyCost(row.lot); acts = act('bid', 'Ставка', to, row.lot.who === 2 || to >= row.lot.buy || S.money < to) + act('buy', 'Выкуп', cost, S.money < cost); }
-    else acts = row.sale ? act('withdraw', 'Снять', 0) : act('sell', 'Выставить', row.buy);
-    return '<div class="ui-panel auction-info" role="group" aria-label="' + esc(row.item.name) + '"><span class="ui-slot">' + azItemIconHtml(row.item) + '</span><div class="auction-text">' + vendorTipHtml(hero, { item: row.item, name: row.item.name, color: row.item.color, mark: row.mark, act: 'buy' }) + '</div><div class="auction-acts">' + acts + '</div></div>';
+    else acts = row.sale ? act('withdraw', 'Снять', 0) : act('sell', 'Выставить', row.buy, S.money < B.auction.deposit(row.item, row.n));
+    const dep = row.sale ? row.sale.dep : row.bag ? B.auction.deposit(row.item, row.n) : 0;
+    return '<div class="ui-panel auction-info" role="group" aria-label="' + esc(row.item.name) + '"><span class="ui-slot">' + azItemIconHtml(row.item) + '</span><div class="auction-text">' + vendorTipHtml(hero, { item: row.item, name: row.item.name, color: row.item.color, mark: row.mark, act: 'buy' }) + (dep ? '<span class="' + (row.bag && S.money < dep ? 'r' : '') + '">Залог ' + moneyHtml(dep) + '</span>' : '') + '</div><div class="auction-acts">' + acts + '</div></div>';
   }
   /* Окно шире телефона — подробности справа от списка, иначе — под строкой. */
   function auctionWide() { return matchMedia('(min-width: 700px)').matches; }
@@ -115,7 +117,7 @@
     if ((act === 'bid' || act === 'buy') && (!lot || sum !== (act === 'bid' ? B.auction.next(lot) : B.auction.buyCost(lot)))) { auctionDraw(news.length ? auctionLine(news[news.length - 1]) : lot ? 'Новая цена' : 'Лот ушёл'); return; }
     if (act === 'bid') { const cost = B.auction.bid(a, no, S.money); if (!cost) return; S.money -= cost; }
     else if (act === 'buy') { const got = B.auction.buy(a, no, S.money); if (!got) return; S.money -= got.cost; addInventoryItem(hero, got.id, got.n); auctionGot = { item: auctionItem(got.id), count: got.n }; say = AUCTION_NEWS.won; }
-    else if (act === 'sell') { const item = auctionBag(hero).find(function (i) { return i.id === no; }); if (!item) { auctionDraw(); return; } const n = auctionPart(hero, item); takeInventoryItem(hero, item.id, n); B.auction.sell(a, item.id, n, auctionShop()); }
+    else if (act === 'sell') { const item = auctionBag(hero).find(function (i) { return i.id === no; }); if (!item) { auctionDraw(); return; } const n = auctionPart(hero, item); const dep = B.auction.deposit(item, n); if (S.money < dep) { auctionDraw(); return; } takeInventoryItem(hero, item.id, n); S.money -= dep; B.auction.sell(a, item.id, n, auctionShop()); }
     else { const l = B.auction.withdraw(a, no); if (l) addInventoryItem(hero, l.id, l.n); }
     auctionSave(); auctionDraw(say);
     if (auctionGot) auctionDialog.querySelector('.auction-list').scrollTop = 0;

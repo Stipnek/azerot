@@ -13,6 +13,7 @@ const median = list => list.sort((a, b) => a - b)[list.length >> 1] || 0;
 const fights = Object.keys(QUESTS).map(k => [k, B.ENCOUNTERS[k]]).filter(([, e]) => e && e.type !== 'dungeon' && !e.elite);
 
 console.log('| Уровень | Задания | Убийств | Монеты | Добыча торговцу | Всего | Добыча через аукцион | Всего | Во сколько раз | Вещей на аукцион | Выкуп: зелёная | синяя | Зелёных на доход |\n|' + '---|'.repeat(13));
+const LOST = { 2: .31 / .69, 3: .14 / .86, 4: .05 / .95 }; // deposits lost before the piece is bought: it is put up again until then (test_auction.cjs, the own item)
 for (const level of LEVELS) {
   const near = fights.filter(([, e]) => Math.abs(e.level - level) <= NEAR), span = 2 * NEAR + 1, foes = near.flatMap(([, e]) => (e.enemies || []).filter(k => B.WORLD_LOOT.creatures[k]));
   const quest = near.reduce((a, [k]) => a + (QUESTS[k].money || 0), 0) / span, questXp = near.reduce((a, [k, e]) => a + (e.classicXp || B.CLASSIC_QUEST_XP[k] || 0), 0) / span;
@@ -23,7 +24,7 @@ for (const level of LEVELS) {
     const foe = foes[Math.floor(rnd() * foes.length)]; coins += B.rollEnemyCoins(foe, rnd);
     for (const [id, many] of B.rollEnemyLoot(foe, rnd)) {
       const i = shop.find(id); if (!i || !i.price) continue;
-      plain += i.price * many; if (goods.has(id)) { count++; auction += A.pay(i, many); } else vendor += i.price * many;
+      plain += i.price * many; if (goods.has(id)) { count++; auction += A.pay(i, many) - A.deposit(i, many) * LOST[A.quality(i)]; } else vendor += i.price * many;
     }
   }
   const per = x => x / KILLS * kills, was = quest + per(coins + plain), now = quest + per(coins + vendor + auction), pool = shop.at(level).pool, price = q => median(pool[q].map(id => A.buyPrice(shop.find(id), 1)));

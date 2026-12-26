@@ -162,15 +162,26 @@ def trade(browser):
     pg.locator('#auction [data-loot-wear]').click()
     expect(pg.locator('#auction [data-loot="1455"]')).to_contain_text('Надето')
     assert hero(pg)['gear']['mainhand'] == 1455
-    # the hero's own: the last worn piece is not offered, a stack goes by fives; the bag loses the item at once
+    # worn once — the hero's own for good, in the bag and after a reload too
+    assert hero(pg)['bound']['1455'] == 1
+    pg.locator('[data-auction-close]').click()
+    pg.evaluate("k => { const d = JSON.parse(localStorage.getItem(k)); d.chars[0].gear = {}; localStorage.setItem(k, JSON.stringify(d)); }", KEY)
+    again(pg)
+    assert hero(pg)['items']['1455'] == 1 and not hero(pg)['gear'].get('mainhand'), hero(pg)['gear']
+    open_auction(pg)
+    # a stack goes by fives; the bag loses the item at once, the purse the deposit
     tab(pg, 'sell')
     assert pg.locator('[data-auction-row="bag:1455"]').count() == 0
     pg.locator('[data-auction-row="bag:858"]').click()
     pay = int(pg.locator('[data-auction-act="sell"]').get_attribute('data-sum'))
+    expect(pg.locator('.auction-info')).to_contain_text('Залог')
+    purse = hero(pg)['money']
     pg.locator('[data-auction-act="sell"]').click()
     expect(pg.locator('[data-auction-tab="sell"]')).to_have_text('Продать · 1')
     h = hero(pg)
     assert h['items']['858'] == 2 and h['auction']['sales'][0]['n'] == 5 and h['auction']['sales'][0]['pay'] == pay, h['auction']['sales']
+    dep = h['auction']['sales'][0]['dep']
+    assert dep > 0 and h['money'] == purse - dep, (dep, purse, h['money'])
     again(pg)
     assert hero(pg)['items']['858'] == 2 and len(hero(pg)['auction']['sales']) == 1
     # taken back
@@ -190,7 +201,7 @@ def trade(browser):
     pg.screenshot(path=str(OUT / 'news.png'))
     h = hero(pg)
     sold = h['auction']['log'][0]['kind'] == 'sold'
-    assert not h['auction']['sales'] and (h['items']['858'], h['money']) == ((2, money + pay) if sold else (7, money)), h
+    assert not h['auction']['sales'] and (h['items']['858'], h['money']) == ((2, money + pay + dep) if sold else (7, money)), h
     # the same moment again: nothing is paid twice
     again(pg)
     assert (hero(pg)['items']['858'], hero(pg)['money']) == (h['items']['858'], h['money'])
