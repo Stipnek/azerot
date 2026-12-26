@@ -40,9 +40,6 @@
   function stopCrGallery() {
     clearTimeout(crGalleryTimer); crGalleryTimer = null; crGalleryEpoch++;
   }
-  function crAbilityCard(d, type, cooldown) {
-    return '<article class="creator-ability"><div class="creator-ability-icon">' + wowIcon(d) + '</div><div><small>' + type + '</small><h3>' + esc(d.name) + '</h3><p>' + esc(d.text) + '</p>' + (cooldown ? '<span class="creator-cd">Восстановление: ' + secTxt(cooldown * B.ROUND_SEC) + '</span>' : '') + '</div></article>';
-  }
   function startCrGallery(race, cls, hostId) {
     const host = $(hostId || 'cr-stage'), epoch = crGalleryEpoch, keys = cls ? AZ_ASSET_REGISTRY.raceClassGallery[race+':'+cls] || [] : AZ_ASSET_REGISTRY.creationGalleryByRace[race] || [];
     window.AzerotArtDiagnostics = window.AzerotArtDiagnostics || {};
@@ -163,10 +160,6 @@ function renderCreate() {
   }
 
 
-  function figHtml(cls, race) {
-    const spr = null, rc = RACES[race];
-    return spr ? '<img src="' + spr.idle + '" alt="" style="--rx: ' + rc.rx + '; --ry: ' + rc.ry + '">' : '<span class="ph" style="--tc: var(--c-' + cls + ')" aria-hidden="true">' + classBadge(cls,startSpec(cls)) + '</span>';
-  }
   function openCreate() {
     if (S.chars.length >= 10) { showSelect(); return; }
     window.AzerothAudio.menu();

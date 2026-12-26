@@ -27,10 +27,8 @@
   }
   function isDungeon(key) { return typeof key === 'string' && key.indexOf('dungeon:') === 0; }
   const LS_CLEARED = 'azeroth-ab-cleared-v1';
-  function isCleared(dk) { try { return !!JSON.parse(localStorage.getItem(LS_CLEARED) || '{}')[dk]; } catch (e) { return false; } }
   function setCleared(dk) { try { const o = JSON.parse(localStorage.getItem(LS_CLEARED) || '{}'); o[dk] = true; localStorage.setItem(LS_CLEARED, JSON.stringify(o)); } catch (e) {} }
   function autoAllowed() { return isDungeon(S.enc) && S.testClear === true; }
-  function dungeonLine(e) { return 'Боссы: ' + e.rooms.map(function (r) { return esc(B.ENCOUNTERS[r].name); }).join(', ') + '.' + (e.rests ? ' Отдыхов за забег: ' + e.rests + '.' : ''); }
   function updateRunOpts() {
     const box = $('runopts');
     box.hidden = !autoAllowed(); /* автопробег и пропуск — только для проверок, галочка — «Ещё» → «Тест» (renderMore, 350) */
@@ -39,16 +37,4 @@
     $('runnote').textContent = 'Авто выбирает после каждого босса: дальше, отдых или выйти. Пропуск сразу даёт итог забега.';
   }
 
-  function foeLine(e) {
-    const seen = {}, parts = [];
-    e.enemies.forEach(function (key) {
-      if (seen[key]) { seen[key].n++; return; }
-      seen[key] = { n: 1, d: B.ENEMIES[key], c: B.classic.creatureInFight(key, e.level) };
-      parts.push(key);
-    });
-    return 'Враги ' + e.level + ' ур.: ' + parts.map(function (key) {
-      const x = seen[key];
-      return esc(x.d.name) + (x.n > 1 ? ' ×' + x.n : '') + ' (' + x.c.health + ' ХП, удар ~' + Math.round(x.c.perTurn) + ')';
-    }).join(', ') + '.';
-  }
 
