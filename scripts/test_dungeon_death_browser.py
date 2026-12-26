@@ -21,6 +21,8 @@ B.createBattle=function(o){const s=make.call(this,Object.assign({seed:7},o));if(
 B.step=function(s){if(s.plan==='lose'&&s.enemies.filter(e=>e.hp>0).length===1)s.heroes.forEach(h=>{if(h.hp>1)h.hp=1});return step.apply(this,arguments)}}"""
 LOOK = """()=>{const m=document.getElementById('map'),me=document.getElementById('me'),c=m.querySelector('.corpse'),at=e=>e&&[parseFloat(e.style.left),parseFloat(e.style.top)];
  return {grey:m.classList.contains('spirit'),me:at(me),body:at(c),cap:(document.querySelector('#mapui .wcap')||{}).innerText||''}}"""
+# The road takes about four seconds, a slow machine may look only after it: the page itself keeps how it started.
+WATCH = "()=>{const look=%s;window.__road=null;new MutationObserver(()=>{if(!window.__road){const l=look();if(l.grey&&l.cap)window.__road=l}}).observe(document.body,{subtree:true,childList:true,attributes:true})}" % LOOK
 near = lambda a, b, d=0.2: all(abs(x - y) <= d for x, y in zip(a, b))
 PLAN = {'phone': dict(dk='deadmines', zone='westfall', at='deadm', door=[42, 72], yard=[51.7, 49.7], first='dm_rhahk', name='Крошшер Снида', second='dm_sneed', won=2, left=['shredder'], next='dm_mast'),
         'pc': dict(dk='stockade', zone='elwynn', at='ew_stockade', door=[18.5, 46], yard=[39.5, 60.5], first='stock_targorr', name='Декстрен Вард', second='stock_ward', won=3, left=['dextrenWard'], next='stock_south')}
@@ -35,10 +37,12 @@ def page(b, **ctx):
 def saved(pg): return pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0]", KEY)
 def enter(pg, h=None, lost=()):
     if h: pg.evaluate(SEED, {'h': h, 'k': KEY})
-    pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').wait_for(); pg.evaluate(OBS, list(lost)); pg.locator('#sel-enter').click()
+    pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').wait_for(); pg.evaluate(OBS, list(lost)); pg.evaluate(WATCH); pg.locator('#sel-enter').click()
 def over(pg, n):
     """The results of the fight number n."""
     pg.wait_for_function("(n)=>window.__starts.length===n&&!document.getElementById('result').hidden", arg=n, timeout=60000); return pg.locator('#result').inner_text()
+def road(pg):
+    pg.wait_for_function('()=>window.__road', timeout=60000); return pg.evaluate('()=>window.__road')
 def starts(pg): return pg.evaluate('()=>window.__starts')
 
 def scenario(b, view, **ctx):
@@ -54,8 +58,8 @@ def scenario(b, view, **ctx):
     rec = s['dungeon']; assert rec['dk'] == p['dk'] and rec['idx'] == p['won'] and rec['left'] == {p['second']: p['left']}, rec
     assert s['tav']['st'] == 10, 'the stones of the first boss'; same = lambda: {k: saved(pg)[k] for k in ('hxp', 'items', 'money', 'q', 'qprog', 'dungeon', 'tav')}; was = same()
     # the road: grey map, the spirit from the graveyard, the body at the entrance; the page is closed on it
-    pg.locator('#back').click(); l = pg.evaluate(LOOK); assert l['grey'] and near(l['me'], p['yard']) and near(l['body'], p['door']) and 'Дух бежит ко входу' in l['cap'], l
-    shot('run'); enter(pg); assert pg.evaluate(LOOK)['grey'] and near(pg.evaluate(LOOK)['body'], p['door'])
+    pg.locator('#back').click(); l = road(pg); assert l['grey'] and near(l['me'], p['yard']) and near(l['body'], p['door']) and 'Дух бежит ко входу' in l['cap'], l
+    shot('run'); enter(pg); assert near(road(pg)['body'], p['door'])
     # the entrance: the same room, a half for everybody, nothing given twice
     pg.locator('#rnext').wait_for(); text = pg.locator('#result').inner_text(); shot('risen'); s = saved(pg)
     assert p['name'] in text and f"побеждено {p['won']} из 10" in text and 'ХП 50%' in text and 'врагов в комнате: 1' in text, text
