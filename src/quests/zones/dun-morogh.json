@@ -133,7 +133,7 @@
   "dun_boars": {"x": 43.5, "y": 59.3, "name": "Склоны у Караноса", "lx": 3.8, "ly": 3.2, "z": "dunmorogh"},
   "dun_kharanos": {"x": 46.7, "y": 53.0, "name": "Каранос", "lx": 0, "ly": 3.2, "z": "dunmorogh", "area": 131, "rest": "inn", "sellers": {"gear": "Гамли Ледошкур", "food": "Трактирщик Белм"}},
   "dun_steelgrill": {"x": 49.8, "y": 48.9, "name": "Поселок Сталежара", "lx": 3.8, "ly": -3.2, "z": "dunmorogh", "area": 189},
-  "dun_ironforge": {"x": 53.4, "y": 35.0, "name": "Врата Стальгорна", "label": "Стальгорн ›", "lx": 0, "ly": -3.2, "z": "dunmorogh", "area": 809, "rest": "city"},
+  "dun_ironforge": {"x": 53.4, "y": 35.0, "name": "Врата Стальгорна", "label": "Стальгорн ›", "lx": 0, "ly": -3.2, "z": "dunmorogh", "area": 809, "rest": "city", "auctioneer": "Аукционер Щитос"},
   "dun_grizzled": {"x": 41.5, "y": 50.0, "name": "Серая берлога", "lx": 0, "ly": -5, "z": "dunmorogh", "area": 136},
   "dun_icebeard": {"x": 38.5, "y": 54.0, "name": "Пещера Ледоборода", "lx": -3.8, "ly": 3.2, "z": "dunmorogh", "area": 801},
   "dun_tundra": {"x": 34.6, "y": 51.7, "name": "Стоянка Макгранна", "lx": 0, "ly": -3.2, "z": "dunmorogh"},
