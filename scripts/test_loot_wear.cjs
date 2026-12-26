@@ -22,7 +22,7 @@ function fixture(worn, bag, o) {
     save: () => { log.push('save'); return true; }, retryVendorSave: () => true, document: { querySelectorAll: () => [] } }, o);
   c.window = c; heroPreview(B, c, o && o.spec); vm.createContext(c); vm.runInContext(code, c); c.THINGS = THINGS; vm.runInContext('gearItems.push(...THINGS)', c);
   const item = id => THINGS.find(i => i.id === id), run = (s, id) => { c.item = item(id); return vm.runInContext(s, c); };
-  return { hero, c, log, nodes, key: id => run('gearWearKey(S.hero, item)', id), row: id => run('lootRowHtml(item, 1)', id), wear: id => run('lootWear(item)', id), closed: () => vm.runInContext('gearClosed()', c) };
+  return { hero, c, log, nodes, key: id => run('gearWearKey(S.hero, item)', id), row: id => run('lootRowHtml(item, 1)', id), wear: id => run('lootWear(item)', id), mark: id => run('gearMark(S.hero, item)', id), closed: () => vm.runInContext('gearClosed()', c) };
 }
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('ok ' + name); };
 ok('two hands: the empty one, then the one with the worse weapon', () => {
@@ -50,6 +50,14 @@ ok('hunter: the bow shoots, the blade gives stats; rogue: a dagger for Backstab;
   const h = who('hunter', 'mm'); assert.equal(better(h, { ranged: 18 }, 19), 'ranged'); assert.equal(better(h, { ranged: 19 }, 18), null); assert.equal(better(h, { ranged: 18, mainhand: 20, offhand: 20 }, 21), null, 'more melee damage, less agility'); assert.equal(better(h, { ranged: 18, mainhand: 21, offhand: 20 }, 20), 'mainhand');
   const r = who('rogue', 'combat'); assert.equal(better(r, { mainhand: 35, offhand: 37 }, 36), null, 'a sword for the dagger'); assert.equal(better(r, { mainhand: 35, offhand: 37 }, 37), 'mainhand');
   assert.equal(better(who('warrior', 'arms'), { mainhand: 21, offhand: 21 }, 17), null); assert.equal(better(who('warrior', 'arms'), { mainhand: 17, offhand: 17 }, 21), 'mainhand');
+});
+ok('the arrow: up for a better thing, down for a worse one, none for the same, the doubtful, the worn, the unfit and a too high level', () => {
+  const m = (worn, bag, id, o) => fixture(worn, bag, o).mark(id);
+  assert.equal(m({ mainhand: 1, offhand: 2 }, [3], 3), 'up'); assert.equal(m({ mainhand: 3, offhand: 1 }, [2], 2), 'down'); assert.equal(m({ finger1: 13, finger2: 13 }, [11], 11), 'down'); assert.equal(m({}, [1], 1), 'up');
+  assert.equal(m({ finger1: 12, finger2: 12 }, [12], 12), '', 'the same ring'); assert.equal(m({ finger1: 12 }, [12], 12), 'up', 'a second one for the empty finger'); assert.equal(m({ mainhand: 1 }, [], 1), '', 'worn');
+  assert.equal(m({ chest: 27 }, [28], 28, who('priest', 'holy')), '', 'armour for intellect: the player decides'); assert.equal(m({}, [7], 7, who('mage', 'fire')), '', 'mail for a mage');
+  const high = Object.assign({}, THINGS.find(i => i.id === 13), { id: 99, requiredLevel: 60 }); THINGS.push(high); assert.equal(m({}, [99], 99), '', 'level 60'); THINGS.pop();
+  const f = fixture({ mainhand: 1, offhand: 2 }, [3]); assert.match(f.row(3), /ui-cmp up.*▲/); assert.match(f.row(3), /, лучше надетого: открыть/); assert.match(fixture({ mainhand: 3, offhand: 1 }, [2]).row(2), /ui-cmp down.*▼/);
 });
 ok('the forecast is counted once: many questions, no new heroes', () => {
   const f = fixture({ finger1: 11, finger2: 12, chest: 7, mainhand: 1, offhand: 2 }, [13, 8, 3]); [13, 8, 3].forEach(f.key); const n = f.c.previews; for (let i = 0; i < 50; i++) [13, 8, 3].forEach(f.row);

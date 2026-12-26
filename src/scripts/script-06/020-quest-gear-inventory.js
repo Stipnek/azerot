@@ -118,7 +118,7 @@
     const row=document.createElement('label'),wear=item.kind!=='gear'||canEquipQuestGear(hero,item);
     row.className='az-quest-loot ui-item-row'+(wear?'':' az-quest-loot-red');row.dataset.itemId=String(item.id);
     if(radio)row.append(radio);
-    const icon=document.createElement('span');icon.className='ui-slot';icon.innerHTML=azItemIconHtml(item);
+    const icon=document.createElement('span');icon.className='ui-slot';icon.innerHTML=azItemIconHtml(item)+gearMarkHtml(gearMark(hero,item));
     if(count>1){const n=document.createElement('small');n.textContent=count;icon.append(n);}
     const text=document.createElement('span');text.className='ui-name';
     const name=document.createElement('b');name.textContent=item.name;name.style.color=item.color;text.append(name);
@@ -278,11 +278,12 @@
     const of = JSON.stringify([hero.id, own, classicHeroLevel(hero), specKey('me'), armsLoadout('me')]), id = item.id + ':' + key;
     if (gearTrials.of !== of) gearTrials = { of: of, now: force(own), by: new Map() };
     if (gearTrials.by.has(id)) return gearTrials.by.get(id);
-    const trial = { items: items, gear: Object.assign({}, own), cls: hero.cls, level: classicHeroLevel(hero) }, out = { is: 'worse', gain: 0 };
+    const trial = { items: items, gear: Object.assign({}, own), cls: hero.cls, level: classicHeroLevel(hero) }, out = { is: 'worse', gain: 0, loss: 0 };
     if (equipGear(trial, item, key)) {
       const now = gearTrials.now, then = force(trial.gear); let up = 0, down = 0;
       Object.keys(now).forEach(function (k) { const d = (then[k] - now[k]) / (now[k] || then[k] || 1); out.gain += d; up = Math.max(up, d); down = Math.max(down, -d); });
       if (own && own.mainhand && !trial.gear.mainhand) down = Math.max(down, 1); /* вещь левой руки сняла двуручное: правая рука пуста */
+      out.loss = down;
       const fits = down <= GEAR_NOTICE && (gearKeyFree(hero, key) || up > down + 1e-9);
       out.is = fits ? 'better' : up > 1e-9 ? 'mixed' : 'worse';
     }
@@ -294,6 +295,16 @@
     const keys = gearEquipKeys(hero, item), two = (gearItemIn(hero, 'mainhand') || {}).twoHand; /* одноручное вместо двуручного — в правую руку */
     return keys.filter(function (key) { if (key === 'offhand' && two && keys.length > 1) return false; const is = gearVerdict(hero, item, key).is; return is === 'better' || !!unsure && is === 'mixed'; });
   }
+  /* Стрелка на вещи везде, где она видна (владелец 2026-12-26: «не только у торговцев, а везде… хуже — красная вниз, лучше — зелёная вверх»): 'up' — лучше
+     надетой хоть в одной ячейке, 'down' — в каждой хуже. Без стрелки: надетая, такая же, спорная (одно выросло, другое упало), чужого класса и не по уровню. */
+  function gearMark(hero, item) {
+    if (!hero || !item || !item.slot || gearWornKeys(hero, item).length && bagItemCount(hero, item) < 1 || !canEquipQuestGear(hero, item) || (item.requiredLevel || 0) > classicHeroLevel(hero)) return '';
+    if (gearBetterKeys(hero, item).length) return 'up';
+    const keys = gearEquipKeys(hero, item);
+    return keys.length && keys.every(function (key) { const v = gearVerdict(hero, item, key); return v.is === 'worse' && v.loss > 1e-9; }) ? 'down' : '';
+  }
+  const GEAR_MARK = { up: ', лучше надетого', down: ', хуже надетого' }; /* для подписи кнопки */
+  function gearMarkHtml(mark) { return mark ? '<i class="ui-cmp ' + mark + '" aria-hidden="true">' + (mark === 'up' ? '▲' : '▼') + '</i>' : ''; }
   /* Ячейка для кнопки «Надеть» у добычи: из тех, где вещь лучше, пустая, а если пустой нет — с худшей вещью (оружие — по урону в секунду, остальное — где
      прирост больше). Где надевание сняло бы ещё и вещь другой руки (двуручное — щит или левое оружие, левая рука — двуручное), кнопки нет: это игрок
      решает в карточке вещи. */

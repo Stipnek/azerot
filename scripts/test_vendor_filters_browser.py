@@ -26,7 +26,7 @@ server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Qui
 threading.Thread(target=server.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{server.server_port}/index.html?testspeed=256'
 ROWS = """() => [...document.querySelectorAll('.az-mf-item')].map(e => { const b = e.querySelector('.az-mf-slot'), l = e.querySelector('.az-mf-lvl'); return { name: e.querySelector('.az-mf-name').textContent, label: b.getAttribute('aria-label'),
-  level: l ? +l.textContent.replace('ур. ', '') : 1, better: !!e.querySelector('.az-mf-up'), red: b.classList.contains('red') }; })"""
+  level: l ? +l.textContent.replace('ур. ', '') : 1, better: !!e.querySelector('.ui-cmp.up'), red: b.classList.contains('red') }; })"""
 SAVE = """({key, o}) => { const h = Object.assign({id: 'filters', name: 'Проверка', race: 'human', cls: 'warrior', level: 19, xpCurve: 2, party: ['me'], specs: {me: 'arms'}, talentsV: 2, items: {}, gear: {}, money: 1000000, q: {},
   zone: 'elwynn', at: 'goldshire', intro: {elwynn: 1, westfall: 1, duskwood: 1, arathi: 1}, starterKit: 1, starterMeals: 1, onboarding: false, tav: {st: 3, coll: {}}}, o); h.hxp = {me: Battle.xpAt(h.level)};
   localStorage.setItem(key, JSON.stringify({chars: [h], cur: h.id, sound: false, compAll: false, hardcoreTold: true})); }"""
@@ -81,7 +81,7 @@ def filters_fit(pg, size):
     for a in boxes:
         assert a['left'] >= 20 and a['right'] <= 340 and a['top'] >= 372 and a['bottom'] <= 430 and a['width'] >= 44 and a['high'] >= 43.5 and not a['cut'], (size, a)
     assert all(a['right'] <= b['left'] for a, b in zip(boxes, boxes[1:])), (size, boxes)
-    marks = pg.evaluate("""() => [...document.querySelectorAll('.az-mf-slot')].flatMap(s => { const b = s.getBoundingClientRect(); return [...s.querySelectorAll('.az-mf-lvl,.az-mf-up')].map(e => { const r = e.getBoundingClientRect(); return r.left >= b.left - .5 && r.right <= b.right + .5 && r.top >= b.top - .5 && r.bottom <= b.bottom + .5; }); })""")
+    marks = pg.evaluate("""() => [...document.querySelectorAll('.az-mf-slot')].flatMap(s => { const b = s.getBoundingClientRect(); return [...s.querySelectorAll('.az-mf-lvl,.ui-cmp')].map(e => { const r = e.getBoundingClientRect(); return r.left >= b.left - .5 && r.right <= b.right + .5 && r.top >= b.top - .5 && r.bottom <= b.bottom + .5; }); })""")
     assert marks and all(marks), (size, 'the marks stay on the icon')
 
 
@@ -127,7 +127,7 @@ def gear(browser, name, viewport):
     flt(pg, 'better').click()
     flt(pg, 'wear').click()
     flt(pg, 'slot').select_option('legs')
-    mark = pg.locator('.az-mf-item', has=pg.locator('.az-mf-up')).first
+    mark = pg.locator('.az-mf-item', has=pg.locator('.ui-cmp.up')).first
     mark.locator('.az-mf-slot').click()
     expect(pg.locator('.az-mf-tip')).to_contain_text('Лучше надетого')
     pg.locator('.az-mf-tip .az-mf-btn').click()

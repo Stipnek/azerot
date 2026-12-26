@@ -57,6 +57,9 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); ou
 .ui-slot.empty { isolation: isolate; background: none; color: var(--ui-gold); font-size: 26px; } .ui-slot.empty::after { z-index: -1; background-image: var(--ui-slot-empty); }
 .ui-slot :is(img, svg) { display: block; width: 100%; height: 100%; }
 .ui-slot > small { position: absolute; right: 2px; bottom: 2px; z-index: 1; font: 700 13px/1 var(--ui-text); text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+/* Стрелка на вещи: лучше надетой — зелёная вверх, хуже — красная вниз (gearMark, script-06/020). */
+.ui-cmp { color: #1eff00; font: 700 13px/1 var(--ui-text); font-style: normal; text-shadow: 0 0 2px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; } .ui-cmp.down { color: #ff5a4a; }
+:is(.ui-slot, .az-mf-slot, .az-cb-slot) > .ui-cmp { position: absolute; left: 1px; bottom: 1px; z-index: 1; pointer-events: none; } .ui-slot > .ui-cmp { font-size: 20px; }
 .ui-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(156px, 50% - 4px), 1fr)); grid-auto-flow: dense; gap: 6px 8px; padding: 2px; }
 .ui-item-row { position: relative; display: flex; align-items: stretch; gap: 5px; min-height: 44px; list-style: none; cursor: pointer; } .ui-item-row::-webkit-details-marker { display: none; }
 .ui-item-row > .ui-slot { align-self: center; } .ui-item-row > .ui-name { flex: 1; min-width: 0; }

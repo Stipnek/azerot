@@ -13,7 +13,7 @@
     const stats=B.itemBonuses.diff(item,{}).map(([label,n,unit])=>label+' '+(n>0?'+':'')+n+unit); /* все числа вещи, src/core/item-bonuses.js */
     if(item.dmg)stats.unshift('Урон '+item.dmg[0]+'–'+item.dmg[1]+(item.speed?', скорость '+item.speed.toFixed(2):''));
     const detail=[material,item.label,item.requiredLevel?'Требуется уровень '+item.requiredLevel:''].filter(Boolean).join(' · ');
-    if(compact)return `<details class='ui-item'><summary class='ui-item-row'><span class='ui-slot'>${image}${count>1?`<small>${esc(String(count))}</small>`:''}</span><span class='ui-name'><b style='color:${color}'>${esc(item.name)}</b></span></summary><p>${esc(detail)}<br>${esc(stats.join(' · '))}</p></details>`;
+    if(compact)return `<details class='ui-item'><summary class='ui-item-row'><span class='ui-slot'>${image}${gearMarkHtml(gearMark(S.hero,item))}${count>1?`<small>${esc(String(count))}</small>`:''}</span><span class='ui-name'><b style='color:${color}'>${esc(item.name)}</b></span></summary><p>${esc(detail)}<br>${esc(stats.join(' · '))}</p></details>`;
     return `<div class='az-item-receipt' style='display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start;padding:8px;margin:8px 0;text-align:left;max-width:100%'><span style='position:relative;display:grid;place-items:center;box-sizing:border-box;width:56px;height:56px;background:#101215;border:2px solid ${color};border-radius:5px;box-shadow:inset 0 0 0 2px #0008;color:#f5ead4'>${image}<small style='position:absolute;right:2px;bottom:1px;padding:0 3px;background:#101215;color:#fff;font-size:12px;line-height:16px'>×${esc(String(count))}</small></span><span style='min-width:0;overflow-wrap:anywhere'><strong style='display:block;color:${color};font-size:1rem;line-height:1.35;text-shadow:none;margin:0 0 4px'>${esc(item.name)}</strong><small style='display:block;color:#ded4c0;line-height:1.4'>${esc(detail)}</small><small style='display:block;color:#ded4c0;line-height:1.4'>${esc(stats.join(' · '))}</small></span></div>`;
   }
   function lootStacks(list) { /* одинаковые вещи — одной строкой */
@@ -24,11 +24,11 @@
   /* Вещь добычи, которая уже в сумке: касание открывает её карточку в «Экипировке», у вещи лучше надетой — чем лучше и кнопка «Надеть» (касания — lootTap, 360).
      fail — что пошло не так при надевании. */
   function lootRowHtml(item, count, fail) {
-    const key = gearWearKey(S.hero, item), old = key && gearReplaced(S.hero, key), on = !key && azGearRemoving(S.hero, item);
+    const key = gearWearKey(S.hero, item), old = key && gearReplaced(S.hero, key), on = !key && azGearRemoving(S.hero, item), mark = gearMark(S.hero, item);
     const note = fail ? '<small class="r" role="alert">' + esc(fail) + '</small>' : on ? '<small class="g">Надето</small>' : !key ? '' :
       '<small>' + (old ? gearDiff(item, old).map(function (d) { return esc(d.label + ' ' + d.value); }).join(' · ') : 'Ячейка пуста') + '</small>';
-    return '<div class="ui-item' + (key || on ? ' ui-item-act' : '') + '" data-loot="' + item.id + '" data-count="' + count + '"><button type="button" class="ui-item-row" data-loot-open aria-label="' + esc(item.name) + (count > 1 ? ', ' + count + ' шт.' : '') + (on ? ', надето' : '') + ': открыть в сумке">' +
-      '<span class="ui-slot">' + azItemIconHtml(item) + (count > 1 ? '<small>' + count + '</small>' : '') + '</span><span class="ui-name"><b style="color:' + (/^#[0-9a-f]{6}$/i.test(item.color || '') ? item.color : '#ffffff') + '">' + esc(item.name) + '</b>' + note + '</span></button>' +
+    return '<div class="ui-item' + (key || on ? ' ui-item-act' : '') + '" data-loot="' + item.id + '" data-count="' + count + '"><button type="button" class="ui-item-row" data-loot-open aria-label="' + esc(item.name) + (count > 1 ? ', ' + count + ' шт.' : '') + (on ? ', надето' : '') + (GEAR_MARK[mark] || '') + ': открыть в сумке">' +
+      '<span class="ui-slot">' + azItemIconHtml(item) + gearMarkHtml(mark) + (count > 1 ? '<small>' + count + '</small>' : '') + '</span><span class="ui-name"><b style="color:' + (/^#[0-9a-f]{6}$/i.test(item.color || '') ? item.color : '#ffffff') + '">' + esc(item.name) + '</b>' + note + '</span></button>' +
       (key ? '<button type="button" class="btn" data-loot-wear aria-label="Надеть: ' + esc(item.name) + '">Надеть</button>' : '') + '</div>';
   }
   /* Добыча боя (или награда задания) одним списком — с врагов и с босса вместе. most — сколько строк показать (в уведомлении), первыми те, что стоит надеть. */
