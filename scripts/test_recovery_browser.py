@@ -14,8 +14,8 @@ URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/recovery'); OUT.mkdir(parents=True, exist_ok=True)
 SEED = "(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);Object.keys(h.tav.coll).forEach(k=>h.hxp[k]=Battle.xpAt(h.level));if(d.who)h.vitals={at:Date.now(),who:d.who};localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false,allQ:true}))}"
-# Real fights remember what they started with; the hero ends the fight at the given share of health.
-OBS = "(hp)=>{const o=Battle.createBattle;window.__starts=[];Battle.createBattle=function(a){const s=o.apply(this,arguments);if(a.encounter!=='test'){window.__starts.push({carry:a.carry||null,hp:s.heroes[0].hp/s.heroes[0].maxHp});s.enemies.forEach(e=>{e.hp=1});if(hp)s.heroes.forEach(h=>{h.hp=Math.min(h.hp,h.maxHp*hp)})}return s}}"
+# Real fights remember what they started with; the hero ends the fight at the given share of health. The same fight every run: a wounded hero may lose by chance.
+OBS = "(hp)=>{const o=Battle.createBattle;window.__starts=[];Battle.createBattle=function(a){const s=o.call(this,Object.assign({seed:7},a));if(a.encounter!=='test'){window.__starts.push({carry:a.carry||null,hp:s.heroes[0].hp/s.heroes[0].maxHp});s.enemies.forEach(e=>{e.hp=1});if(hp)s.heroes.forEach(h=>{h.hp=Math.min(h.hp,h.maxHp*hp)})}return s}}"
 MATE = {'g1': {'cls': 'priest', 'n': 'Тиранда', 'sp': 'holy', 'br': 2, 'r': 2, 'k': 1, 'race': 'nightelf', 't': 1}}
 def hero(**more):
     return dict({'id': 'rec-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 12, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {'me': 'arms'}, 'items': {}, 'gear': {}, 'money': 0,
@@ -58,7 +58,7 @@ with sync_playwright() as p:
     assert ' лечит отряд до 100%' in text and 'Из сумки' not in text, text; pg.screenshot(path=str(OUT / 'healer.png')); s = saved(); assert s['items']['4541'] == 6 and 'me' not in s['vitals']['who'], s
     # the polygon: full, nothing eaten, the wounds stay as they were; the look inside the fight takes a slow speed
     pg.goto(URL.replace('=256', '=4'), wait_until='load')
-    enter(hero(starterMeals=1), {'me': {'hp': 0.2, 'mana': 1}}, hp=0.5); pg.evaluate("()=>{const o=Battle.createBattle;window.__poly=null;Battle.createBattle=function(a){const s=o.apply(this,arguments);if(a.test)window.__poly=[a.carry||null,s.heroes[0].hp/s.heroes[0].maxHp];return s}}")
+    enter(hero(starterMeals=1), {'me': {'hp': 0.2, 'mana': 1}}, hp=0.5); pg.evaluate("()=>{const o=Battle.createBattle;window.__poly=null;Battle.createBattle=function(a){const s=o.call(this,Object.assign({seed:7},a));if(a.test)window.__poly=[a.carry||null,s.heroes[0].hp/s.heroes[0].maxHp];return s}}")
     before = saved()['vitals']['who']['me']['hp']; pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').click(); pg.wait_for_function('()=>window.__poly'); assert pg.evaluate('()=>window.__poly') == [None, 1]
     pg.wait_for_timeout(1500); pg.locator('#quit').click(); s = saved(); assert before <= s['vitals']['who']['me']['hp'] < 0.5 and s['items'] == {}, s['vitals']
     pg.goto(URL, wait_until='load')
