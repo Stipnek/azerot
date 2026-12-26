@@ -146,6 +146,10 @@
     const zg = ev.target.closest('[data-zgo]');
     if (zg) { travelZone(zg.dataset.zgo); return; }
     if (ev.target.closest('[data-teleport]')) { teleport(); return; }
+    if (ev.target.closest('[data-hearth]')) { hearthTap(); return; }
+    if (ev.target.closest('[data-hearth-stop]')) { hearthStop(); return; }
+    if (ev.target.closest('[data-hearth-now]')) { clearTimeout(S.hearth && S.hearth.timer); hearthDone(); return; }
+    if (ev.target.closest('[data-hearth-home]')) { hearthSetHome(); return; }
     if (ev.target.closest('[data-wm]')) { wmOpen(); return; }
     const qb = ev.target.closest('[data-q]');
     if (qb) { S.qsel = qb.dataset.q; S.hub = null; S.qopen = true; renderMap(); return; }

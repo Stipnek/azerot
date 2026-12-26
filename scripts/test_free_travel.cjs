@@ -3,7 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 let source=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
 new vm.Script(source);
 function section(start,end){const a=source.indexOf(start),b=source.indexOf(end,a);assert.ok(a>=0&&b>a,start);return source.slice(a,b);}
-const code=section('  function wmOpen() {','  (function () {\n    const vp = $(\'wm-vp\')')+section('  function zoneSync() {','  function polyBtn() {')+section('  function crossZone(place, next) {','  /* Цепочка «Рыбья опасность»');
+const code=section('  function wmOpen() {','  (function () {\n    const vp = $(\'wm-vp\')')+section('  function zoneSync() {','  function polyBtn() {')+section('  function standAt(place) {','  /* Цепочка «Рыбья опасность»');
 const places={},zones={},keys=['elwynn','westfall','redridge','duskwood'];
 for(const [index,key] of keys.entries()){const entry=key+'-entry';places[entry]={z:key,x:10+index,y:20+index};zones[key]={name:key,entry,lv:['1–10','10–20','15–25','20–30'][index],wm:[40,60]};}
 zones.future={name:'Future',entry:'missing',lv:'30–40'};

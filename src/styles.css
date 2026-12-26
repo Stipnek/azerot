@@ -726,9 +726,15 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .wmb{position: absolute;top: 8px;right: 8px;z-index: 6;display: inline-flex;align-items: center;gap: 5px}
 .wmb:active{transform: translateY(1px)}
 .map.walking .wmb{display: none}
-.tpb { position: absolute; top: 56px; right: 8px; z-index: 6; display: inline-flex; align-items: center; gap: 6px; }
-.tpb .game-ic { width: 32px; height: 32px; border-radius: 5px; }
-.map.walking .tpb { display: none; }
+.map-side { position: absolute; top: 56px; right: 8px; z-index: 6; display: grid; justify-items: end; gap: 4px; pointer-events: none; } /* переносы: телепорт мага, камень возвращения */
+.map-side .btn { display: inline-flex; align-items: center; gap: 6px; pointer-events: auto; }
+.map-side .btn .game-ic { width: 32px; height: 32px; border-radius: 5px; } .map-side small { display: block; font-size: 12px; color: #fff; }
+.map-side .hearth-wait .game-ic { filter: grayscale(1) brightness(.65); } /* камень ещё не готов или герой дома */
+.map.walking .map-side { display: none; }
+.hearth-cast { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 6; box-sizing: border-box; width: min(94%, 320px); padding: 12px; }
+.hearth-cast .ui-bar { height: 20px; } .hearth-cast .ui-bar i { position: absolute; inset: 0 auto 0 0; background: var(--az-sb) 0 0/100% 100%, #ffb200; background-blend-mode: multiply; animation: hearth-cast linear both; }
+.hearth-acts { display: flex; gap: 8px; margin-top: 10px; } .hearth-acts .btn { flex: 1; } .map-ui:has(.hearth-cast) .zgo { display: none; }
+@keyframes hearth-cast { from { width: 0; } to { width: 100%; } }
 .me-form { display: none; position: absolute; inset: 0; }
 .me-form .game-ic { width: 100%; height: 100%; border-radius: 50%; }
 .me.mw .me-form, .wmsheet.walking .me-form { display: block; }
