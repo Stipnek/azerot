@@ -73,12 +73,12 @@ with sync_playwright() as p:
             enter(h, who, FAST); pg.evaluate(LOSE); pick_quest(pg, 'gold_dust'); pg.locator('#q-fight').click(); pg.locator('#result').wait_for(state='visible', timeout=60000)
             tip = pg.locator('#result').inner_text(); assert 'Поражение' in tip and 'танк' not in tip and 'лекар' not in tip.lower(), tip; return tip
         q = {'gold_dust': 1}
-        assert 'вышел в бой раненым' in lost(hero(q=q), {'me': {'hp': 0.2, 'mana': 1}})
+        assert 'Ты был ранен: здоровья ' in lost(hero(q=q), {'me': {'hp': 0.2, 'mana': 1}})
         assert 'оружие сильнее' in lost(hero(q=q, items={str(AXE): 1, '2089': 1}, gear={'mainhand': 2089}))
-        assert '«Стиль боя» → «Щит»' in lost(hero(q=q, items={str(AXE): 1, '2089': 1, str(SHIELD): 1})); shot('advice')
+        assert 'В сумке есть щит' in lost(hero(q=q, items={str(AXE): 1, '2089': 1, str(SHIELD): 1})); shot('advice')
         assert 'нужно одноручное оружие' in lost(hero(q=q, items={str(AXE): 1, str(SHIELD): 1}))
         assert 'лечебное зелье' in lost(hero(q=q, items={str(AXE): 1, str(POTION): 1}))
-        assert 'задания полегче' in lost(hero(q=q))
+        t = lost(hero(q=q)); assert 'задания' not in t and pg.locator('#result .res-body > .hint').count() == 0, 'nothing to say, nothing said'
 
         # food and potions of the slots ran out: the bag gives the best of the same kind, the choice of the player stays in the save
         food = pg.locator('#w-head .vit-food'); toast = pg.locator('#gtoast.on.acts'); acts = lambda: toast.locator('button').all_inner_texts(); bag = pg.locator('#az-con-bag')

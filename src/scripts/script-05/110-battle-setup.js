@@ -91,7 +91,8 @@
       if (h.maxMana) h.mana = Math.max(0, Math.min(h.maxMana, Number.isFinite(c.mana) ? c.mana : h.maxMana));
     });
     warlockStones(st); /* камни чернокнижника до боя — после здоровья из прошлой комнаты (229) */
-    ENCOUNTERS[opts.encounter].enemies.forEach(function (key) { spawnEnemy(st, key); });
+    (opts.enemies || ENCOUNTERS[opts.encounter].enemies).forEach(function (key) { spawnEnemy(st, key).first = true; }); /* enemies — кто остался в комнате подземелья, где отряд уже погибал (180) */
+    if (opts.enemies) st.fallen = DUNGEON_RUN.fallen(ENCOUNTERS[opts.encounter].enemies, opts.enemies);
     meldSetup(st); /* Слияние с тенью ночных эльфов (090) */
     mageMagicSetup(st); /* Ослабление и Усиление магии — по врагам начала боя (226) */
     if (opts.test) setupTest(st, opts.test);

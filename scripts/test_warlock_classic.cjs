@@ -174,6 +174,15 @@ ok('soulstone: on the healer (alone: on the warlock); the dead hero rises at the
   assert.equal(battle([warlock(17)]).heroes[0].soulstone, undefined, 'none before 18');
 });
 
+ok('soulstone after a wipe (owner 2026-12-26, as in Classic): nobody is left standing, the fight is lost and the stone stays for the choice in the results', () => {
+  for (const party of [[warlock(30)], [warlock(30), { cls: 'priest', spec: 'holy', level: 30, race: 'human' }]]) {
+    const st = battle(party, 5), who = st.heroes[party.length - 1]; assert.ok(who.soulstone);
+    st.heroes.forEach(h => B.creatureSchools.damage(st, st.enemies[0], h, 1, { type: 'phys', flat: 1e6, noCrit: true, noMiss: true, pure: true }));
+    const ev = run(st, 2);
+    assert.ok(st.over && st.result === 'lose' && !ev.some(e => e.t === 'revive')); assert.equal(who.soulstone.hp, rank('soulstone', 30).hp); assert.ok(!st.heroes[0].soulstoneUsed);
+  }
+});
+
 ok('soulstone in a dungeon: once a run, carried between rooms; a rest renews it (as Last Stand)', () => {
   const party = [warlock(30, { main: true }), { cls: 'priest', spec: 'holy', level: 30, race: 'human' }];
   const run0 = B.newRun('deadmines', party, 'warlock', 30, 11), st = B.startRoom(run0);
@@ -307,12 +316,13 @@ ok('Curse of Exhaustion in a real fight: an enemy coming at a solo warlock with 
 });
 
 ok('soulstone: death ends the channel — the warlock raised by the stone does not go on draining', () => {
-  const st = battle([warlock(44)], 5, ['riverpawRunt', 'riverpawRunt', 'riverpawRunt']), h = st.heroes[0], e = st.enemies[0];
-  assert.ok(h.soulstone, 'solo: the stone is on the warlock');
+  const st = battle([warlock(44), { cls: 'warrior', spec: 'prot', level: 44, race: 'human' }], 5, ['riverpawRunt', 'riverpawRunt', 'riverpawRunt']), h = st.heroes[0], e = st.enemies[0];
+  assert.ok(h.soulstone, 'no healer: the stone is on the warlock'); st.heroes[1].hp = st.heroes[1].maxHp = 1e12; /* кто-то остаётся жив — камень действует в бою */
   for (let i = 0; i < 12 && !h.chan; i++) run(st, 1); /* Огненный ливень 8 с — канал длиннее хода */
   assert.ok(h.chan, 'channelling'); const sk = h.chan.skill;
   /* смерть в ход врага, посреди канала — как в бою */
-  st.enemies.forEach(x => { x.atk = 1e7; x.aggro = h.id; x.near = h.id; x.approach = 0; x.effects = []; });
+  st.heroes[1].atk = 0; st.heroes[1].skills = []; /* воин только стоит */
+  st.enemies.forEach(x => { x.atk = 1e7; x.aggro = h.id; x.near = h.id; x.approach = 0; x.effects = []; x.threat = Object.assign({}, x.threat, { [h.id]: 1e12 }); });
   const ev = []; for (let i = 0; i < 6 && !ev.some(x => x.t === 'revive' && x.id === h.id); i++) ev.push(...run(st, 1));
   assert.ok(ev.some(x => x.t === 'revive' && x.id === h.id), 'raised'); assert.ok(!h.chan, 'the channel ended with death, before the stone');
   st.enemies.forEach(x => { x.atk = 1; }); ev.push(...run(st, 3));
@@ -321,10 +331,10 @@ ok('soulstone: death ends the channel — the warlock raised by the stone does n
 });
 
 ok('soulstone on the warlock: Demon Armor is back for the rest of the fight; Soul Link and Demonic Sacrifice, lost with death, are not', () => {
-  const st = battle([warlock(50, { spec: 'demo', pet: 'voidwalker', talents: demoDS })], 3), h = st.heroes[0];
+  const st = battle([warlock(50, { spec: 'demo', pet: 'voidwalker', talents: demoDS }), { cls: 'warrior', spec: 'prot', level: 50, race: 'human' }], 3), h = st.heroes[0];
   assert.ok(h.soulLink); h.effects.push({ kind: 'sacrifice', sec: 1800, sacrifice: { school: 'shadow', pct: 15 }, name: 'Прикосновение Тени' });
   B.creatureSchools.damage(st, st.enemies[0], h, 1, { type: 'phys', flat: 1e6, noCrit: true, noMiss: true, pure: true }); assert.ok(h.hp <= 0);
-  run(st, 1);
+  for (let i = 0; i < 4 && h.hp <= 0; i++) run(st, 1);
   assert.ok(h.hp > 0, 'raised'); assert.ok(h.effects.some(f => f.name === B.SKILLS.demonarmor.name && f.kind === 'hot'), 'Demon Armor regeneration');
   assert.equal(h.soulLink, null); assert.ok(!h.effects.some(f => f.sacrifice || f.kind === 'soullink'));
 });

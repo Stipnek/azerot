@@ -1,6 +1,6 @@
 """Death outside a dungeon as in Classic (owner 2026-12-26): script-06/187-spirit-run.js on the combined build, phone 390x844 and PC 1366x768, isolated synthetic saves.
 A lost fight leaves the body where the hero fell; the spirit runs from the graveyard of the zone over a grey map and rises at the body with half of health and mana.
-The music of the dead plays on the road, the music of the zone after it. The road can be skipped; a page closed on the results or on the road goes on; «Ещё раз» fights at once; a healer of the party, a win and a dungeon change nothing.
+The music of the dead plays on the road, the music of the zone after it. The road can be skipped; a page closed on the results or on the road goes on; no «Ещё раз»: the next fight starts at the body with a half; a healer of the party and a win change nothing. A dungeon: test_dungeon_death_browser.py.
 Frames: test-results/spirit."""
 import functools, http.server, threading
 from pathlib import Path
@@ -47,9 +47,9 @@ def scenario(b, name, view, **ctx):
         v = s['vitals']['who']['me']; assert .5 <= v['hp'] < .7 and v['mana'] >= .5, v
         l = look(); assert not l['grey'] and l['body'] is None and l['spirit'] is False, l
         return s
-    # the fight is lost: the advice and «Ещё раз» stay, the body lies here, nobody eats yet
+    # the fight is lost: a few words of advice, no «Ещё раз», the body lies here, nobody eats yet
     enter(hero()); text = fight(); s = saved()
-    assert text.upper().startswith('ПОРАЖЕНИЕ') and 'Дух сам добежит от кладбища к телу' in text and pg.locator('#again').is_visible(), text
+    assert text.upper().startswith('ПОРАЖЕНИЕ') and 'Дух' not in text and pg.locator('#again').count() == 0 and pg.locator('#back').is_visible(), text
     assert pg.locator('#result p.hint').count() >= 1, 'the advice'
     assert s['spirit'] == {'z': 'elwynn', 'x': 27, 'y': 86, 'at': 'fedge'} and near([s['pos']['x'], s['pos']['y']], GOLDSHIRE_YARD) and s['at'] is None and s['items']['4541'] == 6 and s['money'] == 500, s
     pg.screenshot(path=str(OUT / (name + '-lost.png')))
@@ -67,9 +67,18 @@ def scenario(b, name, view, **ctx):
     assert near(look()['me'], FEDGE); pg.wait_for_timeout(500); pg.screenshot(path=str(OUT / (name + '-risen.png')))
     # closed on the results; the road skipped by the button
     enter(hero()); fight(); enter(); assert look()['grey']; pg.locator('[data-walkskip]').click(); alive(); risen('fedge')
-    # «Ещё раз»: at once, at the body, with a half
-    enter(hero()); fight(); pg.locator('#again').click(); pg.wait_for_function('()=>window.__starts.length===2'); a = pg.evaluate('()=>window.__starts'); assert a[0][1] == 1 and .49 < a[1][1] < .53, a
+    # the same fight again from the body, with a half
+    enter(hero(items={}, meals=[0, 0])); fight(); pg.locator('#back').click(); pg.locator('[data-walkskip]').click(); alive(); fight(); pg.wait_for_function('()=>window.__starts.length===2'); a = pg.evaluate('()=>window.__starts'); assert a[0][1] == 1 and .49 < a[1][1] < .53, a
     over(); assert saved()['spirit']['at'] == 'fedge' and near([saved()['pos']['x']], [GOLDSHIRE_YARD[0]])
+    # a soulstone (Classic: the window of death offers the stone or the release): stand up here with its rank 1, 400 health, or run
+    lock = lambda: hero(cls='warlock', level=28, specs={'me': 'affli'}, items={}, meals=[0, 0]); up = pg.locator('#stonerise')
+    enter(lock()); text = fight(); assert up.inner_text() == 'Встать с камнем души' and pg.locator('#back').inner_text() == 'Бежать с кладбища', text
+    pg.wait_for_timeout(300); pg.screenshot(path=str(OUT / (name + '-stone.png'))); up.click(); pg.wait_for_function("()=>document.getElementById('gtoast').innerText.includes('Камень души')"); l, s = look(), saved()
+    assert not l['grey'] and l['body'] is None and near(l['me'], FEDGE) and not s['spirit'] and s['at'] == 'fedge', (l, s['spirit'])
+    hp = pg.locator('#w-head .vit-hp').inner_text().split(' / '); assert 400 <= int(hp[0]) < 440 and int(hp[1]) > 420, hp
+    enter(lock()); fight(); pg.locator('#back').click(); assert look()['grey'] and 'Дух бежит к телу' in look()['cap']; pg.locator('[data-walkskip]').click(); alive(); risen('fedge')
+    enter(lock()); fight(); enter(); assert look()['grey'], 'a page closed on the choice: the spirit runs'; pg.locator('[data-walkskip]').click(); alive()
+    enter(hero()); fight(); assert up.count() == 0, 'no stone, no choice'
     # Alterac: its graveyard is Southshore, over the border
     if name == 'phone':
         enter(hero(level=32, zone='hillsbrad', at=None, pos={'x': 51.8, 'y': 52.6}, spirit={'z': 'alterac', 'x': 50, 'y': 80, 'at': 'al_foothills'}, vitals={'at': 1, 'who': {'me': {'hp': .5, 'mana': .5}}}))
@@ -79,7 +88,7 @@ def scenario(b, name, view, **ctx):
         enter(hero(at='goldshire'), amb=True); pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); over(); s = saved(); assert s['spirit'] and s['spirit']['at'] is None, s['spirit']
         body = [s['spirit']['x'], s['spirit']['y']]; pg.locator('#back').click(); assert near(look()['body'], body); pg.locator('[data-walkskip]').click(); alive(); risen(None); assert near(look()['me'], body) and 'Засада не отбита' in pg.locator('#jmsg').inner_text()
         # a solo task: the priest of the party did not fight and raises him; a win: no spirit
-        enter(hero(level=20, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}, q={ALONE: 1})); assert '«Воскрешение»' in fight(ALONE) and not saved()['spirit'], saved()['spirit']
+        enter(hero(level=20, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}, q={ALONE: 1})); fight(ALONE); assert not saved()['spirit'], saved()['spirit']
         enter(hero(), win=True); fight(); assert not saved()['spirit']
         # broken records open as a living hero; an unknown place is only a point
         for bad in ('x', 7, {'z': 'nowhere', 'x': 1, 'y': 1}, {'z': 'elwynn', 'x': None, 'y': 5}, {'z': 'elwynn', 'x': 500, 'y': 5}):
@@ -98,4 +107,4 @@ with sync_playwright() as p:
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.wait_for_function("()=>document.querySelector('#map.spirit .me.spirit')")
     assert pg.evaluate("()=>document.getElementById('me').getAnimations().filter(a=>!(a instanceof CSSTransition)).length") == 0; pg.wait_for_function("()=>!document.querySelector('#map.spirit')"); c.close(); b.close()
 srv.shutdown()
-print('Spirit browser test passed: grey map, graveyard, road, skip, reload, again, border, ambush, broken saves, less motion.')
+print('Spirit browser test passed: grey map, graveyard, road, skip, reload, again, soulstone, border, ambush, broken saves, less motion.')

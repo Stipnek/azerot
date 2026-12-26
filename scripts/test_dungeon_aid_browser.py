@@ -20,7 +20,7 @@ def hero(party, **o):
 SHORT = """(lost)=>{const B=Battle,make=B.createBattle,end=B.endRoom;window.__starts=[];
 B.createBattle=function(o){const st=make(o);if(o.party.length===4&&o.encounter!=='test')window.__starts.push(st.heroes.map(h=>Math.round(h.hp)));return st};
 const step=B.step;B.step=function(st){if(st.heroes.length>1)st.enemies.forEach(e=>{if(e.hp>1)e.hp=1});return step.apply(this,arguments)};
-B.endRoom=function(run,st){st.heroes.forEach((h,i)=>{h.hp=lost.includes(i)?0:Math.max(1,Math.round(h.maxHp*0.2))});return end(run,st)}}"""
+B.endRoom=function(run,st){st.heroes.forEach((h,i)=>{h.hp=lost.includes(i)?0:Math.max(1,Math.round(h.maxHp*0.2))});const r=end(run,st);window.__aid=(run.aid||[]).map(a=>[a.act,a.spell||'',a.by===undefined?-1:a.by,a.target===undefined?-1:a.target]);return r}}"""
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(); errors = []
@@ -37,19 +37,18 @@ try:
             lobby.locator('nav button', has_text='Правила').click(); assert 'с 10 ур.' in lobby.inner_text() and 'с 12 ур.' in lobby.inner_text(); pg.screenshot(path=str(out / (shot + '-rules.png')))
             pg.evaluate('()=>{Math.random=()=>0.99}'); lobby.locator('[data-dm-start]').click()
             pg.locator('#rnext').wait_for(timeout=120000); pg.locator('#rnext').scroll_into_view_if_needed(); pg.wait_for_timeout(300); pg.screenshot(path=str(out / (shot + '-between.png')))
-            aid = pg.locator('[data-run-aid]').inner_text() if pg.locator('[data-run-aid]').count() else ''
+            aid = pg.evaluate('()=>window.__aid'); assert 'лечит' not in pg.locator('#result').inner_text()  # who helped is not told: only the numbers
             print('ok', shot, '|', meta, '|', aid); return pg, meta, aid
         pg, meta, aid = room(['priest', 'mage', 'rogue'], [2, 3], 'priest')
         assert '2 полных отдыха' in meta and 'С водой мага' in meta, meta
-        who = aid.split(' — ')[0]  # companions have names of their own
-        assert aid.startswith(who + ' — «Воскрешение»: ') and aid.split('.')[0].count(',') == 1 and aid.endswith('. ' + who + ' лечит отряд до 100%.'), aid
+        assert aid == [['raise', 'Воскрешение', 1, 2], ['raise', 'Воскрешение', 1, 3], ['heal', '', 1, -1]], aid
         assert '(2)' in pg.locator('#rrest').inner_text()
         pg.locator('#rnext').click(); pg.wait_for_function('()=>window.__starts.length===2', timeout=30000)
         assert all(x > 0 for x in pg.evaluate('()=>window.__starts[1]')), 'everybody fights the next room'
         pg, meta, aid = room(['paladin'], [0], 'paladin')
-        assert '1 полный отдых' in meta and 'Искупление' in aid and 'лечит отряд до 100%' in aid, aid
+        assert '1 полный отдых' in meta and [a[:2] for a in aid] == [['raise', 'Искупление'], ['heal', '']], aid
         pg, meta, aid = room(['rogue'], [1], 'nobody', items={'4541': 9}, meals=[4541, 0], vitals={'at': 9e12, 'who': {'me': {'hp': 0.1, 'mana': 1}}})
-        assert aid.endswith(' возвращается без воскрешения: 50% здоровья и маны.') and '2 полных отдыха' in meta, (aid, meta) # old bread in the bag is a second rest too
+        assert aid[-1] == ['return', '', -1, 1] and '2 полных отдыха' in meta, (aid, meta) # old bread in the bag is a second rest too
         eaten = "()=>JSON.parse(localStorage.getItem('%s')).chars[0].items['4541']" % KEY; left = pg.evaluate(eaten); pg.wait_for_timeout(2500); assert pg.evaluate(eaten) == left, 'between the rooms the slots after a battle wait'
         # no mage: bread and water from the merchant are the second rest, eaten only when it is taken
         SAVED = "()=>{const h=JSON.parse(localStorage.getItem('%s')).chars[0];return [h.items,h.money]}" % KEY

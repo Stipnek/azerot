@@ -4,7 +4,7 @@
      закрытой игре. Расчёт — src/core/recovery.js (B.recovery).
      hero.meals = [id еды, id воды], 0 — пусто. hero.vitals = { at: мс, до которых посчитано, who: { ключ: { hp, mana — доли; food, water — что ест и пьёт:
      [id, осталось тиков, за тик] } } }; кого нет в who — полный, старое сохранение тоже. Полигон ничего не тратит и не меняет. */
-  let vitalsLive = false, vitalsAid = '', vitalsAte = {}, vitalsEntered = 1; /* vitalsEntered — с какой долей здоровья отряд начал бой, в среднем (совет после поражения, 210) */
+  let vitalsLive = false, vitalsAte = {}, vitalsEntered = 1; /* vitalsEntered — с какой долей здоровья отряд начал бой, в среднем (совет после поражения, 210) */
   function mealItem(id) { return id ? gearItems.find(function (i) { return i.id === id && i.meal && i.restores; }) || null : null; }
   function cleanMeals(h) { const list = h && Array.isArray(h.meals) ? h.meals : []; return MEAL_KINDS.map(function (kind, n) { const i = mealItem(list[n]); return i && i.restores === kind ? i.id : 0; }); }
   function cleanVitals(v) {
@@ -32,7 +32,7 @@
   function mealSlots() { return cleanMeals(S.hero).map(function (id, n) { const spare = id && !inventoryCount(S.hero.items, id) && mealSpare(MEAL_KINDS[n]); return spare ? spare.id : id; }); }
   function mageLevel() { return S.party.reduce(function (a, k) { return clsOf(k) === 'mage' ? Math.max(a, hLevel(k)) : a; }, 0); }
   function vitalsFighting() { return !!(st && !st.over && !st.test); }
-  function vitalsBusy() { return vitalsFighting() || !!(run && run.state === 'between') || !!S.hero.spirit; } /* между комнатами подземелья — свои отдыхи; дух не ест */
+  function vitalsBusy() { return vitalsFighting() || !!(run && run.state === 'between') || !!S.hero.spirit || !!S.hero.dungeon; } /* между комнатами подземелья — свои отдыхи; дух не ест */
   /* Отряд и все, кто ещё не восстановился, на сохранённый миг. */
   function vitalsUnits() {
     const who = S.hero.vitals.who, team = partyTeam(), keys = team.concat(Object.keys(who).filter(function (k) { return team.indexOf(k) === -1 && B.CLASSES[clsOf(k)]; }));
@@ -81,21 +81,22 @@
     return carry.some(Boolean) ? carry : null;
   }
   /* Конец боя: list — [{ key, level, hp, maxHp, mana, maxMana }] его бойцов. Помощь отряду — та же, что между комнатами, потом раненые берутся за еду.
-     dead — погибли все, кто дрался, вне подземелья: героя некому воскресить — он станет духом (187) и за еду возьмётся, когда встанет. */
+     dead — бойцы боя, если погибли все, кто дрался: героя некому воскресить — он станет духом (187) и за еду возьмётся, когда встанет. */
   function vitalsAfter(list, dead) {
-    if (!S.hero) return;
+    stoneUp = null; if (!S.hero) return;
     const v = S.hero.vitals = S.hero.vitals || cleanVitals(null), units = vitalsUnits(), team = partyTeam(), part = units.filter(function (m) { return team.indexOf(m.key) !== -1; });
     list.forEach(function (h) {
       const m = units.find(function (x) { return x.key === h.key; }); if (!m) return;
       const up = h.hp > 0 && hLevel(h.key) > h.level; /* новый уровень восстанавливает всё, как в Classic */
       m.hp = up ? m.maxHp : Math.max(0, h.hp) / h.maxHp * m.maxHp; m.mana = up || !h.maxMana ? m.maxMana : Math.max(0, h.mana) / h.maxMana * m.maxMana; m.meal = {};
     });
+    const stone = dead && stoneAid(part, dead);
     const aid = B.partyAid(part.map(function (m) { return m.hero; }), part);
     if (dead && aid.some(function (a) { return a.act === 'return' && part[a.target].key === 'me'; })) spiritLeave();
-    vitalsAid = S.hero.spirit ? spiritText() : aidText(aid, function (n) { return heroName(part[n].key) || B.CLASSES[part[n].hero.cls].name; });
+    if (S.hero.spirit) stoneUp = stone;
     vitalsAte = {}; v.at = Date.now(); if (S.hero.spirit) vitalsKeep(units); else vitalsPass(units, 0); S.hero.vitals.at = v.at; save();
   }
-  function vitalsAfterBattle(state) { if (state && !state.test) vitalsAfter(state.heroes.filter(function (h) { return h.pkey; }).map(function (h) { return { key: h.pkey, level: h.level, hp: h.hp, maxHp: h.maxHp, mana: h.mana, maxMana: h.maxMana }; }), !run && state.result === 'lose' && state.heroes.every(function (h) { return h.hp <= 0 || h.dummy; })); }
+  function vitalsAfterBattle(state) { if (state && !state.test) vitalsAfter(state.heroes.filter(function (h) { return h.pkey; }).map(function (h) { return { key: h.pkey, level: h.level, hp: h.hp, maxHp: h.maxHp, mana: h.mana, maxMana: h.maxMana }; }), state.result === 'lose' && state.heroes.every(function (h) { return h.hp <= 0 || h.dummy; }) && state.heroes); }
   /* Выход из подземелья между комнатами или пропущенный забег: здоровье последней комнаты. */
   function vitalsAfterRun() { if (run && run.carry) vitalsAfter(run.carry.map(function (c, n) { return Object.assign({ key: run.party[n].key, level: run.party[n].level }, c, run.state === 'wipe' ? { hp: 0 } : null); })); }
   function vitalsLevelUp(k) { if (S.hero.vitals) delete S.hero.vitals.who[k]; }
@@ -121,12 +122,12 @@
   }
   function vitalsPart(el, units) {
     const kind = el.dataset.vitals; let m = units.find(function (x) { return x.key === (el.dataset.key || 'me'); }); if (!m) return '';
-    if (S.hero.spirit) { if (kind === 'after') return '<p>' + esc(vitalsAid) + '</p>'; m = Object.assign({}, m, { hp: 1, mana: 0 }); } /* у духа, как в Classic, 1 здоровья; половина — когда встанет */
+    if (S.hero.spirit) { if (kind === 'after') return ''; m = Object.assign({}, m, { hp: 1, mana: 0 }); } /* у духа, как в Classic, 1 здоровья; половина — когда встанет */
     if (kind === 'head') return vitalsBars(m, true) + '<span class="vit-food">' + mealStock(m) + '</span>';
     if (kind === 'card') return vitalsBars(m, true) + '<span class="vit-food">' + mealBuffs(m) + '</span>';
     if (kind === 'mini') return vitalsBars(m, false);
     const ate = Object.keys(vitalsAte).map(function (id) { return '«' + mealItem(+id).name + '» ×' + vitalsAte[id]; });
-    return (vitalsAid ? '<p>' + esc(vitalsAid) + '</p>' : '') + units.filter(function (x) { return partyTeam().indexOf(x.key) !== -1 && (x.key === 'me' || !B.recovery.full(x)); }).map(function (x) {
+    return units.filter(function (x) { return partyTeam().indexOf(x.key) !== -1 && (x.key === 'me' || !B.recovery.full(x)); }).map(function (x) {
       return '<div class="vit-row"><b>' + esc(heroName(x.key) || B.CLASSES[x.hero.cls].name) + '</b>' + vitalsBars(x, true) + mealBuffs(x) + '</div>'; }).join('') +
       (ate.length ? '<p>Из сумки: ' + esc(ate.join(', ')) + '</p>' : '');
   }

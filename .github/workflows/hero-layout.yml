@@ -25,7 +25,7 @@ jobs:
           - part: live-dungeons
             tests: test_live_battle_browser test_dungeon_aid_browser test_deadmines_browser
           - part: party
-            tests: test_party_of_three_browser test_player_guidance_browser test_spirit_browser
+            tests: test_party_of_three_browser test_player_guidance_browser test_spirit_browser test_dungeon_death_browser
           - part: layout-battle
             tests: test_hero_layout test_battle_screen_browser test_druid_forms_browser test_rogue_travel_browser test_cast_bar_browser
           - part: card-summary-spec
