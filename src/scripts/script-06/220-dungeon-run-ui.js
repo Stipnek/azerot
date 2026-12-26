@@ -104,7 +104,7 @@
         const owned=inventoryCount(S.hero.items,id)>0,on=owned&&gearWornKeys(S.hero,item).length>0,gear=item.kind==='gear',wear=gear&&canEquipQuestGear(S.hero,item);
         const lines=questLootLines(S.hero,item).filter(line=>line[1]!=='r'&&line[1]!=='n').map(line=>line[0]);
         const [note,cls]=on?['Уже надето','n']:owned?['Уже есть в сумке','n']:!gear?['Можно продать торговцу','n']:!wear?['Для другого класса, можно продать','r']:level>=(item.requiredLevel||0)?['Подходит вашему герою','g']:['Подходит, но нужен уровень '+item.requiredLevel,'r'];
-        p.innerHTML='<span class="ui-slot" aria-hidden="true">'+azItemIconHtml(item)+'</span><span class="ui-name"><b style="color:'+esc(item.color)+'">'+esc(item.name)+(count>1?' ×1–'+count:'')+'</b>'+['Шанс '+dmChance(chance),...lines].map(line=>'<small>'+esc(line)+'</small>').join('')+'<small class="'+cls+'">'+esc(note)+'</small></span>';details.append(p);
+        p.innerHTML='<span class="ui-slot" aria-hidden="true">'+azItemIconHtml(item)+gearMarkHtml(gearMark(S.hero,item))+'</span><span class="ui-name"><b style="color:'+esc(item.color)+'">'+esc(item.name)+(count>1?' ×1–'+count:'')+'</b>'+['Шанс '+dmChance(chance),...lines].map(line=>'<small>'+esc(line)+'</small>').join('')+'<small class="'+cls+'">'+esc(note)+'</small></span>';details.append(p);
       }
       const world=dmWorldLoot(k);if(world.length){const p=document.createElement('p');p.className='hint';p.textContent='Из общей добычи мира: '+world.map(([name,chance])=>name+' вещь — '+dmChance(chance)).join(', ')+'.';details.append(p);}
       loot.append(details);

@@ -56,6 +56,15 @@ with sync_playwright() as p:
         turn_in(); row(toast, KNIFE).locator('[data-loot-open]').click(); tip.wait_for(); assert 'Острый кухонный нож' in tip.inner_text() and not toast.count(); pg.wait_for_timeout(300); shot('notice-card')
         assert tip.locator('button', has_text='Надеть').count() == 1; cross.click(); assert not gear.count() and pg.locator('#w-map').is_visible(), 'back on the map'
 
+        # the arrow (owner 2026-12-26): green up for a better thing, red down for a worse one — in the notice, in the bag, at the merchant; nothing on the cloth
+        marks = lambda root, css: root.locator(css).evaluate_all("n=>n.map(x=>{const m=x.querySelector('.ui-cmp');return m?m.className.replace('ui-cmp ','')+getComputedStyle(m).color:''})")
+        UP, DOWN = 'uprgb(30, 255, 0)', 'downrgb(255, 90, 74)'
+        enter(hero(q={'wf_stew1': 3, 'wf_stew2': 2}, qprog={'wf_stew2': [3, 3, 3, 3]}, items={str(REAVER): 1, str(THIEF): 1, str(GLOVES): 1, str(MITTS): 1}, gear={'mainhand': REAVER, 'offhand': THIEF, 'hands': GLOVES}))
+        pick_quest(pg, 'wf_stew2'); pg.locator('#q-turn').click(); toast.wait_for(); pg.wait_for_timeout(450); shot('arrows-notice')
+        assert DOWN in marks(toast, '[data-loot]'), marks(toast, '[data-loot]')
+        toast.locator('[data-loot-open]').first.click(); tip.wait_for(); pg.wait_for_timeout(300); shot('arrows-bag')
+        cell = gear.locator('.az-cb-slot[data-item-id="%d"]' % MITTS); assert marks(gear, '.az-cb-slot[data-item-id="%d"]' % MITTS) == [DOWN] and 'хуже надетого' in cell.get_attribute('aria-label'), marks(gear, '.az-cb-slot'); cross.click()
+
         # between the rooms: the worse of two hands; the same health from the button and from the bag
         res = pg.locator('#result:not([hidden])'); start = []
         for how in ('button', 'bag'):
