@@ -430,10 +430,10 @@
     return row;
   }
   /* Кто торгует. Провизию в Classic продаёт трактирщик: его имя — из заданий зоны, где стоит герой (npc в src/quests/zones). Русских имён
-     оружейников и бронников в данных игры нет, как и трактирщиков остальных зон: там прежняя вывеска. */
+     оружейников и бронников в данных игры нет, как и трактирщиков остальных зон: там просто «Торговец». */
   function vendorSeller() {
     const keeper = vendorTab === 'food' && QUESTS.find(function (q) { return /^трактирщик /.test(q.npc || '') && PLACES[q.t] && PLACES[q.t].z === heroZone(); });
-    return keeper ? keeper.npc[0].toUpperCase() + keeper.npc.slice(1) : 'Торговец Златоземья';
+    return keeper ? keeper.npc[0].toUpperCase() + keeper.npc.slice(1) : heroZone() === 'elwynn' ? 'Торговец Златоземья' : 'Торговец';
   }
   function vendorSaleRender(message){
     /* Каркас окна; вкладки Снаряжение/Провизия/Продажа/Выкуп под рамкой, как вкладки «Торговец»/«Выкуп» в WoW. Продажа — vendorAct (vendorSavePending=!saved). */

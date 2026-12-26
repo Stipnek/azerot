@@ -153,10 +153,10 @@ def gear(browser, name, viewport):
 
 
 def provisions(browser, name, viewport):
-    for zone, at, seller in (('elwynn', 'goldshire', 'Трактирщик Фарли'), ('duskwood', 'dw_town', 'Трактирщик Смиттс'), ('westfall', 'sentinel', 'Торговец Златоземья')):
+    for zone, at, seller in (('elwynn', 'goldshire', 'Трактирщик Фарли'), ('duskwood', 'dw_town', 'Трактирщик Смиттс'), ('westfall', 'sentinel', 'Торговец')):
         pg = enter(browser, viewport, zone=zone, at=at)
         open_vendor(pg)
-        expect(pg.locator('.az-mf-title')).to_have_text('Торговец Златоземья')
+        expect(pg.locator('.az-mf-title')).to_have_text('Торговец Златоземья' if zone == 'elwynn' else 'Торговец')
         tab(pg, 'food')
         expect(pg.locator('.az-mf-title')).to_have_text(seller)
         assert pg.locator('dialog.az-mf-dialog').get_attribute('aria-label') == seller
