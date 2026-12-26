@@ -184,6 +184,7 @@
    "elite": true,
    "enemies": [
     "ar_shaman",
+    "ar_mauler",
     "ar_mauler"
    ],
    "enrage": {
@@ -357,6 +358,7 @@
    "elite": true,
    "enemies": [
     "ar_marez",
+    "ar_prowler",
     "ar_prowler"
    ],
    "enrage": {
@@ -1054,6 +1056,10 @@
   "cl_stars3": {
    "classicXp": 1500,
    "enemies": [
+    "insaneGhoul",
+    "insaneGhoul",
+    "insaneGhoul",
+    "insaneGhoul",
     "insaneGhoul"
    ],
    "enrage": {
@@ -2400,6 +2406,8 @@
    "enemies": [
     "goldtooth",
     "koboldTunneler",
+    "koboldTunneler",
+    "koboldTunneler",
     "koboldTunneler"
    ],
    "enrage": {
@@ -2559,7 +2567,11 @@
    "classicXp": 880,
    "elite": true,
    "enemies": [
-    "hogger"
+    "hogger",
+    "riverpawOutrunner",
+    "riverpawOutrunner",
+    "riverpawRunt",
+    "riverpawRunt"
    ],
    "enrage": {
     "after": 100,
@@ -2666,6 +2678,7 @@
    "elite": true,
    "enemies": [
     "lm_choksul",
+    "lm_brute",
     "lm_brute"
    ],
    "enrage": {
@@ -3291,6 +3304,8 @@
    "enemies": [
     "fangore",
     "shadowhideWarrior",
+    "shadowhideWarrior",
+    "shadowhideBrute",
     "shadowhideBrute"
    ],
    "enrage": {
@@ -3387,7 +3402,11 @@
   "rr_howler": {
    "classicXp": 2000,
    "enemies": [
-    "yowler"
+    "yowler",
+    "redridgeMystic",
+    "redridgeMystic",
+    "redridgeMystic",
+    "redridgeMystic"
    ],
    "enrage": {
     "after": 150,
@@ -3532,6 +3551,8 @@
    "enemies": [
     "morganth",
     "shadowServant",
+    "shadowServant",
+    "shadowServant",
     "shadowServant"
    ],
    "enrage": {
@@ -3569,6 +3590,8 @@
    "classicXp": 2300,
    "elite": true,
    "enemies": [
+    "blackrockShadowcaster",
+    "blackrockShadowcaster",
     "blackrockShadowcaster"
    ],
    "enrage": {
@@ -3933,6 +3956,7 @@
    "elite": true,
    "enemies": [
     "st_lord",
+    "st_mauler",
     "st_mauler"
    ],
    "enrage": {
@@ -4039,7 +4063,9 @@
    "classicXp": 5350,
    "elite": true,
    "enemies": [
-    "st_bangalash"
+    "st_bangalash",
+    "st_shadowmaw",
+    "st_shadowmaw"
    ],
    "enrage": {
     "after": 150,
@@ -4060,6 +4086,8 @@
    "enemies": [
     "st_kurzen_boss",
     "st_guard",
+    "st_guard",
+    "st_subchief",
     "st_subchief"
    ],
    "enrage": {
@@ -4098,6 +4126,7 @@
    "elite": true,
    "enemies": [
     "st_maizoth",
+    "st_mauler",
     "st_mauler"
    ],
    "enrage": {
@@ -4189,7 +4218,9 @@
    "classicXp": 3150,
    "elite": true,
    "enemies": [
-    "st_bhagthera"
+    "st_bhagthera",
+    "st_shadowmaw",
+    "st_shadowmaw"
    ],
    "enrage": {
     "after": 150,
@@ -4282,7 +4313,9 @@
    "classicXp": 3600,
    "elite": true,
    "enemies": [
-    "st_tethis"
+    "st_tethis",
+    "st_stalker",
+    "st_stalker"
    ],
    "enrage": {
     "after": 150,
@@ -4775,7 +4808,8 @@
    "classicXp": 1550,
    "elite": true,
    "enemies": [
-    "wf_foreman"
+    "wf_foreman",
+    "wf_undeadMiner"
    ],
    "enrage": {
     "after": 150,
@@ -4813,6 +4847,8 @@
    "enemies": [
     "oldMurkEye",
     "murlocTidehunter",
+    "murlocTidehunter",
+    "murlocOracle",
     "murlocOracle"
    ],
    "enrage": {
@@ -5394,6 +5430,8 @@
    "enemies": [
     "wt_nekrosh",
     "wt_dmcenturion",
+    "wt_dmcenturion",
+    "wt_dmshadow",
     "wt_dmshadow"
    ],
    "enrage": {
