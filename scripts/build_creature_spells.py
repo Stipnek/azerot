@@ -83,6 +83,7 @@ POWERS = {0: 'mana', 1: 'rage', 2: 'focus', 3: 'energy'}  # spell_template.power
 # a creature casts energy, focus and rage spells without that power, and mana spells without mana when it has none (warrior class); only a
 # creature with mana (classlevelstats, src/core/classic-stats.js) pays mana. MaNGOS Zero checks every cost (Morgan would never gouge).
 MECHANIC_KNOCKOUT = 14  # Gouge: «incapacitated», broken by damage (SpellCategories.Mechanic)
+AURA_INTERRUPT_DAMAGE = 0x2  # spell_template.auraInterruptFlags: damage taken ends the aura (Sleep, Crystal Flash)
 MECHANIC_BANISH = 18  # Banish: its own diminishing group (SpellEntry.cpp GetDiminishingReturnsGroupForSpell DIMINISHING_BANISH, DRTYPE_PLAYER)
 ALL_SCHOOLS = 127  # school mask of every school (SPELL_SCHOOL_MASK_ALL)
 # spell_template.attributes SPELL_ATTR_SCALES_WITH_CREATURE_LEVEL (SpellCaster.cpp CalculateSpellEffectValue): the amount x melee damage
@@ -397,7 +398,7 @@ SPELL_BUILD_MAX = 5875  # 1.12.1: the spell_template row of the highest build no
 def snapshot_spell(t, socket, sid):
     eff = [f'{c}{n}' for n in (1, 2, 3) for c in ('effect', 'effectApplyAuraName', 'effectBasePoints', 'effectBaseDice', 'effectDieSides', 'effectDicePerLevel', 'effectRealPointsPerLevel',
                                                     'effectAmplitude', 'effectTriggerSpell', 'effectMiscValue', 'effectImplicitTargetA', 'effectImplicitTargetB', 'effectMultipleValue', 'effectRadiusIndex', 'effectChainTarget', 'dmgMultiplier')]
-    cols = ['name', 'school', 'dispel', 'mechanic', 'dmgClass', 'attributes', 'attributesEx', 'attributesEx2', 'customFlags', 'castingTimeIndex', 'durationIndex',
+    cols = ['name', 'school', 'dispel', 'mechanic', 'dmgClass', 'attributes', 'attributesEx', 'attributesEx2', 'customFlags', 'auraInterruptFlags', 'castingTimeIndex', 'durationIndex',
             'rangeIndex', 'powerType', 'manaCost', 'baseLevel', 'spellLevel', 'maxLevel', 'procFlags', 'procChance', 'procCharges', 'stackAmount'] + eff
     rows = sql(socket, f'select {", ".join(cols)} from spell_template where entry = {sid} and build <= {SPELL_BUILD_MAX} order by build desc limit 1')
     if not rows:
@@ -426,7 +427,7 @@ def snapshot_spell(t, socket, sid):
         'behind': (n['attributesEx2'] == 0x100000 and n['attributesEx'] & 0x200 == 0x200) or bool(n['customFlags'] & 0x40),  # SpellEntry.h IsFromBehindOnlySpell
         'dispel': n['dispel'], 'mechanic': n['mechanic'], 'defense': n['dmgClass'], 'mana': n['manaCost'], 'powerType': n['powerType'],
         'levels': [n['baseLevel'], n['spellLevel'], n['maxLevel']], 'procChance': n['procChance'], 'procCharges': n['procCharges'], 'procMask': n['procFlags'],
-        'stack': n['stackAmount'], 'effects': effects,
+        'stack': n['stackAmount'], **({'wakes': True} if n['auraInterruptFlags'] & AURA_INTERRUPT_DAMAGE else {}), 'effects': effects,
     }
 
 
@@ -514,13 +515,16 @@ def typed_effects(sid, d, snap):
                 if len(hits) != 1 or len(tr['effects']) != 1:
                     raise SystemExit(f'spell {sid}: periodic trigger of {e["trigger"]} that does more than damage')
                 h = hits[0]
+                if h['targets'] == AREA_AROUND_CASTER:  # Fire Shield: burns those around its bearer, not the bearer
+                    out.append({'type': 'pulse', 'spell': e['trigger'], 'every': e['period'] / 1000, 'secs': secs})
+                    continue
                 x.update(bp=h['bp'], die=h['die'], perLevel=h['perLevel'], levels=tr['levels'], period=e['period'] / 1000)
             elif kind in ('dot', 'hot'):
                 x.update(pts, period=e['period'] / 1000)
                 if e['aura'] == 53:  # SPELL_AURA_PERIODIC_LEECH: the caster is healed by the damage dealt (Draw of Thistlenettle)
                     x['leech'] = True
             elif kind == 'stun':
-                x['breakOnDamage'] = d['mechanic'] == MECHANIC_KNOCKOUT
+                x['breakOnDamage'] = d['mechanic'] == MECHANIC_KNOCKOUT or d.get('wakes', False)
                 if d['mechanic'] == MECHANIC_BANISH:
                     x['group'] = 'banish'
             elif kind == 'immune':  # SPELL_AURA_SCHOOL_IMMUNITY: with a stun of the same spell, Banish (out of the fight, no damage)
@@ -678,15 +682,19 @@ def spell_icon(sid, icons={}):
     return icons[str(sid)]
 
 
+def wowhead_icon(sid):
+    """Icon name in the Wowhead Classic tooltip, None for its placeholder (curl: the proxy refuses Python's downloader)."""
+    out = subprocess.run(['curl', '-s', '--max-time', '20', f'https://nether.wowhead.com/classic/tooltip/spell/{sid}?locale=0'], capture_output=True, text=True, check=True).stdout
+    icon = json.loads(out)['icon']
+    return None if icon == 'classic_temp' else icon
+
+
 def fetch_icons():
-    """Icon names of the snapshotted spells that the icon file lacks, from the Wowhead Classic tooltip (curl: the proxy refuses Python's downloader)."""
-    import subprocess
+    """Icon names of the snapshotted spells that the icon file lacks."""
     data = json.loads(ICONS.read_text(encoding='utf-8'))
     for sid in json.loads(SNAPSHOT.read_text(encoding='utf-8'))['spells']:
         if sid not in data['icons']:
-            out = subprocess.run(['curl', '-s', '--max-time', '20', f'https://nether.wowhead.com/classic/tooltip/spell/{sid}?locale=0'], capture_output=True, text=True, check=True).stdout
-            icon = json.loads(out)['icon']
-            data['icons'][sid] = None if icon == 'classic_temp' else icon
+            data['icons'][sid] = icon = wowhead_icon(sid)
             print(f'spell {sid}: {icon} (vendor it: python3 scripts/icon_assets.py --fetch {icon})')
     data['icons'] = dict(sorted(data['icons'].items(), key=lambda kv: int(kv[0])))
     ICONS.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')

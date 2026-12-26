@@ -7,12 +7,13 @@ Files: wow.zamimg.com/sound-ids by FileDataID, bytes unchanged. Not wired into t
 Output: scripts/data/classic-spell-sounds.json
   skills:    ability id -> {spell, sounds: {event: [FileDataID, ...]}} (several files of one event are variants: play one at random)
   items:     item id of a consumable slot -> {spell, sounds}
+  mounts:    mount of a flight -> {display, fly: the flight animation, sounds: {flap, glide}}
   creatures: Classic spell id -> {event: [...]}
   silent:    abilities without a sound in Classic;  files: FileDataID -> seconds
   events: precast (while casting, looped), cast (release), missile (in flight, looped), impact, aura (while it lasts), channel, area
 and src/assets/audio/spells/<FileDataID>.ogg
 
-Run (network, node, ffprobe):  mkdir D; for t in SpellVisual SpellVisualKitEffect SpellVisualEvent SoundKitEntry SpellXSpellVisual SpellVisualMissile;
+Run (network, node, ffprobe):  mkdir D; for t in SpellVisual SpellVisualKitEffect SpellVisualEvent SoundKitEntry SpellXSpellVisual SpellVisualMissile CreatureDisplayInfo CreatureModelData CreatureSoundData;
   do curl -s "https://wago.tools/db2/$t/csv?build=1.15.9.71313" -o D/$t.csv; done;  python3 scripts/build_classic_spell_sounds.py D 1.15.9.71313
 World of Warcraft sounds are copyright Blizzard Entertainment (src/assets/audio/NOTICE.md); no licence is granted.
 """
@@ -40,6 +41,11 @@ SPELL.update(hshock=25912, immotrap=13797, freezetrap=3355, frosttrap=13810, exp
 
 # The use spell of every item of the consumable slots that is used up in a battle (item -> spell, Wowhead Classic, 2026-12-24)
 ITEMS = {118: 439, 858: 440, 929: 441, 1710: 2024, 3928: 4042, 2455: 437, 3385: 438, 3827: 2023, 6149: 11903, 9144: 11387, 1127: 2120, 1322: 7396, 1191: 5917, 1434: 13424}
+ITEMS[6948] = 8690  # the hearthstone, used on the map (script-06/189)
+
+# Mounts on the map: the gryphon of the Alliance flights, CreatureDisplayInfo 1147 (model 124290). fly: the variants of its flight (animation 135 of the M2, same build):
+# length, frequency of 32767, how many times in a row, and the ms of its sound events — $WNG (wing flap) and $WGG (wing glide). Read from the file by hand.
+MOUNTS = {'gryphon': {'display': 1147, 'fly': [{'ms': 1500, 'frequency': 26214, 'repeat': [1, 5], 'flap': [600, 1334]}, {'ms': 3000, 'frequency': 6553, 'repeat': [1, 3], 'glide': [0]}]}}
 
 
 def main(folder, build):
@@ -76,14 +82,20 @@ def main(folder, build):
     missing = [i for i, x in quest.items() if x.get('consumable', {}).get('type') in ('potion', 'use') and int(i) not in ITEMS]
     if missing: raise SystemExit('no spell for the items %s, add them to ITEMS' % missing)
     items = {str(i): {'spell': spell, 'sounds': sounds(spell)} for i, spell in ITEMS.items()}
-    ids = sorted({f for s in [x['sounds'] for x in list(skills.values()) + list(items.values())] + list(creatures.values()) for v in s.values() for f in v})
+    display, model, voice = ({r['ID']: r for r in rd(t)} for t in ('CreatureDisplayInfo', 'CreatureModelData', 'CreatureSoundData'))
+    mounts = {}
+    for k, m in MOUNTS.items():
+        d = display[str(m['display'])]
+        own = voice[d['SoundID'] if d['SoundID'] != '0' else model[d['ModelID']]['SoundID']]
+        mounts[k] = dict(m, sounds={e: [int(f['FileDataID']) for f in entry[own[c]]] for e, c in (('flap', 'SoundWingFlapID'), ('glide', 'SoundWingGlideID'))})
+    ids = sorted({f for s in [x['sounds'] for x in list(skills.values()) + list(items.values()) + list(mounts.values())] + list(creatures.values()) for v in s.values() for f in v})
     AUDIO.mkdir(parents=True, exist_ok=True); files = {}
     for f in ids:
         path = AUDIO / (str(f) + '.ogg')
         if not path.is_file() and not any(subprocess.run(['curl', '-sf', '-m', '60', '-o', str(path), 'https://wow.zamimg.com/sound-ids/%s/enus/%d/%d/%d.ogg' % (src, f % 256, f, f)]).returncode == 0 for src in ('live', 'classic')):
             raise SystemExit('%d: not on wow.zamimg.com' % f)
         files[str(f)] = round(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(path)], capture_output=True, text=True, check=True).stdout), 2)
-    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-23', 'skills': skills, 'silent': silent, 'items': items, 'creatures': creatures, 'files': files}
+    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-23', 'skills': skills, 'silent': silent, 'items': items, 'mounts': mounts, 'creatures': creatures, 'files': files}
     rows = lambda d: '{\n' + ',\n'.join('  %s: %s' % (json.dumps(k), json.dumps(v, separators=(',', ':'))) for k, v in d.items()) + '\n }'
     OUT.write_text('{\n' + ',\n'.join(' %s: %s' % (json.dumps(k), rows(v) if isinstance(v, dict) else json.dumps(v)) for k, v in data.items()) + '\n}\n', encoding='utf-8')
     print({i: x['sounds'] for i, x in items.items()})

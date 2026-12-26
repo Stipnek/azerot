@@ -71,6 +71,11 @@ with sync_playwright() as p:
         return enter, window, row, landed, at
     phone = page(viewport={'width': 390, 'height': 844}, device_scale_factor=2); run(phone, 'phone')
     pc = page(viewport={'width': 1366, 'height': 768}); run(pc, 'pc')
+    # the wings (a flap is .75 s, a glide 4; browsers read the length of an ogg a little differently): flaps while the gryphon flies, none after «Пропустить»
+    loud = page(viewport={'width': 390, 'height': 844}); loud.evaluate(SEED.replace('sound:false', 'sound:true'), {'h': hero(flights=SOME), 'k': KEY}); loud.reload(wait_until='load'); loud.locator('#pa-enter').click(); loud.locator('#sel-enter').click(); loud.locator('#bnav').wait_for(state='visible')
+    loud.evaluate("()=>{Math.random=()=>.1;window.__flap=0;const P=AudioBufferSourceNode.prototype,a=P.start;P.start=function(){if(this.buffer.duration<1)__flap++;return a.apply(this,arguments)}}")
+    loud.locator('#az-services-toggle').click(); loud.locator('#az-services-menu .az-svc-action', has_text='Полёты').click(); assert loud.evaluate('()=>__flap') == 0; loud.locator('[data-fly="lm_thelsamar"]').click(); loud.wait_for_function('()=>__flap>=3', timeout=8000)
+    loud.locator('#wm-cap [data-walkskip]').click(); n = loud.evaluate('()=>__flap'); loud.wait_for_timeout(2000); assert loud.evaluate('()=>__flap') == n, 'silent on the ground'
     # every point is open: the list fits the narrow phone and the landscape one
     for w, h in ((320, 568), (844, 390)):
         phone.set_viewport_size({'width': w, 'height': h}); phone.evaluate(SEED, {'h': hero(flights={k: 1 for k in POINTS}), 'k': KEY}); phone.reload(wait_until='load'); phone.locator('#pa-enter').click(); phone.locator('#sel-enter').click()

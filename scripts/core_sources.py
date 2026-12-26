@@ -58,7 +58,7 @@ def spell_sounds(root):
         if raw[:4] != b'OggS':
             raise ValueError('Spell sound must be Ogg: ' + name)
         files[name] = 'data:audio/ogg;base64,' + base64.b64encode(raw).decode('ascii')
-    return json.dumps({'skills': table['skills'], 'items': table['items'], 'creatures': table['creatures'], 'files': files}, separators=(',', ':')).encode()
+    return json.dumps({'skills': table['skills'], 'items': table['items'], 'mounts': table['mounts'], 'creatures': table['creatures'], 'files': files}, separators=(',', ':')).encode()
 
 # Classic weapon blows (script-06/175), ambience and zone music (script-03): the tables of scripts/data and only the files they use.
 def sound_files(root, folder, ids):
@@ -84,9 +84,9 @@ def battle_sounds(root):
 
 def place_sounds(root):
     table = json.loads((Path(root) / 'scripts/data/classic-battle-sounds.json').read_text(encoding='utf-8'))
-    zones = {k: {'day': z['day'][0], 'night': z['night'][0], 'music': z['music']} for k, z in table['zones'].items()}
+    zones = {k: {**{time: z[time][0] for time in ('day', 'night') if z[time]}, 'music': z['music']} for k, z in table['zones'].items()}
     music = {mood: {time: [f for f in m[time] if f in m['files']] for time in ('day', 'night')} for mood, m in table['music'].items() if m['files']}
-    files = sound_files(root, 'ambience', {z[time] for z in zones.values() for time in ('day', 'night')})
+    files = sound_files(root, 'ambience', {z[time] for z in zones.values() for time in ('day', 'night') if time in z})
     files.update(sound_files(root, 'music', {f for m in music.values() for ids in m.values() for f in ids}))
     return json.dumps({'zones': zones, 'music': music, 'files': files}, separators=(',', ':')).encode()
 

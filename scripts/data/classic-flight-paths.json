@@ -1,9 +1,7 @@
 {
- "note": "Flight points of the game as in Classic 1.12, by hand. points: place of a zone file -> taxi_nodes.id; home: races that know the point from the start (their capital, InitTaxiNodes of the server). paths: direct flights TaxiPath.dbc, columns FromTaxiNode, ToTaxiNode, Cost (copper); the price depends on the direction. The client table itself was closed on 2026-12-26: the rows are read from pages that quote it (sources), so a row carries the letters of its sources. When the table is at hand, put its numbers here and run scripts/build_flight_paths.py. A flight without a price is not offered.",
+ "note": "Flight points of the game as in Classic 1.12, by hand. points: place of a zone file -> taxi_nodes.id; home: races that know the point from the start (their capital, InitTaxiNodes of the server). paths: direct flights TaxiPath.dbc, columns FromTaxiNode, ToTaxiNode, Cost (copper); the price depends on the direction. Every row is read from the client table (source c) and all the direct flights between these points are here. A flight without a price is not offered.",
  "sources": {
-  "k": "keldurn.com/en/classic/map (TaxiNodes and TaxiPath of the 1.12 client), read through search excerpts 2026-12-26",
-  "w": "warcraft.wiki.gg and wowpedia Flight_path/Eastern_Kingdoms (a later version of the game), search excerpts 2026-12-26",
-  "f": "metabot.gg, foreverquestlog.com (WoW Forever), search excerpts 2026-12-26"
+  "c": "TaxiPath of the Classic client 1.13.0.28211, https://wago.tools/db2/TaxiPath/csv?build=1.13.0.28211, 2026-12-26 (the oldest build there; 1.12.1.5875 is not served). Same rows in 1.13.2, 1.13.7, 1.14.0, 1.15.8; the 27 path ids VMaNGOS names for 1.12 are the same"
  },
  "points": {
   "ew_stormwind": {"node": 2, "home": ["human"]},
@@ -18,15 +16,15 @@
   "st_booty": {"node": 19}
  },
  "paths": [
-  [2, 4, 110, "kw"], [2, 5, 210, "kw"], [2, 6, 50, "kw"], [2, 12, 330, "kw"], [2, 19, 630, "kw"],
-  [4, 2, 110, "wf"], [4, 5, 210, "wf"], [4, 12, 330, "wf"], [4, 19, 630, "wf"],
-  [5, 2, 210, "w"], [5, 4, 110, "wf"], [5, 12, 330, "wf"],
-  [6, 2, 50, "kw"], [6, 7, 330, "kw"], [6, 8, 110, "kw"], [6, 14, 330, "k"], [6, 16, 530, "kw"],
-  [7, 6, 330, "kw"], [7, 8, 110, "kw"], [7, 14, 330, "k"], [7, 16, 530, "kw"],
-  [8, 6, 110, "wf"], [8, 7, 330, "wf"], [8, 16, 530, "wf"],
-  [12, 2, 330, "wf"], [12, 4, 110, "wf"], [12, 5, 210, "wf"], [12, 19, 630, "wf"],
-  [14, 6, 330, "k"], [14, 7, 330, "k"], [14, 16, 530, "k"],
-  [16, 6, 530, "wf"], [16, 7, 330, "wf"], [16, 8, 110, "wf"], [16, 14, 330, "f"],
-  [19, 2, 630, "kw"], [19, 4, 530, "kf"], [19, 12, 330, "w"]
+  [2, 4, 110, "c"], [2, 5, 210, "c"], [2, 6, 50, "c"], [2, 12, 330, "c"], [2, 19, 630, "c"],
+  [4, 2, 110, "c"], [4, 5, 210, "c"], [4, 12, 330, "c"], [4, 19, 630, "c"],
+  [5, 2, 210, "c"], [5, 4, 110, "c"], [5, 12, 330, "c"],
+  [6, 2, 50, "c"], [6, 7, 330, "c"], [6, 8, 110, "c"], [6, 14, 330, "c"], [6, 16, 530, "c"],
+  [7, 6, 330, "c"], [7, 8, 110, "c"], [7, 14, 330, "c"], [7, 16, 530, "c"],
+  [8, 6, 110, "c"], [8, 7, 330, "c"], [8, 16, 530, "c"],
+  [12, 2, 330, "c"], [12, 4, 110, "c"], [12, 5, 210, "c"], [12, 19, 630, "c"],
+  [14, 6, 330, "c"], [14, 7, 330, "c"], [14, 16, 530, "c"],
+  [16, 6, 530, "c"], [16, 7, 330, "c"], [16, 8, 110, "c"], [16, 14, 330, "c"],
+  [19, 2, 630, "c"], [19, 4, 530, "c"], [19, 12, 330, "c"]
  ]
 }
