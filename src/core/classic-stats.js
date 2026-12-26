@@ -274,13 +274,10 @@
         perTurn: min * 1.25 * TURN_SECONDS / 2, meleeAP: r[3], real: false };
     }
     const a = creatureAt(key, l), table = CREATURES.classLevel[String(c.unitClass)], near = Math.max(c.minLevel, Math.min(c.maxLevel, l));
-    /* meleeFromClassBase: the template melee is a placeholder (scripts/data/classic-creatures.json says which and why) —
-       the average hit is the class-level formula x DamageMultiplier at the fight level, the template min/max spread kept. */
-    const dmg = c.meleeFromClassBase ? classDamage(table, l, a.attackTime) * c.damageMultiplier / ((a.minDamage + a.maxDamage) / 2)
-      : near === l ? 1 : classDamage(table, l, a.attackTime) / classDamage(table, near, a.attackTime);
+    const dmg = near === l ? 1 : classDamage(table, l, a.attackTime) / classDamage(table, near, a.attackTime);
     const arm = near === l || !table[near - 1][2] ? 1 : table[l - 1][2] / table[near - 1][2];
     return Object.assign(a, { minDamage: a.minDamage * dmg, maxDamage: a.maxDamage * dmg, armor: Math.round(a.armor * arm),
-      perTurn: (a.minDamage + a.maxDamage) / 2 * dmg * TURN_SECONDS / a.attackTime, meleeAP: a.meleeAP !== undefined ? a.meleeAP : c.meleeFromClassBase || near !== l ? table[l - 1][3] : c.meleeAttackPower, real: true });
+      perTurn: (a.minDamage + a.maxDamage) / 2 * dmg * TURN_SECONDS / a.attackTime, meleeAP: a.meleeAP !== undefined ? a.meleeAP : near !== l ? table[l - 1][3] : c.meleeAttackPower, real: true });
   }
 
   /* Unit::CalculateSpellDamage (Unit.cpp): the amount of a creature's spell effect at the caster's level — the level clamped to the

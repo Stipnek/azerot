@@ -1,5 +1,5 @@
 {
- "about": "Which Classic 1.12 creature (MaNGOS Zero creature_template entry) each enemy of the game is. Read by scripts/build_classic_data.py (STAT-01 stage E1, docs/stat-01-design-2026-12-12.md). basis: quest = an objective of that Classic quest (quest_template ReqCreatureOrGOId, checked by the generator); named = a unique NPC of that English name; name = the same Russian name in the MaNGOS Zero ruRU translation; name-en = the English name of the creature our older Russian name stands for. Rule (one for all): every level the enemy is fought at in the game is within levelTolerance of the creature's Classic level range, otherwise the enemy is listed in unmapped with the reason, for the owner to decide in stage E3. body: vmangos = health, damage, attack time, armor and mana are those of VMaNGOS, the reference for 1.12 (scripts/data/vmangos-creature-body.json); without it they are of MaNGOS Zero, whose elites of 20+ hit up to twice as hard (docs/PLAN.md Х31).",
+ "about": "Which Classic 1.12 creature (MaNGOS Zero creature_template entry) each enemy of the game is. Read by scripts/build_classic_data.py (STAT-01 stage E1, docs/stat-01-design-2026-12-12.md). basis: quest = an objective of that Classic quest (quest_template ReqCreatureOrGOId, checked by the generator); named = a unique NPC of that English name; name = the same Russian name in the MaNGOS Zero ruRU translation; name-en = the English name of the creature our older Russian name stands for. Rule (one for all): every level the enemy is fought at in the game is within levelTolerance of the creature's Classic level range, otherwise the enemy is listed in unmapped with the reason, for the owner to decide in stage E3. body: vmangos = health, damage, attack time, armor and mana are those of VMaNGOS, the reference for 1.12 (scripts/data/vmangos-creature-body.json); every elite, every enemy fought only in group quests and what they summon has it; without it (the ordinary enemies) they are of MaNGOS Zero (docs/PLAN.md Х31, docs/evidence/elite-damage-2026-12-26). petOf: a pet that enemy summons, at its master's level.",
  "levelTolerance": 4,
  "creatures": {
   "al_argus": {
@@ -17,7 +17,8 @@
   },
   "al_mage": {
    "entry": 2255,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "al_nagaz": {
    "entry": 2320,
@@ -50,7 +51,8 @@
   "al_warmonger": {
    "entry": 2287,
    "basis": "quest",
-   "quest": 504
+   "quest": 504,
+   "body": "vmangos"
   },
   "ar_axe": {
    "entry": 2554,
@@ -62,7 +64,8 @@
   },
   "ar_conjuror": {
    "entry": 2590,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "ar_courier": {
    "entry": 2714,
@@ -82,11 +85,13 @@
   },
   "ar_falconcrest": {
    "entry": 2597,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "ar_fozruk": {
    "entry": 2611,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "ar_grunt": {
    "entry": 2619,
@@ -111,19 +116,23 @@
   },
   "ar_magus": {
    "entry": 2591,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "ar_marez": {
    "entry": 2783,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "ar_lord": {
    "entry": 2571,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "ar_mauler": {
    "entry": 2569,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "ar_mercenary": {
    "entry": 2589,
@@ -132,7 +141,8 @@
   },
   "ar_otto": {
    "entry": 2599,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "ar_peon": {
    "entry": 2618,
@@ -140,7 +150,8 @@
   },
   "ar_prowler": {
    "entry": 2588,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "ar_raider": {
    "entry": 2595,
@@ -153,11 +164,13 @@
   },
   "ar_shaman": {
    "entry": 2570,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "ar_sleeby": {
    "entry": 2764,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "ar_sorceress": {
    "entry": 2596,
@@ -170,7 +183,8 @@
   },
   "ar_znort": {
    "entry": 2765,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "blackRavager": {
    "entry": 628,
@@ -182,11 +196,13 @@
   },
   "blackrockSentry": {
    "entry": 4065,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "blackrockShadowcaster": {
    "entry": 436,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "blackrockTracker": {
    "entry": 615,
@@ -194,11 +210,13 @@
   },
   "bluegillRaider": {
    "entry": 1418,
-   "basis": "name-en"
+   "basis": "name-en",
+   "body": "vmangos"
   },
   "carrionRecluse": {
    "entry": 949,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "cookie": {
    "entry": 645,
@@ -220,7 +238,8 @@
   },
   "defiasHenchman": {
    "entry": 594,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "defiasSmuggler": {
    "entry": 95,
@@ -232,7 +251,8 @@
   },
   "dw_morladim": {
    "entry": 522,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "ef_lurker": {
    "entry": 732,
@@ -249,23 +269,27 @@
   "eliza": {
    "entry": 314,
    "basis": "named",
-   "meleeFromClassBase": "Melee damage in creature_template (193-249 at 1341 ms) is a placeholder shared by three caster bosses in MaNGOS Zero and CMaNGOS (classic-db z2815); no other source gives it (warcraft.wiki.gg lists only spells). Owner 2026-12-13: use the emulator formula for its level and class."
+   "body": "vmangos"
   },
   "elizaGuard": {
    "entry": 1871,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "fangore": {
    "entry": 703,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "fetidCorpse": {
    "entry": 1270,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "fleshEater": {
    "entry": 3,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "fleshripper": {
    "entry": 1109,
@@ -273,11 +297,13 @@
   },
   "garrick": {
    "entry": 103,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "gathIlzogg": {
    "entry": 334,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "gilnid": {
    "entry": 1763,
@@ -286,7 +312,8 @@
   },
   "goldtooth": {
    "entry": 327,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "greenskin": {
    "entry": 647,
@@ -352,11 +379,13 @@
   },
   "hogger": {
    "entry": 448,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "insaneGhoul": {
    "entry": 511,
-   "basis": "name-en"
+   "basis": "name-en",
+   "body": "vmangos"
   },
   "koboldLaborer": {
    "entry": 80,
@@ -403,7 +432,8 @@
   "lm_brute": {
    "entry": 1180,
    "basis": "quest",
-   "quest": 255
+   "quest": 255,
+   "body": "vmangos"
   },
   "lm_buzzard": {
    "entry": 1194,
@@ -412,7 +442,8 @@
   },
   "lm_choksul": {
    "entry": 1210,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "lm_croc": {
    "entry": 1693,
@@ -425,7 +456,8 @@
   "lm_enforcer": {
    "entry": 1179,
    "basis": "quest",
-   "quest": 255
+   "quest": 255,
+   "body": "vmangos"
   },
   "lm_geomancer": {
    "entry": 1165,
@@ -444,7 +476,8 @@
   "lm_ogre": {
    "entry": 1178,
    "basis": "quest",
-   "quest": 255
+   "quest": 255,
+   "body": "vmangos"
   },
   "lm_oldboar": {
    "entry": 1192,
@@ -481,7 +514,8 @@
   },
   "lm_sooty": {
    "entry": 1225,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "lm_spider": {
    "entry": 1195,
@@ -498,7 +532,8 @@
   },
   "lm_woodspider": {
    "entry": 1185,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "looter": {
    "entry": 590,
@@ -508,23 +543,28 @@
    "entry": 1200,
    "basis": "quest",
    "quest": 55,
-   "meleeFromClassBase": "Melee damage in creature_template (193-249 at 1341 ms) is a placeholder shared by three caster bosses in MaNGOS Zero and CMaNGOS (classic-db z2815); no other source gives it (warcraft.wiki.gg lists only spells). Owner 2026-12-13: use the emulator formula for its level and class."
+   "body": "vmangos"
   },
   "morgan": {
    "entry": 473,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "morganth": {
    "entry": 397,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "morganthMinion": {
    "entry": 2531,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "morganthSuccubus": {
    "entry": 10928,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos",
+   "petOf": "morganth"
   },
   "murloc": {
    "entry": 126,
@@ -536,7 +576,8 @@
   },
   "murlocNetter": {
    "entry": 513,
-   "basis": "name-en"
+   "basis": "name-en",
+   "body": "vmangos"
   },
   "murlocNightcrawler": {
    "entry": 544,
@@ -568,30 +609,36 @@
   "nightbaneRunner": {
    "entry": 205,
    "basis": "quest",
-   "quest": 221
+   "quest": 221,
+   "body": "vmangos"
   },
   "nightbaneTainted": {
    "entry": 920,
    "basis": "quest",
-   "quest": 222
+   "quest": 222,
+   "body": "vmangos"
   },
   "nightbaneVileFang": {
    "entry": 206,
    "basis": "quest",
-   "quest": 222
+   "quest": 222,
+   "body": "vmangos"
   },
   "nightbaneWeaver": {
    "entry": 533,
    "basis": "quest",
-   "quest": 173
+   "quest": 173,
+   "body": "vmangos"
   },
   "nightbaneWorgen": {
    "entry": 898,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "oldMurkEye": {
    "entry": 391,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "pillager": {
    "entry": 589,
@@ -610,15 +657,18 @@
   "plagueSpreader": {
    "entry": 604,
    "basis": "quest",
-   "quest": 58
+   "quest": 58,
+   "body": "vmangos"
   },
   "porcineEntourage": {
    "entry": 390,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "princess": {
    "entry": 330,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "prowler": {
    "entry": 118,
@@ -699,11 +749,13 @@
   },
   "shadowServant": {
    "entry": 819,
-   "basis": "name-en"
+   "basis": "name-en",
+   "body": "vmangos"
   },
   "shadowhideBrute": {
    "entry": 432,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "shadowhideGnoll": {
    "entry": 433,
@@ -711,7 +763,8 @@
   },
   "shadowhideWarrior": {
    "entry": 568,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "shredder": {
    "entry": 642,
@@ -721,12 +774,14 @@
   "skeletalFiend": {
    "entry": 531,
    "basis": "quest",
-   "quest": 57
+   "quest": 57,
+   "body": "vmangos"
   },
   "skeletalHealer": {
    "entry": 787,
    "basis": "quest",
-   "quest": 323
+   "quest": 323,
+   "body": "vmangos"
   },
   "skeletalHorror": {
    "entry": 202,
@@ -736,22 +791,26 @@
   "skeletalMage": {
    "entry": 203,
    "basis": "quest",
-   "quest": 56
+   "quest": 56,
+   "body": "vmangos"
   },
   "skeletalRaider": {
    "entry": 1110,
    "basis": "quest",
-   "quest": 323
+   "quest": 323,
+   "body": "vmangos"
   },
   "skeletalWarder": {
    "entry": 785,
    "basis": "quest",
-   "quest": 323
+   "quest": 323,
+   "body": "vmangos"
   },
   "skeletalWarrior": {
    "entry": 48,
    "basis": "quest",
-   "quest": 56
+   "quest": 56,
+   "body": "vmangos"
   },
   "smite": {
    "entry": 646,
@@ -765,11 +824,13 @@
   },
   "splinterFistWarrior": {
    "entry": 212,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "st_bangalash": {
    "entry": 731,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "st_basilisk": {
    "entry": 689,
@@ -781,7 +842,8 @@
   },
   "st_bhagthera": {
    "entry": 728,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "st_chucky": {
    "entry": 2537,
@@ -829,12 +891,14 @@
   },
   "st_gorlash": {
    "entry": 1492,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "st_guard": {
    "entry": 939,
    "basis": "quest",
-   "quest": 202
+   "quest": 202,
+   "body": "vmangos"
   },
   "st_headshrinker": {
    "entry": 941,
@@ -852,7 +916,8 @@
   },
   "st_kurzen_boss": {
    "entry": 813,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "st_lashtail": {
    "entry": 686,
@@ -861,15 +926,18 @@
   },
   "st_lord": {
    "entry": 680,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "st_maizoth": {
    "entry": 818,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "st_mauler": {
    "entry": 678,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "st_maury": {
    "entry": 2535,
@@ -901,7 +969,8 @@
   },
   "st_oldcroc": {
    "entry": 2635,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "st_panther": {
    "entry": 736,
@@ -959,7 +1028,8 @@
   "st_subchief": {
    "entry": 978,
    "basis": "quest",
-   "quest": 202
+   "quest": 202,
+   "body": "vmangos"
   },
   "st_swash": {
    "entry": 1563,
@@ -967,7 +1037,8 @@
   },
   "st_tethis": {
    "entry": 730,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "st_tiger": {
    "entry": 682,
@@ -994,7 +1065,8 @@
   },
   "stalvan": {
    "entry": 315,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "starvingDireWolf": {
    "entry": 213,
@@ -1011,7 +1083,8 @@
   },
   "tharilzun": {
    "entry": 486,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "timberWolf": {
    "entry": 69,
@@ -1058,11 +1131,13 @@
   "wt_balgaras": {
    "entry": 1364,
    "basis": "named",
-   "meleeFromClassBase": "Melee damage in creature_template (193-249 at 1341 ms) is a placeholder shared by three caster bosses in MaNGOS Zero and CMaNGOS (classic-db z2815); no other source gives it (warcraft.wiki.gg lists only spells). Owner 2026-12-13: use the emulator formula for its level and class."
+   "body": "vmangos"
   },
   "wt_balgarasVoid": {
    "entry": 8996,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos",
+   "petOf": "wt_balgaras"
   },
   "wt_bluegill": {
    "entry": 1024,
@@ -1072,7 +1147,8 @@
   "wt_diron": {
    "entry": 1051,
    "basis": "quest",
-   "quest": 303
+   "quest": 303,
+   "body": "vmangos"
   },
   "wt_dmcenturion": {
    "entry": 1036,
@@ -1094,7 +1170,8 @@
   },
   "wt_dmshadow": {
    "entry": 1038,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "wt_dmswamp": {
    "entry": 1035,
@@ -1139,7 +1216,8 @@
   },
   "wt_nekrosh": {
    "entry": 2091,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "wt_ooze": {
    "entry": 1032,
@@ -1161,7 +1239,8 @@
   "wt_saboteur": {
    "entry": 1052,
    "basis": "quest",
-   "quest": 303
+   "quest": 303,
+   "body": "vmangos"
   },
   "wt_sailor": {
    "entry": 1157,
@@ -1189,7 +1268,8 @@
   "wt_tunneler": {
    "entry": 1053,
    "basis": "quest",
-   "quest": 303
+   "quest": 303,
+   "body": "vmangos"
   },
   "wt_ycroc": {
    "entry": 1417,
@@ -1206,11 +1286,13 @@
   },
   "yowler": {
    "entry": 518,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "zzarcVul": {
    "entry": 300,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "dun_ywolf": {
    "entry": 705,
@@ -1299,7 +1381,8 @@
   },
   "dun_oldbeard": {
    "entry": 1271,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "dun_skull": {
    "entry": 1115,
@@ -1313,7 +1396,8 @@
   },
   "dun_vagashbeast": {
    "entry": 1388,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "dun_mangeclaw": {
    "entry": 1961,
