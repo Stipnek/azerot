@@ -22,6 +22,23 @@ assert.deepEqual(plain(c.run('sellJunk(h)')),{count:0,price:0},'nothing left');
 assert.equal(c.run('buybackList(h).length'),2);while(c.run('buybackList(h).length'))assert.equal(c.run('buyBackItem(h,buybackList(h)[0])'),true);
 assert.equal(c.h.money,1000);assert.equal(c.h.items[1433],3);assert.equal(c.h.items[misc[0].id],6);
 
+/* grey gear better than the worn stays (owner 2026-12-26): an empty cell, more damage a second, more armour; as many as there are cells; by hand it sells */
+{ const add=[[90001,{slot:'mainhand',weaponType:'axe',hand:'Одноручное',dmg:[10,20],speed:2}],[90002,{slot:'mainhand',weaponType:'axe',hand:'Одноручное',dmg:[2,4],speed:2}],[90003,{slot:'chest',armorType:'cloth',armorFlat:50}],
+    [90004,{slot:'chest',armorType:'cloth',armorFlat:5}],[90005,{slot:'finger'}],[90006,{slot:'offhand',shield:true,armorFlat:90}],[90007,{slot:'mainhand',weaponType:'sword',twoHand:true,hand:'Двуручное',dmg:[16,24],speed:4}],
+    [90008,{slot:'feet',armorType:'plate',armorFlat:200}],[90009,{slot:'feet',armorType:'cloth',armorFlat:9,requiredLevel:21}],[90010,{slot:'mainhand',weaponType:'mace',hand:'Одноручное',dmg:[6,10],speed:2}]];
+  const junk=(items,gear,more)=>{const f=fixture(Object.assign({},items,Object.fromEntries(Object.values(gear).map(id=>[id,(items[id]||0)+1]))),{gear,level:19,...more});f.add=add.map(([id,x])=>({id,name:'g'+id,kind:'gear',classic:true,color:'#9d9d9d',price:10,...x}));
+    f.run('gearItems.push(...add)');f.list=()=>Object.fromEntries(plain(f.run('junkItems(h).map(j=>[j.item.id,j.count])')));return f;};
+  assert.deepEqual(junk({90001:2,90002:1},{mainhand:90010}).list(),{90001:1,90002:1},'dps 7.5 against 4 stays once, 1.5 goes');
+  assert.deepEqual(junk({90001:3},{mainhand:90010},{level:20}).list(),{90001:1},'two hands from level 20: two stay');
+  assert.deepEqual(junk({90001:1,90010:2},{mainhand:90007},{level:20}).list(),{90010:2},'against the two-hander (5): 7.5 stays, 4 goes though the off hand is empty');
+  assert.deepEqual(junk({90003:2,90004:1},{chest:1433}).list(),{90003:1,90004:1},'armour 50 and 5 against 13');
+  assert.deepEqual(junk({90004:2},{}).list(),{90004:1},'an empty cell');
+  assert.deepEqual(junk({90005:3},{}).list(),{90005:1},'two fingers');assert.deepEqual(junk({90005:3},{finger1:90005}).list(),{90005:2},'one finger is taken');
+  assert.deepEqual(junk({90006:2},{mainhand:90007}).list(),{90006:1},'a shield for the empty hand under a two-hander');assert.deepEqual(junk({90006:1},{mainhand:90010,offhand:90001},{level:20}).list(),{90006:1},'a shield is no better than a second weapon');
+  assert.deepEqual(junk({90008:1,90009:1},{}).list(),{90008:1,90009:1},'not for the class or the level');
+  const f=junk({90001:2,90003:1,90004:1},{mainhand:90010,chest:1433}),sum=f.run('junkItems(h).reduce((s,j)=>s+j.price,0)');assert.deepEqual([plain(f.run('sellJunk(h)')),f.h.money],[{count:2,price:sum},1000+sum],'the button names what is paid');
+  assert.deepEqual([f.h.items[90001],f.h.items[90003],f.h.items[90004]],[1,1,undefined]);assert.equal(f.run('junkItems(h).length'),0);assert.equal(f.run('sellInventoryItem(h,90001)'),true,'by hand'); }
+
 /* twelve cells, the newest first, the oldest leaves */
 c=fixture(Object.fromEntries(misc.slice(0,14).map(i=>[i.id,1])));
 for(const i of misc.slice(0,14))assert.equal(c.run('sellInventoryItem(h,'+i.id+')'),true);
@@ -61,6 +78,6 @@ assert.ok(source.includes('loaded.forEach(function (raw, c) { sellOldBags(c, raw
 c=fixture();const diff=(a,b)=>plain(c.run('gearDiff(gearItems.find(i=>i.id==='+a+'),gearItems.find(i=>i.id==='+b+')).map(d=>[d.label,d.value,d.up])'));
 assert.deepEqual(diff(1819,5194),[['Урон в секунду','-12,9',false],['Выносливость','-8',false]],'Miner\'s pick against the Taskmaster Axe: 6.7 and 19.6');
 assert.deepEqual(diff(5194,1819)[0],['Урон в секунду','+12,9',true]);assert.equal(diff(1433,5194).some(d=>d[0]==='Урон в секунду'),false,'a vest is no weapon');
-assert.equal(source.split('gearDiff(item').length-1,4,'the function and its three windows');
+assert.equal(source.split('gearDiff(item').length-1,5,'the function, its three windows and the junk');
 assert.equal(source.split("['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']").length-1,2,'gearDiff and the receipt, no copies of the comparison');
 console.log('Merchant buyback passed: junk, twelve cells, prices, old saves with bags, quest coins, one comparison.');

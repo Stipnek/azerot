@@ -244,13 +244,26 @@
     if (buybackList(hero).indexOf(sold) === -1 || S.money < sold.price || !addInventoryItem(hero, sold.id, sold.count)) return false;
     S.money -= sold.price; soldItems.set(hero, buybackList(hero).filter(function (x) { return x !== sold; })); return true;
   }
-  /* Хлам — серые вещи (качество 0 Classic) с ценой. Надетое (bagItemCount), вещи заданий (их нет в gearItems) и стоящее в ячейках остаются;
+  /* Вещь, которую сменит новая в этой ячейке; под двуручным оружием левая рука пуста, но сменится двуручное. */
+  function gearReplaced(hero, key) { return gearItemIn(hero, key) || (key === 'offhand' && !gearKeyFree(hero, key) ? gearItemIn(hero, 'mainhand') : null); }
+  /* В сколько ячеек вещь просится: пустая, оружие с большим уроном в секунду, броня с большей бронёй (gearDiff). Щит и двуручное или второе оружие
+     не сравнить: щит берёт только пустую левую руку, в том числе под двуручным. */
+  function gearBetterKeys(hero, item) {
+    if (!canEquipQuestGear(hero, item) || (item.requiredLevel || 0) > classicHeroLevel(hero)) return [];
+    const weapon = function (i) { return !!i.weaponType && !i.shield; };
+    return gearEquipKeys(hero, item).filter(function (key) {
+      const old = gearReplaced(hero, key); if (!old) return true;
+      if (weapon(old) !== weapon(item)) return !gearItemIn(hero, key);
+      return gearDiff(item, old).some(function (d) { return d.up && d.label === (weapon(item) ? 'Урон в секунду' : 'Броня'); });
+    });
+  }
+  /* Хлам — серые вещи (качество 0 Classic) с ценой. Серое снаряжение лучше надетого остаётся (владелец 2026-12-26), столько штук, сколько ячеек. Надетое (bagItemCount), вещи заданий (их нет в gearItems) и стоящее в ячейках остаются;
      сырьё — ткань, руда, кожа — в Classic белое и сюда не попадает. */
   const JUNK_COLOR = '#9d9d9d';
   function junkItems(hero) {
     const kept = [].concat(hero.slots || [], hero.meals || []);
     return gearItems.filter(function (i) { return i.color === JUNK_COLOR && i.price > 0 && !i.questItem && kept.indexOf(i.id) === -1 && bagItemCount(hero, i) > 0; })
-      .map(function (i) { return { item: i, count: bagItemCount(hero, i), price: i.price * bagItemCount(hero, i) }; });
+      .map(function (i) { const count = bagItemCount(hero, i) - gearBetterKeys(hero, i).length; return { item: i, count: count, price: i.price * count }; }).filter(function (j) { return j.count > 0; });
   }
   /* Дешёвое продаётся первым: если видов хлама больше 12, в выкупе остаётся самое дорогое. */
   function sellJunk(hero) {

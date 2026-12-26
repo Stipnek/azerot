@@ -159,7 +159,7 @@
             if(reasons.length){for(const b of buttons)b.disabled=true;const r=line(reasons.join(' '),'r');r.classList.add('az-equip-reason');}
             else if(keys.length>1&&!free)line('Или коснись подсвеченной ячейки.','n');
             /* рядом с кнопками «Вместо …» — сравнение с каждой вещью, которую она заменит (в пустую левую руку при двуручном — с двуручным) */
-            const olds=reasons.length?[]:[...new Set((target?[target]:keys).map(k=>gearItemIn(h,k)||(k==='offhand'?gearItemIn(h,'mainhand'):null)))].filter(old=>old&&old.id!==item.id);
+            const olds=reasons.length?[]:[...new Set((target?[target]:keys).map(k=>gearReplaced(h,k)))].filter(old=>old&&old.id!==item.id);
             for(const old of olds){line('По сравнению с надетым «'+old.name+'»:','cmp');const diff=gearDiff(item,old);
               for(const d of diff)line(d.label+' '+d.value,d.up?'g':'r');
               if(!diff.length)line('без разницы','');}
