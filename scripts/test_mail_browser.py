@@ -108,10 +108,12 @@ def screens(browser):
         assert button.evaluate("e => { const a = e.getBoundingClientRect(), b = e.querySelector('.cnt').getBoundingClientRect(); return b.top >= a.top - 4 && b.bottom <= a.bottom; }"), 'the badge is on its own line'
         pg.wait_for_timeout(300)
         assert pg.evaluate("() => { const b = document.querySelector('#az-services-menu').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }"), name
-        # six pictures of one size, each in the middle of its line, all of them loaded with the network off
-        icons = pg.evaluate("""() => [...document.querySelectorAll('#az-services-menu .az-svc-action')].map(b => { const i = b.querySelector('img'), r = i.getBoundingClientRect(), w = b.getBoundingClientRect();
-          return [b.querySelector('strong').textContent, i.naturalWidth, Math.round(r.width * 10), Math.round(r.height * 10), Math.round(r.left), Math.abs(r.top + r.height / 2 - w.top - w.height / 2) <= 1, !!b.querySelector('svg') || b.querySelector('strong').getBoundingClientRect().left > r.right + 20]; })""")
-        assert len(icons) == 6 and all(i[1] >= 56 and i[5] and not i[6] for i in icons) and len({tuple(i[2:5]) for i in icons}) == 1, (name, icons)
+        # six outlines (owner 2026-12-26) of one size and weight, one under another, each in the middle of its line, its name to the right
+        icons = pg.evaluate("""() => [...document.querySelectorAll('#az-services-menu .az-svc-action')].map(b => { const i = b.querySelector('svg'), r = i.getBoundingClientRect(), w = b.getBoundingClientRect(), d = i.querySelector('path').getBoundingClientRect(), c = getComputedStyle(i);
+          return { name: b.querySelector('strong').textContent, box: [r.width, r.height, r.left, c.strokeWidth, c.fill, c.stroke === getComputedStyle(b).color].map(String).join(), drawn: Math.max(d.width, d.height) / r.width,
+            middle: Math.abs(r.top + r.height / 2 - w.top - w.height / 2) <= 1, right: b.querySelector('strong').getBoundingClientRect().left > r.right, img: !!b.querySelector('img') }; })""")
+        assert len(icons) == 6 and len({i['box'] for i in icons}) == 1 and icons[0]['box'].endswith('1.5px,none,true'), (name, icons)
+        assert all(i['middle'] and i['right'] and not i['img'] and .65 < i['drawn'] <= .9 for i in icons), (name, icons)
         pg.screenshot(path=str(OUT / f'{name}-town.png'))
         button.click()
         expect(pg.locator('.mail-letter')).to_have_count(3)
