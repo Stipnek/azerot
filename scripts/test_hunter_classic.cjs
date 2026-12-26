@@ -195,4 +195,14 @@ ok('X28: Scare Beast — like Polymorph and Shackle (X26), never on a beast with
   assert.ok(!run(true).includes('scarebeast'), 'no Scare Beast on a beast with a hero DoT');
 });
 
+ok('Spirit Bond: every 10 s the hunter and the pet get 1% of their health a rank back, only while the pet lives (talent snapshot)', () => {
+  const healed = (rank, alive) => { const st = battle([hunter(40, { spec: 'bm', talents: Object.assign({ endurance: 5, thickhide: 3, imprevive: 2, unleashedfury: 5, ferocity: 5 }, rank ? { spiritbond: rank } : {}) })], 7, ['timberWolf']), h = st.heroes[0], pet = st.pets[0], out = {};
+    st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; e.atk = 0; }); h.maxHp = 10000; h.hp = 3000; if (alive) { pet.maxHp = 10000; pet.hp = 3000; }
+    for (let i = 0; i < 400; i++) { if (!alive) pet.hp = 0; for (const e of B.step(st)) if (e.t === 'heal' && e.fx === 'Узы духа') (out[e.tgt] = out[e.tgt] || []).push(e.amt); }
+    return { out, me: h.id, pet: pet.id }; };
+  const two = healed(2, true); assert.deepEqual([two.out[two.me][0], two.out[two.pet][0]], [200, 200], JSON.stringify(two));
+  const one = healed(1, true); assert.equal(one.out[one.me][0], 100);
+  assert.deepEqual(healed(0, true).out, {}, 'not learned'); assert.deepEqual(healed(2, false).out, {}, 'the pet is dead');
+});
+
 console.log('Hunter Classic passed:', n, 'groups');

@@ -81,7 +81,6 @@
     }));
     return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : '';
   }
-  const QUEST_TEXT_STUB = /Выполни цель и обратись к указанному персонажу\.?$|^Выполни поручение [^.]+\.$|^Цепочка Аберкромби\. Передай поручение или собери указанные материалы\.$/;
   function questStoryHtml(k, text) {
     const story = questStory(k);
     if (!story) return '<p>' + esc(text) + '</p>';

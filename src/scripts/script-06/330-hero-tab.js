@@ -296,8 +296,6 @@
     const specNotice = !canSpecialize('me')
       ? (armsLoadout('me').neutralTraining === true ? '<p class="hint">Специализация — на ' + SPEC_LEVEL + ' уровне.</p>' : '<p class="hint">Выбор специализации откроется на ' + SPEC_LEVEL + ' уровне. Сохранённый выбор: ' + esc(B.specOf(S.main, selectedSpec('me')).name) + '.</p>')
       : '';
-    const rk = S.hero && S.hero.race, rd = rk && B.RACES[rk];
-    const raceBox = !rd ? '' : '<div class="box"><p class="sect">Раса: ' + esc(rd.name) + '</p><ul class="sklist"><li>' + wowIcon(rd.passive) + ' <b>' + esc(rd.passive.name) + '</b> <small>пассивно</small><br><span class="hint">' + esc(racePassText(rk, S.main, S.specs.me)) + '</span></li>' + (rd.active ? '<li>' + wowIcon(B.SKILLS[rd.active]) + ' <b>' + esc(B.SKILLS[rd.active].name) + '</b> <small>перезарядка ' + B.SKILLS[rd.active].cd + ' х.</small><br><span class="hint">' + esc(B.SKILLS[rd.active].text) + '</span></li>' : '') + '</ul></div>';
     $('w-hero').innerHTML =
       '<div class="box"><div class="hhead" style="--cc: var(--c-' + S.main + ')"><span class="hpor" aria-hidden="true">' + classBadge(S.main, armsLoadout('me').neutralTraining === true ? '' : specKey('me')) + '</span><div><div class="hname">' + esc(c.name) + '</div><div class="hint">' + esc(RACES[c.race].name) + ', ' + esc(cl.name) + ' · ' + lv + ' ур.' + (p.need ? ' · опыт ' + p.cur + ' / ' + p.need : '') + '</div></div></div></div>' +
       (ARMS_HERO_MODE ? '' : ('<div class="box" data-hero-spec><p class="sect">' + (ARMS_HERO_MODE && lv < SPEC_LEVEL ? 'Без специализации' : 'Спек: ' + esc(sp.name) + ' <small>' + RN[sp.role] + '</small>') + '</p>' + specNotice + (talentTrees().length ? heroTreeButtons() : '') + '</div>')) +

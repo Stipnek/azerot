@@ -298,10 +298,11 @@
     if (sk('aimed') && (t.boss || pct(t) > 0.3)) { use(st, h, 'aimed'); shot('aimed', t); return; }
     if (sk('arcshot')) { use(st, h, 'arcshot'); shot('arcshot', t, 1.2, { type: 'magic' }); if (T.imparcane) cdCut(h, 'arcshot', 0.2 * T.imparcane); return; }
   }
-  /* Узы духа (талант): охотник и питомец — 2% здоровья за 10 с; в ход — 0,4% (2 с). */
+  /* Узы духа (талант, Classic): пока питомец жив, он и охотник раз в 10 с восстанавливают 1% здоровья за ранг. Зовёт startTurn (120). */
   function hunterSpiritBond(st, u) {
     const h = u.pet ? byId(st, u.owner) : u; if (!h || h.cls !== 'hunter' || !(h.wt && h.wt.spiritbond)) return;
     const pet = hunterPet(st, h); if (!pet || pet.hp <= 0) return;
-    const share = 0.01 * h.wt.spiritbond * CLASSIC.TURN_SECONDS / 10;
-    if (u.hp > 0 && u.hp < u.maxHp) heal(st, h, u, u.maxHp * share, { hot: true, noCrit: true, fx: 'Узы духа' });
+    u.bondSec = (u.bondSec || 0) + CLASSIC.TURN_SECONDS; if (u.bondSec < 10) return;
+    u.bondSec = 0;
+    if (u.hp > 0 && u.hp < u.maxHp) heal(st, h, u, u.maxHp * 0.01 * h.wt.spiritbond, { hot: true, noCrit: true, fx: 'Узы духа' });
   }
