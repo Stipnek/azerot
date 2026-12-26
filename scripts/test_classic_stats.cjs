@@ -141,7 +141,8 @@ assert.deepEqual(creatures.classLevel['8'][29], [737, 2175, 984, 44, 11.9607]); 
 const B = load();
 const enemies = Object.keys(B.ENEMIES).filter(k => !B.enemyKind.isTrainingTarget(B.ENEMIES[k]));
 assert.deepEqual(Object.keys(creatures.creatures).sort(), Object.keys(mapping.creatures).sort(), 'generated creatures = mapped enemies (rerun scripts/build_classic_data.py)');
-const listed = new Set([...Object.keys(mapping.creatures), ...Object.keys(mapping.unmapped)]);
+const rares = require('../src/generated/rare-enemies.json').creatures; // the rare enemies of the maps have their own list and generator (scripts/build_rare_enemies.py)
+const listed = new Set([...Object.keys(mapping.creatures), ...Object.keys(mapping.unmapped), ...Object.keys(rares)]);
 assert.deepEqual(enemies.filter(k => !listed.has(k)), [], 'new enemies need a line in scripts/data/classic-creatures.json (creatures or unmapped)');
 assert.deepEqual([...listed].filter(k => !B.ENEMIES[k]), [], 'no lines for enemies the game no longer has');
 const fought = {};

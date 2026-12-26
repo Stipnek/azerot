@@ -234,9 +234,17 @@ def refresh_bodies(socket, mapping):
     """Snapshot BODIES: the creatures marked body: vmangos at every level of theirs, as Creature::SelectLevel of vmangos/core sets them (Creature.cpp):
     health, mana, armor and attack power = creature_classlevelstats x the multipliers of creature_template, a swing = melee_damage x damage_multiplier -+ damage_variance.
     petOf: a pet an enemy summons (SPELL_EFFECT_SUMMON_PET) has its master's level instead of its own (SpellEffects.cpp EffectSummonPet, Pet.cpp InitStatsForLevel)."""
-    from build_creature_spells import VMANGOS_CORE, VMANGOS_DUMP, sql
+    from build_creature_spells import VMANGOS_CORE, VMANGOS_DUMP
     marked = [c for c in mapping['creatures'].values() if c.get('body') == 'vmangos']
     entries, master = sorted(c['entry'] for c in marked), {c['entry']: mapping['creatures'][c['petOf']]['entry'] for c in marked if 'petOf' in c}
+    out = body_rows(socket, entries, master)
+    BODIES.write_text(json.dumps({'source': {'dump': VMANGOS_DUMP, 'core': dict(VMANGOS_CORE, server='src/game/Objects/Creature.cpp SelectLevel')}, 'creatures': out}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+
+
+def body_rows(socket, entries, master=()):
+    """entry -> its VMaNGOS body (refresh_bodies; also for scripts/build_rare_enemies.py); master: pet entry -> its summoner."""
+    from build_creature_spells import sql
+    master = dict(master)
     level_of = 'case c.entry ' + ' '.join(f'when {pet} then {owner}' for pet, owner in master.items()) + ' else c.entry end' if master else 'c.entry'
     newest = '(select max(patch) from creature_template x where x.entry = {0}.entry and x.patch <= 10)'
     out = {}
@@ -251,13 +259,13 @@ def refresh_bodies(socket, mapping):
                                            'armor': int(armor + .5), 'meleeAP': int(ap)}
     if sorted(map(int, out)) != entries:
         raise SystemExit('not in the VMaNGOS creature_template: ' + str(set(entries) - set(map(int, out))))
-    BODIES.write_text(json.dumps({'source': {'dump': VMANGOS_DUMP, 'core': dict(VMANGOS_CORE, server='src/game/Objects/Creature.cpp SelectLevel')}, 'creatures': out}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    return out
 
 
-def vmangos_body(record, key):
+def vmangos_body(record, key, bodies=None):
     """The creature with its VMaNGOS numbers; levels: every level of its range, VMaNGOS's too (MaNGOS Zero has the Defias Evoker at 16-18, VMaNGOS at 17-18),
     and the unit class (Morganth's Succubus: 8 in MaNGOS Zero, 2 in VMaNGOS)."""
-    body = json.loads(BODIES.read_text(encoding='utf-8'))['creatures'].get(str(record['entry']))
+    body = (bodies or json.loads(BODIES.read_text(encoding='utf-8'))['creatures']).get(str(record['entry']))
     if not body:
         raise SystemExit(f'{key}: creature {record["entry"]} is not in {BODIES.relative_to(ROOT)}: run --db')
     record.update(unitClass=body['unitClass'], minLevel=min(map(int, body['levels'])), maxLevel=max(map(int, body['levels'])))

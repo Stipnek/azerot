@@ -135,7 +135,7 @@ def strike_text(spell, rate):
     if what is None:  # the enemies of the game have no place for these
         for effect, aura, base, die, _, misc, _ in spell['effects']:
             secs = f'{spell["durationMs"] // 1000} с'
-            out.append({13: f'урон врага −{abs(base + 1)} на {secs}', 29: f'характеристики врага −{abs(base + 1)} на {secs}'}[aura])
+            out.append({13: f'урон врага −{abs(base + 1)} на {secs}', 29: f'характеристики врага −{abs(base + 1)} на {secs}', 99: f'сила атаки врага −{abs(base + 1)} на {secs}'}[aura])
         what = {}
     if 'min' in what:
         out.append((str(what['min']) if what['min'] == what['max'] else f'{what["min"]}–{what["max"]}') + ' ' + school)

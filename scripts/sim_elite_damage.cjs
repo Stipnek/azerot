@@ -1,10 +1,11 @@
 'use strict';
 // Balance REPORT (not a regression gate; docs/evidence/elite-damage-2026-12-26): elite and group fights through the real engine — wins, dead heroes, length, health left.
-// Run: node scripts/sim_elite_damage.cjs [N=4] [--dungeon deadmines,stockade] [--quests hogger,lm_mercs] [--levels 0,-2] [--outfit 0] [--melee tharilzun=0.36,morganth=0.16] [--json out.json]
+// Run: node scripts/sim_elite_damage.cjs [N=4] [--dungeon deadmines,stockade] [--quests hogger,lm_mercs] [--rares] [--levels 0,-2] [--outfit 0] [--melee tharilzun=0.36,morganth=0.16] [--json out.json]
 // Party: each main of MAINS in turn in the reference gear of the level, the rest companions of the hero's level in the full set of the quality --outfit (0 common, 1 uncommon, 2 rare, 3 epic).
 // --specs all: every specialization leads in turn (N fights each); the line then names the worst one.
 // Levels are relative to the dungeon's or the fight's own. A run ends as in the game: cleared, wiped or left (B.autoDecide). Quests: full health at the start, elite goal fights with 2 enemies.
 // --melee: a trial, the melee damage of these creatures times the number (memory only; the data of the game is changed by its generator).
+// --rares: every rare enemy of the maps (script-05/246), alone or up to three heroes, as the game does (docs/evidence/rare-enemies-2026-12-26).
 // --pack 5: a trial, the dungeon rooms without a boss hold this many enemies (their own kinds repeated).
 // Seeds: s*7919+13, the same for every variant.
 const B = require('./lib_engine_load.cjs')(), G = require('./fixtures/quest-graph.json'), GEAR = require('./lib_reference_gear.cjs')(B);
@@ -56,6 +57,6 @@ function measure(k, own, size, fight) {
   }
 }
 for (const dk of list('--dungeon')) measure(dk, B.DUNGEONS[dk].level, 5, (h, s) => dungeonRun(dk, h, s));
-for (const k of list('--quests')) measure(k, B.ENCOUNTERS[k].level, B.ENCOUNTERS[k].size, (h, s) => questFight(k, h, s));
+for (const k of [...list('--quests'), ...(args.includes('--rares') ? Object.keys(B.rares) : [])]) measure(k, B.ENCOUNTERS[k].level, B.ENCOUNTERS[k].size, (h, s) => questFight(k, h, s));
 console.log(`${Math.round((Date.now() - t0) / 1000)} s`);
 if (opt('--json')) require('node:fs').writeFileSync(opt('--json'), JSON.stringify(rows));

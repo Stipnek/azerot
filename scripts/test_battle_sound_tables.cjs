@@ -2,7 +2,7 @@
 // Weapon blows, ambience and zone music of Classic (PLAN item 7): what the build puts into the game (scripts/core_sources.py) is the table of
 // scripts/data, with every file; every zone and every dungeon of the game has ambience and music by day and by night; what the enemies hold agrees with the engine (VMaNGOS says who is armed, MaNGOS Zero with what).
 const assert = require('node:assert/strict');
-const L = require('./lib_engine_load.cjs'), D = require('./data/classic-battle-sounds.json'), W = require('./data/classic-creature-weapons.json').creatures;
+const L = require('./lib_engine_load.cjs'), D = require('./data/classic-battle-sounds.json'), W = { ...require('./data/classic-creature-weapons.json').creatures, ...require('../src/generated/rare-enemies.json').weapons };
 const table = (src, name) => JSON.parse(new RegExp('const ' + name + ' ?= ?(\\{.*?\\})[;,](?:$|BATTLE_MUSIC)', 'm').exec(src)[1]);
 const battle = table(L.source('src/scripts/script-06.txt'), 'BATTLE_SOUND'), place = table(L.source('src/scripts/script-03.txt'), 'PLACE');
 const EV = ['swing', 'swingCrit', 'flesh', 'chain', 'plate', 'fleshCrit', 'chainCrit', 'plateCrit', 'blockMetal', 'parryMetal', 'parryWood'];

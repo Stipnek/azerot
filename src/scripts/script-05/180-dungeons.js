@@ -18,7 +18,7 @@
   /* LOOT-03 (владелец 2026-12-22): добыча боссов — таблицы Classic 1.12 (VMaNGOS), scripts/build_dungeon_loot.py: комната → боссы → деньги и таблица. */
   const DUNGEON_LOOT = __AZEROT_DATA_DUNGEON_LOOT__;
   /* LOOT-05 (владелец 2026-12-11, 2026-12-23): добыча обычных врагов — таблицы Classic 1.12, scripts/build_world_loot.py. */
-  const WORLD_LOOT = __AZEROT_DATA_WORLD_LOOT__;
+  const WORLD_LOOT = withRares(__AZEROT_DATA_WORLD_LOOT__, RARE_DATA.loot);
   /* Бросок таблицы по правилам сервера (LootTemplate::Process, LootMgr.cpp): у каждой строки и ссылки свой бросок, из группы — не больше одной вещи.
      Ссылка — сама таблица (подземелья) или имя общей (WORLD_LOOT.shared); вещь 0 — строка группы, которой в игре нет: бросок пропал.
      Возвращает [[id вещи, количество]]. */
