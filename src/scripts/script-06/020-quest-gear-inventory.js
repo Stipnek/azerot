@@ -50,7 +50,19 @@
     hero.gear[key]=item.id;
     if(key==='mainhand'&&item.twoHand)delete hero.gear.offhand;
     else if(key==='offhand'&&gearItemIn(hero,'mainhand')?.twoHand)delete hero.gear.mainhand;
+    if(gearBinds(item))hero.bound=Object.assign({},hero.bound,{[item.id]:boundCount(hero,item)});
     return true;
+  }
+  /* Привязка Classic (владелец 2026-12-26): вещь «при надевании» после первого надевания персональная, на аукцион её не выставить.
+     hero.bound — { вещь: сколько штук уже надевали }; одинаковые вещи неразличимы, надевается сначала привязанная. Проданная торговцу и выкупленная остаётся персональной. */
+  let bindIds=null;
+  function gearBinds(item){bindIds=bindIds||new Set(B.auctionGoods.gear);return bindIds.has(item.baseId||item.id);}
+  function boundCount(hero,item){return Math.min(inventoryCount(hero.items,item.id),Math.max(hero.bound&&hero.bound[item.id]||0,gearWornKeys(hero,item).length));}
+  function cleanBound(h){
+    const raw=h.bound&&typeof h.bound==='object'&&!Array.isArray(h.bound)?h.bound:{},hero={items:cleanInventory(h.items),gear:cleanGear(h),bound:{}},out={};
+    Object.keys(raw).forEach(id=>{if(Number.isSafeInteger(raw[id])&&raw[id]>0)hero.bound[id]=raw[id];});
+    new Set(Object.keys(hero.bound).map(Number).concat(Object.values(hero.gear))).forEach(id=>{const item=suffixItem(id),n=item&&gearBinds(item)?boundCount(hero,item):0;if(n)out[id]=n;});
+    return out;
   }
   function unequipGear(hero,key){if(!hero?.gear||!(key in hero.gear))return false;delete hero.gear[key];return true;}
   function classicHeroLevel(hero){return typeof hLevel==='function'&&typeof S!=='undefined'&&S.hero===hero?hLevel('me'):(+hero?.level||1);}

@@ -3,7 +3,7 @@
   /* Атака оружием в прогнозе — средний урон автоатаки в секунду по формуле самого боя (classicHit, script-05/120): оружие, сила атаки, левая рука.
      Число «Атака» движка (unit.atk) урона оружия не знает; у заклинателя (null) в прогнозе остаётся оно. */
   function heroDps(u){return u.classic&&u.type!=='magic'?Math.round(unitDps(u)*10)/10:null;}
-  function azGearPreview(item,key){const before=kStats('me'),hero=S.hero,previous=hero.gear;try{hero.gear=Object.assign({},previous);const worn=gearWornKeys(hero,item);if(azGearRemoving(hero,item))delete hero.gear[worn[worn.length-1]];else equipGear(hero,item,key||gearDefaultKey(hero,item));return {before,after:kStats('me')};}finally{hero.gear=previous;}}
+  function azGearPreview(item,key){const before=kStats('me'),hero=S.hero,previous=hero.gear,bound=hero.bound;try{hero.gear=Object.assign({},previous);const worn=gearWornKeys(hero,item);if(azGearRemoving(hero,item))delete hero.gear[worn[worn.length-1]];else equipGear(hero,item,key||gearDefaultKey(hero,item));return {before,after:kStats('me')};}finally{hero.gear=previous;hero.bound=bound;}}
   /* SLOT-01 (владелец 2026-12-11: «должно быть как в WoW… цвета и всё остальное», как окно торговца): окно персонажа — CharacterFrame 1.12
      (PaperDollFrame.xml: рамка 384×512 из UI-Character-CharacterTab-*, ячейки 37×37 слева x 21 и справа x 305 с шагом 41 от y 74, оружие x 122/164/206,
      y 385; пустая ячейка — UI-PaperDoll-Slot-*). В центре, как в WoW, герой и характеристики под ним (владелец 2026-12-24: «сделать как в вов»):
@@ -45,7 +45,9 @@
   if(typeof window!=='undefined')window.addEventListener('resize',()=>document.querySelectorAll('.az-gv').forEach(gv=>{azGearFit(gv.parentElement);azTipPlace(gv);}));
   /* Строки подсказки вещи (как GameTooltip WoW): [текст, класс]. Для вещей Classic — questLootLines (LOOT-01). */
   function azGearTipLines(h,item){
-    if(item.classic)return questLootLines(h,item).map(([text,cls],n)=>[n?text:text.replace(' · ','\t'),cls]); /* «Пояс … Ткань» — по краям, как в WoW */
+    if(item.classic){const lines=questLootLines(h,item).map(([text,cls],n)=>[n?text:text.replace(' · ','\t'),cls]);
+      if(gearBinds(item)&&inventoryCount(h.items,item.id))lines.unshift([boundCount(h,item)<inventoryCount(h.items,item.id)?'Становится персональным при надевании':'Персональный предмет','']); /* строки подсказки 1.12 */
+      return lines;} /* «Пояс … Ткань» — по краям, как в WoW */
     const out=[],material={cloth:'Ткань',leather:'Кожа',mail:'Кольчуга',plate:'Латы'}[item.armorType];
     const weapon=item.weaponType&&B.WEAPON_TYPES?B.WEAPON_TYPES[item.weaponType]:'';
     out.push([item.label+'\t'+(material||weapon||''),canEquipQuestGear(h,item)?'':'r']);

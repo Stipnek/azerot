@@ -11,7 +11,7 @@ function hero(level, money, seed = 1) {
   h.pass = now => { const news = A.pass(h.a, now, h.shop); news.forEach(e => { h.money += e.money; if (e.kind === 'won' || e.kind === 'back') h.add(e.id, e.n); }); h.news.push(...news); return news; };
   h.bid = no => { const c = A.bid(h.a, no, h.money); h.money -= c; return c; };
   h.buy = no => { const g = A.buy(h.a, no, h.money); if (g) { h.money -= g.cost; h.add(g.id, g.n); } return g; };
-  h.sell = (id, k) => { h.bag[id] -= k; return A.sell(h.a, id, k, h.shop); };
+  h.sell = (id, k) => { h.bag[id] -= k; h.money -= A.deposit(S.find(id), k); return A.sell(h.a, id, k, h.shop); };
   return h;
 }
 
@@ -76,9 +76,10 @@ ok('rivals: the lower the bid and the better the item, the sooner; a lost bid co
 });
 ok('the own item: sold for its price or given back in eight hours; blue sells better than green', () => {
   const shop = S.at(20), blue = B.auctionGoods.gear.find(id => A.quality(items[id]) === 3), share = id => { let sold = 0; for (let k = 0; k < 600; k++) { const s = { seed: k, tick: 1000, no: 0, lots: [], sales: [], log: [] }, l = A.sell(s, id, 1, shop); assert.equal(l.pay, A.pay(items[id], 1));
-    const news = A.pass(s, 1096 * A.STEP, shop); assert.equal(news.length, 1); assert.equal(s.sales.length, 0); if (news[0].kind === 'sold') { sold++; assert.equal(news[0].money, l.pay); } else { assert.equal(news[0].kind, 'back'); assert.equal(news[0].money, 0); } } return sold / 600; };
+    const news = A.pass(s, 1096 * A.STEP, shop); assert.equal(news.length, 1); assert.equal(s.sales.length, 0); if (news[0].kind === 'sold') { sold++; assert.equal(news[0].money, l.pay + l.dep); } else { assert.equal(news[0].kind, 'back'); assert.equal(news[0].money, 0); } } return sold / 600; };
   const g = share(1455), b = share(blue); console.log('  sold in eight hours: green', g, 'blue', b); assert.ok(g > .62 && g < .76 && b > .79 && b < .92);
-  const h = hero(20, 0); h.add(1455, 1); const l = h.sell(1455, 1); assert.equal(h.bag[1455], 0); assert.equal(A.withdraw(h.a, l.no).id, 1455); assert.equal(A.withdraw(h.a, l.no), null, 'once');
+  const dep = Math.floor(items[1455].price * .2); assert.equal(A.deposit(items[1455], 1), dep); assert.equal(A.deposit({ price: 7 }, 1), 1); // Classic: 5% of the merchant's price for every two hours, eight hours here
+  const h = hero(20, 5000); h.add(1455, 1); const l = h.sell(1455, 1); assert.equal(l.dep, dep); assert.equal(h.money, 5000 - dep, 'the deposit is lost when the piece is taken back'); assert.equal(h.bag[1455], 0); assert.equal(A.withdraw(h.a, l.no).id, 1455); assert.equal(A.withdraw(h.a, l.no), null, 'once');
 });
 ok('money and items add up over a month of play with reloads at any moment', () => {
   const h = hero(20, 300000, 77); let spent = 0, back = 0, earned = 0, x = 5; const r = k => (x = (x * 48271) % 2147483647) % k; const got = {}, given = {};
@@ -86,7 +87,7 @@ ok('money and items add up over a month of play with reloads at any moment', () 
     const now = NOW + k * 3 * A.STEP;
     for (const e of h.pass(now)) { if (e.kind === 'outbid') back += e.money; if (e.kind === 'sold') earned += e.money; if (e.kind === 'won' || e.kind === 'back') got[e.id] = (got[e.id] || 0) + e.n; }
     const l = h.a.lots[r(h.a.lots.length)], act = r(6), own = Object.keys(h.bag).filter(id => h.bag[id] > 0)[0];
-    if (act === 0) spent += h.bid(l.no); else if (act === 1) { const g = h.buy(l.no); if (g) { spent += g.cost; got[g.id] = (got[g.id] || 0) + g.n; } } else if (act === 2 && own) { h.sell(+own, 1); given[own] = (given[own] || 0) + 1; }
+    if (act === 0) spent += h.bid(l.no); else if (act === 1) { const g = h.buy(l.no); if (g) { spent += g.cost; got[g.id] = (got[g.id] || 0) + g.n; } } else if (act === 2 && own && h.money >= A.deposit(S.find(+own), 1)) { spent += h.sell(+own, 1).dep; given[own] = (given[own] || 0) + 1; }
     if (r(3) === 0) h.a = A.clean(copy(h.a), known); // a reload: the field as the save keeps it
     assert.ok(h.money >= 0); assert.equal(h.money, 300000 - spent + back + earned);
     for (const id in h.bag) assert.equal(h.bag[id], (got[id] || 0) - (given[id] || 0));
@@ -100,10 +101,10 @@ ok('a reload changes nothing: the same auction from the same save, looked at oft
 });
 ok('the game closed for an hour, three days, three years: every bid and sale is settled once', () => {
   for (const [away, all] of [[HOUR, false], [72 * HOUR, true], [3 * 8766 * HOUR, true]]) {
-    const h = hero(20, 1e6, 9); h.add(1455, 3); for (let k = 0; k < 3; k++) h.sell(1455, 1);
-    const mine = h.a.lots.slice(0, 10).filter(l => h.bid(l.no)).map(l => l.no), paid = 1e6 - h.money, t = Date.now(), news = h.pass(NOW + away); assert.ok(Date.now() - t < 500);
+    const h = hero(20, 1e6, 9); h.add(1455, 3); for (let k = 0; k < 3; k++) h.sell(1455, 1); const start = h.money;
+    const mine = h.a.lots.slice(0, 10).filter(l => h.bid(l.no)).map(l => l.no), paid = start - h.money, t = Date.now(), news = h.pass(NOW + away); assert.ok(Date.now() - t < 500);
     const held = A.held(h.a), won = news.filter(e => e.kind === 'won').length, lost = news.filter(e => e.kind === 'outbid'), sold = news.filter(e => e.kind === 'sold');
-    assert.equal(h.money, 1e6 - paid + lost.reduce((s, e) => s + e.money, 0) + sold.reduce((s, e) => s + e.money, 0));
+    assert.equal(h.money, start - paid + lost.reduce((s, e) => s + e.money, 0) + sold.reduce((s, e) => s + e.money, 0));
     if (all) { assert.equal(held, 0); assert.equal(h.a.sales.length, 0); assert.equal(won + lost.length, mine.length); assert.equal(sold.length + news.filter(e => e.kind === 'back').length, 3); }
     assert.equal(h.a.tick, Math.floor((NOW + away) / A.STEP)); assert.ok(h.a.lots.length >= 20 && h.a.lots.every(l => l.end > h.a.tick && l.end <= h.a.tick + 144));
   }
@@ -115,7 +116,7 @@ ok('the clock turned back: nothing is given, what goes on keeps its time', () =>
 });
 ok('a broken field', () => {
   for (const bad of [undefined, null, 5, 'x', [], {}, { seed: 1 }, { seed: -1, tick: 5 }, { seed: 1, tick: NaN }, { seed: 1.5, tick: 5 }]) assert.equal(A.clean(bad, known), undefined);
-  const lot = { no: 3, id: 1455, n: 1, first: 60, buy: 100, bid: 0, who: 0, end: 50 }, sale = { no: 4, id: 1455, n: 1, pay: 9, end: 60 };
+  const lot = { no: 3, id: 1455, n: 1, first: 60, buy: 100, bid: 0, who: 0, end: 50 }, sale = { no: 4, id: 1455, n: 1, pay: 9, dep: 2, end: 60 };
   const c = A.clean({ seed: 1, tick: 40, no: 1, extra: 1, log: [{ kind: 'gift', id: 1455, n: 1, money: 5 }, { kind: 'sold', id: 1455, n: 1, money: 5, x: 1 }], sales: [sale, { ...sale, no: 5, pay: -5 }, { ...sale, no: 6, end: 9999 }],
     lots: [lot, lot, { ...lot, no: 7, id: 1 }, { ...lot, no: 8, bid: 200, who: 2 }, { ...lot, no: 9, who: 2 }, { ...lot, no: 10, bid: 70 }, { ...lot, no: 11, n: 0 }, { ...lot, no: 12, end: 1e9 }, { ...lot, no: 13, who: 7, bid: 70 }, null, 'x'] }, known);
   assert.deepEqual(plain(c), { seed: 1, tick: 40, no: 4, lots: [lot], sales: [sale], log: [{ kind: 'sold', id: 1455, n: 1, money: 5 }] });
