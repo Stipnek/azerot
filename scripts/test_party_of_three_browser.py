@@ -18,7 +18,7 @@ HOOK = """(d)=>{window.__fights=window.__fights||[];window.__how=d;if(window.__h
  window.__fights.push(a.party.map(p=>p.key));window.__last=s;
  if(w.win)s.enemies.forEach(e=>{e.hp=1;e.atk=0});
  else{s.heroes.forEach(h=>{h.healPow=0;h.hp=w.items?Math.round(h.maxHp*.3):!w.first?1:h.pkey===w.first?1:h.maxHp;if(h.pkey===w.first)h.effects.push({kind:'dot',flat:999,mult:1,sec:30,dur:30,src:s.enemies[0].id,name:'Яд',school:'nature'});if(!w.items)h.items=[];if(w.dry&&h.role==='heal')Object.defineProperty(h,'mana',{get:()=>0,set(){},enumerable:true});else if(h.maxMana)h.maxMana=h.mana=99999});
-  s.enemies.forEach(e=>{e.maxHp=e.hp=9999999;e.atk=w.items?20:w.first?80:99999;e.level=w.level||s.heroes[0].level})}
+  s.enemies.forEach(e=>{e.maxHp=e.hp=9999999;e.atk=w.items?20:w.first?80/s.enemies.length:99999;e.level=w.level||s.heroes[0].level})}
  return s}}"""
 mate = lambda cls, sp, name: {'cls': cls, 'n': name, 'sp': sp, 'br': 0, 'r': 0, 'k': 1, 'race': 'human', 't': 1}
 PRIEST, TANK, PALADIN, MAGE, ROGUE, TANK2 = 'g1', 'g2', 'g3', 'g4', 'g5', 'g6'
