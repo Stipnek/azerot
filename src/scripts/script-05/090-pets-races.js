@@ -98,7 +98,7 @@
     if (has('vengeance')) { const v = src.effects.find(function (f) { return f.kind === 'veng'; }); if (v) { v.stacks = Math.min(3, v.stacks + 1); v.turns = 3; } else addEffect(src, { kind: 'veng', stacks: 1, turns: 3, src: src.id, name: 'Месть', icon: '😠' }); }
     if (has('primalfury') && src.maxCp) src.cp = Math.min(src.maxCp, src.cp + 1);
   }
-  function targetsOf(st) { let hs = alive(st.heroes); const vis = hs.filter(function (h) { return !h.effects.some(function (f) { return f.kind === 'hidden'; }); }); if (vis.length) hs = vis; return hs.concat(st.petTargets ? alive(st.pets || []) : []); }
+  function targetsOf(st) { let hs = alive(st.heroes); const own = hs.filter(function (h) { return !heroCharm(h); }); if (own.length || st.petTargets && alive(st.pets || []).length) hs = own; /* подчинённого врагом героя враги не бьют (165) */ const vis = hs.filter(function (h) { return !h.effects.some(function (f) { return f.kind === 'hidden'; }); }); if (vis.length) hs = vis; return hs.concat(st.petTargets ? alive(st.pets || []) : []); }
   /* Тело питомца на уровне хозяина (CLASSIC.pet). atk — средний урон ближнего боя за ход, как у врага; разброс — от мин. до макс. удара. */
   function createPet(st, owner, key) {
     const d = PETS[key]; if (!d) return null;

@@ -2,6 +2,7 @@
 
 Writes src/generated/rare-enemies.json (one line, inlined into the engine by scripts/core_sources.py; script-05/055-rare-enemies.js):
   rares      enemy key -> {zone, look, elite?, spots: [[x %, y %] of the zone map], respawn: [min, max] seconds}
+  minions    enemies the rare ones summon: enemy key -> {look}; no place, no loot; their body and skills are in creatures and skills
   weapons    what it holds, as in scripts/data/classic-creature-weapons.json (battle sounds, core_sources.py)
   creatures  the record of src/generated/classic-creatures.json (body: vmangos)
   skills     {enemies, spells} as in src/generated/classic-creature-spells.json; only the spells that file lacks
@@ -60,6 +61,11 @@ def load(path):
 def rares(mapping):
     """(enemy key, its row, zone) of every rare enemy."""
     return [(k, row, zone) for zone, z in mapping['zones'].items() for k, row in z['enemies'].items()]
+
+
+def minions(mapping):
+    """(enemy key, its row) of every creature a rare enemy summons."""
+    return list(mapping['minions'].items())
 
 
 def map_point(region, x, y):
@@ -153,6 +159,7 @@ def weapons(socket, entries):
 def export(socket, folder, mapping):
     regions = load(REGIONS)['regions']
     entry_of = {row['entry']: k for k, row, _ in rares(mapping)}
+    called = [row['entry'] for _, row in minions(mapping)]
     left = {int(e) for group in mapping['left'].values() for e in group}
     boxes = ' or '.join('(s.position_x between {} and {} and s.position_y between {} and {})'.format(b[0], b[2], b[1], b[3]) for b in (regions[z['region']] for z in mapping['zones'].values()))
     spawns = {}
@@ -163,21 +170,24 @@ def export(socket, folder, mapping):
         elif int(e) not in left:
             raise SystemExit(f'creature {e} is rare and stands on the map of a zone: add it to {MAPPING.relative_to(ROOT)}')
     entries = sorted(entry_of)
+    everyone = sorted(entries + called)
     cols = ['name', '`rank`', 'type', 'xp_multiplier', 'health_multiplier', 'mana_multiplier', 'damage_school', 'mechanic_immune_mask', 'school_immune_mask', *RESIST]
     creatures = {}
     for r in sql(socket, f'select c.entry, l.name_loc8, {", ".join("c." + c for c in cols)} from creature_template c left join locales_creature l on l.entry = c.entry '
-                         f'where c.entry in ({",".join(map(str, entries))}) and c.patch = {NEWEST.format("creature_template", "c")} order by c.entry'):
+                         f'where c.entry in ({",".join(map(str, everyone))}) and c.patch = {NEWEST.format("creature_template", "c")} order by c.entry'):
         creatures[r[0]] = dict(nameRu=r[1], **{c.strip('`'): v if c == 'name' else number(v) for c, v in zip(cols, r[2:])})
-    behaviour = ai.creatures_ai(socket, entries)
+    behaviour = ai.creatures_ai(socket, everyone)
+    for e, auras in sql(socket, f'select c.entry, c.auras from creature_template c where c.entry in ({",".join(map(str, called))}) and c.patch = {NEWEST.format("creature_template", "c")}'):
+        behaviour[e]['auras'] = [int(s) for s in (auras or '').split()]
     known = known_items()
     boss.item_records, keep = lambda s, cache, ids: ids, boss.item_records
     loot, tables, ids = boss.collect(socket, None, {str(e): e for e in entries}, map(int, load(world.SNAPSHOT)['references']))
     boss.item_records = keep
-    casts = sorted({s for e, c in behaviour.items() for s in ai.creature_spell_ids(dict(c, scriptName=None))})
+    casts = sorted({s for e, c in behaviour.items() for s in ai.creature_spell_ids(dict(c, scriptName=None)) + c.get('auras', [])})
     spells, icons = new_spells(socket, folder, casts)
     short = lambda rows: [[r[k] for k in ('item', 'chance', 'group', 'min', 'max', 'condition')] for r in rows]
     data = {'source': {'dump': VMANGOS_DUMP, 'core': VMANGOS_CORE, 'spells': ai.SPELL_TABLES + ' (SpellCastTimes, SpellDuration, SpellRange, SpellRadius, SpellName ruRU)', 'retrieved': time.strftime('%Y-%m-%d'), 'spawn': ['guid', 'x', 'y', 'respawn min, s', 'respawn max, s'], 'row': ['item', 'chance', 'group', 'min (< 0: reference)', 'max', 'condition']},
-            'creatures': creatures, 'bodies': body_rows(socket, entries), 'spawns': spawns, 'weapons': weapons(socket, entries), 'behaviour': behaviour,
+            'creatures': creatures, 'bodies': body_rows(socket, everyone), 'spawns': spawns, 'weapons': weapons(socket, everyone), 'behaviour': behaviour,
             'loot': {k: dict(c, rows=short(c['rows'])) for k, c in loot.items()}, 'references': {k: short(tables[k]) for k in sorted(tables)},
             'items': item_records(socket, [i for i in ids if str(i) not in known], known), 'spells': spells, 'icons': icons}
     lines = lambda d: '{\n' + ',\n'.join('  %s: %s' % (json.dumps(str(k)), json.dumps(v, ensure_ascii=False, separators=(',', ':'))) for k, v in d.items()) + '\n }'
@@ -189,12 +199,12 @@ def export(socket, folder, mapping):
 
 def creature_records(mapping, snap):
     out = {}
-    for key, row, _ in rares(mapping):
+    for key, row, rare in [(k, r, True) for k, r, _ in rares(mapping)] + [(k, r, False) for k, r in minions(mapping)]:
         c = snap['creatures'][str(row['entry'])]
-        if c['name'] != row['name'] or c['rank'] not in RARE_RANKS or c['xp_multiplier'] != 1:
+        if c['name'] != row['name'] or (c['rank'] in RARE_RANKS) != rare or c['xp_multiplier'] != 1:
             raise SystemExit(f'{key}: creature {row["entry"]} is {c["name"]}, rank {c["rank"]}, experience x{c["xp_multiplier"]}')
         name = mapping['names'].get(str(row['entry']), [c['nameRu']])[0]
-        record = {'entry': row['entry'], 'name': c['name'], 'nameRu': name, 'basis': 'rare', 'rank': RANKS[c['rank']], 'type': CREATURE_TYPES[c['type']],
+        record = {'entry': row['entry'], 'name': c['name'], 'nameRu': name, 'basis': 'rare' if rare else 'summon', 'rank': RANKS[c['rank']], 'type': CREATURE_TYPES[c['type']],
                   'powerMultiplier': c['mana_multiplier'], 'school': SCHOOLS[c['damage_school']]}
         vmangos_body(record, key, snap['bodies'])
         resist = {school: c[col] for col, school in RESIST.items() if c[col]}
@@ -203,9 +213,14 @@ def creature_records(mapping, snap):
     return out
 
 
+# Server scripts the EventAI events of the same creature stand for. Commander Felstrom: at 10% health he casts Felstrom Resurrection. The script casts it
+# at once, the event with the 3 seconds the client gives the spell: the game plays the event, so he can be killed or stunned before the cast ends.
+SCRIPT_AS_EVENTS = {771}
+
+
 def own_skills(entry, c, left):
     """List and EventAI skills of a creature; an event the game cannot run is left out and told."""
-    if c.get('scriptName'):
+    if c.get('scriptName') and entry not in SCRIPT_AS_EVENTS:
         left.append((entry, f'скрипт сервера {c["scriptName"]}'))
     skills, events, bad = ai.list_skills(c['list']), c['events'] if c['aiName'] == 'EventAI' else [], []
     for ev in events:
@@ -234,9 +249,11 @@ def skills(mapping, snap, left):
     spells = {**load(ai.SNAPSHOT)['spells'], **snap['spells']}
     icons = {**load(ai.ICONS)['icons'], **snap['icons']}
     enemies, used = {}, []
-    for key, row, _ in rares(mapping):
+    ai.OWN_ENEMIES.update({row['entry']: key for key, row, *_ in rares(mapping) + minions(mapping)})
+    for key, row, *_ in rares(mapping) + minions(mapping):
         c = snap['behaviour'][str(row['entry'])]
         own, flee = own_skills(row['entry'], c, left)
+        own += [{'via': 'event', 'spell': s, 'event': 'spawn', 'chance': 100, 'eventFlags': [], 'target': 'self', 'flags': []} for s in c.get('auras', [])]  # creature_template.auras: it always bears them
         why = {s['spell']: unplayable(s['spell'], spells) for s in own if 'spell' in s}
         left += [(row['entry'], f'умение {sid} {w}') for sid, w in why.items() if w]
         own = [s for s in own if not why.get(s.get('spell')) and ai.plays(s, spells)]
@@ -277,8 +294,8 @@ def build(mapping, snap):
     ready = load(world.OUT)['shared']
     shared = dict(ready)
     rows = {key: world.table(loot[str(row['entry'])]['rows'], loot_snap, shared) for key, row, _ in rares(mapping)}
-    held = {key: snap['weapons'].get(str(row['entry'])) for key, row, _ in rares(mapping)}
-    data = {'rares': out, 'weapons': {k: v for k, v in held.items() if v}, 'creatures': creature_records(mapping, snap), 'skills': skills(mapping, snap, left),
+    held = {key: snap['weapons'].get(str(row['entry'])) for key, row, *_ in rares(mapping) + minions(mapping)}
+    data = {'rares': out, 'minions': {key: {'look': row['look']} for key, row in minions(mapping)}, 'weapons': {k: v for k, v in held.items() if v}, 'creatures': creature_records(mapping, snap), 'skills': skills(mapping, snap, left),
             'loot': {'creatures': {k: v for k, v in rows.items() if v}, 'shared': {k: v for k, v in sorted(shared.items()) if v and k not in ready},
                      'coins': {key: loot[str(row['entry'])]['gold'] for key, row, _ in rares(mapping) if loot[str(row['entry'])]['gold'][1]}}}
     return data, left
@@ -311,7 +328,7 @@ def main():
         return
     OUT.write_text(text, encoding='utf-8')
     print(f'{OUT.relative_to(ROOT)}: {len(data["rares"])} enemies, {len(text.encode()) // 1024} KB, {len(world.used(data["loot"]))} items; left out:')
-    names = {row['entry']: k for k, row, _ in rares(mapping)}
+    names = {row['entry']: k for k, row, *_ in rares(mapping) + minions(mapping)}
     print(*sorted(f'  {names[e]}: {why}' for e, why in left), sep='\n')
     fresh = snap['items']
     print('effects without a text:', *[f'{i} {it["name"]} ({", ".join(it["untold"])})' for i, it in fresh.items() if it.get('untold')], sep='\n  ')
