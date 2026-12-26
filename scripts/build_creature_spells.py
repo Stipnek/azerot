@@ -84,7 +84,9 @@ POWERS = {0: 'mana', 1: 'rage', 2: 'focus', 3: 'energy'}  # spell_template.power
 # creature with mana (classlevelstats, src/core/classic-stats.js) pays mana. MaNGOS Zero checks every cost (Morgan would never gouge).
 MECHANIC_KNOCKOUT = 14  # Gouge: «incapacitated», broken by damage (SpellCategories.Mechanic)
 AURA_INTERRUPT_DAMAGE = 0x2  # spell_template.auraInterruptFlags: damage taken ends the aura (Sleep, Crystal Flash)
-MECHANIC_BANISH = 18  # Banish: its own diminishing group (SpellEntry.cpp GetDiminishingReturnsGroupForSpell DIMINISHING_BANISH, DRTYPE_PLAYER)
+MECHANIC_STUN = 12
+# Diminishing group of a stun aura by mechanic (SpellEntry.cpp GetDiminishingReturnsGroup); without one the engine takes «knockout» for a stun damage ends, else «control»
+STUN_GROUP = {5: 'fear', 10: 'sleep', 18: 'banish'}
 ALL_SCHOOLS = 127  # school mask of every school (SPELL_SCHOOL_MASK_ALL)
 # spell_template.attributes SPELL_ATTR_SCALES_WITH_CREATURE_LEVEL (SpellCaster.cpp CalculateSpellEffectValue): the amount x melee damage
 # of a warrior creature of the caster's level / of the spell's level (creature_classlevelstats class 1), except weapon % damage.
@@ -525,8 +527,8 @@ def typed_effects(sid, d, snap):
                     x['leech'] = True
             elif kind == 'stun':
                 x['breakOnDamage'] = d['mechanic'] == MECHANIC_KNOCKOUT or d.get('wakes', False)
-                if d['mechanic'] == MECHANIC_BANISH:
-                    x['group'] = 'banish'
+                if d['mechanic'] in STUN_GROUP or x['breakOnDamage'] and d['mechanic'] == MECHANIC_STUN:
+                    x['group'] = STUN_GROUP.get(d['mechanic'], 'control')
             elif kind == 'immune':  # SPELL_AURA_SCHOOL_IMMUNITY: with a stun of the same spell, Banish (out of the fight, no damage)
                 if e['misc'] != ALL_SCHOOLS or not any(y['effect'] == 6 and y['aura'] == 12 for y in d['effects']):
                     x.update(type='schoolImmune', schools=[SCHOOLS.get(b, 'phys') for b in SCHOOLS if e['misc'] & b])  # Quick Flame Ward: fire

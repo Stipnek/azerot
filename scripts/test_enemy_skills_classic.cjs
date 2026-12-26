@@ -754,4 +754,14 @@ ok('Silence of the Witherbark Shadow Hunter: 6 s without spells of any school, p
   let ev = []; for (let i = 0; i < 6; i++) ev = ev.concat(heroTurn(s2, w)); assert.equal(ev.filter(x => x.t === 'dmg' && x.src === q.id && x.fx === DATA.spells[26369].nameRu).length, 3, 'three charges');
 });
 
+ok('Damage wakes the hero from Sleep, Crash of Waves, Presence of Death and Intimidating Shout (auraInterruptFlags 2), not from a plain stun; each counts in the group of its mechanic', () => {
+  const stun = id => DATA.spells[id].effects.find(x => x.type === 'stun'), held = h => h.effects.some(f => f.kind === 'stun');
+  for (const [id, group] of [[15970, 'sleep'], [5403, 'control'], [3109, 'fear'], [29544, 'fear'], [6253, null]]) {
+    assert.equal(stun(id).breakOnDamage, !!group, id); assert.equal(stun(id).group || null, group, id);
+    const st = arena(['ar_conjuror'], 36); sturdy(st); st.rnd = () => 0.5; const e = st.enemies[0], h = st.heroes[0];
+    ES.apply(st, e, DATA.spells[id], h, id); assert.ok(held(h), id + ': lands, its own damage does not wake'); assert.ok(h.dr[group || 'control'], id + ': group');
+    B.creatureSchools.damage(st, e, h, 1, { flat: 50, type: 'magic', school: 'fire' }); assert.equal(held(h), !group, id + ': after a blow');
+  }
+});
+
 console.log('enemy skills (Classic) passed: ' + n);

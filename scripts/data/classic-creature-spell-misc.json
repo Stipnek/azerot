@@ -1,6 +1,6 @@
 {
  "source": "VMaNGOS spell_template (https://github.com/vmangos/core 6ac8a74, world dump and migrations as in scripts/data/vmangos-creature-ai.json), the row of the highest build up to 5875; cast time, duration and range by their index and Russian names from the Classic Era client 1.15.9.71313 tables (https://wago.tools/db2/<table>/csv?build=1.15.9.71313: SpellCastTimes, SpellDuration, SpellRange, SpellRadius, SpellName ruRU)",
- "retrieved": "2026-12-25",
+ "retrieved": "2026-12-26",
  "spells": {
   "53": {
    "name": "Backstab",
@@ -864,6 +864,7 @@
    "procCharges": 0,
    "procMask": 0,
    "stack": 0,
+   "wakes": true,
    "effects": [
     {
      "effect": 2,
@@ -1451,6 +1452,7 @@
    "procCharges": 0,
    "procMask": 0,
    "stack": 0,
+   "wakes": true,
    "effects": [
     {
      "effect": 6,
@@ -4300,6 +4302,7 @@
    "procCharges": 0,
    "procMask": 0,
    "stack": 0,
+   "wakes": true,
    "effects": [
     {
      "effect": 2,
@@ -5282,6 +5285,7 @@
    "procCharges": 0,
    "procMask": 0,
    "stack": 0,
+   "wakes": true,
    "effects": [
     {
      "effect": 6,
@@ -8826,6 +8830,7 @@
    "procCharges": 0,
    "procMask": 0,
    "stack": 0,
+   "wakes": true,
    "effects": [
     {
      "effect": 6,
@@ -10232,6 +10237,7 @@
    "procCharges": 0,
    "procMask": 0,
    "stack": 0,
+   "wakes": true,
    "effects": [
     {
      "effect": 6,
@@ -10837,6 +10843,7 @@
    "procCharges": 0,
    "procMask": 0,
    "stack": 0,
+   "wakes": true,
    "effects": [
     {
      "effect": 6,
@@ -11582,6 +11589,7 @@
    "procCharges": 0,
    "procMask": 0,
    "stack": 0,
+   "wakes": true,
    "effects": [
     {
      "effect": 6,
@@ -11639,6 +11647,7 @@
    "procCharges": 1,
    "procMask": 60,
    "stack": 0,
+   "wakes": true,
    "effects": [
     {
      "effect": 6,
@@ -11840,6 +11849,7 @@
    "procCharges": 0,
    "procMask": 0,
    "stack": 0,
+   "wakes": true,
    "effects": [
     {
      "effect": 6,

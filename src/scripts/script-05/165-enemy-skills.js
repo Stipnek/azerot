@@ -375,8 +375,8 @@
       if (t.hp <= 0) return;
       switch (x.type) {
         case 'stun': {
-          /* убывание: оглушение — у всех, паралич Парализующего удара и Изгнание — у игроков (SpellEntry.cpp DRTYPE_ALL / DRTYPE_PLAYER) */
-          const ban = x.group === 'banish', sec = stunSecs(t, x.secs, ban ? 'banish' : x.breakOnDamage ? 'knockout' : 'control');
+          /* убывание: оглушение — у всех, паралич Парализующего удара, сон, страх и Изгнание — у игроков; группа по механике заклинания (group, SpellEntry.cpp DRTYPE_ALL / DRTYPE_PLAYER) */
+          const ban = x.group === 'banish', sec = stunSecs(t, x.secs, x.group || (x.breakOnDamage ? 'knockout' : 'control'));
           if (!(sec > 0)) { emit(st, { t: 'immune', tgt: t.id, name: name }); return; }
           /* Изгнание (оглушение и невосприимчивость ко всем школам, SPELL_AURA_SCHOOL_IMMUNITY): не действует и не получает урона, как изгнанный враг (banishCover, 229) */
           addEffect(t, { kind: 'stun', sec: sec, brk: x.breakOnDamage || undefined, banish: ban || undefined, src: holder, spell: spell, magic: magic, name: name, icon: ban ? '🌀' : '💫' });
