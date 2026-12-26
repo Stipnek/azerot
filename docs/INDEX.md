@@ -14,6 +14,7 @@ The single catalogue of project documentation. Contents with line ranges: `pytho
 | Build, source layout, release pipeline | [Development guide](../DEVELOPMENT.md), [reading the effective source](reading-source.md), [source map](source-map.md) |
 | Requirements register (IDs, decisions, status) | [Open work](OPEN-WORK.md) |
 | Where code and tests live | [Review map](REVIEW-MAP.md), [source map](source-map.md) |
+| Missing client files (sounds, icons, flight prices), for a chat with access | [client-files-wanted.md](client-files-wanted.md) |
 
 ## Status vocabulary
 
