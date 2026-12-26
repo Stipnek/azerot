@@ -53,6 +53,8 @@ with sync_playwright() as p:
         def back():
             pg.locator('#back').click(); pg.locator('#w-map').wait_for(state='visible')
             if pg.locator('[data-walkskip]').count(): pg.locator('[data-walkskip]').click() # a lost fight: the spirit runs to the body (script-06/187)
+        def again(): # the same quest from the body
+            back(); quest(); pg.locator('#q-fight').click()
         def shut():
             if pg.locator('#qclose').is_visible(): pg.locator('#qclose').click()
         def tab(t):
@@ -75,7 +77,7 @@ with sync_playwright() as p:
         pg.locator('#slots [data-leave="%s"]' % PRIEST).click(); pg.locator('#slots [data-empty-slot="2"]').click(); pg.locator('.compbag-pick [data-candidate="%s"]' % PALADIN).click(); pg.locator('#pick-ok').click()
         assert 'Альрик' in quest() and 'Мирелла' not in who(), who(); shut(); fight({}); mine = ['me', TANK, PALADIN]; assert fights() == [mine], fights()
         assert saved()['party'] == five and PALADIN in saved()['vitals']['who'], 'the one taken for the quest is hurt like the others'
-        pg.locator('#again').click(); pg.wait_for_function('window.__fights.length===2'); done(); assert fights() == [mine, mine]; back(); assert 'Альрик' in quest(); pg.locator('#qclose').click()
+        again(); pg.wait_for_function('window.__fights.length===2'); done(); assert fights() == [mine, mine]; back(); assert 'Альрик' in quest(); pg.locator('#qclose').click()
         tab('party'); pg.locator('#slots [data-leave="%s"]' % ROGUE).click(); tab('map'); assert 'Мирелла' in quest(), 'the party changed: the game chooses again'
         # the hero is a tank: a healer and a fighter; a healer: a tank and a fighter; a party that fits goes whole
         enter(hero(specs={'me': 'prot'}, party=['me', PALADIN, MAGE, TANK])); assert 'Торбин' not in quest() and 'Альрик — лекарь' in who() and 'Ианта' in who(), who()
@@ -86,7 +88,7 @@ with sync_playwright() as p:
         def lost(hr, how, who=None, low=()):
             enter(hr, who, low); fight(how); t = done(); assert 'Поражение' in t; return ' '.join(t.split())
         t = lost(hero(party=['me', MAGE, TANK, ROGUE], tav=only(MAGE, TANK, ROGUE, PRIEST)), {}); assert 'не было лекаря: отряд получил' in t, t; b1 = pg.locator('#teamfix'); assert 'Взять: Мирелла' in b1.inner_text() and 'Торбин' not in b1.inner_text(), b1.inner_text(); b1.scroll_into_view_if_needed(); shot('advice')
-        assert b1.bounding_box()['height'] >= 44; b1.click(); assert 'На это задание пойдут' in done() and saved()['party'] == ['me', MAGE, TANK, ROGUE]; pg.locator('#again').click(); pg.wait_for_function('window.__fights.length===2'); assert PRIEST in fights()[1] and TANK in fights()[1] and len(fights()[1]) == 3, fights()
+        assert b1.bounding_box()['height'] >= 44; b1.click(); assert 'На это задание пойдут' in done() and saved()['party'] == ['me', MAGE, TANK, ROGUE]; again(); pg.wait_for_function('window.__fights.length===2'); assert PRIEST in fights()[1] and TANK in fights()[1] and len(fights()[1]) == 3, fights()
         t = lost(hero(party=['me', MAGE, TANK], tav=only(MAGE, TANK)), {}); assert 'не было лекаря' in t and 'жрец, паладин или друид' in t and pg.locator('#teamfix').count() == 0
         t = lost(hero(party=['me', PRIEST, MAGE]), {}); assert 'не было танка' in t and 'Взять: Торбин' in t, t
         t = lost(hero(party=['me', PRIEST, TANK]), {'first': PRIEST}); assert 'Первым погиб лекарь: Мирелла, в начале боя' in t and 'лечить было некому' in t, t
@@ -99,7 +101,7 @@ with sync_playwright() as p:
         enter(hero(party=['me', MAGE, TANK], tav=only(MAGE, TANK, PRIEST), zone='westfall', at='moonbrook', q={'db4': 3})); pg.evaluate(HOOK, {}); pg.locator('[data-dungeon-entry="deadmines"]').click()
         pg.locator('#dm-lobby [data-dm-slot="1"]').click(); assert pg.locator('.compbag-pick [data-remove]').is_visible(); pg.locator('.compbag-pick [data-close]').click()
         pg.locator('#dm-lobby [data-dm-start]').click(); t = done(); assert 'не было лекаря' in t and 'Вместо' not in t, t
-        pg.locator('#teamfix').click(); assert 'Теперь в отряде' in done() and saved()['party'] == ['me', MAGE, TANK, PRIEST]; pg.locator('#again').click(); pg.wait_for_function('window.__fights.length===2'); assert fights()[1] == ['me', MAGE, TANK, PRIEST], fights()
+        pg.locator('#teamfix').click(); assert 'Теперь в отряде' in done() and saved()['party'] == ['me', MAGE, TANK, PRIEST]; back(); pg.locator('#rnext').click(); pg.wait_for_function('window.__fights.length===2'); assert fights()[1] == ['me', MAGE, TANK, PRIEST], fights()
 
         # what the consumables gave, in one line
         enter(hero(slots=[SCROLL, POTION, 0, 0], items={str(AXE): 1, str(SCROLL): 1, str(POTION): 3}, party=['me'], q={'gold_dust': 1}, at='goldshire')); fight({'items': 1}, 'gold_dust'); line = pg.locator('.res-given').inner_text(); assert 'Расходники: ' in line and '+4 к интеллекту' in line and 'здоровья' in line, line

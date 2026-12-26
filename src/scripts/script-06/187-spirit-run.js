@@ -1,7 +1,7 @@
   /* Смерть, как в Classic (владелец 2026-12-26: «серая карта, бежишь духом к трупу автоматически и ресаешься»): погиб весь отряд и героя некому
      воскресить — дух сам бежит от кладбища к телу и встаёт там с половиной здоровья и маны (B.RETURN). Какое кладбище, скорость и путь — src/core/spirit.js
      (B.spirit). hero.spirit = { z, x, y, at } — где лежит тело, пока герой — дух; место героя (zone, pos) в это время — место духа, поэтому перезагрузка
-     посреди пути ничего не теряет. «Ещё раз» в итогах — тот же бой сразу: герой уже у тела.
+     посреди пути ничего не теряет.
      В подземелье («да, как в классик») тело — у входа: там отряд встаёт, и поход идёт дальше с той же комнаты (hero.dungeon, src/core/dungeon-run.js). */
   function cleanSpirit(s) { return B.spirit.clean(s, ZONE_KEYS); }
   function spiritText() { return S.hero.dungeon ? 'Дух сам добежит от кладбища ко входу в подземелье. Отряд встанет там с половиной здоровья и маны и продолжит с этой же комнаты.' : 'Дух сам добежит от кладбища к телу и встанет там с половиной здоровья и маны.'; }
@@ -19,6 +19,27 @@
   function spiritBack() {
     const c = S.hero, s = c.spirit; c.spirit = null; c.zone = s.z; c.pos = { x: s.x, y: s.y }; c.at = s.at; c.vitals.at = Date.now(); S.view = s.z; S.trip = null;
   }
+  /* Камень души после гибели всего отряда (Classic: окно смерти предлагает «Воспользоваться камнем души» или отпустить дух): враги ушли, тот, на ком камень,
+     встаёт на месте боя с числами ранга и поднимает остальных, как после любого боя (B.partyAid). Кнопка есть, только если так встаёт и сам герой.
+     stoneUp — { who: здоровье отряда для hero.vitals, by: кто ставил камень, on: на ком он } до выбора в итогах; закрытая страница — дух бежит. */
+  let stoneUp = null;
+  function stoneAid(part, fighters) {
+    const u = fighters.find(function (h) { return h.soulstone && part.some(function (m) { return m.key === h.pkey; }); }); if (!u) return null;
+    const by = fighters.find(function (h) { return h.id === u.soulstone.src; }), team = part.map(function (m) { return Object.assign({}, m, { meal: {} }); }), m = team.find(function (x) { return x.key === u.pkey; });
+    m.hp = Math.min(m.maxHp, u.soulstone.hp); m.mana = m.maxMana ? Math.min(m.maxMana, u.soulstone.mana * m.unit) : 0;
+    if (B.partyAid(team.map(function (x) { return x.hero; }), team).some(function (a) { return a.act === 'return' && team[a.target].key === 'me'; })) return null;
+    return { units: team, by: by && by.pkey, on: u.pkey };
+  }
+  function stoneText() { return (stoneUp.on === 'me' ? 'На тебе камень души: можно встать прямо здесь.' : heroName(stoneUp.on) + ' — с камнем души: встанет прямо здесь и воскресит тебя.') + ' Или отпусти дух. '; }
+  function stoneRise() {
+    const s = stoneUp, c = S.hero; if (!s || !c.spirit) return; stoneUp = null;
+    const rest = vitalsUnits().filter(function (m) { return !s.units.some(function (x) { return x.key === m.key; }); });
+    spiritBack(); vitalsKeep(s.units.concat(rest));
+    if (c.dungeon && s.by) { const cd = c.dungeon.cd; cd[s.by] = (cd[s.by] || []).filter(function (k) { return k !== 'soulstoneUsed'; }).concat('soulstoneUsed'); } /* раз за заход */
+    save(); toPrep(); tvToast('Камень души<br>Вы снова живы');
+  }
+  /* Кнопки итогов после гибели: с камнем — выбор, как в Classic; без него — на карту, где дух бежит сам. */
+  function deathButtons() { return stoneUp ? '<button class="go" id="stonerise">Встать с камнем души</button><button class="btn" id="back">Бежать с кладбища</button>' : '<button class="btn" id="back">На карту</button>'; }
   /* Дорога духа. after — что сказать или сделать, когда он встал (засада, сопровождение: 220). */
   function spiritRun(after) {
     if (!S.hero || !S.hero.spirit) return;

@@ -1,6 +1,6 @@
 """The party dies in a dungeon as in Classic (owner 2026-12-26: «да, как в классик»): script-06/187 and 220 on the combined build, isolated synthetic saves.
 Phone 390x844 — the Deadmines, PC 1366x768 — the Stockade: the second boss kills the party, the spirit runs over the grey map to the entrance (the page is closed on the road), the party stands
-in the same room with a half, the first boss stays dead, stones, experience and loot are given once. «Ещё раз», «Пропустить», the rest, the exit, broken and old saves, less motion.
+in the same room with a half, the first boss stays dead, stones, experience and loot are given once. «Пропустить», the rest, the exit, broken and old saves, less motion.
 Rules: test_dungeon_run.cjs. Frames: test-results/dungeon-death."""
 import functools, http.server, threading
 from pathlib import Path
@@ -68,8 +68,8 @@ def scenario(b, view, **ctx):
     pg.evaluate("()=>{window.__lost=[]}"); pg.locator('#rnext').click(); over(pg, 1); assert starts(pg)[0][0] == p['second'] and starts(pg)[0][2] == p['left'] and all(.48 < x < .52 for x in starts(pg)[0][1]), starts(pg)
     s = saved(pg); assert s['dungeon'] is None and s['tav']['st'] == 20 and s['hxp']['me'] > was['hxp']['me'], 'the second boss gives its own'
     pg.locator('#rnext').click(); over(pg, 2); assert starts(pg)[1][0] == p['next'] and len(starts(pg)[1][2]) >= 4, starts(pg)
-    # «Ещё раз»: the same room at once, only the boss is left; the wounds are of the death, no advice to wait and eat
-    lose(); n = p['won'] + 1; pg.locator('#again').click(); text = over(pg, n + 1); a = starts(pg)[n]; assert a[0] == p['second'] and a[2] == p['left'] and all(.48 < x < .52 for x in a[1]) and 'раненым' not in text, (a, text)
+    # killed in the same room again: only the boss is left; the wounds are of the death, no advice to wait and eat; no «Ещё раз»
+    lose(); n = p['won'] + 1; assert pg.locator('#again').count() == 0; pg.locator('#back').click(); pg.locator('[data-walkskip]').click(); pg.locator('#rnext').click(); text = over(pg, n + 1); a = starts(pg)[n]; assert a[0] == p['second'] and a[2] == p['left'] and all(.48 < x < .52 for x in a[1]) and 'раненым' not in text, (a, text)
     assert saved(pg)['spirit']['at'] == p['at'] and saved(pg)['dungeon']['idx'] == p['won'] and saved(pg)['tav']['st'] == 10
     # «Пропустить»; the rest is taken once even over a reload; the exit ends the run
     pg.locator('#back').click(); pg.locator('[data-walkskip]').click(); rest = pg.locator('#rrest'); rest.wait_for(); assert '(2)' in rest.inner_text(); rest.click(); assert 'ХП 100%' in pg.locator('#runstat').inner_text()
@@ -84,6 +84,11 @@ def scenario(b, view, **ctx):
             enter(pg, hero(p, dungeon=bad)); pg.locator('#bnav').wait_for(state='visible'); assert not saved(pg).get('dungeon') and pg.locator('#battle').is_hidden(), bad
         # leaving a fight after a death: the run is over, as before
         enter(pg, hero(p, dungeon=rec, vitals={'at': 1, 'who': {}}), [p['second']]); pg.locator('#rnext').click(); pg.wait_for_function('()=>window.__starts.length===1'); pg.locator('#quit').click(); pg.locator('#bnav').wait_for(state='visible'); s = saved(pg); assert s['dungeon'] is None and not s['spirit'], s['dungeon']
+    # a soulstone on the healer: she stands up in the same room and raises the others, no road; the stone is once a run
+    text = lose({'party': ['me', 'priest', 'mage', 'rogue', 'warlock']}); assert 'с камнем души: встанет прямо здесь и воскресит тебя' in text, text
+    shot('stone'); pg.locator('#stonerise').click(); pg.locator('#rnext').wait_for(); text = pg.locator('#result').inner_text(); shot('stone-risen'); s = saved(pg)
+    assert p['name'] in text and not s['spirit'] and s['dungeon']['cd']['warlock'] == ['soulstoneUsed'] and not pg.evaluate(LOOK)['grey'], (text, s['dungeon'])
+    pg.locator('#rnext').click(); text = over(pg, p['won'] + 2); assert starts(pg)[p['won'] + 1][0] == p['second'] and pg.locator('#stonerise').count() == 0, text
     assert not errors, errors
     pg.context.close()
 
@@ -98,4 +103,4 @@ with sync_playwright() as pw:
     assert pg.evaluate("()=>document.getElementById('me').getAnimations().filter(a=>!(a instanceof CSSTransition)).length") == 0; pg.locator('#rnext').wait_for(); assert 'Крошшер Снида' in pg.locator('#result').inner_text() and not errors, errors
     b.close()
 srv.shutdown()
-print('Dungeon death browser test passed: second boss, grey map, reload on the road, same room, rests, again, skip, exit, broken saves, less motion.')
+print('Dungeon death browser test passed: second boss, grey map, reload on the road, same room, rests, killed again, soulstone, skip, exit, broken saves, less motion.')

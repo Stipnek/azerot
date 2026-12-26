@@ -185,8 +185,8 @@
     clearTimeout(autoTimer);
     if (S.amb) { run = null; beginBattle('ambush', null); return; }
     if (isDungeon(S.enc)) {
-      if (S.hero && S.hero.dungeon) { run = null; dungeonBack(); } else run = newDungeonRun(); /* «Ещё раз» после гибели отряда — та же комната (187) */
-      beginBattle(B.roomKey(run), run.carry);
+      run = newDungeonRun();
+      beginBattle(B.roomKey(run), null);
     } else {
       run = null;
       beginBattle(S.enc, null);

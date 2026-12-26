@@ -36,7 +36,7 @@
   function questNextFight() { return !!(st && st.questK && st.questK === S.enc && !S.amb && qState(S.enc) === 1 && !questKillsDone(QUESTS[qIdx(S.enc)])); }
   function foesLeft() { const l = run.left[B.roomKey(run)]; return l ? ', врагов в комнате: ' + l.length : ''; }
   function tailHtml() {
-    if (run && run.state === 'wipe' && S.hero && S.hero.dungeon) return ['', '<button class="btn" id="again">Ещё раз</button><button class="btn" id="back">На карту</button>']; /* поход не окончен (187) */
+    if (run && run.state === 'wipe' && S.hero && S.hero.dungeon) return ['', deathButtons()]; /* поход не окончен (187) */
     if (run && run.state === 'between') {
       const next = B.ENCOUNTERS[B.roomKey(run)];
       return ['<div class="ui-line"></div><h3 id="rnextname">Дальше: ' + esc(next ? next.name : 'следующий босс') + '</h3><p class="hint">' + esc(B.DUNGEONS[run.dk].name) + ', побеждено ' + run.kills + ' из ' + run.rooms.length + foesLeft() + '</p>' + aidHtml() +
@@ -45,7 +45,8 @@
     }
     if (run && (run.state === 'cleared' || run.state === 'wipe')) return runSummaryHtml();
     const win = !!st && st.result === 'win';
-    return ['', (win ? questNextFight() ? '<button class="go" id="nextfight">Следующий бой</button>' : '' : '<button class="btn" id="again">Ещё раз</button>') + '<button class="btn" id="back">' + (S.amb && win ? 'Продолжить путь' : 'На карту') + '</button>'];
+    if (!win) return ['', deathButtons()]; /* «Ещё раз» нет: теперь есть смерть (владелец 2026-12-26) */
+    return ['', (questNextFight() ? '<button class="go" id="nextfight">Следующий бой</button>' : '') + '<button class="btn" id="back">' + (S.amb ? 'Продолжить путь' : 'На карту') + '</button>'];
   }
   let dungeonGearDialog=null;
   function dmCanGear(){return !!S.hero&&!!run&&['between','cleared'].includes(run.state);}
@@ -120,7 +121,7 @@
   function bindTail() {
     clearTimeout(autoTimer);
     const q = function (id, fn) { const el = $(id); if (el) el.addEventListener('click', fn); };
-    q('again', startBattle); q('nextfight', startBattle); q('back', toPrep); q('rnext', runNext); q('rrest', runRest); q('rexit', runExit);
+    q('again', startBattle); q('nextfight', startBattle); q('back', toPrep); q('stonerise', stoneRise); q('rnext', runNext); q('rrest', runRest); q('rexit', runExit);
     dmMountControls();
     if (run && run.state === 'between' && S.auto && autoAllowed() && !run.dmAutoPaused) autoStep();
   }

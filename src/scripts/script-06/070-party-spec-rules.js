@@ -3,7 +3,7 @@
   function battleParty() { if (S.polyOn) return S.polyCfg && S.polyCfg.mode === 'heal' ? S.party.filter(isHealerKey) : S.party; return (S.amb ? !S.amb.group : encOf(S.enc).size === 1) && S.main ? [S.hero ? 'me' : S.main] : S.hero && !S.pick ? questParty() : S.party; }
   /* Кто идёт на групповое задание (владелец 2026-12-26: «на задание до 3 героев игра сама берёт троих, а после боя возвращает весь отряд»). Предел
      меньше полного отряда — идут не все, а S.party и сохранение не меняются. Сильнее всего выбор игрока для этого задания («Сменить состав»):
-     помнится, пока открыта страница и не изменился сам отряд. Бой ещё открыт («Ещё раз», «Следующий бой») — те же, кто дрался. */
+     помнится, пока открыта страница и не изменился сам отряд. Бой ещё открыт («Следующий бой») — те же, кто дрался. */
   let questPicks = {}; /* «id героя:задание» → { keys, party — отряд, при котором выбрано } */
   function wholeParty() { return S.pick && S.pick.own ? S.pick.prev : S.party; }
   function fightCap() { return (S.amb ? B.ENCOUNTERS.ambush : encOf(S.enc)).size; }
