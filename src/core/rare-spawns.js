@@ -31,5 +31,5 @@
     return now >= from && now < from + SHARE * span ? Math.floor(roll(key, 'место ' + n) * rare.spots.length) : -1;
   }
   function kill(killed, key, now) { killed[key] = now; }
-  return Object.freeze({ SHARE: SHARE, clean: clean, spot: spot, kill: kill });
+  return Object.freeze({ SHARE: SHARE, roll: roll, clean: clean, spot: spot, kill: kill });
 })()
