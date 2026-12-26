@@ -10,7 +10,7 @@ Used by scripts/build_quest_data.py (items) and scripts/build_world_loot.py (ran
   procs    [{on: 'hit' | 'struck', name, ppm | chance, …what it does}] — on 'hit' it belongs to the weapon.
 An effect the battle has no place for stays in its text only, marked idle there.
 
-  python3 scripts/build_item_bonuses.py --db SOCKET   writes the snapshot; the items come from src/generated/quest-data.json
+  python3 scripts/build_item_bonuses.py --db SOCKET   writes the snapshot; the items come from src/generated/quest-data.json and scripts/build_auction_items.py
 """
 from pathlib import Path
 import argparse
@@ -26,15 +26,17 @@ MAGIC = 126  # every school but the physical one
 CREATURE = {1: 'beast', 32: 'undead'}  # creature type masks met on the items
 WEAPON_SKILL = {43: ['sword'], 44: ['axe'], 160: ['mace2h'], 172: ['axe2h'], 173: ['dagger']}  # SkillLine; 95 — defense
 # SpellDuration by index (ms), the indexes met on the items: the same table as in scripts/data/classic-class-spell-misc.json
-DURATION = {0: 0, 1: 10000, 3: 60000, 4: 120000, 8: 15000, 9: 30000, 18: 20000, 21: -1, 27: 3000, 28: 5000, 29: 12000, 31: 8000, 32: 6000, 35: 4000, 36: 1000, 39: 2000, 63: 25000}
+DURATION = {0: 0, 1: 10000, 3: 60000, 4: 120000, 6: 600000, 8: 15000, 9: 30000, 18: 20000, 21: -1, 27: 3000, 28: 5000, 29: 12000, 31: 8000, 32: 6000, 35: 4000, 36: 1000, 39: 2000, 63: 25000}
 EQUIP, HIT = 1, 2  # item_template.spelltrigger
+DONE = 0x4 | 0x10 | 0x40 | 0x100  # spell_template.procFlags: a melee or ranged blow or skill of the wearer (the next bit of each — taken)
 PLAIN = {54: 'hit', 52: 'crit', 49: 'dodge', 51: 'blockChance', 99: 'attackPower', 124: 'rangedAttackPower', 135: 'healing', 85: 'manaPer5', 84: 'healthPer5', 161: 'healthPer5'}
 
 
 def export(socket):
     from build_creature_spells import VMANGOS_CORE, VMANGOS_DUMP, sql
     from build_dungeon_loot import PATCH
-    ids = sorted(i['id'] for i in json.loads(QUEST_DATA.read_text(encoding='utf-8'))['items'].values() if i.get('slot'))
+    from build_auction_items import auction_items
+    ids = sorted({i['id'] for i in json.loads(QUEST_DATA.read_text(encoding='utf-8'))['items'].values() if i.get('slot')} | set(auction_items()))
     res = [f'{s}_res' for s in SCHOOLS[1:]]
     cols = res + [f'{c}_{n}' for n in range(1, 6) for c in ('spellid', 'spelltrigger', 'spellppmRate')]
     items = {}
@@ -49,13 +51,17 @@ def export(socket):
             d['spells'] = spells
         items[int(row[0])] = d
     spells, todo = {}, sorted({s[0] for d in items.values() for s in d.get('spells', []) if s[1] in (EQUIP, HIT)})
-    fields = ['name', 'school', 'dmgClass', 'procChance', 'durationIndex'] + [f'{c}{n}' for n in (1, 2, 3) for c in
+    fields = ['name', 'school', 'dmgClass', 'procChance', 'durationIndex', 'procFlags', 'equippedItemClass'] + [f'{c}{n}' for n in (1, 2, 3) for c in
               ('effect', 'effectApplyAuraName', 'effectBasePoints', 'effectDieSides', 'effectAmplitude', 'effectMiscValue', 'effectTriggerSpell')]
     while todo:
         for row in sql(socket, f'select entry, {", ".join(fields)} from spell_template s where entry in ({",".join(map(str, todo))}) and build = (select max(build) from spell_template x where x.entry = s.entry and x.build <= 5875)'):
             v = dict(zip(fields, row[1:]))
             rows = [[int(v[f'{c}{n}']) for c in ('effect', 'effectApplyAuraName', 'effectBasePoints', 'effectDieSides', 'effectAmplitude', 'effectMiscValue', 'effectTriggerSpell')] for n in (1, 2, 3) if int(v[f'effect{n}'])]
             spells[int(row[0])] = {'name': v['name'], 'school': int(v['school']), 'dmgClass': int(v['dmgClass']), 'procChance': int(v['procChance']), 'durationMs': DURATION[int(v['durationIndex'])], 'effects': rows}
+            if any(e[1] == 42 for e in rows) and int(v['procFlags']) & DONE:
+                spells[int(row[0])]['on'] = 'hit'  # the wearer strikes; without it — when struck
+            if int(v['equippedItemClass']) >= 0:
+                spells[int(row[0])]['weaponOnly'] = True  # counts for some kinds of weapon only
         todo = sorted({e[6] for s in spells.values() for e in s['effects'] if e[6]} - set(spells))
     for entry, ppm in sql(socket, f'select entry, ppmRate from spell_proc_event where entry in ({",".join(map(str, spells))}) and ppmRate > 0'):
         spells[int(entry)]['ppm'] = float(ppm)
@@ -78,7 +84,7 @@ def passive(spell, bonus):
     out = {}
     for effect, aura, base, die, _, misc, _ in spell['effects']:
         n = base + 1 if die else base
-        if effect != 6:
+        if effect != 6 or spell.get('weaponOnly'):
             return False
         if aura in PLAIN:
             add(out, PLAIN[aura], n)
@@ -132,10 +138,12 @@ DAMAGE_RU = {'phys': 'физического урона', 'holy': 'урона С
 def strike_text(spell, rate):
     """Line «При попадании» of a weapon: the Russian tooltips of our source have none, so the numbers of the spell are said in our words."""
     what, out, school = strike(spell), [], DAMAGE_RU[SCHOOLS[spell['school']]]
-    if what is None:  # the enemies of the game have no place for these
+    if what is None:  # the battle has no place for these
         for effect, aura, base, die, _, misc, _ in spell['effects']:
-            secs = f'{spell["durationMs"] // 1000} с'
-            out.append({13: f'урон врага −{abs(base + 1)} на {secs}', 29: f'характеристики врага −{abs(base + 1)} на {secs}', 99: f'сила атаки врага −{abs(base + 1)} на {secs}'}[aura])
+            n, secs = base + 1, f'{spell["durationMs"] // 1000} с'
+            out.append({13: f'урон врага −{abs(n)} на {secs}', 29: f'{"сила" if misc == 0 else "характеристики"} врага −{abs(n)} на {secs}',
+                        99: f'сила атаки {"врага −" if n < 0 else "+"}{abs(n)} на {secs}', 138: f'скорость атаки +{n}% на {secs}', 30: f'защита +{n} на {secs}',
+                        103: f'угроза −{abs(n)} на {secs}', 12: f'оглушает врага на {secs}', 67: f'обезоруживает врага на {secs}'}[aura if aura != 30 or misc == 95 else None])  # 95 — defense
         what = {}
     if 'min' in what:
         out.append((str(what['min']) if what['min'] == what['max'] else f'{what["min"]}–{what["max"]}') + ' ' + school)
@@ -173,7 +181,7 @@ def item_bonuses(iid, texts):
         elif trigger == EQUIP:
             aura = next((e for e in spell['effects'] if e[1] == 42), None)
             if aura:
-                what = strike(snap['spells'][str(aura[6])])
+                what = strike(snap['spells'][str(aura[6])]) if spell.get('ppm') or spell.get('on') != 'hit' else None  # a blow of the wearer without a rate of its own: no place
                 works['equip'].append(bool(what))
                 if what:
                     procs.append({'on': 'hit' if spell.get('ppm') else 'struck', 'name': spell['name'], **({'ppm': spell['ppm']} if spell.get('ppm') else {'chance': spell['procChance']}), **what})

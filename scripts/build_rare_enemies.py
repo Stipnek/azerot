@@ -49,6 +49,8 @@ CLOAK = 16  # its tooltip names no kind of armour
 ITEM_CLASS = {2: 'weapon', 4: 'armor'}
 BIND = {1: 'pickup', 2: 'equip'}
 TRIGGER = {0: 'use', 1: 'equip', 2: 'hit'}  # item_template.spelltrigger
+# item_template.allowable_class, bit = class id - 1, in the words of the tooltip
+CLASS_BIT = {'Воин': 0, 'Паладин': 1, 'Охотник': 2, 'Разбойник': 3, 'Жрец': 4, 'Шаман': 6, 'Маг': 7, 'Чернокнижник': 8, 'Друид': 10}
 
 
 def load(path):
@@ -89,7 +91,7 @@ def item_records(socket, ids, known):
     resist = ', '.join(RESIST)
     out = {}
     for r in sql(socket, f'select i.entry, i.name, l.name_loc8, l.description_loc8, i.class, i.subclass, i.inventory_type, i.quality, i.bonding, i.armor, i.delay, i.dmg_min1, i.dmg_max1, '
-                         f'i.required_level, i.sell_price, i.stackable, i.random_property, i.start_quest, d.icon, {resist}, {", ".join(spells)}, {stats} from item_template i '
+                         f'i.required_level, i.sell_price, i.stackable, i.random_property, i.start_quest, d.icon, {resist}, {", ".join(spells)}, {stats}, i.allowable_class from item_template i '
                          f'left join locales_item l on l.entry = i.entry left join item_display_info d on d.id = i.display_id '
                          f'where i.entry in ({",".join(map(str, ids))}) and i.patch = {NEWEST.format("item_template", "i")} order by i.entry'):
         iid, name, ru, flavor, icon = r[0], r[1], r[2], r[3], (r[18] or '').lower()
@@ -103,6 +105,9 @@ def item_records(socket, ids, known):
             if int(kind) in boss.STAT_TYPES and int(value):
                 d[boss.STAT_TYPES[int(kind)]] = int(value)
         d['resist'] = {school: int(v) for school, v in zip(RESIST.values(), r[19:25]) if int(v)}
+        allowed = [name for name, bit in CLASS_BIT.items() if int(r[-1]) >> bit & 1]
+        if len(allowed) < len(CLASS_BIT):
+            d['classes'] = allowed
         own = [(int(s), TRIGGER.get(int(t))) for s, t in zip(r[25:35:2], r[26:35:2]) if int(s)]
         d['effects'] = [{'kind': o[1], 'text': said[o]} for o in own if o in said]
         d = {k: v for k, v in d.items() if v or k == 'quality'}
