@@ -86,11 +86,11 @@
   function druidFury(h) { const f = h.effects.find(function (x) { return x.kind === 'tfury'; }); return f ? f.amt : 0; } /* Тигриное неистовство: +N к урону каждого удара */
   /* Урон умения облика (rankHit, 120): «урон оружием (лапой) плюс N», у Полоснуть и Накинуться — в долях; Размах и Глубокая рана — число ранга; Свирепый
      укус — число за приёмы серии opt.combo, сила атаки и вся лишняя энергия opt.extraEnergy. */
-  function druidHit(st, h, opt) {
+  function druidHit(st, h, opt, tgt) {
     if (opt.auto || opt.dot || !opt.skill) return null;
     const r = druidRank(h, opt.skill); if (!r) return null;
     if (opt.skill === 'bite') { const p = r.points[opt.combo - 1]; return p[0] + st.rnd() * (p[1] - p[0]) + meleeAP(h) * opt.combo * FERAL_CLASSIC.biteAp + (opt.extraEnergy || 0) * r.perEnergy; }
-    if (r.weapon) return (classicHit(st, h, { real: true }) + r.bonus) * (r.pct || 100) / 100;
+    if (r.weapon) return (classicHit(st, h, { real: true }, tgt) + r.bonus) * (r.pct || 100) / 100;
     return r.hit !== undefined ? r.hit : null;
   }
   /* Крит в облике (damage, 120): Изначальное неистовство — медведю 5 ярости (50/100%), Кровавое неистовство — кошке лишний приём серии. */

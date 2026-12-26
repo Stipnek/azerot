@@ -126,7 +126,7 @@ def inline_data(data, root):
 
 def inline_core(data, root):
     data = inline_data(data, root)
-    modules = {MARKER: 'ability-progression.js', b'__AZEROT_CORE_TALENTS__': 'talents.js', b'__AZEROT_CORE_WORLD_MAPS__': 'world-maps.js', b'__AZEROT_CORE_ENEMIES__': 'enemies.js', b'__AZEROT_CORE_CLASSIC_STATS__': 'classic-stats.js', b'__AZEROT_CORE_SPELL_FX__': 'spell-fx.js', b'__AZEROT_CORE_RECOVERY__': 'recovery.js', b'__AZEROT_CORE_REST__': 'rest.js', b'__AZEROT_CORE_HEARTH__': 'hearth.js'}
+    modules = {MARKER: 'ability-progression.js', b'__AZEROT_CORE_TALENTS__': 'talents.js', b'__AZEROT_CORE_WORLD_MAPS__': 'world-maps.js', b'__AZEROT_CORE_ENEMIES__': 'enemies.js', b'__AZEROT_CORE_CLASSIC_STATS__': 'classic-stats.js', b'__AZEROT_CORE_SPELL_FX__': 'spell-fx.js', b'__AZEROT_CORE_RECOVERY__': 'recovery.js', b'__AZEROT_CORE_REST__': 'rest.js', b'__AZEROT_CORE_HEARTH__': 'hearth.js', b'__AZEROT_CORE_ITEM_BONUSES__': 'item-bonuses.js'}
     for marker, filename in modules.items():
         if marker not in data:
             continue

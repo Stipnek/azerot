@@ -1,5 +1,6 @@
   /* STAT-01 (docs/stat-01-design-2026-12-12.md): Classic 1.12 numbers and MaNGOS Zero formulas, src/core/classic-stats.js on the data of scripts/build_classic_data.py. */
   const CLASSIC = __AZEROT_CORE_CLASSIC_STATS__(__AZEROT_DATA_CLASSIC_STATS__, __AZEROT_DATA_CLASSIC_CREATURES__, __AZEROT_DATA_CLASSIC_PETS__);
+  const ITEM_BONUSES = __AZEROT_CORE_ITEM_BONUSES__(); /* src/core/item-bonuses.js: что дают надетые вещи */
   // Project adaptations. Primary stats are derived, never written into saves.
   const PRIMARY_NAMES = { strength: 'Сила', agility: 'Ловкость', intellect: 'Интеллект' };
   function primaryKey(cls, spec) {
@@ -52,7 +53,7 @@
     return { min: min, max: max, speed: Number(item.speed), type: type, kind: item.weaponType || null };
   }
   function classicHero(cls, spec, level, bonuses, race, weapons) {
-    const r = classicRace(race, cls), b = CLASSIC.baseStats(r, cls, level), w = weapons || {};
+    const r = classicRace(race, cls), b = CLASSIC.baseStats(r, cls, level), w = weapons || {}, hand = function (k) { const x = classicWeapon(w[k]), skill = ITEM_BONUSES.weaponSkill(bonuses, w[k]); if (x && skill) x.skill = skill; if (x && w[k].procs) x.procs = w[k].procs; return x; };
     const add = function (k) { const v = Number(bonuses && bonuses[k]); return Number.isFinite(v) && v > 0 ? v : 0; };
     const stats = { str: b.str + add('strength'), agi: b.agi + add('agility'), sta: b.sta + add('stamina'), int: b.int + add('intellect'), spi: b.spi + add('spirit') };
     const form = druidBeast(cls, spec, level), out = {
@@ -63,11 +64,13 @@
       rangedAP: Math.max(0, CLASSIC.rangedAttackPower(cls, level, stats.agi, form)),
       crit: CLASSIC.meleeCrit(cls, level, stats.agi) / 100, dodge: CLASSIC.dodge(cls, level, stats.agi) / 100,
       mana: CLASSIC.mana(cls, level, stats.int), spellCrit: CLASSIC.spellCrit(cls, level, stats.int) / 100, spiritMana: CLASSIC.spiritManaPerTurn(cls, stats.spi),
-      main: classicWeapon(w.main), off: classicWeapon(w.off), ranged: classicWeapon(w.ranged),
+      main: hand('main'), off: hand('off'), ranged: hand('ranged'),
       shield: !!(bonuses && bonuses.shield), blockValue: bonuses && bonuses.shield ? CLASSIC.shieldBlockValue(add('block'), stats.str) : 0 /* Э4б: щит и значение блока */
     };
-    out.itemArmor = add('armorFlat');
+    out.itemArmor = add('armorFlat'); out.defense = add('defense');
     if (form) { const m = druidFormMods(form, level, stats, out.itemArmor); out.hp += m.hp; out.armor += m.armor; out.meleeAP = Math.max(0, CLASSIC.meleeAttackPower(cls, level, stats.str, stats.agi, null, 0)) + m.ap; }
+    /* «Если на персонаже» (вещи Classic): сила атаки, крит оружием, уклонение; +1 защиты — +0,04% уклонения. Меткость, блок, парирование — applyClassicHero (110). */
+    out.meleeAP += add('attackPower'); out.rangedAP += add('rangedAttackPower'); out.crit += add('crit') / 100; out.dodge += add('dodge') / 100 + out.defense * CLASSIC.DEFENSE_POINT;
     return out;
   }
   /* STAT-01 Э2а шаг 3 (владелец 2026-12-12): спутник вещей не носит и считается одетым в полный комплект своего качества и уровня —
@@ -182,10 +185,12 @@
   function spellAvg(r, level) { const lo = CLASSIC.rankAmount(r.min, level), hi = CLASSIC.rankAmount(r.max, level); return { avg: (lo + hi) / 2, spread: hi > lo ? (hi - lo) / (hi + lo) : 0 }; }
   function overTotal(n, level) { return CLASSIC.rankAmount(n, level) * (n.ticks || 1); }
   function rankCost(cls, r, level) { return r.manaPct ? r.manaPct / 100 * CLASSIC.mana(cls, level, 0) : r.mana; }
+  /* Сила заклинаний вещей для умения: любой школы + его школы (вещи Classic: «урон от огня»); у комплекта спутника — одна на все. */
+  function skillPower(skill, power) { return !power ? 0 : (power.dmg || 0) + (power.school && power.school[SKILL_SCHOOL[skill] || (skill === 'jor' ? 'holy' : '')] || 0); }
   function anchorAt(cls, list, level, power) {
     let best = null;
     list.forEach(function (a) { const r = CLASSIC.spellRank(CLASSIC_SPELLS[a[0]].ranks, level); if (!best || (r.level <= level && r.level > best.rank.level)) best = { a: a, rank: r }; });
-    const r = best.rank, v = spellAvg(r.direct, level); v.avg += (power || 0) * spellCoef(best.a[0], r).d;
+    const r = best.rank, v = spellAvg(r.direct, level); v.avg += (typeof power === 'number' ? power : skillPower(best.a[0], power)) * spellCoef(best.a[0], r).d;
     return { skill: best.a[0], mult: best.a[1], rank: r.rank, spell: r.spell, ref: v.avg / best.a[1], spread: v.spread, mana: rankCost(cls, r, level), gameMana: MANA_COST[best.a[2]] };
   }
   /* Значения частей одного заклинания на уровне: ref — число Classic на единицу множителя игры, spread — разброс ранга. */
@@ -194,7 +199,7 @@
     if (!data) { const rr = resourceRank(skill, level); return rr ? { rank: rr.rank, spell: rr.spell, level: rr.level } : null; } /* Э4: ранг умения на ярости */
     const r = CLASSIC.spellRank(data.ranks, level), out = { rank: r.rank, spell: r.spell, level: r.level, mana: rankCost(cls, r, level) };
     if (!g) return out;
-    const healing = !!g.heal || /^heal/.test(data.mode), c = spellCoef(skill, r), pd = power ? power.dmg || 0 : 0, ph = power ? power.heal || 0 : 0, pw = healing ? ph : pd;
+    const healing = !!g.heal || /^heal/.test(data.mode), c = spellCoef(skill, r), pd = skillPower(skill, power), ph = power ? power.heal || 0 : 0, pw = healing ? ph : pd;
     const direct = r.direct ? spellAvg(r.direct, level) : null, over = r.over ? overTotal(r.over, level) + pw * c.o : null;
     if (direct) direct.avg += (data.mode === 'dmg+heal' ? pd : pw) * c.d;
     const split = function (gd, go) {
@@ -216,7 +221,7 @@
   /* power — сила заклинаний и лечения вещей { dmg, heal } (комплект спутника); без неё — голый ранг. */
   function classicSpells(cls, role, level, power) {
     const a = CLASSIC_SPELL_ANCHORS[cls]; if (!a) return null;
-    const dmg = anchorAt(cls, a.dmg, level, power && power.dmg), heal = a.heal ? anchorAt(cls, a.heal, level, power && power.heal) : null, cost = role === 'heal' && heal ? heal : dmg;
+    const dmg = anchorAt(cls, a.dmg, level, power), heal = a.heal ? anchorAt(cls, a.heal, level, power && power.heal) : null, cost = role === 'heal' && heal ? heal : dmg;
     const manaUnit = cost.gameMana / cost.mana;
     return { dmg: dmg, heal: heal, manaUnit: manaUnit, book: classicSpellBook(cls, level, manaUnit, power) };
   }
@@ -224,7 +229,7 @@
   function manaCostOf(h, skill) { const b = h && h.spellBook && h.spellBook[skill]; return b ? b.cost : SKILLS[skill] && SKILLS[skill].mana; }
   function heroStats(cls, spec, level, bonuses, race) {
     const s = specOf(cls, spec), f = lvlFactor(level), primary = primaryStats(cls, spec, level, bonuses), ch = classicHero(cls, spec, level, bonuses, race);
-    const sp = cls === 'druid' || resourceType(cls, spec, level) === 'mana' ? classicSpells(cls, s.role, level) : null;
+    const sp = cls === 'druid' || resourceType(cls, spec, level) === 'mana' ? classicSpells(cls, s.role, level, ITEM_BONUSES.spellPower(bonuses)) : null;
     /* Э2б: atk — сила заклинаний (опорное заклинание Classic), heal — сила лечения, mana — запас Classic в единицах цены игры
        (classicSpells); у классов без опорного заклинания atk остаётся прежним числом игры (умения без маны). armor is the share
        an attacker of the hero's own level removes (CLASSIC.armorReduction), armorValue the Classic armor itself. */

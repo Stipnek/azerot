@@ -21,6 +21,8 @@ import re
 import sys
 from pathlib import Path
 
+from build_item_bonuses import item_bonuses
+
 ROOT = Path(__file__).resolve().parents[1]
 # Zone files in the game's zone order (the zone list, the world map, quest order): map (the zone), places, roads, quests.
 ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'tirisfal', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dun-morogh']
@@ -475,6 +477,9 @@ def loot_item(iid, it):
                      ('effects', 'effects'), ('flavor', 'flavor'), ('stack', 'stack'), ('classes', 'classes')):
         if it.get(src) not in (None, 0, '', [], {}):
             d[dst] = it[src]
+    if slot:
+        d.pop('effects', None)
+        d.update(item_bonuses(iid, it.get('effects', [])))  # resistances, bonus, procs of 1.12 and which of the texts work
     use = consumable(iid, it, kind)
     if use:
         d['consumable'] = use

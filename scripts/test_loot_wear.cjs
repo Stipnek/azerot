@@ -31,8 +31,8 @@ ok('two hands: the empty one, then the one with the worse weapon', () => {
 });
 ok('rings and cloaks: an empty finger, then the one worth less; what does not work in a fight is no gain', () => {
   assert.equal(fixture({ finger1: 11 }, [13]).key(13), 'finger2'); assert.equal(fixture({ finger1: 11, finger2: 12 }, [13]).key(13), 'finger1'); assert.equal(fixture({ finger1: 12, finger2: 11 }, [13]).key(13), 'finger2');
-  assert.equal(fixture({ finger1: 13, finger2: 13 }, [11]).key(11), null); assert.equal(fixture({ finger1: 11, finger2: 12 }, [30]).key(30), null, 'spirit'); assert.equal(fixture({ finger1: 11, finger2: 12 }, [31]).key(31), null, 'intellect for a warrior');
-  const mage = { hero: { cls: 'mage' }, spec: 'frost' }; assert.equal(fixture({ finger1: 32, finger2: 31 }, [32], mage).key(32), 'finger2'); assert.equal(fixture({ finger1: 31, finger2: 31 }, [30], mage).key(30), null);
+  assert.equal(fixture({ finger1: 13, finger2: 13 }, [11]).key(11), null); assert.equal(fixture({ finger1: 11, finger2: 12 }, [30]).key(30), 'finger1', '20 spirit brings more health back between the fights than 1 stamina holds'); assert.equal(fixture({ finger1: 11, finger2: 12 }, [31]).key(31), null, 'intellect for a warrior');
+  const mage = { hero: { cls: 'mage' }, spec: 'frost' }; assert.equal(fixture({ finger1: 32, finger2: 31 }, [32], mage).key(32), 'finger2'); assert.equal(fixture({ finger1: 31, finger2: 31 }, [30], mage).key(30), 'finger1', '20 spirit gives a mage more mana than 4 intellect');
   assert.equal(fixture({ back: 33 }, [34]).key(34), 'back', 'less armour, more health'); assert.equal(fixture({ back: 34 }, [33]).key(33), null);
 });
 const who = (cls, spec) => ({ hero: { cls }, spec }), better = (o, worn, id) => fixture(worn, [id], o).key(id);

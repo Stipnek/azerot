@@ -7,7 +7,7 @@
 // Empty slots stay empty. A quest counts from its encounter level (the hero turns it in at about that level); an item also needs its required level.
 // Items are worn with the game's own rules (script-06: canEquipQuestGear, gearKeyAllowed, dual wield, two-hand vs off hand) via equipGear.
 // The set is chosen by local search on the engine's own numbers: maximise atk × hp / (1 − armor) of heroStats (or heal for a healer spec).
-// Usage: const R = require('./lib_reference_gear.cjs')(B); R.bonuses(cls, spec, level) -> { armorFlat, stamina, strength, agility, intellect, shield, block };
+// Usage: const R = require('./lib_reference_gear.cjs')(B); R.bonuses(cls, spec, level) -> what script-06 equipmentStats gives (src/core/item-bonuses.js);
 //        R.weapons(cls, spec, level) -> { main, off, ranged } as the engine takes them; R.set(cls, spec, level) -> [{ key, id, name, quest }]
 const vm = require('node:vm');
 const L = require('./lib_engine_load.cjs');
@@ -20,7 +20,6 @@ module.exports = function referenceGear(B, opts) {
   const items = vm.runInContext('gearItems', c), quests = vm.runInContext('QUEST_DATA', c).quests;
   for (const d of (opts && opts.drops) || []) vm.runInContext('suffixItem', c)(d.id);
   const byId = new Map(items.map(i => [i.id, i]));
-  const STATS = ['armorFlat', 'stamina', 'strength', 'agility', 'intellect'];
   const GOODS = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/generated/vendor-goods.json'), 'utf8'));
   // Copper a hero has earned by the level on the route of sim_player_path.cjs (quests, coins of the enemies, sold loot, all Classic; measured 2026-12-23, about 25 silver a level after 16).
   const EARNED = [0, 0, 44, 154, 247, 511, 644, 1776, 2567, 4552, 5951, 6742, 8558, 11413, 14311, 14837, 18042], earned = l => EARNED[l] || EARNED[16] + (l - 16) * 2500;
@@ -40,9 +39,9 @@ module.exports = function referenceGear(B, opts) {
   if (opts && opts.dungeons) for (const D of Object.values(B.DUNGEONS)) for (const boss of [...D.rooms, ...(D.optional || []).filter(k => !(D.rare || {})[k])].flatMap(k => B.DUNGEON_LOOT[k] || []))
     for (const [, , table] of (boss.loot.refs || []).filter(r => typeof r[2] !== 'string')) for (const [id] of (table.groups || []).flat()) if (isGear(byId.get(id))) sources.push({ id, level: D.level - 2, group: 'boss:' + boss.enemy });
   for (const d of (opts && opts.drops) || []) if (isGear(byId.get(d.id))) sources.push({ id: d.id, level: d.level, group: null, quest: 'drop' });
-  const statsOf = gear => { const o = {}; for (const id of Object.values(gear)) { const i = byId.get(id); for (const s of STATS) if (i[s]) o[s] = (o[s] || 0) + i[s]; if (i.shield) { o.shield = 1; o.block = (o.block || 0) + (i.block || 0); } } return o; }; // E4b: a shield and its Classic block, as script-06 equipmentStats
-  // Weapons as the game passes them to the engine (script-06 equippedWeapons): only items with Classic damage numbers.
-  const weaponsOf = gear => { const o = {}; for (const [key, hand] of [['mainhand', 'main'], ['offhand', 'off'], ['ranged', 'ranged']]) { const i = byId.get(gear[key]); if (i && i.weaponType && !i.shield && Array.isArray(i.dmg)) o[hand] = { dmg: i.dmg.slice(), speed: i.speed, weaponType: i.weaponType, twoHand: !!i.twoHand }; } return o; };
+  // The sums of the game itself (src/core/item-bonuses.js, script-06 equipmentStats and equippedWeapons).
+  const statsOf = gear => B.itemBonuses.sum(Object.values(gear).map(id => byId.get(id)));
+  const weaponsOf = gear => B.itemBonuses.weapons(Object.fromEntries(['mainhand', 'offhand', 'ranged'].map(key => [key, byId.get(gear[key])])));
   // STAT-01 (review 2026-12-14): a fighter without spells is valued by its Classic white damage per second (weapon + attack power / 14 x speed;
   // the off hand at half damage; a hunter by the ranged weapon), not by the old game attack number, which ignored weapon damage and picked
   // the vendor's weaponless stat sticks. Casters, healers (Holy paladin included) and feral druids (weapon damage does not count in a form) keep heroStats.
