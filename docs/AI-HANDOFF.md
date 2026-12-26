@@ -4,7 +4,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## State (2026-12-26)
 
-- **Night of 2026-12-26: the fixes after the playthrough.** #235 to #248 are merged. #249 (rare enemies, draft) waits for the owner to see the mark. What each does: [PLAN.md](PLAN.md), «Сейчас»; tasks and rules: [next-work.md](evidence/playthrough-2026-12-25/next-work.md).
+- **Night of 2026-12-26: the fixes after the playthrough.** #235 to #248 are merged. Three drafts wait for the owner's look and are NOT merged: #249 rare enemies (the mark, a quarter of the time), #250 death (grey map, the spirit's run), #251 gryphons (prices not first-hand). They conflict with each other in five files; branch `new-map-features` holds all three with the conflicts resolved. What each does: [PLAN.md](PLAN.md), «Сейчас»; tasks and rules: [next-work.md](evidence/playthrough-2026-12-25/next-work.md).
   - The owner's measure for every choice: content and numbers as in Classic, convenience as in the best phone game of 2026.
   - That night the owner allowed merging own green PRs, new look included («Я тебе доверяю, все вливай»). It is not a standing permission: ask again.
   - «Better than worn» is one rule: `gearVerdict`, `gearBetterKeys`, `gearWearKey` (`script-06/020`), a forecast by the battle's own calculation. A vm test of `script-06/020` needs `scripts/lib_hero_preview.cjs`, or it fails by chance when a weapon comes up.
@@ -50,7 +50,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Next
 
 1. Bugs from the owner's play — first.
-   - **After the playthrough**, by [next-work.md](evidence/playthrough-2026-12-25/next-work.md): death as in WoW (1.3), gryphons (2.3), rare enemies (2.4, needs the VMaNGOS access), auction (2.6); professions are put off by the owner. One session leads the work and alone edits PLAN and this file.
+   - **After the playthrough**, by [next-work.md](evidence/playthrough-2026-12-25/next-work.md): death (1.3), gryphons (2.3) and rare enemies (2.4) are built and wait for the owner; next is the auction (2.6); professions are put off by the owner. One session leads the work and alone edits PLAN and this file.
    - Smoothness of the battle (owner 2026-12-25: «чтобы не дергалось и плавно было»): #231 is live; next, measure the places of the tokens less often (`getBoundingClientRect` took about 1 s of 6 on a desktop at x8), a separate PR with the frame rates before and after.
 2. After the new Deadmines (live, #224 and #230), measure the dungeons again (`sim_zone_balance.cjs`).
 3. **The Deadmines again** is live: PR 1 (four rooms of five elites and six bosses with their Classic neighbours, VMaNGOS data, faces, room pictures) is live (#224); PR 2 is quests 167, 168, 2040 given in Moonbrook, the bandanas of 214 inside, and three interface fixes (equal buttons of the results, empty slots of the bag, why food does not go into a slot): merged as #230. The run is harder than the first targets; the owner keeps it («для первого инста это норм») ([decisions and numbers](evidence/deadmines-2026-12-25/README.md)).
