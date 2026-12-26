@@ -22,7 +22,8 @@
 .az-svc-action img{width:1.8rem;height:1.8rem;margin:auto;border-radius:4px}
 .az-svc-arrow{font-size:1.3rem;line-height:1}
 .az-svc-disabled,.az-svc-action:disabled .az-svc-arrow{display:none}
-.az-svc-action:disabled .az-svc-disabled{display:block;color:var(--muted);font-size:.72rem}
+.az-svc-action:disabled .az-svc-disabled,.az-svc-far .az-svc-disabled{display:block;color:var(--muted);font-size:.72rem}
+.az-svc-far .az-svc-disabled{grid-column:2/4;margin-top:-.4rem}
 #dm-lobby.az-review{inset:0;margin:auto;width:min(850px,calc(100vw - 18px));max-width:none;max-height:calc(100dvh - 18px);padding:0;overflow:auto}
 .az-dm-layout{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-height:calc(100dvh - 38px);min-width:0}
 #dm-lobby .az-dm-head{box-sizing:border-box;margin:0;display:grid;grid-template-columns:3.45rem minmax(0,1fr) auto;align-items:center;gap:.7rem;padding:.7rem .95rem;border-bottom:1px solid var(--line)}

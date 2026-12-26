@@ -34,12 +34,13 @@
   function auctionLine(e) { const i = auctionItem(e.id); return AUCTION_NEWS[e.kind] + ': <b style="color:' + esc(i.color) + '">' + esc(i.name) + '</b>' + (e.kind === 'sold' ? ' <span class="auction-sum">' + moneyHtml(e.money) + '</span>' : ''); }
   function auctionTell(news) {
     if (!news.length) return;
-    const won = lootStacks(news.filter(function (e) { return e.kind === 'won'; }).map(function (e) { return { item: auctionItem(e.id), count: e.n }; })), rest = news.filter(function (e) { return e.kind !== 'won'; });
-    tvToast('Аукцион' + rest.slice(-3).map(function (e) { return '<br>' + auctionLine(e); }).join('') + (rest.length > 3 ? '<br>Ещё ' + (rest.length - 3) : '') + lootBoxHtml([{ items: won, saved: !vendorSavePending }], AUCTION_NEWS.won, 3), 6500, won.length ? [] : null);
+    const won = lootStacks(news.filter(function (e) { return e.kind === 'won'; }).map(function (e) { return { item: auctionItem(e.id), count: e.n }; })), rest = news.filter(function (e) { return e.kind !== 'won'; }), sold = rest.filter(function (e) { return e.kind === 'sold'; });
+    tvToast('Аукцион' + rest.slice(-3).map(function (e) { return '<br>' + auctionLine(e); }).join('') + (rest.length > 3 ? '<br>Ещё ' + (rest.length - 3) + (sold.length ? '<br>Продано на <span class="auction-sum">' + moneyHtml(sold.reduce(function (a, e) { return a + e.money; }, 0)) + '</span>' : '') : '') + lootBoxHtml([{ items: won, saved: !vendorSavePending }], AUCTION_NEWS.won, 3), 6500, won.length ? [] : null);
   }
   function auctionWelcome() { if (S.hero.auction) auctionTell(auctionSettle()); }
   setInterval(function () {
     if (!S.hero || !S.hero.auction || document.hidden || S.trip || !elwynnGatherFree()) return;
+    if (!(auctionDialog && auctionDialog.open) && document.querySelector('dialog[open], .qsheet:not([hidden]), #pop:not([hidden])')) return; /* открыто другое окно: деньги и новость — когда закроют */
     const tick = S.hero.auction.tick, news = auctionSettle();
     if (!auctionDialog || !auctionDialog.open) auctionTell(news); else if (S.hero.auction.tick !== tick) auctionDraw(news.map(auctionLine).pop());
   }, 30000);
@@ -146,17 +147,22 @@
     matchMedia('(min-width: 700px)').addEventListener('change', function () { if (d.open) auctionDraw(); });
     return d;
   }
+  function auctionHere() { return !!PLACES[S.hero.at] && !!PLACES[S.hero.at].auctioneer; }
+  /* Столица, до которой меньше границ (как ближайший укротитель в 308). */
+  function auctionNear() { return auctionTowns().map(function (k) { return { k: k, legs: worldRoute(k).length }; }).sort(function (a, b) { return a.legs - b.legs; })[0].k; }
+  /* Не в столице — сначала дойти до ближайшей обычной дорогой. */
   function auctionOpen() {
-    if (!S.hero || !PLACES[S.hero.at] || !PLACES[S.hero.at].auctioneer || S.trip || !elwynnGatherFree()) return;
+    if (!S.hero || S.trip || !elwynnGatherFree()) return;
+    if (!auctionHere()) { const to = auctionNear(); if (S.tab !== 'map') showWorld('map'); S.rare = null; travel(to, function () { if (auctionHere()) auctionOpen(); }, hearthName(to)); return; }
     const news = auctionSettle(); auctionDialog = auctionDialog || auctionWindow(); auctionDialog.setAttribute('aria-label', 'Аукцион: ' + PLACES[S.hero.at].auctioneer);
     auctionPick = ''; auctionGot = null; if (!auctionDialog.open) auctionDialog.showModal();
     auctionDraw(news.map(auctionLine).pop());
   }
-  /* «Город»: не в столице кнопка закрыта и называет столицы. */
+  /* «Город»: не в столице кнопка называет ближайшую и ведёт туда. */
   document.addEventListener('click', function (ev) {
     if (!S.hero || !ev.target.closest('#az-services-toggle')) return;
     document.querySelectorAll('#az-services-menu .az-svc-action').forEach(function (b) {
       if (b.querySelector('strong').textContent !== 'Аукцион') return;
-      b.disabled = !PLACES[S.hero.at] || !PLACES[S.hero.at].auctioneer; b.querySelector('.az-svc-disabled').textContent = auctionTowns().map(hearthName).join(', ');
+      const here = auctionHere(); b.classList.toggle('az-svc-far', !here); if (!here) b.querySelector('.az-svc-disabled').textContent = hearthName(auctionNear());
     });
   }, true);

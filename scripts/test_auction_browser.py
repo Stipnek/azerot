@@ -1,7 +1,7 @@
 """The auction (plan 2.6, LOOT-02, owner 2026-12-26): the window on four screens, a bid, being outbid, a buyout, the hero's own sale, a reload in the
 middle, the clock of a closed game, a broken save, the filters, the speed.
 
-The built game (preview/index.html), synthetic isolated saves; the time of the page is set and moved by the test (Date.now). Screenshots in test-results/auction-browser/.
+The combined build, the one that is published (preview/combined.html), synthetic isolated saves; the time of the page is set and moved by the test (Date.now). Screenshots in test-results/auction-browser/.
 """
 import functools
 import http.server
@@ -12,7 +12,7 @@ from playwright.sync_api import expect, sync_playwright
 from browser_test_page import light_preview
 
 OUT = Path('test-results/auction-browser')
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 SLOW_MS = 1000  # the longest a tap may take on a processor four times slower
 HOUR = 3600000
 
@@ -22,9 +22,9 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=light_preview()))
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=light_preview('combined.html')))
 threading.Thread(target=server.serve_forever, daemon=True).start()
-URL = f'http://127.0.0.1:{server.server_port}/index.html?testspeed=256'
+URL = f'http://127.0.0.1:{server.server_port}/combined.html?testspeed=256'
 # always the same moment, a minute after a tick of the auction: the rivals of a save with a seed do the same in every run
 CLOCK = "(() => { Date.now = () => 1800000060000 + Math.round(performance.now()) + (+localStorage.testShift || 0); })()"
 SAVE = """({key, o}) => { const h = Object.assign({id: 'bidder', name: 'Проверка', race: 'human', cls: 'warrior', level: 21, xpCurve: 2, party: ['me'], specs: {me: 'arms'}, talentsV: 2, items: {}, gear: {}, money: 28640, q: {},
@@ -41,6 +41,8 @@ def enter(browser, viewport, lots=None, **o):
     pg.on('pageerror', lambda e: pg.errors.append(str(e)))
     pg.route('https://**/*', lambda r: r.abort())
     pg.add_init_script(CLOCK)
+    # the check every half a minute, called by hand
+    pg.add_init_script("(() => { const set = window.setInterval; window.setInterval = (f, ms, ...a) => { if (ms === 30000 && String(f).includes('auctionSettle')) window.__auctionTimer = f; return set(f, ms, ...a); }; })()")
     pg.goto(URL, wait_until='domcontentloaded', timeout=90000)
     pg.wait_for_function('!!window.Battle')
     if lots:
@@ -54,6 +56,7 @@ def again(pg, shift=0):
     """A closed and opened game, shift ms later (or earlier)."""
     pg.evaluate('ms => { localStorage.testShift = (+localStorage.testShift || 0) + ms; }', shift)
     pg.reload(wait_until='domcontentloaded')
+    pg.locator('#pa-enter').click()
     pg.locator('#sel-enter').click()
     pg.locator('#az-services-toggle').wait_for()
 
@@ -288,14 +291,41 @@ def filters(browser):
     assert [buys[n] for n in pg.evaluate(price)] == sorted(buys.values(), reverse=True)
     assert not pg.errors, pg.errors
     pg.context.close()
-    # out of the capitals the door is closed and names them
+    # out of the capitals the door names the nearest one and leads there by the usual road; the window opens at the gates
     pg = enter(browser, {'width': 320, 'height': 568}, at='goldshire')
     button = service(pg)
-    expect(button).to_be_disabled()
-    expect(button).to_contain_text('Штормград, Стальгорн')
+    expect(button).to_be_enabled()
+    expect(button).to_contain_text('Штормград')
     assert button.evaluate('e => e.scrollWidth <= e.clientWidth + 1')
     pg.screenshot(path=str(OUT / 'town.png'))
     assert 'auction' not in hero(pg), 'an old save gets the auction when the hero comes to it'
+    pg.evaluate('() => { Math.random = () => 0.99; }')  # no ambush on this road
+    button.click()
+    pg.wait_for_selector('#auction[open] .auction-row', timeout=60000)
+    assert hero(pg)['at'] == 'ew_stormwind', hero(pg)['at']
+    assert not pg.errors, pg.errors
+    pg.context.close()
+    # another window is open: the sales wait for it to close, then the purse and the news come together
+    sales = [{'no': 100 + k, 'id': 1455, 'n': 1, 'pay': 500, 'dep': 10, 'ask': 0, 'end': 0} for k in range(12)]
+    pg = enter(browser, {'width': 390, 'height': 844}, lots=[AXE])
+    pg.evaluate("([key, sales]) => { const d = JSON.parse(localStorage.getItem(key)), a = d.chars[0].auction; a.sales = sales.map(s => Object.assign(s, { end: a.tick + 96 })); localStorage.setItem(key, JSON.stringify(d)); }", [KEY, sales])
+    again(pg)
+    money, old = hero(pg)['money'], hero(pg)['auction']['tick']
+    pg.locator('#az-services-toggle').click()
+    pg.evaluate("ms => { const now = Date.now; Date.now = () => now() + ms; }", 9 * HOUR)
+    pg.evaluate('() => window.__auctionTimer()')
+    assert (hero(pg)['money'], hero(pg)['auction']['tick']) == (money, old), 'nothing moves under an open window'
+    pg.evaluate("() => document.getElementById('az-services-menu').close()")
+    pg.evaluate('() => window.__auctionTimer()')
+    expect(pg.locator('#gtoast')).to_contain_text('Ещё 9')
+    news = hero(pg)
+    sold = (news['money'] - money) // 510
+    assert news['auction']['tick'] > old and news['money'] == money + sold * 510 and sold + news['items'].get('1455', 0) == 12, (money, news['money'], news['items'])
+    assert sold > 3, sold
+    expect(pg.locator('#gtoast')).to_contain_text('Продано на')
+    pg.wait_for_timeout(600)
+    pg.screenshot(path=str(OUT / 'many.png'))
+    assert not pg.errors, pg.errors
     pg.context.close()
     pg = enter(browser, {'width': 390, 'height': 844}, at='dun_ironforge', zone='dunmorogh')
     open_auction(pg)
