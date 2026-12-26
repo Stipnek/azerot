@@ -1,8 +1,6 @@
   function renderHead() {
     const c = S.hero; if (!c) { $('w-head').innerHTML = ''; return; }
-    const p = B.levelProgress((c.hxp.me != null ? c.hxp.me : c.hxp[c.cls]) || 0);
-    const bar = p.need ? '<div class="ui-bar xpbar" role="progressbar" aria-label="Опыт" aria-valuemin="0" aria-valuemax="' + p.need + '" aria-valuenow="' + p.cur + '"><i style="width: ' + Math.round(p.cur / p.need * 100) + '%"></i><span>' + p.cur + ' / ' + p.need + '</span></div>' : '<div class="ui-bar xpbar"><i style="width: 100%"></i><span>Максимальный уровень</span></div>';
-    $('w-head').innerHTML = '<b style="--cc: var(--c-' + c.cls + ')">' + esc(c.name) + '</b><span>' + S.level + ' ур. · ' + esc(RACES[c.race].name) + ', ' + esc(B.CLASSES[c.cls].name) + '</span><span>Деньги: ' + moneyHtml(S.money) + '</span>' + (c.res ? '<span>Ресурсы: ' + c.res + '</span>' : '') + (function () { const tv0 = tavOf(); return tv0 ? '<span>' + gameIcon('stone') + ' Камни призыва: ' + tv0.st + '</span>' : ''; })() + vitalsHtml('head') + bar; vitalsRefresh($('w-head'));
+    $('w-head').innerHTML = '<b style="--cc: var(--c-' + c.cls + ')">' + esc(c.name) + '</b><span>' + S.level + ' ур. · ' + esc(RACES[c.race].name) + ', ' + esc(B.CLASSES[c.cls].name) + '</span><span>Деньги: ' + moneyHtml(S.money) + '</span>' + (c.res ? '<span>Ресурсы: ' + c.res + '</span>' : '') + (function () { const tv0 = tavOf(); return tv0 ? '<span>' + gameIcon('stone') + ' Камни призыва: ' + tv0.st + '</span>' : ''; })() + vitalsHtml('head') + xpBarHtml(); vitalsRefresh($('w-head'));
   }
   __AZEROT_CORE_WORLD_MAPS__
   const MAP_SVG = '';

@@ -93,7 +93,7 @@
   {"id": 2501, "title": "Badlands Reagent Run II (Alliance)", "level": 44, "status": "later", "why": "Бесплодные земли, ур. 39–48"}
  ],
  "places": {
-  "lm_thelsamar": {"x": 34.8, "y": 47.4, "name": "Телсамар", "lx": 0, "ly": -5, "z": "lochmodan", "area": 144},
+  "lm_thelsamar": {"x": 34.8, "y": 47.4, "name": "Телсамар", "lx": 0, "ly": -5, "z": "lochmodan", "area": 144, "rest": "inn"},
   "lm_algaz": {"x": 24.8, "y": 18.4, "name": "Станция Альгаз", "lx": 0, "ly": 6, "z": "lochmodan", "area": 925},
   "lm_gate": {"x": 25.4, "y": 10.4, "name": "Врата Альгаза", "label": "Болотина ›", "lx": 0, "ly": -5, "z": "lochmodan", "area": 145},
   "lm_southgate": {"x": 20.3, "y": 63.4, "name": "Южные врата", "label": "Дун Морог ›", "lx": 0, "ly": -5, "z": "lochmodan"},

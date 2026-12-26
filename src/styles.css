@@ -666,6 +666,8 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .jq .st { color: #d9780a; }
 .xpbar { flex: 1 1 100%; height: 20px; margin: 6px 4px 3px; }
 .xpbar i { position: absolute; inset: 0 auto 0 0; background: var(--az-sb) 0 0/100% 100%, #94008c; background-blend-mode: multiply; } /* цвет опыта 1.12 */
+/* Отдых (script-06/188): отдохнувший — синяя полоса 1.12, бледная — запас, метка — его конец */
+.xpbar.rested i { background-color: #0063e0; } .xpbar em { position: absolute; top: 0; bottom: 0; background: #0063e059; } .xpbar em.mark { box-shadow: inset -3px 0 var(--gold); } .xpbar[data-xpbar] { cursor: pointer; }
 /* Здоровье, мана и еда вне боя (script-06/186) */
 .vit { display: block; } .vit:empty { display: none; }
 .vit-bar { display: block; flex: 1 1 78px; min-width: 0; height: 18px; } .vit-bar > i { position: absolute; inset: 0 auto 0 0; background: var(--az-sb) 0 0/100% 100%, #00a000; background-blend-mode: multiply; }

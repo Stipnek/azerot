@@ -76,7 +76,7 @@
  ],
  "places": {
   "corners": {"x": 16.5, "y": 70, "name": "Три Угла", "label": "Три Угла", "lx": 0, "ly": -5, "z": "redridge", "area": 1002},
-  "lakeshire": {"x": 25, "y": 42, "name": "Приозерье", "label": "Приозерье", "lx": 0, "ly": -5, "z": "redridge", "area": 69},
+  "lakeshire": {"x": 25, "y": 42, "name": "Приозерье", "label": "Приозерье", "lx": 0, "ly": -5, "z": "redridge", "area": 69, "rest": "inn"},
   "rlake": {"x": 42, "y": 55, "name": "Озеро Безмолвия", "label": "Озеро", "lx": 0, "ly": -5, "z": "redridge", "area": 68},
   "bridge": {"x": 32.5, "y": 55, "name": "Мост Безмолвия", "label": "Мост", "lx": 0, "ly": -5, "z": "redridge"},
   "sawmill": {"x": 52, "y": 45, "name": "Лесопилка Альтера", "label": "Лесопилка", "lx": 0, "ly": -5, "z": "redridge", "area": 97},
