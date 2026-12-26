@@ -176,4 +176,17 @@ ok('engine: whole fights end for every pet at 1-60', () => {
     }
 });
 
+ok('a pet stunned, feared or turned into a sheep by an enemy neither strikes nor casts nor taunts; it acts again from the second the control ends', () => {
+  for (const [cls, spec, pet] of [['hunter', 'bm', 'wolf'], ['warlock', 'demo', 'voidwalker'], ['warlock', 'demo', 'imp']]) for (const kind of [{}, { fear: true }, { pacify: true }]) {
+    const st = B.createBattle({ encounter: 'hogger', level: 20, main: cls, seed: 5, party: [{ cls, spec, level: 20, main: true, race: 'human', pet }] }), p = st.pets[0], T = B.TURN_SEC;
+    [...st.heroes, ...st.enemies, p].forEach(u => { u.hp = u.maxHp = 1e7; }); st.enemies.forEach(e => { e.atk = 0; });
+    const turn = () => { [...st.heroes, ...st.enemies, p].forEach(u => { u.tm = 0; }); p.tm = 1e9; return B.step(st); }, own = ev => ev.filter(x => x.src === p.id && ['dmg', 'auto', 'skill'].includes(x.t));
+    let free = 0; for (let i = 0; i < 6 / T; i++) free += own(turn()).length; assert.ok(free > 0, pet + ' acts when free');
+    p.effects.push({ kind: 'stun', sec: 6, src: st.enemies[0].id, name: 'x', ...kind }); const pw = p.pw;
+    for (let i = 0; i < 6 / T; i++) { const ev = turn(); assert.equal(own(ev).length, 0, pet + ' held'); assert.ok(ev.some(x => x.t === 'eskill' && x.src === p.id && x.id === 'stun')); }
+    assert.ok(p.pw >= pw, 'nothing spent'); let after = 0; for (let i = 0; i < 6 / T; i++) after += own(turn()).length; assert.ok(after > 0, pet + ' acts again');
+    p.effects.push({ kind: 'stun', sec: T / 2, src: st.enemies[0].id, name: 'x', ...kind }); p.swingIn = 0; const at = turn().filter(x => x.t === 'auto' && x.src === p.id); if (pet !== 'imp') assert.equal(at.length, 1, 'half a turn: the ready swing comes in its second half'); assert.ok(!p.effects.some(f => f.kind === 'stun'));
+  }
+});
+
 console.log(`Classic pets: ${n} checks passed.`);
