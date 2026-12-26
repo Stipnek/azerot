@@ -28,7 +28,7 @@ WATCH = """()=>{const w=window.__w={ev:[],bars:[],nums:[],plays:[],late:[],st:nu
   Battle.step=function(s){const r=o.apply(this,arguments);if(!s.test&&!s.over|| s===w.st){w.st=s;w.steps++;r.forEach(e=>w.ev.push(Object.assign({cur:s.current},e)));}return r;};
   new MutationObserver(r=>r.forEach(m=>m.addedNodes.forEach(x=>{if(x.classList&&x.classList.contains('ffct')&&/[0-9]/.test(x.textContent)&&!x.classList.contains('tick'))w.nums.push({t:performance.now(),v:+x.textContent.match(/[0-9]+/)[0]})}))).observe(document.getElementById('fx'),{childList:true});
   new MutationObserver(()=>{const p=document.getElementById('fx-over').dataset.play;if(!p)return;const id=p.split(' ')[1],t=document.getElementById('t-'+id);w.plays.push({t:performance.now(),id});if(t&&t.classList.contains('dead'))w.late.push(p);}).observe(document.getElementById('fx-over'),{attributes:true,attributeFilter:['data-play']});
-  const open={};setInterval(()=>document.querySelectorAll('.tok').forEach(t=>{const id=t.dataset.id,c=id==='h0'?document.getElementById('cast'):t.querySelector('.cb');if(!c)return;const on=!c.hidden,b=open[id],i=c.querySelector('.az-spec-bar i'),full=parseFloat(i.style.width)||0,label=c.querySelector('.az-spec-bar b span')?.textContent||'';
+  const open={};w.gaps=[];let seen=performance.now();setInterval(()=>{const now=performance.now();if(now-seen>50)w.gaps.push([seen,now]);seen=now;},8);setInterval(()=>document.querySelectorAll('.tok').forEach(t=>{const id=t.dataset.id,c=id==='h0'?document.getElementById('cast'):t.querySelector('.cb');if(!c)return;const on=!c.hidden,b=open[id],i=c.querySelector('.az-spec-bar i'),full=parseFloat(i.style.width)||0,label=c.querySelector('.az-spec-bar b span')?.textContent||'';
     if(b&&(!on||b.label!==label||!b.chan&&full<b.full-60)){b.end=performance.now();w.bars.push(b);delete open[id];}
     if(on&&!open[id]){const a=c.getBoundingClientRect(),f=t.querySelector('.tc').getBoundingClientRect();open[id]={id,label,chan:c.classList.contains('chan'),t:performance.now(),above:a.bottom<=f.top+1,full};}
     if(open[id])open[id].full=full;}),8);}"""
@@ -65,13 +65,15 @@ def check(w, speed, tag):
     zero = statistics.median(b['t'] / 1000 - c['at'] / speed for c, _, b in pairs)  # the page second of the battle second 0
     for c, land, bar in pairs:
         want, got = (land['at'] - c['at']) / speed, (bar['end'] - bar['t']) / 1000
-        assert abs(got - want) < 0.2, (tag, 'the bar lasts the cast', c['skill'], round(got, 2), round(want, 2))
+        # a page the machine did not let run (the gaps of an 8 ms timer) shows the bar longer by that time; a page that ran has 0.2 s
+        stall = sum(max(0, min(z, bar['end'] + 50) - max(a, bar['t'] - 50)) for a, z in w['gaps']) / 1000
+        assert -0.2 < got - want < 0.2 + stall, (tag, 'the bar lasts the cast', c['skill'], round(got, 2), round(want, 2), 'the page stood', round(stall, 2))
         assert bar['full'] >= 90, (tag, 'the bar is full when the spell lands', c['skill'], bar['full'])
     # numbers of direct damage at their seconds
     hits = [e for e in ev if e['t'] == 'dmg' and not e.get('dot') and (e.get('amt') or 0) >= 1]; lost = []
     for e in hits:
-        t = zero + e['at'] / speed
-        if not any(-0.15 < n['t'] / 1000 - t < 1.1 and abs(n['v'] - e['amt']) <= 1 for n in w['nums']):
+        t = zero + e['at'] / speed; stood = sum(z - a for a, z in w['gaps'] if zero < z / 1000 < t + 1.1) / 1000
+        if not any(-0.15 < n['t'] / 1000 - t < 1.1 + stood and abs(n['v'] - e['amt']) <= 1 for n in w['nums']):
             lost.append((e['src'], e['tgt'], e['amt'], e.get('absorbed'), e.get('fx') or e.get('skill'), e['at'], [(round((n['t'] / 1000 - zero) * speed, 2), n['v']) for n in w['nums'] if abs(n['v'] - e['amt']) <= 1]))
     assert hits and len(lost) <= 0.1 * len(hits), (tag, 'numbers at their second', len(hits), lost)
     # somebody else acts while the hero casts
@@ -97,7 +99,8 @@ try:
             for _try in range(3):  # a fight that is over before three whole casts is fought again
                 pg, errors = fight(b, vp, speed)
                 pg.locator('#result').wait_for(state='visible', timeout=120000)
-                w = pg.evaluate("()=>({ev:__w.ev,bars:__w.bars,nums:__w.nums,plays:__w.plays,late:__w.late,done:performance.now(),turn:Battle.TURN_SEC})")
+                done = pg.evaluate('()=>performance.now()'); pg.wait_for_timeout(1200)  # the number of the last blow is still flying
+                w = pg.evaluate("()=>({ev:__w.ev,bars:__w.bars,nums:__w.nums,plays:__w.plays,late:__w.late,gaps:__w.gaps,turn:Battle.TURN_SEC})"); w['done'] = done
                 assert not errors, errors
                 pg.screenshot(path=str(out / ('x%d-result.png' % speed)))
                 try:
