@@ -64,6 +64,6 @@
   } catch (e) {}
   function save() {
     if (typeof AZ_BK !== 'undefined' && AZ_BK.locked()) return false; /* фикстуры вырезают save() без модуля копий */
-    if (S.hero) { S.hero.party = S.party.slice(); S.hero.specs = Object.assign({}, S.specs); S.hero.level = S.level; }
+    if (S.hero) { S.hero.party = (S.pick && S.pick.own ? S.pick.prev : S.party).slice(); /* состав задания (130) — не отряд */ S.hero.specs = Object.assign({}, S.specs); S.hero.level = S.level; }
     try { const data = JSON.stringify({ chars: S.chars, cur: S.cur, enc: S.enc, auto: S.auto, testClear: S.testClear, allQ: S.allQ, allSpecs: !!S.allSpecs, ambTest: !!S.ambTest, compAll: S.compAll !== false, sound: S.sound !== false, hardcore: !!S.hardcore, hardcoreTold: !!S.hardcoreTold, speed: S.speed }); if (typeof AZ_BK !== 'undefined') AZ_BK.write(KEY, data); else localStorage.setItem(KEY, data); return localStorage.getItem(KEY) === data; } catch (e) { return false; }
   }

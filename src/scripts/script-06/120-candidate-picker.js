@@ -28,10 +28,11 @@
     selectControl('Сортировка спутников','data-picker-sort',[['level','По уровню'],['rarity','По редкости'],['power','По силе']],azSort,value=>{azSort=value;});
     list.before(controls);
   }
+  /* «Убрать из отряда» — только из окна подземелья: в «Составе» для этого крестик на ячейке (владелец 2026-12-26). */
   function azCandidatesBase(){
 
     const old=S.party[azSlot];
-    azPick.innerHTML='<header><h2>'+ (old?'Заменить: '+esc(heroName(old)):'Добавить спутника') +'</h2><button type="button" class="ui-close" data-close aria-label="Закрыть">Закрыть</button></header><div class="az-buttons">'+PT_ROLES.map(r=>'<button type="button" class="ui-tab" data-role="'+r[0]+'" aria-pressed="'+(azRole===r[0])+'">'+r[1]+'</button>').join('')+'</div><div class="az-candidates"></div>'+(old?'<button type="button" class="btn" data-remove>Убрать из отряда</button>':'');
+    azPick.innerHTML='<header><h2>'+ (old?'Заменить: '+esc(heroName(old)):'Добавить спутника') +'</h2><button type="button" class="ui-close" data-close aria-label="Закрыть">Закрыть</button></header><div class="az-buttons">'+PT_ROLES.map(r=>'<button type="button" class="ui-tab" data-role="'+r[0]+'" aria-pressed="'+(azRole===r[0])+'">'+r[1]+'</button>').join('')+'</div><div class="az-candidates"></div>'+(old&&dmLobby?.open?'<button type="button" class="btn" data-remove>Убрать из отряда</button>':'');
     const list=azPick.querySelector('.az-candidates');
     const keys=Object.keys(S.hero.tav?.coll||{}).filter(k=>clsOf(k)&&!S.party.includes(k)&&rosterKeys().includes(k)).filter(k=>azRole==='all'||B.specOf(clsOf(k),specKey(k)).role===azRole).sort((a,b)=>hLevel(b)-hLevel(a));
     for(const k of keys){const b=document.createElement('button');b.type='button';b.dataset.candidate=k;const cls=B.CLASSES[clsOf(k)],sp=B.specOf(clsOf(k),specKey(k));b.className='compbag-comp ui-card ui-rare';b.innerHTML='<span class="compbag-portrait">'+classBadge(clsOf(k),specKey(k))+'</span><b class="compbag-level" aria-label="Уровень '+hLevel(k)+'">'+hLevel(k)+'</b><strong>'+esc(heroName(k))+'</strong><small>'+esc(cls.name+' · '+sp.name)+'</small><span class="compbag-stars">'+esc(starsTxt(tavRec(k).k))+'</span>';list.append(b);}

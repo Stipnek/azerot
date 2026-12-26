@@ -20,6 +20,8 @@ jobs:
             tests: test_spell_fx_browser test_desktop_layout_browser
           - part: rogue-walk
             tests: test_rogue_behind_browser test_world_walk_browser test_recovery_browser
+          - part: party
+            tests: test_party_of_three_browser test_player_guidance_browser
           - part: layout-battle
             tests: test_hero_layout test_battle_screen_browser test_druid_forms_browser test_rogue_travel_browser test_cast_bar_browser
           - part: card-summary-spec

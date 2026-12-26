@@ -1,5 +1,5 @@
 """What the game answers to a player (playthrough 2026-12-25): the combined build, phone 390x844 and desktop 1366x768, isolated synthetic saves.
-A party too large for the quest opens the choice of the party; a tap on a companion shows his card and the cross takes him out; taken quests of other zones stay at the foot of the journal;
+In «Отряд» a tap on a companion shows his card and the cross takes him out; taken quests of other zones stay at the foot of the journal;
 the advice after a lost solo fight is about the hero; food and potions that ran out are replaced from the bag, and a short notice adds them when health is low; the skip of a
 dungeon run is not offered to a player; the marks of the map stay under the open journal; the tavern names the real bonus. Frames: test-results/player-guidance."""
 import functools, http.server, threading
@@ -40,9 +40,8 @@ with sync_playwright() as p:
         tab = lambda t: pg.locator('#bnav [data-tab="%s"]' % t).click()
         FAST = '?testspeed=256'
 
-        # five go to a quest for three: the party opens and says so; a tap shows the card on the same page, the cross takes the companion out at once
-        enter(hero(party=['me', 'g1', 'g2', 'g3', 'g4'], q={'hogger': 1}, at='fedge'), speed=FAST); pick_quest(pg, 'hogger'); pg.locator('#q-fight').click()
-        assert pg.locator('#pick').is_visible() and 'до 3 героев' in pg.locator('#msg').inner_text(), pg.locator('#msg').inner_text(); shot('party')
+        # five in the party: a tap shows the card on the same page, the cross takes the companion out at once
+        enter(hero(party=['me', 'g1', 'g2', 'g3', 'g4'], q={'hogger': 1}, at='fedge'), speed=FAST); tab('party'); shot('party')
         five = saved()['party']; slot = lambda k: pg.locator('#slots [data-sel="%s"]' % k); cross = lambda k: pg.locator('#slots [data-leave="%s"]' % k)
         for k in ('g3', 'g4'):
             slot(k).click(); assert saved()['party'] == five and not pg.locator('dialog[open]').count(), 'a tap only looks'
@@ -56,9 +55,9 @@ with sync_playwright() as p:
         cross('g3').click(); cross('g4').focus(); assert 'Убрать из отряда' in cross('g4').get_attribute('aria-label'); pg.keyboard.press('Enter'); assert saved()['party'] == ['me', 'g1', 'g2']
         # the one who left last stands first in the list of «+», then the one before; «Заменить» opens the same list
         listed = lambda: pg.locator('.compbag-pick [data-candidate]').evaluate_all('(n)=>n.map(x=>x.dataset.candidate)')
-        slot('g2').click(); pg.locator('[data-replace="g2"]').click(); assert listed()[:2] == ['g4', 'g3']; pg.locator('.compbag-pick [data-candidate="g3"]').click(); assert saved()['party'] == ['me', 'g1', 'g3']
+        slot('g2').click(); pg.locator('[data-replace="g2"]').click(); assert pg.locator('.compbag-pick[open]').is_visible() and pg.locator('.compbag-pick [data-remove]').count() == 0, 'the cross removes, the old button is gone'; assert listed()[:2] == ['g4', 'g3']; pg.locator('.compbag-pick [data-candidate="g3"]').click(); assert saved()['party'] == ['me', 'g1', 'g3']
         cross('g3').click(); pg.locator('#slots [data-empty-slot="2"]').click(); assert listed()[0] == 'g3', listed(); pg.locator('.compbag-pick [data-candidate="g3"]').click(); assert saved()['party'] == ['me', 'g1', 'g3']
-        pg.locator('#pick-ok').click(); pg.locator('#q-fight').click(); pg.locator('#battle').wait_for(state='visible')
+        tab('map'); pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); pg.locator('#battle').wait_for(state='visible')
 
         # taken quests of other zones: at the foot of the journal with the place; the window opens and leads there
         enter(hero(q={'ef_deed': 1, 'wf_pie': 2}), speed=FAST); open_journal(); heads = pg.locator('#jl .jgh').all_inner_texts(); assert heads[-1] == 'В других зонах', heads
