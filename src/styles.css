@@ -431,11 +431,15 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .qn .mk { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 700; background: #2b2216; border: 2px solid #ffd75e; color: #ffd75e; text-shadow: none; }
 .qn .mk { border-color: #ff9a1f; color: #ff9a1f; }
 .qn.lock { opacity: .7; } .qn .nmx { pointer-events: none; display: none; position: absolute; top: calc(100% - 1px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 132px; background: #000b; border-radius: 4px; padding: 1px 5px; } .qn.lft .nmx { transform: translateX(-12px); text-align: left; } .qn.rgt .nmx { left: auto; right: 50%; transform: translateX(12px); text-align: right; } .qn[aria-pressed="true"] { z-index: 3; } .qn[aria-pressed="true"] .nmx { display: block; } .qn.lock .mk { border-color: #999; color: #bbb; font-size: 14px; }
-.qn.taken .mk { border-color: #bbb; color: #ddd; }
+.qn.taken .mk, .qn.rare .mk { border-color: #bbb; color: #ddd; }
+.qn.rare .mk { position: relative; } /* портрет редкого врага (.az-crw) — в самом круге */
 .qn.turned .mk { border-color: #9fd27a; color: #9fd27a; }
 .qn[aria-pressed="true"] .mk { box-shadow: 0 0 0 3px #fff9; transform: scale(1.12); }
 .me { position: absolute; transform: translate(calc(-50% - 20px), calc(-50% + 14px)); transition: transform .2s; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; line-height: 1; background: #f3e9d0; border: 2px solid var(--cc, #ffd75e); box-shadow: 0 0 0 2px #000a, 0 2px 6px #000a; z-index: 4; pointer-events: none; }
 .me.mw { transform: translate(-50%, -50%); box-shadow: 0 0 0 2px #000a, 0 0 0 5px #ffe9a6aa, 0 2px 6px #000a; }
+/* Дух бежит к телу (script-06/187): карта и метки серые, цветными остаются только дух (полупрозрачный) и тело. Картинка карты — фон слоя, поэтому серая она через смешение с серым, а не через filter: он снял бы цвет и с духа. */
+.map-ly.spirit { background-color: #808080; background-blend-mode: luminosity; } .map-ly.spirit > :not(.me) { filter: grayscale(1); }
+.me.spirit { opacity: .6; box-shadow: 0 0 0 2px #000a, 0 0 10px 5px #dff1ff; } .me.corpse { transform: translate(-50%, -50%); z-index: 3; }
 .route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 .route polyline { fill: none; stroke: #ffe9a6; stroke-width: 2.6; stroke-dasharray: 5 6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 1px 1px #000); }
 .dest { position: absolute; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%; border: 2px solid #ffe9a6; pointer-events: none; z-index: 2; animation: destp 1s ease-out infinite; }
@@ -738,6 +742,10 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .me-form { display: none; position: absolute; inset: 0; }
 .me-form .game-ic { width: 100%; height: 100%; border-radius: 50%; }
 .me.mw .me-form, .wmsheet.walking .me-form { display: block; }
+.me-flight { position: absolute; right: -35%; bottom: -35%; width: 70%; height: 70%; } .me-flight .game-ic { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 1px #000; } /* в полёте (308) */
+#flightbody h3 { margin: 4px 44px 4px 0; } #flightbody p { margin: 4px 0; } .flight-list { display: grid; gap: 6px; margin: 8px 0; }
+.flight-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 52px; padding: 4px 8px; font: inherit; text-align: left; }
+.flight-row b, .flight-row small { display: block; } .flight-row small { color: var(--muted); font-size: 12.5px; } .flight-cost { white-space: nowrap; }
 .wm-in { max-width: 560px; }
 .wmz { position: absolute; transform: translate(-50%, -50%); display: grid; gap: 3px; justify-items: center; padding: 0; background: none; border: 0; cursor: pointer; font: inherit; }
 .wmz .mk { position: relative; width: 32px; height: 32px; border-radius: 50%; box-shadow: 0 2px 10px #000c; }

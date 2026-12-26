@@ -678,7 +678,7 @@ ok('Mr. Smite (boss_mr_smite of VMaNGOS): below 66% Stomp stuns everybody 10 s, 
 });
 
 ok('A weapon in each hand (creature_equip_template of VMaNGOS): eighteen enemies strike with both, half damage 0.2 s later, +19% miss; the Argus Shadow Mage never gets his second sword', () => {
-  assert.deepEqual(Object.keys(DATA.enemies).filter(k => DATA.enemies[k].offhand).sort(), ['al_assassin', 'al_nagaz', 'ar_axe', 'ar_falconcrest', 'ar_mauler', 'ar_mercenary', 'bazilThredd', 'redridgeDrudger', 'sneed', 'st_firallon', 'st_kurzen_boss', 'st_raider', 'stalvan', 'stockConvict', 'targorr', 'vancleef', 'wf_highwayman', 'wt_dmraider']);
+  assert.deepEqual(Object.keys(DATA.enemies).filter(k => DATA.enemies[k].offhand && !B.rares[k] /* theirs: test_rare_enemies.cjs */).sort(), ['al_assassin', 'al_nagaz', 'ar_axe', 'ar_falconcrest', 'ar_mauler', 'ar_mercenary', 'bazilThredd', 'redridgeDrudger', 'sneed', 'st_firallon', 'st_kurzen_boss', 'st_raider', 'stalvan', 'stockConvict', 'targorr', 'vancleef', 'wf_highwayman', 'wt_dmraider']);
   const st = arena(['redridgeDrudger'], 25); sturdy(st); const e = st.enemies[0]; assert.ok(e.foe.offhand && e.eskills.some(k => k.id === 'offhand'));
   let ev = []; for (let i = 0; i < 400; i++) ev = ev.concat(enemyTurn(st, e).filter(x => x.t === 'dmg' && x.src === e.id && x.auto));
   const main = ev.filter((x, i) => i % 2 === 0), off = ev.filter((x, i) => i % 2 === 1); assert.equal(main.length, off.length); off.forEach((x, i) => near(x.at - main[i].at, 0.2, 'delay', 1e-3));

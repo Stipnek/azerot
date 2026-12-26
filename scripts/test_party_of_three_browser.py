@@ -52,6 +52,7 @@ with sync_playwright() as p:
             return who().strip()
         def back():
             pg.locator('#back').click(); pg.locator('#w-map').wait_for(state='visible')
+            if pg.locator('[data-walkskip]').count(): pg.locator('[data-walkskip]').click() # a lost fight: the spirit runs to the body (script-06/187)
         def shut():
             if pg.locator('#qclose').is_visible(): pg.locator('#qclose').click()
         def tab(t):

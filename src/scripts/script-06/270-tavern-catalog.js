@@ -3,7 +3,7 @@
   function openCatalog(){showWorld('party');[...document.querySelectorAll('#prep .az-modes button')].find(b=>b.textContent==='Каталог')?.click();}
   function tavernServices(){
     const journal=document.querySelector('#w-map .journal');
-    if(journal&&!document.getElementById('hero-services')){const bar=document.createElement('div');bar.id='hero-services';bar.className='hero-services';for(const [text,fn]of [['Таверна',tavOpen],['Торговец',vendorOpen],['Каталог',openCatalog]]){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=text;b.onclick=fn;bar.append(b);}journal.prepend(bar);}
+    if(journal&&!document.getElementById('hero-services')){const bar=document.createElement('div');bar.id='hero-services';bar.className='hero-services';for(const [text,fn]of [['Таверна',tavOpen],['Торговец',vendorOpen],['Полёты',flightOpen],['Каталог',openCatalog]]){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=text;b.onclick=fn;bar.append(b);}journal.prepend(bar);}
     const more=document.getElementById('w-more');if(more&&!document.getElementById('more-services')){const box=document.createElement('div');box.id='more-services';box.className='box';box.innerHTML='<p class="sect">Таверна, манекены и герои</p>';for(const [text,fn]of [['Таверна · призыв',tavOpen],['Полигон · DPS / лечение / танк',polyOpen],['Каталог героев',openCatalog]]){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=text;b.onclick=fn;box.append(b);}more.append(box);}
   }
   function tavernControls(){

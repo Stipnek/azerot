@@ -5,6 +5,7 @@
   __AZEROT_CORE_WORLD_MAPS__
   const MAP_SVG = '';
   function renderMap() {
+    if (!S.qopen) S.rare = null;
     legacyGatherRenderMap();
     const map = $('map'); if (!map) return;
     Object.keys(GATHER).forEach(function (gk) {
@@ -19,16 +20,18 @@
         return '<button type="button" class="az-gather' + (pend ? ' pend' : '') + '" data-az-gather="' + i + '"' + (gk === 'ef_bundle' ? '' : ' data-az-gk="' + gk + '"') + ' style="' + bg + 'left: ' + n.x + '%; top: ' + n.y + '%" aria-label="' + label + '" title="' + label + '">' + (pend ? gameIcon('fight') : '') + (act ? '<i class="az-gather-bar" aria-hidden="true" style="animation-duration: ' + (busy.attack ? Math.round(C.ms * C.interruptAt) : C.ms) + 'ms"></i>' : '') + '</button>';
       }).join(''));
     });
+    rarePlace();
   }
   function legacyGatherRenderMap() {
-    const Z = zoneSync();
+    const Z = zoneSync(); $('map').classList.toggle('spirit', !!(S.hero && S.hero.spirit)); /* карта духа серая (187) */
     const vis = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === Z; });
     const jvis = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === Z; });
     const jaway = QUESTS.filter(function (q, i) { return (qState(q.k) === 1 || qState(q.k) === 2) && qVisible(i) && qZone(q) !== Z; }); /* взятые, которые ведут в другую зону */
     const towns = Object.keys(PLACES).filter(function (k) { return PLACES[k].z === Z; }).map(function (k) { const p = PLACES[k]; return '<i class="pin" style="left: ' + p.x + '%; top: ' + p.y + '%"></i><span class="town' + (p.edge ? ' edge-' + p.edge : '') + '" style="left: ' + (p.x + p.lx) + '%; top: ' + (p.y + p.ly) + '%">' + esc(p.label || p.name) + '</span>'; }).join('');
     if (!jvis.length && !jaway.length) {
-      $('map').innerHTML = MAP_SVG + towns + polyBtn() + meHtml();
+      $('map').innerHTML = MAP_SVG + towns + polyBtn() + rareMarks() + meHtml();
       $('jl').innerHTML = '';
+      if (S.rare) { rareJournal(); $('qsheet').hidden = false; fitQuestTitle(); document.body.classList.add('qlock'); return; }
       $('jd').innerHTML = emptyZoneHtml(Z);
       $('jmsg').textContent = ''; $('runopts').hidden = true;
       S.qopen = false; $('qsheet').hidden = true; document.body.classList.remove('qlock');
@@ -40,14 +43,14 @@
     const byPl = {};
     vis.forEach(function (q) { if(isDungeon(q.k)||q.dungeon&&qState(q.k)===1)return;/* на входе стоит значок подземелья (220) */ const p = qPlace(q); (byPl[p] = byPl[p] || []).push(q); });
     const selQ = vis.find(function (q) { return q.k === S.qsel; });
-    const selPl = S.qopen ? (S.hub || (selQ ? qPlace(selQ) : null)) : null;
+    const selPl = S.qopen && !S.rare ? (S.hub || (selQ ? qPlace(selQ) : null)) : null;
     $('map').innerHTML = MAP_SVG + towns + Object.keys(byPl).map(function (pl) {
       const L = byPl[pl], p = PLACES[pl], sts = L.map(function (q) { return qState(q.k); });
       const s = sts.indexOf(2) !== -1 ? 2 : sts.indexOf(0) !== -1 ? 0 : sts.indexOf(1) !== -1 ? 1 : 3;
       const cls = ['avail', 'taken', 'done', 'turned'][s] + (L.some(function (q) { return encOf(q.k).size > 1; }) ? ' grp' : '') + (p.x < 22 ? ' lft' : p.x > 78 ? ' rgt' : '');
       const nm = L.length === 1 ? encOf(L[0].k).name : p.name + ': ' + qCount(L.length);
       return '<button class="qn ' + cls + '" style="left: ' + p.x + '%; top: ' + p.y + '%" data-pl="' + pl + '"' + (L.length === 1 ? ' data-q="' + L[0].k + '"' : '') + ' aria-pressed="' + (selPl === pl) + '" aria-label="' + esc(p.name + '. ' + (L.length === 1 ? encOf(L[0].k).name + ': ' + Q_WORD[sts[0]] : qCount(L.length))) + '"><span class="mk" aria-hidden="true">' + Q_MARK[s] + (cls.indexOf(' grp') !== -1 ? '<span class="grpb">' + gameIcon('group') + '</span>' : '') + '</span>' + (L.length > 1 ? '<span class="cnt" aria-hidden="true">' + L.length + '</span>' : '') + '<span class="nmx">' + esc(nm) + '</span></button>';
-    }).join('') + polyBtn() + meHtml();
+    }).join('') + polyBtn() + rareMarks() + meHtml();
     const jgo = function (q) { /* куда идти в другой зоне: сдать — когда всё сделано или осталось только поговорить */
       const p = PLACES[qPlace(q)], turn = qState(q.k) === 2 || encOf(q.k).type === 'talk' && !GATHER[q.k] && (q.e || q.d) === q.d;
       return '<small>' + (turn ? 'Сдать: ' : 'Выполнить: ') + esc(p.name + ', ' + ZONES[p.z].name) + '</small>';
@@ -71,6 +74,7 @@
     document.body.classList.toggle('qlock', !!S.qopen);
   }
   function renderJournal() {
+    if (S.rare) { rareJournal(); return; }
     legacyGatherRenderJournal();
     const C = GATHER[S.qsel];
     if (!C || !S.hero || S.hub) return;
@@ -151,12 +155,16 @@
     if (ev.target.closest('[data-hearth-now]')) { clearTimeout(S.hearth && S.hearth.timer); hearthDone(); return; }
     if (ev.target.closest('[data-hearth-home]')) { hearthSetHome(); return; }
     if (ev.target.closest('[data-wm]')) { wmOpen(); return; }
+    const rb = ev.target.closest('[data-rare]');
+    if (rb) { rareOpen(rb.dataset.rare); return; }
+    if (ev.target.closest('#rare-fight')) { rareGo(); return; }
+    if (ev.target.closest('#rare-party')) { pickParty(); return; }
     const qb = ev.target.closest('[data-q]');
-    if (qb) { S.qsel = qb.dataset.q; S.hub = null; S.qopen = true; renderMap(); return; }
+    if (qb) { S.rare = null; S.qsel = qb.dataset.q; S.hub = null; S.qopen = true; renderMap(); return; }
     if (ev.target.closest('[data-poly]')) { polyOpen(); return; }
     if (ev.target.closest('[data-tav]')) { tavOpen(); return; }
     const pb = ev.target.closest('[data-pl]');
-    if (pb) { S.hub = pb.dataset.pl; S.qopen = true; renderMap(); return; }
+    if (pb) { S.rare = null; S.hub = pb.dataset.pl; S.qopen = true; renderMap(); return; }
     if (ev.target.closest('#qclose') || ev.target.id === 'qsheet') { S.qopen = false; S.hub = null; renderMap(); return; }
     const k = S.qsel;
     if (ev.target.closest('#q-take')) { goTake(k); return; }

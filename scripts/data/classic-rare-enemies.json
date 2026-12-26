@@ -1,0 +1,125 @@
+{
+ "about": "Редкие враги зон игры (creature_template.rank 2 «rare elite» и 4 «rare»): какое существо — какой враг. region — карта в classic-map-regions.json, look — враг игры того же вида: от него портрет, значок и запасные числа; остальное берёт scripts/build_rare_enemies.py из базы. Новое редкое существо на карте зоны без строки здесь останавливает генератор.",
+ "names": {"573": ["Врагорез-4000", "в базе «Врагорез-4»: по-английски Foe Reaper 4000, число обрезано"]},
+ "spellNames": {"Execute": "execute", "Heroic Strike": "heroic", "Rain of Fire": "rainfire", "Entangling Roots": "entangle", "Lesser Heal": "lesserheal", "Demoralizing Roar": "demoroar"},
+ "left": {
+  "в другой зоне: прямоугольник карты захватывает соседнюю землю": {"763": "Lost One Chieftain", "1106": "Lost One Cook", "1837": "Scarlet Judge", "1848": "Lord Maldazzar", "1850": "Putridius", "1885": "Scarlet Smith", "1920": "Dalaran Spellscribe", "1944": "Rot Hide Bruiser", "1948": "Snarlmane", "2283": "Ravenclaw Regent", "2744": "Shadowforge Commander", "2749": "Siege Golem", "2751": "War Golem", "2850": "Broken Tooth", "3581": "Sewer Beast", "7057": "Digmaster Shovelphlange", "8211": "Old Cliff Jumper", "8216": "Retherokk the Berserker", "8217": "Mith'rethis the Enchanter", "8218": "Witherheart the Stalker", "8278": "Smoldar", "8279": "Faulty War Golem", "8280": "Shleipnarr", "8281": "Scald", "8282": "Highlord Mastrogonde", "8283": "Slave Master Blackheart", "8297": "Magronos the Unyielding", "8298": "Akubar the Seer", "8299": "Spiteflayer", "8300": "Ravage", "8301": "Clack the Reaver", "8303": "Grunter", "8304": "Dreadscorn", "8976": "Hematos", "12431": "Gorefang", "12432": "Old Vicejaw", "12433": "Krethis Shadowspinner"},
+  "друг Альянса (фракция 88, Штормпайки)": {"14275": "Tamra Stormpike"}
+ },
+ "zones": {
+  "elwynn": {"region": "elwynn", "enemies": {
+   "rare_thuros": {"entry": 61, "name": "Thuros Lightfingers", "look": "defiasThug"},
+   "rare_narg": {"entry": 79, "name": "Narg the Taskmaster", "look": "koboldMiner"},
+   "rare_morgaine": {"entry": 99, "name": "Morgaine the Sly", "look": "defiasBandit"},
+   "rare_gruff": {"entry": 100, "name": "Gruff Swiftbite", "look": "riverpawGnoll"},
+   "rare_motherfang": {"entry": 471, "name": "Mother Fang", "look": "tarantula"},
+   "rare_fedfennel": {"entry": 472, "name": "Fedfennel", "look": "riverpawGnoll"}
+  }},
+  "westfall": {"region": "westfall", "enemies": {
+   "rare_vultros": {"entry": 462, "name": "Vultros", "look": "fleshripper"},
+   "rare_brashclaw": {"entry": 506, "name": "Sergeant Brashclaw", "look": "riverpawGnoll"},
+   "rare_slark": {"entry": 519, "name": "Slark", "look": "murloc"},
+   "rare_brack": {"entry": 520, "name": "Brack", "look": "murlocWarrior"},
+   "rare_leprithus": {"entry": 572, "name": "Leprithus", "look": "fleshEater"},
+   "rare_foereaper": {"entry": 573, "name": "Foe Reaper 4000", "look": "harvester"},
+   "rare_masterdigger": {"entry": 1424, "name": "Master Digger", "look": "koboldMiner"},
+   "rare_noble": {"entry": 596, "name": "Brainwashed Noble", "look": "garrick"},
+   "rare_marisa": {"entry": 599, "name": "Marisa du'Paige", "look": "ar_marez"}
+  }},
+  "duskwood": {"region": "duskwood", "enemies": {
+   "rare_malathrom": {"entry": 503, "name": "Lord Malathrom", "look": "fleshEater"},
+   "rare_fenros": {"entry": 507, "name": "Fenros", "look": "nightbaneWorgen"},
+   "rare_lupos": {"entry": 521, "name": "Lupos", "look": "rabidDireWolf"},
+   "rare_nefaru": {"entry": 534, "name": "Nefaru", "look": "nightbaneWorgen"},
+   "rare_naraxis": {"entry": 574, "name": "Naraxis", "look": "pygmyVenomSpider"},
+   "rare_felstrom": {"entry": 771, "name": "Commander Felstrom", "look": "skeletalWarrior"}
+  }},
+  "redridge": {"region": "redridge", "enemies": {
+   "rare_kazon": {"entry": 584, "name": "Kazon", "look": "blackrockGrunt"},
+   "rare_chatter": {"entry": 616, "name": "Chatter", "look": "tarantula"},
+   "rare_rohh": {"entry": 947, "name": "Rohh the Silent", "look": "shadowhideGnoll"},
+   "rare_aqualon": {"entry": 14269, "name": "Seeker Aqualon", "look": "st_water"},
+   "rare_squiddic": {"entry": 14270, "name": "Squiddic", "look": "murloc"},
+   "rare_ribchaser": {"entry": 14271, "name": "Ribchaser", "look": "redridgeMongrel"},
+   "rare_snarlflare": {"entry": 14272, "name": "Snarlflare", "look": "whelp"},
+   "rare_boulderheart": {"entry": 14273, "name": "Boulderheart", "look": "ar_fozruk", "note": "великан: портрета нет, взят каменный исполин"}
+  }},
+  "wetlands_route": {"region": "wetlands", "enemies": {
+   "rare_battlemaster": {"entry": 1037, "name": "Dragonmaw Battlemaster", "look": "wt_dmgrunt"},
+   "rare_leechwidow": {"entry": 1112, "name": "Leech Widow", "look": "tarantula"},
+   "rare_matriarch": {"entry": 1140, "name": "Razormaw Matriarch", "look": "wt_razormaw"},
+   "rare_maruk": {"entry": 2090, "name": "Ma'ruk Wyrmscale", "look": "wt_dmgrunt"},
+   "rare_garneg": {"entry": 2108, "name": "Garneg Charskull", "look": "wt_dmshadow"},
+   "rare_mirelow": {"entry": 14424, "name": "Mirelow", "look": "wt_fen"},
+   "rare_gnawbone": {"entry": 14425, "name": "Gnawbone", "look": "wt_mgnoll"},
+   "rare_sludginn": {"entry": 14433, "name": "Sludginn", "look": "wt_ooze"}
+  }},
+  "dunmorogh": {"region": "dun-morogh", "enemies": {
+   "rare_hammerspine": {"entry": 1119, "name": "Hammerspine", "look": "dun_trogg"},
+   "rare_bjarn": {"entry": 1130, "name": "Bjarn", "look": "dun_bear"},
+   "rare_timber": {"entry": 1132, "name": "Timber", "look": "dun_wolf"},
+   "rare_edan": {"entry": 1137, "name": "Edan the Howler", "look": "dun_wendigo"},
+   "rare_arctikus": {"entry": 1260, "name": "Great Father Arctikus", "look": "dun_seer"},
+   "rare_gibblewilt": {"entry": 8503, "name": "Gibblewilt", "look": "dun_leper"}
+  }},
+  "lochmodan": {"region": "loch-modan", "enemies": {
+   "rare_galgosh": {"entry": 1398, "name": "Boss Galgosh", "look": "lm_grawmug"},
+   "rare_magosh": {"entry": 1399, "name": "Magosh", "look": "lm_geomancer"},
+   "rare_grizlak": {"entry": 1425, "name": "Grizlak", "look": "lm_vermin"},
+   "rare_largecroc": {"entry": 2476, "name": "Large Loch Crocolisk", "look": "lm_croc"},
+   "rare_shanda": {"entry": 14266, "name": "Shanda the Spinner", "look": "lm_spider"},
+   "rare_emogg": {"entry": 14267, "name": "Emogg the Crusher", "look": "lm_ogre"},
+   "rare_condar": {"entry": 14268, "name": "Lord Condar", "look": "lm_buzzard"}
+  }},
+  "hillsbrad": {"region": "hillsbrad", "enemies": {
+   "rare_scargil": {"entry": 14276, "name": "Scargil", "look": "hb_tidehunter"},
+   "rare_zephris": {"entry": 14277, "name": "Lady Zephris", "look": "hb_siren"},
+   "rare_robark": {"entry": 14278, "name": "Ro'Bark", "look": "wt_mgnoll"},
+   "rare_creepthess": {"entry": 14279, "name": "Creepthess", "look": "tarantula"},
+   "rare_samras": {"entry": 14280, "name": "Big Samras", "look": "youngForestBear"}
+  }},
+  "alterac": {"region": "alterac", "enemies": {
+   "rare_stonefury": {"entry": 2258, "name": "Stone Fury", "look": "ar_fozruk"},
+   "rare_narillasanz": {"entry": 2447, "name": "Narillasanz", "look": "whelp", "note": "дракон: портрет дракона тот же, что у дракончиков"},
+   "rare_skhowl": {"entry": 2452, "name": "Skhowl", "look": "dun_wendigo", "note": "йети: портрета нет, взят вендиго"},
+   "rare_logrosh": {"entry": 2453, "name": "Lo'Grosh", "look": "al_ogre"},
+   "rare_slipknot": {"entry": 14221, "name": "Gravis Slipknot", "look": "al_sentry"},
+   "rare_araga": {"entry": 14222, "name": "Araga", "look": "hb_lion"},
+   "rare_benj": {"entry": 14223, "name": "Cranky Benj", "look": "hb_snapjaw"},
+   "rare_jimmy": {"entry": 14281, "name": "Jimmy the Bleeder", "look": "al_sentry"}
+  }},
+  "arathi": {"region": "arathi", "enemies": {
+   "rare_darbel": {"entry": 2598, "name": "Darbel Montrose", "look": "ar_marez"},
+   "rare_singer": {"entry": 2600, "name": "Singer", "look": "ar_marez"},
+   "rare_foulbelly": {"entry": 2601, "name": "Foulbelly", "look": "ar_mauler"},
+   "rare_ruul": {"entry": 2602, "name": "Ruul Onestone", "look": "ar_shaman"},
+   "rare_kovork": {"entry": 2603, "name": "Kovork", "look": "ar_mauler"},
+   "rare_molok": {"entry": 2604, "name": "Molok the Crusher", "look": "ar_mauler"},
+   "rare_zalas": {"entry": 2605, "name": "Zalas Witherbark", "look": "ar_doctor"},
+   "rare_nimar": {"entry": 2606, "name": "Nimar the Slayer", "look": "ar_axe"},
+   "rare_flintdagger": {"entry": 2609, "name": "Geomancer Flintdagger", "look": "ar_kobold"},
+   "rare_nazjak": {"entry": 2779, "name": "Prince Nazjak", "look": "ar_raider"}
+  }},
+  "stranglethorn": {"region": "stranglethorn", "enemies": {
+   "rare_butcher": {"entry": 723, "name": "Mosh'Ogg Butcher", "look": "st_mauler"},
+   "rare_scalebelly": {"entry": 1552, "name": "Scale Belly", "look": "st_basilisk"},
+   "rare_sakrasis": {"entry": 2541, "name": "Lord Sakrasis", "look": "st_naga"},
+   "rare_gluggle": {"entry": 14487, "name": "Gluggle", "look": "murlocOracle"},
+   "rare_roloch": {"entry": 14488, "name": "Roloch", "look": "st_mauler"},
+   "rare_rippa": {"entry": 14490, "name": "Rippa", "look": "st_croc", "note": "акула: портрета рыбы среди картинок нет, взят водный хищник"},
+   "rare_kurmokk": {"entry": 14491, "name": "Kurmokk", "look": "st_gorilla"},
+   "rare_verifonix": {"entry": 14492, "name": "Verifonix", "look": "st_geologist"}
+  }},
+  "tirisfal": {"region": "tirisfal", "enemies": {
+   "rare_lostsoul": {"entry": 1531, "name": "Lost Soul", "look": "stalvan"},
+   "rare_tormented": {"entry": 1533, "name": "Tormented Spirit", "look": "stalvan"},
+   "rare_muad": {"entry": 1910, "name": "Muad", "look": "murlocOracle"},
+   "rare_deeb": {"entry": 1911, "name": "Deeb", "look": "murlocOracle"},
+   "rare_solliden": {"entry": 1936, "name": "Farmer Solliden", "look": "garrick"},
+   "rare_bayne": {"entry": 10356, "name": "Bayne", "look": "timberWolf", "note": "в базе вид «демон», стая и вид волчьи (фракция 38, снимается шкура)"},
+   "rare_ressan": {"entry": 10357, "name": "Ressan the Needler", "look": "fleshripper", "note": "летучая мышь: чёткого портрета нет, взят летающий зверь"},
+   "rare_fellicent": {"entry": 10358, "name": "Fellicent's Shade", "look": "stalvan"},
+   "rare_sriskulk": {"entry": 10359, "name": "Sri'skulk", "look": "tarantula"}
+  }}
+ }
+}

@@ -1,5 +1,5 @@
   /* STAT-01 (docs/stat-01-design-2026-12-12.md): Classic 1.12 numbers and MaNGOS Zero formulas, src/core/classic-stats.js on the data of scripts/build_classic_data.py. */
-  const CLASSIC = __AZEROT_CORE_CLASSIC_STATS__(__AZEROT_DATA_CLASSIC_STATS__, __AZEROT_DATA_CLASSIC_CREATURES__, __AZEROT_DATA_CLASSIC_PETS__);
+  const CLASSIC = __AZEROT_CORE_CLASSIC_STATS__(__AZEROT_DATA_CLASSIC_STATS__, withRares(__AZEROT_DATA_CLASSIC_CREATURES__, { creatures: RARE_DATA.creatures }), __AZEROT_DATA_CLASSIC_PETS__);
   const ITEM_BONUSES = __AZEROT_CORE_ITEM_BONUSES__(); /* src/core/item-bonuses.js: что дают надетые вещи */
   // Project adaptations. Primary stats are derived, never written into saves.
   const PRIMARY_NAMES = { strength: 'Сила', agility: 'Ловкость', intellect: 'Интеллект' };

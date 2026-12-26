@@ -163,7 +163,7 @@ SCRIPTED = {646: {'source': SMITE_CPP, 'skills': [
 
 def sql(socket, query):
     """Rows of a query on the VMaNGOS MariaDB (mariadb client, tab-separated, NULL as None)."""
-    out = subprocess.run(['mariadb', '-S', socket, '-u', 'root', 'vm', '-N', '-B', '-e', query], check=True, capture_output=True, text=True).stdout
+    out = subprocess.run(['mariadb', '--default-character-set=utf8', '-S', socket, '-u', 'root', 'vm', '-N', '-B', '-e', query], check=True, capture_output=True, text=True).stdout
     return [[None if v == 'NULL' else v for v in line.split('\t')] for line in out.splitlines()]
 
 
@@ -172,6 +172,15 @@ def export_db(socket, extra=()):
     summon (extra): template fields the fight uses (scriptName: a server script instead of the lists), its creature_spells list and its EventAI events with their script commands (generic
     scripts they start, followed one level)."""
     entries = sorted({c['entry'] for c in json.loads(CREATURES.read_text(encoding='utf-8'))['creatures'].values()} | set(extra))
+    creatures = creatures_ai(socket, entries)
+    melee = [float(m) for _, m in sql(socket, 'select level, melee_damage from creature_classlevelstats where class = 1 order by level')]
+    DB_SNAPSHOT.write_text(json.dumps({'source': {'dump': VMANGOS_DUMP, 'core': VMANGOS_CORE, 'retrieved': time.strftime('%Y-%m-%d')}, 'warriorMeleeDamage': melee,
+                                       'creatures': creatures}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    print(f'{DB_SNAPSHOT.relative_to(ROOT)}: {len(creatures)} creatures')
+
+
+def creatures_ai(socket, entries):
+    """What export_db keeps of every creature; also for scripts/build_rare_enemies.py."""
     ids = ','.join(map(str, entries))
     creatures = {}
     for e, patch, name, cls, list_id, ai, cpp, totem in sql(socket, f'select entry, patch, name, unit_class, spell_list_id, ai_name, script_name, totem_spell_id from creature_template '
@@ -224,10 +233,7 @@ def export_db(socket, extra=()):
     for e, w in armed.items():
         if 1 in w:
             creatures[e]['weapon'] = 'some' if 0 in w else True
-    melee = [float(m) for _, m in sql(socket, 'select level, melee_damage from creature_classlevelstats where class = 1 order by level')]
-    DB_SNAPSHOT.write_text(json.dumps({'source': {'dump': VMANGOS_DUMP, 'core': VMANGOS_CORE, 'retrieved': time.strftime('%Y-%m-%d')}, 'warriorMeleeDamage': melee,
-                                       'creatures': dict(sorted(creatures.items(), key=lambda kv: int(kv[0])))}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    print(f'{DB_SNAPSHOT.relative_to(ROOT)}: {len(creatures)} creatures')
+    return dict(sorted(creatures.items(), key=lambda kv: int(kv[0])))
 
 
 def flags_of(value, names):
@@ -686,6 +692,17 @@ def fetch_icons():
     ICONS.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
+def spell_record(sid, snap):
+    """The spell as the engine reads it (generated «spells»)."""
+    d = snap[str(sid)]
+    return {'name': d['name'], 'nameRu': d['nameRu'], 'icon': spell_icon(sid), 'cast': d['castMs'] / 1000, 'school': SCHOOLS.get(d['schoolMask'], 'phys'),
+                    'cost': {'power': POWERS[d['powerType']], 'amount': d['mana']}, 'range': d['range'], 'levels': d['levels'], 'dispel': DISPEL.get(d['dispel']),
+                    'melee': d['defense'] == DEFENSE_MELEE, 'nextSwing': bool(d['attributes0'] & NEXT_SWING), 'lands': spell_target(sid, d),
+                    **({'radius': area_radius(d)} if spell_target(sid, d) == 'area' else {}),
+                    'behind': d['behind'] or None, 'scales': bool(d['attributes0'] & SCALES_WITH_LEVEL) or None,
+                    'effects': typed_effects(sid, d, snap)}
+
+
 def build(db, snap, db_melee):
     creatures = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures']
     zs, ids = all_skills(db, creatures, snap)
@@ -693,15 +710,7 @@ def build(db, snap, db_melee):
     missing = [s for s in ids if str(s) not in snap]
     if missing:
         raise SystemExit(f'{SNAPSHOT.relative_to(ROOT)} lacks spells {missing}: refresh it with --spell-csv')
-    spells = {}
-    for sid in ids:
-        d = snap[str(sid)]
-        spells[str(sid)] = {'name': d['name'], 'nameRu': d['nameRu'], 'icon': spell_icon(sid), 'cast': d['castMs'] / 1000, 'school': SCHOOLS.get(d['schoolMask'], 'phys'),
-                            'cost': {'power': POWERS[d['powerType']], 'amount': d['mana']}, 'range': d['range'], 'levels': d['levels'], 'dispel': DISPEL.get(d['dispel']),
-                            'melee': d['defense'] == DEFENSE_MELEE, 'nextSwing': bool(d['attributes0'] & NEXT_SWING), 'lands': spell_target(sid, d),
-                            **({'radius': area_radius(d)} if spell_target(sid, d) == 'area' else {}),
-                            'behind': d['behind'] or None, 'scales': bool(d['attributes0'] & SCALES_WITH_LEVEL) or None,
-                            'effects': typed_effects(sid, d, snap)}
+    spells = {str(sid): spell_record(sid, snap) for sid in ids}
     return {
         'about': 'Classic 1.12 skills of the enemies of ' + ', '.join(ZONES) + ' and the dungeons as VMaNGOS runs them (scripts/build_creature_spells.py; review '
                  'docs/enemy-skills-2026-12-19.md). skills: via list = creature_spells (seconds; checked every 1.2 s), via event = EventAI (checked every '

@@ -32,7 +32,8 @@ with sync_playwright() as p:
     pg.locator('#back').wait_for(state='visible', timeout=120000)
     box = pg.locator('.az-loot-receipt'); names = box.locator('[data-loot] b').all_inner_texts()
     assert names == ['Наточенный полуторный меч со знаком медведя', 'Льняной материал'], names
-    assert box.locator('[data-loot] img').count() == 2 and box.locator('img').evaluate_all('l=>l.every(i=>i.complete&&i.naturalWidth>0)'), 'icons'
+    assert box.locator('[data-loot] img').count() == 2, 'icons'
+    pg.wait_for_function("()=>[...document.querySelectorAll('.az-loot-receipt img')].every(i=>i.complete&&i.naturalWidth>0)", timeout=5000)  # the pictures load a moment after the window; a broken one still fails here
     assert box.locator('.ui-slot small').all_inner_texts() == ['2'], 'count only when there is more than one'
     box.locator('[data-loot-open]').first.click(); gear = pg.locator('dialog.az-full-gear[open]'); assert 'Урон: ' in gear.locator('.az-cf-tip').inner_text(), 'a touch opens the card with the weapon damage'; gear.locator('.az-cf-close').click()
     box.scroll_into_view_if_needed(); pg.wait_for_timeout(300); pg.screenshot(path=str(out / 'receipt.png'))

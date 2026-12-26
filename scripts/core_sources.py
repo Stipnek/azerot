@@ -39,10 +39,13 @@ DATA_FILES = {
     'CLASSIC_OUTFITS': 'classic-outfits.json',  # scripts/build_classic_data.py (STAT-01: companion full sets from Classic items)
     'START_OUTFITS': 'start-outfits.json',  # scripts/build_start_outfits.py (STAT-01 E2v: Classic starting outfits by race and class)
     'RECOVERY': 'recovery.json',  # scripts/build_recovery_data.py (food and water a new hero starts with, a mage's conjured food and water)
+    'GRAVEYARDS': 'graveyards.json',  # scripts/build_graveyards.py (Classic graveyards of the zones, the speed of a spirit)
     'CLASSIC_SPELLS': 'classic-spells.json',  # scripts/build_classic_data.py (STAT-01 E2b: Classic ranks of the anchor spells)
     'CLASSIC_COOLDOWNS': 'classic-cooldowns.json',  # scripts/build_classic_data.py (6 s turn budget: Classic cooldowns of rage and energy abilities)
     'CLASSIC_RESOURCE_RANKS': 'classic-resource-ranks.json',  # scripts/build_classic_data.py (STAT-01 E4: Classic trainer ranks of the warrior's rage abilities)
     'CLASSIC_PETS': 'classic-pets.json',  # scripts/build_classic_data.py (STAT-01 E7 K2: Classic pet bodies and pet spell ranks)
+    'RARE_ENEMIES': 'rare-enemies.json',  # scripts/build_rare_enemies.py (rare enemies on the zone maps: places, respawn, bodies, skills, loot)
+    'FLIGHT_PATHS': 'flight-paths.json',  # scripts/build_flight_paths.py (gryphons: flight points, direct flights, prices)
     'CLASSIC_CREATURE_SPELLS': 'classic-creature-spells.json',  # scripts/build_creature_spells.py (Slice 1 step 5: Classic skills of the enemies)
 }
 
@@ -76,6 +79,7 @@ def battle_sounds(root):
     weapons = {k: {event: ids for event, ids in v.items() if event != 'blockWood'} for k, v in table['weapons'].items()}
     used = {f for group in (weapons, table['shots']) for v in group.values() for ids in v.values() for f in ids}
     creatures = json.loads((data / 'classic-creature-weapons.json').read_text(encoding='utf-8'))['creatures']
+    creatures.update(json.loads((Path(root) / 'src/generated/rare-enemies.json').read_text(encoding='utf-8'))['weapons'])
     return json.dumps({'weapons': weapons, 'shots': table['shots'], 'creatures': creatures, 'files': sound_files(root, 'weapons', used)}, separators=(',', ':')).encode()
 
 def place_sounds(root):
@@ -126,7 +130,7 @@ def inline_data(data, root):
 
 def inline_core(data, root):
     data = inline_data(data, root)
-    modules = {MARKER: 'ability-progression.js', b'__AZEROT_CORE_TALENTS__': 'talents.js', b'__AZEROT_CORE_WORLD_MAPS__': 'world-maps.js', b'__AZEROT_CORE_ENEMIES__': 'enemies.js', b'__AZEROT_CORE_CLASSIC_STATS__': 'classic-stats.js', b'__AZEROT_CORE_SPELL_FX__': 'spell-fx.js', b'__AZEROT_CORE_RECOVERY__': 'recovery.js', b'__AZEROT_CORE_REST__': 'rest.js', b'__AZEROT_CORE_HEARTH__': 'hearth.js', b'__AZEROT_CORE_ITEM_BONUSES__': 'item-bonuses.js'}
+    modules = {MARKER: 'ability-progression.js', b'__AZEROT_CORE_TALENTS__': 'talents.js', b'__AZEROT_CORE_WORLD_MAPS__': 'world-maps.js', b'__AZEROT_CORE_ENEMIES__': 'enemies.js', b'__AZEROT_CORE_CLASSIC_STATS__': 'classic-stats.js', b'__AZEROT_CORE_SPELL_FX__': 'spell-fx.js', b'__AZEROT_CORE_RECOVERY__': 'recovery.js', b'__AZEROT_CORE_REST__': 'rest.js', b'__AZEROT_CORE_HEARTH__': 'hearth.js', b'__AZEROT_CORE_ITEM_BONUSES__': 'item-bonuses.js', b'__AZEROT_CORE_RARE_SPAWNS__': 'rare-spawns.js', b'__AZEROT_CORE_SPIRIT__': 'spirit.js', b'__AZEROT_CORE_FLIGHTS__': 'flights.js'}
     for marker, filename in modules.items():
         if marker not in data:
             continue

@@ -17,7 +17,7 @@
      Часы врага — секунды его боя: каждый его ход — следующие 6 с (f.t); оглушение короче хода отнимает начало хода (turnFrac).
      Удар «на следующий замах» (Пинок, Пронзённая броня) заменяет ближайший белый удар (UnitCombat.cpp). Каст со временем
      произнесения — событие с at/end, белые удары на время каста встают. */
-  const CREATURE_SPELLS = __AZEROT_DATA_CLASSIC_CREATURE_SPELLS__;
+  const CREATURE_SPELLS = withRares(__AZEROT_DATA_CLASSIC_CREATURE_SPELLS__, RARE_DATA.skills);
   const FOE_CHECK = Object.freeze({ step: 0.1, list: 1.2, event: 0.5 });
   /* Creature::RegeneratePower (Creature.cpp) каждые 2 с: энергия +20; мана в бою — Дух / 5 + 17 (у существ Дух 0) через 5 с после траты. */
   const FOE_REGEN = Object.freeze({ every: 2, mana: 17, manaWait: 5 });

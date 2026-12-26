@@ -1,0 +1,75 @@
+  /* Редкие враги на карте (план 2.4): метка стоит, пока враг на месте (src/core/rare-spawns.js), её окно — то же, что у задания (#jd), дорога и бой — те же.
+     Данные — B.rares (scripts/build_rare_enemies.py). hero.rares = { враг: мс победы }. S.rare — чьё окно открыто: { key, n — номер места }.
+     Портрет — враг того же вида (look): своих портретов у редких в игре нет. */
+  Object.keys(B.rares).forEach(function (key) { ENEMY_WOW_ICON[key] = ENEMY_WOW_ICON[B.rares[key].look]; B.ENCOUNTERS[key].place = ZONES[B.rares[key].zone].name; });
+  function cleanRares(killed) { return B.rareSpawns.clean(killed, B.rares, Date.now()); }
+  function rareSpot(key) { return B.rareSpawns.spot(key, B.rares[key], S.hero.rares = S.hero.rares || {}, Date.now()); }
+  function rarePoint(key, n) { const p = B.rares[key].spots[n]; return { z: B.rares[key].zone, x: p[0], y: p[1], name: B.ENEMIES[key].name }; }
+  /* Кто сейчас на карте зоны; на обучении редких нет. */
+  function raresHere(z) {
+    if (!S.hero || S.hero.onboarding && !qDone('tutorial_team')) return [];
+    return Object.keys(B.rares).filter(function (key) { return B.rares[key].zone === z && rareSpot(key) !== -1; });
+  }
+  function rareMarks() {
+    return raresHere(S.mapZ).map(function (key) {
+      const n = rareSpot(key), p = rarePoint(key, n), e = B.ENCOUNTERS[key];
+      return '<button type="button" class="qn rare' + (e.elite ? ' grp' : '') + (p.x < 22 ? ' lft' : p.x > 78 ? ' rgt' : '') + '" data-rare="' + key + '" style="left: ' + p.x + '%; top: ' + p.y + '%" aria-pressed="' + !!(S.rare && S.qopen && S.rare.key === key) + '" aria-label="Редкий враг: ' + esc(e.name) + ', ' + e.level + ' ур.">'
+        + '<span class="mk" aria-hidden="true">' + unitBadge({ side: 'enemy', key: key }) + (e.elite ? '<span class="grpb">' + gameIcon('group') + '</span>' : '') + '</span><span class="nmx">' + esc(e.name) + '</span></button>';
+    }).join('');
+  }
+  /* Метка не ложится на задание, службу и другую метку: сдвигается от своего места на столько пикселей, сколько нужно на карте без увеличения. */
+  function rarePlace() {
+    const map = $('map'), marks = Array.from(map.querySelectorAll('.qn.rare')); if (!marks.length || !map.clientWidth) return;
+    const zoom = MAP_ZOOMS[mapZoomLv] || 1, w = map.clientWidth / zoom, h = map.clientHeight / zoom;
+    const at = function (el) { return { x: parseFloat(el.style.left) / 100 * w, y: parseFloat(el.style.top) / 100 * h, r: Math.max(el.offsetWidth, el.offsetHeight) / 2 }; };
+    const taken = Array.from(map.querySelectorAll('.qn:not(.rare), .az-gather')).map(at);
+    marks.forEach(function (el) {
+      const p = at(el), free = function (x, y) { return x >= p.r && y >= p.r && x <= w - p.r && y <= h - p.r && taken.every(function (t) { return Math.hypot(t.x - x, t.y - y) >= t.r + p.r; }); };
+      for (let d = 0; d <= 160; d += 4) {
+        const turn = Array.from({ length: d ? 16 : 1 }, function (_, i) { const a = i * Math.PI / 8; return [Math.round(Math.cos(a) * d), Math.round(Math.sin(a) * d)]; }).find(function (s) { return free(p.x + s[0], p.y + s[1]); });
+        if (!turn) continue;
+        el.style.marginLeft = turn[0] + 'px'; el.style.marginTop = turn[1] + 'px'; p.x += turn[0]; p.y += turn[1]; break;
+      }
+      taken.push(p);
+    });
+  }
+  function rareOpen(key) { S.rare = { key: key, n: rareSpot(key) }; S.hub = null; S.qopen = true; renderMap(); }
+  /* Своя добыча врага: вещи, которые можно надеть, с заметным шансом; остальное — общая добыча мира. */
+  function rareLoot(key) {
+    return tableLootList([B.WORLD_LOOT.creatures[key] || {}], true).map(function (l) { return { item: questLootItem(l.id), chance: l.chance }; })
+      .filter(function (l) { return l.item && l.item.slot && l.chance >= .1; }).sort(function (a, b) { return b.chance - a.chance; });
+  }
+  function rareJournal() {
+    const key = S.rare.key, e = B.ENCOUNTERS[key], coins = B.WORLD_LOOT.coins[key], xp = B.xpFor(hLevel('me'), e), loot = rareLoot(key);
+    S.enc = key;
+    $('jd').innerHTML = '<h3>' + esc(e.name) + '</h3><p class="q-sub"><span>Уровень ' + lvBadge(e.level, e.elite) + ' · Редкий враг, ' + (e.size === 1 ? '1 герой' : 'до ' + e.size + ' героев') + '</span></p>'
+      + '<div class="q-body"><p class="qw"><i>' + gameIcon('fight') + '</i> Где: ' + esc(e.place) + '</p>' + (e.size === 1 ? '' : '<p class="qw" id="q-who"><i>' + gameIcon('group') + '</i> Пойдут: ' + fightersText(battleParty()) + '</p>')
+      + '<p>Появляется здесь лишь иногда. После победы вернётся не скоро.</p>' + undeadNote(e)
+      + '<section class="az-quest-rewards" aria-label="Что даст победа"><h4>За победу</h4><p>' + (xp ? xp + ' опыта' : 'опыта нет') + (coins ? ', от ' + moneyHtml(coins[0]) + ' до ' + moneyHtml(coins[1]) : '') + '</p>'
+      + (loot.length ? '<p>Может выпасть:</p><div class="ui-items">' + loot.map(function (l) { return azItemReceiptHtml(l.item, 1, true); }).join('') + '</div>' : '') + '</section></div>'
+      + '<div class="row">' + (e.size === 1 ? '' : '<button class="btn" id="rare-party">Сменить состав</button>') + '<button class="go" id="rare-fight">Напасть</button></div>';
+    $('jmsg').textContent = ''; $('jmsg').classList.remove('ok'); $('runopts').hidden = true;
+    fitQuestTitle();
+  }
+  /* Дорогой до ближайшего к врагу места зоны, оттуда напрямик; кто уже ближе — сразу напрямик. */
+  function rareGo() {
+    const r = S.rare; if (!r || !elwynnGatherFree() || S.trip) return;
+    if (!battleParty().length) { pickParty(); return; }
+    if (rareSpot(r.key) !== r.n) { S.qopen = false; renderMap(); tvToast(esc(B.ENEMIES[r.key].name) + ': уже ушёл.'); return; }
+    const p = rarePoint(r.key, r.n), near = Object.keys(PLACES).filter(function (k) { return PLACES[k].z === p.z && ROADS.some(function (x) { return x[0] === k || x[1] === k; }); })
+      .concat(ZONES[p.z].entry).sort(function (a, b) { return pdist(PLACES[a], p) - pdist(PLACES[b], p); })[0];
+    const fight = function () { walkTo(p, function () { S.enc = r.key; startBattle(); }); };
+    if (heroZone() === p.z && pdist(mePos(), p) <= pdist(PLACES[near], p)) fight(); else travel(near, fight, p.name);
+  }
+  /* Победа над редким врагом: опыт за убийство, как за врага задания, и время возрождения. */
+  function rareWon(state) {
+    if (!S.hero || !B.rares[state.encounter] || state.result !== 'win') return;
+    B.rareSpawns.kill(S.hero.rares = S.hero.rares || {}, state.encounter, Date.now());
+    state.restXp = giveXp(B.ENCOUNTERS[state.encounter]).rest; syncLevel(); save();
+  }
+  /* Враг пришёл или ушёл, пока карта открыта. */
+  setInterval(function () {
+    if (document.hidden || S.tab !== 'map' || $('world').hidden || S.qopen || !elwynnGatherFree()) return;
+    const shown = Array.from($('map').querySelectorAll('.qn.rare'), function (el) { return el.dataset.rare; }).join();
+    if (shown !== raresHere(S.mapZ).join()) renderMap();
+  }, 30000);
