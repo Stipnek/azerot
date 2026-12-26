@@ -4,7 +4,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## State (2026-12-26)
 
-- **Night of 2026-12-26: the fixes after the playthrough.** #235 to #239 are merged and published, #240 (vendor tabs and filters) was in checks when this was written: look at it first. What each does: [PLAN.md](PLAN.md), «Сейчас»; tasks and rules: [next-work.md](evidence/playthrough-2026-12-25/next-work.md).
+- **Night of 2026-12-26: the fixes after the playthrough.** #235 to #240 are merged and published. What each does: [PLAN.md](PLAN.md), «Сейчас»; tasks and rules: [next-work.md](evidence/playthrough-2026-12-25/next-work.md).
   - The owner's measure for every choice: content and numbers as in Classic, convenience as in the best phone game of 2026.
   - That night the owner allowed merging own green PRs, new look included («Я тебе доверяю, все вливай»). It is not a standing permission: ask again.
   - «Better than worn» is one rule: `gearVerdict`, `gearBetterKeys`, `gearWearKey` (`script-06/020`), a forecast by the battle's own calculation. A vm test of `script-06/020` needs `scripts/lib_hero_preview.cjs`, or it fails by chance when a weapon comes up.
