@@ -113,7 +113,7 @@
   }
   function creatorStageHtml(race, cls) {
     const rc=RACES[race], cl=cls && B.CLASSES[cls];
-    return '<div class="creator-art-backdrop">'+(cl ? classBadge(cls,startSpec(cls)) : creationRaceIcon(race,rc.name))+'</div><img class="creator-art" alt=""><img class="creator-art" alt=""><div class="creator-art-shade"></div><div class="creator-art-heading"><span>'+(cl?'ПУТИ АЗЕРОТА':'НАРОДЫ АЗЕРОТА')+'</span><h2>'+esc(cl ? rc.name+' · '+cl.name : rc.name)+'</h2><p>'+esc(cl ? (AZ_ASSET_REGISTRY.raceClassGallery[race+':'+cls] ? 'Иллюстрация выбранной расы и класса' : 'Значок класса · подходящий арт ещё не добавлен') : CR_RACE_LORE[race].subtitle)+'</p></div><div class="creator-art-controls"><span class="creator-art-count">—</span><button type="button" class="btn" data-creator-pause>Пауза</button><button type="button" class="btn" data-creator-next aria-label="Следующая иллюстрация">Следующая</button></div><div class="creator-art-footer"><span class="creator-art-status" role="status">Загрузка иллюстрации…</span><a class="creator-source" hidden target="_blank" rel="noopener noreferrer">Источник изображений</a></div>';
+    return '<div class="creator-art-backdrop">'+(cl ? classBadge(cls,startSpec(cls)) : creationRaceIcon(race,rc.name))+'</div><img class="creator-art" alt=""><img class="creator-art" alt=""><div class="creator-art-shade"></div><div class="creator-art-heading"><span>'+(cl?'ПУТИ АЗЕРОТА':'НАРОДЫ АЗЕРОТА')+'</span><h2>'+esc(cl ? rc.name+' · '+cl.name : rc.name)+'</h2>'+(cl ? '' : '<p>'+esc(CR_RACE_LORE[race].subtitle)+'</p>')+'</div><div class="creator-art-controls"><span class="creator-art-count">—</span><button type="button" class="btn" data-creator-pause>Пауза</button><button type="button" class="btn" data-creator-next aria-label="Следующая иллюстрация">Следующая</button></div><div class="creator-art-footer"><span class="creator-art-status" role="status">Загрузка иллюстрации…</span><a class="creator-source" hidden target="_blank" rel="noopener noreferrer">Источник изображений</a></div>';
   }
 
   
@@ -127,7 +127,7 @@ function skillinfoKit(cls,spec,q){
   let tal=[];try{const r=B.specTalents.rules(cls,spec);if(r)tal=r.slots(60,{}).map(function(x){return one(x.id,x.unlockLevel,true);});}catch(_){}
   const seen={};return {base:base.filter(function(x){return x&&!seen[x.id]&&(seen[x.id]=1);}),talents:tal.filter(function(x){return x&&!seen[x.id]&&(seen[x.id]=1);})};
 }
-function skillinfoAbilityRow(race,er){const arr=[{type:'Пассивная',data:er.passive,cd:0},{type:'Активная',data:B.SKILLS[er.active],cd:B.SKILLS[er.active].cd}];return '<div class="skillinfo-abilities" role="group" aria-label="Расовые способности">'+arr.map(function(a,i){return '<button type="button" class="skillinfo-ability ui-card" data-skillinfo-kind="ability" data-skillinfo-race="'+race+'" data-skillinfo-index="'+i+'"><span aria-hidden="true">'+wowIcon(a.data)+'</span><span>'+esc(a.data.name)+'<small>'+a.type+(a.cd?' · '+secTxt(a.cd*B.ROUND_SEC):'')+'</small></span></button>';}).join('')+'</div><p class="skillinfo-hint">Наведи, выбери клавиатурой или нажми на способность для пояснения её эффекта в автобатлере.</p>';}
+function skillinfoAbilityRow(race,er){const arr=[{type:'Пассивная',data:er.passive,cd:0},{type:'Активная',data:B.SKILLS[er.active],cd:B.SKILLS[er.active].cd}];return '<div class="skillinfo-abilities" role="group" aria-label="Расовые способности">'+arr.map(function(a,i){return '<button type="button" class="skillinfo-ability ui-card" data-skillinfo-kind="ability" data-skillinfo-race="'+race+'" data-skillinfo-index="'+i+'"><span aria-hidden="true">'+wowIcon(a.data)+'</span><span>'+esc(a.data.name)+'<small>'+a.type+(a.cd?' · '+secTxt(a.cd*B.ROUND_SEC):'')+'</small></span></button>';}).join('')+'</div>';}
 
 function renderCreate() {
 /*FACTION_CONTEXT*/Promise.resolve().then(function(){try{const c={race:CR.race,cls:CR.cls,step:CR.step};window.__factionInitialContext=c;window.dispatchEvent(new CustomEvent('faction-context',{detail:c}));}catch(e){console.warn('factionpick context',e);}});
@@ -147,9 +147,9 @@ function renderCreate() {
     if(st===0){
       page='<h2 class="screen-title">'+esc(rc.name)+'</h2><div class="skillinfo-actions"><button type="button" class="btn skillinfo-action" data-skillinfo-kind="race" data-skillinfo-race="'+CR.race+'">История народа</button></div>'+skillinfoAbilityRow(CR.race,er);
     }else if(st===1){
-      page='<h2 class="screen-title">Выберите класс</h2><div class="screen-classes" role="group" aria-label="Класс героя">'+CR_CLASSES.map(function(key){const cl=B.CLASSES[key],ok=crAllowed(key);return '<button type="button" class="screen-class ui-card" data-crcls="'+key+'" aria-pressed="'+(CR.cls===key)+'" aria-disabled="'+!ok+'"><span>'+classBadge(key)+'</span><span>'+esc(cl.name)+(ok?'':'<small>недоступен</small>')+'</span></button>';}).join('')+'</div><div class="skillinfo-actions"><button type="button" class="btn skillinfo-action" data-skillinfo-kind="class" data-skillinfo-class="'+CR.cls+'">'+esc(c.name)+': класс и специализации</button></div><p class="skillinfo-hint">Сейчас: '+esc(B.specOf(CR.cls,startSpec(CR.cls)).name)+'. Другие специализации открываются с '+SPEC_LEVEL+' уровня.</p>';
+      page='<h2 class="screen-title">Выберите класс</h2><div class="screen-classes" role="group" aria-label="Класс героя">'+CR_CLASSES.map(function(key){const cl=B.CLASSES[key],ok=crAllowed(key);return '<button type="button" class="screen-class ui-card" data-crcls="'+key+'" aria-pressed="'+(CR.cls===key)+'" aria-disabled="'+!ok+'"><span>'+classBadge(key)+'</span><span>'+esc(cl.name)+(ok?'':'<small>недоступен</small>')+'</span></button>';}).join('')+'</div><div class="skillinfo-actions"><button type="button" class="btn skillinfo-action" data-skillinfo-kind="class" data-skillinfo-class="'+CR.cls+'">'+esc(c.name)+': класс и специализации</button></div><p class="skillinfo-hint">Специализация — с '+SPEC_LEVEL+' уровня</p>';
     }else{
-      page='<h2 class="screen-title">Имя героя</h2><div class="screen-summary ui-panel">'+classBadge(CR.cls)+'<span>'+esc(rc.name)+' · '+esc(c.name)+'<small>Уровень 1 · Альянс</small></span></div><label class="creator-name-label" for="cr-name">Как зовут героя?</label><p class="screen-note" id="creator-name-hint">От 2 до 12 букв, без пробелов и цифр.</p>';
+      page='<h2 class="screen-title">Имя героя</h2><div class="screen-summary ui-panel">'+classBadge(CR.cls)+'<span>'+esc(rc.name)+' · '+esc(c.name)+'<small>Уровень 1 · Альянс</small></span></div><p class="screen-note" id="creator-name-hint">От 2 до 12 букв</p>';
     }
     $('cr-page').innerHTML=page;
     const about=$('cr-page').querySelector('.skillinfo-actions'); /* компьютер: рассказ о народе и классе — сразу в панели, без кнопки и окна */
@@ -185,7 +185,7 @@ function renderCreate() {
     const c = curChar();
     stopCrGallery();
     $('sel-pager').hidden = true;
-    $('sel-chars').innerHTML = recentChars().slice(0, 3).map(charCard).join('') || '<p class="hint">Персонажей пока нет: создай первого.</p>';
+    $('sel-chars').innerHTML = recentChars().slice(0, 3).map(charCard).join('') || '<p class="hint">Персонажей нет</p>';
     $('sel-all').textContent = 'Все персонажи · ' + S.chars.length + '/10';
     $('sel-all').disabled = !S.chars.length;
     $('sel-new').disabled = S.chars.length >= 10;
@@ -194,7 +194,7 @@ function renderCreate() {
     /* Герой с выбранной внешностью стоит сам; у созданных раньше — галерея их класса. */
     const own = c && typeof c.look === 'string';
     if (own && !heroLooks(c).length) document.addEventListener('DOMContentLoaded', renderSelect, { once: true });
-    if (own) $('sel-stage').replaceChildren(heroLookBox(c)); else $('sel-stage').innerHTML = c ? creatorStageHtml(c.race,c.cls) : '<div class="creator-empty"><h2>Ваша история впереди</h2><p>Создайте первого героя.</p></div>';
+    if (own) $('sel-stage').replaceChildren(heroLookBox(c)); else $('sel-stage').innerHTML = c ? creatorStageHtml(c.race,c.cls) : '<div class="creator-empty"><h2>Ваша история впереди</h2></div>';
     $('sel-name').textContent = c ? c.name : '';
     $('sel-name').style.setProperty('--cc', c ? 'var(--c-' + c.cls + ')' : 'var(--ink)');
     $('sel-info').textContent = c ? c.level + ' ур. · ' + RACES[c.race].name + ' · Альянс' : '';
@@ -246,7 +246,7 @@ function renderCreate() {
       CR.race = r.dataset.race;
       if (!crAllowed(CR.cls)) CR.cls = RACES[CR.race].classes[0];
     } else if (k) {
-      if (!crAllowed(k.dataset.crcls)) { $('cr-msg').textContent = 'Класс «' + B.CLASSES[k.dataset.crcls].name + '» недоступен расе «' + RACES[CR.race].name + '», как в классическом WoW.'; return; }
+      if (!crAllowed(k.dataset.crcls)) { $('cr-msg').textContent = 'Класс «' + B.CLASSES[k.dataset.crcls].name + '» недоступен расе «' + RACES[CR.race].name + '»'; return; }
       CR.cls = k.dataset.crcls;
     }
     renderCreate();
@@ -270,9 +270,9 @@ function renderCreate() {
     if (S.chars.length >= 10) { $('cr-msg').textContent = 'Достигнут лимит: 10/10 персонажей.'; return; }
     if (CR.step < 2) { CR.step++; renderCreate(); return; }
     const raw = $('cr-name').value.trim();
-    if (!/^[A-Za-zА-Яа-яЁё]{2,12}$/.test(raw)) { $('cr-msg').textContent = raw ? 'Имя: от 2 до 12 букв, без пробелов, цифр и знаков.' : 'Введи имя героя.'; $('cr-name').focus(); return; }
+    if (!/^[A-Za-zА-Яа-яЁё]{2,12}$/.test(raw)) { $('cr-msg').textContent = raw ? 'Имя: от 2 до 12 букв' : 'Введи имя героя'; $('cr-name').focus(); return; }
     const name = raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
-    if (S.chars.some(function (c) { return c.name.toLowerCase() === name.toLowerCase(); })) { $('cr-msg').textContent = 'Имя «' + name + '» уже занято другим персонажем.'; $('cr-name').focus(); return; }
+    if (S.chars.some(function (c) { return c.name.toLowerCase() === name.toLowerCase(); })) { $('cr-msg').textContent = 'Имя «' + name + '» занято'; $('cr-name').focus(); return; }
     const c = { ...(ARMS_HERO_MODE ? { autoSpec15: { version: 1, roll: Math.random(), chosen: null }, talentsV: TALENTS_V } : {}), ...heroStart(CR.race), onboarding:true, id: newId(), name: name, race: CR.race, cls: CR.cls, ...cleanLook(CR), level: 1, party: startParty(CR.cls), specs: cleanSpecs(null), q: {}, hxp: cleanHxp({ level: 1, hxp: {}, xpCurve: 2 }), xpCurve: 2, names: cleanNames(null), dly: {}, res: 0, money: 0, tav: cleanTav(null) };
     const from = curChar();
     if (from) { c.money = from.money || 0; c.res = from.res || 0; from.money = 0; from.res = 0; }

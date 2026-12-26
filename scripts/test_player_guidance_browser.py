@@ -1,8 +1,8 @@
 """What the game answers to a player (playthrough 2026-12-25): the combined build, phone 390x844 and desktop 1366x768, isolated synthetic saves.
 In «Отряд» a tap on a companion shows his card and the cross takes him out; taken quests of other zones stay at the foot of the journal;
 the advice after a lost solo fight is about the hero; food and potions that ran out are replaced from the bag, and a short notice adds them when health is low; the skip of a
-dungeon run is not offered to a player; the marks of the map stay under the open journal; the tavern names the real bonus. Frames: test-results/player-guidance."""
-import functools, http.server, threading
+dungeon run is not offered to a player; the marks of the map stay under the open journal; the card of a companion names the bonus of his stars. Frames: test-results/player-guidance."""
+import functools, http.server, re, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from lib_journal import pick_quest
@@ -73,7 +73,7 @@ with sync_playwright() as p:
             enter(h, who, FAST); pg.evaluate(LOSE); pick_quest(pg, 'gold_dust'); pg.locator('#q-fight').click(); pg.locator('#result').wait_for(state='visible', timeout=60000)
             tip = pg.locator('#result').inner_text(); assert 'Поражение' in tip and 'танк' not in tip and 'лекар' not in tip.lower(), tip; return tip
         q = {'gold_dust': 1}
-        assert 'Ты был ранен: здоровья ' in lost(hero(q=q), {'me': {'hp': 0.2, 'mana': 1}})
+        assert re.search(r'Ты был ранен: здоровья [2-6]\d%', lost(hero(q=q), {'me': {'hp': 0.2, 'mana': 1}})), 'he heals a little on the way'
         assert 'оружие сильнее' in lost(hero(q=q, items={str(AXE): 1, '2089': 1}, gear={'mainhand': 2089}))
         assert 'В сумке есть щит' in lost(hero(q=q, items={str(AXE): 1, '2089': 1, str(SHIELD): 1})); shot('advice')
         assert 'нужно одноручное оружие' in lost(hero(q=q, items={str(AXE): 1, str(SHIELD): 1}))
@@ -109,13 +109,13 @@ with sync_playwright() as p:
         # a test hero made before the buttons were taken out stays and opens
         enter(hero(id='old-test', name='Тест 20')); assert saved()['name'] == 'Тест 20' and 'Тест 20' in pg.locator('#w-head').inner_text()
 
-        # the open journal lies over the gathering mark; the tavern tells the bonus of the code
+        # the open journal lies over the gathering mark; the card of a companion tells the bonus of the code
         enter(hero(level=8, q={'fargo': 1}, at='fargo')); open_journal(); pg.locator('.az-gather').first.wait_for(state='attached')
         over = pg.evaluate("()=>{const j=document.querySelector('#journal').getBoundingClientRect(),g=document.querySelector('.az-gather').getBoundingClientRect(),x=g.x+g.width/2,y=g.y+g.height/2;return [x>j.left&&x<j.right&&y>j.top&&y<j.bottom,!!document.elementFromPoint(x,y)?.closest('#journal')]}")
         assert over[0] == over[1] and over[0] == (name == 'phone'), over
-        assert '+1% к комплекту' in pg.locator('.tav-rule').text_content() and '1,25' not in pg.locator('.tav-rule').text_content()
+        enter(hero(party=['me', 'g2'], tav={'st': 0, 'coll': dict(MATES, g2=dict(MATES['g2'], k=2))})); tab('party'); pg.locator('#slots [data-sel="g2"]').click(); assert '+1% к комплекту' in pg.locator('.pt-card:visible').inner_text(), 'the second star'
         print('ok', name); c.close()
     assert not errors, errors
     b.close()
 srv.shutdown()
-print('Player guidance browser test passed: party, journal, advice, food and potions, dungeon skip, map marks and tavern text.')
+print('Player guidance browser test passed: party, journal, advice, food and potions, dungeon skip, map marks and the bonus of stars.')

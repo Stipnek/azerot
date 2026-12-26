@@ -70,7 +70,7 @@ with sync_playwright() as p:
         # a page closed in the middle of a fight and in the middle of the choice keeps the party
         enter(hero(), speed='?testspeed=4'); pg.evaluate(HOOK, {'first': 'none'}); pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); pg.locator('#battle').wait_for(state='visible'); come(); assert saved()['party'] == five
         s = saved(); assert not {MAGE, ROGUE} & set(s.get('vitals', {}).get('who', {})), 'those who stayed are not hurt'
-        pick_quest(pg, 'hogger'); pg.locator('#q-party').click(); assert pg.locator('#slots [data-leave]').count() == 2 and 'только для' in pg.locator('#pick-t').inner_text(); shot('choice')
+        pick_quest(pg, 'hogger'); pg.locator('#q-party').click(); assert pg.locator('#slots [data-leave]').count() == 2 and 'до 3 героев' in pg.locator('#pick-t').inner_text(); shot('choice')
         # «Сменить состав»: the choice of the player is stronger, for this quest only, and the party stays; «Назад» gives up the change
         pg.locator('#slots [data-leave="%s"]' % PRIEST).click(); pg.locator('#slots [data-empty-slot="2"]').click(); pg.locator('.compbag-pick [data-candidate="%s"]' % PALADIN).click(); assert saved()['party'] == five, saved()['party']
         pg.locator('#pick-no').click(); assert 'Мирелла' in quest(); pg.locator('#q-party').click()

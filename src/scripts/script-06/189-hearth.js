@@ -46,7 +46,7 @@
     if (S.hearth) { hearthStop(); return; }
     const home = hearthHome(), left = hearthLeft();
     if (left || S.hero.at === home) {
-      tvToast('Камень возвращения<br>Дом: ' + esc(hearthName(home)) + (S.hero.at === home ? ' — вы здесь.' : '.') + (left ? ' Готов через ' + hearthWait(left) + '.' : '') + ' Сменить дом можно в другой таверне.', 5000); hearthDraw(); return;
+      tvToast('Камень возвращения<br>Дом: ' + esc(hearthName(home)) + (S.hero.at === home ? ' — вы здесь.' : '.') + (left ? ' Готов через ' + hearthWait(left) + '.' : ''), 5000); hearthDraw(); return;
     }
     if (!hearthFree()) return;
     S.hearth = { hero: S.hero, start: performance.now(), timer: setTimeout(hearthDone, B.hearth.CAST) };
@@ -64,7 +64,7 @@
   function hearthSetHome() {
     if (!hearthFree() || !hearthPlace(S.hero.at)) return;
     hearthHome(); S.hero.hearth.home = S.hero.at; save(); hearthDraw();
-    tvToast('Новый дом: ' + esc(hearthName(S.hero.at)) + '.<br>Сюда вернёт камень возвращения.');
+    tvToast('Новый дом: ' + esc(hearthName(S.hero.at)) );
   }
   document.addEventListener('click', function (ev) {
     if (S.hearth && ev.target.closest('button, a, input, select, summary') && !ev.target.closest('[data-hearth], [data-hearth-stop], [data-hearth-now], [data-mz]')) hearthStop();

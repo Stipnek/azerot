@@ -23,7 +23,7 @@ for(const count of [1,2,12]){
  for(const x of ['Броня +32','Выносливость +1','Сила +1','Требуется уровень 1'])assert.ok(html.includes(x),x);
  const full=c.azItemReceiptHtml(item,count);assert.ok(!full.includes('<details')&&full.includes('Броня +32'));
 }
-assert.ok(box([{item,count:1}]).includes('Добыча, уже в сумке')&&box([{item,count:1}],'Награда, уже в сумке').includes('Награда, уже в сумке'));
+assert.ok(box([{item,count:1}]).includes('<h3>Добыча</h3>')&&box([{item,count:1}],'Награда').includes('<h3>Награда</h3>'));
 for(const [mark,sign,word] of [['up','▲',', лучше надетого'],['down','▼',', хуже надетого']]){c.mark=mark;const row=box([{item,count:1}]);assert.ok(row.includes('ui-cmp '+mark)&&row.includes(sign)&&row.includes(word)&&c.azItemReceiptHtml(item,1,true).includes(sign));}
 c.mark='';assert.ok(!box([{item,count:1}]).includes('ui-cmp'));
 const rows=html=>(html.match(/data-loot=/g)||[]).length;

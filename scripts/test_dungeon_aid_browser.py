@@ -34,7 +34,7 @@ try:
             pg.locator('#bnav [data-tab="map"]').click(); pg.evaluate(SHORT, lost)
             pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby[open]'); lobby.wait_for()
             meta = ' '.join(lobby.locator('.az-dm-meta').text_content().split()); pg.screenshot(path=str(out / (shot + '-lobby.png')))
-            lobby.locator('nav button', has_text='Правила').click(); assert 'с 10 ур.' in lobby.inner_text() and 'с 12 ур.' in lobby.inner_text(); pg.screenshot(path=str(out / (shot + '-rules.png')))
+            lobby.locator('nav button', has_text='Правила').click(); assert 'Живые: не ниже 40% здоровья, 80% маны' in lobby.inner_text() and 'Павшие: 50%' in lobby.inner_text(); pg.screenshot(path=str(out / (shot + '-rules.png')))
             pg.evaluate('()=>{Math.random=()=>0.99}'); lobby.locator('[data-dm-start]').click()
             pg.locator('#rnext').wait_for(timeout=120000); pg.locator('#rnext').scroll_into_view_if_needed(); pg.wait_for_timeout(300); pg.screenshot(path=str(out / (shot + '-between.png')))
             aid = pg.evaluate('()=>window.__aid'); assert 'лечит' not in pg.locator('#result').inner_text()  # who helped is not told: only the numbers
@@ -65,7 +65,7 @@ try:
         pg.screenshot(path=str(out / 'bag-rest.png')); rest.click(); left = pg.evaluate(SAVED)[0]; assert (left['422'], left['1205']) == (2, 4) and rest.is_disabled(), left
         # food of the levels before: the same second rest, but it gives its own number only
         pg, meta, aid = room(['rogue', 'warlock'], [1], 'old', items={'4541': 3, '1179': 1})
-        assert '2 полных отдыха' in meta and 'на старой еде, неполный' in meta, meta
+        assert '2 полных отдыха' in meta and 'Последний неполный' in meta, meta
         pg.locator('#rrest').click(); rest = pg.locator('#rrest'); assert 'со старой едой' in rest.inner_text(), rest.inner_text(); rest.click(); left = pg.evaluate(SAVED)[0]; assert '4541' not in left and '1179' not in left, left
         assert not errors, errors
         b.close()

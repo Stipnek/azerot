@@ -46,7 +46,7 @@ def run(browser,url,label,size,profile,identity):
   book=page.locator('#w-book:visible');expect(book).to_have_count(1)
   expect(book.locator('[data-spec-switch="book"] [data-spec-pick]')).to_have_count(len(page.evaluate('c=>Object.keys(Battle.CLASSES[c].specs)',cls)))
   assert book.evaluate("e=>{const s=e.querySelector('[data-spec-switch=book]'),t=e.querySelector('.az-book-tabs');return !!(s&&t&&s.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING)}"),'selector above the book tabs'
-  # Sector 2 (D7): the skill book. Sections; every skill tile opens a card with «У нас» and «Когда применяет».
+  # Sector 2 (D7): the skill book. Sections; every skill tile opens a card with «У нас» and, for a skill the hero chooses to use, «Когда применяет».
   tabs=book.locator('[data-book-tab]').evaluate_all('ns=>ns.map(n=>n.dataset.bookTab)')
   # Owner 2026-12-02: «Таланты» only when the talent window can be opened (warrior 15+ here; mage has no tree yet).
   # Owner 2026-12-05: «Все» first (active, then passive, then racial), «Основные» → «Активные», no «По ситуации» (WoW had no such section).
@@ -68,8 +68,8 @@ def run(browser,url,label,size,profile,identity):
     book.locator(f'[data-book-tab="{tab}"]').click()
     if book.locator(f'[data-book-skill="{sid}"]').count():break
    book.locator(f'[data-book-skill="{sid}"]').click();expect(card).to_be_visible()
-   text=card.inner_text();assert 'У нас' in text and 'Когда применяет' in text,text
-   assert card.locator('h3 + p').nth(1).inner_text().strip() not in ('','—'),('no «когда»',sid)
+   text=card.inner_text();assert 'У нас' in text and ('Когда применяет' in text)==(sid!='auto'),text  # the auto-attack goes by itself: no «когда» (owner 2026-12-26)
+   assert all(x.strip() not in ('','—') for x in card.locator('h3 + p').all_inner_texts()),('an empty section',sid)
    if cls=='warrior' and sid!='auto':assert 'В WoW Classic' in text,('warrior Classic note',sid)
    if not pc:card.get_by_role('button',name='Закрыть',exact=True).click();expect(card).to_be_hidden()
   if cls=='warrior':

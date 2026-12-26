@@ -34,7 +34,7 @@
     const c=S.hero,cls=c.cls==='warrior'?'priest':'warrior',sp=cls==='priest'?'holy':'prot',id=newGid(),tv=tavOf(),br=1,s0=tv.st;
     const g=tv.coll[id]={cls,n:heroNameFor(cls,sp,br),sp,br,r:br,k:0,race:pickRace(cls,''),t:Date.now()};c.firstRecruit=id;c.hxp[id]=0;S.specs[id]=sp;
     if(c.onboarding){setQ('tutorial_hire',3);setQ('tutorial_party',1);S.qsel='tutorial_party';S.qopen=false;}save();renderHead();
-    const o={free:true,rar:br,cls,sp,nm:g.n,kind:'new',msg:'Первый спутник получен бесплатно. Добавь его в отряд через пустой слот.',k0:0,r0:br,k1:0,r1:br,gain:0,id,joined:false};tavReveal(o,s0,tv);if(S.tab==='party')renderPrep();
+    const o={free:true,rar:br,cls,sp,nm:g.n,kind:'new',msg:'',k0:0,r0:br,k1:0,r1:br,gain:0,id,joined:false};tavReveal(o,s0,tv);if(S.tab==='party')renderPrep();
   }
   function completeTutorialParty(){const c=S.hero;if(c?.onboarding&&c.firstRecruit&&S.party.includes(c.firstRecruit)&&qDone('tutorial_hire')&&!qDone('tutorial_party')){setQ('tutorial_party',3);S.qsel='tutorial_team';}}
   /* Quest actions (quest.action in the zone file, checked by scripts/build_quest_data.py): a talk quest done in a game window instead

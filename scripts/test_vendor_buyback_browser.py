@@ -77,7 +77,7 @@ def run(browser, name, viewport, phone):
 
     # the bags of the old save: coins, told once
     enter(pg)
-    expect(pg.locator('#gtoast')).to_contain_text('Вещей-сумок в игре больше нет')
+    expect(pg.locator('#gtoast')).to_contain_text('Сумки проданы: ')
     pg.wait_for_timeout(500)
     pg.screenshot(path=str(OUT / f'{name}-old-bags.png'))
     money = 1000 + BAGS['1537'] + BAGS['804']
@@ -85,7 +85,7 @@ def run(browser, name, viewport, phone):
     assert h['money'] == money and '1537' not in h['items'] and '804' not in h['items'] and 'bagsSold' not in h, (h['money'], h['items'], h.get('bagsSold'))
     pg.reload(wait_until='domcontentloaded')
     enter(pg)
-    assert 'Вещей-сумок' not in (pg.locator('#gtoast').text_content() if pg.locator('#gtoast').count() else ''), 'told once'
+    assert 'Сумки проданы' not in (pg.locator('#gtoast').text_content() if pg.locator('#gtoast').count() else ''), 'told once'
     assert hero(pg)['money'] == money, 'paid once'
 
     # the bag: a weapon against the worn one
@@ -148,7 +148,7 @@ def run(browser, name, viewport, phone):
     enter(pg)
     vendor(pg, 'buyback')
     expect(cells).to_have_count(0)
-    expect(pg.locator('.az-mf-empty')).to_contain_text('Здесь появятся проданные вещи')
+    expect(pg.locator('.az-mf-empty')).to_contain_text('Пусто')
     assert not errors, errors
     pg.context.close()
     print('ok', name)
