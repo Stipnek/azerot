@@ -5,7 +5,7 @@ starts over on a pull.
 Owner 2026-12-05 later: «кнопка пула должна работать всегда» — lit while fewer than 5 are alive even when the quest already has
 enough; labelled «Пулл» and a little bigger than the other cells.
 Owner 2026-12-09: group quests start with 5 enemies and keep «Пулл» — one more while fewer than 5 are alive and quest targets are
-still needed (no extra copies: a boss is never pulled twice). Owner 2026-12-24: elite ones start with 2. Built game (preview/index.html), synthetic save, test-only hook."""
+still needed (no extra copies: a boss is never pulled twice). Elite ones start with the list of the zone file (B.questFoes; owner 2026-12-26: 3). Built game (preview/index.html), synthetic save, test-only hook."""
 import functools
 import os
 import http.server
@@ -109,16 +109,16 @@ try:
             assert i['result'] == 'win' and i['prog'] == 6, ('3 + 2 + 1 pulls = 6 kobolds', i)
             assert i['q'] == 1, 'quest needs 8, still open'
             assert i['hidden'], 'pull hidden after the fight'
-            # owner 2026-12-24: an elite group quest starts with 2 enemies (five elites were never beaten), the player pulls the rest
+            # an elite group quest starts with the enemies of its list, three here (owner 2026-12-26; five elites are too much for three heroes), the player pulls the rest
             for k in ('wt_ironwar', 'al_warmongers'):
                 pg.evaluate("()=>window.__pullPrep()")
                 pg.evaluate("(k)=>window.__pullStart(k)", k)
                 pg.wait_for_function("()=>!document.getElementById('battle').hidden")
                 pg.wait_for_selector('#skillbar #pull', timeout=60000)
                 i = pg.evaluate('()=>window.__pullInfo()')
-                assert i['n'] == 2 and not i['disabled'], ('elite group: 2 to start, pull lit', k, i)
+                assert i['n'] == 3 and not i['disabled'], ('elite group: 3 to start, pull lit', k, i)
                 pg.locator('#pull').click(); i = pg.evaluate('()=>window.__pullInfo()')
-                assert i['n'] == 3 and i['pulled'] == 1, ('elite group: pulled one', k, i)
+                assert i['n'] == 4 and i['pulled'] == 1, ('elite group: pulled one', k, i)
             # owner 2026-12-09: group quest — 5 enemies to start, pull adds one while targets are still needed
             pg.evaluate("()=>window.__pullPrep()")
             pg.evaluate("()=>window.__pullStart('cl_watch1')")

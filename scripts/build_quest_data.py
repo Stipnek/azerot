@@ -86,7 +86,7 @@ GATHER_MSG = {'accept', 'pick', 'arrive', 'stop', 'pend', 'busy', 'saveFail', 'b
 CLASSIC_FIELDS = {'id', 'title', 'level', 'status', 'key', 'why'}
 CREATURES = ROOT / 'src/generated/classic-creatures.json'  # enemy key -> Classic creature
 AMBUSH_MAX = 3  # escort waves and guards fight as a road ambush: 1-3 enemies (owner 2026-12-12; 300-ambush-quest-state-xp.js)
-GROUP_WAVE_MAX = 5  # waves of a group quest: as many as in a group quest fight (QUEST_GROUP_PACK, 030-quest-progress.js)
+GROUP_WAVE_MAX = 5  # waves of a group quest: as many as in a group quest fight (GROUP, src/core/quest-foes.js)
 # LOOT-01 (owner 2026-12-10, docs/OPEN-WORK.md): every Classic reward item; no shirts or tabards (3); health and mana
 # potions are back (owner 2026-12-12, STAT-01 decision 16: they go into the two consumable slots);
 # elixirs, scrolls and other enhancers are buff items (5; they work from LOOT-02); food, recipes and other items go to the
