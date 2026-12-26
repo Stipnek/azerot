@@ -212,7 +212,7 @@ function renderCreate() {
     c.lastEntered = Math.max(Date.now(), ...S.chars.map(function(h) { return (h.lastEntered || 0) + 1; }));
     S.hero = c; S.main = c.cls; S.party = cleanParty(c.party, c.cls); S.specs = cleanSpecs(c.specs); S.level = c.level; syncLevel(); compFilter(); placeTraining();
     S.pick = null; S.qsel = null; S.view = null;
-    save(); showWorld('map'); spiritRun(); if (!c.spirit) dungeonResume(); bagsSoldNews(c); if (specPickNeeded()) setTimeout(specPickShow, 400);
+    save(); showWorld('map'); spiritRun(); if (!c.spirit) dungeonResume(); auctionWelcome(); bagsSoldNews(c); if (specPickNeeded()) setTimeout(specPickShow, 400);
   }
   $('sel-chars').addEventListener('click', function (ev) {
     const b = ev.target.closest('[data-char]'); if (!b) return;
@@ -231,7 +231,7 @@ function renderCreate() {
   $('del-yes').addEventListener('click', function () {
     const c = curChar(); if (!c || $('del-yes').disabled) return;
     S.chars = S.chars.filter(function (x) { return x.id !== c.id; });
-    if (S.chars[0]) { S.chars[0].money = (S.chars[0].money || 0) + (c.money || 0); S.chars[0].res = (S.chars[0].res || 0) + (c.res || 0); }
+    if (S.chars[0]) { S.chars[0].money = (S.chars[0].money || 0) + (c.money || 0) + B.auction.held(c.auction); S.chars[0].res = (S.chars[0].res || 0) + (c.res || 0); }
     if (S.hero === c) S.hero = null;
     S.cur = S.chars[0] ? S.chars[0].id : null;
     closeDel(); save();

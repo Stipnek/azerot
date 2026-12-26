@@ -191,7 +191,7 @@
   function lootTap(ev){
     const b=ev.target.closest&&ev.target.closest('[data-loot-open],[data-loot-wear]');
     if(!b){const t=ev.target.closest&&ev.target.closest('#gtoast');if(t&&t.querySelector('[data-loot]'))toastHide();return;} /* касание мимо вещи убирает уведомление: под ним карта */
-    const id=+b.closest('[data-loot]').dataset.loot,item=gearItems.find(i=>i.id===id),toast=!!b.closest('#gtoast'),host=b.closest('#gtoast,#result');if(!item||!host)return;
+    const id=+b.closest('[data-loot]').dataset.loot,item=gearItems.find(i=>i.id===id),toast=!!b.closest('#gtoast'),host=b.closest('#gtoast,#result,#auction');if(!item||!host)return;
     if(gearClosed()){tvToast('Герой в пути');return;}
     if(b.hasAttribute('data-loot-open')){if(toast)toastHide();if(!dmOpenGear(item))window.AzerotEquipmentWindow.open(null,item);return;}
     lootRefresh(id,lootWear(item));host.querySelector('[data-loot="'+id+'"] [data-loot-open]')?.focus({preventScroll:true});
@@ -291,11 +291,12 @@
       .map(function (i) { return { item: i, better: vendorBetter(hero, i) }; }).filter(function (x) { return !f.better || x.better; })
       .sort(function (x, y) { return y.better - x.better; });
   }
+  function gearSlotName(slot) { return GEAR_SLOTS.find(function (pair) { return pair[0].replace(/\d$/, '') === slot; })[1]; }
   /* Ячейки, для которых у торговца есть вещи этому герою; выбранной у другого героя может не быть — тогда снова все. */
   function vendorSlots(goods) {
     const slots = VENDOR_SLOTS.filter(function (slot) { return goods.some(function (i) { return i.slot === slot; }); });
     if (slots.indexOf(vendorFilter.slot) === -1) vendorFilter.slot = '';
-    return slots.map(function (slot) { return [slot, GEAR_SLOTS.find(function (pair) { return pair[0].replace(/\d$/, '') === slot; })[1]]; });
+    return slots.map(function (slot) { return [slot, gearSlotName(slot)]; });
   }
   function vendorStock(hero) {
     if (vendorTab === 'equipment') return vendorPicked(hero, vendorGoods(hero)).map(function (x) { const item = x.item; return { key: 'i' + item.id, item: item, better: x.better, name: item.name, color: item.color, price: vendorItemPrice(item.id), icon: azGearSlotIcon(item), act: 'buy' }; });
