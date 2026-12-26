@@ -165,7 +165,7 @@
     if (ev.target.closest('[data-tav]')) { tavOpen(); return; }
     const pb = ev.target.closest('[data-pl]');
     if (pb) { S.rare = null; S.hub = pb.dataset.pl; S.qopen = true; renderMap(); return; }
-    if (ev.target.closest('#qclose') || ev.target.id === 'qsheet') { S.qopen = false; S.hub = null; renderMap(); return; }
+    if (ev.target.closest('#qclose') || ev.target.id === 'qsheet') { MOTION.still($('jd')); S.qopen = false; S.hub = null; renderMap(); return; }
     const k = S.qsel;
     if (ev.target.closest('#q-take')) { goTake(k); return; }
     if (ev.target.closest('#q-go')) { goDo(k); return; }
@@ -187,7 +187,7 @@
     if (!hardcoreHintReady()) return;
     let el = $('az-hardcore');
     if (!el) {
-      el = document.createElement('div'); el.id = 'az-hardcore'; document.body.appendChild(el);
+      el = document.createElement('div'); el.id = 'az-hardcore'; el.className = 'ui-over'; el.hidden = true; document.body.appendChild(el);
       el.innerHTML = '<div class="az-ns-in ui-win" role="dialog" aria-modal="true" aria-labelledby="az-hardcore-t"><div class="az-ns-t" id="az-hardcore-t">Режим «Хардкор»</div><p>В одиночку: 1–3 врага вместо 1–2</p><div class="row"><button type="button" class="btn az-ns-book" data-hardcore="0">Оставить 1–2</button><button type="button" class="btn az-ns-book" data-hardcore="1">Включить</button></div></div>';
       el.addEventListener('click', function (ev) { const b = ev.target.closest('[data-hardcore]'); if (!b) return; S.hardcore = b.dataset.hardcore === '1'; S.hardcoreTold = true; save(); el.hidden = true; });
     }

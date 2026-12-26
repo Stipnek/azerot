@@ -4,6 +4,7 @@
 import functools, http.server, json, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import settle
 
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
@@ -46,7 +47,7 @@ with sync_playwright() as p:
         row('lm_thelsamar').click(); skip.wait_for(); assert len(pg.locator('.wm-route polyline').get_attribute('points').split()) > 80, 'the curves of the client'; assert 'Летим: Телсамар' in pg.locator('#wm-cap').inner_text() and pg.locator('#wm-me .me-flight').count() == 1; pg.wait_for_timeout(900); pg.screenshot(path=str(OUT / ('flight-%s.png' % name)))
         assert at() == ('westfall', 'sentinel', 1000), at(); login(); assert at() == ('westfall', 'sentinel', 1000)
         # the whole flight: place and money together, the hero stands on the new map, the head shows the money
-        window(); row('ew_stormwind').click(); landed('ew_stormwind'); assert at() == ('elwynn', 'ew_stormwind', 890), at(); assert pg.locator('#wmsheet').is_hidden() and pg.locator('#map').get_attribute('data-zone') == 'elwynn'
+        window(); row('ew_stormwind').click(); landed('ew_stormwind'); assert at() == ('elwynn', 'ew_stormwind', 890), at(); assert settle(pg).locator('#wmsheet').is_hidden() and pg.locator('#map').get_attribute('data-zone') == 'elwynn'
         head = pg.locator('#w-head').inner_text(); assert '90' in head, head
         # a flight with changes, skipped: 50 + 110
         window(); row('lm_thelsamar').click(); skip.click(); landed('lm_thelsamar'); assert at() == ('lochmodan', 'lm_thelsamar', 730), at(); login(); assert at() == ('lochmodan', 'lm_thelsamar', 730)
@@ -57,7 +58,7 @@ with sync_playwright() as p:
         enter(hero(flights=SOME)); pg.locator('#bnav [data-tab="hero"]').click(); window(); row('lakeshire').click(); skip.click(); landed('lakeshire'); assert at() == ('redridge', 'lakeshire', 790) and pg.locator('#w-map').is_visible()
         # no money and a point behind an unknown one are closed and say why
         enter(hero(money=109, hearth={'home': 'goldshire'}, flights={'ew_stormwind': 1, 'lakeshire': 1, 'lm_thelsamar': 1})); window(); assert row('ew_stormwind').is_disabled() and 'не хватает денег' in row('ew_stormwind').inner_text(); assert row('lm_thelsamar').is_disabled() and 'не открыт: Стальгорн' in row('lm_thelsamar').inner_text()
-        pg.locator('#flightclose').click(); assert pg.locator('#flightsheet').is_hidden(); window(); pg.keyboard.press('Escape'); assert pg.locator('#flightsheet').is_hidden()
+        pg.locator('#flightclose').click(); assert settle(pg).locator('#flightsheet').is_hidden(); window(); pg.keyboard.press('Escape'); assert settle(pg).locator('#flightsheet').is_hidden()
         # the hearthstone is stopped by the window, as by any other action
         pg.locator('[data-hearth]').click(); assert pg.locator('.hearth-cast').count() == 1; window(); assert pg.locator('.hearth-cast').count() == 0; pg.locator('#flightclose').click()
         # the first visit on foot opens the point and says so

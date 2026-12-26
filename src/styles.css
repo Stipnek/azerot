@@ -93,6 +93,29 @@ select, input:not([type]) { min-height: 44px; border: 5px solid transparent; bor
 select { appearance: none; padding: 0 24px 0 6px; background: linear-gradient(45deg, #0000 50%, var(--ui-gold) 50%) right 11px center / 7px 7px no-repeat, linear-gradient(-45deg, #0000 50%, var(--ui-gold) 50%) right 4px center / 7px 7px no-repeat, #0d0b09; }
 .ui-sign { display: block; width: 20px; height: 20px; margin: 0 calc(50% - 10px); transform: translateY(.8px); fill: none; stroke: currentColor; stroke-width: 2.5; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); } /* .8px: у текстуры кнопки пустая строка только сверху */
 @media (max-width: 350px) { select { font-size: 14px; padding-left: 2px; } }
+/* Движение (владелец 2026-12-26: «плавно и отзывчиво»): одно на все окна, своего у окна нет. Меняются только прозрачность и сдвиг (translate, scale —
+   отдельные от transform окна), вид и место не трогаются. dialog — любое окно; .ui-over — слой поверх игры с окном внутри (задание, карта мира, таверна);
+   .ui-pop — карточка без слоя; .ui-screen — экран или вкладка меню. Закрытое окно ещё гаснет --ui-out, но касаний не ловит. Нажатие (.ui-press,
+   .ui-let) ставит src/core/motion.js, она же знает --ui-out. При «уменьшить движение» ничего этого нет. */
+:root { --ui-in: 180ms; --ui-out: 140ms; --ui-ease: cubic-bezier(.2, .8, .2, 1); }
+dialog, dialog::backdrop { touch-action: pan-x pan-y; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog, .ui-over, .ui-pop { transition: opacity var(--ui-out) ease-in, translate var(--ui-out) ease-in, display var(--ui-out) allow-discrete, overlay var(--ui-out) allow-discrete; }
+  dialog[open], .ui-pop:not([hidden]), .ui-over:not([hidden]) > :not(style) { animation: ui-rise var(--ui-in) var(--ui-ease); }
+  .ui-over > :not(style) { transition: translate var(--ui-out) ease-in; }
+  dialog[open]::backdrop, .ui-over:not([hidden]) { animation: ui-fade var(--ui-in) ease-out; }
+  dialog::backdrop { transition: opacity var(--ui-out) ease-in, display var(--ui-out) allow-discrete, overlay var(--ui-out) allow-discrete; }
+  dialog:not([open]), .ui-pop[hidden], .ui-over[hidden] { opacity: 0; pointer-events: none; }
+  dialog:not([open]), .ui-pop[hidden], .ui-over[hidden] > :not(style) { translate: 0 10px; }
+  dialog:not([open])::backdrop { opacity: 0; pointer-events: none; }
+  dialog:not([open]) { position: fixed; z-index: 1000; } /* Safari: закрытое окно уходит из верхнего слоя сразу */
+  .ui-pop[hidden]:empty { transition: none; } /* итоги прошлого боя уже убраны */
+  .ui-screen:not([hidden]) { animation: ui-fade 140ms ease-out; }
+  .ui-press.ui-press { scale: var(--ui-press, .96); transition: scale 50ms ease-out; }
+  .ui-let.ui-let { transition: scale 150ms var(--ui-ease); }
+}
+@keyframes ui-rise { from { opacity: 0; translate: 0 14px; } }
+@keyframes ui-fade { from { opacity: 0; } }
 /* конец общих деталей */
 h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .brand { font-family: var(--ui-title); color: var(--gold); font-size: 16px; margin: 0; }
@@ -747,7 +770,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .flight-row b, .flight-row small { display: block; } .flight-row small { color: var(--muted); font-size: 12.5px; } .flight-cost { white-space: nowrap; }
 /* Аукцион (script-06/365): список лотов, на широком экране подробности справа, на телефоне — под строкой. */
 #auction, #mail { zoom: var(--pc); box-sizing: border-box; width: min(378px, 100vw - 12px); max-width: none; height: min(700px, (100dvh - 44px) / var(--pc)); max-height: none; margin: auto; padding: 12px 4px 4px; overflow: visible; font: 400 14px/1.25 var(--ui-text); }
-:is(#auction, #mail)[open] { inset: 20px 0 0; } :is(#auction, #mail) > .ui-close { top: -24px; right: -12px; }
+:is(#auction, #mail) { inset: 20px 0 0; } :is(#auction, #mail) > .ui-close { top: -24px; right: -12px; }
 .auction-in { display: grid; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; height: 100%; }
 .auction-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .auction-filter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; } .auction-filter[hidden] { display: none; } .auction-filter select { width: 100%; min-width: 0; }

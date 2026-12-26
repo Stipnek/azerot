@@ -4,6 +4,7 @@ a Russian keyboard; nothing leaves the screen on five monitors. A phone keeps it
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import settle
 
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -29,7 +30,7 @@ try:
             return pg
 
         def inside(pg, sel, size):
-            r = pg.evaluate(BOX, sel); assert r and r['l'] >= -1 and r['t'] >= -1 and r['r'] <= size[0] + 1 and r['b'] <= size[1] + 1, (size, sel, r)
+            r = settle(pg).evaluate(BOX, sel); assert r and r['l'] >= -1 and r['t'] >= -1 and r['r'] <= size[0] + 1 and r['b'] <= size[1] + 1, (size, sel, r)
             return r
 
         def middle(pg, sel, size):
@@ -41,8 +42,8 @@ try:
             art = pg.evaluate(BOX, '#map'); assert art['w'] >= field['w'] - 3 and art['h'] >= field['h'] - 3, (size, 'the map does not fill its frame', art, field)
             pg.locator('#w-map .jq').first.click(); quest = inside(pg, '#qsheet .qs-in', size); assert quest['r'] <= journal['l'], (size, quest, journal)
             assert abs(pg.evaluate(BOX, '#journal')['h'] - journal['h']) < 2, (size, 'an open quest squeezes the journal')
-            pg.keyboard.press('Escape'); assert pg.locator('#qsheet').is_hidden(), size
-            pg.keyboard.press('KeyM'); middle(pg, '#wmsheet .qs-in', size); pg.keyboard.press('KeyM'); assert pg.locator('#wmsheet').is_hidden(), size
+            pg.keyboard.press('Escape'); assert settle(pg).locator('#qsheet').is_hidden(), size
+            pg.keyboard.press('KeyM'); middle(pg, '#wmsheet .qs-in', size); pg.keyboard.press('KeyM'); assert settle(pg).locator('#wmsheet').is_hidden(), size
             pg.evaluate("()=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'с',code:'KeyC',bubbles:true}))"); inside(pg, '#w-hero .az-cf-wrap', size); inside(pg, '#w-hero .az-cb-wrap', size); assert pg.evaluate(BOX, '#w-hero .az-cf-wrap')['r'] <= pg.evaluate(BOX, '#w-hero .hstats')['l'], size
             pg.keyboard.press('KeyP'); row = pg.locator('#w-book .az-book-tile').nth(3); row.click()
             assert not pg.locator('dialog[open]').count() and row.locator('.az-book-nm b, b').first.inner_text() in pg.locator('.az-book-side').inner_text(), size

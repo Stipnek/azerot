@@ -75,7 +75,7 @@
     specSelectorStyle();
     let el = $('az-specpick');
     if (!el) {
-      el = document.createElement('div'); el.id = 'az-specpick'; document.body.appendChild(el);
+      el = document.createElement('div'); el.id = 'az-specpick'; el.className = 'ui-over'; el.hidden = true; document.body.appendChild(el);
       const s = document.createElement('style'); s.textContent = '#az-specpick{position:fixed;inset:0;z-index:92;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}#az-specpick[hidden]{display:none}#az-specpick .az-ns-in{max-width:420px;width:100%}#az-specpick .az-spec-cards{grid-template-columns:repeat(var(--az-spec-n,3),minmax(0,1fr))}#az-specpick .az-spec-card{min-height:96px}'; el.appendChild(s);
       el.addEventListener('click', function (ev) { const b = ev.target.closest && ev.target.closest('[data-spec-first]'); if (b) specPickDone(b.dataset.specFirst); });
     }

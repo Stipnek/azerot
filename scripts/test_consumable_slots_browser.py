@@ -5,6 +5,7 @@ a drunk potion leaves the bag at once; the dungeon takes all four. Frames: test-
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import settle
 from lib_journal import pick_quest
 
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -38,7 +39,7 @@ with sync_playwright() as p:
         pg.locator('#q-fight').click(); pg.wait_for_function('()=>!!window.__arg', timeout=60000); return pg.evaluate('()=>window.__arg')
     slot = lambda n: pg.locator('.pt-card:visible [data-con-slot="%d"]' % n); bag = pg.locator('#az-con-bag'); cell = lambda i: bag.locator('[data-con-item="%d"]' % i)
     def put(n, i):
-        slot(n).click(); cell(i).click(); bag.locator('[data-con-put]').click(); assert not bag.is_visible()
+        slot(n).click(); cell(i).click(); bag.locator('[data-con-put]').click(); assert not settle(bag.page).locator('#az-con-bag').is_visible()
     # an old save without the fields: empty slots; an empty bag says so
     enter(hero({})); party(); assert pg.locator('.pt-card:visible .az-con-slot.empty').count() == 6 # food and water after a fight first (186)
     slot(0).click(); assert 'Расходников нет' in bag.inner_text(); bag.locator('.ui-close').click()

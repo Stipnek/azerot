@@ -9,7 +9,7 @@ import json
 import threading
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, settle
 
 OUT = Path('test-results/auction-browser')
 KEY = 'azeroth-arms-hero-v1'
@@ -85,7 +85,7 @@ def flt(pg, key):
 
 def fits(pg, name):
     """Everything to touch is as large as a finger needs, inside the window, and no text is cut."""
-    bad = pg.evaluate("""() => { const d = document.querySelector('#auction'), w = d.getBoundingClientRect(), list = d.querySelector('.auction-list'), out = [];
+    bad = settle(pg).evaluate("""() => { const d = document.querySelector('#auction'), w = d.getBoundingClientRect(), list = d.querySelector('.auction-list'), out = [];
       if (w.left < 0 || w.right > innerWidth || w.top < 0 || w.bottom > innerHeight) out.push(['window', w.left, w.top, w.right, w.bottom]);
       if (d.querySelector('.ui-title').getBoundingClientRect().top < 0 || d.querySelector('.ui-close').getBoundingClientRect().right > innerWidth) out.push(['title or cross']);
       for (const e of d.querySelectorAll('button, select, .auction-filter label')) { const b = e.getBoundingClientRect(); if (!b.width) continue;
@@ -126,7 +126,7 @@ def screens(browser):
         pg.wait_for_timeout(150)
         pg.screenshot(path=str(OUT / f'{name}-sell.png'))
         pg.locator('[data-auction-close]').click()
-        assert not pg.locator('#auction').is_visible()
+        assert not settle(pg).locator('#auction').is_visible()
         assert not pg.errors, pg.errors
         pg.context.close()
         print('ok screen', name)

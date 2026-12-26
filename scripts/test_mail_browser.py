@@ -9,7 +9,7 @@ import json
 import threading
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, settle
 
 OUT = Path('test-results/mail-browser')
 KEY = 'azeroth-arms-hero-v1'
@@ -85,7 +85,7 @@ def chars(pg):
 
 def fits(pg, name):
     """Everything to touch is as large as a finger needs, inside the window, and no text is cut."""
-    bad = pg.evaluate("""() => { const d = document.querySelector('#mail'), w = d.getBoundingClientRect(), out = [];
+    bad = settle(pg).evaluate("""() => { const d = document.querySelector('#mail'), w = d.getBoundingClientRect(), out = [];
       if (w.left < 0 || w.right > innerWidth || w.top < 0 || w.bottom > innerHeight) out.push(['window', w.left, w.top, w.right, w.bottom]);
       if (d.querySelector('.ui-title').getBoundingClientRect().top < 0 || d.querySelector('.ui-close').getBoundingClientRect().right > innerWidth) out.push(['title or cross']);
       for (const e of d.querySelectorAll('button, select, input')) { const b = e.getBoundingClientRect(); if (!b.width) continue;
