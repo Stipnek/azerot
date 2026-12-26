@@ -230,7 +230,32 @@
     if (!Number.isSafeInteger(money)) return false;
     const left = inventoryCount(hero.items, id) - n;
     if (left) hero.items[id] = left; else delete hero.items[id];
-    S.money = money; return true;
+    S.money = money; keepSold(hero, id, n, item.price * n); return true;
+  }
+  /* Выкуп, как в Classic (VMaNGOS Player.h BUYBACK_SLOT 69–81, Player.cpp AddItemToBuyBackSlot, ItemHandler.cpp HandleBuybackItem): 12 последних
+     продаж, стопка целиком и за ту же цену; тринадцатая вытесняет самую старую. В сохранение не пишется: в Classic выход из игры тоже
+     стирает выкуп (_SaveInventory). Последняя продажа — первая. */
+  const BUYBACK_SLOTS = 12, soldItems = new WeakMap();
+  let soldNo = 0; /* номер продажи: одну вещь можно продать дважды */
+  function buybackList(hero) { return soldItems.get(hero) || []; }
+  function keepSold(hero, id, count, price) { soldItems.set(hero, [{ id: id, count: count, price: price, no: ++soldNo }].concat(buybackList(hero)).slice(0, BUYBACK_SLOTS)); }
+  function buyBackItem(hero, sold) {
+    if (!hero || S.hero !== hero || typeof vendorSavePending === 'boolean' && vendorSavePending) return false;
+    if (buybackList(hero).indexOf(sold) === -1 || S.money < sold.price || !addInventoryItem(hero, sold.id, sold.count)) return false;
+    S.money -= sold.price; soldItems.set(hero, buybackList(hero).filter(function (x) { return x !== sold; })); return true;
+  }
+  /* Хлам — серые вещи (качество 0 Classic) с ценой. Надетое (bagItemCount), вещи заданий (их нет в gearItems) и стоящее в ячейках остаются;
+     сырьё — ткань, руда, кожа — в Classic белое и сюда не попадает. */
+  const JUNK_COLOR = '#9d9d9d';
+  function junkItems(hero) {
+    const kept = [].concat(hero.slots || [], hero.meals || []);
+    return gearItems.filter(function (i) { return i.color === JUNK_COLOR && i.price > 0 && !i.questItem && kept.indexOf(i.id) === -1 && bagItemCount(hero, i) > 0; })
+      .map(function (i) { return { item: i, count: bagItemCount(hero, i), price: i.price * bagItemCount(hero, i) }; });
+  }
+  /* Дешёвое продаётся первым: если видов хлама больше 12, в выкупе остаётся самое дорогое. */
+  function sellJunk(hero) {
+    return junkItems(hero).sort(function (a, b) { return a.price - b.price; }).filter(function (j) { return sellInventoryItem(hero, j.item.id, j.count); })
+      .reduce(function (sum, j) { return { count: sum.count + j.count, price: sum.price + j.price }; }, { count: 0, price: 0 });
   }
   /* SLOT-01: старые сохранения (6 ячеек) переходят как есть — новые ячейки пусты. Вещь остаётся надетой, только если её тип подходит ячейке,
      класс её носит и копий хватает на все ячейки с ней. */

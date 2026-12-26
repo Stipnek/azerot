@@ -268,6 +268,7 @@
         .concat(vendorGoods(hero).map(function (item) { return { key: 'i' + item.id, item: item, name: item.name, color: item.color, price: vendorItemPrice(item.id), icon: azGearSlotIcon(item), act: 'buy' }; }));
     }
     if (vendorTab === 'stones') return [1, 10, 50].map(function (q) { return { key: 's' + q, stones: q, name: (q === 1 ? 'Камень призыва' : 'Камни призыва ×' + q), color: '#1eff00', price: VENDOR_PRICES.stone * q, count: q, act: 'stones' }; });
+    if (vendorTab === 'buyback') return buybackList(hero).map(function (sold) { const item = gearItems.find(function (i) { return i.id === sold.id; }); return { key: 'o' + sold.id + ':' + sold.no, item: item, sold: sold, name: item.name, color: item.color, price: sold.price, icon: azGearSlotIcon(item), count: sold.count, act: 'buyback' }; });
     return gearItems.filter(function (i) { return i.price > 0 && bagItemCount(hero, i) > 0; })
       .map(function (item) { return { key: 'b' + item.id, item: item, name: item.name, color: item.color, price: item.price, icon: azGearSlotIcon(item), count: bagItemCount(hero, item), act: 'sell' }; });
   }
@@ -292,11 +293,23 @@
     return out.join('');
   }
   function sellQty(row) { return vendorQty >= 1 && vendorQty <= row.count ? vendorQty : row.count; }
+  /* Продажа и выкуп: сохранить и показать итог. */
+  function vendorTraded(done) {
+    const saved = save() === true; vendorSavePending = !saved; renderHead(); vendorTip = null;
+    vendorRender(done + (saved ? '' : ' · Не удалось сохранить. Не закрывайте вкладку.'));
+  }
+  function vendorSellJunk(hero) {
+    const sold = sellJunk(hero); if (sold.count) vendorTraded('Хлам продан, вещей: ' + sold.count + '. Последние — в «Выкупе».');
+  }
   function vendorAct(hero, row) {
     let result, done;
     if (row.act === 'buy') { result = buyVendorItem(hero, row.item.id); done = 'Куплено: ' + row.name + '. '; }
     else if (row.act === 'stones') { result = buyVendorStones(hero, row.stones); done = 'Куплено камней: ' + row.stones + '. '; }
-    else { const n = sellQty(row); if (!sellInventoryItem(hero, row.item.id, n)) return; const saved = save() === true; vendorSavePending = !saved; renderHead(); vendorTip = null; vendorRender('Продано: ' + row.name + (saved ? '' : ' · Не удалось сохранить. Не закрывайте вкладку.')); return; }
+    else {
+      const sell = row.act === 'sell';
+      if (!(sell ? sellInventoryItem(hero, row.item.id, sellQty(row)) : buyBackItem(hero, row.sold))) return;
+      vendorTraded((sell ? 'Продано: ' : 'Выкуплено: ') + row.name); return;
+    }
     /* Владелец 2026-12-09: после покупки окошко товара закрывается, как после продажи. */
     if (result.ok) vendorTip = null;
     renderHead(); vendorRender((result.ok ? done : '') + result.message);
@@ -305,8 +318,8 @@
     if (!S.hero) return;
     vendorSaleRender(message);
     const hero = S.hero, F = ELITE_FRAME, frame = vendorDialog.querySelector('.az-mf'), grid = frame.querySelector('.az-mf-items');
-    const rows = vendorStock(hero), pages = Math.max(1, Math.ceil(rows.length / MF_PER_PAGE)), page = vendorPage[vendorTab] = Math.max(0, Math.min(pages - 1, vendorPage[vendorTab] || 0));
-    rows.slice(page * MF_PER_PAGE, page * MF_PER_PAGE + MF_PER_PAGE).forEach(function (row, n) {
+    const rows = vendorStock(hero), perPage = vendorTab === 'buyback' ? BUYBACK_SLOTS : MF_PER_PAGE, pages = Math.max(1, Math.ceil(rows.length / perPage)), page = vendorPage[vendorTab] = Math.max(0, Math.min(pages - 1, vendorPage[vendorTab] || 0));
+    rows.slice(page * perPage, page * perPage + perPage).forEach(function (row, n) {
       const x = 24 + (n % 2) * 165, y = 80 + Math.floor(n / 2) * 52, item = row.item, red = item && (item.requiredLevel > hLevel('me') || !vendorUsable(hero, item)) && row.act === 'buy';
       const cell = document.createElement('div'); cell.className = 'az-mf-item'; cell.style.left = x + 'px'; cell.style.top = y + 'px';
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'az-mf-slot' + (red ? ' red' : ''); btn.setAttribute('aria-pressed', String(vendorTip === row.key));
@@ -332,21 +345,27 @@
           const num = document.createElement('span'); num.className = 'az-mf-qn'; num.textContent = qty + ' из ' + row.count;
           q.append(dec, num, inc, all); tip.append(q);
         }
-        go.innerHTML = (row.act === 'sell' ? 'Продать' + (qty > 1 ? ' ' + qty + ' шт.' : '') + ' за ' : 'Купить' + (row.count > 1 && row.act === 'buy' ? ' ' + row.count + ' шт.' : '') + ' за ') + moneyHtml(row.price * qty);
+        go.innerHTML = (row.act === 'sell' ? 'Продать' + (qty > 1 ? ' ' + qty + ' шт.' : '') + ' за ' : row.act === 'buyback' ? 'Выкупить за ' : 'Купить' + (row.count > 1 && row.act === 'buy' ? ' ' + row.count + ' шт.' : '') + ' за ') + moneyHtml(row.price * qty);
         go.disabled = vendorSavePending || (row.act !== 'sell' && S.money < row.price) || (row.act === 'buy' && !vendorUsable(hero, item));
         tip.append(go);
         tip.style.left = (n % 2 ? 10 : 156) + 'px'; frame.append(tip); vendorFit(); /* высота кнопки зависит от масштаба окна */
         tip.style.top = Math.max(4, Math.min(y, 484 - tip.offsetHeight)) + 'px'; /* рядом с ячейкой; кнопка внизу подсказки — в пределах окна (488) */
       }
     });
-    if (!rows.length) grid.innerHTML = '<p class="az-mf-empty">' + (vendorTab === 'sale' ? 'Нет вещей для продажи.' : 'Пока нечего предложить.') + '</p>';
+    if (!rows.length) grid.innerHTML = '<p class="az-mf-empty">' + (vendorTab === 'sale' ? 'Нет вещей для продажи.' : vendorTab === 'buyback' ? 'Здесь появятся проданные вещи.' : 'Пока нечего предложить.') + '</p>';
     const pg = frame.querySelector('.az-mf-page');
     const prev = gearButton('', function () { vendorPage[vendorTab] = page - 1; vendorTip = null; vendorRender(''); }), next = gearButton('', function () { vendorPage[vendorTab] = page + 1; vendorTip = null; vendorRender(''); });
     prev.className = 'az-mf-pbtn prev'; next.className = 'az-mf-pbtn next'; prev.disabled = page <= 0; next.disabled = page >= pages - 1; prev.setAttribute('aria-label', 'Назад'); next.setAttribute('aria-label', 'Вперёд');
     prev.style.backgroundImage = 'url(' + (prev.disabled ? F.pagePrevOff : F.pagePrev) + '),url(' + F.pageBg + ')'; next.style.backgroundImage = 'url(' + (next.disabled ? F.pageNextOff : F.pageNext) + '),url(' + F.pageBg + ')';
     const pt = document.createElement('span'); pt.className = 'az-mf-ptext'; pt.textContent = 'Страница ' + (page + 1) + ' из ' + pages;
     const pl = document.createElement('span'), nl = document.createElement('span'); pl.className = 'az-mf-plabel l'; nl.className = 'az-mf-plabel r'; pl.textContent = 'Назад'; nl.textContent = 'Вперёд';
-    pg.append(prev, pl, pt, nl, next);
+    if (vendorTab !== 'buyback') pg.append(prev, pl, pt, nl, next); /* выкуп 1.12 — одна страница на все 12 ячеек */
+    const junk = vendorTab === 'sale' && !vendorSavePending ? junkItems(hero) : [];
+    if (junk.length) {
+      const all = gearButton('', function () { vendorSellJunk(hero); }); all.className = 'btn az-mf-btn az-mf-junk';
+      all.innerHTML = 'Продать весь хлам за ' + moneyHtml(junk.reduce(function (sum, j) { return sum + j.price; }, 0));
+      frame.querySelector('.az-mf-hint').replaceWith(all);
+    }
     if (vendorSavePending) {
       const warn = frame.querySelector('.az-mf-hint'); warn.setAttribute('role', 'alert'); warn.textContent = 'Есть несохранённая операция. Торговля приостановлена.';
       const retry = gearButton('Повторить сохранение', function () { const ok = retryVendorSave(); vendorRender(ok ? 'Прогресс сохранён. Торговля доступна.' : 'Сохранение не удалось. Операция не повторялась.'); }); retry.className = 'btn az-mf-btn az-mf-retry'; frame.append(retry);
@@ -355,18 +374,18 @@
     vendorFit();
   }
   function vendorSaleRender(message){
-    /* Каркас окна; вкладки Экипировка/Камни/Продажа под рамкой, как вкладки «Торговец»/«Выкуп» в WoW. Продажа — vendorAct (vendorSavePending=!saved). */
+    /* Каркас окна; вкладки Товары/Камни/Продажа/Выкуп под рамкой, как вкладки «Торговец»/«Выкуп» в WoW. Продажа — vendorAct (vendorSavePending=!saved). */
     const F=ELITE_FRAME;
     vendorDialog.innerHTML='<div class="az-mf-wrap"><div class="az-mf"><span class="az-mf-portrait" aria-hidden="true">' + gameIcon('coins') + '</span><strong class="az-mf-title">Торговец Златоземья</strong><p class="az-mf-status" role="status"></p><div class="az-mf-items"></div><div class="az-mf-page"></div><p class="az-mf-hint"></p><span class="az-mf-left"></span><span class="az-mf-money"></span><div class="az-mf-tabs" role="tablist" aria-label="Раздел торговца"></div></div></div>';
     const frame=vendorDialog.querySelector('.az-mf');
     frame.style.backgroundImage='url('+F.mfTL+'),url('+F.mfTR+'),url('+F.mfBL+'),url('+F.mfBR+')';
     const close=gearButton('',()=>vendorDialog.close());close.className='az-mf-close';close.setAttribute('aria-label','Закрыть');close.style.backgroundImage='url('+F.close+')';frame.append(close);
     frame.querySelector('.az-mf-status').textContent=message||'';
-    frame.querySelector('.az-mf-hint').textContent=vendorTab==='sale'?'Нажми на вещь, чтобы продать.':'Нажми на товар: подробности и покупка.';
+    frame.querySelector('.az-mf-hint').textContent=vendorTab==='sale'?'Нажми на вещь, чтобы продать.':vendorTab==='buyback'?'':'Нажми на товар: подробности и покупка.';
     frame.querySelector('.az-mf-left').textContent='Камни призыва: '+(tavOf()?.st||0);
     frame.querySelector('.az-mf-money').innerHTML=moneyHtml(S.money);
     const tabs=frame.querySelector('.az-mf-tabs');
-    for(const entry of [['equipment','Товары'],['stones','Камни призыва'],['sale','Продажа']]){
+    for(const entry of [['equipment','Товары'],['stones','Камни призыва'],['sale','Продажа'],['buyback','Выкуп']]){
       const b=gearButton(entry[1],function(){vendorTab=entry[0];vendorTip=null;vendorRender('');});b.className='az-mf-tab';b.id='vendor-tab-'+entry[0];b.setAttribute('role','tab');b.setAttribute('aria-selected',String(vendorTab===entry[0]));
       b.style.backgroundImage='url('+(vendorTab===entry[0]?F.tabOn:F.tabOff)+')';tabs.append(b);
     }
