@@ -124,14 +124,14 @@ assert.equal(C.meleeTable({ level: 23, isPlayer: false }, { level: 20, isPlayer:
 // 8. Creatures (CreatureLevel.cpp SelectLevel: class-level base x multiplier, cut to a whole number; template damage and armor).
 const hogger = C.creatureAt('hogger');
 assert.equal(hogger.level, 11);
-assert.equal(hogger.health, 730); // (11,1,222,...) x 3.29279 = 730.999 -> 730 (the template's MinLevelHealth says 731)
-assert.deepEqual([hogger.minDamage, hogger.maxDamage, hogger.attackTime, hogger.armor, hogger.rank, hogger.type], [35, 35, 2, 528, 'elite', 'humanoid']);
+assert.equal(hogger.health, 666); // VMaNGOS 1.12: (11,1,222,...) x 3
+assert.deepEqual([hogger.minDamage, hogger.maxDamage, hogger.attackTime, hogger.armor, hogger.rank, hogger.type], [25.14, 33.33, 2, 518, 'elite', 'humanoid']); // 17.199 x 1.7 -+ 14%
 const rhahk = C.creatureAt('rhahkzor');
 assert.equal(rhahk.health, 4490); // VMaNGOS 1.12: (19,1,449,...) x 10
 assert.equal(rhahk.minDamage, 119.68, 'damage of the VMaNGOS snapshot (vmangos-creature-body.json)');
 assert.equal(rhahk.attackTime, 3.5);
 assert.equal(C.creatureAt('wt_bluegill', 21).health, Math.trunc(creatures.classLevel['1'][20][0] * creatures.creatures.wt_bluegill.healthMultiplier));
-assert.equal(C.creatureAt('al_warmonger', 40).health, Math.trunc(1524 * 3.03838)); // (40,1,1524,...)
+assert.equal(C.creatureAt('al_warmonger', 40).health, 1524 * 3); // VMaNGOS 1.12: (40,1,1524,...) x 3
 assert.equal(C.creatureAt('noSuchEnemy'), null);
 assert.deepEqual(creatures.classLevel['1'][59], [3052, 0, 3750, 252, 33.6577]); // (60,1,3052,0,33.6577,252,26,3750)
 assert.deepEqual(creatures.classLevel['8'][29], [737, 2175, 984, 44, 11.9607]); // (30,8,737,2175,11.9607,44,16,984)
@@ -158,7 +158,7 @@ for (const reason of Object.values(mapping.unmapped)) assert.ok(typeof reason ==
 assert.match(read('scripts/core_sources.py'), /'CLASSIC_STATS': 'classic-stats\.json'/);
 assert.ok(load.source().includes(read('src/core/classic-stats.js').trim()), 'engine includes the actual Classic module source');
 assert.deepEqual(JSON.parse(JSON.stringify(B.classic.baseStats('dwarf', 'hunter', 60))), C.baseStats('dwarf', 'hunter', 60));
-assert.equal(B.classic.creatureAt('hogger').health, 730);
+assert.equal(B.classic.creatureAt('hogger').health, 666);
 // Э3: enemy in a fight — Classic creature numbers; outside its Classic level range damage and armor follow the class base (decision 2).
 {
   const h = C.creatureInFight('hogger', 11), raw = C.creatureAt('hogger', 11);
@@ -169,11 +169,15 @@ assert.equal(B.classic.creatureAt('hogger').health, 730);
   assert.ok(Math.abs(u.minDamage - (base[4] + base[3] / 14) * 2) < 1e-6, 'class base damage: (BaseDamage + AP/14) × attack time');
   assert.ok(C.creatureInFight('hogger', 30).perTurn > h.perTurn * 2, 'Hogger pulled up to 30 hits like a level-30 creature');
 }
-// Placeholder melee in the DB (three caster bosses share 193-249 at 1341 ms): class-level formula x DamageMultiplier, template spread kept.
+// Elites, group enemies and what they summon stand on VMaNGOS (creature_template x creature_classlevelstats; docs/evidence/elite-damage-2026-12-26).
 {
-  const e = C.creatureInFight('eliza', 31), raw = C.creatureAt('eliza', 31), t = creatures.classLevel[String(creatures.creatures.eliza.unitClass)];
-  assert.equal(creatures.creatures.eliza.meleeFromClassBase, true);
-  assert.ok(Math.abs((e.minDamage + e.maxDamage) / 2 - (t[30][4] + t[30][3] / 14) * raw.attackTime) < 1e-6);
-  assert.ok(Math.abs(e.maxDamage / e.minDamage - 249 / 193) < 1e-9);
+  const vm = k => { const c = C.creatureAt(k); return [c.level, c.health, c.minDamage, c.maxDamage, c.attackTime, c.armor]; };
+  const plain = Object.entries(creatures.creatures).filter(([, c]) => c.rank !== 'normal' && !c.levels).map(([k]) => k);
+  assert.deepEqual(plain, [], 'every elite has body: vmangos');
+  assert.deepEqual(vm('eliza'), [31, 2310, 55.64, 73.76, 2, 583], 'Eliza: no placeholder melee');
+  assert.deepEqual(vm('lm_brute'), [19, 1347, 102.29, 135.59, 3, 789], "Mo'grosh Brute");
+  // SPELL_EFFECT_SUMMON_PET: the pet has its master's level (SpellEffects.cpp EffectSummonPet), not its own 47 and 40.
+  assert.deepEqual(vm('wt_balgarasVoid').slice(0, 2), [C.creatureAt('wt_balgaras').level, 930], "Balgaras's voidwalker");
+  assert.deepEqual(vm('morganthSuccubus').slice(0, 2), [C.creatureAt('morganth').level, 483], "Morganth's succubus");
 }
 console.log(`Classic stats: ${Object.keys(stats.levelStats).length} race/class tables, ${Object.keys(creatures.creatures).length} creatures mapped, ${Object.keys(mapping.unmapped).length} unmapped; formulas match MaNGOS Zero.`);

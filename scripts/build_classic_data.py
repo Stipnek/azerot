@@ -24,7 +24,7 @@ The formulas that use these numbers live in src/core/classic-stats.js; scripts/t
 The raw SQL is read from one pinned commit of github.com/mangoszero/database and checked against its SHA256, so a
 rerun gives the same bytes. Files are downloaded into --raw DIR (default: a temporary directory) unless already there.
 
-  python3 scripts/build_classic_data.py [--raw DIR] [--check] [--refresh-tooltips] [--teach-csv SpellEffect.csv]
+  python3 scripts/build_classic_data.py [--raw DIR] [--db SOCKET] [--bodies] [--check] [--refresh-tooltips] [--teach-csv SpellEffect.csv]
 
 --check regenerates in memory and fails if the committed files differ.
 """
@@ -232,13 +232,18 @@ def build_stats(texts):
 
 def refresh_bodies(socket, mapping):
     """Snapshot BODIES: the creatures marked body: vmangos at every level of theirs, as Creature::SelectLevel of vmangos/core sets them (Creature.cpp):
-    health, mana, armor and attack power = creature_classlevelstats x the multipliers of creature_template, a swing = melee_damage x damage_multiplier -+ damage_variance."""
+    health, mana, armor and attack power = creature_classlevelstats x the multipliers of creature_template, a swing = melee_damage x damage_multiplier -+ damage_variance.
+    petOf: a pet an enemy summons (SPELL_EFFECT_SUMMON_PET) has its master's level instead of its own (SpellEffects.cpp EffectSummonPet, Pet.cpp InitStatsForLevel)."""
     from build_creature_spells import VMANGOS_CORE, VMANGOS_DUMP, sql
-    entries = sorted(c['entry'] for c in mapping['creatures'].values() if c.get('body') == 'vmangos')
+    marked = [c for c in mapping['creatures'].values() if c.get('body') == 'vmangos']
+    entries, master = sorted(c['entry'] for c in marked), {c['entry']: mapping['creatures'][c['petOf']]['entry'] for c in marked if 'petOf' in c}
+    level_of = 'case c.entry ' + ' '.join(f'when {pet} then {owner}' for pet, owner in master.items()) + ' else c.entry end' if master else 'c.entry'
+    newest = '(select max(patch) from creature_template x where x.entry = {0}.entry and x.patch <= 10)'
     out = {}
     for r in sql(socket, 'select c.entry, c.unit_class, c.base_attack_time, c.health_multiplier, l.level, l.health, l.mana * c.mana_multiplier, l.armor * c.armor_multiplier, l.attack_power, '
-                         'l.melee_damage * c.damage_multiplier, c.damage_variance from creature_template c join creature_classlevelstats l on l.class = c.unit_class and l.level between c.level_min and c.level_max '
-                         f'where c.entry in ({",".join(map(str, entries))}) and c.patch = (select max(patch) from creature_template x where x.entry = c.entry and x.patch <= 10) order by c.entry, l.level'):
+                         'l.melee_damage * c.damage_multiplier, c.damage_variance from creature_template c '
+                         f'join creature_template o on o.entry = {level_of} and o.patch = {newest.format("o")} join creature_classlevelstats l on l.class = c.unit_class and l.level between o.level_min and o.level_max '
+                         f'where c.entry in ({",".join(map(str, entries))}) and c.patch = {newest.format("c")} order by c.entry, l.level'):
         entry, cls, time = map(int, r[:3])
         health_mult, level, health, mana, armor, ap, dmg, variance = map(float, r[3:])
         body = out.setdefault(str(entry), {'unitClass': cls, 'attackTime': time, 'healthMultiplier': health_mult, 'levels': {}})
@@ -249,12 +254,13 @@ def refresh_bodies(socket, mapping):
     BODIES.write_text(json.dumps({'source': {'dump': VMANGOS_DUMP, 'core': dict(VMANGOS_CORE, server='src/game/Objects/Creature.cpp SelectLevel')}, 'creatures': out}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
-def vmangos_body(record, key, unit_class):
-    """The creature with its VMaNGOS numbers; levels: every level of its range, VMaNGOS's too (MaNGOS Zero has the Defias Evoker at 16-18, VMaNGOS at 17-18)."""
+def vmangos_body(record, key):
+    """The creature with its VMaNGOS numbers; levels: every level of its range, VMaNGOS's too (MaNGOS Zero has the Defias Evoker at 16-18, VMaNGOS at 17-18),
+    and the unit class (Morganth's Succubus: 8 in MaNGOS Zero, 2 in VMaNGOS)."""
     body = json.loads(BODIES.read_text(encoding='utf-8'))['creatures'].get(str(record['entry']))
-    if not body or body['unitClass'] != unit_class:
-        raise SystemExit(f'{key}: creature {record["entry"]} is not in {BODIES.relative_to(ROOT)} with its class: run --db')
-    record.update(minLevel=min(map(int, body['levels'])), maxLevel=max(map(int, body['levels'])))
+    if not body:
+        raise SystemExit(f'{key}: creature {record["entry"]} is not in {BODIES.relative_to(ROOT)}: run --db')
+    record.update(unitClass=body['unitClass'], minLevel=min(map(int, body['levels'])), maxLevel=max(map(int, body['levels'])))
     low = body['levels'][str(record['minLevel'])]
     record.update(healthMultiplier=number(body['healthMultiplier']), damageMultiplier=1, minMeleeDmg=low['minDamage'], maxMeleeDmg=low['maxDamage'], attackTime=body['attackTime'],
                   armor=low['armor'], meleeAttackPower=low['meleeAP'], levels=body['levels'])
@@ -298,10 +304,9 @@ def build_creatures(texts, mapping):
             record['mechanicImmune'] = immune
         if basis == 'quest':
             record['quest'] = link['quest']
-        if link.get('meleeFromClassBase'):
-            record['meleeFromClassBase'] = True  # placeholder melee in the DB: core takes the class-level formula
         if link.get('body') == 'vmangos':
-            vmangos_body(record, key, int(t['UnitClass']))
+            vmangos_body(record, key)
+            unit_classes.add(record['unitClass'])
         creatures[key] = record
     class_level = {}
     for r in sql_rows(texts['creature_template_classlevelstats'], 'creature_template_classlevelstats'):
@@ -343,6 +348,23 @@ TWO_HAND = {'axe2h', 'mace2h', 'sword2h', 'polearm', 'staff'}
 RANGED = {'bow', 'gun', 'crossbow', 'wand'}
 EVIDENCE_LEVELS = (10, 30, 60)
 JUNK = re.compile(r'Monster - |Gamemaster|\bGM\b|Deprecated|\bTest\b|\bTEST\b|\[PH\]|\bOLD\b|\bUnused\b', re.I)
+
+
+def rebuild_bodies(mapping):
+    """OUT_CREATURES with the VMaNGOS numbers of BODIES and everything else as committed: the bytes of a full build without the MaNGOS Zero files.
+    Only the body marks of the mapping may have changed since the last full build."""
+    data = json.loads(OUT_CREATURES.read_text(encoding='utf-8'))
+    if set(data['creatures']) != set(mapping['creatures']):
+        raise SystemExit('enemies were added or removed: this needs a full build')
+    for key, link in mapping['creatures'].items():
+        record, vm = data['creatures'][key], link.get('body') == 'vmangos'
+        if (record['entry'], record['basis'], record.get('quest')) != (link['entry'], link['basis'], link.get('quest')) or ('levels' in record and not vm):
+            raise SystemExit(f'{key}: more than the body mark has changed: this needs a full build')
+        if vm:
+            vmangos_body(record, key)
+            if str(record['unitClass']) not in data['classLevel']:
+                raise SystemExit(f'{key}: no base numbers of class {record["unitClass"]}: this needs a full build')
+    return data
 
 
 def js_object(name):
@@ -1876,10 +1898,21 @@ def dump(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))  # no newline: core_sources.py inlines one line
 
 
+def write_outputs(outputs, check):
+    for path, text in outputs.items():
+        if check:
+            if not path.exists() or path.read_text(encoding='utf-8') != text:
+                raise SystemExit(f'{path.relative_to(ROOT)} differs from a fresh build: run python3 scripts/build_classic_data.py')
+        else:
+            path.write_text(text, encoding='utf-8')
+        print(f'{path.relative_to(ROOT)}: {len(text.encode())} bytes')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--raw', help='directory for the downloaded MaNGOS Zero SQL files')
     parser.add_argument('--db', help='socket of a MariaDB with the VMaNGOS world database (docs/source-map.md) to refresh ' + str(BODIES.relative_to(ROOT)))
+    parser.add_argument('--bodies', action='store_true', help='rewrite only the creatures marked body: vmangos, without the MaNGOS Zero files (after a change of the marks or --db)')
     parser.add_argument('--check', action='store_true', help='fail if the committed files differ from a fresh build')
     parser.add_argument('--refresh-tooltips', action='store_true', help='download the Wowhead Classic spell tooltips again into ' + str(SPELL_TOOLTIPS.relative_to(ROOT)))
     parser.add_argument('--teach-csv', help='SpellEffect table downloaded from ' + TEACH_URL + ' to refresh ' + str(TRAINER_TEACH.relative_to(ROOT)))
@@ -1887,6 +1920,9 @@ def main():
     mapping = json.loads(MAPPING.read_text(encoding='utf-8'))
     if args.db:
         refresh_bodies(args.db, mapping)
+    if args.bodies:
+        write_outputs({OUT_CREATURES: dump(rebuild_bodies(mapping))}, args.check)
+        return
     with tempfile.TemporaryDirectory() as tmp:
         raw = Path(args.raw) if args.raw else Path(tmp)
         raw.mkdir(parents=True, exist_ok=True)
@@ -1896,13 +1932,7 @@ def main():
     outputs = {OUT_STATS: dump(build_stats(texts)), OUT_CREATURES: dump(build_creatures(texts, mapping)), OUT_OUTFITS: dump(outfits), OUT_OUTFITS_EVIDENCE: evidence,
                OUT_SPELLS: dump(build_spells(texts, args.refresh_tooltips)), OUT_COOLDOWNS: dump(cooldowns), OUT_RESOURCE_RANKS: dump(resource_ranks),
                OUT_PETS: dump(build_pets(texts))}
-    for path, text in outputs.items():
-        if args.check:
-            if not path.exists() or path.read_text(encoding='utf-8') != text:
-                raise SystemExit(f'{path.relative_to(ROOT)} differs from a fresh build: run python3 scripts/build_classic_data.py')
-        else:
-            path.write_text(text, encoding='utf-8')
-        print(f'{path.relative_to(ROOT)}: {len(text.encode())} bytes')
+    write_outputs(outputs, args.check)
     print(f'creatures: {len(mapping["creatures"])} mapped, {len(mapping["unmapped"])} unmapped (scripts/data/classic-creatures.json)')
 
 

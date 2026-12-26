@@ -1,6 +1,6 @@
 {
   "engineSource": "src/scripts/script-05/ (parts glued in name order)",
   "scenarios": 300,
-  "sha256": "c41626f8f7ce30264656d464bca2b65e70bfae6d9753e1406753b0c44db007c9",
-  "note": "Regenerated 2026-12-25 (live battle: steps of 0.5 s, the run to a ranged hero in yards; docs/evidence/live-battle-2026-12-25/README.md). 300 of 300 rows changed. Again for the Deadmines by VMaNGOS (VanCleef starts with two Defias Blackguards, health and damage of 1.12; docs/evidence/deadmines-2026-12-25/README.md): only the 100 rows of vancleef changed."
+  "sha256": "c3ffbd941305412862aefdf49e32f4f265c5a10f72ce84f2d44bf6a9fb7cce4a",
+  "note": "Regenerated 2026-12-25 (live battle: steps of 0.5 s, the run to a ranged hero in yards; docs/evidence/live-battle-2026-12-25/README.md). 300 of 300 rows changed. Again for the Deadmines by VMaNGOS (VanCleef starts with two Defias Blackguards, health and damage of 1.12; docs/evidence/deadmines-2026-12-25/README.md): only the 100 rows of vancleef changed. Again 2026-12-26 for the group enemies by VMaNGOS (docs/evidence/elite-damage-2026-12-26/README.md): the 200 rows of daily_wf_coast and dw_nightwatch changed, their results did not, the 100 of vancleef are the same."
 }
