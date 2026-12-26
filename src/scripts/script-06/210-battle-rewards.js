@@ -106,7 +106,7 @@
     const own = gearItems.filter(function (i) { return bagItemCount(h, i) > 0 && canEquipQuestGear(h, i) && gearSlotReady(i) && (i.requiredLevel || 0) <= lv; });
     if (vitalsEntered < 0.7) return 'Герой вышел в бой раненым: здоровья было ' + Math.round(vitalsEntered * 100) + '%. ' + mealAdvice();
     const off = gearItemIn(h, 'offhand'), hand = { warrior: 'mainhand', paladin: 'mainhand', rogue: 'mainhand', hunter: 'ranged' }[h.cls], held = hand && gearItemIn(h, hand); /* остальные бьют заклинаниями */
-    const arms = hand && own.filter(function (i) { return gearKeyAllowed(h, i, hand) && !(hand === 'mainhand' && i.twoHand && off) && itemDps(i) > (held ? itemDps(held) : 0) * 1.05; }).sort(function (a, b) { return itemDps(b) - itemDps(a); })[0];
+    const arms = hand && own.filter(function (i) { return gearKeyAllowed(h, i, hand) && !(hand === 'mainhand' && i.twoHand && off) && itemDps(i) > (held ? itemDps(held) : 0) * 1.05 && gearBetterKeys(h, i).indexOf(hand) !== -1; }).sort(function (a, b) { return itemDps(b) - itemDps(a); })[0];
     if (arms) return 'В сумке есть оружие сильнее: «' + arms.name + '». Надень его: «Герой» → «Экипировка».';
     if (!(off && off.shield) && own.some(function (i) { return i.shield; })) return !styleItems('shield') ? 'В сумке есть щит, но к нему нужно одноручное оружие. Его продаёт торговец.'
       : 'В сумке есть щит: с ним враги бьют слабее. ' + (h.cls === 'warrior' ? 'Включи его: «Отряд» → «Стиль боя» → «Щит».' : 'Надень его: «Герой» → «Экипировка».');

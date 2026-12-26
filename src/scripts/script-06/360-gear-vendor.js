@@ -180,7 +180,10 @@
   /* Добыча и награда в уведомлении и в итогах (lootRowHtml, 310): касание вещи открывает её карточку, «Надеть» надевает сразу (владелец 2026-12-26: «нажимаешь на
      него и сразу к этой шмотке, чтобы надеть… или прям из уведомления надеть»). Где сумка закрыта — в бою и в пути — закрыто и это. */
   function gearClosed(){return !S.hero||($('battle').hidden?!!(S.walk||S.amb||S.trip):$('result').hidden);}
-  function lootRefresh(id,fail){document.querySelectorAll('[data-loot]').forEach(row=>{const item=S.hero&&gearItems.find(i=>i.id===+row.dataset.loot);if(item)row.outerHTML=lootRowHtml(item,+row.dataset.count,item.id===id?fail:'');});}
+  function lootRefresh(id,fail){document.querySelectorAll('[data-loot]').forEach(row=>{const item=S.hero&&gearItems.find(i=>i.id===+row.dataset.loot);if(!item)return;
+    const at=row.contains(document.activeElement)&&document.activeElement,box=row.parentElement,n=[...box.children].indexOf(row);row.outerHTML=lootRowHtml(item,+row.dataset.count,item.id===id?fail:'');
+    if(at)(at.hasAttribute('data-loot-wear')&&box.children[n].querySelector('[data-loot-wear]')||box.children[n].querySelector('[data-loot-open]')).focus({preventScroll:true}); /* перерисовка не теряет место клавиатуры */
+  });}
   function lootWear(item){
     const h=S.hero,key=gearWearKey(h,item);if(!key)return '';
     if(!retryVendorSave())return 'Не удалось сохранить прошлую покупку или продажу. Не закрывайте игру.';

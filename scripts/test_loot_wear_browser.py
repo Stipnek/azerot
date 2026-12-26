@@ -76,6 +76,7 @@ with sync_playwright() as p:
         # an ordinary fight: the results, the card over them and back
         enter(hero(q={'hogger': 1}, zone='elwynn', at='fedge')); pg.evaluate(WIN); pg.evaluate(DROPS); pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); pg.locator('#back').wait_for(timeout=90000)
         wear(res, VEST).scroll_into_view_if_needed(); shot('fight'); row(res, 2589).locator('[data-loot-open]').click(); tip.wait_for(); assert 'Льняной материал' in tip.inner_text(); cross.click(); assert res.is_visible()
+        wear(res, VEST).focus(); pg.evaluate("()=>{const d=document.createElement('dialog');document.body.append(d);d.dispatchEvent(new Event('close'));d.remove()}"); assert pg.evaluate("()=>document.activeElement.hasAttribute('data-loot-wear')"), 'a redraw keeps the keyboard place'
         wear(res, VEST).focus(); pg.keyboard.press('Enter'); assert saved()['gear']['chest'] == VEST and 'Надето' in row(res, VEST).inner_text() and pg.evaluate("()=>document.activeElement.hasAttribute('data-loot-open')")
         pg.evaluate("()=>{Storage.prototype.setItem=()=>{throw new Error('full')}}"); row(res, VEST).locator('[data-loot-open]').click(); tip.locator('button', has_text='Снять').click(); cross.click(); wear(res, VEST).click()
         assert 'не сохранено' in row(res, VEST).inner_text(), row(res, VEST).inner_text(); print('ok', name); c.close()
