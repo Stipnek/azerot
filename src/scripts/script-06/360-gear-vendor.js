@@ -3,7 +3,7 @@
   /* Атака оружием в прогнозе — средний урон автоатаки в секунду по формуле самого боя (classicHit, script-05/120): оружие, сила атаки, левая рука.
      Число «Атака» движка (unit.atk) урона оружия не знает; у заклинателя (null) в прогнозе остаётся оно. */
   function heroDps(u){return u.classic&&u.type!=='magic'?Math.round(unitDps(u)*10)/10:null;}
-  function azGearPreview(item,key){const before=kStats('me'),hero=S.hero,previous=hero.gear;try{hero.gear=Object.assign({},previous);const worn=gearWornKeys(hero,item);if(azGearRemoving(hero,item))delete hero.gear[worn[worn.length-1]];else equipGear(hero,item,key||gearDefaultKey(hero,item));return {before,after:kStats('me')};}finally{hero.gear=previous;}}
+  function azGearPreview(item,key){const before=kStats('me'),hero=S.hero,previous=hero.gear,bound=hero.bound;try{hero.gear=Object.assign({},previous);const worn=gearWornKeys(hero,item);if(azGearRemoving(hero,item))delete hero.gear[worn[worn.length-1]];else equipGear(hero,item,key||gearDefaultKey(hero,item));return {before,after:kStats('me')};}finally{hero.gear=previous;hero.bound=bound;}}
   /* SLOT-01 (владелец 2026-12-11: «должно быть как в WoW… цвета и всё остальное», как окно торговца): окно персонажа — CharacterFrame 1.12
      (PaperDollFrame.xml: рамка 384×512 из UI-Character-CharacterTab-*, ячейки 37×37 слева x 21 и справа x 305 с шагом 41 от y 74, оружие x 122/164/206,
      y 385; пустая ячейка — UI-PaperDoll-Slot-*). В центре, как в WoW, герой и характеристики под ним (владелец 2026-12-24: «сделать как в вов»):
@@ -36,7 +36,7 @@
      подсвеченные ячейки, куда вещь можно надеть. */
   function azTipPlace(gv){
     const tip=gv.querySelector('.az-cf-tip'),cell=gv.querySelector('.az-cf-slot[aria-pressed=true],.az-cb-slot[aria-pressed=true]');if(!tip||!cell||gv.dataset.only)return;
-    const s=cell.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,W=window.innerWidth,H=window.innerHeight,low=s.top>H/2&&s.top-h-8>=8;
+    const s=cell.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,W=window.innerWidth,H=window.innerHeight,low=s.bottom>H/2&&s.top-h-8>=8;
     const y=Math.max(8,Math.min(H-h-8,low?s.top-h-8:s.top)),fit=[...gv.querySelectorAll('.az-cf-slot.fit')].map(b=>b.getBoundingClientRect()),frame=gv.querySelector('.az-cf-wrap').getBoundingClientRect();
     const hides=x=>fit.reduce((sum,r)=>sum+Math.max(0,Math.min(r.right,x+w)-Math.max(r.left,x))*Math.max(0,Math.min(r.bottom,y+h)-Math.max(r.top,y)),0);
     const at=[low?s.left:s.left>W/2?s.left-w-6:s.right+6,(frame.left+frame.right-w)/2,8,W-w-8].map(x=>Math.max(8,Math.min(W-w-8,x))),best=Math.min(...at.map(hides));
@@ -45,14 +45,16 @@
   if(typeof window!=='undefined')window.addEventListener('resize',()=>document.querySelectorAll('.az-gv').forEach(gv=>{azGearFit(gv.parentElement);azTipPlace(gv);}));
   /* Строки подсказки вещи (как GameTooltip WoW): [текст, класс]. Для вещей Classic — questLootLines (LOOT-01). */
   function azGearTipLines(h,item){
-    if(item.classic)return questLootLines(h,item).map(([text,cls],n)=>[n?text:text.replace(' · ','\t'),cls]); /* «Пояс … Ткань» — по краям, как в WoW */
+    if(item.classic){const lines=questLootLines(h,item).map(([text,cls],n)=>[n?text:text.replace(' · ','\t'),cls]);
+      if(gearBinds(item)&&inventoryCount(h.items,item.id))lines.unshift([boundCount(h,item)<inventoryCount(h.items,item.id)?'Становится персональным при надевании':'Персональный предмет','']); /* строки подсказки 1.12 */
+      return lines;} /* «Пояс … Ткань» — по краям, как в WoW */
     const out=[],material={cloth:'Ткань',leather:'Кожа',mail:'Кольчуга',plate:'Латы'}[item.armorType];
     const weapon=item.weaponType&&B.WEAPON_TYPES?B.WEAPON_TYPES[item.weaponType]:'';
     out.push([item.label+'\t'+(material||weapon||''),canEquipQuestGear(h,item)?'':'r']);
     if(item.armorFlat)out.push(['Броня: '+item.armorFlat,'']);
     for(const [stat,label] of [['stamina','к выносливости'],['strength','к силе'],['agility','к ловкости'],['intellect','к интеллекту']])if(item[stat])out.push(['+'+item[stat]+' '+label,'']);
     if(item.requiredLevel)out.push(['Требуется уровень '+item.requiredLevel,item.requiredLevel>classicHeroLevel(h)?'r':'']);
-    if(!canEquipQuestGear(h,item))out.push(['Не подходит вашему классу.','r']);
+    if(!canEquipQuestGear(h,item))out.push(['Не для вашего класса','r']);
     return out;
   }
   /* Сумка ContainerFrame 1.12 — одна на экипировку и ячейки расходников (184): cells — [{ item, count }], по 8 в ряд, ячеек столько, сколько
@@ -134,31 +136,28 @@
     if(sel&&(item||sel.slot)){
       const tip=document.createElement('div');tip.className='az-cf-tip';tip.setAttribute('role','dialog');
       const line=(text,cls)=>{const p=document.createElement('span');if(cls)p.className=cls;if(String(text).includes('\t')){p.classList.add('row');const [a,b2]=String(text).split('\t');const x1=document.createElement('span'),x2=document.createElement('span');x1.textContent=a;x2.textContent=b2;p.append(x1,x2);}else p.textContent=text;tip.append(p);return p;};
-      if(!item){const s=CF_SLOTS.find(x=>x.key===sel.slot);tip.setAttribute('aria-label',s.label);line(s.label,'').style.fontSize='16px';const fits=bagGear.filter(i=>gearEquipKeys(h,i).includes(sel.slot)&&canEquipQuestGear(h,i));line(fits.length?'Подходит из сумки: '+fits.map(i=>i.name).join(', '):'В сумке нет подходящих вещей.','n');gv.append(tip);}
+      if(!item){const s=CF_SLOTS.find(x=>x.key===sel.slot);tip.setAttribute('aria-label',s.label);line(s.label,'').style.fontSize='16px';const fits=bagGear.filter(i=>gearEquipKeys(h,i).includes(sel.slot)&&canEquipQuestGear(h,i));line(fits.length?'В сумке: '+fits.map(i=>i.name).join(', '):'В сумке нет подходящих вещей','n');gv.append(tip);}
       else{
         tip.setAttribute('aria-label',item.name);const nm=document.createElement('b');nm.textContent=item.name;nm.style.color=item.color||'#fff';tip.append(nm);
-        if(item.questItem){line('Предмет задания','');line('Нельзя надеть или продать.','n');}
+        if(item.questItem){line('Предмет задания','');}
         else{
           for(const [text,cls] of azGearTipLines(h,item))line(text,cls==='r'?'r':cls==='g'?'g':cls==='n'?'n':'');
           const wornKeys=gearWornKeys(h,item),buttons=[],acts=document.createElement('div');acts.className='az-cf-acts';
           const make=(text,fn,after)=>{const b=gearButton(text,commit(fn,after));b.className='btn az-equip-action';return b;};
           let target=null;
-          if(item.kind&&item.kind!=='gear'){if(item.price>0)line('Можно продать торговцу.','n');}
+          if(item.kind&&item.kind!=='gear');
           else if(sel.key)buttons.push(make('Снять',()=>unequipGear(h,sel.key),{id:item.id}));
           else{
             const keys=gearEquipKeys(h,item).filter(k=>!wornKeys.includes(k)),free=keys.find(k=>gearKeyFree(h,k)),hand={mainhand:'В правую руку',offhand:'В левую руку'};
             if(free||keys.length<2){target=free||keys[0]||null;buttons.push(make('Надеть',()=>!!target&&equipGear(h,item,target),{id:item.id,key:target}));}
             else for(const k of keys){const old=gearItemIn(h,k),b=make((hand[k]||'Вместо')+(old?(hand[k]?' (вместо ':' «')+old.name+(hand[k]?')':'»'):''),()=>equipGear(h,item,k),{id:item.id,key:k});b.dataset.gearKey=k;buttons.push(b);}
-            const reasons=[];
-            if(hLevel('me')<(item.requiredLevel||0))reasons.push('Требуется уровень '+item.requiredLevel+'. Ваш уровень: '+hLevel('me')+'.');
-            if(!canEquipQuestGear(h,item))reasons.push('Ваш класс не может носить этот предмет.');
-            else if(!gearSlotReady(item))reasons.push('Эту вещь нельзя надеть.');
-            else if(!keys.length&&item.slot==='offhand'&&item.weaponType)reasons.push('Оружие в левой руке — после навыка «Бой двумя оружиями».');
-            if(reasons.length){for(const b of buttons)b.disabled=true;const r=line(reasons.join(' '),'r');r.classList.add('az-equip-reason');}
-            else if(keys.length>1&&!free)line('Или коснись подсвеченной ячейки.','n');
+            /* почему нельзя — красной строкой в описании вещи (azGearTipLines); у вещи не из Classic навык второй руки там не назван */
+            const unskilled=!keys.length&&item.slot==='offhand'&&!!item.weaponType,blocked=hLevel('me')<(item.requiredLevel||0)||!canEquipQuestGear(h,item)||!gearSlotReady(item)||unskilled;
+            if(blocked)for(const b of buttons)b.disabled=true;
+            if(unskilled&&!item.classic)line('Требуется «Бой двумя оружиями»','r');
             /* рядом с кнопками «Вместо …» — сравнение с каждой вещью, которую она заменит (в пустую левую руку при двуручном — с двуручным) */
-            const olds=reasons.length?[]:[...new Set((target?[target]:keys).map(k=>gearReplaced(h,k)))].filter(old=>old&&old.id!==item.id);
-            for(const old of olds){line('По сравнению с надетым «'+old.name+'»:','cmp');const diff=gearDiff(item,old);
+            const olds=blocked?[]:[...new Set((target?[target]:keys).map(k=>gearReplaced(h,k)))].filter(old=>old&&old.id!==item.id);
+            for(const old of olds){line('Вместо «'+old.name+'»:','cmp');const diff=gearDiff(item,old);
               for(const d of diff)line(d.label+' '+d.value,d.up?'g':'r');
               if(!diff.length)line('без разницы','');}
           }
@@ -167,7 +166,7 @@
             const p=sel.key?(()=>{const prev=h.gear,before=kStats('me');try{h.gear=Object.assign({},prev);delete h.gear[sel.key];return {before,after:kStats('me')};}finally{h.gear=prev;}})():azGearPreview(item,target),rowsOut=[];
             const values=x=>[['ХП',x.hp],heroDps(x.unit)===null?['Атака',x.atk]:['Урон в секунду',heroDps(x.unit)],x.role==='heal'?['Лечение',x.heal]:null,['Мана',x.mana||0],['Броня, %',Math.round(x.unit.armor*1000)/10]].filter(Boolean),after=values(p.after),num=v=>String(v).replace('.',',');
             values(p.before).forEach(([label,a],n)=>{const b=after[n][1],d=Math.round((b-a)*10)/10;if(d)rowsOut.push([label+': '+num(a)+' → '+num(b)+' ('+(d>0?'+':'')+num(d)+')',d>0?'g':'r']);});
-            if(rowsOut.length){line(sel.key?'Если снять (на начало боя):':'Если надеть (на начало боя):','cmp');for(const [t,c] of rowsOut)line(t,c);}
+            if(rowsOut.length){line(sel.key?'Если снять:':'Если надеть:','cmp');for(const [t,c] of rowsOut)line(t,c);}
           }
           if(buttons.length){acts.append(...buttons);tip.append(acts);}
         }
@@ -194,8 +193,8 @@
   function lootTap(ev){
     const b=ev.target.closest&&ev.target.closest('[data-loot-open],[data-loot-wear]');
     if(!b){const t=ev.target.closest&&ev.target.closest('#gtoast');if(t&&t.querySelector('[data-loot]'))toastHide();return;} /* касание мимо вещи убирает уведомление: под ним карта */
-    const id=+b.closest('[data-loot]').dataset.loot,item=gearItems.find(i=>i.id===id),toast=!!b.closest('#gtoast'),host=b.closest('#gtoast,#result');if(!item||!host)return;
-    if(gearClosed()){tvToast('Герой в пути: вещь лежит в сумке.');return;}
+    const id=+b.closest('[data-loot]').dataset.loot,item=gearItems.find(i=>i.id===id),toast=!!b.closest('#gtoast'),host=b.closest('#gtoast,#result,#auction');if(!item||!host)return;
+    if(gearClosed()){tvToast('Герой в пути');return;}
     if(b.hasAttribute('data-loot-open')){if(toast)toastHide();if(!dmOpenGear(item))window.AzerotEquipmentWindow.open(null,item);return;}
     lootRefresh(id,lootWear(item));host.querySelector('[data-loot="'+id+'"] [data-loot-open]')?.focus({preventScroll:true});
     if(toast){clearTimeout(tvToastTm);tvToastTm=setTimeout(toastHide,host.querySelector('[data-loot-wear]')?6000:3000);} /* успеть увидеть «Надето» и надеть следующую */
@@ -235,7 +234,7 @@
     if (vendorSavePending) return vendorFailure('Сначала сохраните предыдущую операцию.');
     const item = gearItems.find(function (entry) { return entry.id === id; }), price = vendorItemPrice(id);
     if (!item || !Number.isSafeInteger(price) || price <= 0) return vendorFailure('Этот предмет не продаётся.');
-    if (!vendorUsable(hero, item)) return vendorFailure(item.kind === 'food' ? 'Нужен уровень ' + item.requiredLevel + '.' : 'Этот предмет не подходит вашему классу.');
+    if (!vendorUsable(hero, item)) return vendorFailure(item.kind === 'food' ? 'Нужен уровень ' + item.requiredLevel + '.' : 'Не для вашего класса');
     if (!Number.isSafeInteger(S.money) || S.money < price) return vendorFailure('Недостаточно денег.');
     if (!addInventoryItem(hero, id, item.buy ? item.buy[0] : 1)) return vendorFailure('Не удалось добавить предмет в сумку.');
     S.money -= price;
@@ -294,11 +293,12 @@
       .map(function (i) { return { item: i, better: vendorBetter(hero, i) }; }).filter(function (x) { return !f.better || x.better; })
       .sort(function (x, y) { return y.better - x.better; });
   }
+  function gearSlotName(slot) { return GEAR_SLOTS.find(function (pair) { return pair[0].replace(/\d$/, '') === slot; })[1]; }
   /* Ячейки, для которых у торговца есть вещи этому герою; выбранной у другого героя может не быть — тогда снова все. */
   function vendorSlots(goods) {
     const slots = VENDOR_SLOTS.filter(function (slot) { return goods.some(function (i) { return i.slot === slot; }); });
     if (slots.indexOf(vendorFilter.slot) === -1) vendorFilter.slot = '';
-    return slots.map(function (slot) { return [slot, GEAR_SLOTS.find(function (pair) { return pair[0].replace(/\d$/, '') === slot; })[1]]; });
+    return slots.map(function (slot) { return [slot, gearSlotName(slot)]; });
   }
   function vendorStock(hero) {
     if (vendorTab === 'equipment') return vendorPicked(hero, vendorGoods(hero)).map(function (x) { const item = x.item; return { key: 'i' + item.id, item: item, better: x.better, name: item.name, color: item.color, price: vendorItemPrice(item.id), icon: azGearSlotIcon(item), act: 'buy' }; });
@@ -321,12 +321,12 @@
     if (item.armorFlat) out.push('<span>Броня: ' + item.armorFlat + '</span>');
     for (const pair of [['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']]) if (item[pair[0]]) out.push('<span>+' + item[pair[0]] + ' ' + pair[1] + '</span>');
     if (item.requiredLevel) out.push('<span' + (item.requiredLevel > lv ? ' class="r"' : '') + '>Требуется уровень ' + item.requiredLevel + '</span>');
-    if (!canEquipQuestGear(hero, item)) out.push('<span class="r">Не подходит вашему классу</span>');
+    if (!canEquipQuestGear(hero, item)) out.push('<span class="r">Не для вашего класса</span>');
     }
     if (row.mark) out.push(row.mark === 'up' ? '<span class="g">Лучше надетого</span>' : '<span class="r">Хуже надетого</span>');
     if (row.act === 'buy' && worn && worn.id !== item.id) {
       const diff = gearDiff(item, worn).map(function (d) { return '<span class="' + (d.up ? 'g' : 'r') + '">' + esc(d.label + ' ' + d.value) + '</span>'; }).join('');
-      out.push('<span class="cmp">По сравнению с надетым «' + esc(worn.name) + '»:</span>' + (diff || '<span>без разницы</span>'));
+      out.push('<span class="cmp">Вместо «' + esc(worn.name) + '»:</span>' + (diff || '<span>без разницы</span>'));
     }
     if (row.act === 'sell') out.push('<span class="g">В сумке: ' + row.count + '</span>');
     return out.join('');
@@ -338,7 +338,7 @@
     vendorRender(done + (saved ? '' : ' · Не удалось сохранить. Не закрывайте вкладку.'));
   }
   function vendorSellJunk(hero) {
-    const sold = sellJunk(hero); if (sold.count) vendorTraded('Хлам продан, вещей: ' + sold.count + '. Последние — в «Выкупе».');
+    const sold = sellJunk(hero); if (sold.count) vendorTraded('Хлам продан, вещей: ' + sold.count );
   }
   function vendorAct(hero, row) {
     let result, done;
@@ -394,7 +394,7 @@
         tip.style.top = Math.max(4, Math.min(y, 484 - tip.offsetHeight)) + 'px'; /* рядом с ячейкой; кнопка внизу подсказки — в пределах окна (488) */
       }
     });
-    if (!rows.length) grid.innerHTML = '<p class="az-mf-empty">' + (vendorTab === 'sale' ? 'Нет вещей для продажи.' : vendorTab === 'buyback' ? 'Здесь появятся проданные вещи.' : vendorTab === 'equipment' ? vendorFilter.better ? 'Лучше надетого здесь ничего нет.' : 'По этим фильтрам вещей нет.' : 'Пока нечего предложить.') + '</p>';
+    if (!rows.length) grid.innerHTML = '<p class="az-mf-empty">' + (vendorTab === 'sale' ? 'Продать нечего' : vendorTab === 'equipment' && vendorFilter.better ? 'Лучше надетого нет' : 'Пусто') + '</p>';
     const pg = frame.querySelector('.az-mf-page');
     const prev = gearButton('', function () { vendorPage[vendorTab] = page - 1; vendorTip = null; vendorRender(''); }), next = gearButton('', function () { vendorPage[vendorTab] = page + 1; vendorTip = null; vendorRender(''); });
     prev.className = 'az-mf-pbtn prev'; next.className = 'az-mf-pbtn next'; prev.disabled = page <= 0; next.disabled = page >= pages - 1; prev.setAttribute('aria-label', 'Назад'); next.setAttribute('aria-label', 'Вперёд');
@@ -443,7 +443,6 @@
     frame.style.backgroundImage='url('+F.mfTL+'),url('+F.mfTR+'),url('+F.mfBL+'),url('+F.mfBR+')';
     const close=gearButton('',()=>vendorDialog.close());close.className='az-mf-close';close.setAttribute('aria-label','Закрыть');close.style.backgroundImage='url('+F.close+')';frame.append(close);
     frame.querySelector('.az-mf-status').textContent=message||'';
-    frame.querySelector('.az-mf-hint').textContent=vendorTab==='sale'?'Нажми на вещь, чтобы продать.':vendorTab==='buyback'?'':'Нажми на товар: подробности и покупка.';
     frame.querySelector('.az-mf-left').textContent='Камни призыва: '+(tavOf()?.st||0);
     frame.querySelector('.az-mf-money').innerHTML=moneyHtml(S.money);
     const tabs=frame.querySelector('.az-mf-tabs'); /* высота вкладки 32, но рамка текстуры кончается выше: внутри неактивной 2–23,7, активной 0–25,7 — поля .az-mf-tab ставят надпись посередине, у активной на 1 ниже */

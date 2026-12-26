@@ -20,7 +20,15 @@
      Кого подтянуть ещё, решает игрок «Пуллом». Волны сопровождения и охрана — точный список, их не касается. */
   const SOLO_PACK=2,SOLO_PACK_HARDCORE=3;
   function soloPack(){return S.hardcore?SOLO_PACK_HARDCORE:SOLO_PACK;}
-  function prepareQuestEnemies(q){if(!q||!q.goals||!q.goals.length)return;const p=questProgress(q),a=[],e0=B.ENCOUNTERS[q.k],cap0=questGroupEnc(e0)?(e0.elite?QUEST_ELITE_PACK:QUEST_GROUP_PACK):3,cap=questSoloEnc(e0)?(QUEST_ONE_AT_A_TIME[q.k]?1:1+Math.floor(Math.random()*soloPack())):cap0;/* owner 2026-12-05: одиночное задание начинается со случайного числа врагов (soloPack), дальше кнопка «Пулл» */if(questGroupEnc(e0))e0.packSize=Math.min(cap0,q.goals.reduce(function(s,g){return s+questFoesLeft(g,0);},0));/* BAL-06: размер полного боя за целями — бюджет силы группового задания (groupBudget, 050) */if(questSoloEnc(e0)){const left=q.goals.map(function(g,i){return questFoesLeft(g,p[i]);});for(let r=0;a.length<cap&&left.some(function(n){return n>0;});r++){const i=r%q.goals.length;if(left[i]>0){a.push(questGoalFoe(q.goals[i]));left[i]--;}}if(a.length)B.ENCOUNTERS[q.k].enemies=a;return;}/* одиночное: типы врагов по очереди, чтобы на старте были разные цели */for(let i=0;i<q.goals.length&&a.length<cap;i++){const g=q.goals[i];const remaining=Math.min(questFoesLeft(g,p[i]),cap-a.length);for(let n=0;n<remaining;n++)a.push(questGoalFoe(g));}if(a.length)B.ENCOUNTERS[q.k].enemies=a;}
+  /* Кто стоит в начале боя за целями задания. Одиночное: случайное число врагов (soloPack, владелец 2026-12-05), виды по очереди, чтобы на старте были разные
+     цели, дальше кнопка «Пулл». Групповое: B.questFoes (src/core/quest-foes.js) — враги целей и соседи из списка файла зоны (e0.list: enemies боя каждый раз свои). */
+  function prepareQuestEnemies(q){
+    if(!q||!q.goals||!q.goals.length)return;
+    const p=questProgress(q),e0=B.ENCOUNTERS[q.k],left=q.goals.map(function(g,i){return questFoesLeft(g,p[i]);});let a=[];
+    if(questSoloEnc(e0)){const cap=QUEST_ONE_AT_A_TIME[q.k]?1:1+Math.floor(Math.random()*soloPack());for(let r=0;a.length<cap&&left.some(function(n){return n>0;});r++){const i=r%q.goals.length;if(left[i]>0){a.push(questGoalFoe(q.goals[i]));left[i]--;}}}
+    else{e0.list=e0.list||e0.enemies;a=B.questFoes.group(e0,e0.list,q.goals.map(questGoalFoes),left,function(kinds){return kinds[Math.floor(Math.random()*kinds.length)];});}
+    if(a.length)e0.enemies=a;
+  }
   function recordQuestVictory(k,state){const q=QUESTS[qIdx(k)];if(!q)return true;const noGoals=!q.goals||!q.goals.length;if(state.goalsCounted)return noGoals||questGoalsDone(q);state.goalsCounted=true;const kills=isDungeon(k)?[]:questAllKills(k,state);/* подземелье: опыт за врагов уже дала комната (settleDungeonRoom 180), а боя с ключом dungeon:* в B.ENCOUNTERS нет — здесь выходил NaN, и опыт всего отряда пропадал */if(kills.length){giveXp(questKillEnc(k,kills));syncLevel();}if(noGoals){save();return true;}const h=S.hero;h.qprog=h.qprog||{};const p=questProgress(q).slice();state.enemies.forEach(function(e){if(e.hp<=0&&!e.ghost&&!e.totem)questGoalHits(q,p,e.key).forEach(function(i){p[i]=(p[i]||0)+1;});});h.qprog[k]=p;save();return questGoalsDone(q);}
   /* owner 2026-12-05 (пулл): каждое убийство цели задания засчитывается сразу, как в WoW, даже если бой потом проигран; опыт за убийства — в конце боя. */
   /* Владелец 2026-12-10: опыт за каждого убитого врага в бою задания — как в Classic (B.foeKill: уровень врага, элитный ×2), не 12% награды за цель.
@@ -29,10 +37,7 @@
   function questKillRec(k,key){return B.foeKill(B.ENCOUNTERS[k],key);}
   function questKillEnc(k,kills){return Object.assign({},B.ENCOUNTERS[k],{kills:kills});}
   function questSoloEnc(e0){return !!e0&&e0.size===1&&e0.type!=='dungeon';}
-  /* Владелец 2026-12-05/09: групповое задание — бой с 5 врагами; пулл добавляет по одному, пока на поле меньше 5 и цели ещё нужны. */
-  const QUEST_GROUP_PACK=5;
-  /* Элитное задание (владелец 2026-12-24) начинается с двух врагов, остальных игрок подтягивает «Пуллом»: против пяти элитных Classic отряд из трёх не выигрывал ни разу. */
-  const QUEST_ELITE_PACK=2;
+  /* Групповое задание: сколько врагов в начале — B.questFoes; пулл добавляет по одному, пока на поле меньше 5 и цели ещё нужны (владелец 2026-12-05/09). */
   function questGroupEnc(e0){return !!e0&&e0.size>1&&e0.type!=='dungeon';}
   /* Задания подземелья (поле dungeon: 387, 388, 391, 386, 377, 378 — Тюрьма, 2040 — копи) и задания снаружи, вещь которых носят и враги внутри (g.inside): убитые в его комнатах идут в счёт всем взятым заданиям сразу, как в WoW,
      и остаются, если отряд потом проиграл или вышел. Опыт за врагов даёт комната (settleDungeonRoom, 180). */

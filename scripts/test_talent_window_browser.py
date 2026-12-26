@@ -43,7 +43,7 @@ try:
             px, py, pw, ph = geo['badge']; assert abs(px + pw / 2 - 37) < 2 and abs(py + ph / 2 - 36) < 2 and pw >= 54, 'PLAY-08: portrait fills the frame circle: %s' % geo
             assert pg.locator('.tw-node').count() == 18 and rank(pg, 'tactical') == '0/5' and rank(pg, 'mortal') == '0/1', 'all seven rows; Mortal Strike is a talent (TALENT-03)'
             pg.locator('[data-tw-node="mortal"]').click()
-            assert pg.locator('[data-tw-add]').get_attribute('aria-disabled') == 'true' and 'Нужно 30 очков' in pg.locator('.tw-info').inner_text(), 'tier 7 needs 30 points (Classic, 5 per tier, step 3b)'
+            assert pg.locator('[data-tw-add]').get_attribute('aria-disabled') == 'true' and 'Требуется очков в ветке: 30' in pg.locator('.tw-info').inner_text(), 'tier 7 needs 30 points (Classic, 5 per tier, step 3b)'
             pg.locator('[data-tw-node="tactical"]').click(); pg.locator('[data-tw-add]').click()
             assert rank(pg, 'tactical') == '1/5', 'point added'
             pg.locator('[data-tw-node="axe"]').click()

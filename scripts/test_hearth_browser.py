@@ -81,6 +81,14 @@ with sync_playwright() as p:
     assert not hidden, hidden
     pg.set_viewport_size({'width': 1366, 'height': 768}); enter(hero(hearth=GOLD)); pg.screenshot(path=str(OUT / 'inn-pc.png')); stone.click(); pg.wait_for_timeout(5000); pg.screenshot(path=str(OUT / 'cast-pc.png'))
     pg.locator('[data-hearth-now]').click(); pg.screenshot(path=str(OUT / 'home-pc.png'))
+    # its sounds (spell 8690): the reading loops until «Отмена» or the arrival; the arrival is two more; «Звук» off — silence
+    LISTEN = "()=>{window.__snd=[];const P=AudioBufferSourceNode.prototype,a=P.start,z=P.stop;P.start=function(){const x={loop:this.loop,sec:+this.buffer.duration.toFixed(1),on:true};__snd.push(x);this.__x=x;return a.apply(this,arguments)};P.stop=function(){if(this.__x)this.__x.on=false;return z.apply(this,arguments)}}"
+    def loud(on):
+        enter(hero(hearth=GOLD)); pg.evaluate("(d)=>{const s=JSON.parse(localStorage.getItem(d.k));s.sound=d.on;localStorage.setItem(d.k,JSON.stringify(s))}", {'k': KEY, 'on': on}); login(); pg.evaluate(LISTEN); stone.click()
+    read = lambda: [x for x in pg.evaluate('()=>__snd') if x['loop'] and x['sec'] == 4.1]
+    loud(True); pg.wait_for_function('()=>__snd.some(x=>x.loop&&x.on)'); pg.locator('[data-hearth-stop]').click(); pg.wait_for_timeout(200); assert len(read()) == 1 and not read()[0]['on'], read()
+    stone.click(); pg.wait_for_timeout(600); n = len(pg.evaluate('()=>__snd')); pg.locator('[data-hearth-now]').click(); pg.wait_for_function("()=>__snd.some(x=>x.sec>.5&&x.sec<.8)&&__snd.some(x=>x.sec===3)"); assert len(read()) == 2 and not any(x['on'] for x in read()), read()
+    loud(False); pg.wait_for_timeout(800); assert read() == []
     assert not errors, errors
     b.close()
 print('PASS the hearthstone in the browser')

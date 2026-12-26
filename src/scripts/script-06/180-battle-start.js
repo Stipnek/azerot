@@ -44,7 +44,6 @@
     const pk = petFor(k), pd = pk && B.PETS[pk], lv = hLevel(k), list = cls === 'hunter' ? HUNTER_PETS : PET_CHOICE.slice().sort(function (a, b) { return B.PETS[a].level - B.PETS[b].level; });
     const opts = list.map(function (o) { return { id: o, name: B.PETS[o].name, icon: prepIcon(petWowIcon(o)), open: o === pk || (petFree(k) && petOpen(k, o)), from: Math.max(B.PETS[o].level, PET_SELECTION_LEVEL) }; });
     let h = '<div class="az-spec-head"><p class="sect" style="margin:0">Питомец</p>' + (cls === 'hunter' && petFree(k) ? '<button type="button" class="sp" data-cpet="none" data-pk="' + esc(k) + '" aria-pressed="' + !pk + '">Без питомца</button>' : '') + '</div>';
-    if (!petFree(k)) h += '<p class="hint">' + (cls === 'hunter' ? 'Питомца охотник приручает на ' + PET_SELECTION_LEVEL + ' уровне.' : 'До ' + PET_SELECTION_LEVEL + ' уровня — только бес.') + '</p>';
     h += prepCards('Питомец', 'data-cpet', k, opts, pk);
     if (pd) h += '<ul class="az-book-grid">' + pd.skills.map(function (x) { const from = petSkillLevel(x); const r = B.classic.petSpellRank(x, Math.max(lv, from || 1)); return prepSkill(x, !from || lv >= from, from, r && r.cd ? 'перезарядка ' + (r.cd >= 60 ? r.cd / 60 + ' мин' : r.cd + ' с') : 'без перезарядки'); }).join('') + '</ul>';
     return '<div class="az-spec az-spec-party" data-prep="pet">' + h + '</div>';
@@ -64,13 +63,13 @@
   function sacFor(k) { return sacOpen(k) && !!(S.hero && S.hero.sacrifices && S.hero.sacrifices[k] === true); }
   function sacPanel(k) {
     if (!sacOpen(k)) return '';
-    const on = sacFor(k), pk = petFor(k), pd = pk && B.PETS[pk], t = armsLoadout(k).talents || {};
+    const on = sacFor(k), pk = petFor(k);
     const opts = [{ id: 'keep', name: 'Демон в бою', /* владелец 2026-12-18: коротко — «Охотник Скверны в бою» не влезал; какой демон — видно по иконке */ icon: pk ? prepIcon(petWowIcon(pk)) : '', open: true },
       { id: 'sacrifice', name: 'В жертву', icon: prepIcon(wowIcon(B.SKILLS.sacrifice)), open: !!pk }];
     let h = '<div class="az-spec-head"><p class="sect" style="margin:0">Жертвоприношение до боя</p></div>';
     h += prepCards('Жертвоприношение', 'data-csac', k, opts, on ? 'sacrifice' : 'keep');
     /* Подпись — бафф Classic выбранного демона одной строкой: плитка книги переносила длинное название по слогам (владелец 2026-12-18). */
-    if (on && pk) { const bf = B.warlockClassic.sacrificeBuff(pk, hLevel(k)); h += '<p class="hint">' + esc(pd.name + ' не выходит в бой. «' + bf.name + '»: ' + bf.desc.charAt(0).toLowerCase() + bf.desc.slice(1) + ', ' + bf.secs / 60 + ' мин.') + (t.soullink ? ' Без демона Связка души не действует.' : '') + '</p>'; }
+    if (on && pk) { const bf = B.warlockClassic.sacrificeBuff(pk, hLevel(k)); h += '<p class="hint">' + esc('«' + bf.name + '»: ' + bf.desc.charAt(0).toLowerCase() + bf.desc.slice(1) + ', ' + bf.secs / 60 + ' мин.') + '</p>'; }
     return '<div class="az-spec az-spec-party" data-prep="sacrifice">' + h + '</div>';
   }
   /* Яды до боя (владелец 2026-12-08): по выбору на каждое оружие, на весь бой; уровни тренера Classic. Правило выбора — B.rogueClassic.coat (224). */
@@ -154,7 +153,7 @@
     });
     if (changed) save();
   }
-  function settleDungeonRoom(state){if(!run||!state||state.test||!['win','lose'].includes(state.result))return null;if(dungeonRoomReceipts.has(state))return dungeonRoomReceipts.get(state);if(state.encounter!==B.roomKey(run))return null;const ledger=run.dmReceipts||(run.dmReceipts=new Map()),key=run.idx+':'+state.encounter;if(ledger.has(key))return ledger.get(key);questDungeonSync(state);const receipt={xp:0,saved:true,loot:null,money:0};ledger.set(key,receipt);dungeonRoomReceipts.set(state,receipt);const before=run.loot.length,drop=B.endRoom(run,state);if(state.result==='win'){receipt.loot=dmGrant(drop.items);receipt.money=drop.money;run.dmLootReady=true;run.loot.splice(before);for(const got of receipt.loot.items)run.loot.push({room:state.encounter,itemId:got.item.id,count:got.count});const reward=giveXp(B.ENCOUNTERS[state.encounter]);receipt.xp=reward.main;syncLevel();try{receipt.saved=save()===true;}catch(_){receipt.saved=false;}}return receipt;}
+  function settleDungeonRoom(state){if(!run||!state||state.test||!['win','lose'].includes(state.result))return null;if(dungeonRoomReceipts.has(state))return dungeonRoomReceipts.get(state);if(state.encounter!==B.roomKey(run))return null;const ledger=run.dmReceipts||(run.dmReceipts=new Map()),key=run.idx+':'+state.encounter;if(ledger.has(key))return ledger.get(key);questDungeonSync(state);const receipt={xp:0,saved:true,loot:null,money:0};ledger.set(key,receipt);dungeonRoomReceipts.set(state,receipt);const before=run.loot.length,drop=B.endRoom(run,state);if(state.result==='win'){receipt.loot=dmGrant(drop.items);receipt.money=drop.money;run.dmLootReady=true;run.loot.splice(before);for(const got of receipt.loot.items)run.loot.push({room:state.encounter,itemId:got.item.id,count:got.count});const reward=giveXp(B.ENCOUNTERS[state.encounter]);receipt.xp=reward.main;syncLevel();if(S.hero)S.hero.dungeon=null;try{receipt.saved=save()===true;}catch(_){receipt.saved=false;}}else if(S.hero)S.hero.dungeon=B.dungeonRun.keep(run);/* отряд погиб: поход ждёт его (187); сохранит vitalsAfterBattle */return receipt;}
   /* Еда и вода для второго отдыха в подземелье (B.dungeonRests): по одной на героя, сначала лучшая. Лучшая ступень торговца по уровню
      героя восстанавливает всё, старая — своё число из Classic (владелец 2026-12-25: «использовать старое, просто оно восстанавливает меньше»). */
   function mealGoods(restores) { return gearItems.filter(function (i) { return i.kind === 'food' && i.restores === restores && (i.requiredLevel || 1) <= hLevel('me'); }).sort(function (a, b) { return (a.requiredLevel || 1) - (b.requiredLevel || 1) || a.price - b.price || a.id - b.id; }); }
@@ -198,7 +197,7 @@
     const q56=QUESTS[qIdx(S.enc)];if(!S.amb&&!test&&encKey===S.enc)prepareQuestEnemies(q56);
     const enc = B.ENCOUNTERS[encKey];
     toastActsHide(); startBuffs(test); barPrepare();
-    st = B.createBattle({ party: partyArg(), main: S.main, encounter: encKey, level: S.level, carry: carry || !test && S.hero && vitalsFight() || undefined, test: test || undefined });
+    st = B.createBattle({ party: partyArg(), main: S.main, encounter: encKey, level: S.level, carry: carry || !test && S.hero && vitalsFight() || undefined, enemies: !test && run && run.left[encKey] || undefined, test: test || undefined });
     barBegin();
     st.questK = !S.amb && !test && !run && encKey === S.enc && q56 && q56.goals && q56.goals.length && qState(S.enc) === 1 ? S.enc : null; /* owner 2026-12-05: убийства целей засчитываются сразу */
     st.questPull = !st.questK ? false : questSoloEnc(enc) ? true : questGroupEnc(enc) ? 'group' : false; /* пулл в одиночных и (владелец 2026-12-09) групповых заданиях */

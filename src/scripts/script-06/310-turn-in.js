@@ -38,7 +38,7 @@
       (got.some(function (r) { return !r.saved; }) ? '<p role="alert">Не удалось сохранить добычу. Не закрывайте игру.</p>' : '');
     if (most) items.sort(function (a, b) { return !!gearWearKey(S.hero, b.item) - !!gearWearKey(S.hero, a.item); });
     const shown = most ? items.slice(0, most) : items;
-    return items.length || alerts ? '<section class="az-loot-receipt">' + (items.length ? '<h3>' + (title || 'Добыча, уже в сумке') + '</h3><div class="ui-items">' + shown.map(function (e) { return lootRowHtml(e.item, e.count); }).join('') + '</div>' + (shown.length < items.length ? '<p>И ещё ' + (items.length - shown.length) + ' — в сумке.</p>' : '') : '') + alerts + '</section>' : '';
+    return items.length || alerts ? '<section class="az-loot-receipt">' + (items.length ? '<h3>' + (title || 'Добыча') + '</h3><div class="ui-items">' + shown.map(function (e) { return lootRowHtml(e.item, e.count); }).join('') + '</div>' + (shown.length < items.length ? '<p>Ещё ' + (items.length - shown.length) + '</p>' : '') : '') + alerts + '</section>' : '';
   }
   function questRewardEncounter(k) {
     const encounter = encOf(k);
@@ -82,5 +82,5 @@
     renderHead(); renderMap();
     const pl = function (n) { const a = n % 100, b = n % 10; return n + (a > 10 && a < 15 ? ' героев' : b === 1 ? ' герой' : b > 1 && b < 5 ? ' героя' : ' героев'); };
     $('jmsg').textContent = ''; $('jmsg').classList.remove('ok');
-    tvToast('✔ Квест сдан<br>+' + r.main + ' опыта' + (cu ? ' · +' + moneyHtml(cu) : '') + (e.res ? '<br>Ресурсы +' + e.res : '') + (stR ? '<br>' + gameIcon('stone') + ' +' + stR + ' камней призыва' : '') + lootBoxHtml([{ items: questItemsReceived, saved: true }], 'Награда, уже в сумке', 3) + (r.mainUp ? '<br>Новый уровень: ' + r.mainUp : '') + (tv && stR && stBefore < PULL_COST && tv.st >= PULL_COST ? '<br>Хватает на призыв героя: загляни в таверну ' + gameIcon('tavern') : '') + (questRewardSaved ? '' : '<br>Не удалось сохранить награду. Не закрывайте вкладку до успешного сохранения.'), questItemsReceived.length || !questRewardSaved ? 6500 : 4200, questItemsReceived.length ? [] : null); /* с вещами уведомление ловит касания (lootTap, 360) */
+    tvToast('✔ Квест сдан<br>+' + r.main + ' опыта' + (cu ? ' · +' + moneyHtml(cu) : '') + (e.res ? '<br>Ресурсы +' + e.res : '') + (stR ? '<br>' + gameIcon('stone') + ' +' + stR + ' камней призыва' : '') + lootBoxHtml([{ items: questItemsReceived, saved: true }], 'Награда', 3) + (r.mainUp ? '<br>Новый уровень: ' + r.mainUp : '') + (tv && stR && stBefore < PULL_COST && tv.st >= PULL_COST ? '<br>Хватает на призыв героя ' + gameIcon('tavern') : '') + (questRewardSaved ? '' : '<br>Не удалось сохранить награду. Не закрывайте вкладку до успешного сохранения.'), questItemsReceived.length || !questRewardSaved ? 6500 : 4200, questItemsReceived.length ? [] : null); /* с вещами уведомление ловит касания (lootTap, 360) */
   }

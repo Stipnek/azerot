@@ -42,7 +42,8 @@
   "dm_sneed": {"area":[500,246],"name":"Mast Room","day":[539071],"night":[539071],"music":"Orgrimmar"},
   "dm_mast": {"area":[500,246],"name":"Mast Room","day":[539071],"night":[539071],"music":"Orgrimmar"},
   "dm_gilnid": {"area":[500,214],"name":"Goblin Foundry","day":[539071],"night":[539071],"music":"Moment-Orgrimmar02"},
-  "vancleef": {"area":[500,210],"name":"Ironclad Cove","day":[539071],"night":[539071],"music":"Moment-Battle02"}
+  "vancleef": {"area":[500,210],"name":"Ironclad Cove","day":[539071],"night":[539071],"music":"Moment-Battle02"},
+  "spirit": {"zoneMusic":36,"day":[],"night":[],"music":"GhostMusic"}
  },
  "music": {
   "Forest": {"day":[53492,53493,53494],"night":[53492,53493,53494],"all":[53492,53493,53494],"files":[]},
@@ -58,7 +59,8 @@
   "Moment-Battle02": {"day":[53226],"night":[53226],"all":[53226],"files":[53226]},
   "Moment-Battle06": {"day":[53230],"night":[53230],"all":[53230],"files":[53230]},
   "Orgrimmar": {"day":[53200,53198],"night":[53200,53198],"all":[53200,53198],"files":[53200,53198]},
-  "Moment-Orgrimmar02": {"day":[53199],"night":[53199],"all":[53199],"files":[53199]}
+  "Moment-Orgrimmar02": {"day":[53199],"night":[53199],"all":[53199],"files":[53199]},
+  "GhostMusic": {"day":[53519],"night":[53519],"all":[53519],"files":[53519]}
  },
  "files": {
   "53188": ["music",53.45],
@@ -92,6 +94,7 @@
   "53489": ["music",57.29],
   "53490": ["music",75.49],
   "53491": ["music",70.56],
+  "53519": ["music",62.1],
   "53541": ["music",46.13],
   "53542": ["music",98.72],
   "53543": ["music",48.27],

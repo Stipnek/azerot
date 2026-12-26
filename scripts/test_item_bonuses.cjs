@@ -27,7 +27,8 @@ ok('the numbers of the items: the effect texts agree with them, every working te
     assert.ok(n.some(x => all.includes(x)), i.id + ' ' + e.text + ' ' + JSON.stringify([i.bonus, i.procs]));
   }
   const idle = items.filter(i => (i.effects || []).some(e => e.idle)).map(i => i.id).sort((a, b) => a - b);
-  assert.deepEqual(plain(idle), [880, 934, 940, 1447, 1713, 2802, 6331, 6366, 7344, 7734], 'without a place in the battle: ' + idle);
+  assert.deepEqual(plain(idle), [880, 934, 940, 1447, 1713, 1727, 1933, 1979, 2802, 4248, 4262, 4264, 4328, 5079, 6331, 6366, 7052, 7189, 7284, 7344, 7348, 7349, 7375, 7391, 7734, 7936, 7939, 7954, 8197, 8223, 8345,
+    8346, 8348, 9397, 9423, 10030, 10501, 10506, 10518, 10588, 10625, 10626, 10627, 10721, 10724, 10726, 16009, 18709], 'without a place in the battle: ' + idle);
   for (const s of Object.values(B.WORLD_LOOT.suffixes)) assert.ok(!s.effects || s.bonus && !s.effects.some(e => e.idle), JSON.stringify(s));
 });
 ok('spirit of the things: mana in the battle, health and mana between the battles', () => {
@@ -82,7 +83,7 @@ ok('chance on hit: once a minute for most weapons, more for the Flurry Axe; when
 });
 ok('the tooltip says what does not work, the comparison names every number, the advice counts them', () => {
   const h = hero('warrior', 60, {}); const lines = id => { c.id = id; return plain(run('questLootLines(S.hero,gearItems.find(i=>i.id===id))')).map(x => x[0]); };
-  assert.ok(!lines(868).some(x => /не работает/.test(x))); assert.ok(lines(1447).some(x => /не работает/.test(x))); assert.ok(lines(1982).some(x => /^При попадании: 125–275/.test(x)));
+  assert.ok(!lines(868).some(x => /не действует/.test(x))); assert.ok(lines(1447).some(x => /не действует/.test(x))); assert.ok(lines(1982).some(x => /^При попадании: 125–275/.test(x)));
   const d = plain(B.itemBonuses.diff({ spirit: 3, bonus: { crit: 1, attackPower: 10, rangedAttackPower: 10 }, resist: { fire: 5 } }, {})); assert.deepEqual(d, [['Дух', 3, ''], ['Сила атаки', 10, ''], ['Крит', 1, '%'], ['Сопротивление огню', 5, '']]); assert.deepEqual(plain(B.itemBonuses.diff(item(13030), { resist: { fire: 1, nature: 1, frost: 1, shadow: 1, arcane: 1 } })).pop(), ['Все сопротивления', 5, '']);
   const force = (cls, spec, b, w) => { c.u = fighter(cls, spec, 20, b, w); return plain(run('heroForce(u)')); };
   assert.ok(force('priest', 'holy', { spirit: 10 }).mana > force('priest', 'holy', {}).mana); assert.ok(force('priest', 'holy', { healing: 20 }).power > force('priest', 'holy', {}).power);

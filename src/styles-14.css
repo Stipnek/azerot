@@ -57,7 +57,6 @@
 #select .creator-summary{display:flex;align-items:center;gap:15px;padding:18px;background:#ffffff04;border:1px solid var(--creator-line);border-radius:12px;margin:26px 0}
 #select .creator-summary strong{font-size:15px;font-weight:500}
 #select .creator-summary p{font-size:12px;color:var(--creator-muted);margin:7px 0 0}
-#select .creator-name-label{display:block;font-size:13px;margin:0 0 8px;color:#ece3d2}
 #select .creator-name-hint{font-size:11px;color:var(--creator-muted);line-height:1.6;margin:0 0 12px}
 #select .cr-bot{margin:0;gap:12px;justify-content:space-between;padding-top:12px;border-top:1px solid var(--creator-line);flex:none}
 

@@ -50,7 +50,19 @@
     hero.gear[key]=item.id;
     if(key==='mainhand'&&item.twoHand)delete hero.gear.offhand;
     else if(key==='offhand'&&gearItemIn(hero,'mainhand')?.twoHand)delete hero.gear.mainhand;
+    if(gearBinds(item))hero.bound=Object.assign({},hero.bound,{[item.id]:boundCount(hero,item)});
     return true;
+  }
+  /* Привязка Classic (владелец 2026-12-26): вещь «при надевании» после первого надевания персональная, на аукцион её не выставить.
+     hero.bound — { вещь: сколько штук уже надевали }; одинаковые вещи неразличимы, надевается сначала привязанная. Проданная торговцу и выкупленная остаётся персональной. */
+  let bindIds=null;
+  function gearBinds(item){bindIds=bindIds||new Set(B.auctionGoods.gear);return bindIds.has(item.baseId||item.id);}
+  function boundCount(hero,item){return Math.min(inventoryCount(hero.items,item.id),Math.max(hero.bound&&hero.bound[item.id]||0,gearWornKeys(hero,item).length));}
+  function cleanBound(h){
+    const raw=h.bound&&typeof h.bound==='object'&&!Array.isArray(h.bound)?h.bound:{},hero={items:cleanInventory(h.items),gear:cleanGear(h),bound:{}},out={};
+    Object.keys(raw).forEach(id=>{if(Number.isSafeInteger(raw[id])&&raw[id]>0)hero.bound[id]=raw[id];});
+    new Set(Object.keys(hero.bound).map(Number).concat(Object.values(hero.gear))).forEach(id=>{const item=suffixItem(id),n=item&&gearBinds(item)?boundCount(hero,item):0;if(n)out[id]=n;});
+    return out;
   }
   function unequipGear(hero,key){if(!hero?.gear||!(key in hero.gear))return false;delete hero.gear[key];return true;}
   function classicHeroLevel(hero){return typeof hLevel==='function'&&typeof S!=='undefined'&&S.hero===hero?hLevel('me'):(+hero?.level||1);}
@@ -104,14 +116,12 @@
     for(const [school,value] of Object.entries(item.resist||{}))out.push(['+'+value+' к сопротивлению: '+({fire:'огонь',frost:'лёд',nature:'природа',shadow:'тьма',arcane:'тайная магия'}[school]||school),'']);
     for(const effect of item.effects||[])out.push([(effect.kind==='use'?'Использование: ':effect.kind==='hit'?'При попадании: ':'Если на персонаже: ')+effect.text,'g']);
     if(item.requiredLevel)out.push(['Требуется уровень '+item.requiredLevel,item.requiredLevel>classicHeroLevel(hero)?'r':'']);
-    if(item.kind==='gear'&&!canEquipQuestGear(hero,item))out.push(['Ваш класс не может это носить. Можно продать торговцу.','r']);
-    else if(item.kind==='gear'&&!gearSlotReady(item))out.push(['Эту вещь пока нельзя надеть; она лежит в сумке.','n']);
-    else if(item.kind==='gear'&&item.weaponType&&!item.shield&&item.slot==='offhand'&&!canDualWield(hero))out.push(['Оружие в левой руке — после навыка «Бой двумя оружиями».','n']);
-    else if(item.restores)out.push([mealText(item)+' Ячейка — во вкладке «Отряд».','n']);
-    else if(item.consumable)out.push([consumableText(item)+' Ячейки — во вкладке «Отряд».','n']);
-    else if(item.kind&&item.kind!=='gear')out.push(['Пока лежит в сумке; можно продать торговцу.','n']);
+    if(item.kind==='gear'&&!canEquipQuestGear(hero,item))out.push(['Не для вашего класса','r']);
+    else if(item.kind==='gear'&&!gearSlotReady(item))out.push(['Нельзя надеть','r']);
+    else if(item.kind==='gear'&&item.weaponType&&!item.shield&&item.slot==='offhand'&&!canDualWield(hero))out.push(['Требуется «Бой двумя оружиями»','r']);
+    else if(item.consumable)out.push([consumableText(item),'n']);
     const idle=item.kind==='gear'&&(item.effects||[]).filter(effect=>effect.idle).length; /* эффекты, которым в бою нет места (scripts/build_item_bonuses.py) */
-    if(idle)out.push([idle===item.effects.length?'В бою пока не работает: особый эффект.':'В бою пока не работает часть особых эффектов.','n']);
+    if(idle)out.push([idle===item.effects.length?'Особый эффект не действует':'Часть эффектов не действует','n']);
     return out;
   }
   function questLootRow(hero,item,count,radio){
@@ -134,7 +144,6 @@
     const current=resolveQuestGear(hero,key),turn=document.getElementById('q-turn');
     if(options.length){
       const title=document.createElement('h4');title.textContent=options.length>1?'Выбери одну награду':'Предметная награда';section.append(title);
-      const note=document.createElement('p');note.className='hint';note.textContent=options.length>1?'Можно взять любую. Что твой класс не носит — красным, такую вещь можно продать торговцу.':'Предмет попадёт в сумку, не надевается автоматически.';section.append(note);
       for(const item of options){
         let radio=null;
         if(options.length>1){radio=document.createElement('input');radio.type='radio';radio.name='elwynn-quest-gear';radio.checked=!!current&&current.id===item.id;radio.disabled=qState(key)!==2;radio.setAttribute('aria-label',item.name);radio.onchange=()=>{const y=document.querySelector('#jd .q-body')?.scrollTop||0;if(selectQuestGear(hero,key,item.id)){renderJournal();const q=document.querySelector('#jd .q-body');if(q)q.scrollTop=y;}};}
@@ -205,7 +214,7 @@
   }
   function bagsSoldNews(hero) {
     if (!hero.bagsSold) return;
-    tvToast('Вещей-сумок в игре больше нет. Сумки из твоего мешка проданы: ' + hero.bagsSold[0] + ' шт., ' + moneyHtml(hero.bagsSold[1]) + '.', 9000);
+    tvToast('Сумки проданы: ' + hero.bagsSold[0] + ' шт., ' + moneyHtml(hero.bagsSold[1]), 9000);
     delete hero.bagsSold; save();
   }
   function bagItemCount(hero, item) {
@@ -220,6 +229,7 @@
     if (!hero.items || typeof hero.items !== 'object' || Array.isArray(hero.items)) hero.items = {};
     hero.items[id] = total; return true;
   }
+  function takeInventoryItem(hero, id, count) { const left = inventoryCount(hero.items, id) - count; if (left > 0) hero.items[id] = left; else delete hero.items[id]; }
   /* Продажа count штук из сумки (владелец 2026-12-12: из стака продаётся сразу сколько нужно, не по одной). Надетые копии не продаются. */
   function sellInventoryItem(hero, id, count) {
     if (typeof vendorSavePending === 'boolean' && vendorSavePending) return false;
@@ -227,8 +237,7 @@
     if (!hero || S.hero !== hero || !item || !Number.isSafeInteger(item.price) || item.price <= 0 || !Number.isSafeInteger(n) || n < 1 || n > bagItemCount(hero, item)) return false;
     const money = S.money + item.price * n;
     if (!Number.isSafeInteger(money)) return false;
-    const left = inventoryCount(hero.items, id) - n;
-    if (left) hero.items[id] = left; else delete hero.items[id];
+    takeInventoryItem(hero, id, n);
     S.money = money; keepSold(hero, id, n, item.price * n); return true;
   }
   /* Выкуп, как в Classic (VMaNGOS Player.h BUYBACK_SLOT 69–81, Player.cpp AddItemToBuyBackSlot, ItemHandler.cpp HandleBuybackItem): 12 последних
@@ -314,12 +323,13 @@
     return gearBetterKeys(hero, item).filter(function (key) { return key === 'offhand' ? !(gearItemIn(hero, 'mainhand') || {}).twoHand : !(key === 'mainhand' && item.twoHand && gearItemIn(hero, 'offhand')); })
       .map(function (key) { return [key, worth(key)]; }).sort(function (a, b) { return a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0; }).map(function (x) { return x[0]; })[0] || null;
   }
-  /* Хлам — серые вещи (качество 0 Classic) с ценой. Серое снаряжение лучше надетого остаётся (владелец 2026-12-26), спорное — тоже, столько штук, сколько ячеек. Надетое (bagItemCount), вещи заданий (их нет в gearItems) и стоящее в ячейках остаются;
-     сырьё — ткань, руда, кожа — в Classic белое и сюда не попадает. */
+  /* Хлам — серые вещи (качество 0 Classic) с ценой, а пока профессий нет, и рецепты с сырьём (craft: класс вещи Classic 9, 5 и 7, scripts/build_item_classes.py;
+     владелец 2026-12-26); сырьё, которое в Classic просит ещё не сданное задание игры (quests), остаётся. Серое снаряжение лучше надетого остаётся (владелец 2026-12-26), спорное — тоже, столько штук, сколько ячеек. Надетое (bagItemCount), вещи заданий (их нет в gearItems) и стоящее в ячейках остаются. */
   const JUNK_COLOR = '#9d9d9d';
+  /* Вещь ещё нужна герою: стоит в ячейке или её просит ещё не сданное задание. Торговец и аукцион (365) её не берут. */
+  function itemKept(hero, item) { return [].concat(hero.slots || [], hero.meals || []).indexOf(item.id) !== -1 || !(item.quests || []).every(function (k) { return !!hero.q && hero.q[k] === 3; }); }
   function junkItems(hero) {
-    const kept = [].concat(hero.slots || [], hero.meals || []);
-    return gearItems.filter(function (i) { return i.color === JUNK_COLOR && i.price > 0 && !i.questItem && kept.indexOf(i.id) === -1 && bagItemCount(hero, i) > 0; })
+    return gearItems.filter(function (i) { return (i.color === JUNK_COLOR || i.craft) && i.price > 0 && !i.questItem && !itemKept(hero, i) && bagItemCount(hero, i) > 0; })
       .map(function (i) { const count = bagItemCount(hero, i) - gearBetterKeys(hero, i, true).length; return { item: i, count: count, price: i.price * count }; }).filter(function (j) { return j.count > 0; });
   }
   /* Дешёвое продаётся первым: если видов хлама больше 12, в выкупе остаётся самое дорогое. */

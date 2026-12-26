@@ -23,9 +23,9 @@
     }).join('');
     const roles = { tank: 0, heal: 0, dd: 0 }; rows.forEach(function (r) { roles[r.role]++; });
     const warns = [];
-    if (!roles.tank) warns.push('Нет танка: враги бьют тех, кто наносит больше всего урона.');
-    if (!roles.heal) warns.push('Нет лекаря: урон никто не восполнит.');
-    $('pop-c').innerHTML = '<div class="an"><p class="sect">Аналитика отряда</p><p class="hint">Что даёт состав: ' + rows.length + ' героев. Числа как в бою, с учётом уровня.</p>' +
+    if (!roles.tank) warns.push('Нет танка');
+    if (!roles.heal) warns.push('Нет лекаря');
+    $('pop-c').innerHTML = '<div class="an"><p class="sect">Аналитика отряда</p>' +
       '<div class="mets"><div class="met"><small>Живучесть</small><b>' + hpT + '</b></div><div class="met"><small>Урон за удар</small><b>' + dT + '</b></div><div class="met"><small>Лечение</small><b>' + heal + '</b><span>' + 'танки ' + roles.tank + ', лекари ' + roles.heal + ', бойцы ' + roles.dd + '</span></div></div>' +
       '<h4>Герои</h4>' + heroRows + warns.map(function (w) { return '<p class="warn">' + esc(w) + '</p>'; }).join('') + '</div>';
     $('pop').hidden = false;

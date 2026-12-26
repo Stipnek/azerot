@@ -143,8 +143,10 @@
     if (u.stats) u.stats.heal += eff;
     emit(st, { t: 'heal', src: u.id, tgt: u.id, amt: eff, crit: false, hot: false, fx: 'Камень здоровья' }); log(st, u.name + ': «Камень здоровья» — +' + eff + ' здоровья', 'good');
   }
-  /* Камень души: погибший герой встаёт в конце хода, в котором погиб (step, 170) — здоровье и мана ранга (мана — в единицах игры героя). */
+  /* Камень души: погибший герой встаёт в конце хода, в котором погиб (step, 170) — здоровье и мана ранга (мана — в единицах игры героя).
+     Погибли все — враги ушли, бой проигран, камень цел: встать с ним или отпустить дух, игрок решает в итогах (187; владелец 2026-12-26). */
   function warlockSoulstones(st) {
+    if (!st.heroes.some(function (u) { return u.hp > 0 && !u.pet && !u.dummy; })) return;
     st.heroes.forEach(function (u) {
       const ss = u.soulstone; if (!ss || u.hp > 0 || u.pet || u.dummy) return;
       if (u.chan) chanStop(st, u, true); /* смерть обрывает канал (Classic): поднятый герой его не продолжает */

@@ -52,6 +52,13 @@ with sync_playwright() as p:
         k=pg.evaluate('''()=>{const l=document.getElementById('bn-l'),i=document.querySelector('#bn-por img');return {skull:l.classList.contains('skull'),txt:l.textContent,bg:l.style.backgroundImage.slice(0,26),por:i?i.src:''}}''')
         assert k['skull'] and k['txt']=='' and k['bg'].startswith('url("data:image/webp'), ('level 17 vs hero 4: skull', k)
         assert k['por'] and k['por']!=pg.evaluate("()=>window.__goldPor||''"), k
+        # a rare enemy: the silver dragon; a rare elite and a boss: the golden one (TargetFrame_CheckClassification of 1.12.1); the silver is not left to the next boss
+        look=lambda k,n:(pg.evaluate("(k)=>window.__bs(k)",k),pg.wait_for_function("(n)=>document.getElementById('bn-n').textContent===n",arg=n,timeout=30000),pg.wait_for_function("()=>{const i=document.querySelector('#bossbar.on .wtf-img');return i.complete&&i.naturalWidth===768}"),pg.evaluate("()=>[document.querySelector('#bossbar .wtf-img').src,document.querySelector('#bossbar .wtf').getAttribute('aria-label'),document.querySelectorAll('.tok.boss').length]"))[-1]
+        gold=pg.evaluate("()=>document.querySelector('#bossbar .wtf-img').src"); rare=look('rare_thuros','Турос Ловкорук'); assert rare[0]!=gold and rare[1:]==['Редкий враг',0], rare[1:]
+        pg.wait_for_timeout(300); c=pg.evaluate("()=>{const b=e=>document.querySelector(e).getBoundingClientRect(),f=b('#bossbar .wtf-hp'),t=b('.tok.foe .tc'),i=b('#bossbar .wtf-img');return {over:!(f.bottom<=t.top||f.right<=t.left||t.right<=f.left),left:i.left,right:innerWidth-i.right}}"); assert not c['over'] and c['left']>=0 and c['right']>=0, c
+        Path('test-results').mkdir(exist_ok=True); pg.screenshot(path=f'test-results/rare-frame-{name}.png')
+        elite=look('rare_noble',pg.evaluate("()=>Battle.ENEMIES.rare_noble.name")); assert elite[0]==gold and elite[1:]==['Редкий враг',0], elite[1:]; pg.screenshot(path=f'test-results/rare-elite-frame-{name}.png')
+        boss=look('goldtooth','Фикс'); assert boss[0]==gold and boss[1:]==['Босс',1], boss[1:]
         assert not err, err
         print('ok',name,r)
         ctx.close()

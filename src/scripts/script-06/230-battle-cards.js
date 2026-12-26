@@ -12,6 +12,7 @@
       case 'remorse': return 'шанс крита следующего удара +' + pc(f.amt || 0);
       case 'taunt': return 'бьёт того, кто спровоцировал';
       case 'shield': return 'поглощает урон';
+      case 'fpulse': return 'жжёт всех, кто вплотную';
       case 'spellreflect': return 'отражает заклинания (' + pc(f.chance || 1) + ')';
       case 'spellcrit': return 'шанс крита заклинаний +' + pc(f.amt || 0); /* друид 1.12 (script-05/223) */
       case 'natgrace': return 'следующее заклинание читается на 0,5 с быстрее';

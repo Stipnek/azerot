@@ -37,6 +37,9 @@ AREA = {'elwynn': 12, 'redridge': 44, 'westfall': 40, 'lochmodan': 38, 'duskwood
 WMO = {'stockade': (723, -1), 'stock_targorr': (723, 2815), 'stock_ward': (723, 7267), 'stock_hamhock': (723, 2821), 'stock_thredd': (723, 2822),
        'dm_rhahk': (500, 203), 'dm_sneed': (500, 246), 'dm_mast': (500, 246), 'dm_gilnid': (500, 214), 'vancleef': (500, 210)}
 
+# Music that belongs to no area: the spirit runs to its body (script-06/187) -> ZoneMusic of the client, sound records 3820 and 3821. The ambience is the zone's.
+STATE = {'spirit': 36}
+
 
 def main(folder, build):
     rd = lambda t: list(csv.DictReader(open(Path(folder) / (t + '.csv'), encoding='utf-8')))
@@ -62,6 +65,10 @@ def main(folder, build):
         s, m = amb[whole['AmbienceID']], mus[a['ZoneMusic']]; mood = m['SetName'].replace('Zone-', '')
         zones[zone] = {'area': area, 'name': a['AreaName_lang'], 'day': kit(s['AmbienceID_0']), 'night': kit(s['AmbienceID_1']), 'music': mood}
         both = [kit(m['Sounds_0']), kit(m['Sounds_1'])]
+        music[mood] = {'day': both[0], 'night': both[1], 'all': list(dict.fromkeys(both[0] + both[1]))}
+    for state, row in STATE.items():
+        m = mus[str(row)]; mood = m['SetName'].split(' (')[0]; both = [kit(m['Sounds_0']), kit(m['Sounds_1'])]
+        zones[state] = {'zoneMusic': row, 'day': [], 'night': [], 'music': mood}
         music[mood] = {'day': both[0], 'night': both[1], 'all': list(dict.fromkeys(both[0] + both[1]))}
     # the game already has every track of these two moods (OWN_MUSIC of script-03, az-a1..7 = 53492..53494 and 53680..53683)
     take = {}

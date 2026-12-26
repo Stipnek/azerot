@@ -106,7 +106,7 @@ def run(browser, label, viewport):
         # an empty slot: its name and what fits from the bag
         slot('head').click()
         expect(tip).to_contain_text('Голова')
-        expect(tip).to_contain_text('В сумке нет подходящих вещей.')
+        expect(tip).to_contain_text('В сумке нет подходящих вещей')
         # a bag item: tooltip, the fitting slot glows, «Надеть» equips, «Снять» takes it off
         bag.filter(has=page.locator('xpath=self::*[@data-gear-slot="feet"]')).click()
         expect(slot('feet')).to_have_class(__import__('re').compile(r'\bfit\b'))

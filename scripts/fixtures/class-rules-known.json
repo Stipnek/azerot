@@ -565,6 +565,8 @@
   "cast:companion:hunter:30:feign": "LIVE-BATTLE",
   "cast:main:rogue:subt:20:rupture": "LIVE-BATTLE",
   "cast:main:warlock:destro:15:healthfunnel": "LIVE-BATTLE",
-  "cast:companion:warlock:destro:15:healthfunnel": "LIVE-BATTLE"
+  "cast:companion:warlock:destro:15:healthfunnel": "LIVE-BATTLE",
+  "cast:main:warlock:aff:23:healthfunnel": "SOULSTONE-CHOICE",
+  "cast:main:warlock:demo:23:healthfunnel": "SOULSTONE-CHOICE"
  }
 }

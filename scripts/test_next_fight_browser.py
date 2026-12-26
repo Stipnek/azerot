@@ -1,5 +1,5 @@
 """Owner 2026-12-24: «кнопку „Следующий бой“ делай» and experience «как в классике». After a victory with goals left the summary offers the next
-fight at once (goal progress goes on), after the last goal only the map, after a defeat «Ещё раз»; the summary tells the experience the hero
+fight at once (goal progress goes on), after the last goal only the map, after a defeat only the map; the summary tells the experience the hero
 got in this fight, not the reward of the quest. Walking to a place for the first time gives its Classic experience once, kept in the save; a new
 level just before a fight shows its windows on the map after the fight, not over it. Built game (preview/index.html), synthetic save, test-only hook."""
 import functools
@@ -76,8 +76,8 @@ try:
         assert pg.evaluate('()=>window.__nf.prog()') == 4 and buttons[0] == 'Следующий бой', 'the goals go on in the next fight'
         pg.locator('#nextfight').click()
         got, foes, text, buttons = fight(False)
-        assert buttons == ['Ещё раз', 'На карту'] and got == 0 and 'Опыт за бой' not in text, (buttons, got)
-        pg.evaluate('()=>window.__nf.candles(7)'); pg.locator('#again').click()
+        assert buttons == ['На карту'] and got == 0 and 'Опыт за бой' not in text, (buttons, got)
+        pg.evaluate('()=>window.__nf.candles(7)'); pg.locator('#back').click(); pg.locator('[data-walkskip]').click(); pg.wait_for_function("()=>!document.querySelector('#mapui .wcap')"); pg.evaluate('()=>window.__nf.start()')
         got, foes, text, buttons = fight(True)
         assert buttons == ['На карту'] and 'Задание выполнено' in text, ('the last goal: no next fight', buttons)
         pg.locator('#back').click(); pg.wait_for_function("()=>document.getElementById('battle').hidden")

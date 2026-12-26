@@ -75,14 +75,14 @@
     window.addEventListener('resize', function () { if (!$('wmsheet').hidden) wmApply(); });
   })();
   /* Дорога через земли, которых в игре ещё нет (LINKS.way): герой идёт по карте мира с той же скоростью, что и по карте зоны.
-     Полёт (308) — тот же путь: speed — во сколько раз быстрее ходьбы, icon — значок у героя. */
+     Полёт (308) — тот же путь: speed — во сколько раз быстрее ходьбы, icon — значок у героя, link.len — ярды от старта у каждой точки way. */
   function walkContinent(leg, done) {
     if (S.trip && S.trip.skip) { done(); return; }
     const way = leg.back ? leg.link.way.slice().reverse() : leg.link.way, xs = way.map(function (p) { return p[0]; }), ys = way.map(function (p) { return p[1]; });
     wmOpen(); $('wmsheet').classList.add('walking');
-    const vp = $('wm-vp'), me = $('wm-me'), len = [0];
+    const vp = $('wm-vp'), me = $('wm-me'), len = leg.link.len || [0];
     if (leg.icon) { me.querySelectorAll('.me-form').forEach(function (el) { el.remove(); }); me.insertAdjacentHTML('beforeend', '<span class="me-flight">' + leg.icon + '</span>'); }
-    for (let i = 1; i < way.length; i++) len.push(len[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], (way[i][1] - way[i - 1][1]) * 2));
+    if (!leg.link.len) for (let i = 1; i < way.length; i++) len.push(len[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], (way[i][1] - way[i - 1][1]) * 2));
     const x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
     wmFocus(Math.max(1, Math.min(4, 70 / (x1 - x0 + 1), vp.clientHeight / vp.clientWidth * 35 / (y1 - y0 + 1))), [(x0 + x1) / 2, (y0 + y1) / 2]);
     $('wm-map').insertAdjacentHTML('beforeend', '<svg class="wm-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + way.join(' ') + '"/></svg>');
@@ -103,8 +103,8 @@
   function polyRender() {
     const c = S.polyCfg;
     const chip = function (attr, val, label, on) { return '<button class="pchip" ' + attr + '="' + val + '" aria-pressed="' + on + '">' + label + '</button>'; };
-    let h = '<h3>Полигон Штормграда</h3><p class="hint">Тренировочный бой без наград: отряд берётся тот, что сейчас.</p>';
-    h += '<p class="sect">Манекен</p><div class="prow">' + Object.keys(POLY_MODE).map(function (k) { return chip('data-pmode', k, gameIcon(POLY_MODE[k][0]) + ' ' + POLY_MODE[k][1], c.mode === k); }).join('') + '</div><p class="hint">' + esc(POLY_MODE[c.mode][2]) + '</p>';
+    let h = '<h3>Полигон Штормграда</h3>';
+    h += '<p class="sect">Манекен</p><div class="prow">' + Object.keys(POLY_MODE).map(function (k) { return chip('data-pmode', k, gameIcon(POLY_MODE[k][0]) + ' ' + POLY_MODE[k][1], c.mode === k); }).join('') + '</div>';
     h += '<p class="sect">Уровень манекена</p><div class="prow">' + POLY_LV.map(function (l) { return chip('data-plevel', l, l, c.level === l); }).join('') + '</div>';
     if (c.mode === 'dps') h += '<p class="sect">Цели</p><div class="prow">' + chip('data-pcount', 1, 'Одна цель', c.count === 1) + chip('data-pcount', 3, 'Три цели', c.count === 3) + '</div>';
     if (c.mode === 'heal') h += '<p class="sect">Урон по манекену</p><div class="prow">' + Object.keys(POLY_PAT).map(function (k) { return chip('data-ppat', k, POLY_PAT[k], c.pattern === k); }).join('') + '</div>';
@@ -156,7 +156,7 @@
     const f0 = function (v) { return Math.round(v).toLocaleString('ru-RU'); };
     let body = '';
     if (T.mode === 'dps') body = '<div class="pscroll"><table class="ptab"><tr><th>Герой</th><th>В секунду</th><th>Пик за 30 с</th><th>Первая минута</th><th>Крит</th><th>Δ</th></tr>' + rows.filter(function (r) { return r.total > 0 || r.role !== 'heal'; }).map(function (r) { return '<tr><td>' + classBadge(r.cls,r.spec || (r.key ? r.key.split('.')[1] : null)) + ' ' + esc(r.name) + '<br><small>' + esc(r.specName) + '</small></td><td>' + perSec(r.avg) + '</td><td>' + perSec(r.peak) + '</td><td>' + perSec(r.first10) + '</td><td>' + Math.round(r.crit * 100) + '%</td>' + delta(r.key, r.avg) + '</tr>'; }).join('') + '</table></div>';
-    else if (T.mode === 'heal') body = '<div class="pscroll"><table class="ptab"><tr><th>Герой</th><th>Лечение</th><th>В секунду</th><th>Перелечено</th><th>Δ</th></tr>' + rows.filter(function (r) { return r.heal > 0 || r.role === 'heal'; }).map(function (r) { return '<tr><td>' + classBadge(r.cls,r.spec || (r.key ? r.key.split('.')[1] : null)) + ' ' + esc(r.name) + '<br><small>' + esc(r.specName) + '</small></td><td>' + f0(r.heal) + '</td><td>' + perSec(r.healAvg) + '</td><td>' + Math.round(r.overPct * 100) + '%</td>' + delta(r.key, r.healAvg) + '</tr>'; }).join('') + '</table></div><p class="pnote">Манекен погиб раз: <b>' + st.dummyDeaths + '</b> (после смерти воскресает).</p>';
+    else if (T.mode === 'heal') body = '<div class="pscroll"><table class="ptab"><tr><th>Герой</th><th>Лечение</th><th>В секунду</th><th>Перелечено</th><th>Δ</th></tr>' + rows.filter(function (r) { return r.heal > 0 || r.role === 'heal'; }).map(function (r) { return '<tr><td>' + classBadge(r.cls,r.spec || (r.key ? r.key.split('.')[1] : null)) + ' ' + esc(r.name) + '<br><small>' + esc(r.specName) + '</small></td><td>' + f0(r.heal) + '</td><td>' + perSec(r.healAvg) + '</td><td>' + Math.round(r.overPct * 100) + '%</td>' + delta(r.key, r.healAvg) + '</tr>'; }).join('') + '</table></div><p class="pnote">Манекен погиб раз: <b>' + st.dummyDeaths + '</b></p>';
     else body = '<div class="pscroll"><table class="ptab"><tr><th>Герой</th><th>Принято урона</th><th>В секунду</th><th>Состояние</th></tr>' + rows.map(function (r) { return '<tr><td>' + classBadge(r.cls,r.spec || (r.key ? r.key.split('.')[1] : null)) + ' ' + esc(r.name) + '<br><small>' + esc(r.specName) + '</small></td><td>' + f0(r.taken) + '</td><td>' + perSec(r.taken / r.turns) + '</td><td>' + (r.dead ? 'погиб' : 'жив') + '</td></tr>'; }).join('') + '</table></div>';
     const crow = rows.filter(function (r) { return r.total > 0; });
     const chart = T.mode === 'dps' ? polyChart(crow) + '<div class="pleg">' + crow.map(function (r) { return '<span><i style="background: var(--c-' + r.cls + ')"></i>' + esc(r.name) + '</span>'; }).join('') + '</div>' : '';

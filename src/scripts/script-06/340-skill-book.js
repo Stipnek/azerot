@@ -34,7 +34,7 @@
     const autoRow = Array.from(box.querySelectorAll('li')).find(function (li) { const s = li.querySelector('.scd'); return s && s.textContent === 'автоатака'; });
     list.push({ id: 'auto', tab: 'main', name: A.name, icon: wowIcon(A), available: true, meta: 'автоатака',
       text: autoRow ? bookRowText(autoRow) : 'По скорости оружия, ' + Math.round(B.AUTO_MULT * 100) + '% атаки' + (A.hits > 1 ? ', в ' + A.hits + ' удара' : '') + '.',
-      when: 'Сама, по скорости оружия. Бесплатно.' });
+      when: '' });
     box.querySelectorAll('li[data-skill], li[data-integrated-skill], li[data-neutral-skill]').forEach(function (li) {
       const id = li.dataset.skill || li.dataset.integratedSkill || li.dataset.neutralSkill, d = B.SKILLS[id]; if (!d) return;
       const e = B.skillBook.entry(cls, id) || {}, available = li.dataset.available === 'true', t = li.textContent;
@@ -54,11 +54,11 @@
       const name = b.textContent, off = /opacity/.test(li.getAttribute('style') || '');
       const lvl = (li.textContent.match(/с (\d+) ур\./) || [])[1]; /* владелец 2026-12-06: у закрытой пассивки (ауры паладина) уровень открытия брался как undefined */
       list.push({ id: 'p' + list.length, tab: 'passive', name: name, icon: bookIcon(li) || '✦', available: !off, meta: off ? (lvl ? 'с ' + lvl + ' ур.' : '') : 'пассивно', unlock: lvl ? Number(lvl) : null,
-        text: bookRowText(li), when: 'Действует сама, весь бой.' });
+        text: bookRowText(li), when: '' });
     });
     const race = isMain ? S.hero && S.hero.race : (tavRec(k) || {}).race, rd = race && B.RACES[race];
     if (rd) {
-      list.push({ id: 'race-passive', tab: 'race', name: rd.passive.name, icon: wowIcon(rd.passive), available: true, meta: 'пассивно · ' + rd.name, text: racePassText(race, cls, spec), when: 'Действует сама, весь бой.' });
+      list.push({ id: 'race-passive', tab: 'race', name: rd.passive.name, icon: wowIcon(rd.passive), available: true, meta: 'пассивно · ' + rd.name, text: racePassText(race, cls, spec), when: '' });
       if (rd.active) { const d = B.SKILLS[rd.active], e = B.skillBook.entry(cls, rd.active) || {};
         list.push({ id: rd.active, tab: 'race', name: d.name, icon: wowIcon(d), available: true, meta: rd.name, cost: bookCost(cls, bookSpec, rd.active), text: d.text, when: B.skillBook.when(cls, bookSpec, rd.active, neutral), classic: e.classic || '' }); }
     }
@@ -68,11 +68,6 @@
     if (k !== 'me' || armsLoadout('me').neutralTraining === true || !$('battle').hidden) return false;
     const tree = talentTrees().find(function (t) { return talentLive(t); });
     return !!tree && talentState(tree).budget > 0;
-  }
-  function bookTalentsHtml(k) {
-    if (k !== 'me') return '<p class="hint">Спутник распределяет таланты сам, по своей линии развития.</p>';
-    const lv = hLevel('me'), launch = armsLoadout('me').neutralTraining === true ? '' : talentLauncher();
-    return launch || '<p class="hint">' + (lv < SPEC_LEVEL ? 'Таланты откроются на ' + SPEC_LEVEL + ' уровне.' : 'Ветка талантов этого класса появится позже.') + '</p>';
   }
   function bookSpecHtml(k) {
     /* Владелец 2026-12-04: выбор специализации — в шапке вкладки «Умения» (те же карточки и каст, что в «Отряде»), не в «Герое». */
@@ -86,7 +81,7 @@
     const talents = bookHasTalents(k), tab = bookTab[k] === 'talents' && !talents ? 'all' : bookTab[k] || 'all', all = bookEntries(k);
     const tabs = BOOK_TABS.filter(function (t) { return t[0] !== 'talents' || talents; }).map(function (t) { const n = t[0] === 'talents' ? 0 : t[0] === 'all' ? all.length : all.filter(function (e) { return e.tab === t[0]; }).length;
       return '<button type="button" class="ui-tab" data-book-tab="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + t[1] + (n ? ' <small>' + n + '</small>' : '') + '</button>'; }).join('');
-    const tiles = tab === 'talents' ? bookTalentsHtml(k) : (function () {
+    const tiles = tab === 'talents' ? talentLauncher() : (function () {
       const rows = tab === 'all' ? all.map(function (e, i) { return [e, i]; }).sort(function (a, b) { return BOOK_ORDER[a[0].tab] - BOOK_ORDER[b[0].tab] || a[1] - b[1]; }).map(function (a) { return a[0]; }) : all.filter(function (e) { return e.tab === tab; });
       if (!rows.length) return '<p class="hint">Пока пусто.</p>';
       return '<ul class="az-book-grid">' + rows.map(function (e) {
@@ -99,7 +94,7 @@
   function bookCardHtml(k, id) {
     const e = bookEntries(k).find(function (x) { return x.id === id; }); if (!e) return '';
     return '<header class="az-book-card-h"><span class="az-book-ic" aria-hidden="true">' + e.icon + '</span><div><h2>' + esc(e.name) + '</h2><p class="hint">' + esc([e.available ? e.meta : '', e.cost].filter(Boolean).join(' · ')) + '</p></div></header>' +
-      (e.available ? '' : '<p class="hint">' + (e.talent ? 'Талант: ряд открывается на ' + e.unlock + ' уровне. ' + (k === 'me' ? (bookHasTalents(k) ? 'Взять — вкладка «Таланты» этой книги.' : '') : 'Спутник возьмёт его сам по своей линии.') : e.unlock ? 'Откроется на ' + e.unlock + ' уровне.' : 'Пока не открыто.') + '</p>') + (e.charge ? '<p class="hint"><b>Заряд боями:</b> ' + esc(fightChargeText(k, e.id)) + '. После применения нужно ' + e.charge.need + (e.charge.need < 5 ? ' боя' : ' боёв') + ', чтобы снова было готово.</p>' : '') + '<h3>У нас</h3><p>' + esc(e.text || '') + '</p><h3>Когда применяет</h3><p>' + esc(e.when || '—') + '</p>' +
+      (e.available ? '' : '<p class="hint">' + (e.talent ? 'Талант · ряд с ' + e.unlock + ' ур.' : e.unlock ? 'Откроется на ' + e.unlock + ' уровне' : 'Недоступно') + '</p>') + (e.charge ? '<p class="hint">' + esc(fightChargeText(k, e.id)) + '</p>' : '') + '<h3>У нас</h3><p>' + esc(e.text || '') + '</p>' + (e.when ? '<h3>Когда применяет</h3><p>' + esc(e.when) + '</p>' : '') +
       (e.classic ? '<p class="az-book-classic"><small>В WoW Classic: ' + esc(e.classic) + '</small></p>' : '');
   }
   function bookDialog(id) {

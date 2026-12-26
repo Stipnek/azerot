@@ -2,6 +2,7 @@
      и засад. Правила Classic (чтение, перезарядка) — src/core/hearth.js (B.hearth). hero.hearth = { home, used }. Это умение героя, а не вещь: места в сумке
      не занимает, продать его нельзя. Дом назначают там, где в Classic есть трактирщик: таверна (rest: inn) или город (rest: city), но не вход в подземелье
      и не земля Орды — герои у нас из Альянса. S.hearth — идущее чтение: { hero, start, timer }. */
+  const HEARTH_SOUND = 'item:6948'; /* звуки заклинания камня 8690 (175) */
   function cleanHearth(h) { return B.hearth.clean(h); }
   function hearthPlace(k) {
     const p = PLACES[k]; if (!p || !p.rest || ZONES[p.z].side === 'horde') return false;
@@ -40,28 +41,30 @@
     const html = mapSideHtml(); if (side._html !== html) { side.innerHTML = html; side._html = html; }
     if (cast && !S.hearth) cast.remove(); else if (!cast && S.hearth) $('mapui').insertAdjacentHTML('beforeend', hearthCastHtml());
   }
-  function hearthStop() { if (!S.hearth) return; clearTimeout(S.hearth.timer); S.hearth = null; hearthDraw(); }
+  function hearthStop() { if (!S.hearth) return; clearTimeout(S.hearth.timer); S.hearth = null; soundRelease('hearth'); hearthDraw(); }
   function hearthTap() {
     if (S.hearth) { hearthStop(); return; }
     const home = hearthHome(), left = hearthLeft();
     if (left || S.hero.at === home) {
-      tvToast('Камень возвращения<br>Дом: ' + esc(hearthName(home)) + (S.hero.at === home ? ' — вы здесь.' : '.') + (left ? ' Готов через ' + hearthWait(left) + '.' : '') + ' Сменить дом можно в другой таверне.', 5000); hearthDraw(); return;
+      tvToast('Камень возвращения<br>Дом: ' + esc(hearthName(home)) + (S.hero.at === home ? ' — вы здесь.' : '.') + (left ? ' Готов через ' + hearthWait(left) + '.' : ''), 5000); hearthDraw(); return;
     }
     if (!hearthFree()) return;
     S.hearth = { hero: S.hero, start: performance.now(), timer: setTimeout(hearthDone, B.hearth.CAST) };
+    soundHold('hearth', HEARTH_SOUND, 'precast', B.hearth.CAST);
     hearthDraw();
   }
   function hearthDone() {
     const cast = S.hearth; if (!cast) return; hearthStop();
     if (cast.hero !== S.hero || !hearthFree()) return;
     const home = hearthHome(); if (S.hero.at === home || !B.hearth.use(S.hero.hearth, Date.now())) { hearthDraw(); return; }
+    spellSound(HEARTH_SOUND, 'cast'); spellSound(HEARTH_SOUND, 'impact');
     restNow(); /* отдых за время до переноса считается по старому месту */
     S.qsel = null; standAt(home); renderMap(); mapZoomStep(0); xpBarRefresh(); zoneIntro(PLACES[home].z); /* без exploreHere: перенос не открывает место */
   }
   function hearthSetHome() {
     if (!hearthFree() || !hearthPlace(S.hero.at)) return;
     hearthHome(); S.hero.hearth.home = S.hero.at; save(); hearthDraw();
-    tvToast('Новый дом: ' + esc(hearthName(S.hero.at)) + '.<br>Сюда вернёт камень возвращения.');
+    tvToast('Новый дом: ' + esc(hearthName(S.hero.at)) );
   }
   document.addEventListener('click', function (ev) {
     if (S.hearth && ev.target.closest('button, a, input, select, summary') && !ev.target.closest('[data-hearth], [data-hearth-stop], [data-hearth-now], [data-mz]')) hearthStop();

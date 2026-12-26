@@ -52,7 +52,7 @@ try:
             assert got['n'] >= 7 and not got['bad'], (size, got)
         fight(URL + '?testspeed=256')
         assert pg.locator('[data-speed="4"]').get_attribute('aria-pressed') == 'true', 'the chosen speed is kept in the save'
-        pg.locator('#rnext, #again').first.wait_for(timeout=120000)
+        pg.locator('#rnext, #back').first.wait_for(timeout=120000)
         for size, bad in screens('result', RESULT):
             assert not bad, (size, bad)
         assert not errors, errors

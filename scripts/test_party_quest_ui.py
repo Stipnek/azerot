@@ -117,7 +117,7 @@ try:
                 page.locator('#jd .az-quest-rewards input[type="radio"]').last.check()
                 assert page.locator('#q-turn').is_enabled()
                 open_quest(page,'tutorial_hire')
-                assert 'гарантированный спутник' in page.locator('#jd .az-quest-rewards').inner_text()
+                assert page.locator('#jd .az-quest-rewards > p').inner_text()=='Спутник'
                 checks.append('Actual quest panels: no party strip/enemy-stat block, preserved counters/giver/group action, grouped item rewards, explicit Hogger choice and onboarding reward override')
                 assert not errors,errors
             finally:

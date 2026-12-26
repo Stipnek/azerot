@@ -91,7 +91,7 @@
   }
   function emptyZoneHtml(Z) {
     const other = Object.keys(ZONES).filter(function (z) { return z !== Z && zoneHas(z); });
-    return '<h3>' + (Z === 'elwynn' ? 'Все квесты сданы' : 'Здесь пока тихо') + '</h3><p>' + (Z === 'elwynn' ? 'Сюжет Элвиннского леса пройден: сданные квесты с карты исчезают.' : 'В этой зоне нет доступных заданий. Они откроются по сюжету.') + (other.length ? ' Новые задания ждут: ' + other.map(function (z) { return esc(ZONES[z].name); }).join(', ') + ' (кнопка «Карта мира» на карте).' : '') + '</p>';
+    return '<h3>' + (Z === 'elwynn' ? 'Все квесты сданы' : 'Здесь пока тихо') + '</h3>' + (other.length ? '<p>Задания: ' + other.map(function (z) { return esc(ZONES[z].name); }).join(', ') + '</p>' : '');
   }
   function pnz(pl) { const p = PLACES[pl], z = S.mapZ || viewZone(); return p.name + (p.z !== z ? ' (' + ZONES[p.z].name + ')' : ''); }
   /* Предыстория зоны: показывается один раз при первом входе. */
@@ -202,7 +202,7 @@
     c.explored[at] = 1;
     const xp = giveXp({ explore: p.explore, size: 1 }).main;
     syncLevel(); save();
-    if (xp || flight) tvToast('Открыто: ' + esc(p.name) + (xp ? '<br>+' + xp + ' опыта' : '') + (flight ? '<br>Отсюда можно летать на грифонах' : ''));
+    if (xp || flight) tvToast('Открыто: ' + esc(p.name) + (xp ? '<br>+' + xp + ' опыта' : '') + (flight ? '<br>Новая точка полёта' : ''));
   }
   /* Кружок мейна идёт по дорогам к месту pl. stopFrac > 0: остановиться на этой доле пути (засада). Пропустить путь — только кнопкой
      «Пропустить» (владелец 2026-12-11: касание карты, чтобы её подвинуть, пропускало путь, и квест начинался раньше, чем герой дошёл).

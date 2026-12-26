@@ -21,7 +21,7 @@
       const bonus=rarity.n+' · +'+Math.round(tavBonus(g)*100)+'% к комплекту';b.title=bonus;b.dataset.rarity=String(row.rarity);
       b.setAttribute('aria-label',heroName(row.key)+', '+row.level+' уровень, '+rarity.n+', +'+Math.round(tavBonus(g)*100)+'% к комплекту, '+row.stars+' звёзд');list.append(b);
     }
-    if(!rows.length)list.textContent='Нет свободных полученных спутников под выбранные фильтры.';
+    if(!rows.length)list.textContent='Нет свободных спутников';
     const controls=document.createElement('div');controls.className='az-buttons';
     function selectControl(title,data,entries,current,change){const label=document.createElement('label'),select=document.createElement('select');label.append(title+' ');select.setAttribute('aria-label',title);select.setAttribute(data,'');for(const [value,text] of entries){const option=document.createElement('option');option.value=String(value);option.textContent=text;select.append(option);}select.value=current;select.onchange=()=>{change(select.value);azCandidates();azPick.querySelector('['+data+']')?.focus();};label.append(select);controls.append(label);}
     selectControl('Редкость спутника','data-picker-rarity',[['all','Любая редкость'],...RAR.map((r,i)=>[String(i),r.n])],azRarity,value=>{azRarity=value;});
@@ -36,7 +36,7 @@
     const list=azPick.querySelector('.az-candidates');
     const keys=Object.keys(S.hero.tav?.coll||{}).filter(k=>clsOf(k)&&!S.party.includes(k)&&rosterKeys().includes(k)).filter(k=>azRole==='all'||B.specOf(clsOf(k),specKey(k)).role===azRole).sort((a,b)=>hLevel(b)-hLevel(a));
     for(const k of keys){const b=document.createElement('button');b.type='button';b.dataset.candidate=k;const cls=B.CLASSES[clsOf(k)],sp=B.specOf(clsOf(k),specKey(k));b.className='compbag-comp ui-card ui-rare';b.innerHTML='<span class="compbag-portrait">'+classBadge(clsOf(k),specKey(k))+'</span><b class="compbag-level" aria-label="Уровень '+hLevel(k)+'">'+hLevel(k)+'</b><strong>'+esc(heroName(k))+'</strong><small>'+esc(cls.name+' · '+sp.name)+'</small><span class="compbag-stars">'+esc(starsTxt(tavRec(k).k))+'</span>';list.append(b);}
-    if(!keys.length)list.textContent=azRole==='all'?'Нет свободных полученных спутников.':'Нет свободных спутников этой роли.';
+    if(!keys.length)list.textContent='Нет свободных спутников';
   }
   function azOpen(i,trigger){if(i<1)return;azSlot=i;azRole='all';azRarity='all';azSort='level';azReturn=trigger;azCandidates();azPick.showModal();}
   azPick.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-close'))return azPick.close();if(b.dataset.role){azRole=b.dataset.role;azCandidates();azPick.querySelector('[aria-pressed=true]')?.focus();return;}

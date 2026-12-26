@@ -8,12 +8,14 @@ const battle = table(L.source('src/scripts/script-06.txt'), 'BATTLE_SOUND'), pla
 const EV = ['swing', 'swingCrit', 'flesh', 'chain', 'plate', 'fleshCrit', 'chainCrit', 'plateCrit', 'blockMetal', 'parryMetal', 'parryWood'];
 for (const [kind, w] of Object.entries(D.weapons)) for (const e of EV) { assert.deepEqual(battle.weapons[kind][e], w[e], kind + ' ' + e); assert.ok(w[e].length, kind + ' ' + e); w[e].forEach(f => assert.match(battle.files[f], /^data:audio\/ogg;base64,T2dnU/)); }
 for (const s of [D.shots.bow.load, D.shots.bow.fire, D.shots.bow.impact, D.shots.gun.load, D.shots.gun.fire, ...Object.values(D.shots.wand)]) s.forEach(f => assert.ok(battle.files[f], f));
-for (const [z, d] of Object.entries(D.zones)) { assert.ok(place.files[place.zones[z].day] && place.files[place.zones[z].night], z); assert.equal(place.zones[z].day, d.day[0]); assert.equal(place.zones[z].night, d.night[0]); }
+for (const [z, d] of Object.entries(D.zones).filter(([z]) => z !== 'spirit')) { assert.ok(place.files[place.zones[z].day] && place.files[place.zones[z].night], z); assert.equal(place.zones[z].day, d.day[0]); assert.equal(place.zones[z].night, d.night[0]); }
 // Every place of the game sounds (owner 2026-12-24): a new zone or dungeon without its row of AREA (scripts/build_classic_battle_sounds.py) fails here.
 const fs = require('node:fs'), path = require('node:path'), audio = L.source('src/scripts/script-03.txt'), html = L.source('src/template.html');
 const literal = name => new Function('return ' + new RegExp('const ' + name + '=(\\{.*?\\});', 'm').exec(audio)[1])(), own = literal('OWN_MUSIC'), names = literal('zoneNames');
 const tag = i => { const m = new RegExp('id="az-a' + i + '"[^>]*src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_(\\w{64})__"').exec(html); return !!m && fs.statSync(path.join(__dirname, '../src/html-assets', m[1] + '.b64')).size > 1e5; };
 const B = L(), places = [...require('../src/generated/quest-data.json').zones.map(z => z.key), ...Object.keys(B.DUNGEONS), 'stormwind'];
+// The spirit runs to its body to the music of the client's records 3820 and 3821 (ZoneMusic 36, one track by day and by night); the ambience stays the zone's.
+assert.deepEqual(place.zones.spirit, { music: 'GhostMusic' }); assert.deepEqual(place.music.GhostMusic, { day: [53519], night: [53519] }); assert.match(place.files[53519], /^data:audio\/mpeg;base64,/);
 for (const z of places) {
   const row = place.zones[z]; assert.ok(row, z + ': no ambience and music. Add it to AREA of scripts/build_classic_battle_sounds.py and run it (docs/PLAN.md, rule 12)'); assert.ok(names[z], z + ': no name in zoneNames of script-03');
   for (const t of ['day', 'night']) {

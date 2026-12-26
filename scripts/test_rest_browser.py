@@ -37,7 +37,7 @@ with sync_playwright() as p:
     # 48 hours in the tavern: 30% of the level, half of it is the bonus; elsewhere a quarter; the cap
     enter(hero(), [48, 0]); left = int(need * .3 / 2); assert bar.inner_text().endswith(' · отдых +%d' % left), (bar.inner_text(), left); assert 'rested' in bar.get_attribute('class') and bar.locator('em.mark').count() == 1
     box, em = bar.bounding_box(), bar.locator('em').bounding_box(); assert abs(em['x'] + em['width'] - box['x'] - box['width'] * (3000 / need + .3)) < 3, (box, em)
-    pg.screenshot(path=str(OUT / 'map-phone.png')); bar.click(); assert 'двойной' in pg.locator('#gtoast').inner_text() and 'и когда игра закрыта' in pg.locator('#gtoast').inner_text()
+    pg.screenshot(path=str(OUT / 'map-phone.png')); bar.click(); assert 'двойной' in pg.locator('#gtoast').inner_text()
     enter(hero(at='fedge'), [48, 0]); assert bar.inner_text().endswith('+%d' % int(need * .3 / 8)), bar.inner_text()
     enter(hero(), [9000, 0]); assert bar.inner_text().endswith('+%d' % int(need * .75)) and bar.locator('em.mark').count() == 0, bar.inner_text()
     # the clock turned back: the pool stays

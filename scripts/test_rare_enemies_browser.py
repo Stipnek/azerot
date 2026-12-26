@@ -76,7 +76,7 @@ def check(p, kind, w, h, scale):
     LORD = 'rare_sakrasis'; there = when([LORD]); enter(hero(zone='stranglethorn', at='st_booty'), there); mark(LORD).evaluate('e=>e.click()'); pg.locator('#rare-fight').click()
     while pg.locator('#battle').is_hidden():
         skip = pg.locator('[data-walkskip]'); skip.count() and skip.first.evaluate('e=>e.click()'); pg.wait_for_timeout(50)
-    pg.locator('#again').wait_for(state='visible', timeout=120000); assert 'Поражение' in pg.locator('#result').inner_text() and not saved().get('rares'); pg.locator('#back').click(); assert LORD in marks()
+    pg.locator('#back').wait_for(state='visible', timeout=120000); assert 'Поражение' in pg.locator('#result').inner_text() and not saved().get('rares'); pg.locator('#back').click(); assert LORD in marks()
     # a rare elite is a fight for three; a zone without quests of ours has marks and the window too
     NOBLE = 'rare_narillasanz'; enter(hero(level=40, zone='alterac', at=next(z['entry'] for z in WORLD['zones'] if z['key'] == 'alterac'), party=['me', 'priest', 'mage', 'rogue']), when([NOBLE])); mark(NOBLE).evaluate('e=>e.click()')
     text = ' '.join(pg.locator('#jd').inner_text().split()); assert 'до 3 героев' in text and 'элита' in text and 'Пойдут:' in text, text; shot('elite'); pg.locator('#rare-party').click(); assert pg.locator('#prep').is_visible(); pg.locator('#pick-ok').click(); assert 'Нарилласанз' in pg.locator('#jd h3').inner_text()

@@ -19,7 +19,7 @@ ROOMS = ['dm_mine', 'dm_rhahk', 'dm_johnson', 'dm_sneed', 'dm_mast', 'dm_gilnid'
 def look(pg, lobby):
     text = ' '.join(lobby.inner_text().split()); assert 'Мёртвые копи' in text and '10 основных боёв' in text, text
     lobby.locator('nav button', has_text='Боссы').click(); text = ' '.join(lobby.inner_text().split())
-    assert '2 необязательных' in text and 'встречается в 20% походов' in text and 'Эдвин ван Клиф 21 ур.' in text and "Рак'Зор 19 ур." in text, text
+    assert '2 необязательных' in text and 'Необязательный · 20%' in text and 'Эдвин ван Клиф 21 ур.' in text and "Рак'Зор 19 ур." in text, text
     lobby.locator('nav button', has_text='Добыча').click(); assert lobby.locator('[data-dm-loot] details').count() == 8, 'loot of the eight bosses only'
 
 SAVED = "()=>JSON.parse(localStorage.getItem('%s')).chars[0]" % KEY

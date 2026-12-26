@@ -30,10 +30,10 @@ function party(cls, spec, L, size, gear) {
   for (const [c, s] of [['mage', 'fire'], ['rogue', 'combat'], ['hunter', 'mm']]) if (out.length < size) add(c, s); // a tank or a healer brings three damage dealers
   return out;
 }
-const goalList = (q, cap, solo) => { // prepareQuestEnemies: solo takes the kinds in turn, a group quest fills them in order
-  const left = q.goals.map(g => g.foes), a = [];
-  if (solo) for (let r = 0; a.length < cap && left.some(n => n > 0); r++) { const i = r % left.length; if (left[i] > 0) { a.push(q.goals[i].enemy); left[i]--; } }
-  else q.goals.forEach((g, i) => { for (; left[i] > 0 && a.length < cap; left[i]--) a.push(g.enemy); });
+const goalList = (q, cap, solo) => { // prepareQuestEnemies: solo takes the kinds in turn, a group quest asks B.questFoes
+  const left = q.goals.map(g => g.foes), a = [], e = B.ENCOUNTERS[q.k];
+  if (!solo) return B.questFoes.group(e, e.enemies, q.goals.map(g => [g.enemy]), left, kinds => kinds[0]);
+  for (let r = 0; a.length < cap && left.some(n => n > 0); r++) { const i = r % left.length; if (left[i] > 0) { a.push(q.goals[i].enemy); left[i]--; } }
   return a;
 };
 function fight(key, enemies, heroes, seed) {
@@ -93,7 +93,7 @@ for (const cls of CLS) for (const spec of Object.keys(B.CLASSES[cls].specs)) {
     if (L < S10 && spec !== B.CLASSES[cls].def) continue;
     const mates = party(cls, spec, L, e.size, RUNS ? DUNGEON_GEAR : GEAR), by = {}; let win = 0, lost = 0;
     for (let s = 0; s < N; s++) {
-      const list = q.goals ? goalList(q, solo ? q.k === 'rr_menace' ? 1 : 1 + s % SOLO_PACK : e.elite ? 2 : 5, solo) : null, r = fight(q.k, list, mates, s * 7919 + 13), n = (list || e.enemies).length;
+      const list = q.goals ? goalList(q, solo ? q.k === 'rr_menace' ? 1 : 1 + s % SOLO_PACK : 0, solo) : null, r = fight(q.k, list, mates, s * 7919 + 13), n = (list || e.enemies).length;
       win += r.win; lost += r.lost; by[n] = by[n] || [0, 0]; by[n][0] += r.win; by[n][1]++;
     }
     rows.push({ k: q.k, z: q.z, L, size: e.size, arrive: arrive[q.k], goals: !!q.goals, cls, spec, win: win / N, lost: lost / N, by, enemies: q.goals ? q.goals.map(g => g.enemy) : e.enemies });

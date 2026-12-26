@@ -1,6 +1,6 @@
   /* Полёты на грифонах (план 2.3): «Город» → «Полёты» — список известных точек с ценой; нажал — герой с отрядом летит. Правила — src/core/flights.js (B.flights),
      точки и цены Classic — B.flightPaths (scripts/build_flight_paths.py). hero.flights = { место: 1 } — известные точки. Полёт показан как дорога через чужие
-     земли (walkContinent, 200) со скоростью грифона. Деньги и новое место — одной записью при посадке: закрыл игру в пути — герой с деньгами там, откуда улетал. */
+     земли (walkContinent, 200) со скоростью грифона, по изгибам Classic (B.flights.curve). Деньги и новое место — одной записью при посадке: закрыл игру в пути — герой с деньгами там, откуда улетал. */
   function cleanFlights(known) { return known && typeof known === 'object' && !Array.isArray(known) ? B.flights.clean(known, B.flightPaths.points) : undefined; }
   /* Известные точки. Поля ещё нет (новый герой, старое сохранение): столица своей расы и места, где герой точно был, — открытые места,
      дом камня возвращения, взятые и сданные там задания. */
@@ -25,15 +25,15 @@
   function flightMaster(k) { return B.flightPaths.points[k].npc + ', ' + hearthName(k); }
   function flightRow(r) {
     const p = PLACES[r.place], over = r.route ? r.route.stops.slice(1, -1) : [], poor = r.route && r.route.cost > S.money;
-    const note = !r.route ? 'сначала дойди пешком: ' + hearthName(r.need) : poor ? 'не хватает денег' : over.length ? 'через ' + over.map(hearthName).join(', ') : '';
+    const note = !r.route ? 'не открыт: ' + hearthName(r.need) : poor ? 'не хватает денег' : over.length ? 'через ' + over.map(hearthName).join(', ') : '';
     return '<button type="button" class="ui-card flight-row" data-fly="' + r.place + '"' + (r.route && !poor ? '' : ' disabled') + '><span><b>' + esc(hearthName(r.place)) + '</b><small>' + esc(ZONES[p.z].name + (note ? ' · ' + note : '')) + '</small></span>' + (r.route ? '<span class="flight-cost">' + moneyHtml(r.route.cost) + '</span>' : '') + '</button>';
   }
   function flightRender() {
     const from = flightFrom(), here = from === S.hero.at, known = flightKnown(), points = B.flightPaths.points;
     const rows = B.flights.list(points, B.flightPaths.paths, known, from), rest = Object.keys(points).filter(function (k) { return !known[k] && k !== from; });
-    $('flightbody').innerHTML = '<h3>Полёты</h3><p class="hint">' + (here ? esc(flightMaster(from)) + '. Куда летим?' : 'Сначала дойдём до ближайшего укротителя грифонов: ' + esc(flightMaster(from)) + '.') + ' Деньги: ' + moneyHtml(S.money) + '</p>'
-      + (rows.length ? '<div class="flight-list">' + rows.map(flightRow).join('') + '</div>' : '<p>Лететь пока некуда: нужны две точки.</p>')
-      + (rest.length ? '<p class="hint">Новая точка открывается, когда герой дойдёт до укротителя грифонов. Ещё не открыты: ' + rest.map(function (k) { return esc(hearthName(k)); }).join(', ') + '.</p>' : '');
+    $('flightbody').innerHTML = '<h3>Полёты</h3><p class="hint">' + (here ? '' : 'Идти к: ') + esc(flightMaster(from)) + ' · ' + moneyHtml(S.money) + '</p>'
+      + (rows.length ? '<div class="flight-list">' + rows.map(flightRow).join('') + '</div>' : '<p>Лететь некуда</p>')
+      + (rest.length ? '<p class="hint">Не открыты: ' + rest.map(function (k) { return esc(hearthName(k)); }).join(', ') + '</p>' : '');
   }
   function flightOpen() {
     if (!elwynnGatherFree() || S.trip) return;
@@ -49,16 +49,29 @@
     travel(from, function () { flightLearn(from); flightTake(from, to, !!(trip && trip.skip)); }, flightMaster(from));
     trip = S.trip;
   }
+  /* Крылья грифона в полёте: взмахи и парение звучат в те мс, что записаны в анимации его полёта в клиенте (mounts, 175). Возвращает остановку. */
+  function flightSound() {
+    const fly = SPELL_SOUND.mounts.gryphon.fly, all = fly.reduce(function (a, x) { return a + x.frequency; }, 0);
+    let x, left = 0, timers = [], voice = null;
+    const next = function () {
+      if (left < 1) { let r = Math.random() * all; x = fly.find(function (y) { r -= y.frequency; return r < 0; }) || fly[0]; left = x.repeat[0] + Math.floor(Math.random() * (x.repeat[1] - x.repeat[0] + 1)); }
+      left--; timers = [setTimeout(next, x.ms)];
+      ['flap', 'glide'].forEach(function (e) { (x[e] || []).forEach(function (ms) { timers.push(setTimeout(function () { voice = spellSound('mount:gryphon', e, 5) || voice; }, ms)); }); });
+    };
+    next();
+    return function () { timers.forEach(clearTimeout); soundStop(voice, 0.4); };
+  }
   function flightTake(from, to, skip) {
     const r = B.flights.route(B.flightPaths.paths, flightKnown(), from, to);
-    if (!r || r.cost > S.money) { renderMap(); tvToast(r ? 'На полёт не хватает денег.' : 'Туда отсюда не долететь.'); return; }
+    if (!r || r.cost > S.money) { renderMap(); tvToast(r ? 'Не хватает денег' : 'Туда не долететь'); return; }
     const land = function () {
       restNow(); /* отдых за время до полёта считается по старому месту */
       S.money -= r.cost;
       crossZone(to, function () { renderHead(); mapZoomStep(0); zoneIntro(PLACES[to].z); });
     };
     if (skip || matchMedia('(prefers-reduced-motion: reduce)').matches) { land(); return; }
-    walkContinent({ speed: B.flights.SPEED, icon: gameIcon('flight'), link: { name: 'Летим: ' + hearthName(to), yards: r.yards, way: r.stops.map(function (k) { return B.flightPaths.points[k].at; }) } }, land);
+    const quiet = flightSound(), c = B.flights.curve(B.flightPaths, r.stops);
+    walkContinent({ speed: B.flights.SPEED, icon: gameIcon('flight'), link: { name: 'Летим: ' + hearthName(to), yards: c.len[c.len.length - 1], way: c.way, len: c.len } }, function () { quiet(); land(); });
   }
   $('flightsheet').addEventListener('click', function (ev) {
     if (ev.target.id === 'flightsheet' || ev.target.closest('#flightclose')) { flightClose(); return; }

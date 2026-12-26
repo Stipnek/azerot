@@ -48,6 +48,21 @@ def shield_block(iid):
     if str(iid) not in _shield_block:
         raise SystemExit(f'shield {iid} is not in {SHIELD_BLOCK.relative_to(ROOT)}')
     return _shield_block[str(iid)]['block']
+
+
+# Recipes (class 9) and raw materials (5 reagents, 7 trade goods) of item_template 1.12, scripts/build_item_classes.py.
+ITEM_CLASSES = ROOT / 'scripts/data/classic-item-classes.json'
+_craft = None
+
+
+def craft_item(iid, it):
+    """A recipe, or a raw material without a use of its own: a sharpening stone or a scope is used, not only worked."""
+    global _craft
+    if _craft is None:
+        _craft = {i: int(k.split(':')[0]) for k, ids in json.loads(ITEM_CLASSES.read_text(encoding='utf-8'))['classes'].items() for i in ids}
+    return _craft.get(iid) == 9 or iid in _craft and not any(e['kind'] == 'use' for e in it.get('effects', []))
+
+
 STATUS = {'game': 'в игре', 'import': 'перенести', 'cut': 'не нужен', 'later': 'позже', 'class': 'классовый (D24)', 'doubt': 'решает владелец'}
 GAME_FIELDS = {'k', 'classic', 'need', 'minLevel', 'new', 'quest', 'enc', 'gather', 'escort', 'note'}
 GATHER_OPTIONAL = {'guard', 'guarded'}  # 2026-12-10: guarded nodes (Nek'rosh's Gambit): the first click on a node always fights its guard
@@ -71,7 +86,7 @@ GATHER_MSG = {'accept', 'pick', 'arrive', 'stop', 'pend', 'busy', 'saveFail', 'b
 CLASSIC_FIELDS = {'id', 'title', 'level', 'status', 'key', 'why'}
 CREATURES = ROOT / 'src/generated/classic-creatures.json'  # enemy key -> Classic creature
 AMBUSH_MAX = 3  # escort waves and guards fight as a road ambush: 1-3 enemies (owner 2026-12-12; 300-ambush-quest-state-xp.js)
-GROUP_WAVE_MAX = 5  # waves of a group quest: as many as in a group quest fight (QUEST_GROUP_PACK, 030-quest-progress.js)
+GROUP_WAVE_MAX = 5  # waves of a group quest: as many as in a group quest fight (GROUP, src/core/quest-foes.js)
 # LOOT-01 (owner 2026-12-10, docs/OPEN-WORK.md): every Classic reward item; no shirts or tabards (3); health and mana
 # potions are back (owner 2026-12-12, STAT-01 decision 16: they go into the two consumable slots);
 # elixirs, scrolls and other enhancers are buff items (5; they work from LOOT-02); food, recipes and other items go to the
@@ -177,8 +192,8 @@ def check(zones, snaps, new=False):
         for k, p in zones[z]['places'].items():
             if isinstance(m, dict) and p.get('z') != m.get('key'):
                 errors.append(f'{z}: place {k}: z must be the zone key {m.get("key")}')
-            if not PLACE_KEYS <= set(p) <= PLACE_KEYS | {'label', 'edge', 'svc', 'area', 'rest', 'sellers'} or p.get('svc', 'tavern') not in ('tavern', 'poly') or p.get('rest', 'inn') not in ('inn', 'city') or not {'gear'} <= set(p.get('sellers', {'gear': 'x'})) <= {'gear', 'food'} or not all(isinstance(p[f], (int, float)) for f in ('x', 'y', 'lx', 'ly')) or not 0 <= p['x'] <= 100 or not 0 <= p['y'] <= 100:
-                errors.append(f'{z}: place {k}: needs {sorted(PLACE_KEYS)} (and optional label, edge, svc: tavern|poly, area: the Classic area, rest: inn|city, sellers: gear and optional food), x and y in 0..100')
+            if not PLACE_KEYS <= set(p) <= PLACE_KEYS | {'label', 'edge', 'svc', 'area', 'rest', 'sellers', 'auctioneer'} or p.get('svc', 'tavern') not in ('tavern', 'poly') or p.get('rest', 'inn') not in ('inn', 'city') or not {'gear'} <= set(p.get('sellers', {'gear': 'x'})) <= {'gear', 'food'} or not all(isinstance(p[f], (int, float)) for f in ('x', 'y', 'lx', 'ly')) or not 0 <= p['x'] <= 100 or not 0 <= p['y'] <= 100:
+                errors.append(f'{z}: place {k}: needs {sorted(PLACE_KEYS)} (and optional label, edge, svc: tavern|poly, area: the Classic area, rest: inn|city, sellers: gear and optional food, auctioneer), x and y in 0..100')
         for r in zones[z]['roads']:
             way = r[2] if isinstance(r, list) and len(r) == 3 else []
             if not (isinstance(r, list) and len(r) in (2, 3) and all(isinstance(x, str) for x in r[:2])) or not (
@@ -391,6 +406,9 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
             d['escort'] = g['escort']
         if per_quest and k in per_quest:
             d['loot'] = per_quest[k]
+        for need in numbers.get(str(g.get('classic')), {}).get('needs', []):  # a thing the quest asks for in Classic is no junk until the quest is done
+            if (item := (items or {}).get(need.get('item'))) and item.get('craft') and k not in item.setdefault('quests', []):
+                item['quests'].append(k)
         quests[k] = d
         if value is not None:  # 0 is a real Classic reward (657: the quest gives no experience)
             xp[k] = value
@@ -488,6 +506,8 @@ def loot_item(iid, it):
     use = consumable(iid, it, kind)
     if use:
         d['consumable'] = use
+    if kind != 'gear' and craft_item(iid, it):
+        d['craft'] = True  # no professions yet: junk for the merchant (junkItems in script-06/020)
     d['price'] = it.get('sellPrice', 0)
     return d
 
@@ -597,6 +617,12 @@ def vendor_items():
     return items()
 
 
+def auction_items():
+    """Items the auction is to sell (scripts/build_auction_items.py, made of the database); nothing sells or drops them yet."""
+    from build_auction_items import auction_items as items  # that module reads this one
+    return items()
+
+
 def loot_report(game, classic, rewards, per_quest, items, cut):
     used = {i for r in per_quest.values() for i in r['choice'] + [f[0] for f in r['fixed']]}
     items = {i: d for i, d in items.items() if i in used}  # quest rewards only: the dungeon loot is in docs/loot/deadmines.md
@@ -671,7 +697,7 @@ def main(argv):
     rewards = json.loads((ROOT / 'src/quests/classic/rewards.json').read_text(encoding='utf-8'))
     loot_path = ROOT / 'src/quests/loot.json'
     zones_loot = json.loads(loot_path.read_text(encoding='utf-8')) if loot_path.exists() else {}
-    loot_errors, per_quest, items, cut, coins = loot(game, zones_loot, rewards, {**rare_items(), **vendor_items(), **world_items(), **dungeon_items()})
+    loot_errors, per_quest, items, cut, coins = loot(game, zones_loot, rewards, {**auction_items(), **rare_items(), **vendor_items(), **world_items(), **dungeon_items()})
     if loot_errors:
         raise SystemExit('Quest machine checks failed:\n' + '\n'.join(loot_errors))
     data, xp, fight_data = build(game, classic, enemies, places, roads, per_quest, items, world, links, coins, bag_prices(rewards))

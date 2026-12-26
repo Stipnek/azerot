@@ -1,7 +1,7 @@
 (function flightsCore() {
   /* Полёты на грифонах (план 2.3). Правила Classic, источники — docs/evidence/flight-paths-2026-12-26/README.md: точка известна, когда герой дошёл до
      укротителя грифонов (столицу своей расы он знает сразу); летят только через известные точки; цена — сумма прямых перелётов.
-     paths: [откуда, куда, ярды, медь]; без цены перелёт не продаётся. known: { место: 1 }. */
+     paths: [откуда, куда, ярды по прямой, медь, изгиб]; без цены перелёт не продаётся. Пересадки выбираются по прямой, летят по изгибу. known: { место: 1 }. */
   const FLY = 32, RUN = 7; /* ярдов в секунду: PLAYER_FLIGHT_SPEED и baseMoveSpeed MOVE_RUN сервера */
   /* Поле героя: только места, где есть точка. */
   function clean(known, points) {
@@ -21,6 +21,22 @@
     }
     return null;
   }
+  /* Как летит грифон: точки маршрута клиента (TaxiPathNode). На пересадке не садится: сходит с первого изгиба в точке in и входит во второй в точке out
+     (data.turns, taxi_path_transitions сервера; нет строки — предпоследняя и вторая, Player.cpp ActivateTaxiPathTo). { way: [x %, y %], len: ярды от старта }; percent — ярдов в 1% картинки. */
+  function curve(data, stops) {
+    const paths = data.paths, turns = data.turns, way = [], len = [];
+    const gap = function (a, b) { return Math.hypot((a[0] - b[0]) * data.percent[0], (a[1] - b[1]) * data.percent[1]); }; let first = 0;
+    for (let i = 1; i < stops.length; i++) {
+      const c = paths.find(function (p) { return p[0] === stops[i - 1] && p[1] === stops[i]; })[4], next = stops[i + 1];
+      const turn = !next ? [c.length - 1, 0] : turns[stops[i - 1] + ' ' + stops[i] + ' ' + next] || [c.length - 2, 1];
+      for (let k = first; k <= turn[0]; k++) {
+        const n = len.length, step = !n ? 0 : k > first ? c[k][2] - c[k - 1][2] : gap(way[n - 1], c[k]);
+        way.push([c[k][0], c[k][1]]); len.push(n ? len[n - 1] + step : 0);
+      }
+      first = turn[1];
+    }
+    return { way: way, len: len };
+  }
   /* Известные точки, кроме from, ближние первыми: { place, route }; route: null — путь лежит через точку, которой герой ещё не знает (need). */
   function list(points, paths, known, from) {
     const all = {}; Object.keys(points).forEach(function (k) { all[k] = 1; });
@@ -29,5 +45,5 @@
       return { place: k, route: r, need: r || !over ? null : over.stops.find(function (s) { return s !== from && !known[s]; }), yards: over ? over.yards : Infinity };
     }).sort(function (a, b) { return !a.route - !b.route || a.yards - b.yards; });
   }
-  return Object.freeze({ SPEED: FLY / RUN, clean: clean, route: route, list: list });
+  return Object.freeze({ SPEED: FLY / RUN, clean: clean, route: route, curve: curve, list: list });
 })()

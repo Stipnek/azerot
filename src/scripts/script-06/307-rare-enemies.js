@@ -44,7 +44,7 @@
     S.enc = key;
     $('jd').innerHTML = '<h3>' + esc(e.name) + '</h3><p class="q-sub"><span>Уровень ' + lvBadge(e.level, e.elite) + ' · Редкий враг, ' + (e.size === 1 ? '1 герой' : 'до ' + e.size + ' героев') + '</span></p>'
       + '<div class="q-body"><p class="qw"><i>' + gameIcon('fight') + '</i> Где: ' + esc(e.place) + '</p>' + (e.size === 1 ? '' : '<p class="qw" id="q-who"><i>' + gameIcon('group') + '</i> Пойдут: ' + fightersText(battleParty()) + '</p>')
-      + '<p>Появляется здесь лишь иногда. После победы вернётся не скоро.</p>' + undeadNote(e)
+      + undeadNote(e)
       + '<section class="az-quest-rewards" aria-label="Что даст победа"><h4>За победу</h4><p>' + (xp ? xp + ' опыта' : 'опыта нет') + (coins ? ', от ' + moneyHtml(coins[0]) + ' до ' + moneyHtml(coins[1]) : '') + '</p>'
       + (loot.length ? '<p>Может выпасть:</p><div class="ui-items">' + loot.map(function (l) { return azItemReceiptHtml(l.item, 1, true); }).join('') + '</div>' : '') + '</section></div>'
       + '<div class="row">' + (e.size === 1 ? '' : '<button class="btn" id="rare-party">Сменить состав</button>') + '<button class="go" id="rare-fight">Напасть</button></div>';

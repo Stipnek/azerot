@@ -28,6 +28,18 @@ ok('a weapon in each hand, as in creature_equip_template', () => {
   assert.equal(KEYS.filter(k => own[k].offhand).sort().join(), 'rare_battlemaster,rare_butcher,rare_galgosh,rare_gnawbone,rare_rohh,rare_singer,rare_thuros,rare_zalas');
   for (const k of KEYS) if (own[k].weapon) assert.ok(arms[k].main, k); else assert.ok(!(arms[k] || {}).main, k);
 });
+ok('skills under their Russian client names, every one with its picture; what the engine cannot play is left out', () => {
+  const D = B.enemySkills.DATA, own = read('src/generated/rare-enemies.json').skills, name = k => own.enemies[k].skills.filter(s => s.spell).map(s => D.spells[s.spell].nameRu);
+  for (const [id, s] of Object.entries(own.spells)) { assert.match(s.nameRu, /^[А-ЯЁ]/, id); assert.ok(fs.existsSync(__dirname + '/../src/assets/icons/' + s.icon + '.jpg'), id + ' ' + s.icon); }
+  assert.ok(name('rare_muad').includes('Шок')); assert.ok(name('rare_naraxis').includes('Паутина Нараксиса')); assert.ok(name('rare_ressan').includes('Грохот')); assert.ok(name('rare_leechwidow').includes('Яд смертоносной пиявки'));
+  assert.deepEqual(KEYS.filter(k => own.enemies[k].skills.some(s => s.spell === 2601)).length, 2, 'Fire Shield III: Lo\'Grosh and the second bearer');
+});
+ok('Muad really casts Shock; damage ends Sleep and Crystal Flash (auraInterruptFlags), not the spells without that flag', () => {
+  const D = B.enemySkills.DATA, wakes = id => D.spells[id].effects.find(e => e.type === 'stun').breakOnDamage; assert.equal(wakes(700), true); assert.equal(wakes(5106), true); assert.equal(wakes(6253), false);
+  const st = B.createBattle({ encounter: 'rare_muad', level: 10, main: 'warrior', seed: 7, party: [{ cls: 'warrior', spec: 'arms', level: 10, main: true, race: 'human' }] }); st.enemies[0].hp = st.enemies[0].maxHp = 1e6; st.heroes[0].hp = st.heroes[0].maxHp = 1e6;
+  const seen = []; for (let i = 0; i < 60; i++) seen.push(JSON.stringify(B.step(st) || ''), JSON.stringify(st.log || '')); assert.match(seen.join(), /Шок/);
+});
+ok('no item of a rare enemy is a question mark', () => { for (const k of KEYS) for (const [id] of B.rollEnemyLoot(k, () => 0)) if (WORLD.items[id]) assert.notEqual(WORLD.items[id].icon, 'inv_misc_questionmark', id); assert.deepEqual(Object.keys(WORLD.items).filter(i => WORLD.items[i].icon === 'inv_misc_questionmark'), []); });
 ok('a rare is worth an ordinary enemy of its level, a rare elite twice as much', () => {
   for (const k of KEYS) { const L = B.ENCOUNTERS[k].level, xp = B.xpFor(L, B.ENCOUNTERS[k]); assert.equal(xp, (L * 5 + 45) * (B.rares[k].elite ? 2 : 1), k); }
 });

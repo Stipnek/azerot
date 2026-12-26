@@ -71,5 +71,5 @@ for(const id of ids){const item=vm.runInContext('gearItems.find(i=>i.id==='+id+'
 assert.deepEqual([D.quests.ef_escape.loot.fixed,D.quests.wt_goods1.loot.fixed],[[[118,5]],[[929,5]]]);
 for(const cut of [2575,3342])assert.equal(D.items[cut],undefined,'cut by the owner: '+cut);
 for(const q of Object.values(D.quests))if(q.loot){assert.ok(q.loot.choice.length!==1);for(const id of q.loot.choice.concat(q.loot.fixed.map(x=>x[0])))assert.ok(D.items[id],id);}
-assert.ok(source.includes('    renderQuestGear(k);'));assert.ok(source.includes("if(!canEquipQuestGear(h,item))reasons.push('Ваш класс не может носить этот предмет.');"));
+assert.ok(source.includes('    renderQuestGear(k);'));assert.ok(/blocked=[^;]*\|\|!canEquipQuestGear\(h,item\)[^;]*;\s*if\(blocked\)for\(const b of buttons\)b\.disabled=true;/.test(source),'a thing of another class cannot be put on');assert.ok(source.includes("if(item.kind==='gear'&&!canEquipQuestGear(hero,item))out.push(['Не для вашего класса','r']);"));
 console.log('Quest receipts (LOOT-01): Classic choice and fixed rewards, all-or-nothing grants, '+classes+' classes with Hogger choices, Classic proficiencies, all Classic slots and two-hand rules, catalogue of '+ids.length+' items. DOM clicks and real saves still need browser checks.');

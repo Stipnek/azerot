@@ -32,25 +32,22 @@
       taken.push(spare.id); return spare.id;
     }).slice(0, B.CONSUMABLES.slots[dungeon ? 'dungeon' : 'battle']);
   }
-  /* Обычная еда и вода: ячейки «После боя» (186); в подземелье без мага — ещё и второй отдых (dungeonSupplies, 180). */
-  function mealText(i) { return 'Раненые ' + (i.restores === 'mana' ? 'пьют её' : 'едят её') + ' сами после боя, пока идёшь или ждёшь; новый бой прервёт. В подземелье без мага — для второго отдыха.'; }
   /* Почему вещь нельзя вставить; пусто — можно. */
   function consumableWhy(i, meal) {
-    if (i.questItem) return 'В ячейку нельзя: это предмет задания.';
-    if (meal) return i.restores !== meal || !i.meal ? 'В эту ячейку идёт обычная ' + (meal === 'mana' ? 'вода.' : 'еда.') : (i.requiredLevel || 1) > hLevel('me') ? 'Нужен уровень ' + i.requiredLevel + '.' : '';
-    if (i.meal) return 'Это обычная ' + (i.restores === 'mana' ? 'вода: её ставят' : 'еда: её ставят') + ' в ячейку «После боя».';
-    if (!i.consumable) return 'В ячейку нельзя: ' + (i.kind === 'gear' ? 'это снаряжение.' : i.kind !== 'food' ? 'это не расходник.' : 'сюда идут зелья, свитки и еда с усилением.');
+    if (i.questItem) return 'Предмет задания';
+    if (meal) return i.restores !== meal || !i.meal ? meal === 'mana' ? 'Только вода' : 'Только еда' : (i.requiredLevel || 1) > hLevel('me') ? 'Нужен уровень ' + i.requiredLevel + '.' : '';
+    if (i.meal) return 'Только «После боя»';
+    if (!i.consumable) return 'Не расходник';
     if ((i.requiredLevel || 1) > hLevel('me')) return 'Нужен уровень ' + i.requiredLevel + '.';
-    if (i.consumable.mana && !i.consumable.health && !(B.classic.mana(S.hero.cls, hLevel('me'), 0) > 0)) return 'У героя нет маны.';
+    if (i.consumable.mana && !i.consumable.health && !(B.classic.mana(S.hero.cls, hLevel('me'), 0) > 0)) return 'У героя нет маны';
     return '';
   }
-  /* Когда и как вещь сработает — словами игры; что она делает, написано в описании Classic. */
+  /* Когда вещь сработает — в нескольких словах; что она делает, написано в описании Classic. */
   function consumableText(i) {
     const u = i.consumable, pct = Math.round(B.CONSUMABLES.below * 100) + '%', hurt = Math.round(B.CONSUMABLES.hurt * 100) + '%';
-    if (u.type === 'potion') return 'Герой выпьет сам, когда ' + (u.health && u.mana ? 'здоровья или маны' : u.health ? 'здоровья' : 'маны') + ' меньше ' + pct + '. Не чаще раза в 2 минуты боя на все зелья.';
-    if (u.type === 'buff') return 'Включится в начале боя: ' + B.consumableStats(u) + ' на ' + B.CONSUMABLES.buffBattles + ' боёв. Пропадает, если герой погиб.' + (u.group.indexOf('scroll:') === 0 ? ' С таким же баффом класса не складывается: действует сильнейший.' : '');
-    return { bomb: 'Герой бросит сам, когда врагов двое и больше.', haste: 'Герой выпьет сам в трудном бою. Только для удара оружием вблизи. Делит восстановление с зельями.',
-      acid: 'Герой применит сам к самому сильному врагу в трудном бою.', blur: 'Герой применит сам, когда здоровья меньше ' + hurt + ': самый сильный враг чаще промахивается.' }[u.effect] + (u.charges ? ' Осталось зарядов: ' + (u.charges - (cleanCharges(S.hero.charges)[i.id] || 0)) + ' из ' + u.charges + '.' : '');
+    if (u.type === 'potion') return 'При ' + (u.health && u.mana ? 'здоровье или мане' : u.health ? 'здоровье' : 'мане') + ' ниже ' + pct;
+    if (u.type === 'buff') return B.consumableStats(u) + ' на ' + battlesWord(B.CONSUMABLES.buffBattles);
+    return { bomb: 'Против двоих и больше', haste: 'В трудном бою, вблизи', acid: 'В трудном бою', blur: 'При здоровье ниже ' + hurt }[u.effect] + (u.charges ? ' · зарядов ' + (u.charges - (cleanCharges(S.hero.charges)[i.id] || 0)) + ' из ' + u.charges : '');
   }
   function battlesWord(n) { return n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'бой' : [2, 3, 4].indexOf(n % 10) !== -1 && [12, 13, 14].indexOf(n % 100) === -1 ? 'боя' : 'боёв'); }
   function liveBuffs() { return cleanBuffs(S.hero && S.hero.buffs).filter(function (b) { return b.left > 0; }); }
@@ -65,14 +62,14 @@
         (i ? '<img src="' + esc(azItemIconSrc(i.icon)) + '" alt="" decoding="async"><small>' + left + '</small>' + (on ? '<i>' + battlesWord(on.left) + '</i>' : '') : '<span aria-hidden="true">+</span>') + '</button>';
     });
     const group = function (from, to, label) { return '<div class="az-con-group"><div>' + cells.slice(from, to).join('') + '</div><span aria-hidden="true">' + label + '</span></div>'; };
-    return (meals ? mealButtons() : '') + group(0, always, 'В любом бою') + group(always, cells.length, 'Только в подземелье');
+    return (meals ? mealButtons() : '') + group(0, always, 'В любом бою') + group(always, cells.length, 'В подземелье');
   }
   function mealButtons() {
     return '<div class="az-con-group"><div>' + mealSlots().map(function (id, n) {
       const i = mealItem(id), left = i ? inventoryCount(S.hero.items, id) : 0;
       return '<button type="button" class="ui-slot az-con-slot' + (i ? left ? '' : ' spent' : ' empty') + '" data-con-slot="' + MEAL_KINDS[n] + '" aria-haspopup="dialog" aria-label="' + esc(i ? i.name + ', в сумке ' + left : 'Пустая ячейка: выбрать ' + (n ? 'воду' : 'еду')) + '">' +
         (i ? '<img src="' + esc(azItemIconSrc(i.icon)) + '" alt="" decoding="async"><small>' + left + '</small>' : '<span aria-hidden="true">+</span>') + '</button>';
-    }).join('') + '</div><span aria-hidden="true">После боя: еда и вода</span></div>';
+    }).join('') + '</div><span aria-hidden="true">После боя</span></div>';
   }
   function slotRow(meals) { return S.hero ? '<div class="az-con"><p class="sect">Расходники</p><div class="az-con-row" role="group" aria-label="Расходники"' + (meals ? ' data-meals' : '') + '>' + slotButtons(meals) + '</div></div>' : ''; }
   function slotPanel(k) { return k !== 'me' || !S.hero ? '' : '<div class="az-spec az-spec-party" data-prep="consumables">' + slotRow(true) + '</div>'; }
@@ -114,11 +111,11 @@
       const no = consumableWhy(c.item, meal); b.dataset.conItem = c.item.id; if (no) { b.classList.add('red'); b.setAttribute('aria-label', b.getAttribute('aria-label') + '. ' + no); }
       b.setAttribute('aria-pressed', String(!!sel && sel.id === c.item.id));
     }, 'Закрыть сумку'));
-    if (!sel) line(any ? 'Нажми на ' + (meal ? 'вещь' : 'расходник') + ', чтобы прочитать, что ' + (meal ? 'она' : 'он') + ' делает.' : meal ? 'В сумке нет обычной ' + (meal === 'mana' ? 'воды' : 'еды') + ' по уровню. Её продаёт торговец.' : 'Расходников в сумке нет. Они выпадают из врагов и даются за задания.', 'n');
+    if (!sel) { if (any) tip.remove(); else line(meal === 'mana' ? 'Воды нет' : meal ? 'Еды нет' : 'Расходников нет', 'n'); }
     else {
       const name = document.createElement('b'); name.textContent = sel.name; name.style.color = sel.color || '#fff'; tip.append(name);
       (sel.effects || []).forEach(function (e) { line((e.kind === 'use' ? 'Использование: ' : e.kind === 'hit' ? 'При попадании: ' : 'Если на персонаже: ') + e.text, 'g'); });
-      line(why || (meal ? mealText : consumableText)(sel), why ? 'r' : 'y');
+      if (why || !meal) line(why || consumableText(sel), why ? 'r' : 'y');
       if (sel.id === inSlot || !why) { const acts = document.createElement('div'); acts.className = 'az-cf-acts'; acts.innerHTML = '<button type="button" class="btn az-equip-action" data-con-put="' + (sel.id === inSlot ? 0 : sel.id) + '">' + (sel.id === inSlot ? 'Убрать из ячейки' : 'Вставить') + '</button>'; tip.append(acts); }
     }
     azGearFit(slotBag); slotBag.querySelector('.az-cb-scroll').scrollTop = scroll;

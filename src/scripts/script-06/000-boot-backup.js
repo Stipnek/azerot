@@ -88,7 +88,7 @@
       });
       const imp = btn('az-save-import', 'Импорт из файла', function () { file.click(); });
       const row = el('div'); row.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px'; row.append(exp, imp, file);
-      box.append(el('p', 'sect', 'Сохранение'), el('p', 'hint', 'При обновлении игры сохранение копируется само; хранятся 3 последние копии. Файл экспорта можно перенести на другое устройство.'), row);
+      box.append(el('p', 'sect', 'Сохранение'), el('p', 'hint', 'Хранятся 3 последние копии.'), row);
       const list = copies(), undo = rec(UNDO);
       const item = function (o, label, id) { const line = el('div'); line.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px'; line.append(el('span', 'hint', label + ' · ' + when(o) + (o.build ? ' · сборка ' + o.build.slice(0, 7) : '') + ' · ' + heroes(o.data)), btn(id, 'Вернуть', function () { if (!parse(o.data)) { say('Копия повреждена. Ничего не изменено.'); return; } if (!ask('Вернуть копию от ' + when(o) + '?')) return; say(apply(o.data) ? 'Копия возвращена, перезапуск…' : 'Не удалось записать сохранение. Ничего не изменено.'); })); box.append(line); };
       if (list.length || undo) box.append(el('p', 'sect', 'Копии'));

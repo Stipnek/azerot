@@ -1,6 +1,6 @@
   /* ===== Полигон Штормграда: манекены для проверки урона, лечения и выживаемости танка ===== */
   const POLY_LV = [10, 20, 30, 40, 50, 60];
-  const POLY_MODE = { dps: ['target', 'Урон', 'манекен не бьёт, ХП не кончаются'], heal: ['heal', 'Лечение', 'в бою только лекари отряда и раненый манекен'], tank: ['tank', 'Танк', 'манекен бьёт танка, смотрим выживаемость'] };
+  const POLY_MODE = { dps: ['target', 'Урон'], heal: ['heal', 'Лечение'], tank: ['tank', 'Танк'] };
   const POLY_PAT = { steady: 'ровный', pulse: 'импульсы', burst: 'всплески' };
   function polyOpen() { S.polyCfg = S.polyCfg || { mode: 'dps', level: 20, count: 1, pattern: 'steady', limit: 30 }; $('polysheet').hidden = false; document.body.classList.add('qlock'); polyRender(); }
   /* ---------- Таверна Штормграда: гача-наём героев (построено 15 ноября) ---------- */
@@ -18,8 +18,7 @@
     $('tav-stones').innerHTML = stonesHtml(t.st);
     $('tav-pull').disabled = !tavernCanFree()&&t.st<PULL_COST;
     $('tav-pull').innerHTML=pullLabel();
-    tavernControls();
-    if (!keep) $('tav-result').innerHTML = res || '<div class="tav-idle ui-panel"><div class="tv-shaker tav-ready-card" aria-label="Закрытая карта призыва Альянса"><div class="tv-card" role="button" tabindex="0" aria-label="Призвать героя"><div class="tv-face tv-back"><img class="alliance-crest" src="data:image/png;base64,__AZEROT_HTML_ASSET_fbdeb4e6c8e2dd3de8587c81a9248dfa42c6fae811dd0c3e27a9d12c057f7506__" alt="Золотой лев Альянса на синем щите" width="1149" height="1464" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(&quot;crest-unavailable&quot;)"><span class="faction-name">АЛЬЯНС</span></div></div></div><p>Нажми на карту или «Призыв героя». Полученного героя добавляй через «+» во вкладке «Отряд».</p></div>';
+    if (!keep) $('tav-result').innerHTML = res || '<div class="tav-idle ui-panel"><div class="tv-shaker tav-ready-card" aria-label="Закрытая карта призыва Альянса"><div class="tv-card" role="button" tabindex="0" aria-label="Призвать героя"><div class="tv-face tv-back"><img class="alliance-crest" src="data:image/png;base64,__AZEROT_HTML_ASSET_fbdeb4e6c8e2dd3de8587c81a9248dfa42c6fae811dd0c3e27a9d12c057f7506__" alt="Золотой лев Альянса на синем щите" width="1149" height="1464" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(&quot;crest-unavailable&quot;)"><span class="faction-name">АЛЬЯНС</span></div></div></div></div>';
     $('tav-coll').textContent = 'Героев в коллекции: ' + Object.keys(t.coll).length;
   }
   /* ---- Анимация призыва: переворот карты, эффекты по редкости, итог, звук, уведомления ---- */
@@ -112,7 +111,7 @@
   function tavPull() {
     if(tavReversePending)return;
     if(tavBusy){tavBusy.skip();return;}
-    if(!tavReady()){tvToast('Недостаточно камней призыва. Нужно '+PULL_COST+'.',2400);return;}
+    if(!tavReady()){tvToast('Не хватает камней призыва',2400);return;}
     const stage=$('tv-stage'),card=stage?.querySelector('.tv-card');
     if(!stage||!card||!stage.classList.contains('flip')||reduced||typeof card.animate!=='function'){tavPullResolved();return;}
     const pending={hero:S.hero,stage,card,animation:null};tavReversePending=pending;
@@ -146,10 +145,10 @@
     const cur = id0 ? t.coll[id0] : null;
     const o = { rar: rar, cls: cls, sp: sp, nm: cur ? cur.n : nm, kind: '', msg: '', k0: cur ? cur.k : 0, r0: cur ? cur.r : rar, k1: 0, r1: rar, gain: 0, id: id0 || null, joined: false };
     if (cur) {
-      if (cur.r >= 4 && cur.k >= 5) { t.st += 25; o.gain = 25; o.kind = 'maxmerge'; o.msg = esc(cur.n) + ' уже Легендарный на пяти звёздах: таверна вернула ' + stonesHtml('+25') + '.'; }
+      if (cur.r >= 4 && cur.k >= 5) { t.st += 25; o.gain = 25; o.kind = 'maxmerge'; }
       else {
-        if (cur.k >= 5 && cur.r < 4) { cur.r++; cur.k = 1; o.kind = 'ascend'; o.msg = esc(cur.n) + ' получил шестой дубль: теперь ' + RAR[cur.r].n.toLowerCase() + '. Новый комплект вещей этой редкости, звёзды — с начала.'; }
-        else { cur.k++; o.kind = 'merge'; o.msg = 'Такой же герой: ' + esc(cur.n) + ' получает +1 ★. ' + (cur.r >= 4 ? (cur.k >= 5 ? 'Это предел.' : '') : cur.k >= 5 ? 'Следующий дубль повысит редкость.' : 'До новой редкости: ' + (6 - cur.k) + ' дубл.') ; }
+        if (cur.k >= 5 && cur.r < 4) { cur.r++; cur.k = 1; o.kind = 'ascend'; }
+        else { cur.k++; o.kind = 'merge'; if (cur.r < 4) o.msg = 'До новой редкости: ' + (6 - cur.k); }
       }
       o.k1 = cur.k; o.r1 = cur.r;
     } else {
@@ -158,8 +157,6 @@
       S.specs[id] = sp;
       S.hero.hxp[id] = 0; /* Новый спутник начинает с 1-го уровня. */
       o.id = id; o.kind = 'new';
-
-      o.msg = 'Новый герой в коллекции. Добавь его через «+» во вкладке «Отряд».';
     }
     save();
     tavReveal(o, s0, t);
@@ -185,7 +182,7 @@
     else if (o.kind === 'merge') tag = '<span class="tv-tag gold">★ ' + o.k0 + ' → ' + o.k1 + '</span>';
     else if (o.kind === 'ascend') tag = '<span class="tv-tag good" style="color:' + RAR[o.r1].c + '">' + RAR[o.r0].n + ' → ' + RAR[o.r1].n + '</span>';
     else tag = '<span class="tv-tag gold">' + stonesHtml('+' + o.gain) + '</span>';
-    host.innerHTML = stage + '<div class="tv-out" id="tv-out">' + tag + '<p>' + o.msg + '</p></div>';
+    host.innerHTML = stage + '<div class="tv-out" id="tv-out">' + tag + (o.msg ? '<p>' + o.msg + '</p>' : '') + '</div>';
     if(o.replay)host.querySelector('.tv-ribbon').textContent='Первый спутник';
     const st = $('tv-stage'), out = $('tv-out');
     const hl = null;

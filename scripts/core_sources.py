@@ -46,6 +46,7 @@ DATA_FILES = {
     'CLASSIC_PETS': 'classic-pets.json',  # scripts/build_classic_data.py (STAT-01 E7 K2: Classic pet bodies and pet spell ranks)
     'RARE_ENEMIES': 'rare-enemies.json',  # scripts/build_rare_enemies.py (rare enemies on the zone maps: places, respawn, bodies, skills, loot)
     'FLIGHT_PATHS': 'flight-paths.json',  # scripts/build_flight_paths.py (gryphons: flight points, direct flights, prices)
+    'AUCTION_GOODS': 'auction-goods.json',  # scripts/build_auction_goods.py (LOOT-02: what the auction trades)
     'CLASSIC_CREATURE_SPELLS': 'classic-creature-spells.json',  # scripts/build_creature_spells.py (Slice 1 step 5: Classic skills of the enemies)
 }
 
@@ -58,7 +59,7 @@ def spell_sounds(root):
         if raw[:4] != b'OggS':
             raise ValueError('Spell sound must be Ogg: ' + name)
         files[name] = 'data:audio/ogg;base64,' + base64.b64encode(raw).decode('ascii')
-    return json.dumps({'skills': table['skills'], 'items': table['items'], 'creatures': table['creatures'], 'files': files}, separators=(',', ':')).encode()
+    return json.dumps({'skills': table['skills'], 'items': table['items'], 'mounts': table['mounts'], 'creatures': table['creatures'], 'files': files}, separators=(',', ':')).encode()
 
 # Classic weapon blows (script-06/175), ambience and zone music (script-03): the tables of scripts/data and only the files they use.
 def sound_files(root, folder, ids):
@@ -84,9 +85,9 @@ def battle_sounds(root):
 
 def place_sounds(root):
     table = json.loads((Path(root) / 'scripts/data/classic-battle-sounds.json').read_text(encoding='utf-8'))
-    zones = {k: {'day': z['day'][0], 'night': z['night'][0], 'music': z['music']} for k, z in table['zones'].items()}
+    zones = {k: {**{time: z[time][0] for time in ('day', 'night') if z[time]}, 'music': z['music']} for k, z in table['zones'].items()}
     music = {mood: {time: [f for f in m[time] if f in m['files']] for time in ('day', 'night')} for mood, m in table['music'].items() if m['files']}
-    files = sound_files(root, 'ambience', {z[time] for z in zones.values() for time in ('day', 'night')})
+    files = sound_files(root, 'ambience', {z[time] for z in zones.values() for time in ('day', 'night') if time in z})
     files.update(sound_files(root, 'music', {f for m in music.values() for ids in m.values() for f in ids}))
     return json.dumps({'zones': zones, 'music': music, 'files': files}, separators=(',', ':')).encode()
 
@@ -130,7 +131,7 @@ def inline_data(data, root):
 
 def inline_core(data, root):
     data = inline_data(data, root)
-    modules = {MARKER: 'ability-progression.js', b'__AZEROT_CORE_TALENTS__': 'talents.js', b'__AZEROT_CORE_WORLD_MAPS__': 'world-maps.js', b'__AZEROT_CORE_ENEMIES__': 'enemies.js', b'__AZEROT_CORE_CLASSIC_STATS__': 'classic-stats.js', b'__AZEROT_CORE_SPELL_FX__': 'spell-fx.js', b'__AZEROT_CORE_RECOVERY__': 'recovery.js', b'__AZEROT_CORE_REST__': 'rest.js', b'__AZEROT_CORE_HEARTH__': 'hearth.js', b'__AZEROT_CORE_ITEM_BONUSES__': 'item-bonuses.js', b'__AZEROT_CORE_RARE_SPAWNS__': 'rare-spawns.js', b'__AZEROT_CORE_SPIRIT__': 'spirit.js', b'__AZEROT_CORE_FLIGHTS__': 'flights.js'}
+    modules = {MARKER: 'ability-progression.js', b'__AZEROT_CORE_TALENTS__': 'talents.js', b'__AZEROT_CORE_WORLD_MAPS__': 'world-maps.js', b'__AZEROT_CORE_ENEMIES__': 'enemies.js', b'__AZEROT_CORE_CLASSIC_STATS__': 'classic-stats.js', b'__AZEROT_CORE_SPELL_FX__': 'spell-fx.js', b'__AZEROT_CORE_RECOVERY__': 'recovery.js', b'__AZEROT_CORE_REST__': 'rest.js', b'__AZEROT_CORE_HEARTH__': 'hearth.js', b'__AZEROT_CORE_ITEM_BONUSES__': 'item-bonuses.js', b'__AZEROT_CORE_RARE_SPAWNS__': 'rare-spawns.js', b'__AZEROT_CORE_SPIRIT__': 'spirit.js', b'__AZEROT_CORE_FLIGHTS__': 'flights.js', b'__AZEROT_CORE_AUCTION__': 'auction.js', b'__AZEROT_CORE_DUNGEON_RUN__': 'dungeon-run.js', b'__AZEROT_CORE_QUEST_FOES__': 'quest-foes.js'}
     for marker, filename in modules.items():
         if marker not in data:
             continue

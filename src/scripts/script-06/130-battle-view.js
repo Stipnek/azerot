@@ -28,9 +28,9 @@
   function portraitRows() {
     const f = $('tokens').getBoundingClientRect(), u = $('cast').offsetHeight && parseFloat(getComputedStyle($('cast')).columnGap) / .6; /* --u в пикселях: просвет полосы каста — .6 */
     if (!u || !f.height) return { hero: [72, 62], foe: [46, 36] };
-    const front = $('cast').getBoundingClientRect().top - f.top - 1.9 * u, boss = st.enemies.some(function (e) { return e.boss; });
+    const front = $('cast').getBoundingClientRect().top - f.top - 1.9 * u, frame = st.enemies.some(framed), boss = st.enemies.some(function (e) { return e.boss; });
     const rows = [st.heroes.length > 3 ? 13.3 : 9.5, 14.8, st.enemies.length > 3 ? 11.4 : 0], sum = rows[0] + rows[1] + rows[2];
-    const room = front - 8 - Math.max(48, 6 * u) - (boss ? 20.5 + 15.7 : 13.8 + 13.3) * u; /* сверху — кнопки и рамка босса, под ними фигурка врага с полосами */
+    const room = front - 8 - Math.max(48, 6 * u) - ((frame ? 20.5 : 13.8) + (boss ? 15.7 : 13.3)) * u; /* сверху — кнопки и рамка цели, под ними фигурка врага с полосами */
     const k = Math.max(.6, Math.min(1, room / sum / u)) * u, pc = function (y) { return y / f.height * 100; };
     return { hero: [pc(front), pc(front - rows[0] * k)], foe: [pc(front - (rows[0] + rows[1]) * k), pc(front - (rows[0] + rows[1] + (rows[2] || 11.4)) * k)] };
   }
@@ -252,14 +252,17 @@ const SPR = {};
     });
     updateBoss(); if (!playing) drawAggro();
   }
+  /* Рамка цели сверху: у босса и у редкого врага. Дракон — как TargetFrame_CheckClassification 1.12.1: редкий — серебряный, босс и редкий элитный — золотой. */
+  function framed(e) { return e.boss || !!B.rares[e.key]; }
   function updateBoss() {
-    const boss = st.enemies.find(function (e) { return e.boss && hpOf(e) > 0; }) || st.enemies.find(function (e) { return e.boss; });
+    const boss = st.enemies.find(function (e) { return framed(e) && hpOf(e) > 0; }) || st.enemies.find(framed);
     const el = $('bossbar');
     if (!boss) { el.classList.remove('on'); return; }
     el.classList.add('on');
-    if (!el.firstChild || !el.querySelector('.wtf')) el.innerHTML = '<div class="wtf" role="group" aria-label="Босс"><div class="wtf-por" id="bn-por"></div><div class="wtf-name"><span id="bn-n"></span></div><div class="wtf-hp"><i id="bb-i"></i><span id="bb-p"></span><span class="bt" id="bb-t"></span></div><div class="wtf-mp"><i id="bb-m"></i></div><img class="wtf-img" src="' + ELITE_FRAME.frame + '" alt="" aria-hidden="true" draggable="false"><span class="wtf-lv" id="bn-l"></span></div>';
+    if (!el.firstChild || !el.querySelector('.wtf')) { delete el.dataset.boss; el.innerHTML = '<div class="wtf" role="group"><div class="wtf-por" id="bn-por"></div><div class="wtf-name"><span id="bn-n"></span></div><div class="wtf-hp"><i id="bb-i"></i><span id="bb-p"></span><span class="bt" id="bb-t"></span></div><div class="wtf-mp"><i id="bb-m"></i></div><img class="wtf-img" alt="" aria-hidden="true" draggable="false"><span class="wtf-lv" id="bn-l"></span></div>'; }
     /* id врага ('e' + номер) повторяется от боя к бою — сверяем ещё и тип, иначе портрет оставался от прошлого босса */
-    if (el.dataset.boss !== boss.key + ':' + boss.id) { el.dataset.boss = boss.key + ':' + boss.id; $('bn-por').innerHTML = unitBadge(boss); }
+    if (el.dataset.boss !== boss.key + ':' + boss.id) { el.dataset.boss = boss.key + ':' + boss.id; $('bn-por').innerHTML = unitBadge(boss);
+      el.querySelector('.wtf').setAttribute('aria-label', boss.boss ? 'Босс' : 'Редкий враг'); el.querySelector('.wtf-img').src = boss.boss || B.rares[boss.key].elite ? ELITE_FRAME.frame : ELITE_FRAME.frameRare; }
     $('bn-n').textContent = boss.name;
     /* как в 1.12 (TargetFrame): враг на 10+ уровней выше — череп вместо уровня */
     const skull = boss.level >= S.level + 10;

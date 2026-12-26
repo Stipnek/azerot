@@ -1,19 +1,17 @@
   /* Всё, чем одно подземелье отличается от другого, — здесь, код общий. at — место входа (PLACES); flip — значок входа зеркально;
-     into — «куда» для фразы об отряде; lootText — что роняют боссы; detours — кнопка и имя необязательной комнаты перед последним боссом. */
+     into — «куда» для фразы об отряде; detours — кнопка и имя необязательной комнаты перед последним боссом. */
   const DUNGEONS = {
     deadmines: { name: 'Мёртвые копи', place: 'Западный край', type: 'dungeon', size: 5, level: 19, minLevel: 10, elite: true, rests: 1, xpNote: true, /* владелец, 27 ноября: пока один отдых за заход (отдых обновляет «Ни шагу назад») */
       rooms: ['dm_mine', 'dm_rhahk', 'dm_sneed', 'dm_mast', 'dm_gilnid', 'dm_tunnel', 'dm_deck', 'dm_smite', 'dm_green', 'vancleef'], optional: ['dm_johnson', 'dm_cookie'], rare: { dm_johnson: 20 }, /* Джонсон стоит в 20% походов (pool_creature VMaNGOS) */
-      at: 'deadm', flip: false, into: 'В Мёртвые копи', lootText: 'С каждого босса падает одна вещь снаряжения, ткань и еда — отдельно.',
+      at: 'deadm', flip: false, into: 'В Мёртвые копи',
       detours: { dm_johnson: { button: 'Напасть на Джонсона перед ван Клифом', next: 'К Джонсону', name: 'Шахтер Джонсон' }, dm_cookie: { button: 'Зайти к Пирожку перед ван Клифом', next: 'К Пирожку', name: 'Пирожок' } },
-      text: 'Десять комнат, шесть боссов, ХП и мана переносятся, отдохнуть можно один раз, с магом — два',
-      tip: 'Мана отряда расходуется на весь забег. После каждой комнаты можно идти дальше, отдохнуть или выйти с лутом.' },
+      text: 'Десять комнат, шесть боссов, ХП и мана переносятся, отдохнуть можно один раз, с магом — два' },
     /* rare — шанс необязательной комнаты в процентах за поход: Бругал стоит в Classic с шансом 20% (pool_creature VMaNGOS). minLevel — вход Classic (areatrigger_teleport). */
     stockade: { name: 'Тюрьма Штормграда', place: 'Штормград', type: 'dungeon', size: 5, level: 25, minLevel: 15, elite: true, rests: 1, xpNote: true, at: 'ew_stockade', /* дверь Тюрьмы на карте Элвинна — areatrigger_teleport 503 VMaNGOS (19,9; 35,6), ниже — чтобы не лечь на значок полигона */
       rooms: ['stock_hall', 'stock_targorr', 'stock_north', 'stock_ward', 'stock_south', 'stock_kam', 'stock_passage', 'stock_hamhock', 'stock_cells', 'stock_thredd'], optional: ['stock_bruegal'], rare: { stock_bruegal: 20 },
-      flip: true, into: 'В Тюрьму Штормграда', lootText: 'Своих вещей у боссов почти нет, как в Classic: редкая синяя — с Бругала, остальное — общая добыча мира.',
+      flip: true, into: 'В Тюрьму Штормграда',
       detours: { stock_bruegal: { button: 'Напасть на Бругала перед Треддом', next: 'К Бругалу', name: 'Бругал Железный Кулак' } },
-      text: 'Десять комнат, пять боссов, ХП и мана переносятся, отдохнуть можно один раз, с магом — два',
-      tip: 'Мана отряда расходуется на весь забег. После каждой комнаты можно идти дальше, отдохнуть или выйти с добычей.' },
+      text: 'Десять комнат, пять боссов, ХП и мана переносятся, отдохнуть можно один раз, с магом — два' },
   };
   /* LOOT-03 (владелец 2026-12-22): добыча боссов — таблицы Classic 1.12 (VMaNGOS), scripts/build_dungeon_loot.py: комната → боссы → деньги и таблица. */
   const DUNGEON_LOOT = __AZEROT_DATA_DUNGEON_LOOT__;
@@ -111,12 +109,14 @@
   function rareRooms(D, seed) { const rnd = makeRng(seed); return (D.optional || []).filter(function (k) { return !D.rare || D.rare[k] === undefined || rnd() * 100 < D.rare[k]; }); }
   function newRun(dk, party, main, level, seed, supplies) {
     const D = DUNGEONS[dk], own = hasWaterMage(party) ? null : supplies || null, rests = dungeonRests(dk, party, own);
-    return { dk: dk, D: D, party: party, main: main, level: level, rooms: D.rooms.slice(), idx: 0, rests: rests, restsMax: rests, supplies: own, /* еда и вода из сумки: used — съедены на отдыхе */ found: rareRooms(D, (seed || 1) + 17), carry: null, aid: [], state: 'room', loot: [], xp: 0, kills: 0, seed: seed || 1, rnd: makeRng((seed || 1) + 99), usedRest: 0 };
+    return { dk: dk, D: D, party: party, main: main, level: level, rooms: D.rooms.slice(), idx: 0, rests: rests, restsMax: rests, supplies: own, /* еда и вода из сумки: used — съедены на отдыхе */ found: rareRooms(D, (seed || 1) + 17), carry: null, aid: [], state: 'room', loot: [], xp: 0, kills: 0, seed: seed || 1, rnd: makeRng((seed || 1) + 99), usedRest: 0, wipes: 0, left: {} /* комната → кто в ней остался, когда отряд погиб */ };
   }
   function roomKey(run) { return run.rooms[run.idx]; }
   function startRoom(run, seed) {
-    return createBattle({ party: run.party, main: run.main, encounter: roomKey(run), level: run.level, seed: seed || ((run.seed + run.idx * 7919) >>> 0), carry: run.carry });
+    return createBattle({ party: run.party, main: run.main, encounter: roomKey(run), level: run.level, seed: seed || ((run.seed + run.idx * 7919 + run.wipes * 104729) >>> 0), carry: run.carry, enemies: run.left[roomKey(run)] });
   }
+  /* Потраченное раз за заход: переживает и комнату, и гибель отряда; обновляет отдых. */
+  function usedOf(h) { return { lastStandUsed: !!h.lastStandUsed, soulstoneUsed: !!h.soulstoneUsed, felDomUsed: !!h.felDomUsed, iceBlockUsed: !!h.iceBlockUsed, evocUsed: !!h.evocUsed, longUsed: longUsedOf(h) }; }
   function endRoom(run, st) {
     const key = roomKey(run);
     let drop = null;
@@ -129,12 +129,17 @@
       st.heroes.forEach(function (h) { const ls = (h.effects || []).find(function (f) { return f.kind === 'laststand'; }); if (ls) { lastStandOff(h, ls); h.effects = h.effects.filter(function (f) { return f !== ls; }); } }); /* Последний рубеж спадает до следующей комнаты */
       run.carry = st.heroes.map(function (h) {
         const alive = h.hp > 0;
-        return { hp: alive ? Math.min(h.maxHp, h.hp + h.maxHp * rc.hp) : 0, maxHp: h.maxHp, unit: h.manaUnit, mana: !alive ? h.mana : h.maxMana ? Math.min(h.maxMana, h.mana + h.maxMana * rc.mana) : 0, maxMana: h.maxMana, lastStandUsed: !!h.lastStandUsed, soulstoneUsed: !!h.soulstoneUsed, felDomUsed: !!h.felDomUsed, iceBlockUsed: !!h.iceBlockUsed, evocUsed: !!h.evocUsed, longUsed: longUsedOf(h), sacrificed: !!warlockSacrificeOf(h) };
+        return Object.assign(usedOf(h), { hp: alive ? Math.min(h.maxHp, h.hp + h.maxHp * rc.hp) : 0, maxHp: h.maxHp, unit: h.manaUnit, mana: !alive ? h.mana : h.maxMana ? Math.min(h.maxMana, h.mana + h.maxMana * rc.mana) : 0, maxMana: h.maxMana, sacrificed: !!warlockSacrificeOf(h) });
       });
       run.aid = run.idx + 1 < run.rooms.length ? partyAid(st.heroes, run.carry) : [];
       run.idx++;
       run.state = run.idx >= run.rooms.length ? 'cleared' : 'between';
     } else {
+      /* Отряд погиб (core/dungeon-run.js): убитые враги мертвы, встают все с половиной здоровья и маны (RETURN). */
+      const up = DUNGEON_RUN.left(st); if (up.length) run.left[key] = up;
+      run.wipes++;
+      run.carry = st.heroes.map(function (h) { return Object.assign(usedOf(h), { hp: Math.max(0, h.hp), maxHp: h.maxHp, unit: h.manaUnit, mana: h.mana, maxMana: h.maxMana, sacrificed: false }); });
+      run.aid = partyAid(st.heroes, run.carry);
       run.state = 'wipe';
     }
     return drop; /* добыча победы: { items, money }; поражение — null */
@@ -167,21 +172,23 @@
     if (run.rests > 0) return 'rest';
     return (s.avgHp < 0.35 || s.dead >= 2) ? 'exit' : 'next';
   }
-  function simulateRun(run) {
+  /* retries — сколько раз отряд возвращается после гибели (для замеров; пропуск забега не возвращается). */
+  function simulateRun(run, retries) {
     const log = [];
     let guard = 0;
-    while ((run.state === 'room' || run.state === 'between') && guard++ < 40) {
+    while ((run.state === 'room' || run.state === 'between') && guard++ < 40 + 3 * (retries || 0)) {
       if (run.state === 'between') {
         const d = autoDecide(run);
         log.push(d);
         if (d === 'rest') restRun(run);
-        else if (d === 'exit') { run.state = 'exit'; break; }
+        else if (d === 'exit' && !retries) { run.state = 'exit'; break; }
         run.state = 'room';
         continue;
       }
       const st = startRoom(run);
       while (!st.over) step(st);
       endRoom(run, st);
+      if (run.state === 'wipe' && run.wipes <= (retries || 0)) run.state = 'between';
     }
     return { state: run.state, kills: run.kills, rooms: run.rooms.length, xp: run.xp, loot: run.loot.slice(), rests: run.usedRest, decisions: log };
   }

@@ -587,6 +587,17 @@ ok('Ward of the Eye: reflects every spell cast at Captain Halyndor 6 s (100%), t
   assert.ok(h.hp < h.maxHp, 'back at the mage'); assert.ok(st.log.some(x => /отражает заклинание/.test(x.text)));
 });
 
+ok('Fire Shield II: burns those in melee every 3 s for 60 s (20 pulses of 3053), stunned or not; its bearer takes nothing', () => {
+  assert.deepEqual(j(DATA.spells[184].effects), [{ type: 'pulse', spell: 3053, every: 3, secs: 60 }]);
+  const st = arena(['rare_garneg'], 29, [{ cls: 'warrior', spec: 'arms', level: 29, main: true, race: 'human' }]); foesOnly(st); const e = st.enemies[0]; st.heroes.forEach(h => { h.hp = h.maxHp = 1e6; });
+  st.rnd = () => 0.5; e.aggro = st.heroes[0].id; e.near = st.heroes[0].id; e.approach = 0; e.foe.timers = [];
+  B.addEffect(e, { kind: 'fpulse', pulse: 3053, every: 3, dur: 60, sec: 60, src: e.id, spell: 184, magic: true, name: 'Огненный щит II' });
+  B.addEffect(e, { kind: 'stun', sec: 10, src: st.heroes[0].id, name: 'Оглушение' });
+  const hits = []; for (let i = 0; i < 40; i++) enemyTurn(st, e).filter(x => x.t === 'dmg' && /Эффект Огненного щита/.test(x.fx || '')).forEach(x => hits.push(x));
+  assert.equal(hits.length, 20); assert.ok(hits.every(x => x.src === e.id && x.tgt === st.heroes[0].id), 'the hero in melee');
+  assert.ok(!e.effects.some(f => f.kind === 'fpulse'), 'over after 60 s'); assert.equal(e.hp, e.maxHp, 'the bearer is not burnt');
+});
+
 ok('Dragonmaw Centurion: Shield Bash interrupts a channel and locks its school 6 s (cooldown of every skill of the school); no channel — damage only', () => {
   const bash = DATA.spells[1672]; assert.ok(bash.effects.some(x => x.type === 'interrupt' && x.secs === 6));
   const st = arena(['wt_dmcenturion'], 40, [{ cls: 'priest', spec: 'shadow', level: 40, main: true, race: 'human' }]); foesOnly(st); const e = st.enemies[0], h = st.heroes[0];
@@ -741,6 +752,16 @@ ok('Silence of the Witherbark Shadow Hunter: 6 s without spells of any school, p
   e.foe.noList = true; const cast = heroTurn(st, h).filter(x => x.t === 'skill' && B.creatureSchools.SKILL_SCHOOL[x.id]); assert.equal(cast.length, 0, 'no spell in the silenced turn');
   const s2 = arena(['ar_sorceress'], 40), q = s2.enemies[0], w = s2.heroes[0]; sturdy(s2); s2.rnd = () => 0.5; ES.apply(s2, q, DATA.spells[8134], q, 8134); assert.deepEqual(j(q.foe.procs), [{ chance: 100, spell: 26369, on: 'struck', left: 3 }]);
   let ev = []; for (let i = 0; i < 6; i++) ev = ev.concat(heroTurn(s2, w)); assert.equal(ev.filter(x => x.t === 'dmg' && x.src === q.id && x.fx === DATA.spells[26369].nameRu).length, 3, 'three charges');
+});
+
+ok('Damage wakes the hero from Sleep, Crash of Waves, Presence of Death and Intimidating Shout (auraInterruptFlags 2), not from a plain stun; each counts in the group of its mechanic', () => {
+  const stun = id => DATA.spells[id].effects.find(x => x.type === 'stun'), held = h => h.effects.some(f => f.kind === 'stun');
+  for (const [id, group] of [[15970, 'sleep'], [5403, 'control'], [3109, 'fear'], [29544, 'fear'], [6253, null]]) {
+    assert.equal(stun(id).breakOnDamage, !!group, id); assert.equal(stun(id).group || null, group, id);
+    const st = arena(['ar_conjuror'], 36); sturdy(st); st.rnd = () => 0.5; const e = st.enemies[0], h = st.heroes[0];
+    ES.apply(st, e, DATA.spells[id], h, id); assert.ok(held(h), id + ': lands, its own damage does not wake'); assert.ok(h.dr[group || 'control'], id + ': group');
+    B.creatureSchools.damage(st, e, h, 1, { flat: 50, type: 'magic', school: 'fire' }); assert.equal(held(h), !group, id + ': after a blow');
+  }
 });
 
 console.log('enemy skills (Classic) passed: ' + n);

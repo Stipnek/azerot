@@ -3,6 +3,7 @@
 Inputs (WoW Classic 1.13.5 textures from the Gethe/wow-ui-textures `classic` branch, bytes unchanged; owner 2026-12-05). The game gets the
 sharp copy of each, src/assets/ui/sharp/<name>.webp, exactly 3x (scripts/sharpen_ui_textures.py, owner 2026-12-24); only KEEP goes in as it is:
   src/assets/ui/target-elite.png      TargetingFrame/UI-TargetingFrame-Elite.PNG (boss frame)
+  src/assets/ui/target-rare.png       TargetingFrame/UI-TargetingFrame-Rare (rare enemy; file 137021 of the client 1.13.0.28211, wago.tools)
   src/assets/ui/status-bar.png        TargetingFrame/UI-StatusBar.PNG (texture of every health/resource bar)
   src/assets/ui/name-background.png   TargetingFrame/UI-TargetingFrame-LevelBackground.PNG (boss name background)
   src/assets/ui/skull.png             TargetingFrame/UI-TargetingFrame-Skull.PNG (level "??": boss 10+ levels above)
@@ -11,7 +12,7 @@ sharp copy of each, src/assets/ui/sharp/<name>.webp, exactly 3x (scripts/sharpen
   used by the merchant in src/scripts/script-06/360-gear-vendor.js
   character window and bag (owner 2026-12-11, SLOT-01): PaperDollInfoFrame/UI-Character-CharacterTab-*, PaperDoll/UI-PaperDoll-Slot-*,
   ContainerFrame/UI-Bag-Components, Buttons/Button-Backpack-Up, Buttons/UI-Quickslot2; used by renderGearPanel in the same file
-Output: src/generated/elite-frame.json, the ELITE_FRAME literal {frame, bar, nameBg, skull}; the build inlines it at __AZEROT_DATA_ELITE_FRAME__ in
+Output: src/generated/elite-frame.json, the ELITE_FRAME literal {frame, frameRare, bar, nameBg, skull}; the build inlines it at __AZEROT_DATA_ELITE_FRAME__ in
 script-06 (the game fetches nothing). The boss frame code lives in src/scripts/script-06/130-battle-view.js (updateBoss).
 Run: python3 scripts/build_elite_frame.py [--check]
 """
@@ -22,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / 'src/assets/ui'
-FILES = {'frame': 'target-elite.png', 'bar': 'status-bar.png', 'nameBg': 'name-background.png', 'skull': 'skull.png', 'resist': 'resistance-icons.png',
+FILES = {'frame': 'target-elite.png', 'frameRare': 'target-rare.png', 'bar': 'status-bar.png', 'nameBg': 'name-background.png', 'skull': 'skull.png', 'resist': 'resistance-icons.png',
          # merchant window, 1.12 MerchantFrame.xml (owner 2026-12-06)
          'mfTL': 'merchant-topleft.png', 'mfTR': 'merchant-topright.png', 'mfBL': 'merchant-botleft.png', 'mfBR': 'merchant-botright.png',
          'mfLabel': 'merchant-labelslots.png', 'mfSlot': 'empty-slot.png', 'tabOn': 'tab-active.png', 'tabOff': 'tab-inactive.png',
