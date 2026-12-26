@@ -43,6 +43,9 @@ with sync_playwright() as p:
     # low level, an empty bag: closed cards say why; a save without the new field opens and is not changed by looking
     pg.evaluate(SEED, {'k': KEY, 'h': hero(18, {'5194': 1}, {'mainhand': 5194})}); enter(); party('me')
     assert on('me', 'style', 'two') and card('me', 'style', 'shield').is_disabled() and 'нет в сумке' in card('me', 'style', 'shield').inner_text() and 'с 20 ур.' in card('me', 'style', 'dual').inner_text()
+    # a shield in the bag without a one-handed weapon: the card names what is missing
+    pg.evaluate(SEED, {'k': KEY, 'h': hero(18, {'5194': 1, '1547': 1}, {'mainhand': 5194})}); enter(); party('me'); shot('warrior-shield', 'me', 'style')
+    assert card('me', 'style', 'shield').is_disabled() and 'нужно одноручное оружие' in card('me', 'style', 'shield').inner_text()
     party('g1'); assert card('g1', 'mc', 'on').is_disabled() and 'с 30 ур.' in card('g1', 'mc', 'on').inner_text()
     assert saved()[0] == {}, saved()
     # level 32: the hero puts on his best sword and shield, then two swords, then the axe again
