@@ -31,7 +31,7 @@ BAD_TEXT = [
 OBSERVER = """(() => { let value; window.__npBattles=[];
  Object.defineProperty(window,'Battle',{configurable:true,get(){return value;},set(api){ value=api;
   if(!api||typeof api.createBattle!=='function'||api.__npWrapped)return; api.__npWrapped=true; const original=api.createBattle;
-  api.createBattle=function(opts){const s=original.apply(this,arguments); if(!(opts&&opts.preview))window.__npBattles.push(s); return s;};
+  api.createBattle=function(opts){const s=original.call(this,Object.assign({seed:7},opts)); if(!(opts&&opts.preview))window.__npBattles.push(s); return s;};
  }});})();"""
 
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory='preview'))

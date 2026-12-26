@@ -91,7 +91,7 @@
   "saldean": {"x": 52, "y": 34, "name": "Ферма Сальдена", "label": "Сальдены", "lx": 0, "ly": -5, "z": "westfall", "area": 107},
   "furlbrow": {"x": 50, "y": 21, "name": "Ферма Хмуроброва", "label": "Хмуроброва", "lx": 0, "ly": -5, "z": "westfall", "area": 109},
   "jangolode": {"x": 43, "y": 26, "name": "Янголодский рудник", "label": "Янголод", "lx": 0, "ly": -5, "z": "westfall", "area": 111},
-  "sentinel": {"x": 56, "y": 48, "name": "Сторожевой холм", "label": "Сторожевой холм", "lx": 0, "ly": -5, "z": "westfall", "area": 108, "rest": "inn"},
+  "sentinel": {"x": 56, "y": 48, "name": "Сторожевой холм", "label": "Сторожевой холм", "lx": 0, "ly": -5, "z": "westfall", "area": 108, "rest": "inn", "sellers": {"gear": "Интендант Льюис", "food": "Трактирщица Хизер"}},
   "lighthouse": {"x": 31, "y": 86, "name": "Маяк Западного края", "label": "Маяк", "lx": 0, "ly": -5, "z": "westfall", "area": 115},
   "beach": {"x": 30, "y": 47, "name": "Золотое побережье", "label": "Побережье", "lx": 0, "ly": -5, "z": "westfall"},
   "moonbrook": {"x": 42, "y": 66, "name": "Луноречье", "label": "Луноречье", "lx": 0, "ly": -5, "z": "westfall", "area": 20},

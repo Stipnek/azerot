@@ -28,7 +28,7 @@ URL = f'http://127.0.0.1:{server.server_port}/index.html?testspeed=256'
 ROWS = """() => [...document.querySelectorAll('.az-mf-item')].map(e => { const b = e.querySelector('.az-mf-slot'), l = e.querySelector('.az-mf-lvl'); return { name: e.querySelector('.az-mf-name').textContent, label: b.getAttribute('aria-label'),
   level: l ? +l.textContent.replace('ур. ', '') : 1, better: !!e.querySelector('.az-mf-up'), red: b.classList.contains('red') }; })"""
 SAVE = """({key, o}) => { const h = Object.assign({id: 'filters', name: 'Проверка', race: 'human', cls: 'warrior', level: 19, xpCurve: 2, party: ['me'], specs: {me: 'arms'}, talentsV: 2, items: {}, gear: {}, money: 1000000, q: {},
-  zone: 'elwynn', at: 'goldshire', intro: {elwynn: 1, westfall: 1, duskwood: 1}, starterKit: 1, starterMeals: 1, onboarding: false, tav: {st: 3, coll: {}}}, o); h.hxp = {me: Battle.xpAt(h.level)};
+  zone: 'elwynn', at: 'goldshire', intro: {elwynn: 1, westfall: 1, duskwood: 1, arathi: 1}, starterKit: 1, starterMeals: 1, onboarding: false, tav: {st: 3, coll: {}}}, o); h.hxp = {me: Battle.xpAt(h.level)};
   localStorage.setItem(key, JSON.stringify({chars: [h], cur: h.id, sound: false, compAll: false, hardcoreTold: true})); }"""
 TIMED = """async (step) => { const start = performance.now();
   if (step === 'open') [...document.querySelectorAll('#az-services-menu button')].find(b => b.textContent.includes('Торговец')).click(); else document.querySelector('[data-vendor-filter="' + step + '"]').click();
@@ -153,10 +153,10 @@ def gear(browser, name, viewport):
 
 
 def provisions(browser, name, viewport):
-    for zone, at, seller in (('elwynn', 'goldshire', 'Трактирщик Фарли'), ('duskwood', 'dw_town', 'Трактирщик Смиттс'), ('westfall', 'sentinel', 'Торговец')):
+    for zone, at, smith, seller in (('elwynn', 'goldshire', 'Корина Сталль', 'Трактирщик Фарли'), ('duskwood', 'dw_town', 'Гавин Гнутодрев', 'Трактирщица Трилана'), ('westfall', 'sentinel', 'Интендант Льюис', 'Трактирщица Хизер'), ('arathi', 'ar_refuge', 'Джаннос Неуступ', 'Торговец')):
         pg = enter(browser, viewport, zone=zone, at=at)
         open_vendor(pg)
-        expect(pg.locator('.az-mf-title')).to_have_text('Торговец Златоземья' if zone == 'elwynn' else 'Торговец')
+        expect(pg.locator('.az-mf-title')).to_have_text(smith)
         tab(pg, 'food')
         expect(pg.locator('.az-mf-title')).to_have_text(seller)
         assert pg.locator('dialog.az-mf-dialog').get_attribute('aria-label') == seller

@@ -145,7 +145,7 @@
   {"id": 8735, "title": "The Nightmare's Corruption", "level": 60, "status": "later", "why": "рейд, ур. 60"}
  ],
  "places": {
-  "dw_town": {"x": 75, "y": 47, "name": "Темнолесье", "label": "Темнолесье", "lx": 0, "ly": -5, "z": "duskwood", "area": 42, "rest": "inn"},
+  "dw_town": {"x": 75, "y": 47, "name": "Темнолесье", "label": "Темнолесье", "lx": 0, "ly": -5, "z": "duskwood", "area": 42, "rest": "inn", "sellers": {"gear": "Гавин Гнутодрев", "food": "Трактирщица Трилана"}},
   "dw_cross": {"x": 45, "y": 67, "name": "Перекрёсток Ночного Дозора", "label": "Перекрёсток", "lx": 0, "ly": -5, "z": "duskwood"},
   "dw_road": {"x": 60, "y": 67, "name": "Дорога Ночного Дозора", "label": "Дорога Дозора", "lx": 0, "ly": -5, "z": "duskwood"},
   "dw_cemetery": {"x": 20, "y": 41, "name": "Кладбище Вороньего Холма", "label": "Вороний Холм", "lx": 0, "ly": -5, "z": "duskwood", "area": 492},

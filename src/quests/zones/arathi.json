@@ -72,7 +72,7 @@
   {"id": 8114, "title": "Control Four Bases", "level": 60, "status": "cut", "why": "поле боя Низина Арати (PvP)"}
  ],
  "places": {
-  "ar_refuge": {"x": 45.8, "y": 46.2, "name": "Опорный пункт", "lx": 0, "ly": -5, "z": "arathi", "area": 320},
+  "ar_refuge": {"x": 45.8, "y": 46.2, "name": "Опорный пункт", "lx": 0, "ly": -5, "z": "arathi", "area": 320, "sellers": {"gear": "Джаннос Неуступ"}},
   "ar_wall": {"x": 20.8, "y": 30.6, "name": "Стена Торадина", "label": "Хилсбрад ›", "lx": 0, "ly": -5, "z": "arathi", "area": 1857},
   "ar_west": {"x": 26.6, "y": 31.5, "name": "Западный Круг Обуздания", "label": "Западный круг", "lx": 0, "ly": 6, "z": "arathi", "area": 334},
   "ar_northfold": {"x": 33.4, "y": 28.6, "name": "Северное поместье", "lx": 0, "ly": -5, "z": "arathi", "area": 313},
