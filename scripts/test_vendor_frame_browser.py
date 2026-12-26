@@ -64,8 +64,9 @@ def sell_stack(page, out):
 def tip_closes(page, out):
     """Владелец 2026-12-09: окошко товара закрывается после покупки и по тапу вне него (на рамке и на затемнении)."""
     tip = page.locator('dialog.az-mf-dialog .az-mf-tip')
+    page.locator('#vendor-tab-food').click()
+    assert page.locator('.az-mf-item .az-mf-cnt').first.is_visible(), 'еда — первой в «Провизии»'
     page.locator('#vendor-tab-equipment').click()
-    assert page.locator('.az-mf-item .az-mf-cnt').first.is_visible(), 'еда на первой странице'
     slot = page.locator('.az-mf-item', has_text='Боевой топор').locator('.az-mf-slot')
     slot.click(); tip.wait_for(state='visible')
     assert tip.locator('.az-mf-btn').is_enabled(), 'покупка доступна'
@@ -77,7 +78,7 @@ def tip_closes(page, out):
     assert page.locator('.az-mf-status').text_content().startswith('Куплено:'), page.locator('.az-mf-status').text_content()
     assert page.evaluate('() => document.querySelector(".az-mf-money").textContent') != money, 'деньги списаны'
     # Тап по затемнению вокруг окна закрывает всё окно (общее правило игры для диалогов) — здесь проверяем тапы по самой рамке.
-    for where in ('.az-mf-title', '.az-mf-hint', '.az-mf-ptext'):
+    for where in ('.az-mf-title', '.az-mf-left', '.az-mf-ptext'):
         page.locator('.az-mf-item .az-mf-slot').nth(1).click(); tip.wait_for(state='visible')
         page.locator(where).click()
         assert tip.count() == 0, f'тап вне окошка ({where}) закрывает его'
@@ -116,7 +117,7 @@ def run(browser, label, viewport, money, stones):
         page.locator('#az-services-toggle').click()
         page.locator('#az-services-menu button', has_text='Торговец').first.click()
         page.wait_for_selector('dialog.az-mf-dialog[open] .az-mf-item')
-        for tab in ('equipment', 'stones', 'sale'):
+        for tab in ('equipment', 'food', 'sale'):
             page.locator(f'#vendor-tab-{tab}').click()
             page.wait_for_selector(f'#vendor-tab-{tab}[aria-selected="true"]')
             box = page.locator('dialog.az-mf-dialog .az-mf-wrap').bounding_box()

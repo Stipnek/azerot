@@ -263,13 +263,15 @@
   const GEAR_NOTICE = 0.03; /* потеря до 3% — незаметная: −1 к характеристике на 20 уровне */
   let gearTrials = { of: '', now: null, by: new Map() };
   /* 'better' — что-то выросло, ничто заметно не упало, и рост больше потери; 'mixed' — одно выросло, другое упало; 'worse' — не выросло ничего. gain — на
-     сколько долей выросло всё вместе. Пустая ячейка — всегда лучше, если вещь не снимает другую. */
+     сколько долей выросло всё вместе. Пустая ячейка — всегда лучше, если вещь не снимает другую. Вещи нет в сумке (товар торговца) — считается, будто
+     герой её взял. */
   function gearVerdict(hero, item, key) {
-    const own = hero.gear, force = function (gear) { hero.gear = gear; try { return heroForce(partyHeroes(['me'])[0]); } finally { hero.gear = own; } };
+    const own = hero.gear, bag = hero.items, items = bagItemCount(hero, item) ? bag : Object.assign({}, bag, { [item.id]: inventoryCount(bag, item.id) + 1 });
+    const force = function (gear) { hero.gear = gear; hero.items = items; try { return heroForce(partyHeroes(['me'])[0]); } finally { hero.gear = own; hero.items = bag; } };
     const of = JSON.stringify([hero.id, own, classicHeroLevel(hero), specKey('me'), armsLoadout('me')]), id = item.id + ':' + key;
     if (gearTrials.of !== of) gearTrials = { of: of, now: force(own), by: new Map() };
     if (gearTrials.by.has(id)) return gearTrials.by.get(id);
-    const trial = { items: hero.items, gear: Object.assign({}, own), cls: hero.cls, level: classicHeroLevel(hero) }, out = { is: 'worse', gain: 0 };
+    const trial = { items: items, gear: Object.assign({}, own), cls: hero.cls, level: classicHeroLevel(hero) }, out = { is: 'worse', gain: 0 };
     if (equipGear(trial, item, key)) {
       const now = gearTrials.now, then = force(trial.gear); let up = 0, down = 0;
       Object.keys(now).forEach(function (k) { const d = (then[k] - now[k]) / (now[k] || then[k] || 1); out.gain += d; up = Math.max(up, d); down = Math.max(down, -d); });
