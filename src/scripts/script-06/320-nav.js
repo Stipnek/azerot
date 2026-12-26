@@ -2,12 +2,13 @@
   const PC_VIEW = matchMedia('(min-width:1000px) and (min-height:600px)');
   window.AzerotPcView = PC_VIEW;
   PC_VIEW.addEventListener('change', function () { if (!$('create').hidden) renderCreate(); if (!S.hero || $('bnav').hidden) return; if (S.tab === 'hero') renderHero(); else if (S.tab === 'book') renderBook(); });
-  function navOff() { $('bnav').hidden = true; document.body.classList.remove('navon', 'qlock'); $('world').hidden = true; }
+  function navOff() { hearthStop(); $('bnav').hidden = true; document.body.classList.remove('navon', 'qlock'); $('world').hidden = true; }
   function battleShow() { window.AzerothAudio.world(soundPlace(), run ? B.roomKey(run) : ''); window.AzerothAudio.battle(true); navOff(); $('prep').hidden = true; $('battle').hidden = false; }
   function showWorld(tab) {
     window.AzerothAudio.world(soundPlace()); window.AzerothAudio.battle(false);
     if (tab !== 'map') document.body.classList.remove('qlock');
     if (tab !== 'party') pickEnd(true);
+    hearthStop();
     S.tab = tab;
     $('create').hidden = true; $('battle').hidden = true; $('select').hidden = true;
     $('prep').hidden = tab !== 'party'; $('world').hidden = tab === 'party';
