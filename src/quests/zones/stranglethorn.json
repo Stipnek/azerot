@@ -274,7 +274,7 @@
   "st_rebel": {"x": 37.4, "y": 4.2, "name": "Лагерь Повстанцев", "label": "Повстанцы", "lx": -7.4, "ly": -0.5, "z": "stranglethorn", "area": 99, "sellers": {"gear": "Капрал Блуф", "food": "Капрал Блуф"}},
   "st_kurzen": {"x": 44.6, "y": 9.6, "name": "Лагерь Курцена", "lx": 3, "ly": 5, "z": "stranglethorn", "area": 101},
   "st_stockpile": {"x": 49.2, "y": 6.8, "name": "Схрон", "lx": 0, "ly": 4, "z": "stranglethorn"},
-  "st_nesing": {"x": 35.6, "y": 10.8, "name": "Экспедиция Эрнестуэя", "label": "Эрнестуэй", "lx": -4, "ly": 5, "z": "stranglethorn", "area": 100, "sellers": {"gear": "Жаклина Драмет"}},
+  "st_nesing": {"x": 35.6, "y": 10.8, "name": "Экспедиция Эрнестуэя", "label": "Эрнестуэй", "lx": 0, "ly": 4, "z": "stranglethorn", "area": 100, "sellers": {"gear": "Жаклина Драмет"}},
   "st_river": {"x": 31.6, "y": 8.4, "name": "Берег реки", "lx": -7.6, "ly": -0.8, "z": "stranglethorn"},
   "st_lake": {"x": 41.4, "y": 13.2, "name": "Озеро Назферити", "lx": -3, "ly": 6, "z": "stranglethorn", "area": 37},
   "st_tkashi": {"x": 33.4, "y": 16.8, "name": "Руины Ткаши", "lx": 0, "ly": 6, "z": "stranglethorn"},

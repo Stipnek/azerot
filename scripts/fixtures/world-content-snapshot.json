@@ -6297,7 +6297,7 @@
    "z": "dunmorogh"
   },
   "dun_coldridge": {
-   "lx": 8.2,
+   "lx": 13,
    "ly": 0,
    "name": "Холодная долина",
    "sellers": {
@@ -6388,7 +6388,7 @@
   },
   "dun_kharanos": {
    "explore": 5,
-   "lx": 0,
+   "lx": 2,
    "ly": 3.2,
    "name": "Каранос",
    "rest": "inn",
@@ -7649,8 +7649,8 @@
   "st_nesing": {
    "explore": 31,
    "label": "Эрнестуэй",
-   "lx": -4,
-   "ly": 5,
+   "lx": 0,
+   "ly": 4,
    "name": "Экспедиция Эрнестуэя",
    "sellers": {
     "gear": "Жаклина Драмет"

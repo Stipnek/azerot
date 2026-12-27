@@ -20,7 +20,11 @@ html = html.replace(anchor, '''  window.__zones = function () { return Object.ke
     S.view = z; renderMap();
     const t = Array.from(document.querySelectorAll('#map .town'), function (e) { return [e.textContent, e.getBoundingClientRect(), getComputedStyle(e)]; }), over = [];
     t.forEach(function (a, i) { t.slice(i + 1).forEach(function (b) { const x = Math.min(a[1].right, b[1].right) - Math.max(a[1].left, b[1].left), y = Math.min(a[1].bottom, b[1].bottom) - Math.max(a[1].top, b[1].top); if (x > 6 && y > 6) over.push(a[0] + ' / ' + b[0]); }); });
-    return { n: t.length, over: over, plain: t.every(function (a) { return /Ponomar/.test(a[2].fontFamily) && a[2].backgroundColor === 'rgba(0, 0, 0, 0)'; }), inns: Array.from(document.querySelectorAll('[data-inn]'), function (e) { return e.dataset.inn; }).sort() };
+    /* the picture of a sign (tavern, merchant) lies on no quest mark: the marks stand at the places themselves, 30 px across; a tap on a mark always takes the quest */
+    const m = document.getElementById('map').getBoundingClientRect(), hubs = Object.keys(PLACES).filter(function (k) { return PLACES[k].z === z && QUESTS.some(function (q) { return [q.t, q.d, q.e].indexOf(k) !== -1; }); }), hid = [];
+    document.querySelectorAll('[data-inn]').forEach(function (e) { const r = e.querySelector('.game-ic').getBoundingClientRect(); hubs.forEach(function (k) { const x = m.left + PLACES[k].x / 100 * m.width, y = m.top + PLACES[k].y / 100 * m.height; if (Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2) < 15 + r.width / 2 - 6) hid.push(e.dataset.inn + ' on ' + k); }); });
+    document.querySelectorAll('#map .qn').forEach(function (q) { const r = q.getBoundingClientRect(); document.querySelectorAll('[data-inn]').forEach(function (e) { if (e.compareDocumentPosition(q) & 2 || getComputedStyle(e).zIndex !== 'auto') hid.push('a tap on ' + q.dataset.pl + ' goes to ' + e.dataset.inn); }); });
+    return { n: t.length, over: over, hid: hid, plain: t.every(function (a) { return /Ponomar/.test(a[2].fontFamily) && a[2].backgroundColor === 'rgba(0, 0, 0, 0)'; }), inns: Array.from(document.querySelectorAll('[data-inn]'), function (e) { return e.dataset.inn; }).sort() };
   };
 ''' + anchor, 1)
 
@@ -35,7 +39,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 KEY = 'azeroth-arms-hero-v1'
 HERO = {'id': 'map-1', 'name': 'Карта', 'race': 'human', 'cls': 'warrior', 'level': 5, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {}, 'tav': {'st': 0, 'coll': {}}, 'q': {}, 'zone': 'elwynn', 'at': 'abbey', 'onboarding': False, 'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
 out = Path('test-results/map-names'); out.mkdir(parents=True, exist_ok=True)
-bad = []
+bad = []; hid = []
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -48,7 +52,7 @@ try:
             for z in pg.evaluate('()=>window.__zones()'):
                 r = pg.evaluate('(z)=>window.__names(z)', z['z'])
                 assert r['plain'], (name, z['z'], 'font or plate'); assert r['inns'] == z['inns'], (name, z, r['inns'])
-                bad += ['%s %s: %s' % (name, z['z'], o) for o in r['over']]
+                bad += ['%s %s: %s' % (name, z['z'], o) for o in r['over']]; hid += ['%s %s: %s' % (name, z['z'], o) for o in r['hid']]
             r = pg.evaluate("()=>window.__names('elwynn')"); pg.screenshot(path=str(out / (name + '.png')))
             pg.locator('[data-inn="goldshire"]').click(); pg.locator('#az-services-menu[open]').wait_for(timeout=60000)
             assert pg.evaluate('(k)=>JSON.parse(localStorage.getItem(k)).chars[0].at', KEY) == 'goldshire'
@@ -57,4 +61,5 @@ try:
 finally:
     srv.shutdown()
 assert not bad, 'names over names:\n' + '\n'.join(bad)
+assert not hid, 'signs over quest marks:\n' + '\n'.join(hid)
 print('Map names passed: Ponomar without plates, no name over another in any zone, a sign at every inn, city and merchant, the walk to the mail.')
