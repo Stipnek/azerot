@@ -55,6 +55,8 @@ jobs:
         run: python3 scripts/build_combined_preview.py
       - name: Save backup, export, import and restore
         run: python3 scripts/test_save_backup_browser.py
+      - name: Cloud save between two devices (GitHub is replaced by a fake)
+        run: python3 scripts/test_cloud_save_browser.py
       - name: Verify the exact combined HTML before packaging
         run: python3 scripts/test_combined_preview.py
       - name: Verify the root loader against the packaged site

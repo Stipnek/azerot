@@ -47,6 +47,7 @@
       const names = list.filter(function (h) { try { return !!(h && typeof h === 'object' && cleanChar(Object.assign({}, h))); } catch (e) { return false; } }).map(function (h) { return String(h.name).slice(0, 12); });
       return names.length ? { data: JSON.stringify(o), names: names } : null;
     }
+    function pack(data) { return JSON.stringify({ format: FORMAT, version: 1, key: KEY, build: buildId(), exportedAt: new Date().toISOString(), data: data }); }
     function current() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
     function apply(data) {
       const cur = current();
@@ -78,8 +79,7 @@
       };
       const exp = btn('az-save-export', 'Экспорт в файл', function () {
         save(); const raw = current(); if (!raw) { say('Сохранения пока нет.'); return; }
-        const body = JSON.stringify({ format: FORMAT, version: 1, key: KEY, build: buildId(), exportedAt: new Date().toISOString(), data: raw });
-        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type: 'application/json' })); a.download = 'pocket-azeroth-' + stamp().slice(0, 10) + '.json';
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([pack(raw)], { type: 'application/json' })); a.download = 'pocket-azeroth-' + stamp().slice(0, 10) + '.json';
         document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
         say('Файл сохранения скачан.');
       });
@@ -89,7 +89,7 @@
       const list = copies(), undo = rec(UNDO);
       const item = function (o, label, id) { const line = el('div'); line.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px'; line.append(el('span', 'hint', label + ' · ' + when(o) + (o.build ? ' · сборка ' + o.build.slice(0, 7) : '') + ' · ' + heroes(o.data)), btn(id, 'Вернуть', function () { if (!parse(o.data)) { say('Копия повреждена. Ничего не изменено.'); return; } if (!ask('Вернуть копию от ' + when(o) + '?')) return; say(apply(o.data) ? 'Копия возвращена, перезапуск…' : 'Не удалось записать сохранение. Ничего не изменено.'); })); box.append(line); };
       if (list.length || undo) box.append(el('p', 'sect', 'Копии'));
-      list.forEach(function (o, i) { item(o, 'Перед обновлением', 'az-save-restore-' + i); });
+      list.forEach(function (o, i) { item(o, o.why === 'cloud' ? 'Из облака' : 'Перед обновлением', 'az-save-restore-' + i); });
       if (undo) item(undo, 'До замены', 'az-save-restore-undo');
       if (!list.length && !undo) box.append(el('p', 'hint', 'Копий пока нет.'));
       box.append(status);
@@ -102,5 +102,5 @@
     function write(k, data) {
       for (;;) { try { localStorage.setItem(k, data); return; } catch (e) { const old = copies(); if (!old.length) throw e; localStorage.removeItem(old[old.length - 1].id); } }
     }
-    return { locked: function () { return lock; }, copies: copies, parse: parse, write: write };
+    return { locked: function () { return lock; }, copies: copies, parse: parse, write: write, current: current, opened: function () { return raw0; }, apply: apply, put: put, pack: pack, when: when };
   })();
