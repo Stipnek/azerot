@@ -1,6 +1,6 @@
 """Walking between zones (owner 2026-12-23: «ходьба по всей карте, а не тп с одной карты на другую»): a zone chosen on the world map is reached
 on foot — along the road to the crossing, over the border at the same spot, on to the zone's main place; lands without a zone file are walked
-on the continent map. «Пропустить» skips the rest of the trip; an ambush stops it and the trip goes on after the fight."""
+on the continent map. «Остановиться» leaves the hero on the road, «Повернуть назад» between the zones brings him back (owner 2026-12-27); an ambush stops it and the trip goes on after the fight."""
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -19,7 +19,7 @@ def hero(zone, at):
             'items': {}, 'gear': {}, 'money': 0, 'q': {}, 'zone': zone, 'at': at, 'intro': {z: 1 for z in ZONES}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 SAVED = "()=>{const d=JSON.parse(localStorage.getItem('%s'));const c=d.chars.find(c=>c.id===d.cur);return [c.zone,c.at]}" % KEY
 STATE = """()=>{const m=document.querySelector('#me'),w=document.querySelector('#wmsheet.walking #wm-me'),e=w||m;if(!e)return null;const p=e.parentElement.getBoundingClientRect(),r=e.getBoundingClientRect();
- return {on:w?'world':document.querySelector('#map').dataset.zone,x:(r.left+r.width/2-p.left)/p.width*100,y:(r.top+r.height/2-p.top)/p.height*100,walk:!!document.querySelector('[data-walkskip]')}}"""
+ return {on:w?'world':document.querySelector('#map').dataset.zone,x:(r.left+r.width/2-p.left)/p.width*100,y:(r.top+r.height/2-p.top)/p.height*100,walk:!!document.querySelector('#mapui .wcap, #wm-cap')}}"""
 def enter(pg, h, rnd=0.9, **s):
     pg.goto(URL, wait_until='load', timeout=180000)
     pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify(Object.assign({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false},d.s)))}", {'k': KEY, 'h': h, 's': s})
@@ -66,16 +66,18 @@ try:
         pg = page(); enter(pg, hero('elwynn', 'goldshire')); choose(pg, 'wetlands_route'); seen = follow(pg, 90, 'far')
         assert [z for z, _ in seen] == ['elwynn', 'world', 'dunmorogh', 'lochmodan', 'world', 'wetlands_route'], [z for z, _ in seen]
         assert pg.evaluate(SAVED) == ['wetlands_route', 'wt_inn'] and settle(pg).locator('#wmsheet').is_hidden(), pg.evaluate(SAVED)
-        # skip: one press ends the whole trip, from the zone map and from the continent map
-        pg = page(); enter(pg, hero('alterac', 'al_gallows')); choose(pg, 'elwynn'); pg.locator('#mapv [data-walkskip]').first.click(); pg.wait_for_timeout(500)
-        assert pg.evaluate(SAVED) == ['elwynn', 'goldshire'], pg.evaluate(SAVED)
-        pg = page(); enter(pg, hero('lochmodan', 'lm_gate')); choose(pg, 'wetlands_route'); pg.locator('#wm-cap [data-walkskip]').click(timeout=30000); pg.wait_for_timeout(500)
-        assert pg.evaluate(SAVED) == ['wetlands_route', 'wt_inn'], pg.evaluate(SAVED)
+        # stop: the whole trip is off on the zone map; between the zones he turns back to where he left his zone; then a new trip goes on
+        pg = page(); enter(pg, hero('alterac', 'al_gallows')); choose(pg, 'elwynn'); pg.wait_for_timeout(500); pg.locator('#mapv [data-walkstop]').click(); pg.wait_for_timeout(1500)
+        assert pg.evaluate(SAVED) == ['alterac', None] and not pg.evaluate(STATE)['walk'], pg.evaluate(SAVED)
+        pg = page(); enter(pg, hero('lochmodan', 'lm_gate')); choose(pg, 'wetlands_route'); turn = pg.locator('#wm-cap [data-walkstop]'); turn.wait_for(timeout=30000); assert turn.inner_text() == 'Повернуть назад'; pg.wait_for_timeout(400); pg.screenshot(path=str(out / 'turn.png')); turn.click()
+        assert 'Идём назад' in pg.locator('#wm-cap').inner_text() and turn.count() == 0; pg.locator('#wmsheet').wait_for(state='hidden', timeout=20000); pg.wait_for_timeout(500); back = pg.evaluate(SAVED)
+        assert back[0] == 'lochmodan' and back[1] and not pg.evaluate(STATE)['walk'], back
+        choose(pg, 'wetlands_route'); follow(pg, 40); assert pg.evaluate(SAVED) == ['wetlands_route', 'wt_inn'], pg.evaluate(SAVED)
         # ambush: the trip stops for the fight, then goes on to the chosen zone
         pg = page(); enter(pg, hero('elwynn', 'westbrook'), ambTest=True); choose(pg, 'westfall'); pg.locator('#battle:not([hidden])').wait_for(timeout=20000)
         assert pg.evaluate(SAVED)[0] == 'elwynn', 'the ambush is met on the way, before the border'
         assert not errors, errors
         b.close()
-    print('World walk passed: Classic continent map with the hero on it, Elwynn - Westfall by the bridge without a jump, Elwynn - the tram - Dun Morogh - Loch Modan - Wetlands, one press skips the whole trip, an ambush on the way.')
+    print('World walk passed: Classic continent map with the hero on it, Elwynn - Westfall by the bridge without a jump, Elwynn - the tram - Dun Morogh - Loch Modan - Wetlands, a stop on the road, a turn back between the zones, an ambush on the way.')
 finally:
     srv.shutdown()

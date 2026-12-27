@@ -77,7 +77,6 @@
   /* Дорога через земли, которых в игре ещё нет (LINKS.way): герой идёт по карте мира с той же скоростью, что и по карте зоны.
      Полёт (308) — тот же путь: speed — во сколько раз быстрее ходьбы, icon — значок у героя, link.len — ярды от старта у каждой точки way. */
   function walkContinent(leg, done) {
-    if (S.trip && S.trip.skip) { done(); return; }
     const way = leg.back ? leg.link.way.slice().reverse() : leg.link.way, xs = way.map(function (p) { return p[0]; }), ys = way.map(function (p) { return p[1]; });
     wmOpen(); $('wmsheet').classList.add('walking');
     const vp = $('wm-vp'), me = $('wm-me'), len = leg.link.len || [0];
@@ -86,18 +85,28 @@
     const x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
     wmFocus(Math.max(1, Math.min(4, 70 / (x1 - x0 + 1), vp.clientHeight / vp.clientWidth * 35 / (y1 - y0 + 1))), [(x0 + x1) / 2, (y0 + y1) / 2]);
     $('wm-map').insertAdjacentHTML('beforeend', '<svg class="wm-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + way.join(' ') + '"/></svg>');
-    vp.insertAdjacentHTML('beforeend', '<div class="wcap" id="wm-cap" role="status">' + esc(leg.link.name) + ' <button type="button" class="btn wskip" data-walkskip>Пропустить</button></div>');
-    let over = false, an = null;
+    vp.insertAdjacentHTML('beforeend', '<div class="wcap" id="wm-cap" role="status">' + esc(leg.link.name) + (leg.icon ? '<span id="wm-off"></span>' : ' <button type="button" class="btn wskip" data-walkstop>Повернуть назад</button>') + '</div>');
+    let over = false, home = false, off = null, tick = 0, an = null;
     const fin = function () {
       if (over) return; over = true;
       if (an) { an.onfinish = null; an.cancel(); }
-      $('wm-cap').remove(); $('wmsheet').classList.remove('walking'); S.walk = null; wmClose(); done();
+      clearInterval(tick); $('wm-cap').remove(); $('wmsheet').classList.remove('walking'); S.walk = null; wmClose();
+      if (home) { S.trip = null; save(); renderMap(); } else (off ? off.done : done)();
     };
-    S.walk = { skip: function () { if (S.trip) S.trip.skip = true; fin(); } };
+    /* Между зонами встать негде: герой идёт обратно до перехода, откуда вышел.
+       В полёте кнопка высаживает на ближайшей точке маршрута (leg.early): начало изгиба до неё то же, грифон летит дальше с того же места (владелец 2026-12-27). */
+    const frames = function (link) { return link.way.map(function (p, i) { return { left: p[0] + '%', top: p[1] + '%', offset: Math.min(1, link.len[i] / link.len[link.len.length - 1]) }; }); };
+    const early = function () { return !off && an && leg.early ? leg.early((an.effect.getComputedTiming().progress || 0) * leg.link.yards) : null; };
+    const landing = function () { const e = early(), html = e ? ' <button type="button" class="btn wskip" data-walkstop>Сойти: ' + esc(e.name) + '</button>' : ''; if ($('wm-off').innerHTML !== html) $('wm-off').innerHTML = html; };
+    S.walk = { stop: leg.icon ? function () {
+      const e = early(); if (!e) return; off = e;
+      const t = an.currentTime; an.effect.updateTiming({ duration: ms * e.link.yards / leg.link.yards }); an.effect.setKeyframes(frames(e.link)); an.currentTime = t;
+      document.querySelector('.wm-route polyline').setAttribute('points', e.link.way.join(' ')); $('wm-cap').textContent = e.link.name; clearInterval(tick);
+    } : function () { if (home || !an) return; home = true; an.reverse(); $('wm-cap').textContent = 'Идём назад: ' + hearthName(leg.from); } };
     const ms = leg.link.yards / ELWYNN_YARDS * 400 * 1000 / (WALK_SPEED * (leg.speed || walkMul()));
     if (!me || !me.animate) { setTimeout(fin, 300); return; }
-    an = me.animate(way.map(function (p, i) { return { left: p[0] + '%', top: p[1] + '%', offset: Math.min(1, len[i] / len[len.length - 1]) }; }), { duration: ms, easing: 'linear', fill: 'forwards' });
-    an.onfinish = fin;
+    an = me.animate(frames({ way: way, len: len }), { duration: ms, easing: 'linear', fill: 'forwards' });
+    an.onfinish = fin; if (leg.early) { landing(); tick = setInterval(landing, 200); }
   }
   function wmClose() { if (S.walk) return; $('wmsheet').hidden = true; document.body.classList.remove('qlock'); }
   function polyRender() {

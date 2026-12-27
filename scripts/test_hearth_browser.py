@@ -48,13 +48,13 @@ with sync_playwright() as p:
     assert where() == ('westfall', 'sentinel') and not saved()['hearth']['used'] and text() == 'Златоземье', saved()['hearth']
     # a reload in the middle of the cast spends nothing
     stone.click(); login(); assert cast.count() == 0 and text() == 'Златоземье'
-    # «Пропустить» ends the cast at once
-    stone.click(); pg.locator('[data-hearth-now]').click(); assert where() == ('elwynn', 'goldshire') and saved()['hearth']['used'] > 0
+    # the cast cannot be skipped: one button, «Отмена»
+    stone.click(); assert cast.locator('button').all_inner_texts() == ['Отмена']; pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].at==='goldshire'", arg=KEY, timeout=60000); assert where() == ('elwynn', 'goldshire') and saved()['hearth']['used'] > 0
     # on the road the button is away; the road leads on after a stopped cast
     enter(hero(hearth=GOLD)); pg.evaluate("()=>{document.querySelector('[data-wm]').click();document.querySelector('[data-wmz=\"elwynn\"]').click()}");
-    pg.locator('[data-walkskip]').wait_for(); assert not stone.is_visible(); pg.locator('[data-walkskip]').first.click(); pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].at==='goldshire'", arg=KEY, timeout=60000); assert not saved()['hearth']['used']
+    pg.locator('.wcap').first.wait_for(); assert not stone.is_visible(); pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].at==='goldshire'", arg=KEY, timeout=60000); assert not saved()['hearth']['used']
     # a hero stopped between places (a lost ambush) can go home
-    enter(hero(at=None, pos={'x': 50, 'y': 40}, hearth=GOLD)); stone.click(); pg.locator('[data-hearth-now]').click(); assert where() == ('elwynn', 'goldshire')
+    enter(hero(at=None, pos={'x': 50, 'y': 40}, hearth=GOLD)); stone.click(); pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].at==='goldshire'", arg=KEY, timeout=60000); assert where() == ('elwynn', 'goldshire')
     # the clock: 20 minutes ago — 40 left; an hour ago — ready; back — an hour, not longer, and written down
     enter(hero(hearth=GOLD), 1 / 3); assert text() == 'Златоземье 40 мин', text(); enter(hero(hearth=GOLD), 1.01); assert text() == 'Златоземье'
     enter(hero(hearth=GOLD), -500); assert text() == 'Златоземье 60 мин' and saved()['hearth']['used'] <= pg.evaluate('()=>Date.now()'), text()
@@ -81,14 +81,14 @@ with sync_playwright() as p:
             if bad: hidden['%s %d' % (z['key'], w)] = bad
     assert not hidden, hidden
     pg.set_viewport_size({'width': 1366, 'height': 768}); enter(hero(hearth=GOLD)); pg.screenshot(path=str(OUT / 'inn-pc.png')); stone.click(); pg.wait_for_timeout(5000); pg.screenshot(path=str(OUT / 'cast-pc.png'))
-    pg.locator('[data-hearth-now]').click(); pg.screenshot(path=str(OUT / 'home-pc.png'))
+    cast.wait_for(state='detached'); pg.screenshot(path=str(OUT / 'home-pc.png'))
     # its sounds (spell 8690): the reading loops until «Отмена» or the arrival; the arrival is two more; «Звук» off — silence
     LISTEN = "()=>{window.__snd=[];const P=AudioBufferSourceNode.prototype,a=P.start,z=P.stop;P.start=function(){const x={loop:this.loop,sec:+this.buffer.duration.toFixed(1),on:true};__snd.push(x);this.__x=x;return a.apply(this,arguments)};P.stop=function(){if(this.__x)this.__x.on=false;return z.apply(this,arguments)}}"
     def loud(on):
         enter(hero(hearth=GOLD)); pg.evaluate("(d)=>{const s=JSON.parse(localStorage.getItem(d.k));s.sound=d.on;localStorage.setItem(d.k,JSON.stringify(s))}", {'k': KEY, 'on': on}); login(); pg.evaluate(LISTEN); stone.click()
     read = lambda: [x for x in pg.evaluate('()=>__snd') if x['loop'] and x['sec'] == 4.1]
     loud(True); pg.wait_for_function('()=>__snd.some(x=>x.loop&&x.on)'); pg.locator('[data-hearth-stop]').click(); pg.wait_for_timeout(200); assert len(read()) == 1 and not read()[0]['on'], read()
-    stone.click(); pg.wait_for_timeout(600); n = len(pg.evaluate('()=>__snd')); pg.locator('[data-hearth-now]').click(); pg.wait_for_function("()=>__snd.some(x=>x.sec>.5&&x.sec<.8)&&__snd.some(x=>x.sec===3)"); assert len(read()) == 2 and not any(x['on'] for x in read()), read()
+    stone.click(); pg.wait_for_timeout(600); n = len(pg.evaluate('()=>__snd')); pg.wait_for_function("()=>__snd.some(x=>x.sec>.5&&x.sec<.8)&&__snd.some(x=>x.sec===3)"); assert len(read()) == 2 and not any(x['on'] for x in read()), read()
     loud(False); pg.wait_for_timeout(800); assert read() == []
     assert not errors, errors
     b.close()

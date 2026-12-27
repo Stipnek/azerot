@@ -16,7 +16,7 @@
   }
   /* Герой снова у тела, живой; время вне боя идёт отсюда. */
   function spiritBack() {
-    const c = S.hero, s = c.spirit; c.spirit = null; c.zone = s.z; c.pos = { x: s.x, y: s.y }; c.at = s.at; c.vitals.at = Date.now(); S.view = s.z; S.trip = null;
+    const c = S.hero, s = c.spirit; c.spirit = null; c.zone = s.z; c.pos = { x: s.x, y: s.y, road: 1 }; c.at = s.at; c.vitals.at = Date.now(); S.view = s.z; S.trip = null;
   }
   /* Камень души после гибели всего отряда (Classic: окно смерти предлагает «Воспользоваться камнем души» или отпустить дух): враги ушли, тот, на ком камень,
      встаёт на месте боя с числами ранга и поднимает остальных, как после любого боя (B.partyAid). Кнопка есть, только если так встаёт и сам герой.
@@ -41,7 +41,7 @@
   /* Дорога духа. after — что сказать или сделать, когда он встал (засада, сопровождение: 220). */
   function spiritRun(after) {
     if (!S.hero || !S.hero.spirit) return;
-    S.trip = { skip: false, goal: '' }; spiritStep(after);
+    S.trip = { goal: '' }; spiritStep(after);
   }
   function spiritStep(after) {
     const s = S.hero.spirit, z = heroZone(), end = spiritPlace(s.z, s, true), leg = z === s.z ? null : (worldRoute(end) || [])[0], goal = leg ? spot(leg.from) : s;

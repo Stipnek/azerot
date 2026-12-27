@@ -454,7 +454,7 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .mzb { position: absolute; left: 8px; top: 8px; display: grid; gap: 4px; }
 .mzb button{width: 44px}
 
-.wskip{margin-left: 8px;pointer-events: auto} /* пропустить путь (подпись .wcap сама нажатия не ловит) */
+.wskip{margin-left: 8px;pointer-events: auto} /* «Остановиться» (подпись .wcap сама нажатия не ловит) */
 .map svg:not(.ui-sign, .line-ic) { position: absolute; inset: 0; width: 100%; height: 100%; }
 .qn { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px; background: none; border: 0; cursor: pointer; padding: 2px; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; font-size: 11.5px; font-weight: 700; width: 34px; text-align: center; line-height: 1.1; }
 .qn .mk { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 700; background: #2b2216; border: 2px solid #ffd75e; color: #ffd75e; text-shadow: none; }
@@ -687,7 +687,7 @@ body.navon #w-hero:not([hidden]) { flex: 1 1 auto; min-height: 0; overflow-y: au
 .town.edge-right { transform: translate(-100%, -50%); }
 .town.edge-left { transform: translate(0, -50%); }
 /* Таверна: кружка у названия места; нажал — герой идёт туда и открывает «Город» (362). */
-button.town { appearance: none; margin: 0; border: 0; background: none; display: flex; align-items: center; gap: 4px; cursor: pointer; pointer-events: auto; z-index: 1; }
+button.town { appearance: none; margin: 0; border: 0; background: none; display: flex; align-items: center; gap: 4px; cursor: pointer; pointer-events: auto; } /* без z-index: метки заданий лежат выше, и нажатие на них главнее подписи */
 button.town::before { content: ""; position: absolute; inset: -9px -4px; }
 button.town .game-ic { width: 1.35em; height: 1.35em; border-radius: 50%; border: 1px solid #d0a85a; box-shadow: 0 1px 3px #000; box-sizing: border-box; }
 .map.walking button.town { pointer-events: none; }

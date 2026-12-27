@@ -33,7 +33,7 @@
   function hearthCastHtml() {
     if (!S.hearth) return '';
     return '<div class="hearth-cast ui-panel" role="status"><div class="ui-bar"><i style="animation-duration: ' + B.hearth.CAST + 'ms; animation-delay: ' + Math.round(S.hearth.start - performance.now()) + 'ms"></i><span>Возвращение: ' + esc(hearthName(hearthHome())) + '</span></div>'
-      + '<div class="hearth-acts"><button type="button" class="btn" data-hearth-stop>Отмена</button><button type="button" class="btn" data-hearth-now>Пропустить</button></div></div>';
+      + '<div class="hearth-acts"><button type="button" class="btn" data-hearth-stop>Отмена</button></div></div>';
   }
   /* Перерисовать только камень: карта под пальцем остаётся на месте. */
   function hearthDraw() {
@@ -49,7 +49,7 @@
       tvToast('Камень возвращения<br>Дом: ' + esc(hearthName(home)) + (S.hero.at === home ? ' — вы здесь.' : '.') + (left ? ' Готов через ' + hearthWait(left) + '.' : ''), 5000); hearthDraw(); return;
     }
     if (!hearthFree()) return;
-    S.hearth = { hero: S.hero, start: performance.now(), timer: setTimeout(hearthDone, B.hearth.CAST) };
+    S.hearth = { hero: S.hero, start: performance.now(), timer: setTimeout(hearthDone, B.hearth.CAST / WALK_TEST) };
     soundHold('hearth', HEARTH_SOUND, 'precast', B.hearth.CAST);
     hearthDraw();
   }
@@ -67,6 +67,6 @@
     tvToast('Новый дом: ' + esc(hearthName(S.hero.at)) );
   }
   document.addEventListener('click', function (ev) {
-    if (S.hearth && ev.target.closest('button, a, input, select, summary') && !ev.target.closest('[data-hearth], [data-hearth-stop], [data-hearth-now], [data-mz]')) hearthStop();
+    if (S.hearth && ev.target.closest('button, a, input, select, summary') && !ev.target.closest('[data-hearth], [data-hearth-stop], [data-mz]')) hearthStop();
   }, true);
   setInterval(function () { if (S.hero && !S.walk && !document.hidden && S.tab === 'map' && !$('world').hidden) hearthDraw(); }, 5000); /* остаток времени на кнопке */

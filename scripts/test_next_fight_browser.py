@@ -38,7 +38,7 @@ try:
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.route('https://**/*', lambda r: r.abort())
         pg.add_init_script('Math.random=()=>0.5;')  # no ambush on the road, every kobold drops its candle (Classic: 66%), a fight starts with two
-        pg.goto('http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256', wait_until='load', timeout=90000)
+        pg.goto('http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256&testwalk=8', wait_until='load', timeout=90000)
         pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
 
         def enter():
@@ -48,8 +48,6 @@ try:
 
         def walk(at):
             pg.evaluate("(at)=>{window.__nfAt='';window.__nf.go(at)}", at)
-            if pg.locator('[data-walkskip]').count():
-                pg.locator('[data-walkskip]').click()
             pg.wait_for_function('(at)=>window.__nfAt===at', arg=at, timeout=20000)
         enter()
         # a place gives its experience once: Goldshire, area level 5 -> 45 of Classic
@@ -77,7 +75,7 @@ try:
         pg.locator('#nextfight').click()
         got, foes, text, buttons = fight(False)
         assert buttons == ['На карту'] and got == 0 and 'Опыт за бой' not in text, (buttons, got)
-        pg.evaluate('()=>window.__nf.candles(7)'); pg.locator('#back').click(); pg.locator('[data-walkskip]').click(); pg.wait_for_function("()=>!document.querySelector('#mapui .wcap')"); pg.evaluate('()=>window.__nf.start()')
+        pg.evaluate('()=>window.__nf.candles(7)'); pg.locator('#back').click(); pg.wait_for_function("()=>!document.querySelector('#mapui .wcap')"); pg.evaluate('()=>window.__nf.start()')
         got, foes, text, buttons = fight(True)
         assert buttons == ['На карту'] and 'Задание выполнено' in text, ('the last goal: no next fight', buttons)
         pg.locator('#back').click(); pg.wait_for_function("()=>document.getElementById('battle').hidden")

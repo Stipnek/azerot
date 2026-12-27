@@ -168,7 +168,7 @@
   "nvine": {"x": 54, "y": 48, "name": "Виноградники Североземья", "label": "Виноградники", "lx": 2.5, "ly": -5, "z": "elwynn"},
   "jasper": {"x": 61, "y": 53, "name": "Яшмовый рудник", "lx": 0, "ly": -5, "z": "elwynn", "area": 54},
   "goldshire": {"x": 41.8, "y": 64.5, "name": "Златоземье", "lx": 0, "ly": -5, "z": "elwynn", "area": 87, "rest": "inn", "sellers": {"gear": "Корина Сталль", "food": "Трактирщик Фарли"}},
-  "westbrook": {"x": 24.5, "y": 73.5, "name": "Вестбрук", "lx": 0, "ly": -5, "z": "elwynn", "area": 120, "sellers": {"gear": "Интендант Хикс"}},
+  "westbrook": {"x": 24.5, "y": 73.5, "name": "Вестбрук", "lx": 0, "ly": -5, "z": "elwynn", "area": 120, "sellers": {"gear": "Интендант Хикс", "food": "Сержант де Врайс"}},
   "fargo": {"x": 38.8, "y": 81, "name": "Шахта Фарго", "lx": 0, "ly": -5, "z": "elwynn", "area": 57},
   "stonefield": {"x": 33.5, "y": 84, "name": "Ферма Стоунфилд", "label": "Стоунфилд", "lx": 0, "ly": -5, "z": "elwynn", "area": 63},
   "maclure": {"x": 43, "y": 89, "name": "Виноградники Маклюр", "label": "Маклюр", "lx": 0, "ly": -5, "z": "elwynn", "area": 64},

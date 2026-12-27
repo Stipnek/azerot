@@ -40,14 +40,13 @@
     flightLearn(S.hero.at); flightRender(); $('flightsheet').hidden = false; document.body.classList.add('qlock');
   }
   function flightClose() { $('flightsheet').hidden = true; document.body.classList.remove('qlock'); }
-  /* Один тап: дойти до укротителя (обычный путь с засадами), потом лететь. «Пропустить» в пути пропускает и полёт. */
+  /* Один тап: дойти до укротителя (обычный путь с засадами), потом лететь. */
   function flightGo(to) {
     if (!elwynnGatherFree() || S.trip) return;
-    const from = flightFrom(); let trip = null;
+    const from = flightFrom();
     flightClose(); if (S.tab !== 'map') showWorld('map');
     S.rare = null;
-    travel(from, function () { flightLearn(from); flightTake(from, to, !!(trip && trip.skip)); }, flightMaster(from));
-    trip = S.trip;
+    travel(from, function () { flightLearn(from); flightTake(from, to); }, flightMaster(from));
   }
   /* Крылья грифона в полёте: взмахи и парение звучат в те мс, что записаны в анимации его полёта в клиенте (mounts, 175). Возвращает остановку. */
   function flightSound() {
@@ -61,17 +60,23 @@
     next();
     return function () { timers.forEach(clearTimeout); soundStop(voice, 0.4); };
   }
-  function flightTake(from, to, skip) {
+  function flightTake(from, to) {
     const r = B.flights.route(B.flightPaths.paths, flightKnown(), from, to);
     if (!r || r.cost > S.money) { renderMap(); tvToast(r ? 'Не хватает денег' : 'Туда не долететь'); return; }
-    const land = function () {
+    const land = function (at, cost) { /* сошёл раньше — платит за пролетевшие перелёты: сервер берёт цену каждого в его начале (Player.cpp) */
       restNow(); /* отдых за время до полёта считается по старому месту */
-      S.money -= r.cost;
-      crossZone(to, function () { renderHead(); mapZoomStep(0); zoneIntro(PLACES[to].z); });
+      S.money -= cost;
+      crossZone(at, function () { renderHead(); mapZoomStep(0); zoneIntro(PLACES[at].z); });
     };
-    if (skip || matchMedia('(prefers-reduced-motion: reduce)').matches) { land(); return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { land(to, r.cost); return; }
     const quiet = flightSound(), c = B.flights.curve(B.flightPaths, r.stops);
-    walkContinent({ speed: B.flights.SPEED, icon: gameIcon('flight'), link: { name: 'Летим: ' + hearthName(to), yards: c.len[c.len.length - 1], way: c.way, len: c.len } }, function () { quiet(); land(); });
+    const link = function (at, c) { return { name: 'Летим: ' + hearthName(at), yards: c.len[c.len.length - 1], way: c.way, len: c.len }; };
+    const early = function (yards) {
+      const i = B.flights.nextStop(c.turns, yards), at = r.stops[i]; if (!i) return null;
+      const legs = r.stops.slice(0, i + 1), cost = legs.slice(1).reduce(function (sum, k, n) { return sum + B.flightPaths.paths.find(function (p) { return p[0] === legs[n] && p[1] === k; })[3]; }, 0);
+      return { name: hearthName(at), link: link(at, B.flights.curve(B.flightPaths, legs)), done: function () { quiet(); land(at, cost); } };
+    };
+    walkContinent({ speed: B.flights.SPEED, icon: gameIcon('flight'), early: early, link: link(to, c) }, function () { quiet(); land(to, r.cost); });
   }
   $('flightsheet').addEventListener('click', function (ev) {
     if (ev.target.id === 'flightsheet' || ev.target.closest('#flightclose')) { flightClose(); return; }

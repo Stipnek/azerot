@@ -11,7 +11,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?testspeed=256&testwalk=8' % srv.server_port
 KEY, OUT = 'azeroth-arms-hero-v1', Path('test-results/rare-enemies'); OUT.mkdir(parents=True, exist_ok=True)
 WORLD = json.loads(Path('src/generated/quest-data.json').read_text(encoding='utf-8'))
 DATA = json.loads(Path('src/generated/rare-enemies.json').read_text(encoding='utf-8'))
@@ -59,7 +59,7 @@ def check(p, kind, w, h, scale):
     # the walk, the fight, the win
     before = saved(); mark(THUROS).evaluate('e=>e.click()'); pg.locator('#rare-fight').click(); pg.locator('.wcap').wait_for(state='visible'); assert 'Идём: Турос Ловкорук' in pg.locator('.wcap').inner_text(), pg.locator('.wcap').inner_text(); shot('walk')
     while pg.locator('#battle').is_hidden():
-        skip = pg.locator('[data-walkskip]'); skip.count() and skip.first.evaluate('e=>e.click()'); pg.wait_for_timeout(50)
+        pg.wait_for_timeout(50)
     # the light behind the fight is the place of the enemy
     assert pg.locator('.scene-map').evaluate('e=>[+e.dataset.x,+e.dataset.y]') == DATA['rares'][THUROS]['spots'][spot]
     pg.locator('#pause').click(); shot('battle'); pg.locator('#pause').click(); pg.locator('#back').wait_for(state='visible', timeout=120000)
@@ -76,7 +76,7 @@ def check(p, kind, w, h, scale):
     # a lost fight: nothing is written, the enemy stays, the fight can be tried again
     LORD = 'rare_sakrasis'; there = when([LORD]); enter(hero(zone='stranglethorn', at='st_booty'), there); mark(LORD).evaluate('e=>e.click()'); pg.locator('#rare-fight').click()
     while pg.locator('#battle').is_hidden():
-        skip = pg.locator('[data-walkskip]'); skip.count() and skip.first.evaluate('e=>e.click()'); pg.wait_for_timeout(50)
+        pg.wait_for_timeout(50)
     pg.locator('#back').wait_for(state='visible', timeout=120000); assert 'Поражение' in pg.locator('#result').inner_text() and not saved().get('rares'); pg.locator('#back').click(); assert LORD in marks()
     # a rare elite is a fight for three; a zone without quests of ours has marks and the window too
     assert mark(LORD).locator('.rare-dragon').count() == 1; NOBLE = 'rare_narillasanz'; enter(hero(level=40, zone='alterac', at=next(z['entry'] for z in WORLD['zones'] if z['key'] == 'alterac'), party=['me', 'priest', 'mage', 'rogue']), when([NOBLE])); assert mark(NOBLE).locator('.rare-dragon.elite').count() == 1, 'a golden dragon for the elite, a silver one for the rest'; mark(NOBLE).evaluate('e=>e.click()')

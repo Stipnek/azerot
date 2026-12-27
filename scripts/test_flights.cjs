@@ -39,6 +39,8 @@ ok('with a change the gryphon does not land: it leaves and joins at the points o
   const a = at('sentinel', 'ew_stormwind'), b = at('ew_stormwind', 'dun_ironforge'), c = F.curve(B.flightPaths, ['sentinel', 'ew_stormwind', 'dun_ironforge']);
   same(c.way, cut(a, 0, 25).concat(cut(b, 5))); assert.ok(c.len.at(-1) < a.at(-1)[2] + b.at(-1)[2]); assert.ok(c.len[25] - c.len[24] < 400, 'no jump: ' + (c.len[25] - c.len[24]));
   // no row for this change: the last but one point and the second
+  assert.equal(c.turns.length, 1); assert.equal(F.nextStop(c.turns, 0), 1); assert.equal(F.nextStop(c.turns, c.turns[0]), 0); assert.ok(c.turns[0] < c.len.at(-1)); // the way to an earlier landing begins with the same points
+  const own = F.curve(B.flightPaths, ['sentinel', 'ew_stormwind']), n = c.len.indexOf(c.turns[0]) + 1; same(own.way.slice(0, n), JSON.parse(JSON.stringify(c.way.slice(0, n)))); assert.equal(own.turns.length, 0);
   const d = at('sentinel', 'lakeshire'), e = at('lakeshire', 'dw_town'); same(F.curve(B.flightPaths, ['sentinel', 'lakeshire', 'dw_town']).way, cut(d, 0, -1).concat(cut(e, 1)));
 });
 ok('a flight without a price is not sold', () => { const p = paths.map(r => r[1] === 'lakeshire' ? r.slice(0, 3).concat(null) : r); assert.equal(F.route(p, all, 'ew_stormwind', 'lakeshire'), null); });
