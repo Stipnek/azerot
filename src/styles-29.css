@@ -10,9 +10,6 @@
 .az-review .az-chip{color:var(--muted);font-size:.79rem;font-weight:700}
 #az-services-toggle .i{color:#f2ca83;font-weight:800}
 #az-services-menu.az-review{position:fixed;inset:auto auto var(--svc-bottom,76px) max(8px,min(var(--svc-left,8px),100vw - 352px));margin:0;width:min(344px,calc(100vw - 16px));max-width:none;max-height:min(64dvh,calc(100dvh - var(--svc-bottom,76px) - 8px));overflow:auto;padding:0}
-#az-services-menu[open]{animation:az-svc-up 150ms ease-out}
-@keyframes az-svc-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){#az-services-menu[open]{animation:none}}
 #az-services-menu>header{padding:4px 6px 6px}
 .az-svc-list{display:grid;gap:.42rem;padding:.6rem}
 #az-services-menu .az-svc-action{display:grid;align-items:center;grid-template-columns:2.25rem minmax(0,1fr) auto;gap:.58rem;text-align:left;margin:0;padding:.36rem .52rem;min-height:56px;width:100%;white-space:normal}
@@ -210,7 +207,6 @@ li.az-card-cd .az-card-ei>:first-child{filter:grayscale(.8) brightness(.6)}
 
 /* Notices (step 3 sector 7): «Новое умение» after «Новый уровень» — centred, WoW icon, «В книгу»; new tiles glow in the book. */
 #az-newskill,#az-hardcore{position:fixed;inset:0;z-index:91;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px}
-#az-newskill[hidden],#az-hardcore[hidden]{display:none}
 #az-hardcore .az-ns-in p{margin:0 0 12px}
 #az-hardcore .row{display:flex;gap:8px}
 #az-hardcore .az-ns-book{flex:1;justify-content:center}
@@ -367,7 +363,8 @@ body.navon #w-book:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;over
 /* SLOT-01: the equipment window (script-06/360 renderGearPanel, dialog of script-16): CharacterFrame 1.12 with the hero and the stats in
    the middle, ContainerFrame bag of 8 cells in a row. --cf and --cb are the scales of the two frames (azGearFit); only the bag scrolls. */
 html.az-gear-lock,html.az-gear-lock body{overflow:hidden!important}
-dialog.az-full-gear[open]{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;padding:8px!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important;display:flex!important;flex-direction:column;gap:6px;overflow:hidden!important;overscroll-behavior:contain;background:rgba(0,0,0,.82)!important;color:#fff;border:0!important;border-radius:0}
+dialog.az-full-gear{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;padding:8px!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important;flex-direction:column;gap:6px;overflow:hidden!important;overscroll-behavior:contain;background:rgba(0,0,0,.82)!important;color:#fff;border:0!important;border-radius:0}
+dialog.az-full-gear[open]{display:flex!important}
 dialog.az-full-gear::backdrop{background:#000b}
 dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-align:center;color:#ffd100}
 .az-full-body{flex:1 1 0;min-width:0;min-height:0}

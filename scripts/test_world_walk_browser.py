@@ -4,6 +4,7 @@ on the continent map. «Пропустить» skips the rest of the trip; an am
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import settle
 
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -64,7 +65,7 @@ try:
         # far zone: the Deeprun Tram on the continent map, Dun Morogh and Loch Modan on their own maps, then Dun Algaz
         pg = page(); enter(pg, hero('elwynn', 'goldshire')); choose(pg, 'wetlands_route'); seen = follow(pg, 90, 'far')
         assert [z for z, _ in seen] == ['elwynn', 'world', 'dunmorogh', 'lochmodan', 'world', 'wetlands_route'], [z for z, _ in seen]
-        assert pg.evaluate(SAVED) == ['wetlands_route', 'wt_inn'] and pg.locator('#wmsheet').is_hidden(), pg.evaluate(SAVED)
+        assert pg.evaluate(SAVED) == ['wetlands_route', 'wt_inn'] and settle(pg).locator('#wmsheet').is_hidden(), pg.evaluate(SAVED)
         # skip: one press ends the whole trip, from the zone map and from the continent map
         pg = page(); enter(pg, hero('alterac', 'al_gallows')); choose(pg, 'elwynn'); pg.locator('#mapv [data-walkskip]').first.click(); pg.wait_for_timeout(500)
         assert pg.evaluate(SAVED) == ['elwynn', 'goldshire'], pg.evaluate(SAVED)

@@ -30,3 +30,13 @@ def page_dir(html, name='index.html', pictures_inline=False):
 def light_preview(name='index.html'):
     """The folder preview/ with a light copy of one of its pages."""
     return page_dir((PREVIEW / name).read_text(encoding='utf-8'), name)
+
+
+# Windows open and close in 0.14-0.18 s and a pressed button is a little smaller (src/styles.css «Движение»): a test that measures places or asks
+# whether a window is gone waits for the end of the movement first.
+SETTLED = """()=>!document.querySelector('.ui-press,.ui-let')&&!document.getAnimations().some(a=>a.playState==='running'&&(/^ui-/.test(a.animationName||'')||/^(display|overlay|opacity|translate|scale)$/.test(a.transitionProperty||'')))"""
+
+
+def settle(page):
+    page.wait_for_function(SETTLED, timeout=5000)
+    return page

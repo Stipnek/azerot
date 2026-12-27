@@ -8,9 +8,10 @@ function mount(){
  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  let home=null,panel=null;
  function restore(){if(home&&panel){home.replaceWith(panel);home=null;panel=null;}if(!root.hidden)open.focus({preventScroll:true});}
- settings.addEventListener('close',restore);
+ settings.addEventListener('close',()=>setTimeout(()=>{if(!settings.open)restore();},window.AzMotion?window.AzMotion.outMs():0)); /* настройки видны, пока окно гаснет */
  $('pa-settings-close').onclick=()=>settings.close();
  open.onclick=()=>{
+  restore();
   panel=$('az-settings');if(!panel){$('pa-feedback').textContent='Настройки звука пока недоступны.';return;}
   home=document.createComment('Pocket Azeroth settings home');panel.before(home);$('pa-settings-host').append(panel);
   try{settings.showModal();}catch(_){restore();$('pa-feedback').textContent='Не удалось открыть настройки.';}

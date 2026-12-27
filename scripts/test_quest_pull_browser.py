@@ -13,7 +13,7 @@ from pathlib import Path
 import threading
 ROUND_TURNS = 12  # the enrage of a battle is written in rounds of 6 s, a turn is 0.5 s
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import page_dir, settle  # instrumented page served from disk, not through page.route (12 s a load)
 
 KEY = 'azeroth-ab-setup-v5'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -74,7 +74,7 @@ try:
             assert sz['lb'] == 'Пулл' and sz['p'] > sz['o'] * 1.1, ('labelled and a little bigger', sz)
             if name == 'phone': pg.wait_for_timeout(700); pg.screenshot(path='test-results/quest-pull/pull-phone-on.png')
             # owner 2026-12-05: «кнопка пула всё ещё серая когда ход врага — не должно быть так»; in the live battle nothing on the bar dims
-            ft = pg.evaluate('()=>window.__pullFoeTurn()')
+            settle(pg); ft = pg.evaluate('()=>window.__pullFoeTurn()')
             assert ft['pull'] > 0.99 and ft['other'] > 0.99, ('an enemy acts: the pull and the skills stay bright', ft)
             if name == 'phone' and os.environ.get('SHOT_DIR'): pg.screenshot(path=os.environ['SHOT_DIR'] + '/pull-foe-turn.png')
             pg.evaluate('()=>window.__pullActions(40)')
