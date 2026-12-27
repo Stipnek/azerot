@@ -120,18 +120,18 @@
   }
   function openBook(k, trigger) {
     if (!B.CLASSES[clsOf(k)]) return;
-    const d = bookDialog('az-book-dlg'); d.querySelector('.az-book-body').innerHTML = bookHtml(k); d.ret = trigger || null; if (!d.open) d.showModal(); d.querySelector('[data-book-close]').focus({ preventScroll: true });
+    const d = bookDialog('az-book-dlg'); MOTION.patch(d.querySelector('.az-book-body'), bookHtml(k)); d.ret = trigger || null; if (!d.open) d.showModal(); d.querySelector('[data-book-close]').focus({ preventScroll: true });
   }
   function rerenderBook(root) {
     const k = root.dataset.bookOf;
-    if (root.closest('#w-book')) renderBook(); else root.outerHTML = bookHtml(k);
+    if (root.closest('#w-book')) renderBook(); else MOTION.patch(root.parentElement, bookHtml(k));
   }
   document.addEventListener('click', function (ev) {
     const close = ev.target.closest('[data-book-close]'); if (close) { close.closest('dialog').close(); return; }
     const opener = ev.target.closest('[data-book]'); if (opener) { ev.preventDefault(); openBook(opener.dataset.book, opener); return; }
     const root = ev.target.closest('[data-book-of]'); if (!root) return;
     const tab = ev.target.closest('[data-book-tab]');
-    if (tab) { bookTab[root.dataset.bookOf] = tab.dataset.bookTab; const keep = window.scrollY; rerenderBook(root); window.scrollTo(0, keep); const again = document.querySelector('[data-book-of="' + root.dataset.bookOf + '"] [data-book-tab="' + tab.dataset.bookTab + '"]'); if (again) again.focus({ preventScroll: true }); return; }
+    if (tab) { bookTab[root.dataset.bookOf] = tab.dataset.bookTab; const keep = window.scrollY; rerenderBook(root); window.scrollTo(0, keep); MOTION.turn(document.querySelector('[data-book-of="' + root.dataset.bookOf + '"] .az-book-grid')); const again = document.querySelector('[data-book-of="' + root.dataset.bookOf + '"] [data-book-tab="' + tab.dataset.bookTab + '"]'); if (again) again.focus({ preventScroll: true }); return; }
     const tile = ev.target.closest('[data-book-skill]'); if (tile) openBookCard(root.dataset.bookOf, tile.dataset.bookSkill, tile);
   });
   /* SLICE1_SKILL_BOOK_END */
@@ -141,7 +141,7 @@
   }, true);
   function renderBook() {
     const box = $('w-book'); if (!box) return;
-    box.innerHTML = S.hero ? bookHtml('me', true) + (PC_VIEW.matches ? '<aside class="az-book-side ui-panel" aria-live="polite"></aside>' : '') : '';
+    MOTION.patch(box, S.hero ? bookHtml('me', true) + (PC_VIEW.matches ? '<aside class="az-book-side ui-panel" aria-live="polite"></aside>' : '') : '');
     if (S.hero && PC_VIEW.matches) bookSideShow(bookSide);
   }
   if ($('w-book')) $('w-book').addEventListener('click', function (ev) {

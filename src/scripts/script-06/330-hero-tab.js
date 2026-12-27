@@ -163,14 +163,14 @@
         + (s0.live && !sel.baseline ? '<div class="tw-acts"><button type="button" class="btn" data-tw-add aria-disabled="' + !add + '">Добавить ранг</button><button type="button" class="btn" data-tw-del aria-disabled="' + !del + '">Убрать ранг</button><button type="button" class="btn" data-tw-hide>Скрыть</button></div>' : '<div class="tw-acts"><button type="button" class="btn" data-tw-hide>Скрыть</button></div>') + '</div>';
     }
     const status = s0.live ? (s0.level < SPEC_LEVEL ? 'Таланты откроются на ' + SPEC_LEVEL + ' уровне' : 'Свободно очков: ' + Math.max(0, s0.budget - s0.spent)) : '';
-    d.innerHTML = '<div class="tw-wrap"><div class="tw-main"><div class="tw-box"><div class="tw-frame"><h2 class="tw-title">' + esc(tree.name) + '</h2><p class="tw-status">' + esc(status) + '</p>'
+    MOTION.patch(d, '<div class="tw-wrap"><div class="tw-main"><div class="tw-box"><div class="tw-frame"><h2 class="tw-title">' + esc(tree.name) + '</h2><p class="tw-status">' + esc(status) + '</p>'
       + '<div class="tw-portrait" aria-hidden="true">' + classBadge(S.main, specKey('me')) + '</div>'
       + '<button type="button" class="ui-close tw-x" data-tw-close aria-label="Закрыть таланты">✕</button>'
       + '<div class="tw-tree" style="background-image:url(' + tree.bg + ')"><svg aria-hidden="true">' + arrows + '</svg>' + nodes.map(cell).join('') + '</div>'
       + '<p class="tw-foot">' + (s0.P ? 'Потрачено в ветке: ' + s0.spent + ' из ' + s0.budget : 'Уровень ' + s0.level) + '</p></div></div></div>'
       + '<div class="tw-side"><div class="tw-tabs" role="group" aria-label="Ветки талантов">' + talentTrees().map(function (t) { return '<button type="button" class="ui-tab" data-tw-tab="' + esc(t.id) + '" aria-pressed="' + (t.id === tree.id) + '">' + esc(t.name) + '</button>'; }).join('') + '</div>'
       + '<div class="tw-bar">' + (s0.live ? '<button type="button" class="btn" data-tw-reset aria-disabled="' + !s0.spent + '">Сбросить очки</button>' : talentRules(tree) && specSwitchAllowed() ? '<button type="button" class="btn" data-spec-activate="' + esc(tree.id) + '" aria-disabled="' + !!specCast + '">Активировать</button>' : '') + '</div>'
-      + (sel ? '' : (d.msg ? '<p class="tw-msg" role="status">' + esc(d.msg) + '</p>' : '')) + info + '</div></div>';
+      + (sel ? '' : (d.msg ? '<p class="tw-msg" role="status">' + esc(d.msg) + '</p>' : '')) + info + '</div></div>');
     if (specCast) specCastBar();
     talentFit();
   }
@@ -207,7 +207,7 @@
   function talentClick(ev) {
     const t = ev.target.closest('button'); if (!t || !talentDlg.contains(t)) return;
     if (t.hasAttribute('data-tw-close')) { talentDlg.close(); return; }
-    if (t.dataset.twTab) { talentDlg.tree = t.dataset.twTab; talentDlg.sel = null; talentDlg.msg = ''; talentRender(); return; }
+    if (t.dataset.twTab) { talentDlg.tree = t.dataset.twTab; talentDlg.sel = null; talentDlg.msg = ''; talentRender(); MOTION.turn(talentDlg.querySelector('.tw-tree')); return; }
     if (t.dataset.twNode) { talentDlg.sel = t.dataset.twNode; talentDlg.msg = ''; talentRender(); const b = talentDlg.querySelector('[data-tw-node="' + t.dataset.twNode + '"]'); if (b) b.focus({ preventScroll: true }); return; }
     if (t.hasAttribute('data-tw-hide')) { talentDlg.sel = null; talentDlg.msg = ''; talentRender(); return; }
     if (t.getAttribute('aria-disabled') === 'true') return;

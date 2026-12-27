@@ -133,7 +133,7 @@
   }
   function vitalsRefresh(root) {
     const list = Array.from((root || document).querySelectorAll('[data-vitals]')).filter(function (el) { return root || el.offsetParent; }); if (!list.length || !S.hero) return;
-    const units = vitalsNow(); vitalsLive = Object.keys(S.hero.vitals.who).length > 0; list.forEach(function (el) { const html = vitalsPart(el, units); if (el._html !== html) { el._html = html; el.innerHTML = html; } });
+    const units = vitalsNow(); vitalsLive = Object.keys(S.hero.vitals.who).length > 0; list.forEach(function (el) { const html = vitalsPart(el, units); if (el._html !== html) { el._html = html; MOTION.patch(el, html); } });
   }
   function vitalsHtml(kind, key) { return '<span class="vit vit-' + kind + '" data-vitals="' + kind + '"' + (key ? ' data-key="' + esc(key) + '"' : '') + '></span>'; }
   /* Мало здоровья, а в ячейке нет еды или зелья (владелец 2026-12-26: «когда меньше 35%, ненадолго появляется добавить зелье или еду… типа как окошко

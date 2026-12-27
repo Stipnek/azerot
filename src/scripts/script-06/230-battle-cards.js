@@ -247,7 +247,7 @@
     const box = row.nextElementSibling; if (!box || !box.classList.contains('bd')) return;
     const open = box.hidden; box.hidden = !open; row.setAttribute('aria-expanded', String(open));
   }
-  $('result').addEventListener('click', function (ev) { const t = ev.target.closest('[data-bdtab]'); if (t && $('az-sum')) { bdTab = t.dataset.bdtab; $('az-sum').innerHTML = bdMeterHtml(); return; } const r = ev.target.closest('.mrow[data-bd]'); if (r) toggleBd(r); });
+  $('result').addEventListener('click', function (ev) { const t = ev.target.closest('[data-bdtab]'); if (t && $('az-sum')) { bdTab = t.dataset.bdtab; MOTION.patch($('az-sum'), bdMeterHtml(), '.mrow'); return; } const r = ev.target.closest('.mrow[data-bd]'); if (r) toggleBd(r); });
   $('result').addEventListener('keydown', function (ev) { if (ev.key !== 'Enter' && ev.key !== ' ') return; const r = ev.target.closest('.mrow[data-bd]'); if (r) { ev.preventDefault(); toggleBd(r); } });
   $('skillbar').addEventListener('click', function (ev) { if (ev.target.closest('#pull') && st && !st.over) doPull(); });
   $('skillbar').addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('#pull') && st && !st.over) { ev.preventDefault(); doPull(); } });
