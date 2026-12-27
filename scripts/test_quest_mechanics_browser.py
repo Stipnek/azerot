@@ -41,7 +41,7 @@ hook = r'''
     roll: function(v){window.__AZ_GATHER_ROLL=v;},
     kills: function(k){const q=QUESTS[qIdx(k)];S.hero.qprog[k]=q.goals.map(g=>g.count);save();renderMap();return questKillsDone(q)&&!questGoalsDone(q);},
     fight: function(){return st&&!$('battle').hidden?{amb:!!S.amb,questK:st.questK||null}:null;},
-    midTurn: function(){const e=st.enemies.find(x=>x.hp>0),v={};paused=true;clearTimeout(timer);st.heroes.concat(st.pets,st.enemies).forEach(u=>{v[u.id]=u.hp;});v[e.id]=Math.floor(e.maxHp/2);hpView=v;updateTokens();openCard(e.id);const b=document.querySelector('#card .az-card-bar.hp'),r={shown:v[e.id],card:+b.getAttribute('aria-valuenow'),computed:e.hp,over:100*/scaleX\\(([\\d.]+)/.exec(toks[e.id].hp.style.transform)[1],bar:parseFloat(b.querySelector('i').style.width)};closeCard();hpView=null;return r;},
+    midTurn: function(){const e=st.enemies.find(x=>x.hp>0),v={};paused=true;clearTimeout(timer);st.heroes.concat(st.pets,st.enemies).forEach(u=>{v[u.id]=u.hp;});v[e.id]=Math.floor(e.maxHp/2);hpView=v;updateTokens();openCard(e.id);const b=document.querySelector('#card .az-card-bar.hp'),r={shown:v[e.id],card:+b.getAttribute('aria-valuenow'),computed:e.hp,over:100*/scaleX\(([\d.]+)/.exec(toks[e.id].hp.style.transform)[1],bar:parseFloat(b.querySelector('i').style.width)};closeCard();hpView=null;return r;},
     leave: function(){st.over=true;st.result='lose';toPrep();},
     endBattle: function(win){if(!st)throw Error('no battle');st.over=true;st.result=win?'win':'lose';toPrep();},
     xp: function(){return S.hero.hxp.me;},
