@@ -125,7 +125,7 @@
      сразу, без дороги и засад, без руны. Друид с 30 ур. ходит в походном облике. */
   const TELEPORT_AT = 'ew_stormwind';
   function outsideSkill(id) { const d = B.skillBook.OUTSIDE[id]; return S.hero && S.hero.cls === d.cls && hLevel('me') >= d.level ? d : null; }
-  function teleportButton() { return outsideSkill('teleportstormwind') && S.hero.at !== TELEPORT_AT ? '<button type="button" class="btn" data-teleport aria-label="Телепортация: Штормград">' + gameIcon('teleport') + '<span>Штормград</span></button>' : ''; }
+  function teleportButton() { return outsideSkill('teleportstormwind') && S.hero.at !== TELEPORT_AT ? '<button type="button" class="btn" data-teleport aria-label="Телепортация: Штормград">' + lineIcon('teleport') + '<span>Штормград</span></button>' : ''; }
   function teleport() {
     if (!outsideSkill('teleportstormwind') || S.walk || S.amb || S.trip || S.gatherBusy) return;
     S.qsel = null; crossZone(TELEPORT_AT, function () { mapZoomStep(0); zoneIntro('elwynn'); });

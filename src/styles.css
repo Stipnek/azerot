@@ -731,7 +731,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .map.walking .wmb{display: none}
 .map-side { position: absolute; top: 56px; right: 8px; z-index: 6; display: grid; justify-items: end; gap: 4px; pointer-events: none; } /* переносы: телепорт мага, камень возвращения */
 .map-side .btn { display: inline-flex; align-items: center; gap: 6px; pointer-events: auto; }
-.map-side .btn .game-ic { width: 32px; height: 32px; border-radius: 5px; } .map-side small { display: block; font-size: 12px; color: #fff; }
+.map-side small { display: block; font-size: 12px; color: #fff; }
 .line-ic { flex: none; width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .map-side .hearth-wait .line-ic { opacity: .55; } /* камень ещё не готов или герой дома */
 .map.walking .map-side { display: none; }
