@@ -149,7 +149,9 @@
     if (S.walk) { if (ev.target.closest('[data-walkskip]')) S.walk.skip(); return; } /* касание карты в пути — не пропуск */
     const zg = ev.target.closest('[data-zgo]');
     if (zg) { travelZone(zg.dataset.zgo); return; }
-    if (ev.target.closest('[data-teleport]')) { teleport(); return; }
+    const tp = ev.target.closest('[data-teleport]');
+    if (tp) { teleport(tp.dataset.teleport); return; }
+    if (ev.target.closest('[data-teleport-list]')) { teleportList(!S.tport); return; }
     if (ev.target.closest('[data-hearth]')) { hearthTap(); return; }
     if (ev.target.closest('[data-hearth-stop]')) { hearthStop(); return; }
     if (ev.target.closest('[data-hearth-now]')) { clearTimeout(S.hearth && S.hearth.timer); hearthDone(); return; }
