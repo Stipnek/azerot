@@ -10,9 +10,10 @@
      Деньги ставки у аукциона с той минуты, как она сделана; pass и действия только говорят, сколько вернуть, — кошелёк и сумка у игры.
      shop — что даёт игра: { pool, item(id) → запись вещи (price, color, stack), suffix(id, r) → id со случайным свойством }. */
   const STEP = 5 * 60000, HOUR = 12; /* тиков в часе */
-  const LIFE = [1 * HOUR, 12 * HOUR], SALE = 8 * HOUR, COUNT = [20, 30];
+  const LIFE = [1 * HOUR, 12 * HOUR], SALE = 8 * HOUR, COUNT = [70, 80];
   const BELOW = 2, ABOVE = 5, TOP = 45, USE_BELOW = 9; /* уровень вещи от героя; вещей дороже 45 уровня на торгах пока нет; зелья — и на девять уровней ниже */
   const USE = 0.12, SHARE = { 4: 0.01, 3: 0.14 }; /* зелья и свитки; фиолетовые и синие среди снаряжения, остальное — зелёные */
+  const FAR = 0.65; /* наше (владелец 2026-12-27: «на ауке должны быть сразу все доступны для просмотра»): столько лотов — вещи любого уровня до TOP, остальные — около уровня героя */
   const FIT = 0.5; /* наше: половина снаряжения — такое, что носит класс героя */
   const QUALITY = { '#1eff00': 2, '#0070dd': 3, '#a335ee': 4 };
   const TIMES = { 2: 5, 3: 10, 4: 20 }, FIRST = 0.6, HALF = 0.5, CUT = 0.05, RAISE = 0.05, DEPOSIT = 0.05; /* CUT, RAISE и DEPOSIT — Classic: дом Альянса берёт 5%, шаг 5%, залог 5% цены торговца за каждые 2 часа */
@@ -34,20 +35,21 @@
   function time(end, now) { const h = (end * STEP - now) / 3600000; return TIME.filter(function (x) { return h >= x; }).length; }
   /* Вещи для героя этого уровня: ids — { gear, use }, find(id) → запись вещи, fits(вещь) — носит ли её класс героя. */
   function pool(ids, find, level, fits) {
-    const hi = Math.min(TOP, level + ABOVE), lo = Math.min(level, hi - ABOVE) - BELOW, out = { 2: [], 3: [], 4: [], fit2: [], fit3: [], fit4: [], use: [] };
+    const hi = Math.min(TOP, level + ABOVE), lo = Math.min(level, hi - ABOVE) - BELOW, out = { 2: [], 3: [], 4: [], fit2: [], fit3: [], fit4: [], use: [], far: { 2: [], 3: [], 4: [], use: [] } };
     ids.gear.forEach(function (id) {
-      const i = find(id), q = i && quality(i); if (!i || i.requiredLevel < lo || i.requiredLevel > hi) return;
+      const i = find(id), q = i && quality(i); if (!i || i.requiredLevel > TOP) return;
+      out.far[q].push(id); if (i.requiredLevel < lo || i.requiredLevel > hi) return;
       out[q].push(id); if (fits(i)) out['fit' + q].push(id);
     });
-    ids.use.forEach(function (id) { const i = find(id), l = i && (i.requiredLevel || 1); if (i && l >= Math.min(level, TOP) - USE_BELOW && l <= hi) out.use.push(id); });
+    ids.use.forEach(function (id) { const i = find(id), l = i && (i.requiredLevel || 1); if (i && l <= TOP) out.far.use.push(id); if (i && l >= Math.min(level, TOP) - USE_BELOW && l <= hi) out.use.push(id); });
     return out;
   }
   function spawn(s, tick, shop) {
-    const no = ++s.no, r = function (k) { return roll(s.seed + ' лот ' + no, k); }, P = shop.pool, kind = r(1); let list, id;
+    const no = ++s.no, r = function (k) { return roll(s.seed + ' лот ' + no, k); }, P = r(6) < FAR ? shop.pool.far : shop.pool, kind = r(1); let list, id;
     if (r(0) < USE && P.use.length) list = P.use;
     else {
       const q = [4, 3, 2].find(function (x) { return x === 2 || (x === 4 ? kind < SHARE[4] : kind < SHARE[4] + SHARE[3]) && P[x].length; });
-      list = r(2) < FIT && P['fit' + q].length ? P['fit' + q] : P[q];
+      list = r(2) < FIT && P['fit' + q] && P['fit' + q].length ? P['fit' + q] : P[q];
     }
     if (!list.length) return;
     for (let k = 10; k < 15; k++) { id = list[Math.floor(r(k) * list.length)]; if (!s.lots.some(function (l) { return l.id % 100000 === id; })) break; } /* id % 100000 — вещь без случайного свойства */
@@ -70,7 +72,7 @@
       return false;
     });
     for (let k = s.lots.length; k < COUNT[0]; k++) spawn(s, t, shop);
-    if (s.lots.length < COUNT[1] && roll(s.seed + ' новый', t) < (COUNT[1] - s.lots.length) * 0.07) spawn(s, t, shop); /* держится около 25 */
+    if (s.lots.length < COUNT[1] && roll(s.seed + ' новый', t) < (COUNT[1] - s.lots.length) * 0.07) spawn(s, t, shop); /* держится около 75 */
   }
   /* Досчитать торги до now. Возвращает новые итоги: вещи won и back — в сумку, money — в кошелёк. */
   function pass(s, now, shop) {

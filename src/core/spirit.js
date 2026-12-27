@@ -30,5 +30,5 @@
     const mid = [a].concat(line.slice(a.seg + 1, b.seg + 1), b); if (back) mid.reverse();
     return [from].concat(mid, to).map(function (p) { return { x: p.x, y: p.y }; }).filter(function (p, i, all) { return !i || far(p, all[i - 1]) > 1e-6; });
   }
-  return Object.freeze({ clean: clean, yard: yard, speed: speed, way: way });
+  return Object.freeze({ clean: clean, yard: yard, speed: speed, way: way, nearest: nearest });
 })

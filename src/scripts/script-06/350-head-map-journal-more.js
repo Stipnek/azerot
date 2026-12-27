@@ -220,7 +220,7 @@
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('pop').hidden) $('pop').hidden = true; if (ev.key === 'Escape' && !$('sel-delbox').hidden) closeDel(); if (ev.key === 'Escape' && !$('wmsheet').hidden) wmClose(); if (ev.key === 'Escape' && !$('tavsheet').hidden) tavClose(); });
   $('tavclose').addEventListener('click', tavClose);
   $('tavsheet').addEventListener('click', function (ev) { if (ev.target === $('tavsheet')) tavClose(); });
-  $('tav-pull').addEventListener('click', tavPull);
+  $('tav-pull').addEventListener('click', tavPull); document.addEventListener('az-tavern-pull', tavPull);
   $('tav-result').addEventListener('click',function(event){if(event.target.closest('.tv-card'))tavPull();});
   $('tav-result').addEventListener('keydown',function(event){if((event.key==='Enter'||event.key===' ')&&!event.repeat&&event.target.closest('.tv-card')){event.preventDefault();tavPull();}});
   $('wmsheet').addEventListener('click', function (ev) {

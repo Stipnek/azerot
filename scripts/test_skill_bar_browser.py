@@ -37,6 +37,7 @@ try:
                 assert info['cells'] <= 8 and info['sit'] == 2 and info['last'], info  # owner 2026-12-05: 6 rotation cells + 2 floating cells
                 assert not info['auto'] and not info['pas'], 'no auto-attack cell and no passive row: %s' % info
                 assert info['outline'] == 'rgb(255, 215, 94)', 'gold frame on the next skill: %s' % info
+                assert info['cells'] - info['sit'] >= 4, 'at least four places of the rotation (owner 2026-12-27): %s' % info
                 seen.add(info['pre'])
                 if i == 1: pg.screenshot(path=str(out / (name + '.png')))
                 ico = pg.evaluate('''()=>{const w=document.querySelector('#skillbar .abrow .wico'),c=document.querySelector('#skillbar .abrow .ab:not(.pullc)'),s=getComputedStyle(w);

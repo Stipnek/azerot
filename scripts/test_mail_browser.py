@@ -117,6 +117,7 @@ def screens(browser):
         pg.screenshot(path=str(OUT / f'{name}-town.png'))
         button.click()
         expect(pg.locator('.mail-letter')).to_have_count(3)
+        assert pg.locator('.mail-cell').count() == 7, 'seven cells, as the Classic mailbox'
         fits(pg, name + ' in')
         pg.wait_for_timeout(150)
         pg.screenshot(path=str(OUT / f'{name}-in.png'))

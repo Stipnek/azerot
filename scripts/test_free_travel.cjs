@@ -25,13 +25,13 @@ c.S.view=null;c.S.mapZ=null;h.zone='duskwood';assert.equal(vm.runInContext('zone
 assert.ok(!source.includes('const lock = !n && !zoneHas(z)'));
 /* Walking between zones on the real map (src/quests/zone-links.json): every zone is reached from every other by crossings that follow one another. */
 const data=JSON.parse(fs.readFileSync('src/generated/quest-data.json','utf8')),Z={},hero={};data.zones.forEach(z=>{Z[z.key]=z;});
-/* Training: one set of quests, met in the zone the hero is in (map.training), else in Goldshire; new dwarves and gnomes begin in Coldridge Valley. */
-const tq=Object.keys(data.quests).filter(k=>data.quests[k].quest.tutorial),E={};tq.forEach(k=>{E[k]={name:k,place:'Златоземье',text:k};});assert.equal(tq.length,4);
+/* Training: one set of quests, met where heroes begin: in Northshire and Coldridge Valley, from any other zone at the start of the race; new dwarves and gnomes begin in Coldridge Valley. */
+const tq=Object.keys(data.quests).filter(k=>data.quests[k].quest.tutorial),E={};tq.forEach(k=>{E[k]={name:k,place:'Североземье',text:k};});assert.equal(tq.length,4);
 const tr={ZONES:Z,PLACES:data.places,B:{ENCOUNTERS:E},QUESTS:tq.map(k=>Object.assign({k},data.quests[k].quest)),S:{hero},heroZone:()=>hero.zone,spot:k=>({x:data.places[k].x,y:data.places[k].y})};
-vm.createContext(tr);vm.runInContext(section("  const START_AT = 'goldshire'",'  function qDoneFor(c,k)'),tr);
-for(const [zone,at] of [['elwynn','goldshire'],['dunmorogh','dun_coldridge'],['lochmodan','lm_thelsamar'],['westfall','goldshire'],['dunmorogh','dun_coldridge'],['elwynn','goldshire']]){hero.zone=zone;vm.runInContext('placeTraining()',tr);for(const q of tr.QUESTS){assert.deepEqual([q.t,q.d,q.e],[at,at,at],zone);assert.equal(E[q.k].place,data.places[at].name);}}
-for(const [race,at] of [['dwarf','dun_coldridge'],['gnome','dun_coldridge'],['human','goldshire'],['nelf','goldshire']]){tr.race=race;assert.equal(vm.runInContext('heroStart(race).at',tr),at);}
-const w={ZONES:Z,PLACES:data.places,LINKS:data.links,ROADS:data.roads.map(r=>[r[0],r[1],r[2]||[]]),S:{hero},heroZone:()=>hero.zone,ELWYNN_YARDS:3470};
+vm.createContext(tr);vm.runInContext(section("  const START_AT = 'abbey'",'  function qDoneFor(c,k)'),tr);
+for(const [zone,at,race] of [['elwynn','abbey','dwarf'],['dunmorogh','dun_coldridge','human'],['lochmodan','dun_coldridge','gnome'],['westfall','abbey','nelf'],['dunmorogh','dun_coldridge','dwarf'],['lochmodan','abbey','human']]){hero.zone=zone;hero.race=race;vm.runInContext('placeTraining()',tr);for(const q of tr.QUESTS){assert.deepEqual([q.t,q.d,q.e],[at,at,at],zone);assert.equal(E[q.k].place,data.places[at].name);}}
+for(const [race,at] of [['dwarf','dun_coldridge'],['gnome','dun_coldridge'],['human','abbey'],['nelf','abbey']]){tr.race=race;assert.equal(vm.runInContext('heroStart(race).at',tr),at);}
+const w={B:require('./lib_engine_load.cjs')(),ZONES:Z,PLACES:data.places,LINKS:data.links,ROADS:data.roads.map(r=>[r[0],r[1],r[2]||[]]),S:{hero},heroZone:()=>hero.zone,ELWYNN_YARDS:3470};
 vm.createContext(w);vm.runInContext(section('  function pdist(a, b) {','  const ELWYNN_ALIGNED')+'function mePos(){return S.hero.pos;}'+section('  function routeTo(pl) {','  /* Кружок мейна идёт')+section('  function zoneYards(z) {','  /* Любое перемещение героя'),w);
 const route=(from,to)=>{hero.zone=from;hero.at=Z[from].entry;hero.pos={x:data.places[hero.at].x,y:data.places[hero.at].y};w.goal=Z[to].entry;return vm.runInContext('worldRoute(goal)',w);};
 const all=Object.keys(Z);let pairs=0;
@@ -39,4 +39,17 @@ for(const from of all)for(const to of all){const legs=route(from,to);assert.ok(l
 const zonesOf=(a,b)=>Array.from(route(a,b),l=>data.places[l.to].z);
 assert.deepEqual(zonesOf('elwynn','westfall'),['westfall']);assert.deepEqual(zonesOf('westfall','redridge').length,2);
 assert.deepEqual(zonesOf('elwynn','alterac'),['dunmorogh','lochmodan','wetlands_route','arathi','hillsbrad','alterac']);assert.deepEqual(zonesOf('alterac','elwynn'),['hillsbrad','arathi','wetlands_route','lochmodan','dunmorogh','elwynn']);
+/* Off a place (at a rare enemy) the hero goes straight to the nearest road and along it: every spot of every rare enemy to every place of its zone. */
+{const path=w.roadPath,seen={};w.roadPath=(a,b)=>seen[a+' '+b]=seen[a+' '+b]||path(a,b);}
+const rares=JSON.parse(fs.readFileSync('src/generated/rare-enemies.json','utf8')).rares;let offRoad=0,direct=0;
+const far=(a,b)=>w.pdist(a,b);
+for(const key of Object.keys(rares)){const r=rares[key];hero.zone=r.zone;hero.at=null;for(const s of r.spots){hero.pos={x:s[0],y:s[1]};const road=w.nearRoad(r.zone,hero.pos);
+ for(const goal of Object.keys(data.places).filter(k=>data.places[k].z===r.zone)){w.goal=goal;const line=Array.from(vm.runInContext('routeTo(goal)',w)),end=w.spot(goal),name=key+' - '+goal;
+  assert.ok(line.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)),name);assert.ok(far(line[0],hero.pos)<.01&&far(line[line.length-1],end)<.01,name);
+  if(line.length===2&&far(line[1],end)<.01&&far(hero.pos,end)<=far(hero.pos,road?road.foot:end)+.01){direct++;continue;}
+  if(!data.roads.some(x=>x[0]===goal||x[1]===goal)){assert.equal(line.length,2);direct++;continue;}
+  assert.ok(far(line[1],road.foot)<.01,name+': off to the nearest point of a road');offRoad++;
+  for(let i=1;i<line.length-1;i++){const m={x:(line[i].x+line[i+1].x)/2,y:(line[i].y+line[i+1].y)/2};assert.ok(far(w.nearRoad(r.zone,m).foot,m)<.05,name+': along the road, part '+i);}
+ }}}
+assert.ok(offRoad>direct*5,offRoad+' by road, '+direct+' straight');
 console.log('Free travel tests passed: actual world-map renderer, all four implemented-zone buttons for a level-one hero with no available quests, unavailable-entry guard, actual crossZone transitions, preserved quest/XP state, no automatic map redirection; '+pairs+' zone pairs joined by road crossings.');

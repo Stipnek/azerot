@@ -104,9 +104,9 @@ def screens(browser):
     for name, w, h in (('phone', 390, 844), ('small', 320, 568), ('side', 844, 390), ('pc', 1366, 768)):
         pg = enter(browser, {'width': w, 'height': h}, items=bag, gear={'mainhand': 3192})
         open_auction(pg)
-        flt(pg, 'wear').uncheck()
         rows = pg.locator('.auction-row')
-        assert 20 <= rows.count() <= 30, rows.count()
+        assert 70 <= rows.count() <= 80, rows.count()
+        assert pg.evaluate("() => [...document.querySelectorAll('.auction-row')].every(r => !r.querySelector('.auction-lvl.r') || r.querySelector('.ui-slot').classList.contains('red'))"), 'what the hero cannot use is red'
         fits(pg, name)
         pg.wait_for_timeout(150)
         pg.screenshot(path=str(OUT / f'{name}-lots.png'))
@@ -219,7 +219,7 @@ def trade(browser):
     assert (hero(pg)['items']['858'], hero(pg)['money']) == (h['items']['858'], h['money'])
     open_auction(pg)
     flt(pg, 'wear').uncheck()
-    assert 20 <= pg.locator('.auction-row').count() <= 30
+    assert 70 <= pg.locator('.auction-row').count() <= 80
     assert not pg.errors, pg.errors
     pg.context.close()
     print('ok trade')
@@ -250,7 +250,6 @@ def outbid(browser):
     assert won <= len(mine) and h['money'] == 200000 - 8800 * won, (won, h['money'])
     # the price on the button is the price paid: a rival came while the window stood open
     open_auction(pg)
-    flt(pg, 'wear').uncheck()
     pg.locator('.auction-row').first.click()
     act = pg.locator('[data-auction-act="buy"]')
     money, count = hero(pg)['money'], sum(hero(pg)['items'].values())
@@ -268,7 +267,8 @@ def filters(browser):
     pg = enter(browser, {'width': 1366, 'height': 768}, items={'3192': 1}, gear={'mainhand': 3192})
     open_auction(pg)
     labels = lambda: pg.evaluate("() => [...document.querySelectorAll('.auction-row')].map(r => ({ label: r.getAttribute('aria-label'), up: !!r.querySelector('.ui-cmp.up'), early: !!r.querySelector('.auction-lvl.r') }))")
-    assert flt(pg, 'wear').is_checked()
+    assert not flt(pg, 'wear').is_checked()
+    flt(pg, 'wear').check()
     can = labels()
     assert can and not any(r['early'] for r in can), can
     flt(pg, 'better').check()
@@ -341,7 +341,7 @@ def broken(browser):
         assert h['money'] == 28640 and h['items'] == {'1455': 1}, (auction, h['money'], h['items'])
         open_auction(pg)
         flt(pg, 'wear').uncheck()
-        assert 20 <= pg.locator('.auction-row').count() <= 30, auction
+        assert 70 <= pg.locator('.auction-row').count() <= 80, auction
         assert not pg.errors, (auction, pg.errors)
         pg.context.close()
     # nothing can be saved: the window says so and takes no second action

@@ -7,6 +7,7 @@ slowed down four times. Screenshots in test-results/vendor-filters-browser/.
 import functools
 import http.server
 import json
+import re
 import threading
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
@@ -89,14 +90,16 @@ def gear(browser, name, viewport):
     pg = enter(browser, viewport, gear={'mainhand': 5194, 'chest': 1433}, items={'5194': 1, '1433': 1, '1819': 1, '804': 1})
     open_vendor(pg)
     expect(pg.locator('.az-mf-tab')).to_have_text(['Снаряжение', 'Провизия', 'Продажа', 'Выкуп'])
-    assert flt(pg, 'wear').is_checked() and not flt(pg, 'better').is_checked() and flt(pg, 'slot').input_value() == ''
+    assert not flt(pg, 'wear').is_checked() and not flt(pg, 'better').is_checked() and flt(pg, 'slot').input_value() == ''
+    assert all(r['red'] == (r['level'] > 19) for r in pages(pg)), 'the whole shop at once, what is too early is red'
+    pg.locator('.az-mf-filter label').first.click()
     pg.screenshot(path=str(OUT / f'{name}-gear.png'))
     for size in ({'width': 320, 'height': 640}, {'width': 412, 'height': 915}, {'width': 915, 'height': 412}, {'width': 1366, 'height': 768}, viewport):
         pg.set_viewport_size(size)
         pg.wait_for_timeout(50)
         filters_fit(pg, size)
     first = pages(pg)
-    assert first and all(r['level'] <= 19 and not r['red'] for r in first), 'at once only what the hero can wear'
+    assert first and all(r['level'] <= 19 and not r['red'] for r in first), 'only what the hero can wear'
     marks = [r['better'] for r in first]
     assert True in marks and False in marks and marks == sorted(marks, reverse=True), 'what is better than the worn comes first'
     assert all(('лучше надетого' in r['label']) == r['better'] and (r['level'] == 1 or f'требуется уровень {r["level"]}' in r['label']) for r in first), first
@@ -130,6 +133,7 @@ def gear(browser, name, viewport):
     mark = pg.locator('.az-mf-item', has=pg.locator('.ui-cmp.up')).first
     mark.locator('.az-mf-slot').click()
     expect(pg.locator('.az-mf-tip')).to_contain_text('Лучше надетого')
+    expect(pg.locator('.az-mf-tip')).to_contain_text(re.compile(r'Сейчас ячейка пуста:.*Броня \+\d'))
     pg.locator('.az-mf-tip .az-mf-btn').click()
     expect(pg.locator('.az-mf-status')).to_contain_text('Куплено: ')
     assert flt(pg, 'slot').input_value() == 'legs' and flt(pg, 'wear').is_checked()

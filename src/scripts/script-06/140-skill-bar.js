@@ -2,11 +2,12 @@
   /* SLICE1_SKILL_BAR_BEGIN: шаг 3, сектор 3 (D6, В30–В33). Панель боя героя: 6 умений ротации + 2 плавающие ячейки, без автоатаки и пассивок.
      Плавающие ячейки (владелец 2026-12-05: «вместо 1 надо 2») показывают последние умения не из шестёрки в момент применения и держат их,
      затухая, пока их не вытеснит следующее; так видно, что ещё герой применяет из книги.
+     Ротация показывает не меньше четырёх мест (владелец 2026-12-27: «4 или больше для ротации и 2 для показа ситуационных»): нет умения — место пустое.
      Основные — самые частые умения этого героя в этом спеке за последние бои (до 10, только настоящие бои, не полигон); у нового героя и
      после смены набора умений (спек, таланты, новое умение) — по симуляции сборки на полигоне. Пересчёт только после боя; новое умение
      вытесняет самое редкое из шести, только если применялось чаще на 20%, и встаёт на его место — остальные не двигаются.
      «Следующее» — золотая рамка: ход считается целиком до показа (B.step), поэтому подсвечивается то, что герой точно применит. */
-  const BAR_SIZE = 6, BAR_FLOAT = 2, BAR_HIST = 10, BAR_SWAP = 1.2;
+  const BAR_SIZE = 6, BAR_SHOW = 4, BAR_FLOAT = 2, BAR_HIST = 10, BAR_SWAP = 1.2;
   let barMap = {}, barUse = {}, barSit = {};
   function barSkills(u) { return (u.skills || []).filter(function (id) { return B.SKILLS[id] && !(B.skillBook.entry(u.cls, id) || {}).passive && (u.cls !== 'druid' || !u.spec || B.druidClassic.specUses(u.spec, id, u.level)); }); } /* друид: на панели — умения своего облика, остальные — в книге */
   function barStore() { if (!S.hero) return null; if (!S.hero.skillBars || typeof S.hero.skillBars !== 'object' || Array.isArray(S.hero.skillBars)) S.hero.skillBars = {}; return S.hero.skillBars; }
@@ -128,7 +129,8 @@
     const fl = barSit[u.id] || [];
     barFade(u, el);
     for (let i = fl.length; i < BAR_FLOAT; i++) row.insertAdjacentHTML('beforeend', '<div class="ab sit empty" aria-hidden="true"></div>');
-    const first = row.querySelector('.ab.sit'); if (first) first.classList.add('sit1');
+    const first = row.querySelector('.ab.sit'), own = row.querySelectorAll('.ab:not(.sit)').length; if (!first) return;
+    first.classList.add('sit1'); first.insertAdjacentHTML('beforebegin', '<div class="ab free" aria-hidden="true"></div>'.repeat(Math.max(0, BAR_SHOW - own)));
   }
   const PROC_INFO = { sweeping: ['skill:sweeping', 'Размашистые удары'], deepwounds: ['passive:warrior:arms:0', 'Глубокие раны'] };
   function barProcs(evs) {

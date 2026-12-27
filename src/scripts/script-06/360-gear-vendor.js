@@ -22,11 +22,11 @@
     return out;
   })();
   /* Масштаб: рамка героя — --cf, сумка — --cb. Рядом, если экран лежачий; иначе друг под другом, и рамка уступает место двум с лишним рядам сумки. */
-  const CF_W=352,CF_H=440,CB_W=360,CB_EDGE=56,CB_ROW=41,CB_TIP=256;
+  const CF_W=352,CF_H=440,CB_W=360,CB_EDGE=53,CB_ROW=41,CB_TIP=256;
   function azGearFit(root){
     const gv=root.querySelector('.az-gv');if(!gv)return;
     const W=Math.max(200,(root.clientWidth||window.innerWidth)-2),H=Math.max(200,root.clientHeight||window.innerHeight-16),set=(k,v)=>gv.style.setProperty(k,String(Math.floor(v*1000)/1000));
-    const rows=+gv.dataset.rows||1,big=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pc'))||1; /* большой монитор — крупнее (styles-29, «Компьютер») */
+    const rows=+gv.dataset.rows||1,big=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pc'))||1; /* размер на большом мониторе (styles-29, «Компьютер») */
     const side=W>H*1.2;gv.classList.toggle('side',side);
     if(gv.dataset.only==='bag'){set('--cb',Math.min(1.3,(gv.clientWidth-(side?8+CB_TIP:0))/CB_W));return;} /* одна сумка (184), подсказка под ней или сбоку */
     const cf=side?Math.min(1.5*big,H/CF_H,(W-8)*.5/CF_W):0,cb=side?Math.min(1.2*big,(W-8-CF_W*cf)/CB_W):Math.min(1.5*big,W/CB_W);
@@ -213,8 +213,8 @@
   }
   var vendorSavePending = false;
   let vendorTab = 'equipment', vendorPick = null;
-  /* Отбор снаряжения (владелец 2026-12-26: «нужны фильтры»), помнится до перезагрузки: wear — уровень уже позволяет, better — лучше надетого, slot — ячейка. */
-  const vendorFilter = { wear: true, better: false, slot: '' };
+  /* Отбор снаряжения (владелец 2026-12-26: «нужны фильтры»), помнится до перезагрузки: wear — уровень уже позволяет (сначала видно всё, рано носить — красное: владелец 2026-12-27), better — лучше надетого, slot — ячейка. */
+  const vendorFilter = { wear: false, better: false, slot: '' };
   /* LOOT-04 (владелец 2026-12-23): белое оружие и броня торговцев Classic из наших зон, цена 1.12 — scripts/build_vendor_goods.py. */
   const VENDOR_PRICES = { stone: 100, items: __AZEROT_DATA_VENDOR_GOODS__ };
   const VENDOR_SLOTS = ['mainhand','offhand','ranged','head','neck','shoulder','back','chest','wrist','hands','waist','legs','feet','finger','trinket'];
@@ -316,7 +316,7 @@
     const item = row.item, lv = hLevel('me'), out = ['<b style="color:' + esc(row.color) + '">' + esc(row.name) + '</b>'];
     if (!item) { out.push('<span>Призыв героя в таверне.</span>', '<span class="g">Количество: ' + row.stones + '</span>'); return out.join(''); }
     const material = { cloth: 'Ткань', leather: 'Кожа', mail: 'Кольчуга', plate: 'Латы' }[item.armorType], weapon = item.weaponType && B.WEAPON_TYPES ? B.WEAPON_TYPES[item.weaponType] : '';
-    const worn = gearItemIn(hero, gearDefaultKey(hero, item)); /* SLOT-01: вещь в ячейке, куда ляжет покупка */
+    const key = gearDefaultKey(hero, item), worn = gearItemIn(hero, key), bare = !!key && !worn && gearKeyFree(hero, key); /* SLOT-01: вещь в ячейке, куда ляжет покупка; bare — ячейка пуста */
     if (item.classic) for (const pair of questLootLines(hero, item)) out.push('<span' + (pair[1] === 'r' ? ' class="r"' : pair[1] === 'g' ? ' class="g"' : '') + '>' + esc(pair[0]) + '</span>'); /* LOOT-01 */
     else {
     out.push('<span class="row"><span>' + esc(item.label) + '</span><span>' + esc(material || weapon || '') + '</span></span>');
@@ -326,9 +326,9 @@
     if (!canEquipQuestGear(hero, item)) out.push('<span class="r">Не для вашего класса</span>');
     }
     if (row.mark) out.push(row.mark === 'up' ? '<span class="g">Лучше надетого</span>' : '<span class="r">Хуже надетого</span>');
-    if (row.act === 'buy' && worn && worn.id !== item.id) {
-      const diff = gearDiff(item, worn).map(function (d) { return '<span class="' + (d.up ? 'g' : 'r') + '">' + esc(d.label + ' ' + d.value) + '</span>'; }).join('');
-      out.push('<span class="cmp">Вместо «' + esc(worn.name) + '»:</span>' + (diff || '<span>без разницы</span>'));
+    if (row.act === 'buy' && (bare || worn && worn.id !== item.id)) {
+      const diff = gearDiff(item, worn || {}).map(function (d) { return '<span class="' + (d.up ? 'g' : 'r') + '">' + esc(d.label + ' ' + d.value) + '</span>'; }).join('');
+      out.push('<span class="cmp">' + (bare ? 'Сейчас ячейка пуста:' : 'Вместо «' + esc(worn.name) + '»:') + '</span>' + (diff || '<span>без разницы</span>'));
     }
     if (row.act === 'sell') out.push('<span class="g">В сумке: ' + row.count + '</span>');
     return out.join('');

@@ -174,10 +174,10 @@ def flow(c, cls, folder):
     pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="hero"]').wait_for(state='visible', timeout=30000)
     check_text(pg, cls, 'map')
     cold = RACE.get(cls, 'human') in COLDRIDGE
-    if cold:  # the training stands in the zone the hero is in: also in Goldshire (a dwarf of an older save) and in Thelsamar
+    if cold:  # the training stands where heroes begin (owner 2026-12-27): in Elwynn in Northshire, also for a dwarf of an older save
         edit = '''(p)=>{for(const k of Object.keys(localStorage)){let v;try{v=JSON.parse(localStorage.getItem(k));}catch(e){continue;}if(!v||!v.chars||!v.chars[0])continue;
           const h=v.chars[0],now=[h.zone,h.at];h.zone=p[0];h.at=p[1];h.pos=null;h.intro={elwynn:1,dunmorogh:1,lochmodan:1};localStorage.setItem(k,JSON.stringify(v));return now;}}'''
-        for n, (zone, at, place) in enumerate((('elwynn', 'goldshire', 'Златоземье'), ('lochmodan', 'lm_thelsamar', 'Телсамар'), ('dunmorogh', 'dun_coldridge', 'Холодная долина'))):
+        for n, (zone, at, place) in enumerate((('elwynn', 'goldshire', 'Североземье'), ('dunmorogh', 'dun_coldridge', 'Холодная долина'))):
             made = pg.evaluate(edit, [zone, at])
             if not n and made != ['dunmorogh', 'dun_coldridge']:
                 failures.append('%s: a new hero begins at %s' % (cls, made))

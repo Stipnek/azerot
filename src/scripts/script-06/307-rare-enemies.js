@@ -1,5 +1,6 @@
   /* Редкие враги на карте (план 2.4): метка стоит, пока враг на месте (src/core/rare-spawns.js), её окно — то же, что у задания (#jd), дорога и бой — те же.
      Данные — B.rares (scripts/build_rare_enemies.py). hero.rares = { враг: мс победы }. S.rare — чьё окно открыто: { key, n — номер места }.
+     Дракон вокруг портрета — рамка цели Classic, как в бою (130): редкий — серебряный, редкий элитный — золотой (владелец 2026-12-27).
      Портрет — враг того же вида (look): своих портретов у редких в игре нет. */
   Object.keys(B.rares).forEach(function (key) { ENEMY_WOW_ICON[key] = ENEMY_WOW_ICON[B.rares[key].look]; B.ENCOUNTERS[key].place = ZONES[B.rares[key].zone].name; });
   Object.keys(B.rareMinions).forEach(function (key) { ENEMY_WOW_ICON[key] = ENEMY_WOW_ICON[B.rareMinions[key].look]; });
@@ -15,7 +16,7 @@
     return raresHere(S.mapZ).map(function (key) {
       const n = rareSpot(key), p = rarePoint(key, n), e = B.ENCOUNTERS[key];
       return '<button type="button" class="qn rare' + (e.elite ? ' grp' : '') + (p.x < 22 ? ' lft' : p.x > 78 ? ' rgt' : '') + '" data-rare="' + key + '" style="left: ' + p.x + '%; top: ' + p.y + '%" aria-pressed="' + !!(S.rare && S.qopen && S.rare.key === key) + '" aria-label="Редкий враг: ' + esc(e.name) + ', ' + e.level + ' ур.">'
-        + '<span class="mk" aria-hidden="true">' + unitBadge({ side: 'enemy', key: key }) + (e.elite ? '<span class="grpb">' + gameIcon('group') + '</span>' : '') + '</span><span class="nmx">' + esc(e.name) + '</span></button>';
+        + '<span class="mk" aria-hidden="true">' + unitBadge({ side: 'enemy', key: key }) + '<span class="rare-dragon' + (B.rares[key].elite ? ' elite' : '') + '"></span>' + (e.elite ? '<span class="grpb">' + gameIcon('group') + '</span>' : '') + '</span><span class="nmx">' + esc(e.name) + '</span></button>';
     }).join('');
   }
   /* Метка не ложится на задание, службу и другую метку: сдвигается от своего места на столько пикселей, сколько нужно на карте без увеличения. */
@@ -52,15 +53,20 @@
     $('jmsg').textContent = ''; $('jmsg').classList.remove('ok'); $('runopts').hidden = true;
     fitQuestTitle();
   }
-  /* Дорогой до ближайшего к врагу места зоны, оттуда напрямик; кто уже ближе — сразу напрямик. */
+  /* Дорогой до ближайшей к врагу точки дороги, оттуда напрямик (владелец 2026-12-27); кто уже ближе — сразу напрямик. */
   function rareGo() {
     const r = S.rare; if (!r || !elwynnGatherFree() || S.trip) return;
     if (!battleParty().length) { pickParty(); return; }
     if (rareSpot(r.key) !== r.n) { S.qopen = false; renderMap(); tvToast(esc(B.ENEMIES[r.key].name) + ': уже ушёл.'); return; }
-    const p = rarePoint(r.key, r.n), near = Object.keys(PLACES).filter(function (k) { return PLACES[k].z === p.z && ROADS.some(function (x) { return x[0] === k || x[1] === k; }); })
-      .concat(ZONES[p.z].entry).sort(function (a, b) { return pdist(PLACES[a], p) - pdist(PLACES[b], p); })[0];
-    const fight = function () { walkTo(p, function () { S.enc = r.key; startBattle(); }); };
-    if (heroZone() === p.z && pdist(mePos(), p) <= pdist(PLACES[near], p)) fight(); else travel(near, fight, p.name);
+    const p = rarePoint(r.key, r.n), here = heroZone() === p.z, road = nearRoad(p.z, p);
+    const fight = function (way) { walkTo(Object.assign({ way: way }, p), function () { S.enc = r.key; startBattle(); }); };
+    const byRoad = function () { fight(B.spirit.way(road.line, mePos(), p)); };
+    if (!road) { if (here) fight(); else travel(ZONES[p.z].entry, function () { fight(); }, p.name); return; }
+    if (here && pdist(mePos(), p) <= pdist(road.foot, p)) { fight(); return; }
+    const mine = here && !S.hero.at && nearRoad(p.z, mePos());
+    if (mine && mine.a === road.a && mine.b === road.b) { byRoad(); return; }
+    const len = function (k) { const w = worldWay(k); return w ? w.len : Infinity; };
+    travel(len(road.a) <= len(road.b) ? road.a : road.b, byRoad, p.name); /* конец этой дороги, который по пути раньше: назад не возвращаемся */
   }
   /* Победа над редким врагом: опыт за убийство, как за врага задания, и время возрождения. */
   function rareWon(state) {

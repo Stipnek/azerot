@@ -106,7 +106,7 @@
   function gearDiff(item,worn){
     const rows=B.itemBonuses.diff(item,worn);
     const dps=[itemDps(item),itemDps(worn)].map(v=>Number(v.toFixed(1)));
-    if(dps[0]&&dps[1])rows.unshift(['Урон в секунду',Math.round((dps[0]-dps[1])*10)/10]);
+    if(dps[0]&&(dps[1]||!worn.id))rows.unshift(['Урон в секунду',Math.round((dps[0]-dps[1])*10)/10]);
     return rows.filter(row=>row[1]).map(([label,d,unit])=>({label,value:(d>0?'+':'')+String(d).replace('.',',')+(unit||''),up:d>0}));
   }
   function questLootLines(hero,item){

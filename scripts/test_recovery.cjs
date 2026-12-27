@@ -38,9 +38,10 @@ ok('a new hero: 4 food, casters 2 water more, warriors and rogues food only; eve
   const kinds = (race, cls) => R.starter(race, cls).map(x => (assert.ok(ITEMS[x[0]] && ITEMS[x[0]].meal, race + ' ' + cls + ' ' + x[0]), ITEMS[x[0]].restores + x[1])).join();
   assert.equal(kinds('human', 'warrior'), 'health4'); assert.equal(kinds('human', 'rogue'), 'health4'); assert.equal(kinds('human', 'mage'), 'health4,mana2');
 });
-ok('help after a fight is the same as in a dungeon: a healer heals the living, the dead without one get up with half', () => {
+ok('after a fight in the world nobody heals the living (owner 2026-12-27), between the rooms of a dungeon a healer does; the dead get up with half', () => {
   const H = (cls, role) => ({ cls, role, level: 20, manaUnit: 1 }), C = (hp, mana) => ({ hp, maxHp: 100, mana, maxMana: 100 });
-  let c = [C(10, 40), C(30, 100)]; B.partyAid([H('warrior', 'dps'), H('priest', 'healer')], c); assert.equal(c[0].hp, 100); assert.equal(c[0].mana, 40);
+  let c = [C(10, 40), C(30, 100)]; const team = [H('warrior', 'dps'), H('priest', 'healer')]; assert.equal(B.partyAid(team, c).length, 0); assert.deepEqual([c[0].hp, c[1].hp, c[1].mana], [10, 30, 100]);
+  B.partyAid(team, c, true); assert.equal(c[0].hp, 100); assert.equal(c[0].mana, 40);
   c = [C(0, 0)]; B.partyAid([H('rogue', 'dps')], c); assert.deepEqual([c[0].hp, c[0].mana], [50, 50]);
 });
 console.log(n + ' recovery rules passed');

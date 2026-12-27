@@ -117,7 +117,17 @@
   }
 
   
-window.__skillinfoDescribe=function(race,cls,level){const c=B.CLASSES[cls],r=B.RACES[race];return {race:race,cls:cls,level:Number(level)||1,name:c?c.name:'',initial:c?startSpec(cls):'',initialName:c?B.specOf(cls,startSpec(cls)).name:'',specLevel:SPEC_LEVEL,abilities:r?[{type:'Пассивная',name:r.passive.name,text:r.passive.text,cd:0,iconHtml:wowIcon(r.passive)},{type:'Активная',name:B.SKILLS[r.active].name,text:B.SKILLS[r.active].text,cd:B.SKILLS[r.active].cd,iconHtml:wowIcon(B.SKILLS[r.active])}]:[],specs:c?Object.keys(c.specs).map(function(k){const q=c.specs[k];return {key:k,name:q.name,role:q.role,skills:q.skills.map(function(id){const d=B.SKILLS[id];return {name:d.name,text:d.text};}),kit:skillinfoKit(cls,k,q)};}):[]};};
+window.__skillinfoDescribe=function(race,cls,level){const c=B.CLASSES[cls],r=B.RACES[race];return {race:race,cls:cls,level:Number(level)||1,name:c?c.name:'',initial:c?startSpec(cls):'',initialName:c?B.specOf(cls,startSpec(cls)).name:'',specLevel:SPEC_LEVEL,abilities:r?[{type:'Пассивная',name:r.passive.name,text:r.passive.text,cd:0,iconHtml:wowIcon(r.passive)},{type:'Активная',name:B.SKILLS[r.active].name,text:B.SKILLS[r.active].text,cd:B.SKILLS[r.active].cd,iconHtml:wowIcon(B.SKILLS[r.active])}]:[],specs:c?skillinfoSpecs(cls,c):[]};};
+function skillinfoSpecs(cls,c){
+  const out=Object.keys(c.specs).map(function(k){const q=c.specs[k];return {key:k,name:q.name,role:q.role,skills:q.skills.map(function(id){const d=B.SKILLS[id];return {name:d.name,text:d.text};}),kit:skillinfoKit(cls,k,q)};});
+  if(cls!=='druid')return out;
+  /* Classic: у друида три ветки, медведь и кошка — облики одной «Силы зверя» (владелец 2026-12-27). «Когда применяет» — от того облика, который умение применяет. */
+  const by={};out.forEach(function(q){by[q.key]=q;});
+  const join=function(a,b){const cat={};b.forEach(function(x){cat[x.id]=x;});const had={};a.forEach(function(x){had[x.id]=1;});
+    return a.map(function(x){return cat[x.id]&&x.when.indexOf('Не применяется')===0?cat[x.id]:x;}).concat(b.filter(function(x){return !had[x.id];})).sort(function(x,y){return x.level-y.level;});};
+  const feral=Object.assign({},by.cat,{key:'feral',role:'Танк или урон',kit:{base:join(by.bear.kit.base,by.cat.kit.base),talents:join(by.bear.kit.talents,by.cat.kit.talents)}});
+  return [by.balance,feral,by.resto];
+}
 /* Владелец 2026-12-06: окно класса при создании — умения иконками с уровнем, отдельно таланты спека; карточка умения как в книге. */
 function skillinfoKit(cls,spec,q){
   const one=function(id,level,talent){const d=B.SKILLS[id];if(!d)return null;const e=B.skillBook&&B.skillBook.entry(cls,id)||{};let when='';try{when=B.skillBook.when(cls,spec,id,false)||'';}catch(_){}

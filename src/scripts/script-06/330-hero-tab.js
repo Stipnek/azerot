@@ -23,12 +23,14 @@
      остальные — B.specTalents (сохранение specTalents[спек]). TALENT-01: у каждого спека своя раскладка; менять можно только ветку текущего спека. */
   const TALENT_WINDOW = __AZEROT_DATA_TALENT_WINDOW__;
   let talentDlg = null;
+  /* Обзор класса («О классе», создание героя; владелец 2026-12-27): то же окно для просмотра веток любого класса — talentDlg.view; без героя, очков и сохранения. */
+  function talentView() { return (talentDlg && talentDlg.view) || ''; }
   /* «Сила зверя» друида — одна ветка на два спека: id дерева — спек кошки, если он выбран, иначе медведя (очки у каждого свои). */
-  function feralSpec() { return S.hero && specKey('me') === 'cat' ? 'cat' : 'bear'; }
-  function talentTrees() { return ((TALENT_WINDOW.classes[S.main] || {}).trees || []).map(function (t) { return t.id === 'feral' ? Object.assign({}, t, { id: feralSpec() }) : t; }); }
-  function talentRules(tree) { return !tree ? null : tree.live === 'armsIntegrated' ? B.armsIntegrated : tree.live === 'specTalents' && B.specTalents ? B.specTalents.rules(S.main, tree.id) : null; }
-  function talentLive(tree) { return !!talentRules(tree) && !!S.hero && specKey('me') === tree.id; }
-  function talentSaved(tree, level) { return !S.hero || !talentRules(tree) ? {} : tree.live === 'armsIntegrated' ? armsHeroData(S.hero, level) : specTalentData(S.hero, tree.id, level); }
+  function feralSpec() { return !talentView() && S.hero && specKey('me') === 'cat' ? 'cat' : 'bear'; }
+  function talentTrees() { return ((TALENT_WINDOW.classes[talentView() || S.main] || {}).trees || []).map(function (t) { return t.id === 'feral' ? Object.assign({}, t, { id: feralSpec() }) : t; }); }
+  function talentRules(tree) { return !tree ? null : tree.live === 'armsIntegrated' ? B.armsIntegrated : tree.live === 'specTalents' && B.specTalents ? B.specTalents.rules(talentView() || S.main, tree.id) : null; }
+  function talentLive(tree) { return !talentView() && !!talentRules(tree) && !!S.hero && specKey('me') === tree.id; }
+  function talentSaved(tree, level) { return talentView() || !S.hero || !talentRules(tree) ? {} : tree.live === 'armsIntegrated' ? armsHeroData(S.hero, level) : specTalentData(S.hero, tree.id, level); }
   function talentEffect(tree, id) { const P = talentRules(tree); return tree.live === 'armsIntegrated' ? armsHeroEffect(id) : (P && P.effect(id)) || 'Недоступно'; }
   function talentNodes(tree) {
     const P = talentRules(tree);
@@ -39,7 +41,7 @@
     });
   }
   function talentState(tree) {
-    const live = talentLive(tree), P = talentRules(tree), level = hLevel('me');
+    const live = talentLive(tree), P = talentRules(tree), level = talentView() ? 1 : hLevel('me');
     const alloc = P ? talentSaved(tree, level) : {};
     const v = P ? P.validate(alloc, level) : null;
     return { live: live, P: P, level: level, alloc: alloc, spent: v && v.ok ? v.spent : 0, budget: P ? P.points(level) : 0, perTier: P && P.CONFIG.perTier ? P.CONFIG.perTier : 5 };
@@ -97,20 +99,20 @@
       const desc = sel.baseline ? (B.SKILLS[sel.id] ? B.SKILLS[sel.id].text + '. ' : '') + 'Изучается на ' + sel.baseline + ' уровне' : !s0.P || sel.unavailable ? 'Недоступно' : talentEffect(tree, sel.id);
       const add = !sel.baseline && s0.live && s0.P.change(s0.alloc, sel.id, 1, s0.level).ok, del = !sel.baseline && s0.live && s0.P.change(s0.alloc, sel.id, -1, s0.level).ok;
       info = '<div class="tw-info ui-panel" role="dialog" aria-label="' + esc(sel.name) + '"><h3>' + esc(sel.name) + '</h3><p>Ранг ' + r + '/' + sel.max + '</p><p class="tw-desc">' + esc(desc) + '</p>'
-        + (!sel.baseline && s0.P && !s0.live ? '<p class="tw-need">Требуется специализация «' + esc(tree.name) + '»</p>' : '')
+        + (!sel.baseline && s0.P && !s0.live && !d.view ? '<p class="tw-need">Требуется специализация «' + esc(tree.name) + '»</p>' : '')
         + (need && above < need && s0.P ? '<p class="tw-need">Требуется очков в ветке: ' + need + ' (сейчас ' + above + ')</p>' : '')
         + (req && rankOf(req) < req.max ? '<p class="tw-need">Требуется: ' + esc(req.name) + ' ' + req.max + '/' + req.max + '.</p>' : '')
         + (d.msg ? '<p class="tw-msg" role="status">' + esc(d.msg) + '</p>' : '')
         + (s0.live && !sel.baseline ? '<div class="tw-acts"><button type="button" class="btn" data-tw-add aria-disabled="' + !add + '">Добавить ранг</button><button type="button" class="btn" data-tw-del aria-disabled="' + !del + '">Убрать ранг</button><button type="button" class="btn" data-tw-hide>Скрыть</button></div>' : '<div class="tw-acts"><button type="button" class="btn" data-tw-hide>Скрыть</button></div>') + '</div>';
     }
-    const status = s0.live ? (s0.level < SPEC_LEVEL ? 'Таланты откроются на ' + SPEC_LEVEL + ' уровне' : 'Свободно очков: ' + Math.max(0, s0.budget - s0.spent)) : '';
+    const status = s0.live ? (s0.level < SPEC_LEVEL ? 'Таланты откроются на ' + SPEC_LEVEL + ' уровне' : 'Свободно очков: ' + Math.max(0, s0.budget - s0.spent)) : d.view ? 'С ' + SPEC_LEVEL + ' уровня' : '';
     MOTION.patch(d, '<div class="tw-wrap"><div class="tw-main"><div class="tw-box"><div class="tw-frame"><h2 class="tw-title">' + esc(tree.name) + '</h2><p class="tw-status">' + esc(status) + '</p>'
-      + '<div class="tw-portrait" aria-hidden="true">' + classBadge(S.main, specKey('me')) + '</div>'
+      + '<div class="tw-portrait" aria-hidden="true">' + (d.view ? classBadge(d.view) : classBadge(S.main, specKey('me'))) + '</div>'
       + '<button type="button" class="ui-close tw-x" data-tw-close aria-label="Закрыть таланты">✕</button>'
       + '<div class="tw-tree" style="background-image:url(' + tree.bg + ')"><svg aria-hidden="true">' + arrows + '</svg>' + nodes.map(cell).join('') + '</div>'
-      + '<p class="tw-foot">' + (s0.P ? 'Потрачено в ветке: ' + s0.spent + ' из ' + s0.budget : 'Уровень ' + s0.level) + '</p></div></div></div>'
+      + '<p class="tw-foot">' + (d.view ? esc(B.CLASSES[d.view].name) : s0.P ? 'Потрачено в ветке: ' + s0.spent + ' из ' + s0.budget : 'Уровень ' + s0.level) + '</p></div></div></div>'
       + '<div class="tw-side"><div class="tw-tabs" role="group" aria-label="Ветки талантов">' + talentTrees().map(function (t) { return '<button type="button" class="ui-tab" data-tw-tab="' + esc(t.id) + '" aria-pressed="' + (t.id === tree.id) + '">' + esc(t.name) + '</button>'; }).join('') + '</div>'
-      + '<div class="tw-bar">' + (s0.live ? '<button type="button" class="btn" data-tw-reset aria-disabled="' + !s0.spent + '">Сбросить очки</button>' : talentRules(tree) && specSwitchAllowed() ? '<button type="button" class="btn" data-spec-activate="' + esc(tree.id) + '" aria-disabled="' + !!specCast + '">Активировать</button>' : '') + '</div>'
+      + '<div class="tw-bar">' + (s0.live ? '<button type="button" class="btn" data-tw-reset aria-disabled="' + !s0.spent + '">Сбросить очки</button>' : !d.view && talentRules(tree) && specSwitchAllowed() ? '<button type="button" class="btn" data-spec-activate="' + esc(tree.id) + '" aria-disabled="' + !!specCast + '">Активировать</button>' : '') + '</div>'
       + (sel ? '' : (d.msg ? '<p class="tw-msg" role="status">' + esc(d.msg) + '</p>' : '')) + info + '</div></div>');
     if (specCast) specCastBar();
     talentFit();
@@ -156,15 +158,16 @@
     else if (t.hasAttribute('data-tw-del')) talentChange(-1);
     else if (t.hasAttribute('data-tw-reset')) talentChange(0, true);
   }
-  function openTalentWindow(id, trigger) {
-    if (!S.hero || !talentTrees().length) return; /* bug hunt 1.4: classes without talent data have no tree window yet */
+  function openTalentWindow(id, trigger, view) {
+    if (view ? !TALENT_WINDOW.classes[view] : !S.hero || !talentTrees().length) return; /* bug hunt 1.4: classes without talent data have no tree window yet */
     if (!talentDlg) {
       talentDlg = document.createElement('dialog'); talentDlg.className = 'az-talents'; talentDlg.setAttribute('aria-label', 'Таланты');
       document.body.append(talentDlg); talentStyle();
       talentDlg.addEventListener('click', talentClick);
-      talentDlg.addEventListener('close', function () { const ret = talentDlg.ret, launch = ret && ret.closest && ret.closest('[data-tw-launch]'); if (talentDlg.changed) { talentDlg.changed = false; renderHero(); if (S.tab === 'book') renderBook(); if (S.tab === 'party') renderPrep(); } const back = ret && ret.isConnected ? ret : document.querySelector(launch ? '#w-book [data-tw-launch] [data-tree-view], #w-hero [data-tw-launch] [data-tree-view], #prep [data-tw-launch] [data-tree-view]' : '#w-hero [data-tree-view], #w-book [data-tree-view]'); if (back) setTimeout(function () { if (back.isConnected) back.focus({ preventScroll: true }); }, 0); });
+      talentDlg.addEventListener('close', function () { talentDlg.view = ''; const ret = talentDlg.ret, launch = ret && ret.closest && ret.closest('[data-tw-launch]'); if (talentDlg.changed) { talentDlg.changed = false; renderHero(); if (S.tab === 'book') renderBook(); if (S.tab === 'party') renderPrep(); } const back = ret && ret.isConnected ? ret : document.querySelector(launch ? '#w-book [data-tw-launch] [data-tree-view], #w-hero [data-tw-launch] [data-tree-view], #prep [data-tw-launch] [data-tree-view]' : '#w-hero [data-tree-view], #w-book [data-tree-view]'); if (back) setTimeout(function () { if (back.isConnected) back.focus({ preventScroll: true }); }, 0); });
       addEventListener('resize', talentFit);
     }
+    talentDlg.view = view || '';
     const trees = talentTrees();
     talentDlg.tree = trees.some(function (t) { return t.id === id; }) ? id : trees[0].id; talentDlg.sel = null; talentDlg.msg = '';
     if (!talentDlg.open) { talentDlg.ret = trigger; talentDlg.showModal(); }
@@ -175,6 +178,7 @@
     const s0 = talentState(tree);
     return '<section class="box" data-tw-launch><p class="sect">Таланты</p><p class="hint">' + (s0.level < SPEC_LEVEL ? 'Откроются на ' + SPEC_LEVEL + ' уровне.' : '') + '</p><button type="button" class="btn" data-tree-view="' + esc(tree.id) + '">Открыть таланты</button></section>';
   }
+  document.addEventListener('click', function (ev) { const b = ev.target.closest('[data-talent-view]'); if (b) { const v = b.dataset.talentView.split(':'); openTalentWindow(v[1] === 'feral' ? 'bear' : v[1], b, v[0]); } });
   /* TALENT_WINDOW_END */
 
   /* SLICE1_STATS: сектор 8 (В43–В44) — характеристики как окно персонажа Classic. База — герой один, без вещей и эффектов

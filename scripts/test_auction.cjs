@@ -32,24 +32,24 @@ ok('prices: five, ten and twenty times the merchant, the first bid 60%, the hero
   assert.equal(A.buyPrice(items[858], 5), 630); assert.equal(at('#1eff00', 14), 70);
   for (const id of B.auctionGoods.gear) { const i = items[id], b = A.buyPrice(i, 1), x = { 2: 5, 3: 10, 4: 20 }[A.quality(i)] * i.price; assert.ok(Math.abs(b / x - 1) <= .05, i.name + ' ' + b + ' ' + x); assert.ok(A.pay(i, 1, 0) > i.price, 'more than the merchant pays'); }
 });
-ok('thousands of lots: 85, 14 and 1 per cent, the levels, 20-30 at once, one to twelve hours', () => {
+ok('thousands of lots: 85, 14 and 1 per cent, every level at once (owner 2026-12-27) and a third of them near the hero, 70-80 at once, one to twelve hours', () => {
   for (const level of [1, 16, 40, 60]) {
-    const shop = S.at(level), s = A.start(level, NOW, shop), seen = new Map(), c = { 2: 0, 3: 0, 4: 0, use: 0 };
-    for (let k = 1; k <= 288 * (level === 40 ? 60 : 15); k++) { A.pass(s, NOW + k * A.STEP, shop); assert.ok(s.lots.length >= 20 && s.lots.length <= 30, s.lots.length); s.lots.forEach(l => { if (!seen.has(l.no)) seen.set(l.no, { l, left: l.end - s.tick }); }); }
+    const shop = S.at(level), s = A.start(level, NOW, shop), seen = new Map(), c = { 2: 0, 3: 0, 4: 0, use: 0 }, decades = new Set(); let near = 0;
+    for (let k = 1; k <= 288 * (level === 40 ? 60 : 15); k++) { A.pass(s, NOW + k * A.STEP, shop); assert.ok(s.lots.length >= 70 && s.lots.length <= 80, s.lots.length); s.lots.forEach(l => { if (!seen.has(l.no)) seen.set(l.no, { l, left: l.end - s.tick }); }); }
     for (const { l, left } of seen.values()) {
       const i = S.find(l.id), use = i.kind !== 'gear', need = i.requiredLevel || 1; c[use ? 'use' : A.quality(i)]++;
-      const hi = Math.min(45, level + 5); assert.ok(need <= hi && need >= Math.min(level, 40) - (use ? 9 : 2), level + ': ' + i.name + ' ' + need);
+      const hi = Math.min(45, level + 5); assert.ok(need <= 45, i.name + ' ' + need); decades.add(Math.floor(need / 10)); near += need <= hi && need >= Math.min(level, 40) - (use ? 9 : 2);
       assert.ok(left <= 144 && (use || l.n === 1) && l.n <= (i.stack || 1) && l.first < l.buy && Math.abs(l.first - l.buy * .6) <= (l.buy < 1000 ? 5 : 50), JSON.stringify(l));
     }
+    assert.equal(decades.size, 5, 'from the first level to the 45th'); assert.ok(near / seen.size > .33 && near / seen.size < .65, level + ': near ' + near / seen.size);
     const gear = c[2] + c[3] + c[4], share = q => c[q] / gear; assert.ok(gear > (level === 40 ? 3000 : 700), gear);
     if (level === 40) { assert.ok(Math.abs(share(2) - .85) < .02 && Math.abs(share(3) - .14) < .02 && Math.abs(share(4) - .01) < .006, plain(c)); }
-    if (level === 16) assert.ok(c[4] === 0 && Math.abs(share(3) - .15) < .04, 'no purple of this level in Classic: a blue one instead');
-    if (level === 1) assert.ok(c[3] === 0 && c[4] === 0);
     assert.ok(c.use / (gear + c.use) > .08 && c.use / (gear + c.use) < .16);
   }
 });
-ok('half of the gear is what the class can wear', () => {
+ok('half of the gear near the hero is what the class can wear', () => {
   const never = S.at(30, () => false).pool, plate = S.at(30, i => i.armorType === 'mail'); assert.equal(never.fit2.length, 0);
+  plate.pool.far = plate.pool; /* the lots near the hero; the rest are of any class */
   const s = A.start(3, NOW, plate); let all = 0, fit = 0, last = 0;
   for (let k = 1; k <= 288 * 20; k++) { A.pass(s, NOW + k * A.STEP, plate); s.lots.forEach(l => { if (l.no > last && S.find(l.id).kind === 'gear') { all++; fit += S.find(l.id).armorType === 'mail'; } }); last = s.no; }
   const base = plate.pool.fit2.length / plate.pool[2].length; assert.ok(Math.abs(fit / all - (.5 + .5 * base)) < .05, fit / all);
@@ -108,7 +108,7 @@ ok('the game closed for an hour, three days, three years: every bid and sale is 
     const held = A.held(h.a), won = news.filter(e => e.kind === 'won').length, lost = news.filter(e => e.kind === 'outbid'), sold = news.filter(e => e.kind === 'sold');
     assert.equal(h.money, start - paid + lost.reduce((s, e) => s + e.money, 0) + sold.reduce((s, e) => s + e.money, 0));
     if (all) { assert.equal(held, 0); assert.equal(h.a.sales.length, 0); assert.equal(won + lost.length, mine.length); assert.equal(sold.length + news.filter(e => e.kind === 'back').length, 3); }
-    assert.equal(h.a.tick, Math.floor((NOW + away) / A.STEP)); assert.ok(h.a.lots.length >= 20 && h.a.lots.every(l => l.end > h.a.tick && l.end <= h.a.tick + 144));
+    assert.equal(h.a.tick, Math.floor((NOW + away) / A.STEP)); assert.ok(h.a.lots.length >= 70 && h.a.lots.every(l => l.end > h.a.tick && l.end <= h.a.tick + 144));
   }
 });
 ok('the clock turned back: nothing is given, what goes on keeps its time', () => {
@@ -122,7 +122,7 @@ ok('a broken field', () => {
   const c = A.clean({ seed: 1, tick: 40, no: 1, extra: 1, log: [{ kind: 'gift', id: 1455, n: 1, money: 5 }, { kind: 'sold', id: 1455, n: 1, money: 5, x: 1 }], sales: [sale, { ...sale, no: 5, pay: -5 }, { ...sale, no: 6, end: 9999 }],
     lots: [lot, lot, { ...lot, no: 7, id: 1 }, { ...lot, no: 8, bid: 200, who: 2 }, { ...lot, no: 9, who: 2 }, { ...lot, no: 10, bid: 70 }, { ...lot, no: 11, n: 0 }, { ...lot, no: 12, end: 1e9 }, { ...lot, no: 13, who: 7, bid: 70 }, null, 'x'] }, known);
   assert.deepEqual(plain(c), { seed: 1, tick: 40, no: 4, lots: [lot], sales: [sale], log: [{ kind: 'sold', id: 1455, n: 1, money: 5 }] });
-  A.pass(c, NOW, S.at(20)); assert.ok(c.lots.length >= 20);
+  A.pass(c, NOW, S.at(20)); assert.ok(c.lots.length >= 70);
   assert.equal(A.held(undefined), 0);
 });
 ok('every zone file names the auctioneers of Classic only where they stand', () => {

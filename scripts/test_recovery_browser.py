@@ -1,6 +1,6 @@
 """Health and mana outside battle (owner 2026-12-25): script-06/186-recovery.js on the combined build, phone 390x844 and landscape 844x390, isolated synthetic saves.
 An old save is full and gets the starter food once; wounds go into the next fight and into the save; after a fight the wounded eat from the slot, the piece leaves
-the bag and ticks while the game stands; a new fight breaks the meal; a healer of the party heals at once; the polygon starts full and changes nothing. Frames: test-results/recovery."""
+the bag and ticks while the game stands; a new fight breaks the meal; a healer of the party heals nobody outside a dungeon; the polygon starts full and changes nothing. Frames: test-results/recovery."""
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -53,9 +53,9 @@ with sync_playwright() as p:
     # a closed game: an hour later everybody is full, without food too
     enter(hero(starterMeals=1), {'me': {'hp': 0.1, 'mana': 1}}); pg.evaluate("(k)=>{const d=JSON.parse(localStorage.getItem(k));d.chars[0].vitals={at:Date.now()-3600e3,who:{me:{hp:.1,mana:1}}};localStorage.clear();localStorage.setItem(k,JSON.stringify(d))}", KEY)
     enter(); now, full = head().locator('.vit-hp').inner_text().split(' / '); assert now == full, (now, full)
-    # a healer of the party heals at once, nothing is eaten
+    # a healer of the party heals nobody after the fight (owner 2026-12-27): the wounded hero eats from the bag
     enter(hero(items={'4541': 6}, meals=[4541, 0], starterMeals=1, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}), hp=0.3); fight(); text = over()
-    assert 'лечит' not in text and 'Из сумки' not in text, text; pg.screenshot(path=str(OUT / 'healer.png')); s = saved(); assert s['items']['4541'] == 6 and 'me' not in s['vitals']['who'], s
+    assert 'Из сумки' in text, text; pg.screenshot(path=str(OUT / 'healer.png')); s = saved(); assert s['items']['4541'] < 6 and s['vitals']['who']['me']['hp'] < 1, s
     # the polygon: full, nothing eaten, the wounds stay as they were; the look inside the fight takes a slow speed
     pg.goto(URL.replace('=256', '=4'), wait_until='load')
     enter(hero(starterMeals=1), {'me': {'hp': 0.2, 'mana': 1}}, hp=0.5); pg.evaluate("()=>{const o=Battle.createBattle;window.__poly=null;Battle.createBattle=function(a){const s=o.call(this,Object.assign({seed:7},a));if(a.test)window.__poly=[a.carry||null,s.heroes[0].hp/s.heroes[0].maxHp];return s}}")

@@ -52,6 +52,8 @@
     box.querySelectorAll('li.au, li[data-integrated-passive], li[data-permanent-effect], li[data-talent-passive]').forEach(function (li) {
       const b = li.querySelector('b'); if (!b) return;
       const name = b.textContent, off = /opacity/.test(li.getAttribute('style') || '');
+      /* Умение, которое действует само весь бой (Знак дикой природы, доспехи, яды), уже есть в списке: одна карточка — ранг и «когда» оттуда, числа уровня отсюда (владелец 2026-12-27: «почему 2 раза?»). */
+      const same = list.find(function (e) { return e.tab === 'passive' && e.name === name; }); if (same) { if (!off) same.text = bookRowText(li); return; }
       const lvl = (li.textContent.match(/с (\d+) ур\./) || [])[1]; /* владелец 2026-12-06: у закрытой пассивки (ауры паладина) уровень открытия брался как undefined */
       list.push({ id: 'p' + list.length, tab: 'passive', name: name, icon: bookIcon(li) || '✦', available: !off, meta: off ? (lvl ? 'с ' + lvl + ' ур.' : '') : 'пассивно', unlock: lvl ? Number(lvl) : null,
         text: bookRowText(li), when: '' });

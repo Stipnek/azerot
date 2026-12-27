@@ -198,14 +198,28 @@
     const c = S.hero, from = mePos(), pts = [{ x: from.x, y: from.y }];
     let start = c.at && PLACES[c.at] ? c.at : null;
     if (start === pl) return pts;
-    if (!start) {
-      let bd = Infinity;
-      Object.keys(PLACES).forEach(function (k) { if (PLACES[k].z !== PLACES[pl].z) return; const d = pdist(from, spot(k)) + roadLen(roadPath(k, pl)); if (d < bd) { bd = d; start = k; } });
-      if (start !== pl) pts.push(spot(start));
-    }
-    if (start === pl) pts.push(spot(pl));
-    else pts.push.apply(pts, roadLine(start, pl).slice(1));
+    if (!start) return offRoadLine(from, pl);
+    pts.push.apply(pts, roadLine(start, pl).slice(1));
     return pts;
+  }
+  function lineLen(pts) { let l = 0; for (let i = 1; i < pts.length; i++) l += pdist(pts[i - 1], pts[i]); return l; }
+  /* Ближайшая к точке p дорога зоны z: { a, b — её места, line — точки, foot — где к ней выйти }; дорог нет — null. */
+  function nearRoad(z, p) {
+    let best = null, bd = Infinity;
+    ROADS.forEach(function (r) {
+      if (PLACES[r[0]].z !== z || PLACES[r[1]].z !== z) return;
+      const line = roadLine(r[0], r[1]), foot = B.spirit.nearest(line, p), d = pdist(foot, p);
+      if (d < bd) { bd = d; best = { a: r[0], b: r[1], line: line, foot: foot }; }
+    });
+    return best;
+  }
+  /* Герой стоит не у места (у редкого врага, 307, или где его остановила засада): до ближайшей дороги и дальше по ней (владелец 2026-12-27). Напрямик —
+     только если место ближе дороги или дороги к нему нет. */
+  function offRoadLine(from, pl) {
+    const to = spot(pl), straight = [{ x: from.x, y: from.y }, to], r = nearRoad(PLACES[pl].z, from);
+    if (!r || pdist(from, to) <= pdist(from, r.foot) || !ROADS.some(function (x) { return x[0] === pl || x[1] === pl; })) return straight;
+    return [r.a, r.b].map(function (k) { return B.spirit.way(r.line, from, spot(k)).concat(k === pl ? [] : roadLine(k, pl).slice(1)); })
+      .sort(function (a, b) { return lineLen(a) - lineLen(b); })[0];
   }
   /* Дорога от места a до места b точками, вместе с самими местами. */
   function roadLine(a, b) {
@@ -213,7 +227,7 @@
     for (let i = 1; i < path.length; i++) { roadWay(path[i - 1], path[i]).forEach(function (w) { pts.push({ x: w[0], y: w[1] }); }); pts.push(spot(path[i])); }
     return pts;
   }
-  function routeLen(pl) { const pts = routeTo(pl); let l = 0; for (let i = 1; i < pts.length; i++) l += pdist(pts[i - 1], pts[i]); return l; }
+  function routeLen(pl) { return lineLen(routeTo(pl)); }
   /* Открытие места, как в Classic: опыт один раз на героя, когда он дошёл до места (B.exploreXp, область Classic — поле area места в файле зоны). */
   function exploreHere(at) {
     const c = S.hero, p = PLACES[at], flight = !!p && flightLearn(at); /* укротитель грифонов (308) */

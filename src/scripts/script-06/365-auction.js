@@ -45,7 +45,7 @@
   }, 30000);
 
   let auctionDialog = null, auctionTab = 'lots', auctionPick = '', auctionGot = null, auctionAsk = 1; /* auctionAsk — цена, выбранная для своих вещей; auctionGot — только что купленное: { item, count } */
-  const auctionFilter = { wear: true, better: false, kind: '', sort: 'cheap' };
+  const auctionFilter = { wear: false, better: false, kind: '', sort: 'cheap' };
   const AUCTION_SORT = { cheap: ['Сначала дешёвые', function (a, b) { return a.buy - b.buy; }], dear: ['Сначала дорогие', function (a, b) { return b.buy - a.buy; }], soon: ['Скоро конец', function (a, b) { return a.end - b.end; }],
     level: ['По уровню', function (a, b) { return (auctionItem(a.id).requiredLevel || 1) - (auctionItem(b.id).requiredLevel || 1); }] };
   const AUCTION_TIME = ['Мало', 'Средне', 'Долго', 'Очень долго']; /* слова Classic: до 30 минут, 2 и 8 часов, дольше */
@@ -74,7 +74,7 @@
   function auctionRowHtml(hero, row) {
     const i = row.item, need = i.requiredLevel || 1, mark = row.mark = gearMark(hero, i), high = need > hLevel('me');
     if (row.over === 'won') return lootRowHtml(i, row.n);
-    const inside = '<span class="ui-slot">' + azItemIconHtml(i) + (need > 1 ? '<i class="auction-lvl' + (high ? ' r' : '') + '">' + need + '</i>' : '') + gearMarkHtml(mark) + (row.n > 1 ? '<small>' + row.n + '</small>' : '') + '</span>' +
+    const inside = '<span class="ui-slot' + (itemRed(hero, i) || i.consumable && consumableWhy(i) ? ' red' : '') + '">' + azItemIconHtml(i) + (need > 1 ? '<i class="auction-lvl' + (high ? ' r' : '') + '">' + need + '</i>' : '') + gearMarkHtml(mark) + (row.n > 1 ? '<small>' + row.n + '</small>' : '') + '</span>' +
       '<span class="auction-name"><b style="color:' + esc(i.color) + '">' + esc(i.name) + '</b>' + (row.note ? '<small class="' + (row.cls || '') + '">' + row.note + '</small>' : '') + '</span>' +
       '<span class="auction-price">' + (row.bid ? '<span>' + moneyHtml(row.bid) + '</span>' : '') + (row.buy ? '<b>' + moneyHtml(row.buy) + '</b>' : '') + '</span>';
     if (row.over) return '<div class="auction-row">' + inside + '</div>';
