@@ -190,13 +190,14 @@
     if (!reduced && t.el.animate) t.el.animate([{ translate: css(prev) }, { translate: css(to) }], { duration: secs / speed * 1000 });
   }
   /* Широкий экран: враги стоят в один ряд — подходящий останавливается перед живым соседом, а не поверх него. */
+  const FOE_GAP = 10; /* от удара фигура вздрагивает на 5 px в обе стороны: двое рядом не задевают друг друга */
   function walkRoom(actor, from) {
     if (PORTRAIT_MQ.matches || actor.side !== 'enemy') return Infinity;
     const el = toks[actor.id].el, x = el.offsetLeft + from, wide = toks[actor.id].tc.offsetWidth; let room = Infinity;
     st.enemies.forEach(function (o) {
       const t = toks[o.id]; if (o === actor || o.ghost || hpOf(o) <= 0 || !t || !t.tc) return;
       const at = t.el.offsetLeft + stepOf(t)[0]; /* где сосед стоит, а не куда идёт: он может вернуться на место */
-      if (at < x) room = Math.min(room, Math.max(0, x - at - (wide + t.tc.offsetWidth) / 2));
+      if (at < x) room = Math.min(room, Math.max(0, x - at - (wide + t.tc.offsetWidth) / 2 - FOE_GAP));
     });
     return room;
   }
@@ -214,7 +215,7 @@
         t.el.dataset.approach = to.join(','); goes(t, ms); t.el.style.translate = css(to);
         if (ms && t.el.animate) t.el.animate([{ translate: css(now) }, { translate: css(to) }], { duration: ms, easing: 'ease-out' });
       }
-      edge = home + to[0] + half;
+      edge = home + to[0] + half + FOE_GAP;
     });
   }
   /* Step 3в: Blink and a feared enemy open the gap at once — the enemy tokens it left go back to their place. */
