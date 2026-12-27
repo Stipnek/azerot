@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import threading
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, settle
 from lib_journal import pick_quest
 
 out=Path('results/party-quest-ui')
@@ -48,6 +48,7 @@ try:
                 page.locator('#bnav [data-tab="party"]').click()
                 page.locator('#slots [data-empty-slot="1"]').click()
                 picker=page.locator('.compbag-pick[open]')
+                picker.wait_for(); settle(page)
                 candidates=picker.locator('[data-candidate]')
                 assert candidates.evaluate_all('(nodes)=>nodes.map(n=>n.dataset.candidate)')==['ghighrare','ghighcommon','glowlegend']
                 assert picker.locator('[data-candidate="ghighrare"]').evaluate('(n)=>getComputedStyle(n).borderTopColor')=='rgb(0, 112, 221)'
