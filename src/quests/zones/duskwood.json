@@ -162,7 +162,7 @@
   "dw_mary": {"x": 81, "y": 62, "name": "Дом Слепой Мэри", "label": "Мэри", "lx": 0, "ly": -5, "z": "duskwood"},
   "dw_tranquil": {"x": 80, "y": 70, "name": "Кладбище Тихих Садов", "label": "Тихие Сады", "lx": 0, "ly": -5, "z": "duskwood", "area": 121},
   "dw_forlorn": {"x": 16.5, "y": 33.5, "name": "Дом Морбента", "label": "Морбент", "lx": 0, "ly": -5, "z": "duskwood"},
-  "dw_camp": {"x": 81.9, "y": 19.7, "name": "Лагерь Каллахана", "label": "Лагерь Каллахана", "lx": 0, "ly": 6, "z": "duskwood"},
+  "dw_camp": {"x": 81.9, "y": 19.7, "name": "Лагерь Каллахана", "label": "Лагерь Каллахана", "lx": 0, "ly": 6, "z": "duskwood", "sellers": {"gear": "Кзикс"}},
   "dw_addle": {"x": 22.8, "y": 72, "name": "Участок Эддла", "lx": 0, "ly": 6, "z": "duskwood", "area": 536},
   "dw_redridge": {"x": 96.3, "y": 6.6, "name": "Дорога в Красногорье", "label": "Красногорье ›", "lx": 0, "ly": -5, "edge": "right", "z": "duskwood"},
   "dw_westfall": {"x": 6.6, "y": 63.4, "name": "Мост в Западный край", "label": "Западный край ›", "lx": 0, "ly": -5, "z": "duskwood"},

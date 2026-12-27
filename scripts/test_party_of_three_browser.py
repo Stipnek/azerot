@@ -40,7 +40,7 @@ with sync_playwright() as p:
         shot = lambda n: pg.screenshot(path=str(OUT / ('%s-%s.png' % (n, name))))
         fights = lambda: pg.evaluate('window.__fights')
         who = lambda: pg.locator('#q-who').inner_text().replace('\xa0', ' ')
-        def come(speed='?testspeed=256'):
+        def come(speed='?testspeed=256&testwalk=8'):
             pg.goto(URL + speed, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav').wait_for(state='visible')
         def enter(hr, who=None, low=(), **k):
             pg.evaluate(SEED, {'h': hr, 'k': KEY, 'who': who, 'low': list(low)}); come(**k)
@@ -53,7 +53,7 @@ with sync_playwright() as p:
             return who().strip()
         def back():
             pg.locator('#back').click(); pg.locator('#w-map').wait_for(state='visible')
-            if pg.locator('[data-walkskip]').count(): pg.locator('[data-walkskip]').click() # a lost fight: the spirit runs to the body (script-06/187)
+            pg.wait_for_function("()=>!document.querySelector('#mapui .wcap')") # a lost fight: the spirit runs to the body (script-06/187)
         def again(): # the same quest from the body
             back(); quest(); pg.locator('#q-fight').click()
         def shut():

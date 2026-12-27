@@ -22,9 +22,10 @@
     return null;
   }
   /* Как летит грифон: точки маршрута клиента (TaxiPathNode). На пересадке не садится: сходит с первого изгиба в точке in и входит во второй в точке out
-     (data.turns, taxi_path_transitions сервера; нет строки — предпоследняя и вторая, Player.cpp ActivateTaxiPathTo). { way: [x %, y %], len: ярды от старта }; percent — ярдов в 1% картинки. */
+     (data.turns, taxi_path_transitions сервера; нет строки — предпоследняя и вторая, Player.cpp ActivateTaxiPathTo). { way: [x %, y %], len: ярды от старта, turns: ярды, на которых он
+     сворачивает у каждой промежуточной точки, — до этого места ещё можно сойти там }; percent — ярдов в 1% картинки. */
   function curve(data, stops) {
-    const paths = data.paths, turns = data.turns, way = [], len = [];
+    const paths = data.paths, turns = data.turns, way = [], len = [], left = [];
     const gap = function (a, b) { return Math.hypot((a[0] - b[0]) * data.percent[0], (a[1] - b[1]) * data.percent[1]); }; let first = 0;
     for (let i = 1; i < stops.length; i++) {
       const c = paths.find(function (p) { return p[0] === stops[i - 1] && p[1] === stops[i]; })[4], next = stops[i + 1];
@@ -33,10 +34,12 @@
         const n = len.length, step = !n ? 0 : k > first ? c[k][2] - c[k - 1][2] : gap(way[n - 1], c[k]);
         way.push([c[k][0], c[k][1]]); len.push(n ? len[n - 1] + step : 0);
       }
-      first = turn[1];
+      first = turn[1]; if (next) left.push(len[len.length - 1]);
     }
-    return { way: way, len: len };
+    return { way: way, len: len, turns: left };
   }
+  /* Сойти раньше (владелец 2026-12-27): ближайшая промежуточная точка, до поворота у которой грифон ещё не долетел, — номер в stops; 0 — дальше только конец. */
+  function nextStop(turns, yards) { return turns.findIndex(function (y) { return y > yards; }) + 1; }
   /* Известные точки, кроме from, ближние первыми: { place, route }; route: null — путь лежит через точку, которой герой ещё не знает (need). */
   function list(points, paths, known, from) {
     const all = {}; Object.keys(points).forEach(function (k) { all[k] = 1; });
@@ -45,5 +48,5 @@
       return { place: k, route: r, need: r || !over ? null : over.stops.find(function (s) { return s !== from && !known[s]; }), yards: over ? over.yards : Infinity };
     }).sort(function (a, b) { return !a.route - !b.route || a.yards - b.yards; });
   }
-  return Object.freeze({ SPEED: FLY / RUN, clean: clean, route: route, curve: curve, list: list });
+  return Object.freeze({ SPEED: FLY / RUN, clean: clean, route: route, curve: curve, nextStop: nextStop, list: list });
 })()

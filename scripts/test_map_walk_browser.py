@@ -1,5 +1,5 @@
 """Map walk on a phone (owner 2026-12-11): touching the map during a walk must not skip it (the quest started before the hero
-arrived); only the «Пропустить» button skips; the camera keeps the walking hero in the middle of the zoomed map until the player
+arrived); nothing skips it, «Остановиться» stops the hero where he is (owner 2026-12-27); the camera keeps the walking hero in the middle of the zoomed map until the player
 drags the map; «◎» brings the camera back to the hero. Synthetic save, Chromium phone viewport, no network.
 
   python3 scripts/build_game.py && python3 scripts/test_map_walk_browser.py
@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(__file__).resolve().parents[1]
 KEY = 'azeroth-arms-hero-v1'
 ANCHOR = '  if (S.chars.length) showSelect(); else openCreate();'
-HOOK = "  window.__walkTest = { travel: travel, S: S, mePos: mePos, PLACES: PLACES };\n"
+HOOK = "  window.__walkTest = { travel: travel, S: S, mePos: mePos, PLACES: PLACES, escort: Object.keys(ESCORT)[0], lost: ESCORT[Object.keys(ESCORT)[0]].msg.lost };\n"
 OUT = ROOT / 'test-results' / 'map-walk'
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -87,10 +87,23 @@ try:
         mid = pg.evaluate(CENTER)
         assert mid['walking'] and centred(mid), ('camera does not follow the hero', mid)
         pg.screenshot(path=str(OUT / 'follow.png'))
-        # 3. «Пропустить» skips the walk at once.
-        pg.locator('.wcap [data-walkskip]').click()
-        pg.wait_for_function('window.__arrived===1', timeout=2000)
-        assert pg.evaluate(CENTER)['at'] == 'goldshire'
+        # 3. «Остановиться»: he stands where he was, between the places; what he went for is off; a reload keeps the point; he goes on from it.
+        ME = "()=>{const p=window.__walkTest.mePos(),h=window.__walkTest.S.hero;return {x:p.x,y:p.y,at:h.at};}"
+        far = lambda q, k: pg.evaluate("(d)=>{const p=window.__walkTest.PLACES[d.k];return Math.hypot(p.x-d.x,p.y-d.y);}", {'x': q['x'], 'y': q['y'], 'k': k})
+        assert pg.locator('.wcap button').all_inner_texts() == ['Остановиться']
+        seen = pg.evaluate("()=>{const m=document.getElementById('map').getBoundingClientRect(),r=document.getElementById('me').getBoundingClientRect();document.querySelector('[data-walkstop]').click();return {x:(r.left+r.width/2-m.left)/m.width*100,y:(r.top+r.height/2-m.top)/m.height*100};}")
+        stood = pg.evaluate(ME); pg.wait_for_timeout(2500); pg.screenshot(path=str(OUT / 'stopped.png'))
+        assert pg.evaluate(ME) == stood and stood['at'] is None and pg.evaluate('window.__arrived') == 0 and not pg.evaluate(CENTER)['walking'] and pg.locator('.wcap').count() == 0, stood
+        assert abs(stood['x'] - seen['x']) < 1 and abs(stood['y'] - seen['y']) < 1, ('he jumped when he stopped', seen, stood)
+        assert 'отдыхаете' not in pg.locator('#w-head [data-xpbar]').inner_text(), 'he is not in the tavern any more'
+        assert far(stood, 'fargo') > 1 and far(stood, 'goldshire') > 1, stood
+        pg.reload(wait_until='domcontentloaded'); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click(); again = pg.evaluate(ME)
+        assert abs(again['x'] - stood['x']) < .01 and abs(again['y'] - stood['y']) < .01 and again['at'] is None, (again, stood)
+        pg.evaluate("()=>{window.__arrived=0;window.__walkTest.travel('fargo',()=>{window.__arrived=1;});}"); pg.wait_for_function('window.__arrived===1', timeout=8000)
+        assert pg.evaluate(CENTER)['at'] == 'fargo'
+        # An escort left on the road is lost: its words are shown, the quest can be begun again.
+        pg.evaluate("()=>{const w=window.__walkTest;w.S.escort={k:w.escort,npc:'x'};w.travel('goldshire',()=>{});}"); pg.wait_for_timeout(300); pg.locator('[data-walkstop]').click()
+        assert pg.evaluate('window.__walkTest.S.escort') is None and pg.locator('.az-gather-note.err').inner_text() == pg.evaluate('window.__walkTest.lost')
         # 4. «◎» centres the camera on the hero after the player looked elsewhere.
         pg.evaluate("()=>{const s=document.getElementById('mapsc');s.scrollLeft=0;s.scrollTop=0;}")
         pg.locator('.mzb [data-mz="0"]').click()
@@ -101,4 +114,4 @@ try:
 finally:
     srv.shutdown()
     tmp.cleanup()
-print('Map walk: the phone map fills the screen with the journal as a sheet; a map touch does not skip the walk, «Пропустить» does; the camera follows the hero; «◎» centres on the hero.')
+print('Map walk: the phone map fills the screen with the journal as a sheet; a map touch does not skip the walk, «Остановиться» stops the hero on the road; the camera follows the hero; «◎» centres on the hero.')

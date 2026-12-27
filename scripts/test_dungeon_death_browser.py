@@ -1,6 +1,6 @@
 """The party dies in a dungeon as in Classic (owner 2026-12-26: «да, как в классик»): script-06/187 and 220 on the combined build, isolated synthetic saves.
 Phone 390x844 — the Deadmines, PC 1366x768 — the Stockade: the second boss kills the party, the spirit runs over the grey map to the entrance (the page is closed on the road), the party stands
-in the same room with a half, the first boss stays dead, stones, experience and loot are given once. «Пропустить», the rest, the exit, broken and old saves, less motion.
+in the same room with a half, the first boss stays dead, stones, experience and loot are given once. The rest, the exit, broken and old saves, less motion.
 Rules: test_dungeon_run.cjs. Frames: test-results/dungeon-death."""
 import functools, http.server, threading
 from pathlib import Path
@@ -69,10 +69,10 @@ def scenario(b, view, **ctx):
     s = saved(pg); assert s['dungeon'] is None and s['tav']['st'] == 20 and s['hxp']['me'] > was['hxp']['me'], 'the second boss gives its own'
     pg.locator('#rnext').click(); over(pg, 2); assert starts(pg)[1][0] == p['next'] and len(starts(pg)[1][2]) >= 4, starts(pg)
     # killed in the same room again: only the boss is left; the wounds are of the death, no advice to wait and eat; no «Ещё раз»
-    lose(); n = p['won'] + 1; assert pg.locator('#again').count() == 0; pg.locator('#back').click(); pg.locator('[data-walkskip]').click(); pg.locator('#rnext').click(); text = over(pg, n + 1); a = starts(pg)[n]; assert a[0] == p['second'] and a[2] == p['left'] and all(.48 < x < .52 for x in a[1]) and 'раненым' not in text, (a, text)
+    lose(); n = p['won'] + 1; assert pg.locator('#again').count() == 0; pg.locator('#back').click(); pg.locator('#rnext').click(); text = over(pg, n + 1); a = starts(pg)[n]; assert a[0] == p['second'] and a[2] == p['left'] and all(.48 < x < .52 for x in a[1]) and 'раненым' not in text, (a, text)
     assert saved(pg)['spirit']['at'] == p['at'] and saved(pg)['dungeon']['idx'] == p['won'] and saved(pg)['tav']['st'] == 10
-    # «Пропустить»; the rest is taken once even over a reload; the exit ends the run
-    pg.locator('#back').click(); pg.locator('[data-walkskip]').click(); rest = pg.locator('#rrest'); rest.wait_for(); assert '(2)' in rest.inner_text(); rest.click(); assert 'ХП 100%' in pg.locator('#runstat').inner_text()
+    # the rest is taken once even over a reload; the exit ends the run
+    pg.locator('#back').click(); rest = pg.locator('#rrest'); rest.wait_for(); assert '(2)' in rest.inner_text(); rest.click(); assert 'ХП 100%' in pg.locator('#runstat').inner_text()
     enter(pg); rest.wait_for(); assert '(1)' in rest.inner_text() and 'ХП 100%' in pg.locator('#runstat').inner_text(), pg.locator('#result').inner_text()
     pg.locator('#rexit').click(); assert 'Вы вышли'.upper() in pg.locator('#result').inner_text().upper(); pg.locator('#back').click(); pg.locator('#bnav').wait_for(state='visible'); s = saved(pg); assert s['dungeon'] is None and s['at'] == p['at'] and not pg.evaluate(LOOK)['grey']
     pg.locator('#dm-map-entry').click(); pg.locator('[data-dm-start]').click(); over(pg, 1); assert starts(pg)[0][0] != p['second'], 'a new run starts from the first room'

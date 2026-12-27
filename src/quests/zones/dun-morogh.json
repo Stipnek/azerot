@@ -122,7 +122,7 @@
   {"id": 4128, "title": "Ragnar Thunderbrew (quest)", "level": 55, "status": "later", "why": "Глубины Черной горы"}
  ],
  "places": {
-  "dun_coldridge": {"x": 29.9, "y": 71.5, "name": "Холодная долина", "lx": 8.2, "ly": 0, "z": "dunmorogh"},
+  "dun_coldridge": {"x": 29.9, "y": 71.5, "name": "Холодная долина", "lx": 8.2, "ly": 0, "z": "dunmorogh", "sellers": {"gear": "Одлин Гордоступ", "food": "Одлин Гордоступ"}},
   "dun_anvilmar": {"x": 28.7, "y": 67.4, "name": "Старая Наковальня", "lx": -6, "ly": -3.2, "z": "dunmorogh", "sellers": {"gear": "Грюндель Харкин"}},
   "dun_valleywest": {"x": 22.6, "y": 71.4, "name": "Стоянка Талина", "lx": -6.5, "ly": 0, "z": "dunmorogh"},
   "dun_grelin": {"x": 25.1, "y": 75.8, "name": "Стоянка Грелина", "lx": -6.8, "ly": 0, "z": "dunmorogh"},

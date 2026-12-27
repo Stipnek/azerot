@@ -65,10 +65,10 @@ def scenario(b, name, view, **ctx):
     enter(); assert near(look()['body'], FEDGE) and look()['grey'] and 'GhostMusic' in pg.evaluate(MUSIC); alive(); s = risen('fedge'); assert 'Элвиннский лес' in pg.evaluate(MUSIC) and 'GhostMusic' not in pg.evaluate(MUSIC), 'the zone plays again: ' + pg.evaluate(MUSIC)
     assert 'снова живы' in pg.locator('#gtoast').inner_text() and '50% здоровья и маны' in pg.locator('#gtoast').inner_text(); assert s['items']['4541'] == 5, 'now he eats'
     assert near(look()['me'], FEDGE); pg.wait_for_timeout(500); pg.screenshot(path=str(OUT / (name + '-risen.png')))
-    # closed on the results; the road skipped by the button
-    enter(hero()); fight(); enter(); assert look()['grey']; pg.locator('[data-walkskip]').click(); alive(); risen('fedge')
+    # closed on the results; the run cannot be skipped or stopped
+    enter(hero()); fight(); enter(); assert look()['grey'] and pg.locator('.wcap button').count() == 0; alive(); risen('fedge')
     # the same fight again from the body, with a half
-    enter(hero(items={}, meals=[0, 0])); fight(); pg.locator('#back').click(); pg.locator('[data-walkskip]').click(); alive(); fight(); pg.wait_for_function('()=>window.__starts.length===2'); a = pg.evaluate('()=>window.__starts'); assert a[0][1] == 1 and .49 < a[1][1] < .53, a
+    enter(hero(items={}, meals=[0, 0])); fight(); pg.locator('#back').click(); alive(); fight(); pg.wait_for_function('()=>window.__starts.length===2'); a = pg.evaluate('()=>window.__starts'); assert a[0][1] == 1 and .49 < a[1][1] < .53, a
     over(); assert saved()['spirit']['at'] == 'fedge' and near([saved()['pos']['x']], [GOLDSHIRE_YARD[0]])
     # a soulstone (Classic: the window of death offers the stone or the release): stand up here with its rank 1, 400 health, or run
     lock = lambda: hero(cls='warlock', level=28, specs={'me': 'affli'}, items={}, meals=[0, 0]); up = pg.locator('#stonerise')
@@ -76,8 +76,8 @@ def scenario(b, name, view, **ctx):
     pg.wait_for_timeout(300); pg.screenshot(path=str(OUT / (name + '-stone.png'))); up.click(); pg.wait_for_function("()=>document.getElementById('gtoast').innerText.includes('Камень души')"); l, s = look(), saved()
     assert not l['grey'] and l['body'] is None and near(l['me'], FEDGE) and not s['spirit'] and s['at'] == 'fedge', (l, s['spirit'])
     hp = pg.locator('#w-head .vit-hp').inner_text().split(' / '); assert 400 <= int(hp[0]) < 440 and int(hp[1]) > 420, hp
-    enter(lock()); fight(); pg.locator('#back').click(); assert look()['grey'] and 'Дух бежит к телу' in look()['cap']; pg.locator('[data-walkskip]').click(); alive(); risen('fedge')
-    enter(lock()); fight(); enter(); assert look()['grey'], 'a page closed on the choice: the spirit runs'; pg.locator('[data-walkskip]').click(); alive()
+    enter(lock()); fight(); pg.locator('#back').click(); assert look()['grey'] and 'Дух бежит к телу' in look()['cap']; alive(); risen('fedge')
+    enter(lock()); fight(); enter(); assert look()['grey'], 'a page closed on the choice: the spirit runs'; alive()
     enter(hero()); fight(); assert up.count() == 0, 'no stone, no choice'
     # Alterac: its graveyard is Southshore, over the border
     if name == 'phone':
@@ -86,7 +86,7 @@ def scenario(b, name, view, **ctx):
         pg.wait_for_function("()=>document.getElementById('map').dataset.zone==='alterac'"); assert look()['grey'] and near(look()['body'], [50, 80]) and 'GhostMusic' in pg.evaluate(MUSIC); alive(); risen('al_foothills', 'alterac')
         # an ambush on the road: the body lies on the road, not in a place; the message comes when he stands up
         enter(hero(at='goldshire'), amb=True); pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); over(); s = saved(); assert s['spirit'] and s['spirit']['at'] is None, s['spirit']
-        body = [s['spirit']['x'], s['spirit']['y']]; pg.locator('#back').click(); assert near(look()['body'], body); pg.locator('[data-walkskip]').click(); alive(); risen(None); assert near(look()['me'], body) and 'Засада не отбита' in pg.locator('#jmsg').inner_text()
+        body = [s['spirit']['x'], s['spirit']['y']]; pg.locator('#back').click(); assert near(look()['body'], body); alive(); risen(None); assert near(look()['me'], body) and 'Засада не отбита' in pg.locator('#jmsg').inner_text()
         # a solo task: the priest of the party did not fight and raises him; a win: no spirit
         enter(hero(level=20, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}, q={ALONE: 1})); fight(ALONE); assert not saved()['spirit'], saved()['spirit']
         enter(hero(), win=True); fight(); assert not saved()['spirit']

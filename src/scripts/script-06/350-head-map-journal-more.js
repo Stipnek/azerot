@@ -146,7 +146,7 @@
     const mz = ev.target.closest('[data-mz]');
     if (mz) { mapZoomStep(Number(mz.dataset.mz)); return; }
     if (ev.target.closest('#jhandle')) { const open = $('journal').classList.toggle('open'); $('jhandle').setAttribute('aria-expanded', open); return; } /* шторка журнала на телефоне */
-    if (S.walk) { if (ev.target.closest('[data-walkskip]')) S.walk.skip(); return; } /* касание карты в пути — не пропуск */
+    if (S.walk) { if (S.walk.stop && ev.target.closest('[data-walkstop]')) S.walk.stop(); return; } /* касание карты путь не трогает */
     const zg = ev.target.closest('[data-zgo]');
     if (zg) { travelZone(zg.dataset.zgo); return; }
     const tp = ev.target.closest('[data-teleport]');
@@ -154,7 +154,6 @@
     if (ev.target.closest('[data-teleport-list]')) { teleportList(!S.tport); return; }
     if (ev.target.closest('[data-hearth]')) { hearthTap(); return; }
     if (ev.target.closest('[data-hearth-stop]')) { hearthStop(); return; }
-    if (ev.target.closest('[data-hearth-now]')) { clearTimeout(S.hearth && S.hearth.timer); hearthDone(); return; }
     if (ev.target.closest('[data-hearth-home]')) { hearthSetHome(); return; }
     if (ev.target.closest('[data-wm]')) { wmOpen(); return; }
     const rb = ev.target.closest('[data-rare]');
@@ -225,7 +224,7 @@
   $('tav-result').addEventListener('click',function(event){if(event.target.closest('.tv-card'))tavPull();});
   $('tav-result').addEventListener('keydown',function(event){if((event.key==='Enter'||event.key===' ')&&!event.repeat&&event.target.closest('.tv-card')){event.preventDefault();tavPull();}});
   $('wmsheet').addEventListener('click', function (ev) {
-    if (S.walk) { if (ev.target.closest('[data-walkskip]')) S.walk.skip(); return; } /* герой идёт по карте мира (walkContinent) */
+    if (S.walk) { if (S.walk.stop && ev.target.closest('[data-walkstop]')) S.walk.stop(); return; } /* герой идёт по карте мира (walkContinent) */
     if (ev.target.closest('#wmclose') || ev.target.id === 'wmsheet') { wmClose(); return; }
     const b = ev.target.closest('[data-wmz]');
     if (!b || b.disabled) return;
