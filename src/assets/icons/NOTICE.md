@@ -15,3 +15,5 @@ window shows the icons of this folder.
 
 `creature_<display id>.jpg` (troggs have no icon in WoW): the head cut from Wowhead's picture of the creature's model,
 `https://wow.zamimg.com/modelviewer/live/webthumbs/npc/<id mod 256>/<id>.webp`, 2026-12-24 (`icon_assets.py --portrait`).
+
+`clear/<name>.png` — the same pictures without the black background joined to the edge, for signs in text (`scripts/build_clear_icons.py`, owner 2026-12-27).

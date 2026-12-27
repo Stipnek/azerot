@@ -11,6 +11,7 @@ Add a new icon: python3 scripts/icon_assets.py --fetch <name> ... (needs network
 No access to Wowhead: --texture <File_Name> ... takes the same picture from the client textures (Gethe/wow-ui-textures, `classic`).
 Portraits (classes, enemies, the coin of the merchant) are drawn far larger than 56 pixels: the game gets their 3x copies from sharp/
 (scripts/sharpen_ui_textures.py, owner 2026-12-24).
+clear/<name>.png — the same picture without its black background, for signs in text (scripts/build_clear_icons.py); its name in the map is clear_<name>.
 A creature without an icon in WoW: --portrait <display id> cuts creature_<id>.jpg from Wowhead's picture of its model."""
 import base64
 import hashlib
@@ -48,12 +49,12 @@ def portraits():
 
 def uri(name, portrait=portraits(), cache={}):
     if name not in cache:
-        path = DIR / (name + '.jpg')
+        path = DIR / 'clear' / (name[6:] + '.png') if name.startswith('clear_') else DIR / (name + '.jpg')
         if not path.is_file():
             raise SystemExit('Icon not vendored: %s (run python3 scripts/icon_assets.py --fetch %s)' % (name, name))
         if name in portrait:
             path = sharp(path)
-        cache[name] = 'data:image/' + ('webp' if path.suffix == '.webp' else 'jpeg') + ';base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
+        cache[name] = 'data:image/' + {'.webp': 'webp', '.png': 'png'}.get(path.suffix, 'jpeg') + ';base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
     return cache[name]
 
 
@@ -69,7 +70,8 @@ def vendor(data: bytes) -> bytes:
     if b'wow.zamimg.com' in data:
         raise SystemExit('A Wowhead icon URL is left in the build; vendor it in src/assets/icons')
     if dynamic:
-        table = json.dumps({p.stem: uri(p.stem) for p in sorted(DIR.glob('*.jpg'))}, separators=(',', ':'))
+        names = [p.stem for p in sorted(DIR.glob('*.jpg'))] + ['clear_' + p.stem for p in sorted((DIR / 'clear').glob('*.png'))]
+        table = json.dumps({n: uri(n) for n in names}, separators=(',', ':'))
         script = ('<script>window.AZ_ICON_DATA=' + table + ';window.azIconData=function(n){return window.AZ_ICON_DATA[n]||"";};</script>').encode('ascii')
         at = data.lower().find(b'<script')
         if at < 0:
