@@ -13,6 +13,7 @@ const THINGS = [blade(1, 5), blade(2, 3), blade(3, 6), blade(4, 9, { hand: 'Дв
   gear(24, 'mainhand', { hand: 'Двуручное', twoHand: true, weaponType: 'mace', dmg: [30, 40], speed: 3 }), gear(25, 'mainhand', { hand: 'Двуручное', twoHand: true, weaponType: 'mace', dmg: [60, 80], speed: 3 }), gear(26, 'mainhand', { hand: 'Двуручное', twoHand: true, weaponType: 'mace', dmg: [20, 30], speed: 3, strength: 12, agility: 12, stamina: 6 }),
   gear(27, 'chest', { armorType: 'cloth', armorFlat: 40, intellect: 6 }), gear(28, 'chest', { armorType: 'cloth', armorFlat: 60 }), gear(29, 'chest', { armorType: 'cloth', armorFlat: 38, intellect: 9 }), gear(30, 'finger', { spirit: 20 }), gear(31, 'finger', { intellect: 4 }), gear(32, 'finger', { intellect: 7 }), gear(33, 'back', { armorFlat: 10, stamina: 1 }), gear(34, 'back', { armorFlat: 9, stamina: 5 }),
   blade(35, 6, { weaponType: 'dagger' }), blade(36, 8), blade(37, 8, { weaponType: 'dagger' }), gear(38, 'mainhand', { hand: 'Одноручное', weaponType: 'mace', dmg: [6, 10], speed: 2 }), gear(39, 'mainhand', { hand: 'Одноручное', weaponType: 'mace', dmg: [16, 24], speed: 2 }), gear(40, 'chest', { armorType: 'cloth', armorFlat: 45, intellect: 6 }),
+  gear(41, 'mainhand', { hand: 'Двуручное', twoHand: true, weaponType: 'mace', dmg: [38, 38], speed: 1.9 }), gear(42, 'mainhand', { hand: 'Двуручное', twoHand: true, weaponType: 'mace', dmg: [76, 76], speed: 3.8 }),
   gear(11, 'finger', { stamina: 1 }), gear(12, 'finger', { stamina: 2 }), gear(13, 'finger', { stamina: 9 }), blade(14, 4, { hand: 'Правая рука' })];
 function fixture(worn, bag, o) {
   const hero = { cls: 'warrior', level: 25, ...(o && o.hero), gear: Object.assign({}, worn), items: {} }, log = [];
@@ -21,7 +22,7 @@ function fixture(worn, bag, o) {
   const c = Object.assign({ B, S: { hero, tab: 'map', money: 0 }, vendorSavePending: false, esc: String, azItemIconHtml: () => '', moneyHtml: String, $: id => nodes[id], tvToast: t => log.push('toast ' + t), renderHero() {}, dmGearPause: () => log.push('pause'),
     save: () => { log.push('save'); return true; }, retryVendorSave: () => true, document: { querySelectorAll: () => [] } }, o);
   c.window = c; heroPreview(B, c, o && o.spec); vm.createContext(c); vm.runInContext(code, c); c.THINGS = THINGS; vm.runInContext('gearItems.push(...THINGS)', c);
-  const item = id => THINGS.find(i => i.id === id), run = (s, id) => { c.item = item(id); return vm.runInContext(s, c); };
+  const item = id => THINGS.find(i => i.id === id) || vm.runInContext('gearItems', c).find(i => i.id === id), run = (s, id) => { c.item = item(id); return vm.runInContext(s, c); };
   return { hero, c, log, nodes, key: id => run('gearWearKey(S.hero, item)', id), row: id => run('lootRowHtml(item, 1)', id), wear: id => run('lootWear(item)', id), mark: id => run('gearMark(S.hero, item)', id), closed: () => vm.runInContext('gearClosed()', c) };
 }
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('ok ' + name); };
@@ -43,21 +44,40 @@ ok('casters: intellect decides, not the damage of the weapon; a wand by its shot
   assert.equal(better(priest, { ranged: 22 }, 23), 'ranged'); assert.equal(better(priest, { ranged: 23 }, 22), null);
 });
 ok('paladin and druid by the specialization', () => {
-  assert.equal(better(who('paladin', 'ret'), { mainhand: 24 }, 25), 'mainhand'); assert.equal(better(who('paladin', 'prot'), { mainhand: 38 }, 39), 'mainhand'); assert.equal(better(who('paladin', 'holy'), { mainhand: 38 }, 39), null); assert.equal(better(who('paladin', 'holy'), { mainhand: 39 }, 17), 'mainhand');
+  assert.equal(better(who('paladin', 'ret'), { mainhand: 24 }, 25), 'mainhand'); assert.equal(better(who('paladin', 'prot'), { mainhand: 38 }, 39), 'mainhand'); assert.equal(better(who('paladin', 'holy'), { mainhand: 38 }, 39), 'mainhand', 'he swings between the spells: 13 points of wins alone'); assert.equal(better(who('paladin', 'holy'), { mainhand: 39 }, 17), 'mainhand');
   for (const s of ['bear', 'cat']) { assert.equal(better(who('druid', s), { mainhand: 24 }, 25), null, 'a beast does not swing the mace'); assert.equal(better(who('druid', s), { mainhand: 25 }, 26), 'mainhand'); assert.equal(better(who('druid', s), { finger1: 11, finger2: 11 }, 31), null, 'no intellect for a beast'); }
 });
-ok('hunter: the bow shoots, the blade gives stats; rogue: a dagger for Backstab; warrior: damage', () => {
+ok('hunter: the bow shoots, the blade gives stats; rogue and warrior: damage', () => {
   const h = who('hunter', 'mm'); assert.equal(better(h, { ranged: 18 }, 19), 'ranged'); assert.equal(better(h, { ranged: 19 }, 18), null); assert.equal(better(h, { ranged: 18, mainhand: 20, offhand: 20 }, 21), null, 'more melee damage, less agility'); assert.equal(better(h, { ranged: 18, mainhand: 21, offhand: 20 }, 20), 'mainhand');
-  const r = who('rogue', 'combat'); assert.equal(better(r, { mainhand: 35, offhand: 37 }, 36), null, 'a sword for the dagger'); assert.equal(better(r, { mainhand: 35, offhand: 37 }, 37), 'mainhand');
+  const r = who('rogue', 'combat'); assert.equal(better(r, { mainhand: 35, offhand: 37 }, 36), 'mainhand', 'a sword of 8 for the dagger of 6: Backstab does not repay it'); assert.equal(better(r, { mainhand: 35, offhand: 37 }, 37), 'mainhand');
   assert.equal(better(who('warrior', 'arms'), { mainhand: 21, offhand: 21 }, 17), null); assert.equal(better(who('warrior', 'arms'), { mainhand: 17, offhand: 17 }, 21), 'mainhand');
 });
 ok('the arrow: up for a better thing, down for a worse one, none for the same, the doubtful, the worn, the unfit and a too high level', () => {
   const m = (worn, bag, id, o) => fixture(worn, bag, o).mark(id);
   assert.equal(m({ mainhand: 1, offhand: 2 }, [3], 3), 'up'); assert.equal(m({ mainhand: 3, offhand: 1 }, [2], 2), 'down'); assert.equal(m({ finger1: 13, finger2: 13 }, [11], 11), 'down'); assert.equal(m({}, [1], 1), 'up');
   assert.equal(m({ finger1: 12, finger2: 12 }, [12], 12), '', 'the same ring'); assert.equal(m({ finger1: 12 }, [12], 12), 'up', 'a second one for the empty finger'); assert.equal(m({ mainhand: 1 }, [], 1), '', 'worn');
-  assert.equal(m({ chest: 27 }, [28], 28, who('priest', 'holy')), '', 'armour for intellect: the player decides'); assert.equal(m({}, [7], 7, who('mage', 'fire')), '', 'mail for a mage');
+  assert.equal(m({ chest: 27 }, [28], 28, who('priest', 'holy')), 'down', '20 armour for 6 intellect: fewer wins'); assert.equal(m({}, [7], 7, who('mage', 'fire')), '', 'mail for a mage');
   const high = Object.assign({}, THINGS.find(i => i.id === 13), { id: 99, requiredLevel: 60 }); THINGS.push(high); assert.equal(m({}, [99], 99), '', 'level 60'); THINGS.pop();
   const f = fixture({ mainhand: 1, offhand: 2 }, [3]); assert.match(f.row(3), /ui-cmp up.*▲/); assert.match(f.row(3), /, лучше надетого: открыть/); assert.match(fixture({ mainhand: 3, offhand: 1 }, [2]).row(2), /ui-cmp down.*▼/);
+});
+ok('the arrow stands where the thing helps in a fight: measured by the same fights (scripts/sim_gear_verdict.cjs)', () => {
+  const m = (worn, id, o) => fixture(worn, [id], o).mark(id), at = (cls, spec, level) => ({ hero: { cls, level }, spec }), arms = at('warrior', 'arms', 16);
+  assert.equal(m({ mainhand: 1 }, 11304, arms), '', 'Fine Longbow for a warrior without a bow: he does not shoot, no wins for 32 silver'); assert.equal(fixture({ mainhand: 1 }, [11304], arms).key(11304), null, 'and no button');
+  assert.equal(m({ mainhand: 1 }, 18, at('rogue', 'combat', 25)), '', 'nor does a rogue'); assert.equal(m({ mainhand: 1 }, 18, at('hunter', 'mm', 25)), 'up', 'a hunter does');
+  for (const level of [10, 25, 40]) assert.equal(m({ mainhand: 2024 }, 2504, at('hunter', 'mm', level)), 'up', 'the first bow of a hunter, the weakest one, with a strong two-hander in his hands');
+  assert.equal(m({ mainhand: 6215 }, 2024, arms), 'up', 'Espadon for the staff of +2 agility and +2 stamina: 7 points of wins'); assert.equal(fixture({ mainhand: 6215 }, [2024], arms).key(2024), 'mainhand'); assert.equal(m({ mainhand: 2024 }, 6215, arms), 'down');
+  assert.equal(m({ mainhand: 1 }, 6, arms), 'up', 'a shield for the empty hand'); assert.equal(m({ mainhand: 1 }, 6, at('rogue', 'combat', 25)), '', 'not for a rogue'); assert.equal(m({ mainhand: 4 }, 6, arms), 'down', 'a shield instead of the two-hander'); assert.equal(m({ mainhand: 1 }, 5, at('warrior', 'fury', 25)), 'up', 'a second weapon');
+  assert.equal(m({ mainhand: 1 }, 5, arms), '', 'no second weapon before level 20');
+  for (const o of [arms, at('mage', 'frost', 25), at('druid', 'bear', 25)]) assert.equal(m({}, 30, o), 'up', 'spirit alone: health and mana between the fights'); assert.equal(m({ finger1: 13, finger2: 13 }, 30, arms), '', '20 spirit for 9 stamina: the player decides');
+  assert.equal(m({}, 31, arms), '', 'intellect alone for a warrior'); assert.equal(m({}, 31, at('mage', 'frost', 25)), 'up');
+  assert.equal(m({}, 10, at('warrior', 'arms', 29)), '', 'a thing of level 30 at 29'); assert.equal(m({}, 10, at('warrior', 'arms', 30)), 'up');
+});
+ok('the damage of a weapon goes with its speed: a skill hits with the whole weapon', () => {
+  const m = (worn, id, cls, spec, level) => fixture(worn, [id], { hero: { cls, level }, spec }).mark(id);
+  for (const spec of ['arms', 'fury', 'prot']) { assert.equal(m({ mainhand: 41 }, 42, 'warrior', spec, 40), 'up', 'the same 20 damage a second, slow for quick: ' + spec); assert.equal(m({ mainhand: 42 }, 41, 'warrior', spec, 40), 'down', 'quick for slow: ' + spec); }
+  assert.equal(m({ mainhand: 42 }, 41, 'mage', 'frost', 40), '', 'a mage does not swing it');
+  const pike = fixture({ head: 7413, shoulder: 6597, wrist: 76514206, feet: 101915330, finger1: 135911968, finger2: 2039, mainhand: 2522, offhand: 2446, ranged: 15285 }, [3413], { hero: { level: 30 }, spec: 'prot' }), is = key => { pike.c.key = key; return vm.runInContext('gearVerdict(S.hero, item, key).is', pike.c); };
+  assert.equal(pike.mark(3413), ''); assert.equal(is('mainhand'), 'worse', 'the dagger of 16.3 a second and speed 1.5 for the axe of 17.1 and 2.6: 13 points of wins less (600 fights)'); assert.equal(is('offhand'), '', 'the same dagger for the shield: 7 points more alone, but a tank keeps it');
 });
 ok('the forecast is counted once: many questions, no new heroes', () => {
   const f = fixture({ finger1: 11, finger2: 12, chest: 7, mainhand: 1, offhand: 2 }, [13, 8, 3]); [13, 8, 3].forEach(f.key); const n = f.c.previews; for (let i = 0; i < 50; i++) [13, 8, 3].forEach(f.row);
@@ -65,7 +85,7 @@ ok('the forecast is counted once: many questions, no new heroes', () => {
 });
 ok('one touch never takes off a second thing', () => {
   assert.equal(fixture({ mainhand: 1, offhand: 6 }, [4]).key(4), null, 'a two-hander and the shield'); assert.equal(fixture({ mainhand: 1, offhand: 2 }, [4]).key(4), null);
-  assert.equal(fixture({ mainhand: 1 }, [4]).key(4), 'mainhand'); assert.equal(fixture({ mainhand: 4 }, [6]).key(6), null, 'a shield and the two-hander'); assert.equal(fixture({ mainhand: 4 }, [5]).key(5), null);
+  assert.equal(fixture({ mainhand: 1 }, [4], { spec: 'arms' }).key(4), 'mainhand'); assert.equal(fixture({ mainhand: 4 }, [6]).key(6), null, 'a shield and the two-hander'); assert.equal(fixture({ mainhand: 4 }, [5]).key(5), null);
   const f = fixture({ mainhand: 14 }, [6]); assert.equal(f.key(6), 'offhand');
 });
 ok('no button: another class or level, not better, not in the bag', () => {
@@ -80,6 +100,14 @@ ok('a row: what changes and the button, «Надето» after it, the old thing
 ok('saving: an unsaved trade first, a failure is told', () => {
   const f = fixture({ chest: 7 }, [8], { retryVendorSave: () => false }); assert.ok(f.wear(8).includes('Не удалось сохранить')); assert.equal(f.hero.gear.chest, 7); assert.deepEqual(f.log, []);
   const g = fixture({ chest: 7 }, [8], { save: () => false }); assert.ok(g.wear(8).includes('не сохранено')); assert.equal(g.hero.gear.chest, 8, 'as from the bag');
+});
+ok('a tank keeps the shield: nothing that puts it away is better, alone in a fight it may be (owner 2026-12-27)', () => {
+  const m = (worn, id, cls, spec) => fixture(worn, [id], { hero: { cls, level: 40 }, spec }).mark(id);
+  for (const cls of ['warrior', 'paladin']) {
+    assert.equal(m({ mainhand: 1, offhand: 6 }, 41, cls, 'prot'), '', 'a two-hander for the shield: ' + cls); assert.equal(m({ mainhand: 1 }, 41, cls, 'prot'), '', 'no shield yet: ' + cls);
+    assert.equal(fixture({ mainhand: 1, offhand: 6 }, [41], { hero: { cls, level: 40 }, spec: 'prot' }).key(41), null, 'no button'); assert.equal(m({ mainhand: 1 }, 6, cls, 'prot'), 'up', 'a shield for the empty hand');
+  }
+  assert.equal(m({ mainhand: 1 }, 41, 'warrior', 'arms'), 'up'); assert.equal(m({ mainhand: 1 }, 41, 'paladin', 'ret'), 'up', 'the others fight with it');
 });
 ok('closed in a fight and on the road, open on the map and in the results', () => {
   const f = fixture({}, []); assert.equal(f.closed(), false); f.c.S.walk = {}; assert.equal(f.closed(), true); f.c.S.walk = null; f.c.S.amb = {}; assert.equal(f.closed(), true);

@@ -79,7 +79,7 @@ S.hero.hxp.g_low=B.xpAt(10);assert.equal(call("petFree('g_low')"),true,'pet thre
 S.allSpecs=false;
 sandbox.ARMS_HERO_MODE=false;sandbox.SPEC_LEVEL=10;
 S.hero.hxp.me=B.xpAt(12);S.specs.me='fury';call('syncLevel()');assert.equal(call("specKey('me')"),'fury');
-S.hero.hxp.me=B.xpAt(9);call('syncLevel()');assert.equal(S.specs.me,'prot','legacy mode unchanged');
+S.hero.hxp.me=B.xpAt(9);call('syncLevel()');assert.equal(S.specs.me,'arms','the old mode too: no warrior starts as Protection (owner 2026-12-27)');
 assert.ok(source.includes("if (!canSpecialize('me') || !B.CLASSES[S.main].specs[b.dataset.hspec]) return;"));
 assert.ok(source.includes('!canSpecialize(spB.dataset.cls)'));
 console.log('Spec-10 warrior transition passed (step 3b): real inventory/character cleaner/save, 5..9 migration, 9/10 own-level units, no pre-10 aura/passives, item quantities/equipment/XP preservation and legacy mode');
