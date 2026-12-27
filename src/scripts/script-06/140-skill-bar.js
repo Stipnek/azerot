@@ -11,23 +11,49 @@
   function barSkills(u) { return (u.skills || []).filter(function (id) { return B.SKILLS[id] && !(B.skillBook.entry(u.cls, id) || {}).passive && (u.cls !== 'druid' || !u.spec || B.druidClassic.specUses(u.spec, id, u.level)); }); } /* друид: на панели — умения своего облика, остальные — в книге */
   function barStore() { if (!S.hero) return null; if (!S.hero.skillBars || typeof S.hero.skillBars !== 'object' || Array.isArray(S.hero.skillBars)) S.hero.skillBars = {}; return S.hero.skillBars; }
   function barRank(ids, counts) { return ids.map(function (id, i) { return { id: id, n: counts[id] || 0, i: i }; }).sort(function (a, b) { return b.n - a.n || a.i - b.i; }).map(function (x) { return x.id; }); }
-  function barSim(arg) {
+  function* barSimSteps(arg) { /* по шагу боя: просчёт целиком — больше секунды на телефоне */
     const counts = {}, role = B.specOf(arg.cls, arg.spec).role;
     const modes = role === 'tank' ? [{ mode: 'tank', count: 1 }] : role === 'heal' ? [{ mode: 'heal', count: 1 }] : [{ mode: 'dps', count: 1 }, { mode: 'dps', count: 3 }];
-    modes.forEach(function (m, n) {
-      let sim; try { sim = B.createBattle({ party: [Object.assign(JSON.parse(JSON.stringify(arg)), { main: true })], main: arg.cls, encounter: 'test', level: arg.level, seed: 4211 + n * 97, test: Object.assign({ level: arg.level, limit: 40, pattern: 'steady' }, m) }); } catch (e) { return; }
+    for (let n = 0; n < modes.length; n++) {
+      const m = modes[n]; let sim; try { sim = B.createBattle({ party: [Object.assign(JSON.parse(JSON.stringify(arg)), { main: true })], main: arg.cls, encounter: 'test', level: arg.level, seed: 4211 + n * 97, test: Object.assign({ level: arg.level, limit: 40, pattern: 'steady' }, m) }); } catch (e) { continue; }
       const me = sim.heroes[0]; let g = 0;
-      while (!sim.over && g++ < 9000) B.step(sim).forEach(function (e) { if (e.t === 'skill' && e.src === me.id) counts[e.skill] = (counts[e.skill] || 0) + 1; });
-    });
+      while (!sim.over && g++ < 9000) { B.step(sim).forEach(function (e) { if (e.t === 'skill' && e.src === me.id) counts[e.skill] = (counts[e.skill] || 0) + 1; }); yield; }
+    }
     return counts;
   }
+  /* Просчёт заранее, пока открыто окно подземелья (220) и пока герой идёт к бою (280): по нескольку мс между кадрами. Зерно у просчёта своё, поэтому ответ тот же;
+     не успел или сборка изменилась — бой досчитает сам. В сохранение заранее ничего не пишется. */
+  let barJobs = {}, barWalk = 0;
+  function barJob(arg) { const key = JSON.stringify(arg); return barJobs[key] || (barJobs[key] = { steps: barSimSteps(arg), counts: null }); }
+  function barJobStep(job) { if (job.counts) return true; const r = job.steps.next(); if (r.done) job.counts = r.value; return r.done; }
+  function barSim(arg) { const job = barJob(arg); while (!barJobStep(job)); return job.counts; }
+  function barProbe(arg) { try { return B.createBattle({ party: [JSON.parse(JSON.stringify(arg))], main: arg.cls, encounter: 'test', level: arg.level, seed: 1 }).heroes[0]; } catch (e) { return null; } }
+  function barAhead() {
+    if (!S.hero) return;
+    const keys = battleParty(), args = partyArg(), turn = ++barWalk; let i = 0, job = null;
+    const slice = function () {
+      if (turn !== barWalk || !S.hero) return;
+      const until = performance.now() + 6;
+      do {
+        if (job) { if (barJobStep(job)) job = null; continue; }
+        if (i >= keys.length) return;
+        const u = barProbe(args[i]), own = u && (barStore()[keys[i]] || {})[u.spec || 'none'];
+        if (u && !barFits(own, barSkills(u))) job = barJob(args[i]);
+        i++;
+      } while (performance.now() < until);
+      setTimeout(slice, 10);
+    };
+    setTimeout(slice, 250); /* окно уже открылось */
+  }
+  function barSig(ids) { return ids.slice().sort().join(','); }
+  function barFits(rec, ids) { return !!rec && rec.sig === barSig(ids) && Array.isArray(rec.bar); }
   function barEnsure(k, spec, u, arg) {
     const store = barStore(); if (!store) return null;
-    const ids = barSkills(u), sig = ids.slice().sort().join(',');
+    const ids = barSkills(u);
     const mine = store[k] && typeof store[k] === 'object' ? store[k] : (store[k] = {});
     let rec = mine[spec];
-    if (!rec || rec.sig !== sig || !Array.isArray(rec.bar)) {
-      rec = { sig: sig, bar: barRank(ids, barSim(arg)).slice(0, BAR_SIZE), hist: [] };
+    if (!barFits(rec, ids)) {
+      rec = { sig: barSig(ids), bar: barRank(ids, barSim(arg)).slice(0, BAR_SIZE), hist: [] };
       mine[spec] = rec; save();
     }
     return rec;
@@ -44,13 +70,13 @@
   }
   let barPre = null;
   function barPrepare() { /* до создания настоящего боя: симуляция сборки не должна касаться его состояния */
-    barPre = null; if (!S.hero) return;
+    barPre = null; barWalk++; if (!S.hero) return;
     const keys = battleParty(), args = partyArg();
     barPre = keys.map(function (k, i) {
-      let probe; try { probe = B.createBattle({ party: [JSON.parse(JSON.stringify(args[i]))], main: args[i].cls, encounter: 'test', level: args[i].level, seed: 1 }).heroes[0]; } catch (e) { return null; }
+      const probe = barProbe(args[i]); if (!probe) return null;
       const spec = probe.spec || 'none'; /* до специализации — учебный набор */
       return { k: k, spec: spec, rec: barEnsure(k, spec, probe, args[i]) };
-    });
+    }); barJobs = {};
   }
   function barBegin() {
     barMap = {}; barUse = {}; barSit = {};
@@ -93,7 +119,7 @@
       const p = PROC_INFO[e.proc], t = toks[e.src], u = B.byId(st, e.src); if (!t) return;
       if (u) addLine(u.name + ': сработало «' + p[1] + '»', 'info');
       if (!isMine(e.src)) return;
-      const c = center(t.tc), s = document.createElement('span');
+      const c = center(t), s = document.createElement('span');
       s.className = 'ffct az-proc'; s.innerHTML = wowIcon({ azIconKey: p[0], name: p[1] });
       s.style.left = c.x + 'px'; s.style.top = (c.y - 30) + 'px'; $('fx').appendChild(s);
       setTimeout(function () { s.remove(); }, 1100);
@@ -114,13 +140,6 @@
     return out;
   }
   let barSoon = null; /* умение, которое герой сейчас применит, — золотая рамка (telegraphOn, 170) */
-  /* Панель рисуется несколько раз в секунду: меняются только ячейки, у которых что-то изменилось; «Пулл» остаётся тем же узлом, иначе нажатие теряется. */
-  function barPaint(el, next) {
-    const parts = function (box) { return Array.from(box.querySelectorAll('.pasrow, .abrow > *')); }, id = function (e) { return e.id || e.dataset.sk || ''; };
-    const was = parts(el), now = parts(next);
-    if (was.length !== now.length || was.some(function (e, i) { return id(e) !== id(now[i]); })) { el.replaceChildren.apply(el, Array.from(next.childNodes)); return; }
-    was.forEach(function (e, i) { if (e.id !== 'pull' && e.outerHTML !== now[i].outerHTML) e.replaceWith(now[i]); });
-  }
   function renderSkillBar() {
     if (st.over && playing) return; /* расчёт кончился раньше показа: панель гаснет с последним ударом */
     const u = meHero(), el = $('skillbar'); /* живой бой: панель всегда главного героя */
@@ -142,7 +161,7 @@
     const next = document.createElement('div'); next.innerHTML = pr + '<div class="abrow">' + h + '</div>';
     barDecorate(u, next); const rw = next.querySelector('.abrow'); if (st.questPull) { rw.classList.add('has-pull'); rw.insertAdjacentHTML('beforeend', '<div class="ab pullc" id="pull" role="button" tabindex="0"><span aria-hidden="true">' + wowIcon({ azIconKey: 'skill:roar', name: 'Пулл' }) + '</span><b class="pull-lb">Пулл</b><span class="az-tint"></span></div>'); }
     const soon = barSoon && rw.querySelector('.ab[data-sk="' + barSoon + '"]'); if (soon) soon.classList.add('pre');
-    barPaint(el, next); renderPull();
+    MOTION.patch(el, next); renderPull(); /* несколько раз в секунду: меняется только то, что изменилось, картинки и «Пулл» под пальцем остаются */
     const pe = el.querySelector('.pasrow');
     if (el.parentElement) { const pv = (PORTRAIT_MQ.matches && pe ? pe.offsetHeight + 6 : 0) + 'px'; if (el.parentElement.style.getPropertyValue('--pad') !== pv) { el.parentElement.style.setProperty('--pad', pv); relayout(); } }
   }

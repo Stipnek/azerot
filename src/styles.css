@@ -256,8 +256,8 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .hp, .mp { position: relative; height: calc(1 * var(--u)); min-height: 5px; background: #000c; }
 .hp::after, .mp::after { content: ''; position: absolute; inset: -2px; border: 3px solid transparent; border-image: var(--ui-bar) 21 27 / 4px 5px stretch; pointer-events: none; }
 .mp { height: calc(.7 * var(--u)); min-height: 4px; }
-.hp i, .mp i { position: absolute; inset: 0 auto 0 0; transition: width .3s; }
-.hp b { position: absolute; top: 0; bottom: 0; background: #6aa6ff; transition: left .3s, width .3s; }
+.hp i, .mp i, .hp b { position: absolute; inset: 0; transform-origin: 0 50%; transition: transform .3s; } /* доля — transform (fill, 130) */
+.hp b { background: #6aa6ff; }
 .tc { position: relative; width: calc(7.4 * var(--u)); height: calc(7.4 * var(--u)); border-radius: 50%; display: grid; place-items: center; font-size: calc(4.2 * var(--u)); background: radial-gradient(circle at 35% 30%, #5a4a33, #17120c); border: calc(.5 * var(--u)) solid var(--tc, #c9a24f); box-shadow: 0 calc(.5 * var(--u)) 0 rgba(0,0,0,.35); }
 .tok.foe .tc { --tc: #d9473a; }
 .tok.boss .tc { width: calc(10.5 * var(--u)); height: calc(10.5 * var(--u)); font-size: calc(6 * var(--u)); }
@@ -282,7 +282,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .tok .cb .az-spec-bar b { display: flex; justify-content: center; gap: .3em; padding: 0 .3em; }
 .tok .cb .az-spec-bar b span:first-child { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .tok .cb .az-spec-bar b span + span { flex: 0 0 auto; }
-.tok .cb .az-spec-bar i { transition: width var(--cb-ms, .3s) linear; }
+.tok .cb .az-spec-bar i, .castbar .az-spec-bar i { width: 100%; transform-origin: 0 50%; }
 .tok .cb.chan .az-spec-bar i { background: #00b400; }
 .tok.foe .cb { top: auto; bottom: 100%; margin: 0 0 calc(.3 * var(--u)); }
 .tok.dead .cb { display: none; }
