@@ -13,13 +13,15 @@ function section(start, end) {
 }
 const paidName = source.includes('function tavPullResolved()') ? 'tavPullResolved' : 'tavPull';
 const paid = section('  function ' + paidName + '()', '  function tavReveal(');
+const core = require('./lib_engine_load.cjs').core('summon');
+const lines = section('  function tavLines()', '  function tavPullResolved()');
 const free = section('  function tutorialHire()', '  function completeTutorialParty(');
 const tier = source.match(/function tavTier\(g\) \{[^}]+\}/);
 assert.ok(tier);
 function setup(isFree, existing) {
   const table = {st:100,coll:existing ? {gexisting:existing} : {}};
   const math = Object.create(Math); math.random = () => 0;
-  const ctx = {Math:math, tavBusy:null, PULL_COST:50, LIMIT:5,
+  const ctx = {Math:math, tavBusy:null, PULL_COST:50, LIMIT:5, SUMMON:core,
     RAR:[{w:100,n:'Ordinary'},{w:0,n:'Uncommon'},{w:0,n:'Rare'},{w:0,n:'Epic'},{w:0,n:'Legendary'}], HERO_NAMES_LEG:[],
     B:{CLASSES:{warrior:{specs:{prot:{}}}}},
     S:{hero:{cls:'warrior',hxp:{},onboarding:false},specs:{},party:[],tab:'map'},
@@ -29,7 +31,7 @@ function setup(isFree, existing) {
     tavReveal:(o)=>{ctx.reveal=o;}};
   ctx.S.hero.tav=table;
   vm.createContext(ctx);
-  vm.runInContext(paid+'\n'+free+'\n'+tier[0],ctx);
+  vm.runInContext(lines+'\n'+paid+'\n'+free+'\n'+tier[0],ctx);
   return {ctx,table};
 }
 let env=setup(false);
