@@ -174,7 +174,7 @@
   /* Окно карточки одно на героя, врага и умение; пока открыто, бой на паузе. */
   function showCard(hero, html) {
     $('card').classList.toggle('az-hero-card', hero);
-    $('card').innerHTML = '<button class="ui-close" id="cardx" aria-label="Закрыть">×</button>' + html; $('card').hidden = false;
+    $('card').innerHTML = '<button class="ui-close" id="cardx" aria-label="Закрыть">×</button>' + html; $('card').hidden = false; fightOver();
     if (cardPause === null) { cardPause = paused; paused = true; clearTimeout(timer); $('pause').textContent = 'Продолжить'; }
     $('cardx').addEventListener('click', closeCard);
   }
@@ -200,7 +200,7 @@
     const a = ev.target.closest('.ab[data-sk]'); if (a) openSkill(a.dataset.sk);
   });
   function closeCard() {
-    $('card').hidden = true;
+    $('card').hidden = true; fightOver();
     if (cardPause === null) return;
     paused = cardPause; cardPause = null;
     $('pause').textContent = paused ? 'Продолжить' : 'Пауза';

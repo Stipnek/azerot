@@ -220,10 +220,11 @@ function createSpellFx(unit) {
     if (layer === 'over') for (const pass of [false, true]) { if (pass) add(g); else over(g); parts.forEach(p => { if (p.add === pass && p.soft === soft) drawPart(g, p); }); }
     g.restore(); g.globalAlpha = 1; over(g);
   }
-  /* Холст пуст: сначала бледные рисунки, весь холст гаснет до SOFT, поверх — свои в полную силу. */
+  /* Холст пуст: сначала бледные рисунки, весь холст гаснет до SOFT, поверх — свои в полную силу. Гасит destination-out: destination-in с той же
+     долей даёт ту же картинку, но браузер складывает для него отдельный слой размером с холст, и это было самым дорогим в кадре большого боя. */
   fx.draw = function (g, layer) {
     if (acts.some(a => a.soft && a.layer === layer) || layer === 'over' && parts.some(p => p.soft)) {
-      drawAll(g, layer, true); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.globalAlpha = SOFT; g.fillStyle = '#000'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore();
+      drawAll(g, layer, true); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1 - SOFT; g.fillStyle = '#000'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore();
     }
     drawAll(g, layer, false);
   };

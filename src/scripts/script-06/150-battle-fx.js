@@ -27,7 +27,7 @@
   }
   function fxShake() { const k = spellFx.shake * 26, v = k > 0 ? Math.round((Math.random() - 0.5) * k) + 'px ' + Math.round((Math.random() - 0.5) * k) + 'px' : ''; ['scene', 'tokens'].forEach(function (id) { $(id).style.translate = v; }); }
   function fxFrame(now) {
-    fxRaf = 0; fxSeen = {}; fxStage = stageRect();
+    fxRaf = 0; fxSeen = {}; if (beat) placesNow(now); fxStage = stageRect();
     const live = st && !$('battle').hidden; if (!live) spellFx.clear();
     const dt = Math.max(0, Math.min(0.1, (now - fxPrev) / 1000)) * speed; fxPrev = now;
     if (live && (fxGround -= dt) <= 0) { fxGround = 0.4; st.enemies.forEach(function (e) { if (e.hp > 0) e.effects.forEach(function (f) { if (f.skill === 'pconsecrate') spellFx.extend('ground:' + f.src, 1); }); }); } /* освящённая земля горит, пока действует */
