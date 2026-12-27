@@ -46,6 +46,7 @@
     return h + '</div>';
   }
   function renderPrep() {
+    const mobileScroll=$('roster').scrollLeft; /* пока ничего не переписано: иначе браузер посчитает раскладку лишний раз */
     $('lv-val').textContent = S.level;
     if (!S.hero) { $('roster').innerHTML = ''; return; }
     compFilter();
@@ -80,9 +81,9 @@
     S.rosPage = Math.max(0, Math.min(pages - 1, S.rosPage || 0));
     const pg = ks.slice(S.rosPage * per, S.rosPage * per + per);
     const total = rosterKeys().length;
-    const mobileScroll=$('roster').scrollLeft,mobileFk=JSON.stringify(F);
+    const mobileFk=JSON.stringify(F),mobileTo=$('roster').dataset.filter===mobileFk?mobileScroll:0;
     MOTION.patch($('roster'), catalogHTML(F));
-    $('roster').scrollLeft=$('roster').dataset.filter===mobileFk?mobileScroll:0;$('roster').dataset.filter=mobileFk;
+    if(mobileTo!==mobileScroll)$('roster').scrollLeft=mobileTo;$('roster').dataset.filter=mobileFk;
     $('ros-pager').innerHTML = '';
     /* состав по ролям */
     const roles = { tank: 0, heal: 0, dd: 0 };
