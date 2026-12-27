@@ -227,7 +227,7 @@ const SPR = {};
       if (!reduced) toks[e.id].el.animate([{ opacity: 0, transform: 'translate(-50%, -100%) scale(.4)' }, { opacity: 1, transform: 'translate(-50%, -100%) scale(1)' }], { duration: 450, easing: 'ease-out' });
     });
     shownFoes = st.enemies.length;
-    relayout(); /* с четвёртым врагом ряды стоят иначе (portraitRows) */
+    relayout(); giveRoom(); /* с четвёртым врагом ряды стоят иначе (portraitRows) */
   }
 
   /* Свой герой: за ним следит экран боя — его полоса каста и панель, цифры и вспышки в полную силу, стрелки от его врагов. */
