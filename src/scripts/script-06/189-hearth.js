@@ -24,7 +24,7 @@
   function hearthWait(ms) { return Math.ceil(ms / 60000) + ' мин'; }
   function hearthFree() { return elwynnGatherFree() && !S.trip && S.tab === 'map' && !$('world').hidden; }
   function hearthButton() {
-    const home = hearthHome(), at = S.hero.at === home, left = hearthLeft(), note = S.hearth ? 'читаем' : left ? hearthWait(left) : at ? 'вы дома' : '';
+    const home = hearthHome(), at = S.hero.at === home, left = hearthLeft(), note = S.hearth ? 'читаем' : left ? hearthWait(left) : '';
     return '<button type="button" class="btn' + (left || at ? ' hearth-wait' : '') + '" data-hearth' + (S.hearth ? ' aria-pressed="true"' : '') + ' aria-label="Камень возвращения: ' + esc(hearthName(home)) + (left ? ', готов через ' + hearthWait(left) : at ? ', вы дома' : '') + '">'
       + lineIcon('hearth') + '<span>' + esc(hearthName(home)) + (note ? '<small>' + note + '</small>' : '') + '</span></button>'
       + (S.hero.at !== home && hearthPlace(S.hero.at) && S.mapZ === heroZone() && !S.hearth ? '<button type="button" class="btn" data-hearth-home>Сделать домом</button>' : '');
