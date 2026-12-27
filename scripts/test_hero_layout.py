@@ -54,13 +54,16 @@ def run(browser,url,label,size,profile,identity):
   assert book.locator('[data-book-tab="main"]').inner_text().startswith('Активные')
   expect(book.locator('[data-book-tab="all"]')).to_have_attribute('aria-pressed','true')
   all_ids=book.locator('[data-book-skill]').evaluate_all('ns=>ns.map(n=>n.dataset.bookSkill)')
+  locked=set(book.locator('.az-book-locked[data-book-skill]').evaluate_all('ns=>ns.map(n=>n.dataset.bookSkill)'))
   assert 'ситуац' not in book.inner_text().lower()
   ids=[]
   for tab in ['main','passive','race']:
    book.locator(f'[data-book-tab="{tab}"]').click()
    expect(book.locator(f'[data-book-tab="{tab}"]')).to_have_attribute('aria-pressed','true')
    ids+=book.locator('[data-book-skill]').evaluate_all('ns=>ns.map(n=>n.dataset.bookSkill)')
-  assert all_ids==ids,('«Все» = active, then passive, then racial',all_ids,ids)
+  # owner 2026-12-27: learned skills first (active, then passive, then racial), the locked ones after them
+  learned=[i for i in ids if i not in locked]
+  assert all_ids[:len(learned)]==learned and sorted(all_ids)==sorted(ids),('«Все» = learned: active, passive, racial; then locked',all_ids,ids)
   pc=size[0]>=1000 and size[1]>=600  # a computer: the text of a skill beside the list, the equipment on «Герой»
   card=page.locator('.az-book-side' if pc else '#az-skill-card')
   for sid in [i for i in ids if not i.startswith('p') and i not in ('auto','race-passive')][:3]+['auto']:

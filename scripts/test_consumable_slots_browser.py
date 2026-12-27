@@ -29,7 +29,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000); pg.set_default_timeout(8000)
     saved = lambda: pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0]", KEY)
     def enter(h=None, hp=0.2):
-        if h: pg.evaluate(SEED, {'k': KEY, 'h': h})
+        if h: pg.evaluate(SEED, {'k': KEY, 'h': h}); pg.evaluate('()=>{Storage.prototype.setItem=()=>{}}')  # a battle still running must not write over the new save before the reload
         pg.reload(wait_until='load'); pg.evaluate(OBS, hp); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
     def party():
         pg.locator('#bnav [data-tab="party"]').click(); pg.locator('.az-modes button', has_text='Состав').first.click(); pg.wait_for_timeout(200)
