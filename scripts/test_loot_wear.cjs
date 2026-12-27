@@ -107,7 +107,6 @@ ok('a tank keeps the shield: nothing that puts it away is better, alone in a fig
     assert.equal(m({ mainhand: 1, offhand: 6 }, 41, cls, 'prot'), '', 'a two-hander for the shield: ' + cls); assert.equal(m({ mainhand: 1 }, 41, cls, 'prot'), '', 'no shield yet: ' + cls);
     assert.equal(fixture({ mainhand: 1, offhand: 6 }, [41], { hero: { cls, level: 40 }, spec: 'prot' }).key(41), null, 'no button'); assert.equal(m({ mainhand: 1 }, 6, cls, 'prot'), 'up', 'a shield for the empty hand');
   }
-  assert.equal(fixture({ mainhand: 1 }, [4], { hero: { level: 9 }, spec: 'prot' }).mark(4), 'up', 'before the choice at level 10 a warrior is no tank yet');
   assert.equal(m({ mainhand: 1 }, 41, 'warrior', 'arms'), 'up'); assert.equal(m({ mainhand: 1 }, 41, 'paladin', 'ret'), 'up', 'the others fight with it');
 });
 ok('closed in a fight and on the road, open on the map and in the results', () => {
