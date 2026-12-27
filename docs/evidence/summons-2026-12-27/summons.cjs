@@ -13,18 +13,22 @@ for (let i = 0; i < LEG; i++) heroes.push({ r: 4, p: 1 / LEG });
 const top = h => 6 + 5 * (4 - h.r);      // copies to legendary with five stars: the hero himself, five stars, then five more a rarity
 const orange = h => h.r === 4 ? 1 : 7 + 5 * (3 - h.r); // copies to legendary rarity
 const by = [0, 1, 2, 3, 4].map(r => heroes.map((h, i) => i).filter(i => heroes[i].r === r));
-const RULES = { now: {}, pity: { pity: 50, fresh: true }, full: { pity: 50, fresh: true, skip: true } };
+const RULES = { before: {}, pity: { pity: 50, fresh: true }, game: { game: true } }; // before — the game until 2026-12-27, game — src/core/summon.js
+const SUMMON = eval(fs.readFileSync(R + 'src/core/summon.js', 'utf8')), LINES = SUMMON.lines(B.CLASSES, JSON.parse(src.match(/HERO_NAMES_LEG=(\[.*?\]);/)[1]));
+const place = new Map(LINES.map(l => [l, 0])); { const next = [0, 1, 2, 3, 4].map(r => by[r][0]); LINES.forEach(l => place.set(l, next[l.br]++)); }
+const state = (h, c) => !c ? null : c - 1 <= 5 ? { r: h.r, k: c - 1 } : { r: h.r + Math.ceil((c - 6) / 5), k: (c - 7) % 5 + 1 };
 function pick(list) { let s = 0; for (const i of list) s += heroes[i].p; let x = Math.random() * s; for (const i of list) { x -= heroes[i].p; if (x < 0) return i; } return list[list.length - 1]; }
 function run(rule) {
   const n = heroes.map(() => 0), at = {}, left = { all: heroes.length, legends: LEG, legStars: LEG, orange: heroes.length, max: heroes.length };
-  let since = 0, back = 0, spent = 0;
+  let since = 0, dry = 0, back = 0, spent = 0;
   for (let pull = 1; left.max && pull < 200000; pull++) {
     let x = Math.random() * 100, r = 0; while (r < 4 && (x -= W[r]) >= 0) r++;
     since++; if (rule.pity && since >= rule.pity) r = 4; if (r === 4) since = 0;
     let list = by[r];
-    if (rule.skip) { list = list.filter(i => n[i] < top(heroes[i])); for (let q = 3; !list.length && q >= 0; q--) list = by[q].filter(i => n[i] < top(heroes[i])); if (!list.length) list = by[4].filter(i => n[i] < top(heroes[i])); }
-    if (rule.fresh && r === 4) { const f = list.filter(i => heroes[i].r === 4 && !n[i]); if (f.length) list = f; }
-    const i = pick(list), h = heroes[i]; spent += COST;
+    if (rule.fresh && r === 4) { const f = list.filter(i => !n[i]); if (f.length) list = f; }
+    let i;
+    if (rule.game) { const l = SUMMON.roll(W, LINES, x => state(heroes[place.get(x)], n[place.get(x)]), dry, Math.random); i = place.get(l); dry = l.br === 4 ? 0 : SUMMON.clean(dry + 1); } else i = pick(list);
+    const h = heroes[i]; spent += COST;
     if (n[i] >= top(h)) { spent -= 25; back++; continue; }
     n[i]++;
     const hit = k => { if (!--left[k]) at[k] = [pull, spent]; };
