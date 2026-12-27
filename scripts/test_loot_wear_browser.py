@@ -74,7 +74,9 @@ with sync_playwright() as p:
             if how == 'button':
                 wear(res, REAVER).scroll_into_view_if_needed(); fits(res.locator('.ui-items'), res); shot('room'); wear(res, REAVER).click(); assert 'Надето' in row(res, REAVER).inner_text(); shot('room-worn')
                 row(res, GLOVES).locator('[data-loot-open]').click(); tip.wait_for(); assert 'Перчатки в золотую крапинку' in tip.inner_text() and 'Не удалось' not in gear.inner_text(); shot('room-card')
-                tip.locator('button', has_text='Надеть').click(); cross.click(); assert 'Надето' in row(res, GLOVES).inner_text() and not res.locator('[data-loot-wear]').count(), 'the list follows the bag'
+                tip.locator('button', has_text='Надеть').click(); cross.click()
+                row(res, GLOVES).filter(has_text='Надето').wait_for()  # the list is redrawn by the dialog's `close` event, which comes after the click
+                assert 'Надето' in row(res, GLOVES).inner_text() and not res.locator('[data-loot-wear]').count(), 'the list follows the bag'
             else:
                 pg.locator('#rgear').click(); gear.locator('.az-cb-slot[data-item-id="%d"]' % REAVER).click(); tip.locator('[data-gear-key="offhand"]').click()
                 gear.locator('.az-cb-slot[data-item-id="%d"]' % GLOVES).click(); tip.locator('button', has_text='Надеть').click(); cross.click()

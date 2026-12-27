@@ -25,18 +25,22 @@
      fail — что пошло не так при надевании. */
   function lootRowHtml(item, count, fail) {
     const key = gearWearKey(S.hero, item), old = key && gearReplaced(S.hero, key), on = !key && azGearRemoving(S.hero, item), mark = gearMark(S.hero, item);
+    const gives = key ? gearDiff(item, old || {}) : [];
+    if (key && !old && itemDps(item)) gives.unshift({ label: 'Урон в секунду', value: '+' + itemDps(item).toFixed(1).replace('.', ',') }); /* в пустую ячейку: сравнивать не с чем */
     const note = fail ? '<small class="r" role="alert">' + esc(fail) + '</small>' : on ? '<small class="g">Надето</small>' : !key ? '' :
-      '<small>' + (old ? gearDiff(item, old).map(function (d) { return esc(d.label + ' ' + d.value); }).join(' · ') : 'Ячейка пуста') + '</small>';
+      gives.length ? '<small>' + gives.map(function (d) { return esc(d.label.replace('Урон в секунду', 'Урон/с') + ' ' + d.value).replace(/ /g, '\u00a0'); }).join(' · ') + '</small>' : '';
     return '<div class="ui-item' + (key || on ? ' ui-item-act' : '') + '" data-loot="' + item.id + '" data-count="' + count + '"><button type="button" class="ui-item-row" data-loot-open aria-label="' + esc(item.name) + (count > 1 ? ', ' + count + ' шт.' : '') + (on ? ', надето' : '') + (GEAR_MARK[mark] || '') + ': открыть в сумке">' +
       '<span class="ui-slot">' + azItemIconHtml(item) + gearMarkHtml(mark) + (count > 1 ? '<small>' + count + '</small>' : '') + '</span><span class="ui-name"><b style="color:' + (/^#[0-9a-f]{6}$/i.test(item.color || '') ? item.color : '#ffffff') + '">' + esc(item.name) + '</b>' + note + '</span></button>' +
       (key ? '<button type="button" class="btn" data-loot-wear aria-label="Надеть: ' + esc(item.name) + '">Надеть</button>' : '') + '</div>';
   }
-  /* Добыча боя (или награда задания) одним списком — с врагов и с босса вместе. most — сколько строк показать (в уведомлении), первыми те, что стоит надеть. */
+  /* Порядок строк добычи: что стоит надеть, потом остальные вещи, потом сырьё и хлам; внутри — редкие выше. */
+  function lootRank(item) { return (gearWearKey(S.hero, item) ? 20 : item.slot ? 10 : 0) + ['#9d9d9d', '#ffffff', '#1eff00', '#0070dd', '#a335ee'].indexOf(item.color); }
+  /* Добыча боя (или награда задания) одним списком — с врагов и с босса вместе. most — сколько строк показать (в уведомлении). */
   function lootBoxHtml(receipts, title, most) {
     const got = receipts.filter(Boolean), items = lootStacks(got.flatMap(function (r) { return r.items; }));
     const alerts = (got.some(function (r) { return r.failed; }) ? '<p role="alert">Не удалось добавить часть добычи в сумку.</p>' : '') +
       (got.some(function (r) { return !r.saved; }) ? '<p role="alert">Не удалось сохранить добычу. Не закрывайте игру.</p>' : '');
-    if (most) items.sort(function (a, b) { return !!gearWearKey(S.hero, b.item) - !!gearWearKey(S.hero, a.item); });
+    items.sort(function (a, b) { return lootRank(b.item) - lootRank(a.item); });
     const shown = most ? items.slice(0, most) : items;
     return items.length || alerts ? '<section class="az-loot-receipt">' + (items.length ? '<h3>' + (title || 'Добыча') + '</h3><div class="ui-items">' + shown.map(function (e) { return lootRowHtml(e.item, e.count); }).join('') + '</div>' + (shown.length < items.length ? '<p>Ещё ' + (items.length - shown.length) + '</p>' : '') : '') + alerts + '</section>' : '';
   }

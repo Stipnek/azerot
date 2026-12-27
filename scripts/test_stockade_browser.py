@@ -22,6 +22,7 @@ def look(pg, lobby):
     text = ' '.join(lobby.inner_text().split()); assert 'Тюрьма Штормграда' in text and '10 основных боёв' in text and '1 по выбору' in text, text
     lobby.locator('nav button', has_text='Боссы').click(); text = ' '.join(lobby.inner_text().split())
     assert 'Необязательный · 20%' in text and 'Базиль Тредд 29 ур.' in text and 'Таргорр Ужасный 24 ур.' in text, text
+    lobby.locator('nav button', has_text='Правила').click(); assert 'За босса — 10, за прохождение — 50' in lobby.inner_text()
     lobby.locator('nav button', has_text='Добыча').click(); assert lobby.locator('[data-dm-loot] details').count() == 6, 'loot of the six bosses only'
 
 def check(kind):
@@ -52,6 +53,10 @@ def quests(_):
             pg.locator('#result:not([hidden])').wait_for(timeout=60000); text = pg.locator('#result').inner_text(); q = pg.evaluate(SAVED)
             if n == 0: assert '«Подавление бунта»: ' in text and 'Что происходит?' not in text and 'К следующему боссу' in text, text; pg.screenshot(path=str(out / 'between.png'))
             if n == 1: assert 'Задание «Что происходит?» выполнено.' in text and 'В следующую комнату' in text and q['q']['rr_stockade'] == 2, text; pg.screenshot(path=str(out / 'done.png'))
+            # stones: ten a boss, fifty for the whole run with its last room, and the 1% of the kills, which always comes here
+            bosses = (n + 1) // 2; assert q['tav']['st'] == bosses * 10 + n + 1 + (50 if n == 9 else 0), (n, q['tav'])
+            if n == 9: assert 'Подземелье пройдено' in text and '+61, за прохождение 50' in text, text; pg.screenshot(path=str(out / 'cleared.png'))
+            else: assert 'за прохождение' not in text, text
             if n < 9: pg.locator('#result').evaluate('e=>{e.hidden=true}'); pg.evaluate("()=>document.getElementById('rnext').click()")
         hero, kills = pg.evaluate(SAVED), pg.evaluate('()=>{const k={};__fights.forEach(s=>s.enemies.forEach(e=>{if(e.hp<=0)k[e.key]=(k[e.key]||0)+1}));return k}')  # an enemy that ran for help brings one more
         for k in ('rr_stockade', 'dw_stockade', 'wt_stockade', 'ew_bandanas', 'ew_riots'): assert hero['q'][k] == 2 and hero['qprog'][k] == QUESTS[k], (k, hero['q'], hero['qprog'])
