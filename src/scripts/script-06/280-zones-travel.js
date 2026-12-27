@@ -29,7 +29,7 @@
     $('mapui').innerHTML=mapZoomButtons()+go+worldMapButton()+(S.hero?'<div class="map-side">'+mapSideHtml()+'</div>'+hearthCastHtml():'');
     return dmEntranceHtml()+places;
   }
-  function mapSideHtml(){return teleportButton()+hearthButton();} /* переносы: столбик под «Картой мира» */
+  function mapSideHtml(){return teleportButton()+(S.tport?'':hearthButton());} /* переносы: столбик под «Картой мира» */
   /* Зум карты зоны (2026-12-11). Оригинальная карта Classic на телефоне слишком мала для маркеров:
      слой #map растягивается в MAP_ZOOM раз внутри прокручиваемого окна #mapsc, маркеры остаются своего размера.
      Двигать: пальцем (обычная прокрутка) или мышью; кнопки «+»/«−»/«◎» (к герою) в #mapui. Уровень по умолчанию зависит от ширины окна.
@@ -105,7 +105,7 @@
     $('pop').hidden = false;
   }
   /* Место для музыки и фона (script-03): подземелье, Штормград (ворота и полигон), иначе зона героя. */
-  function soundPlace() { return run ? run.dk : S.polyOn || (S.hero && S.hero.at === TELEPORT_AT) ? 'stormwind' : heroZone(); }
+  function soundPlace() { return run ? run.dk : S.polyOn || (S.hero && S.hero.at === 'ew_stormwind') ? 'stormwind' : heroZone(); }
   /* Герой теперь стоит в месте place (перенос, переход границы): место, зона, звук, сохранение. */
   function standAt(place) {
     const c = S.hero, z = PLACES[place].z;
@@ -121,14 +121,20 @@
   /* Скорость ходьбы по карте одна для всех путей (владелец 2026-12-12: «одинаковой всегда, ножками»): единиц pdist в секунду.
      Соседнее место ~1,5–2 с, через всю зону ~10 с. Маунт потом — множитель этой скорости. */
   const WALK_SPEED = 40, ELWYNN_YARDS = 3470; /* ширина карты Элвинна (400 единиц pdist) в ярдах Classic: scripts/data/classic-map-regions.json */
-  /* Вне боя (владелец 2026-12-08, числа Classic — B.skillBook.OUTSIDE): маг с 20 ур. переносится к воротам Штормграда — города-зоны в игре нет;
-     сразу, без дороги и засад, без руны. Друид с 30 ур. ходит в походном облике. */
-  const TELEPORT_AT = 'ew_stormwind';
+  /* Вне боя (числа Classic — B.skillBook.OUTSIDE): маг с 20 ур. переносится к воротам города — городов-зон в игре нет; сразу, без дороги, засад и руны.
+     Куда — выбирает сам (владелец 2026-12-27): «Телепорт» раскрывает города на месте камня возвращения; доступен один — он сразу на кнопке.
+     Друид с 30 ур. ходит в походном облике. */
   function outsideSkill(id) { const d = B.skillBook.OUTSIDE[id]; return S.hero && S.hero.cls === d.cls && hLevel('me') >= d.level ? d : null; }
-  function teleportButton() { return outsideSkill('teleportstormwind') && S.hero.at !== TELEPORT_AT ? '<button type="button" class="btn" data-teleport aria-label="Телепортация: Штормград">' + lineIcon('teleport') + '<span>Штормград</span></button>' : ''; }
-  function teleport() {
-    if (!outsideSkill('teleportstormwind') || S.walk || S.amb || S.trip || S.gatherBusy) return;
-    S.qsel = null; crossZone(TELEPORT_AT, function () { mapZoomStep(0); zoneIntro('elwynn'); });
+  function teleportCities() { return Object.keys(B.skillBook.OUTSIDE).map(outsideSkill).filter(function (d) { return d && d.city && d.city !== S.hero.at; }).map(function (d) { return d.city; }); }
+  function teleportButton() {
+    const to = teleportCities(), city = function (at) { const n = esc(hearthName(at)); return '<button type="button" class="btn" data-teleport="' + at + '" aria-label="Телепортация: ' + n + '">' + lineIcon('teleport') + '<span>' + n + '</span></button>'; };
+    return to.length < 2 ? to.map(city).join('') : '<button type="button" class="btn" data-teleport-list aria-expanded="' + !!S.tport + '">' + lineIcon('teleport') + '<span>Телепорт</span></button>' + (S.tport ? to.map(city).join('') : '');
+  }
+  function teleportList(open) { if (!!S.tport === open) return; S.tport = open; hearthDraw(); }
+  document.addEventListener('click', function (ev) { if (S.tport && !ev.target.closest('.map-side')) teleportList(false); }, true); /* нажал мимо — список закрыт */
+  function teleport(at) {
+    if (teleportCities().indexOf(at) === -1 || S.walk || S.amb || S.trip || S.gatherBusy) return;
+    S.qsel = null; S.tport = false; crossZone(at, function () { mapZoomStep(0); zoneIntro(PLACES[at].z); });
   }
   function travelFormHtml() { return outsideSkill('travelform') ? '<span class="me-form">' + gameIcon('travelform') + '</span>' : ''; } /* видно только в пути */
   /* Дух гепарда (владелец 2026-12-17): охотник с 20 ур. ходит по карте быстрее на число ранга Classic (5118: +30%); у отряда на карте духа стаи нет. */
