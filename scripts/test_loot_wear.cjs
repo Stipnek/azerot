@@ -93,8 +93,9 @@ ok('no button: another class or level, not better, not in the bag', () => {
   assert.equal(fixture({ chest: 7 }, [9]).key(9), null, 'plate before level 40'); assert.equal(fixture({ chest: 8 }, [7]).key(7), null);
 });
 ok('a row: what changes and the button, «Надето» after it, the old thing gets no button', () => {
-  const f = fixture({ chest: 7 }, [8]); assert.ok(f.row(8).includes('Броня +60 · Сила -1') && f.row(8).includes('data-loot-wear')); assert.equal(f.wear(8), ''); assert.equal(f.hero.gear.chest, 8);
+  const f = fixture({ chest: 7 }, [8]); assert.ok(f.row(8).replace(/\u00a0/g, ' ').includes('Броня +60 · Сила -1') && f.row(8).includes('data-loot-wear')); assert.equal(f.wear(8), ''); assert.equal(f.hero.gear.chest, 8);
   assert.deepEqual(f.log, ['pause', 'save']); assert.ok(f.row(8).includes('Надето') && !f.row(8).includes('data-loot-wear')); assert.ok(!f.row(7).includes('data-loot-wear')); assert.equal(f.hero.items[7], 1, 'the old one is in the bag');
+  assert.match(fixture({}, [1]).row(1).replace(/\u00a0/g, ' '), /Урон\/с \+\d/, 'an empty slot: the damage of the weapon itself');
   const two = fixture({ mainhand: 1 }, [1]); assert.ok(two.row(1).includes('data-loot-wear') && !two.row(1).includes('Надето'), 'a second copy of a worn sword');
 });
 ok('saving: an unsaved trade first, a failure is told', () => {

@@ -34,8 +34,6 @@
       if (item && addInventoryItem(S.hero, item.id, l[1])) receipt.items.push({ item: item, count: l[1] }); else receipt.failed = true;
     });
     if (!receipt.items.length) return receipt;
-    const rank = function (e) { return (e.item.slot ? 10 : 0) + ['#9d9d9d', '#ffffff', '#1eff00', '#0070dd', '#a335ee'].indexOf(e.item.color); };
-    receipt.items.sort(function (a, b) { return rank(b) - rank(a); }); /* сверху то, что можно надеть, и редкое */
     try { receipt.saved = save() === true; } catch (_) { receipt.saved = false; }
     return receipt;
   }
