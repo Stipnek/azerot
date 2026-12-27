@@ -190,21 +190,39 @@
     if (!reduced && t.el.animate) t.el.animate([{ translate: css(prev) }, { translate: css(to) }], { duration: secs / speed * 1000 });
   }
   /* Широкий экран: враги стоят в один ряд — подходящий останавливается перед живым соседом, а не поверх него. */
+  const FOE_GAP = 10; /* от удара фигура вздрагивает на 5 px в обе стороны: двое рядом не задевают друг друга */
   function walkRoom(actor, from) {
     if (PORTRAIT_MQ.matches || actor.side !== 'enemy') return Infinity;
     const el = toks[actor.id].el, x = el.offsetLeft + from, wide = toks[actor.id].tc.offsetWidth; let room = Infinity;
     st.enemies.forEach(function (o) {
       const t = toks[o.id]; if (o === actor || o.ghost || hpOf(o) <= 0 || !t || !t.tc) return;
-      const at = t.el.offsetLeft + (t.walk ? t.walk.from[0] + t.walk.by[0] : t.el.dataset.approach ? Number(t.el.dataset.approach.split(',')[0]) : 0);
-      if (at < x) room = Math.min(room, Math.max(0, x - at - (wide + t.tc.offsetWidth) / 2));
+      const at = t.el.offsetLeft + stepOf(t)[0]; /* где сосед стоит, а не куда идёт: он может вернуться на место */
+      if (at < x) room = Math.min(room, Math.max(0, x - at - (wide + t.tc.offsetWidth) / 2 - FOE_GAP));
     });
     return room;
+  }
+  function stepOf(t) { return t.el.dataset.approach ? t.el.dataset.approach.split(',').map(Number) : [0, 0]; }
+  /* Сосед слева вернулся на место (страх, танк) или появился: кто подошёл поверх него, отступает ровно настолько, чтобы встать рядом. */
+  function giveRoom() {
+    if (PORTRAIT_MQ.matches) return;
+    let edge = -Infinity;
+    st.enemies.filter(function (e) { return !e.ghost && hpOf(e) > 0 && toks[e.id] && toks[e.id].tc; }).map(function (e) { return toks[e.id]; }).sort(function (a, b) { return a.el.offsetLeft - b.el.offsetLeft; }).forEach(function (t) {
+      const half = t.tc.offsetWidth / 2, home = t.el.offsetLeft, now = stepOf(t), least = Math.min(0, edge + half - home), css = function (p) { return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; };
+      const fit = function (p) { return p[0] < least ? [least, p[1] * least / p[0]] : p; }, to = fit(now);
+      if (t.walk) { const end = fit([t.walk.from[0] + t.walk.by[0], t.walk.from[1] + t.walk.by[1]]), from = fit(t.walk.from); t.walk = { from: from, by: [end[0] - from[0], end[1] - from[1]] }; }
+      if (to !== now) {
+        const ms = reduced ? 0 : Math.min(700, 600 / speed);
+        t.el.dataset.approach = to.join(','); goes(t, ms); t.el.style.translate = css(to);
+        if (ms && t.el.animate) t.el.animate([{ translate: css(now) }, { translate: css(to) }], { duration: ms, easing: 'ease-out' });
+      }
+      edge = home + to[0] + half + FOE_GAP;
+    });
   }
   /* Step 3в: Blink and a feared enemy open the gap at once — the enemy tokens it left go back to their place. */
   function retreatStep(id) {
     const t = toks[id]; if (t) t.walk = null; if (!t || !t.el || !t.el.dataset.approach) return;
     const prev = t.el.dataset.approach.split(',').map(Number), css = function (p) { return Math.round(p[0]) + 'px ' + Math.round(p[1]) + 'px'; };
-    delete t.el.dataset.approach; goes(t, reduced ? 0 : Math.min(700, 600 / speed));
+    delete t.el.dataset.approach; goes(t, reduced ? 0 : Math.min(700, 600 / speed)); giveRoom();
     if (reduced || !t.el.animate) { t.el.style.translate = ''; return; }
     t.el.animate([{ translate: css(prev) }, { translate: '0px 0px' }], { duration: Math.min(700, 600 / speed), easing: 'ease-out' }).onfinish = function () { t.el.style.translate = ''; };
   }

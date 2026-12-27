@@ -20,7 +20,7 @@ FULL = {'cls': 'warrior', 'n': 'Торбин', 'sp': 'prot', 'br': 0, 'r': 4, 'k
 
 def hero(tav):
     return {'id': 'summon-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 20, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'g1'], 'specs': {'me': 'arms'}, 'items': {}, 'money': 0, 'q': {},
-            'zone': 'elwynn', 'at': 'fedge', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'starterMeals': 1, 'tav': tav}
+            'zone': 'elwynn', 'at': 'tavern', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'starterMeals': 1, 'tav': tav}
 
 
 with sync_playwright() as p:

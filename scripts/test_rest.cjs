@@ -33,6 +33,6 @@ ok('only kills are doubled: goals of a quest, rooms, ambushes; not quests, not p
   const WORLD = JSON.parse(fs.readFileSync(__dirname + '/../src/generated/quest-data.json', 'utf8'));
   for (const k of Object.keys(WORLD.quests)) if (B.ENCOUNTERS[k]) assert.ok(!B.killXp(B.ENCOUNTERS[k]), k); assert.ok(!B.killXp({ explore: 5 }) && !B.killXp(null));
   const at = kind => Object.keys(WORLD.places).filter(k => WORLD.places[k].rest === kind).sort().join();
-  assert.equal(at('inn'), 'dun_kharanos,dw_town,goldshire,hb_southshore,lakeshire,lm_thelsamar,sentinel,st_booty,tg_brill,wt_inn'); assert.equal(at('city'), 'dun_ironforge,ew_stockade,ew_stormwind');
+  assert.equal(at('inn'), 'dun_kharanos,dw_town,goldshire,hb_southshore,lakeshire,lm_thelsamar,sentinel,st_booty,tg_brill,wt_inn'); assert.equal(at('city'), 'dun_ironforge,ew_stockade,ew_stormwind,tavern');
 });
 console.log(n + ' rest rules passed');

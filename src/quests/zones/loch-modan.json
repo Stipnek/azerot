@@ -93,7 +93,7 @@
  ],
  "places": {
   "lm_thelsamar": {"x": 34.8, "y": 47.4, "name": "Телсамар", "lx": 0, "ly": -5, "z": "lochmodan", "area": 144, "rest": "inn", "sellers": {"gear": "Моран Медношпунт", "food": "Трактирщик Жаркий Очаг"}},
-  "lm_algaz": {"x": 24.8, "y": 18.4, "name": "Станция Альгаз", "lx": 0, "ly": 6, "z": "lochmodan", "area": 925},
+  "lm_algaz": {"x": 24.8, "y": 18.4, "name": "Станция Альгаз", "lx": 0, "ly": 6, "z": "lochmodan", "area": 925, "sellers": {"gear": "Готор Брюм"}},
   "lm_gate": {"x": 25.4, "y": 10.4, "name": "Врата Альгаза", "label": "Болотина ›", "lx": 0, "ly": -5, "z": "lochmodan", "area": 145},
   "lm_southgate": {"x": 20.3, "y": 63.4, "name": "Южные врата", "label": "Дун Морог ›", "lx": 0, "ly": -5, "z": "lochmodan"},
   "lm_tower": {"x": 23.2, "y": 74.4, "name": "Южная сторожевая башня", "label": "Южная башня", "lx": 0, "ly": 5, "z": "lochmodan", "area": 924},
@@ -109,8 +109,8 @@
   "lm_eshore": {"x": 59.8, "y": 27, "name": "Восточный берег озера", "label": "Восточный берег", "lx": 0, "ly": -5, "z": "lochmodan", "area": 556},
   "lm_crocs": {"x": 60.5, "y": 56.5, "name": "Отмель кроколисков", "lx": 0, "ly": -5, "z": "lochmodan"},
   "lm_bingles": {"x": 63.6, "y": 47.9, "name": "Лагерь Бинглза", "lx": 0, "ly": -5, "z": "lochmodan"},
-  "lm_dig": {"x": 65.5, "y": 66, "name": "Раскопки Сталекрута", "lx": 0, "ly": -5, "z": "lochmodan", "area": 142},
-  "lm_lodge": {"x": 82, "y": 63.3, "name": "Приют Странников", "lx": 0, "ly": -5, "z": "lochmodan", "area": 147},
+  "lm_dig": {"x": 65.5, "y": 66, "name": "Раскопки Сталекрута", "lx": 0, "ly": -5, "z": "lochmodan", "area": 142, "sellers": {"gear": "Альдрен Кордон"}},
+  "lm_lodge": {"x": 82, "y": 63.3, "name": "Приют Странников", "lx": 0, "ly": -5, "z": "lochmodan", "area": 147, "sellers": {"gear": "Кэт Сэмпсон"}},
   "lm_mogrosh": {"x": 68.5, "y": 22, "name": "Оплот Мо'грош", "lx": 0, "ly": -5, "z": "lochmodan", "area": 143},
   "lm_choksul": {"x": 75.2, "y": 20.5, "name": "Пещера Чок'сула", "lx": 0, "ly": 6, "z": "lochmodan"}
  },

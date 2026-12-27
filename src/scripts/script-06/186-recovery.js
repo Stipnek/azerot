@@ -148,7 +148,7 @@
       || document.querySelector('dialog[open], .qsheet:not([hidden]):not(#qsheet), #pop:not([hidden]), #gtoast.on, #lvup.on, #az-newskill:not([hidden]), #az-hardcore:not([hidden]), #az-specpick:not([hidden])')) return;
     const has = function (id) { return !!id && inventoryCount(S.hero.items, id) > 0; }, heals = function (i) { return !!(i && i.consumable && i.consumable.health); };
     const bag = function (slot) { return function () { openSlotBag({ dataset: { conSlot: String(slot) } }); }; }, acts = [];
-    if (!me.food && !has(mealSlots()[0]) && !(mageLevel() && B.recovery.conjured(mageLevel(), 'health', lv))) acts.push(mealSpare('health') ? { text: 'Добавить еду', run: bag('health') } : { text: 'К торговцу за едой', run: vendorOpen });
+    if (!me.food && !has(mealSlots()[0]) && !(mageLevel() && B.recovery.conjured(mageLevel(), 'health', lv))) acts.push(mealSpare('health') ? { text: 'Добавить еду', run: bag('health') } : { text: 'К торговцу за едой', run: function () { townOpen('Торговец', vendorOpen); } });
     const slots = heroSlots(false), free = slots.findIndex(function (id) { return !has(id) && !liveBuffs().some(function (b) { return b.id === id; }); });
     if (free !== -1 && !slots.some(function (id) { return has(id) && heals(consumableItem(id)); }) && gearItems.some(function (i) { return heals(i) && has(i.id) && !consumableWhy(i); })) acts.push({ text: 'Добавить зелье', run: bag(free) });
     if (!acts.length) return;

@@ -24,7 +24,7 @@ const WORLD = JSON.parse(read('src/generated/quest-data.json')), box = {
   heroStart: race => ({ zone: race === 'dwarf' ? 'dunmorogh' : 'elwynn' }) };
 vm.runInNewContext(read('src/scripts/script-06/189-hearth.js') + '\nthis.place = hearthPlace; this.home = hearthHome; this.nameOf = hearthName;', box);
 ok('a home is where Classic has an innkeeper: Alliance inns, Stormwind, Ironforge; not the prison, not the land of the Horde', () => {
-  assert.equal(Object.keys(WORLD.places).filter(box.place).sort().join(), 'dun_ironforge,dun_kharanos,dw_town,ew_stormwind,goldshire,hb_southshore,lakeshire,lm_thelsamar,sentinel,st_booty,wt_inn');
+  assert.equal(Object.keys(WORLD.places).filter(box.place).sort().join(), 'dun_ironforge,dun_kharanos,dw_town,ew_stormwind,goldshire,hb_southshore,lakeshire,lm_thelsamar,sentinel,st_booty,tavern,wt_inn');
   assert.equal(box.nameOf('ew_stormwind'), 'Штормград');
 });
 ok('the first home: the inn of the start zone; an old save — the inn where the hero stands or the known inn of the zone', () => {

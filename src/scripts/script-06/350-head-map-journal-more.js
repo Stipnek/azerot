@@ -27,7 +27,7 @@
     const vis = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === Z; });
     const jvis = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === Z; });
     const jaway = QUESTS.filter(function (q, i) { return (qState(q.k) === 1 || qState(q.k) === 2) && qVisible(i) && qZone(q) !== Z; }); /* взятые, которые ведут в другую зону */
-    const towns = Object.keys(PLACES).filter(function (k) { return PLACES[k].z === Z; }).map(function (k) { const p = PLACES[k], inn = hearthPlace(k) && p.rest === 'inn', tag = inn ? 'button' : 'span'; return '<i class="pin" style="left: ' + p.x + '%; top: ' + p.y + '%"></i><' + tag + (inn ? ' type="button" data-inn="' + k + '" aria-label="Таверна: ' + esc(p.name) + '"' : '') + ' class="town' + (p.edge ? ' edge-' + p.edge : '') + '" style="left: ' + (p.x + p.lx) + '%; top: ' + (p.y + p.ly) + '%">' + (inn ? gameIcon('tavern') : '') + '<span>' + esc(p.label || p.name) + '</span></' + tag + '>'; }).join('');
+    const towns = Object.keys(PLACES).filter(function (k) { return PLACES[k].z === Z; }).map(function (k) { const p = PLACES[k], inn = townSign(k), tag = inn ? 'button' : 'span'; return '<i class="pin" style="left: ' + p.x + '%; top: ' + p.y + '%"></i><' + tag + (inn ? ' type="button" data-inn="' + k + '" aria-label="' + (inn === 'shop' ? 'Торговец: ' : 'Таверна: ') + esc(p.name) + '"' : '') + ' class="town' + (p.edge ? ' edge-' + p.edge : '') + '" style="left: ' + (p.x + p.lx) + '%; top: ' + (p.y + p.ly) + '%">' + (inn ? gameIcon(inn) : '') + '<span>' + esc(p.label || p.name) + '</span></' + tag + '>'; }).join('');
     if (!jvis.length && !jaway.length) {
       $('map').innerHTML = MAP_SVG + towns + polyBtn() + rareMarks() + meHtml();
       $('jl').innerHTML = '';
@@ -164,7 +164,7 @@
     const qb = ev.target.closest('[data-q]');
     if (qb) { S.rare = null; S.qsel = qb.dataset.q; S.hub = null; S.qopen = true; renderMap(); return; }
     if (ev.target.closest('[data-poly]')) { polyOpen(); return; }
-    if (ev.target.closest('[data-tav]')) { tavOpen(); return; }
+    const tav = ev.target.closest('[data-tav]'); if (tav) { innGo(tav.dataset.tav); return; }
     const inn = ev.target.closest('[data-inn]'); if (inn) { innGo(inn.dataset.inn); return; }
     const pb = ev.target.closest('[data-pl]');
     if (pb) { S.rare = null; S.hub = pb.dataset.pl; S.qopen = true; renderMap(); return; }

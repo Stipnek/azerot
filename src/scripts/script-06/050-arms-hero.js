@@ -15,10 +15,12 @@
     if (!R || raw === null || raw === undefined || typeof raw !== 'object' || Array.isArray(raw) || !R.validate(raw, level).ok) return {};
     return Object.fromEntries(Object.entries(raw));
   }
+  function feralTalents(all, alloc) { Object.keys(FERAL_FORMS).forEach(function (form) { all[form] = Object.assign({}, alloc); }); return all; }
   function specTalentsClean(hero, level) {
     const out = {}, c = hero && B.CLASSES[hero.cls];
     if (!c || !B.specTalents) return out;
     Object.keys(c.specs).forEach(function (spec) { const a = specTalentData(hero, spec, level); if (Object.keys(a).length) out[spec] = a; });
+    if (hero.cls === 'druid') { const now = hero.specs && hero.specs.me, one = FERAL_FORMS[now] && out[now] || out.cat || out.bear; if (one) feralTalents(out, one); } /* у старых героев облики имели разные таланты: остаются от того, что выбран */
     return out;
   }
   function armsLoadout(k) {

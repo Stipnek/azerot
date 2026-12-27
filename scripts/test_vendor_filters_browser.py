@@ -157,7 +157,7 @@ def gear(browser, name, viewport):
 
 
 def provisions(browser, name, viewport):
-    for zone, at, smith, seller in (('elwynn', 'goldshire', 'Корина Сталль', 'Трактирщик Фарли'), ('duskwood', 'dw_town', 'Гавин Гнутодрев', 'Трактирщица Трилана'), ('westfall', 'sentinel', 'Интендант Льюис', 'Трактирщица Хизер'), ('arathi', 'ar_refuge', 'Джаннос Неуступ', 'Торговец')):
+    for zone, at, smith, seller in (('elwynn', 'goldshire', 'Корина Сталль', 'Трактирщик Фарли'), ('duskwood', 'dw_town', 'Гавин Гнутодрев', 'Трактирщица Трилана'), ('westfall', 'sentinel', 'Интендант Льюис', 'Трактирщица Хизер'), ('arathi', 'ar_refuge', 'Джаннос Неуступ', 'Нардж Ломтерез')):
         pg = enter(browser, viewport, zone=zone, at=at)
         open_vendor(pg)
         expect(pg.locator('.az-mf-title')).to_have_text(smith)

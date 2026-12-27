@@ -10,7 +10,7 @@ from browser_test_page import page_dir
 html = Path('preview/index.html').read_text(encoding='utf-8')
 anchor = '  if (S.chars.length) showSelect(); else openCreate();'
 assert html.count(anchor) == 1
-html = html.replace(anchor, '''  window.__zones = function () { return Object.keys(ZONES).map(function (z) { return { z: z, inns: Object.keys(PLACES).filter(function (k) { return PLACES[k].z === z && PLACES[k].rest === 'inn' && ZONES[z].side !== 'horde'; }).sort() }; }); };
+html = html.replace(anchor, '''  window.__zones = function () { return Object.keys(ZONES).map(function (z) { return { z: z, inns: Object.keys(PLACES).filter(function (k) { return PLACES[k].z === z && townSign(k); }).sort() }; }); };
   window.__marks = function () { /* a taken quest: swords only where there is a fight (owner 2026-12-27) */
     const out = { fight: 0, talk: 0, gather: 0, bad: [] };
     QUESTS.forEach(function (q) { const e = encOf(q.k), g = GATHER[q.k], kind = g ? 'gather' : e.type === 'talk' ? 'talk' : 'fight', swords = questMark(q.k, 1) === gameIcon('fight'); out[kind]++; if (kind !== 'gather' && swords !== (kind === 'fight') || /undefined/.test(questMark(q.k, 1))) out.bad.push(q.k); });
@@ -57,4 +57,4 @@ try:
 finally:
     srv.shutdown()
 assert not bad, 'names over names:\n' + '\n'.join(bad)
-print('Map names passed: Ponomar without plates, no name over another in any zone, a mug at every inn, the walk to the mail.')
+print('Map names passed: Ponomar without plates, no name over another in any zone, a sign at every inn, city and merchant, the walk to the mail.')
