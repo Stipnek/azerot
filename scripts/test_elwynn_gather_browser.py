@@ -11,7 +11,7 @@ from browser_test_page import page_dir  # instrumented page served from disk, no
 
 OUT = Path('test-results/elwynn-gather')
 OUT.mkdir(parents=True, exist_ok=True)
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
 anchor = '  if (S.chars.length) showSelect(); else openCreate();'
 assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
@@ -28,7 +28,7 @@ hook = r'''
       renderMap();
     },
     info: function(){const g=elwynnGatherState();return {state:qState('ef_bundle'),have:elwynnGatherHave(),nodes:elwynnGatherNodes(),pending:g.pending,mask:g.mask,at:S.hero.at,walking:!!S.walk,busy:!!S.gatherBusy,amb:!!S.amb,battle:!$('battle').hidden,count:QUESTS.filter(x=>x.k==='ef_bundle').length,text:B.ENCOUNTERS.ef_bundle.text};},
-    saved: function(){const o=JSON.parse(localStorage.getItem('azeroth-ab-setup-v5'));const h=o.chars.find(c=>c.id===o.cur);return {q:h.q.ef_bundle||0,items:h.items||{},g:(h.qprog||{})['ef_bundle:gather']||null};},
+    saved: function(){const o=JSON.parse(localStorage.getItem('azeroth-arms-hero-v1'));const h=o.chars.find(c=>c.id===o.cur);return {q:h.q.ef_bundle||0,items:h.items||{},g:(h.qprog||{})['ef_bundle:gather']||null};},
     go: function(){goDo('ef_bundle');},
     turn: function(){goTurn('ef_bundle');},
     turnNow: function(){turnIn('ef_bundle');},
@@ -41,7 +41,7 @@ hook = r'''
 '''
 html = html.replace(anchor, hook + anchor, 1)
 hero = {'id':'gather-browser','name':'Сборщик','race':'human','cls':'warrior','level':5,'xpCurve':2,'hxp':{'me':6000},'party':['me'],'specs':{'me':'prot'},'tav':{'st':0,'coll':{}},'q':{'tutorial_team':3},'qprog':{},'zone':'elwynn','at':'goldshire','onboarding':False,'intro':{'elwynn':1},'items':{},'gear':{},'money':0}
-saved = {'chars':[hero],'cur':hero['id'],'compAll':False,'allQ':False,'sound':False}
+saved = {'chars':[hero],'cur':hero['id'],'hardcoreTold':True,'compAll':False,'allQ':False,'sound':False}
 server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=page_dir(html)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256&ambush=1'  # заставка входа в мир и бои на тестовой скорости (script-06/230)

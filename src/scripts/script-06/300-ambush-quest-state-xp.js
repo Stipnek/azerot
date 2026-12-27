@@ -126,7 +126,7 @@
     if (!rows.length) return;
     let el = $('az-newskill');
     if (!el) {
-      el = document.createElement('div'); el.id = 'az-newskill'; document.body.appendChild(el);
+      el = document.createElement('div'); el.id = 'az-newskill'; el.className = 'ui-over'; el.hidden = true; document.body.appendChild(el);
       el.addEventListener('click', function (ev) {
         if (ev.target.closest('[data-ns-book]')) { el.hidden = true; const first = el._first; if (first) bookTab.me = first.tab; openBook('me'); return; }
         if (ev.target === el || ev.target.closest('[data-ns-close]')) el.hidden = true;

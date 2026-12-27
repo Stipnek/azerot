@@ -165,7 +165,7 @@ function renderCreate() {
     window.AzerothAudio.menu();
     CR.race = 'human'; CR.cls = 'warrior'; CR.gender = 'male'; CR.look = 'male-1'; CR.name = ''; CR.step = 0;
     $('cr-name').value = ''; $('cr-msg').textContent = '';
-    navOff(); $('prep').hidden = true; $('battle').hidden = true; $('select').hidden = true; $('create').hidden = false;
+    navOff(); $('prep').hidden = true; $('battle').hidden = true; $('select').hidden = true; $('create').hidden = false; screenIs('create');
     renderCreate(); window.scrollTo(0, 0);
   }
   function curChar() { return S.chars.find(function (c) { return c.id === S.cur; }) || null; }
@@ -184,7 +184,6 @@ function renderCreate() {
 
     const c = curChar();
     stopCrGallery();
-    $('sel-pager').hidden = true;
     $('sel-chars').innerHTML = recentChars().slice(0, 3).map(charCard).join('') || '<p class="hint">Персонажей нет</p>';
     $('sel-all').textContent = 'Все персонажи · ' + S.chars.length + '/10';
     $('sel-all').disabled = !S.chars.length;
@@ -202,7 +201,7 @@ function renderCreate() {
     if (c && !own) startCrGallery(c.race,c.cls,'sel-stage');
   }
   function closeDel() { $('sel-delbox').hidden = true; $('del-in').value = ''; $('del-yes').disabled = true; }
-  function showSelect() { window.AzerothAudio.menu(); navOff(); $('create').hidden = true; $('battle').hidden = true; $('prep').hidden = true; $('select').hidden = false; closeDel(); renderSelect(); window.scrollTo(0, 0); }
+  function showSelect() { window.AzerothAudio.menu(); navOff(); $('create').hidden = true; $('battle').hidden = true; $('prep').hidden = true; $('select').hidden = false; screenIs('select'); closeDel(); renderSelect(); window.scrollTo(0, 0); }
   function enterWorld() {
     const c = curChar(); if (!c || window.AzerothAudio.isEntering()) return;
     window.AzerothAudio.enter(c.zone || 'elwynn', function () { enterWorldReady(c); });
@@ -278,7 +277,7 @@ function renderCreate() {
     if (!/^[A-Za-zА-Яа-яЁё]{2,12}$/.test(raw)) { $('cr-msg').textContent = raw ? 'Имя: от 2 до 12 букв' : 'Введи имя героя'; $('cr-name').focus(); return; }
     const name = raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
     if (S.chars.some(function (c) { return c.name.toLowerCase() === name.toLowerCase(); })) { $('cr-msg').textContent = 'Имя «' + name + '» занято'; $('cr-name').focus(); return; }
-    const c = { ...(ARMS_HERO_MODE ? { autoSpec15: { version: 1, roll: Math.random(), chosen: null }, talentsV: TALENTS_V } : {}), ...heroStart(CR.race), onboarding:true, id: newId(), name: name, race: CR.race, cls: CR.cls, ...cleanLook(CR), level: 1, party: startParty(CR.cls), specs: cleanSpecs(null), q: {}, hxp: cleanHxp({ level: 1, hxp: {}, xpCurve: 2 }), xpCurve: 2, names: cleanNames(null), dly: {}, res: 0, money: 0, tav: cleanTav(null) };
+    const c = { autoSpec15: { version: 1, roll: Math.random(), chosen: null }, talentsV: TALENTS_V, ...heroStart(CR.race), onboarding:true, id: newId(), name: name, race: CR.race, cls: CR.cls, ...cleanLook(CR), level: 1, party: startParty(CR.cls), specs: cleanSpecs(null), q: {}, hxp: cleanHxp({ level: 1, hxp: {}, xpCurve: 2 }), xpCurve: 2, names: cleanNames(null), dly: {}, res: 0, money: 0, tav: cleanTav(null) };
     withStarterKit(c, null); /* PLAY-18 */
     S.chars.push(c); S.cur = c.id;
     save(); showSelect();

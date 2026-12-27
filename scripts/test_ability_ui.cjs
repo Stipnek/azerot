@@ -6,8 +6,8 @@ const load = require('./lib_engine_load.cjs');
 const B = load();
 const source = load.source('src/scripts/script-06.txt');
 const start = source.indexOf('  function skillsHtml(');
-const end = source.indexOf('  function pagerHtml(', start);
-assert.ok(start >= 0 && end > start, 'locate the real assembled renderer');
+const end = source.indexOf('\n  }\n', start) + 5;
+assert.ok(start >= 0 && end > start + 5, 'locate the real assembled renderer');
 const passiveHelper = source.match(/  function passivesOf\(sp\) \{[^\n]*\}/);
 assert.ok(passiveHelper, 'load the real passive helper used by skillsHtml');
 // Every skills view must pass the displayed character's own level; a new view must be added here explicitly.
@@ -22,7 +22,7 @@ const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 function renderer(progression) {
   const cdHelper = source.match(/  function cdTxt\(cd, brief\) \{[^\n]*\n[\s\S]*?  function skillHasCd\(id\) \{[^\n]*\n/); assert.ok(cdHelper, 'cooldown text helpers'); /* 2026-12-06: cd 99 reads «раз за бой»; 2026-12-13: hero skills read B.skillCooldown */
   return vm.runInNewContext(passiveHelper[0] + '\n' + cdHelper[0] + '\n(' + source.slice(start, end).trim() + ')', {
-    B: { ...B, abilityProgression: progression }, openSk: {}, esc,
+    B: { ...B, abilityProgression: progression }, openSk: {}, esc, S: { main: null, hero: null }, SPEC_LEVEL: 10,
     wowIcon() { return '<i class="test-icon"></i>'; }
   });
 }
@@ -54,6 +54,7 @@ const legacyRender = renderer(B.abilityProgression);
 let profiles = 0;
 for (const [cls, clsDef] of Object.entries(B.CLASSES)) {
   for (const [spec, specDef] of Object.entries(clsDef.specs)) {
+    if (cls === 'warrior' && spec === 'arms') continue; // Arms has its own list: integratedSkillsHtml, test_arms_integrated_rules
     profiles++;
     const html = legacyRender(cls, specDef, clsDef, false, cls === 'paladin' || cls === 'warrior' || cls === 'priest' || cls === 'hunter' || cls === 'warlock' || cls === 'mage' || cls === 'rogue' || cls === 'druid' ? 60 : 30); /* воин, жрец, паладин, охотник, чернокнижник и маг 1.12 — тренер до 60 (владелец 2026-12-05) */
     for (const id of specDef.skills) assert.match(row(html, id), /data-available="true"/);

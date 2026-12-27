@@ -1,8 +1,7 @@
 """Check the game script sources (run in CI before the tests).
 
 Since 2026-12-03 (architecture stage 2) every source edit is made directly in the script source: the old
-ordered *.edits.json manifests were baked into the bases and new ones are rejected here. The builder keeps reading
-manifests only so that the frozen baseline round-trip (browser-smoke.yml, --check-original) still builds.
+ordered *.edits.json manifests were baked into the bases and new ones are rejected here.
 
 Since 2026-12-04 (stage 3) a script may be a folder src/scripts/script-NN/ of NNN-<system>.js parts, glued in name
 order (split_script_sources.read_source, docs/source-map.md); edit the part that holds the code.

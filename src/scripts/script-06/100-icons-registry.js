@@ -98,6 +98,13 @@
     teleport: 'spell_arcane_teleportstormwind', flight: 'ability_mount_gryphon_01', hearth: 'inv_misc_rune_01', mail: 'inv_letter_15', travelform: 'ability_druid_travelform', resurrection: 'spell_holy_resurrection' };
   function gameIcon(k) { const n = UI_ICON[k]; return '<img class="game-ic' + (k === 'stone' ? ' gem' : '') + '" src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false">'; }
   const UI_SIGN = { plus: 'M10 3v14M3 10h14', minus: 'M3 10h14', full: 'M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4', exit: 'M7 3v4H3M17 7h-4V3M13 17v-4h4M3 13h4v4', here: 'M3 10a7 7 0 0 1 14 0a7 7 0 0 1-14 0M9.4 10a.6.6 0 0 1 1.2 0a.6.6 0 0 1-1.2 0' }; /* знаки на кнопках рисунком: буква шрифта стоит не по центру */
+  /* Кнопки на карте — простым контуром, как здания в меню «Город» (script-17), а не картинкой (владелец 2026-12-27). */
+  const LINE_ICON = {
+    worldmap: 'M3 6.5L9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20zM9 4v13.5M15 6.5V20',
+    teleport: 'M12 3c4 0 6.5 4 6.5 9s-2.5 9-6.5 9-6.5-4-6.5-9S8 3 12 3zM12 7.5l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3L7.5 12l3.3-1.2z',
+    hearth: 'M9 3.5c3-.8 6.5 0 8.7 2.2 2.5 2.3 3.5 5.5 2.7 8.8-.8 3.5-3.9 6-7.9 6.2-4.2.2-7.8-1.7-8.8-5.2C2.6 11 4.6 4.7 9 3.5zM12 12.3a1 1 0 0 1 1.3-1.2 2.3 2.3 0 0 1 .3 3.7 3.4 3.4 0 0 1-5.2-2.6 4.4 4.4 0 0 1 4.6-4.6 4.9 4.9 0 0 1 4.3 3.4'
+  };
+  function lineIcon(k) { return '<svg class="line-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + LINE_ICON[k] + '"/></svg>'; }
   function signIcon(k) { return '<svg class="ui-sign" viewBox="0 0 20 20" aria-hidden="true"><path d="' + UI_SIGN[k] + '"/></svg>'; }
   function stonesHtml(n) { return n + ' ' + gameIcon('stone'); }
   function unitBadge(u) { return u && u.side === 'hero' && !u.pet && B.CLASSES[u.cls] ? classBadge(u.cls,u.spec,formFace(u.form)) : (enemyWowIcon(u) || (u ? gameIcon('unknown') : '')); }
@@ -287,10 +294,10 @@
   function integratedRageText(u,id) { const cost=u.integratedArms?B.armsIntegrated.cost(id,u.tal):undefined;return id==='execute'||cost===undefined?B.rageCostText(id):String(cost); }
 
   function skillsHtml(k, sp, c, isMain, ownLevel, poisons) { /* poisons — яды по выбору игрока (180) */
-    if (typeof ARMS_HERO_MODE !== 'undefined' && ARMS_HERO_MODE && isMain && k===S.main && armsLoadout('me').neutralTraining === true) return neutralTrainingSkillsHtml(k,ownLevel);
+    if (isMain && k===S.main && armsLoadout('me').neutralTraining === true) return neutralTrainingSkillsHtml(k,ownLevel);
     const A = sp.auto || B.AUTO[k] || B.AUTO_DEFAULT, auKey = Object.keys(c.specs).find(function (x) { return c.specs[x] === sp; }) || c.def;
     /* PLAY-02: учебный набор воина до 15 — только у своего героя; спутник показывает умения выпавшей специализации. */
-    if (typeof ARMS_HERO_MODE !== 'undefined' && ARMS_HERO_MODE && k === 'warrior' && ((isMain && ownLevel < SPEC_LEVEL) || auKey === 'arms')) return integratedSkillsHtml(ownLevel,isMain);
+    if (k === 'warrior' && ((isMain && ownLevel < SPEC_LEVEL) || auKey === 'arms')) return integratedSkillsHtml(ownLevel,isMain);
     const autoLi = '<li><span class="sic" aria-hidden="true">' + wowIcon(A) + '</span><span><b>' + esc(A.name) + '</b> <span class="scd">автоатака</span><br>' + esc(B.autoAttackText(k, auKey, A)) + '</span></li>';
     const items = autoLi + B.abilityProgression.slots(k, auKey, ownLevel).slice().sort(function (a, b) { return (a.unlockLevel || 0) - (b.unlockLevel || 0); }).map(function (slot) { /* шаг 2: по уровню открытия */
       const s = slot.id, d = B.SKILLS[s];
@@ -302,7 +309,7 @@
       return '<li class="az-ability-row' + (slot.available ? '' : ' az-ability-locked') + '" data-skill="' + s + '" data-available="' + slot.available + '" data-own-level="' + ownLevel + '"' + (slot.available ? '' : ' style="opacity:.55;filter:grayscale(1)"') + '><span class="sic" aria-hidden="true">' + wowIcon(d) + '</span><span><b>' + esc(slot.name) + '</b> <span class="scd">' + cd + mana + rage + energy + esc(unlock) + '</span><br>' + esc(slot.description) + '</span></li>';
     }).join('') + (function () {
       /* TALENT-03: умения из талантов (у своего героя — по сохранённой раскладке, у спутника — по его линии). */
-      const TR = typeof ARMS_HERO_MODE !== 'undefined' && ARMS_HERO_MODE && B.specTalents ? B.specTalents.rules(k, auKey) : null;
+      const TR = B.specTalents ? B.specTalents.rules(k, auKey) : null;
       if (!TR) return '';
       const a = isMain && S.hero ? specTalentData(S.hero, auKey, ownLevel) : TR.line(ownLevel);
       return TR.slots(ownLevel, a).map(function (slot) {
@@ -316,4 +323,3 @@
       '</ul></details>';
   }
 
-  function pagerHtml(page, pages, id) { return pages > 1 ? '<button class="btn" data-pg="' + id + '" data-d="-1" aria-label="Предыдущая страница"' + (page ? '' : ' disabled') + '>‹</button><span>' + (page + 1) + ' / ' + pages + '</span><button class="btn" data-pg="' + id + '" data-d="1" aria-label="Следующая страница"' + (page < pages - 1 ? '' : ' disabled') + '>›</button>' : ''; }

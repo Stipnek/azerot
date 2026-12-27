@@ -11,23 +11,49 @@
   function barSkills(u) { return (u.skills || []).filter(function (id) { return B.SKILLS[id] && !(B.skillBook.entry(u.cls, id) || {}).passive && (u.cls !== 'druid' || !u.spec || B.druidClassic.specUses(u.spec, id, u.level)); }); } /* друид: на панели — умения своего облика, остальные — в книге */
   function barStore() { if (!S.hero) return null; if (!S.hero.skillBars || typeof S.hero.skillBars !== 'object' || Array.isArray(S.hero.skillBars)) S.hero.skillBars = {}; return S.hero.skillBars; }
   function barRank(ids, counts) { return ids.map(function (id, i) { return { id: id, n: counts[id] || 0, i: i }; }).sort(function (a, b) { return b.n - a.n || a.i - b.i; }).map(function (x) { return x.id; }); }
-  function barSim(arg) {
+  function* barSimSteps(arg) { /* по шагу боя: просчёт целиком — больше секунды на телефоне */
     const counts = {}, role = B.specOf(arg.cls, arg.spec).role;
     const modes = role === 'tank' ? [{ mode: 'tank', count: 1 }] : role === 'heal' ? [{ mode: 'heal', count: 1 }] : [{ mode: 'dps', count: 1 }, { mode: 'dps', count: 3 }];
-    modes.forEach(function (m, n) {
-      let sim; try { sim = B.createBattle({ party: [Object.assign(JSON.parse(JSON.stringify(arg)), { main: true })], main: arg.cls, encounter: 'test', level: arg.level, seed: 4211 + n * 97, test: Object.assign({ level: arg.level, limit: 40, pattern: 'steady' }, m) }); } catch (e) { return; }
+    for (let n = 0; n < modes.length; n++) {
+      const m = modes[n]; let sim; try { sim = B.createBattle({ party: [Object.assign(JSON.parse(JSON.stringify(arg)), { main: true })], main: arg.cls, encounter: 'test', level: arg.level, seed: 4211 + n * 97, test: Object.assign({ level: arg.level, limit: 40, pattern: 'steady' }, m) }); } catch (e) { continue; }
       const me = sim.heroes[0]; let g = 0;
-      while (!sim.over && g++ < 9000) B.step(sim).forEach(function (e) { if (e.t === 'skill' && e.src === me.id) counts[e.skill] = (counts[e.skill] || 0) + 1; });
-    });
+      while (!sim.over && g++ < 9000) { B.step(sim).forEach(function (e) { if (e.t === 'skill' && e.src === me.id) counts[e.skill] = (counts[e.skill] || 0) + 1; }); yield; }
+    }
     return counts;
   }
+  /* Просчёт заранее, пока открыто окно подземелья (220) и пока герой идёт к бою (280): по нескольку мс между кадрами. Зерно у просчёта своё, поэтому ответ тот же;
+     не успел или сборка изменилась — бой досчитает сам. В сохранение заранее ничего не пишется. */
+  let barJobs = {}, barWalk = 0;
+  function barJob(arg) { const key = JSON.stringify(arg); return barJobs[key] || (barJobs[key] = { steps: barSimSteps(arg), counts: null }); }
+  function barJobStep(job) { if (job.counts) return true; const r = job.steps.next(); if (r.done) job.counts = r.value; return r.done; }
+  function barSim(arg) { const job = barJob(arg); while (!barJobStep(job)); return job.counts; }
+  function barProbe(arg) { try { return B.createBattle({ party: [JSON.parse(JSON.stringify(arg))], main: arg.cls, encounter: 'test', level: arg.level, seed: 1 }).heroes[0]; } catch (e) { return null; } }
+  function barAhead() {
+    if (!S.hero) return;
+    const keys = battleParty(), args = partyArg(), turn = ++barWalk; let i = 0, job = null;
+    const slice = function () {
+      if (turn !== barWalk || !S.hero) return;
+      const until = performance.now() + 6;
+      do {
+        if (job) { if (barJobStep(job)) job = null; continue; }
+        if (i >= keys.length) return;
+        const u = barProbe(args[i]), own = u && (barStore()[keys[i]] || {})[u.spec || 'none'];
+        if (u && !barFits(own, barSkills(u))) job = barJob(args[i]);
+        i++;
+      } while (performance.now() < until);
+      setTimeout(slice, 10);
+    };
+    setTimeout(slice, 250); /* окно уже открылось */
+  }
+  function barSig(ids) { return ids.slice().sort().join(','); }
+  function barFits(rec, ids) { return !!rec && rec.sig === barSig(ids) && Array.isArray(rec.bar); }
   function barEnsure(k, spec, u, arg) {
     const store = barStore(); if (!store) return null;
-    const ids = barSkills(u), sig = ids.slice().sort().join(',');
+    const ids = barSkills(u);
     const mine = store[k] && typeof store[k] === 'object' ? store[k] : (store[k] = {});
     let rec = mine[spec];
-    if (!rec || rec.sig !== sig || !Array.isArray(rec.bar)) {
-      rec = { sig: sig, bar: barRank(ids, barSim(arg)).slice(0, BAR_SIZE), hist: [] };
+    if (!barFits(rec, ids)) {
+      rec = { sig: barSig(ids), bar: barRank(ids, barSim(arg)).slice(0, BAR_SIZE), hist: [] };
       mine[spec] = rec; save();
     }
     return rec;
@@ -44,45 +70,63 @@
   }
   let barPre = null;
   function barPrepare() { /* до создания настоящего боя: симуляция сборки не должна касаться его состояния */
-    barPre = null; if (!S.hero) return;
+    barPre = null; barWalk++; if (!S.hero) return;
     const keys = battleParty(), args = partyArg();
     barPre = keys.map(function (k, i) {
-      let probe; try { probe = B.createBattle({ party: [JSON.parse(JSON.stringify(args[i]))], main: args[i].cls, encounter: 'test', level: args[i].level, seed: 1 }).heroes[0]; } catch (e) { return null; }
+      const probe = barProbe(args[i]); if (!probe) return null;
       const spec = probe.spec || 'none'; /* до специализации — учебный набор */
-      return { k: k, spec: spec, rec: barEnsure(k, spec, probe, args[i]) };
+      const ready = k === 'me' || barFits((barStore()[k] || {})[spec], barSkills(probe)); /* на экране панель только своего героя: спутники не задерживают начало боя */
+      return { k: k, spec: spec, probe: probe, arg: args[i], rec: ready ? barEnsure(k, spec, probe, args[i]) : null };
     });
+    const later = {}; barPre.forEach(function (m) { if (m && !m.rec) { const key = JSON.stringify(m.arg); if (barJobs[key]) later[key] = barJobs[key]; } }); barJobs = later;
+  }
+  function barLate(m) { if (!m.rec) m.rec = barEnsure(m.k, m.spec, m.probe, m.arg); return m.rec; }
+  /* Панели спутников нового состава — уже в бою, по 4 мс между кадрами: у просчёта свой бой и своё зерно, идущего он не касается. Не успел до конца боя — досчитает barFinish. */
+  function barCompanions() {
+    const wait = Object.keys(barMap).map(function (id) { return barMap[id]; }).filter(function (m) { return !m.rec; }), mine = st; if (!wait.length) return;
+    const slice = function () {
+      if (st !== mine) return;
+      const until = performance.now() + 4;
+      do { if (wait[0].rec || barJobStep(barJob(wait[0].arg))) barLate(wait.shift()); } while (wait.length && performance.now() < until);
+      if (wait.length) setTimeout(slice, 24); else barJobs = {};
+    };
+    setTimeout(slice, 900); /* бой уже на экране */
   }
   function barBegin() {
     barMap = {}; barUse = {}; barSit = {};
     if (!S.hero || !st || !barPre) return;
     st.heroes.forEach(function (u, i) {
-      const pre = barPre[i]; if (u.dummy || u.pet || !pre || !pre.rec) return;
+      const pre = barPre[i]; if (u.dummy || u.pet || !pre) return;
       barMap[u.id] = pre;
     });
+    barCompanions();
   }
   function barCount(evs) {
     evs.forEach(function (e) {
       if (e.t !== 'skill' || !barMap[e.src]) return;
       const c = barUse[e.src] || (barUse[e.src] = {}); c[e.skill] = (c[e.skill] || 0) + 1;
-      if (barMap[e.src].rec.bar.indexOf(e.skill) === -1) barSit[e.src] = [{ id: e.skill, at: st.actions }].concat((barSit[e.src] || []).filter(function (x) { return x.id !== e.skill; })).slice(0, BAR_FLOAT);
+      if (barMap[e.src].rec && barMap[e.src].rec.bar.indexOf(e.skill) === -1) barSit[e.src] = [{ id: e.skill, at: st.actions }].concat((barSit[e.src] || []).filter(function (x) { return x.id !== e.skill; })).slice(0, BAR_FLOAT);
     });
   }
   function barFinish() {
     if (!S.hero || !st || st.test) return;
     let changed = false;
-    st.heroes.forEach(function (u) { const m = barMap[u.id]; if (!m) return; barUpdate(m.rec, barSkills(u), barUse[u.id] || {}); changed = true; });
+    st.heroes.forEach(function (u) { const m = barMap[u.id]; if (!m) return; barUpdate(barLate(m), barSkills(u), barUse[u.id] || {}); changed = true; });
     if (changed) save();
   }
   function barIds(u) {
-    const m = barMap[u.id]; if (!m) return u.skills;
+    const m = barMap[u.id]; if (!m || !m.rec) return u.skills;
     const out = m.rec.bar.filter(function (id) { return u.skills.indexOf(id) !== -1; });
     return out.concat((barSit[u.id] || []).map(function (x) { return x.id; }).filter(function (id) { return out.indexOf(id) === -1; }));
+  }
+  function barFade(u, el) {
+    (barSit[u.id] || []).forEach(function (x) { const c = el.querySelector('.abrow .ab[data-sk="' + x.id + '"]'); if (c) { c.classList.add('sit'); c.style.setProperty('--sit-age', String(Math.min(1, Math.max(0, (st.actions - x.at) / (12 * B.ROUND_SEC / B.TURN_SEC))))); } });
   }
   function barDecorate(u, el) {
     const m = barMap[u.id]; if (!m) return;
     const row = el.querySelector('.abrow'); if (!row) return;
     const fl = barSit[u.id] || [];
-    fl.forEach(function (x) { const c = row.querySelector('.ab[data-sk="' + x.id + '"]'); if (c) { c.classList.add('sit'); c.style.setProperty('--sit-age', String(Math.min(1, Math.max(0, (st.actions - x.at) / (12 * B.ROUND_SEC / B.TURN_SEC))))); } });
+    barFade(u, el);
     for (let i = fl.length; i < BAR_FLOAT; i++) row.insertAdjacentHTML('beforeend', '<div class="ab sit empty" aria-hidden="true"></div>');
     const first = row.querySelector('.ab.sit'); if (first) first.classList.add('sit1');
   }
@@ -93,7 +137,7 @@
       const p = PROC_INFO[e.proc], t = toks[e.src], u = B.byId(st, e.src); if (!t) return;
       if (u) addLine(u.name + ': сработало «' + p[1] + '»', 'info');
       if (!isMine(e.src)) return;
-      const c = center(t.tc), s = document.createElement('span');
+      const c = center(t), s = document.createElement('span');
       s.className = 'ffct az-proc'; s.innerHTML = wowIcon({ azIconKey: p[0], name: p[1] });
       s.style.left = c.x + 'px'; s.style.top = (c.y - 30) + 'px'; $('fx').appendChild(s);
       setTimeout(function () { s.remove(); }, 1100);
@@ -114,17 +158,10 @@
     return out;
   }
   let barSoon = null; /* умение, которое герой сейчас применит, — золотая рамка (telegraphOn, 170) */
-  /* Панель рисуется несколько раз в секунду: меняются только ячейки, у которых что-то изменилось; «Пулл» остаётся тем же узлом, иначе нажатие теряется. */
-  function barPaint(el, next) {
-    const parts = function (box) { return Array.from(box.querySelectorAll('.pasrow, .abrow > *')); }, id = function (e) { return e.id || e.dataset.sk || ''; };
-    const was = parts(el), now = parts(next);
-    if (was.length !== now.length || was.some(function (e, i) { return id(e) !== id(now[i]); })) { el.replaceChildren.apply(el, Array.from(next.childNodes)); return; }
-    was.forEach(function (e, i) { if (e.id !== 'pull' && e.outerHTML !== now[i].outerHTML) e.replaceWith(now[i]); });
-  }
   function renderSkillBar() {
     if (st.over && playing) return; /* расчёт кончился раньше показа: панель гаснет с последним ударом */
     const u = meHero(), el = $('skillbar'); /* живой бой: панель всегда главного героя */
-    if (st.over || !u || u.dummy) { el.innerHTML = ''; return; }
+    if (st.over || !u || u.dummy) { el.innerHTML = ''; el.barKey = null; return; }
     barUid = u.id;
     let pr = '';
     let h = '<div class="wico" title="' + esc(u.name) + '" style="--tc: var(--c-' + u.cls + ')"><span aria-hidden="true">' + unitBadge(u) + '</span>' + (u.maxCp ? '<i>' + '●'.repeat(u.cp) + '○'.repeat(u.maxCp - u.cp) + '</i>' : '') + '</div>';
@@ -139,10 +176,14 @@
     }).join('');
     const pss = integratedUnitPassives(u).concat(u.racePassive ? [u.racePassive] : []);
     if (barMap[u.id]) pr = ''; else if (!pss.length && !u.racial) pr = '<div class="pasrow" aria-hidden="true" style="visibility:hidden"><div class="pasbox"><div class="ab pass"><span>•</span></div></div></div>'; else pr = '<div class="pasrow"><div class="pasbox">' + pss.map(function (ps, i) { return '<div class="ab pass" data-sk="passive:' + i + '" title="' + esc(ps.name) + '"><span aria-hidden="true">' + wowIcon(ps) + '</span></div>'; }).join('') + (u.racial ? '<div class="ab pass racial' + ((u.cd[u.racial] || 0) ? ' oncd' : '') + '" data-sk="racial" title="' + esc(B.SKILLS[u.racial].name) + '"><span aria-hidden="true">' + wowIcon(B.SKILLS[u.racial]) + '</span></div>' : '') + '</div></div>';
+    /* Панель зовут несколько раз в секунду, и чаще всего в ней ничего не изменилось: тогда меняется только затухание плавающих ячеек и гаснет вспышка применённого. */
+    const key = [pr, h, barSoon, (barSit[u.id] || []).map(function (x) { return x.id; }), !!st.questPull].join('\n');
+    if (el.barKey === key && el.querySelector('.abrow')) { el.querySelectorAll('.used').forEach(function (c) { c.classList.remove('used'); }); barFade(u, el); renderPull(); return; }
+    el.barKey = key;
     const next = document.createElement('div'); next.innerHTML = pr + '<div class="abrow">' + h + '</div>';
     barDecorate(u, next); const rw = next.querySelector('.abrow'); if (st.questPull) { rw.classList.add('has-pull'); rw.insertAdjacentHTML('beforeend', '<div class="ab pullc" id="pull" role="button" tabindex="0"><span aria-hidden="true">' + wowIcon({ azIconKey: 'skill:roar', name: 'Пулл' }) + '</span><b class="pull-lb">Пулл</b><span class="az-tint"></span></div>'); }
     const soon = barSoon && rw.querySelector('.ab[data-sk="' + barSoon + '"]'); if (soon) soon.classList.add('pre');
-    barPaint(el, next); renderPull();
+    MOTION.patch(el, next); renderPull(); /* несколько раз в секунду: меняется только то, что изменилось, картинки и «Пулл» под пальцем остаются */
     const pe = el.querySelector('.pasrow');
     if (el.parentElement) { const pv = (PORTRAIT_MQ.matches && pe ? pe.offsetHeight + 6 : 0) + 'px'; if (el.parentElement.style.getPropertyValue('--pad') !== pv) { el.parentElement.style.setProperty('--pad', pv); relayout(); } }
   }

@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import sys
 sys.path.insert(0, 'scripts')
-from split_script_sources import read_source, split_source
+from split_script_sources import read_source
 
 def rejects(path, message):
     try:
@@ -17,37 +17,9 @@ def rejects(path, message):
     else:
         raise AssertionError('Invalid source was accepted: ' + message)
 
-mirrors = 0
-for folder in Path('src/scripts').glob('script-*.parts'):
-    source = folder.with_suffix('.txt')
-    assert source.is_file(), 'Retained test source is missing: ' + str(source)
-    assert read_source(source) == source.read_bytes()
-    mirrors += 1
-# Owner 2026-12-03: script-06.parts removed; the reader keeps supporting split sources (checked below).
-with TemporaryDirectory() as directory:
-    source = Path(directory) / 'script-06.txt'
-    raw = (('строка' + chr(10)) * 4000 + 'Ж' * 8000).encode('utf-8')
-    source.write_bytes(raw)
-    assert read_source(source) == raw
-    folder = split_source(source)
-    assert read_source(source) == raw
-    assert split_source(source) == folder
-    source.write_bytes(raw + b'// changed retained source')
-    rejects(source, 'Split source differs from retained original')
-    source.write_bytes(raw)
-    extra = folder / 'part-999.txt'
-    extra.write_bytes(b'extra')
-    rejects(source, 'Missing or extra source parts')
-    extra.unlink()
-    first = folder / 'part-001.txt'
-    saved = first.read_bytes()
-    first.write_bytes(saved + b'x')
-    rejects(source, 'Corrupt source part')
-    first.write_bytes(saved)
-    assert read_source(source) == raw
 # Stage 3 (2026-12-04): a script may be a folder of NNN-<system>.js parts glued in name order (docs/source-map.md).
 folders = 0
-for folder in sorted(p for p in Path('src/scripts').glob('script-*') if p.is_dir() and p.suffix != '.parts'):
+for folder in sorted(p for p in Path('src/scripts').glob('script-*') if p.is_dir()):
     source = folder.with_suffix('.txt')
     assert not source.exists(), 'Two sources for one script: ' + str(folder)
     assert read_source(source) == b''.join((folder / n).read_bytes() for n in sorted(x.name for x in folder.iterdir()))
@@ -71,7 +43,7 @@ with TemporaryDirectory() as directory:
         rejects(source, message)
         (folder / name).unlink()
     assert read_source(source) == '(function () {\\nвторой\\n'.encode('utf-8')
-print('PASS: repository mirrors=' + str(mirrors) + ', part folders=' + str(folders) + '; fallback, UTF-8 round-trip, idempotence, drift, extra part, corrupt part, recovery; folder order, two sources, names, duplicates, newline, empty')
+print('PASS: part folders=' + str(folders) + '; folder order, two sources, names, duplicates, newline, empty')
 `;
 const result = spawnSync('python3', ['-c', code], {cwd: path.resolve(__dirname, '..'), encoding: 'utf8'});
 assert.equal(result.status, 0, result.stderr || result.stdout || String(result.error));

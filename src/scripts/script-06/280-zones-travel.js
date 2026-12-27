@@ -19,7 +19,7 @@
     const names=[...new Set(targets.map(q=>ZONES[qZone(q)].name))].join(', ');
     return active.length?'Квест ведёт в другую зону: '+names:'Здесь нет доступных заданий. Задания есть: '+names;
   }
-  function worldMapButton(){const hint=worldTravelHint();return '<button type="button" class="btn wmb'+(hint?' az-world-travel-hint':'')+'" data-wm="1" title="'+esc(hint||'Карта мира')+'" aria-label="'+esc('Карта мира'+(hint?'. '+hint:''))+'">Карта мира</button>';}
+  function worldMapButton(){const hint=worldTravelHint();return '<button type="button" class="btn wmb'+(hint?' az-world-travel-hint':'')+'" data-wm="1" title="'+esc(hint||'Карта мира')+'" aria-label="'+esc('Карта мира'+(hint?'. '+hint:''))+'">'+lineIcon('worldmap')+'<span>Карта мира</span></button>';}
   function polyBtn() {
     /* Службы (таверна, полигон) — значок на точке своего места из файла зоны (поле svc), а не отдельные координаты в коде:
        владелец 2026-12-12 — точка и значок стояли в разных местах. */
@@ -29,7 +29,7 @@
     $('mapui').innerHTML=mapZoomButtons()+go+worldMapButton()+(S.hero?'<div class="map-side">'+mapSideHtml()+'</div>'+hearthCastHtml():'');
     return dmEntranceHtml()+places;
   }
-  function mapSideHtml(){return teleportButton()+hearthButton();} /* переносы: столбик под «Картой мира» */
+  function mapSideHtml(){return teleportButton()+(S.tport?'':hearthButton());} /* переносы: столбик под «Картой мира» */
   /* Зум карты зоны (2026-12-11). Оригинальная карта Classic на телефоне слишком мала для маркеров:
      слой #map растягивается в MAP_ZOOM раз внутри прокручиваемого окна #mapsc, маркеры остаются своего размера.
      Двигать: пальцем (обычная прокрутка) или мышью; кнопки «+»/«−»/«◎» (к герою) в #mapui. Уровень по умолчанию зависит от ширины окна.
@@ -44,6 +44,7 @@
     if (cx == null) return;
     sc.scrollLeft = cx / 100 * sc.scrollWidth - sc.clientWidth / 2;
     sc.scrollTop = cy / 100 * sc.scrollHeight - sc.clientHeight / 2;
+    if (S.walk && S.walk.fit) S.walk.fit();
   }
   function mapZoomCenter() { const sc = $('mapsc'); return { x: (sc.scrollLeft + sc.clientWidth / 2) / (sc.scrollWidth || 1) * 100, y: (sc.scrollTop + sc.clientHeight / 2) / (sc.scrollHeight || 1) * 100 }; }
   function mapZoomZone(Z) {
@@ -52,14 +53,26 @@
     const p = S.hero && heroZone() === Z ? mePos() : { x: 50, y: 50 };
     mapZoomApply(p.x, p.y); requestAnimationFrame(function () { mapZoomApply(p.x, p.y); });
   }
-  /* Держать героя (#me) в центре окна, пока идёт путь и игрок не тянет карту сам. */
-  function mapFollowHero() {
-    const sc = $('mapsc'), me = $('me');
-    if (!S.walk || !mapFollow || !sc || !me || (sc.scrollWidth <= sc.clientWidth && sc.scrollHeight <= sc.clientHeight)) return; /* камере есть куда ехать */
-    const a = sc.getBoundingClientRect(), b = me.getBoundingClientRect();
-    sc.scrollLeft += (b.left + b.width / 2) - (a.left + a.width / 2);
-    sc.scrollTop += (b.top + b.height / 2) - (a.top + a.height / 2);
-    requestAnimationFrame(mapFollowHero);
+  /* Герой (#me) идёт по точкам way ({ x, y } в долях карты, offset — доля пути) через translate, а камера держит его в центре окна, пока игрок не тянет
+     карту сам. Место берётся из хода анимации: ни идущий герой, ни камера не заставляют браузер считать раскладку карты на каждом кадре. Размеры карты
+     и окна меряются в начале и когда они сменились (fit: масштаб, поворот телефона). */
+  function mapWalk(me, way, ms) {
+    const sc = $('mapsc'), map = $('map'), a = way[0]; let size = null;
+    const frames = function () {
+      size = { w: map.clientWidth, h: map.clientHeight, sw: sc.clientWidth, sh: sc.clientHeight };
+      return way.map(function (p) { return { translate: (p.x - a.x) / 100 * size.w + 'px ' + (p.y - a.y) / 100 * size.h + 'px', offset: p.offset }; });
+    };
+    me.style.left = a.x + '%'; me.style.top = a.y + '%';
+    const an = me.animate(frames(), { duration: ms, easing: 'linear', fill: 'forwards' }), walk = S.walk;
+    walk.fit = function () { if (map.clientWidth !== size.w || map.clientHeight !== size.h || sc.clientWidth !== size.sw || sc.clientHeight !== size.sh) an.effect.setKeyframes(frames()); };
+    const follow = function () {
+      if (S.walk !== walk || !mapFollow) return;
+      const t = an.effect.getComputedTiming().progress || 0, i = Math.max(1, way.findIndex(function (p) { return p.offset >= t; })), p = way[i - 1], q = way[i], k = q.offset > p.offset ? (t - p.offset) / (q.offset - p.offset) : 1;
+      if (size.w > size.sw || size.h > size.sh) { sc.scrollLeft = (p.x + (q.x - p.x) * k) / 100 * size.w - size.sw / 2; sc.scrollTop = (p.y + (q.y - p.y) * k) / 100 * size.h - size.sh / 2; }
+      requestAnimationFrame(follow);
+    };
+    requestAnimationFrame(follow);
+    return an;
   }
   function mapZoomButtons() {
     return '<div class="mzb" role="group" aria-label="Масштаб карты"><button type="button" class="btn" data-mz="1" aria-label="Приблизить"' + (mapZoomLv >= MAP_ZOOMS.length - 1 ? ' disabled' : '') + '>' + signIcon('plus') + '</button><button type="button" class="btn" data-mz="-1" aria-label="Отдалить"' + (!mapZoomLv ? ' disabled' : '') + '>' + signIcon('minus') + '</button><button type="button" class="btn" data-mz="0" aria-label="К герою">' + signIcon('here') + '</button></div>';
@@ -75,7 +88,7 @@
     const sc = $('mapsc'); let d = null, dragEnd = 0;
     ['pointerdown', 'wheel'].forEach(function (t) { sc.addEventListener(t, function () { mapFollow = false; }, { passive: true }); }); /* свой осмотр останавливает камеру */
     /* Телефон повернули или окно сменило размер: пока игрок не сдвинул карту сам, герой снова в центре. */
-    if (typeof ResizeObserver === 'function') new ResizeObserver(function () { if (mapFollow && !S.walk && sc.clientWidth) mapZoomStep(0); }).observe(sc);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(function () { if (S.walk && S.walk.fit) S.walk.fit(); if (mapFollow && !S.walk && sc.clientWidth) mapZoomStep(0); }).observe(sc);
     /* Колесо мыши: шаг масштаба, место под курсором остаётся под ним. */
     let wheelAt = 0;
     sc.addEventListener('wheel', function (e) {
@@ -105,7 +118,7 @@
     $('pop').hidden = false;
   }
   /* Место для музыки и фона (script-03): подземелье, Штормград (ворота и полигон), иначе зона героя. */
-  function soundPlace() { return run ? run.dk : S.polyOn || (S.hero && S.hero.at === TELEPORT_AT) ? 'stormwind' : heroZone(); }
+  function soundPlace() { return run ? run.dk : S.polyOn || (S.hero && S.hero.at === 'ew_stormwind') ? 'stormwind' : heroZone(); }
   /* Герой теперь стоит в месте place (перенос, переход границы): место, зона, звук, сохранение. */
   function standAt(place) {
     const c = S.hero, z = PLACES[place].z;
@@ -121,14 +134,20 @@
   /* Скорость ходьбы по карте одна для всех путей (владелец 2026-12-12: «одинаковой всегда, ножками»): единиц pdist в секунду.
      Соседнее место ~1,5–2 с, через всю зону ~10 с. Маунт потом — множитель этой скорости. */
   const WALK_SPEED = 40, ELWYNN_YARDS = 3470; /* ширина карты Элвинна (400 единиц pdist) в ярдах Classic: scripts/data/classic-map-regions.json */
-  /* Вне боя (владелец 2026-12-08, числа Classic — B.skillBook.OUTSIDE): маг с 20 ур. переносится к воротам Штормграда — города-зоны в игре нет;
-     сразу, без дороги и засад, без руны. Друид с 30 ур. ходит в походном облике. */
-  const TELEPORT_AT = 'ew_stormwind';
+  /* Вне боя (числа Classic — B.skillBook.OUTSIDE): маг с 20 ур. переносится к воротам города — городов-зон в игре нет; сразу, без дороги, засад и руны.
+     Куда — выбирает сам (владелец 2026-12-27): «Телепорт» раскрывает города на месте камня возвращения; доступен один — он сразу на кнопке.
+     Друид с 30 ур. ходит в походном облике. */
   function outsideSkill(id) { const d = B.skillBook.OUTSIDE[id]; return S.hero && S.hero.cls === d.cls && hLevel('me') >= d.level ? d : null; }
-  function teleportButton() { return outsideSkill('teleportstormwind') && S.hero.at !== TELEPORT_AT ? '<button type="button" class="btn" data-teleport aria-label="Телепортация: Штормград">' + gameIcon('teleport') + '<span>Штормград</span></button>' : ''; }
-  function teleport() {
-    if (!outsideSkill('teleportstormwind') || S.walk || S.amb || S.trip || S.gatherBusy) return;
-    S.qsel = null; crossZone(TELEPORT_AT, function () { mapZoomStep(0); zoneIntro('elwynn'); });
+  function teleportCities() { return Object.keys(B.skillBook.OUTSIDE).map(outsideSkill).filter(function (d) { return d && d.city && d.city !== S.hero.at; }).map(function (d) { return d.city; }); }
+  function teleportButton() {
+    const to = teleportCities(), city = function (at) { const n = esc(hearthName(at)); return '<button type="button" class="btn" data-teleport="' + at + '" aria-label="Телепортация: ' + n + '">' + lineIcon('teleport') + '<span>' + n + '</span></button>'; };
+    return to.length < 2 ? to.map(city).join('') : '<button type="button" class="btn" data-teleport-list aria-expanded="' + !!S.tport + '">' + lineIcon('teleport') + '<span>Телепорт</span></button>' + (S.tport ? to.map(city).join('') : '');
+  }
+  function teleportList(open) { if (!!S.tport === open) return; S.tport = open; hearthDraw(); }
+  document.addEventListener('click', function (ev) { if (S.tport && !ev.target.closest('.map-side')) teleportList(false); }, true); /* нажал мимо — список закрыт */
+  function teleport(at) {
+    if (teleportCities().indexOf(at) === -1 || S.walk || S.amb || S.trip || S.gatherBusy) return;
+    S.qsel = null; S.tport = false; crossZone(at, function () { mapZoomStep(0); zoneIntro(PLACES[at].z); });
   }
   function travelFormHtml() { return outsideSkill('travelform') ? '<span class="me-form">' + gameIcon('travelform') + '</span>' : ''; } /* видно только в пути */
   /* Дух гепарда (владелец 2026-12-17): охотник с 20 ур. ходит по карте быстрее на число ранга Classic (5118: +30%); у отряда на карте духа стаи нет. */
@@ -232,7 +251,7 @@
     const me = $('me'); if (me) me.classList.add('mw');
     window.scrollTo(0, 0);
     let run2 = 0, an = null;
-    const kf = cut.map(function (p, i) { if (i) run2 += pdist(cut[i - 1], p); return { left: p.x + '%', top: p.y + '%', offset: Math.min(1, run2 / goal) }; });
+    const kf = cut.map(function (p, i) { if (i) run2 += pdist(cut[i - 1], p); return { x: p.x, y: p.y, offset: Math.min(1, run2 / goal) }; });
     kf[kf.length - 1].offset = 1;
     const fin = function () {
       if (!S.walk) return;
@@ -241,9 +260,9 @@
       $('mapv').classList.remove('walking');
       end(last, stopFrac ? null : at); done(!!stopFrac);
     };
-    S.walk = { skip: function () { if (S.trip) S.trip.skip = true; fin(); } };
+    S.walk = { skip: function () { if (S.trip) S.trip.skip = true; fin(); } }; barAhead();
     if (hurry) { fin(); return; }
-    if (me && me.animate && !tp.still) { an = me.animate(kf, { duration: ms, easing: 'linear', fill: 'forwards' }); an.onfinish = fin; requestAnimationFrame(mapFollowHero); }
+    if (me && me.animate && !tp.still) { an = mapWalk(me, kf, ms); an.onfinish = fin; }
     else setTimeout(fin, tp.still ? 1500 : 300);
   }
   /* Путь между зонами пешком (владелец 2026-12-23): по переходам LINKS (src/quests/zone-links.json) — кратчайший в ярдах.
@@ -289,26 +308,17 @@
   }
   /* Отправиться в зону с карты мира или кнопкой «Отправиться»: пешком до её главного места. */
   function travelZone(z) { travel(ZONES[z].entry, function () { renderMap(); zoneIntro(z); }); }
-  function legacyElwynnGoTake(k) {
+  function goTake(k) {
     const q = QUESTS[qIdx(k)];
     travel(q.t, function () { setQ(k, 1); questAcceptSound(); S.qsel = k; S.qopen = true; renderMap(); });
   }
-  function legacyElwynnGoTurn(k) {
+  function goTurn(k) {
     const q = QUESTS[qIdx(k)];
     travel(q.e || q.t, function () { turnIn(k); });
   }
-  const ELWYNN_STORY = {
-    key: 'ef_eagan', classicId: 5261, source: 'https://classicdb.ch/?quest=5261',
-    translation: 'working-ru',
-    offer: 'Иган Шкуродер ищет того, кто поохотится для него на волков. Это хорошая новость: в последнее время в Североземской долине их становится всё больше. Если тебе интересно, поговори с Иганом. Он сбоку от аббатства, слева.',
-    completion: 'Верно. Я ищу того, кто поохотится для меня на волков! Ты возьмёшься?'
-  };
   /* QUEST-07 (владелец, 27 ноября): задание показывается только карточкой квеста, отдельного окна диалога нет.
      Иган принимается и сдаётся обычными кнопками карточки, как остальные задания; лор — короткий пересказ в карточке (questStory). */
-  function elwynnStoryQuest() { return QUESTS.find(function(q) { return q.k === ELWYNN_STORY.key; }); }
-  function goTake(k) { return legacyElwynnGoTake(k); }
-  function goTurn(k) { return legacyElwynnGoTurn(k); }
   function goDo(k) {
     if (GATHER[k] && !(qState(k) === 1 && !questKillsDone(QUESTS[qIdx(k)]))) return elwynnGatherGo(k); /* бой и сбор вместе: сначала бой */
-    return legacyElwynnGoDo(k);
+    return goFight(k);
   }

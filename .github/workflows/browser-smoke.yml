@@ -10,19 +10,6 @@ on:
 permissions:
   contents: read
 jobs:
-  baseline:
-    name: Frozen baseline round-trip
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: 03d3f537e326718b1fdd769c8679a1fe66d03e55
-          path: baseline
-          persist-credentials: false
-      - run: python3 scripts/build_game.py --root baseline --check-original
   smoke:
     name: Current sources browser test
     runs-on: ubuntu-24.04

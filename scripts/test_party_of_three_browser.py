@@ -4,6 +4,7 @@ import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from lib_journal import pick_quest
+from browser_test_page import settle
 
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
@@ -44,11 +45,11 @@ with sync_playwright() as p:
         def enter(hr, who=None, low=(), **k):
             pg.evaluate(SEED, {'h': hr, 'k': KEY, 'who': who, 'low': list(low)}); come(**k)
         def fight(how, quest='hogger'):
-            pg.evaluate(HOOK, how); who() if pg.locator('#q-who').is_visible() else pick_quest(pg, quest); pg.locator('#q-fight').click(); done()
+            pg.evaluate(HOOK, how); who() if settle(pg).locator('#q-who').is_visible() else pick_quest(pg, quest); pg.locator('#q-fight').click(); done()
         def done():
             pg.locator('#result').wait_for(state='visible', timeout=60000); return pg.locator('#result').inner_text().replace('\xa0', ' ')
         def quest(k='hogger'):
-            if not pg.locator('#q-who').is_visible(): pick_quest(pg, k)
+            if not settle(pg).locator('#q-who').is_visible(): pick_quest(pg, k)
             return who().strip()
         def back():
             pg.locator('#back').click(); pg.locator('#w-map').wait_for(state='visible')
@@ -56,7 +57,7 @@ with sync_playwright() as p:
         def again(): # the same quest from the body
             back(); quest(); pg.locator('#q-fight').click()
         def shut():
-            if pg.locator('#qclose').is_visible(): pg.locator('#qclose').click()
+            if settle(pg).locator('#qclose').is_visible(): pg.locator('#qclose').click()
         def tab(t):
             shut(); pg.locator('#bnav [data-tab="%s"]' % t).click()
 

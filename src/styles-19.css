@@ -45,7 +45,7 @@
 .skillinfo-hint{color:#aeb4bd;font-size:11px;line-height:1.5;margin:6px 0}
 .skillinfo-ability:focus-visible,#skillinfo-dialog button:focus-visible{outline:2px solid #e0bc72;outline-offset:2px}
 #skillinfo-dialog { position:fixed; inset:0; width:calc(100% - 20px); max-width:660px; max-height:calc(100dvh - 20px); margin:auto; padding:0; font:15px/1.6 var(--ui-text); overflow:hidden; box-sizing:border-box; }
-#skillinfo-dialog[open]{display:flex!important;flex-direction:column!important}
+#skillinfo-dialog{flex-direction:column!important}#skillinfo-dialog[open]{display:flex!important}
 .skillinfo-modal-head{display:flex;align-items:start;justify-content:space-between;gap:10px;flex:none;padding:12px 14px;border-bottom:1px solid var(--line)}
 #skillinfo-dialog h2{font:400 clamp(20px,3.4dvh,26px)/1.2 var(--ui-title);margin:0;overflow-wrap:anywhere}
 

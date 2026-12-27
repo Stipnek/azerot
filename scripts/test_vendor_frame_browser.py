@@ -11,10 +11,10 @@ import threading
 import traceback
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, settle
 
 OUT = Path('test-results/vendor-frame-browser')
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{server.server_port}/index.html?testspeed=256'
@@ -110,7 +110,7 @@ def run(browser, label, viewport, money, stones):
             const hero={id:'vendor-frame',name:'Проверка рамки',race:'human',cls:'warrior',level:20,xpCurve:2,hxp:{me:Battle.xpAt(20)},
                 party:['me'],specs:{me:'arms'},items:{'1433':1,'1427':3,'2074':1,'4840':1,'2043':1,'10399':1},gear:{chest:1433},money,q:{},zone:'elwynn',at:'goldshire',
                 intro:{elwynn:1},starterKit:1,onboarding:false,tav:{st:stones,coll:{}}};
-            localStorage.setItem(key,JSON.stringify({chars:[hero],cur:hero.id,sound:false,compAll:false}));
+            localStorage.setItem(key,JSON.stringify({chars:[hero],cur:hero.id,hardcoreTold:true,sound:false,compAll:false}));
         }""", {'key': KEY, 'money': money, 'stones': stones})
         page.reload(wait_until='domcontentloaded')
         page.locator('#sel-enter').click()
@@ -119,7 +119,7 @@ def run(browser, label, viewport, money, stones):
         page.wait_for_selector('dialog.az-mf-dialog[open] .az-mf-item')
         for tab in ('equipment', 'food', 'sale'):
             page.locator(f'#vendor-tab-{tab}').click()
-            page.wait_for_selector(f'#vendor-tab-{tab}[aria-selected="true"]')
+            page.wait_for_selector(f'#vendor-tab-{tab}[aria-selected="true"]'); settle(page)
             box = page.locator('dialog.az-mf-dialog .az-mf-wrap').bounding_box()
             assert box['x'] >= -1 and box['y'] >= -1 and box['x'] + box['width'] <= viewport['width'] + 1 and box['y'] + box['height'] <= viewport['height'] + 1, (tab, box)
             money_el, = page.evaluate(PROBE, '.az-mf-money')

@@ -4,9 +4,9 @@ another one, no word is cut; the Horde is grey and only says that it is in devel
 on the hero screen; a hero made before the choice keeps the gallery of the class. Not covered: Safari, physical devices."""
 import functools, http.server, json, threading
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, settle
 
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 SIZES = [(320, 568), (384, 740), (430, 932), (740, 360), (568, 320)]
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -41,7 +41,7 @@ try:
             # the Horde: a grey card, a tap only opens the message
             horde = pg.locator('[data-faction=horde]'); assert horde.get_attribute('aria-disabled') == 'true'
             horde.tap(force=True); box = pg.locator('#cr-horde'); box.wait_for()
-            assert 'Орда пока недоступна' in box.inner_text(); box.locator('button').tap(); assert not box.is_visible()
+            assert 'Орда пока недоступна' in box.inner_text(); box.locator('button').tap(); assert not settle(pg).locator('#cr-horde').is_visible()
             pg.locator('#cr-go').tap(); look('class')
             assert not pg.locator('#cr-factions').is_visible()
             pg.locator('[data-crcls=mage]').tap(); pg.locator('#cr-go').tap(); look('look and name')

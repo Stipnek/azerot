@@ -8,11 +8,11 @@ import json
 import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-from browser_test_page import light_preview
+from browser_test_page import light_preview, settle
 
 OUT = Path('test-results/vendor-buyback-browser')
 OUT.mkdir(parents=True, exist_ok=True)
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 DATA = json.loads(Path('src/generated/quest-data.json').read_text(encoding='utf-8'))
 ITEMS, BAGS = DATA['items'], DATA['bags']
 JUNK = [i for i, d in ITEMS.items() if d['color'] == '#9d9d9d' and d['kind'] == 'misc' and d['price']][:14]
@@ -38,7 +38,7 @@ def vendor(pg, tab):
         pg.locator('#az-services-toggle').click()
         pg.locator('#az-services-menu button', has_text='Торговец').first.click()
     pg.locator('#vendor-tab-' + tab).click()
-    pg.wait_for_selector(f'#vendor-tab-{tab}[aria-selected="true"]')
+    pg.wait_for_selector(f'#vendor-tab-{tab}[aria-selected="true"]'); settle(pg)
 
 
 def tabs_fit(pg, viewport):

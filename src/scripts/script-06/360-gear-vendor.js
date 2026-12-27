@@ -95,13 +95,13 @@
     if(selected)state.sel=bagItemCount(h,selected)||selected.questItem?{id:selected.id}:{id:selected.id,key:gearWornKeys(h,selected)[0]}; /* открыть карточку вещи: в сумке или надетой */
     const rerender=()=>renderGearPanel(root,null,onChange);
     const commit=(fn,after)=>()=>{if(S.hero!==h)return;if(!fn())return;state.sel=after||null;const saved=save()===true;renderHero();if(onChange)onChange(saved);else rerender();};
-    const quest=worldQuestItems().filter(i=>inventoryCount(h.items,i.id)>0),bagGear=gearItems.filter(i=>bagItemCount(h,i)>0);
+    const quest=worldQuestItems().filter(i=>inventoryCount(h.items,i.id)>0),bagGear=gearItems.filter(i=>inventoryCount(h.items,i.id)>0&&bagItemCount(h,i)>0);
     let sel=state.sel,item=null;
     if(sel&&sel.id!=null){item=gearItems.find(i=>i.id===sel.id)||quest.find(i=>i.id===sel.id)||null;if(!item||!inventoryCount(h.items,item.id)||(sel.key&&h.gear?.[sel.key]!==item.id)||(!sel.key&&!item.questItem&&!bagItemCount(h,item)))sel=state.sel=null,item=null;}
     const fromBag=!!item&&!sel.key&&!item.questItem;
     const fitKeys=fromBag&&canEquipQuestGear(h,item)&&(item.requiredLevel||0)<=classicHeroLevel(h)?gearEquipKeys(h,item):[];
     const oldBag=root.querySelector('.az-cb-scroll'),scroll=oldBag?oldBag.scrollTop:0;
-    root.innerHTML='';const gv=document.createElement('div');gv.className='az-gv';root.append(gv);
+    const next=document.createElement('div'),old=root.querySelector('.az-gv');let gv=document.createElement('div');gv.className='az-gv'+(old&&old.classList.contains('side')?' side':'');if(old)gv.style.cssText=old.style.cssText;next.append(gv); /* собрать новое в стороне, показать разом */
     root.onclick=ev=>{if(state.sel&&!(ev.target.closest&&ev.target.closest('.az-cf-tip,.az-cf-slot,.az-cb-slot,.az-look-btn'))){state.sel=null;rerender();}};
     /* рамка персонажа */
     const wrap=document.createElement('div');wrap.className='az-cf-wrap';const cf=document.createElement('div');cf.className='az-cf';cf.setAttribute('role','group');cf.setAttribute('aria-label','Экипировка');
@@ -134,7 +134,7 @@
     }));
     /* подсказка */
     if(sel&&(item||sel.slot)){
-      const tip=document.createElement('div');tip.className='az-cf-tip';tip.setAttribute('role','dialog');
+      const tip=document.createElement('div');tip.className='az-cf-tip ui-tip';tip.dataset.tip=sel.id||sel.slot;tip.setAttribute('role','dialog');
       const line=(text,cls)=>{const p=document.createElement('span');if(cls)p.className=cls;if(String(text).includes('\t')){p.classList.add('row');const [a,b2]=String(text).split('\t');const x1=document.createElement('span'),x2=document.createElement('span');x1.textContent=a;x2.textContent=b2;p.append(x1,x2);}else p.textContent=text;tip.append(p);return p;};
       if(!item){const s=CF_SLOTS.find(x=>x.key===sel.slot);tip.setAttribute('aria-label',s.label);line(s.label,'').style.fontSize='16px';const fits=bagGear.filter(i=>gearEquipKeys(h,i).includes(sel.slot)&&canEquipQuestGear(h,i));line(fits.length?'В сумке: '+fits.map(i=>i.name).join(', '):'В сумке нет подходящих вещей','n');gv.append(tip);}
       else{
@@ -173,7 +173,7 @@
         gv.append(tip);
       }
     }
-    azGearFit(root);const bagBox=gv.querySelector('.az-cb-scroll');bagBox.scrollTop=scroll;if(selected)bagBox.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+    MOTION.patch(root,next);gv=root.querySelector('.az-gv');azGearFit(root);const bagBox=gv.querySelector('.az-cb-scroll');bagBox.scrollTop=scroll;if(selected)bagBox.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
     azTipPlace(gv);
   }
   /* Добыча и награда в уведомлении и в итогах (lootRowHtml, 310): касание вещи открывает её карточку, «Надеть» надевает сразу (владелец 2026-12-26: «нажимаешь на
@@ -206,7 +206,7 @@
     if(!S.hero)return;
     if(!vendorDialog){vendorDialog=document.createElement('dialog');vendorDialog.className='az-mf-dialog';document.body.append(vendorDialog);
       /* Владелец 2026-12-09: тап вне окошка товара (и вне ячейки товара) закрывает окошко. */
-      vendorDialog.addEventListener('click',function(ev){if(vendorTip!==null&&!(ev.target.closest&&ev.target.closest('.az-mf-tip,.az-mf-slot,.az-mf-filter'))){vendorTip=null;vendorRender(vendorDialog.querySelector('.az-mf-status')?.textContent||'');}});
+      vendorDialog.addEventListener('click',function(ev){if(vendorTip!==null&&!(ev.target.closest&&ev.target.closest('.az-mf-tip,.az-mf-item,.az-mf-filter'))){vendorTip=null;vendorRender(vendorDialog.querySelector('.az-mf-status')?.textContent||'');}});
       window.addEventListener('resize',function(){if(vendorDialog.open)vendorFit();});}
     const me=S.hero.vitals&&S.hero.vitals.who.me;if(me&&me.hp<LOW_HEALTH&&!mealSpare('health'))vendorTab='food'; /* мало здоровья и нечего есть (186, «К торговцу за едой») — сразу провизия */
     if(!vendorDialog.open)vendorDialog.showModal();vendorRender('');
@@ -261,10 +261,10 @@
   /* Владелец 2026-12-06: «у нас же есть в UI-репозитории, как окно вендора выглядит». Окно — MerchantFrame WoW 1.12: рамка 384×512 из текстур
      Gethe/wow-ui-textures (ELITE_FRAME.mf*), 10 предметов на страницу в 2 колонки (MerchantItemTemplate 153×44: ячейка UI-EmptySlot, плашка
      UI-Merchant-LabelSlots, название, цена), листание страниц, деньги внизу справа, вкладки под рамкой. Касание предмета — подсказка как в WoW с кнопкой. */
-  let vendorPage = {}, vendorTip = null, vendorQty = 0; /* vendorQty: сколько штук открытого стака продать; 0 — весь стак */
+  let vendorPage = {}, vendorNames = {}, vendorTip = null, vendorQty = 0; /* vendorQty: сколько штук открытого стака продать; 0 — весь стак */
   const MF_PER_PAGE = 10;
-  function vendorFit() {
-    const f = vendorDialog && vendorDialog.querySelector('.az-mf-wrap'); if (!f) return;
+  function vendorFit(box) {
+    const f = (box || vendorDialog) && (box || vendorDialog).querySelector('.az-mf-wrap'); if (!f) return;
     const sc = Math.max(0.6, Math.min(1.5, (window.innerWidth - 8) / 352, (window.innerHeight - 24) / 488));
     f.style.setProperty('--mf', sc);
   }
@@ -357,13 +357,13 @@
   }
   function vendorRender(message) {
     if (!S.hero) return;
-    vendorSaleRender(message);
-    const hero = S.hero, F = ELITE_FRAME, frame = vendorDialog.querySelector('.az-mf'), grid = frame.querySelector('.az-mf-items');
+    const fresh = vendorSaleRender(message); let tipY = 0;
+    const hero = S.hero, F = ELITE_FRAME, frame = fresh.querySelector('.az-mf'), grid = frame.querySelector('.az-mf-items');
     const rows = vendorStock(hero), perPage = vendorTab === 'buyback' ? BUYBACK_SLOTS : MF_PER_PAGE, pages = Math.max(1, Math.ceil(rows.length / perPage)), page = vendorPage[vendorTab] = Math.max(0, Math.min(pages - 1, vendorPage[vendorTab] || 0));
     rows.slice(page * perPage, page * perPage + perPage).forEach(function (row, n) {
       const x = 24 + (n % 2) * 165, y = 80 + Math.floor(n / 2) * 52, item = row.item, red = item && (item.requiredLevel > hLevel('me') || !vendorUsable(hero, item)) && row.act === 'buy', need = item && item.requiredLevel > 1 ? item.requiredLevel : 0;
       const mark = row.mark = row.better ? 'up' : gearMark(hero, item); /* только у видимых вещей */
-      const cell = document.createElement('div'); cell.className = 'az-mf-item'; cell.style.left = x + 'px'; cell.style.top = y + 'px';
+      const cell = document.createElement('label'); /* касание названия и цены — касание ячейки */ cell.className = 'az-mf-item'; cell.dataset.goods = row.key; cell.style.left = x + 'px'; cell.style.top = y + 'px';
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'az-mf-slot' + (red ? ' red' : ''); btn.setAttribute('aria-pressed', String(vendorTip === row.key));
       btn.setAttribute('aria-label', row.name + ', ' + moneyTxt(row.price) + (need ? ', требуется уровень ' + need : '') + (GEAR_MARK[mark] || '') + (red ? ', нельзя надеть' : ''));
       btn.innerHTML = row.item && row.item.icon ? azItemIconHtml(row.item) : row.icon ? '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="' + row.icon + '" fill="currentColor" stroke="#c9ab79"/></svg>' : '<span class="az-mf-gem" aria-hidden="true">' + gameIcon('stone') + '</span>';
@@ -373,10 +373,9 @@
       btn.onclick = function () { vendorTip = vendorTip === row.key ? null : row.key; vendorQty = 0; vendorRender(''); };
       cell.innerHTML = '<span class="az-mf-name" style="color:' + esc(row.color) + '">' + esc(row.name) + '</span><span class="az-mf-price">' + moneyHtml(row.price) + '</span>';
       cell.prepend(btn); grid.append(cell);
-      const nm = cell.querySelector('.az-mf-name'); /* длинное название Classic: шрифт меньше, пока строки не влезут в поле */
-      for (let px = 10; px >= 8 && nm.scrollHeight > nm.clientHeight; px--) nm.style.fontSize = px + 'px';
+      if (vendorNames[row.name]) cell.querySelector('.az-mf-name').style.fontSize = vendorNames[row.name];
       if (vendorTip === row.key) {
-        const tip = document.createElement('div'); tip.className = 'az-mf-tip'; tip.setAttribute('role', 'dialog'); tip.setAttribute('aria-label', row.name);
+        const tip = document.createElement('div'); tip.className = 'az-mf-tip ui-tip'; tip.dataset.tip = row.key; tip.setAttribute('role', 'dialog'); tip.setAttribute('aria-label', row.name);
         tip.innerHTML = vendorTipHtml(hero, row);
         const go = gearButton('', function () { vendorAct(hero, row); }); go.className = 'btn az-mf-btn';
         const qty = row.act === 'sell' ? sellQty(row) : 1;
@@ -392,13 +391,12 @@
         go.innerHTML = (row.act === 'sell' ? 'Продать' + (qty > 1 ? ' ' + qty + ' шт.' : '') + ' за ' : row.act === 'buyback' ? 'Выкупить за ' : 'Купить' + (row.count > 1 && row.act === 'buy' ? ' ' + row.count + ' шт.' : '') + ' за ') + moneyHtml(row.price * qty);
         go.disabled = vendorSavePending || (row.act !== 'sell' && S.money < row.price) || (row.act === 'buy' && !vendorUsable(hero, item));
         tip.append(go);
-        tip.style.left = (n % 2 ? 10 : 156) + 'px'; frame.append(tip); vendorFit(); /* высота кнопки зависит от масштаба окна */
-        tip.style.top = Math.max(4, Math.min(y, 484 - tip.offsetHeight)) + 'px'; /* рядом с ячейкой; кнопка внизу подсказки — в пределах окна (488) */
+        tip.style.left = (n % 2 ? 10 : 156) + 'px'; frame.append(tip); tipY = y;
       }
     });
     if (!rows.length) grid.innerHTML = '<p class="az-mf-empty">' + (vendorTab === 'sale' ? 'Продать нечего' : vendorTab === 'equipment' && vendorFilter.better ? 'Лучше надетого нет' : 'Пусто') + '</p>';
     const pg = frame.querySelector('.az-mf-page');
-    const prev = gearButton('', function () { vendorPage[vendorTab] = page - 1; vendorTip = null; vendorRender(''); }), next = gearButton('', function () { vendorPage[vendorTab] = page + 1; vendorTip = null; vendorRender(''); });
+    const prev = gearButton('', function () { vendorPage[vendorTab] = page - 1; vendorTip = null; vendorRender(''); MOTION.turn(vendorDialog.querySelector('.az-mf-items')); }), next = gearButton('', function () { vendorPage[vendorTab] = page + 1; vendorTip = null; vendorRender(''); MOTION.turn(vendorDialog.querySelector('.az-mf-items')); });
     prev.className = 'az-mf-pbtn prev'; next.className = 'az-mf-pbtn next'; prev.disabled = page <= 0; next.disabled = page >= pages - 1; prev.setAttribute('aria-label', 'Назад'); next.setAttribute('aria-label', 'Вперёд');
     prev.style.backgroundImage = 'url(' + (prev.disabled ? F.pagePrevOff : F.pagePrev) + '),url(' + F.pageBg + ')'; next.style.backgroundImage = 'url(' + (next.disabled ? F.pageNextOff : F.pageNext) + '),url(' + F.pageBg + ')';
     const pt = document.createElement('span'); pt.className = 'az-mf-ptext'; pt.textContent = 'Страница ' + (page + 1) + ' из ' + pages;
@@ -416,7 +414,12 @@
       const retry = gearButton('Повторить сохранение', function () { const ok = retryVendorSave(); vendorRender(ok ? 'Прогресс сохранён. Торговля доступна.' : 'Сохранение не удалось. Операция не повторялась.'); }); retry.className = 'btn az-mf-btn az-mf-retry'; frame.append(retry);
       frame.querySelectorAll('.az-mf-tip .az-mf-btn').forEach(function (b) { b.disabled = true; });
     }
-    vendorFit();
+    vendorFit(fresh); MOTION.patch(vendorDialog, fresh);
+    /* Длинное название Classic: шрифт меньше, пока строки не влезут в поле. Размер помнится, чтобы не мерить каждую отрисовку. */
+    const names = [...vendorDialog.querySelectorAll('.az-mf-name')].filter(function (nm) { return !(nm.textContent in vendorNames); }), fonts = document.fonts.status === 'loaded';
+    let long = names; for (let px = 10; px >= 8 && long.length; px--) { long = long.filter(function (nm) { return nm.scrollHeight > nm.clientHeight; }); long.forEach(function (nm) { nm.style.fontSize = px + 'px'; }); }
+    if (fonts) names.forEach(function (nm) { vendorNames[nm.textContent] = nm.style.fontSize; });
+    const tip = vendorDialog.querySelector('.az-mf-tip'); if (tip) tip.style.top = Math.max(4, Math.min(tipY, 484 - tip.offsetHeight)) + 'px'; /* рядом с ячейкой; кнопка внизу подсказки — в пределах окна (488) */
   }
   /* Строка отбора — на месте подсказки под страницами: список из десяти вещей не сокращается. */
   function vendorFilterRow(hero) {
@@ -439,9 +442,9 @@
   }
   function vendorSaleRender(message){
     /* Каркас окна; вкладки Снаряжение/Провизия/Продажа/Выкуп под рамкой, как вкладки «Торговец»/«Выкуп» в WoW. Продажа — vendorAct (vendorSavePending=!saved). */
-    const F=ELITE_FRAME,seller=vendorSeller();vendorDialog.setAttribute('aria-label',seller);
-    vendorDialog.innerHTML='<div class="az-mf-wrap"><div class="az-mf"><span class="az-mf-portrait" aria-hidden="true">' + gameIcon('coins') + '</span><strong class="az-mf-title">'+esc(seller)+'</strong><p class="az-mf-status" role="status"></p><div class="az-mf-items"></div><div class="az-mf-page"></div><p class="az-mf-hint"></p><span class="az-mf-left"></span><span class="az-mf-money"></span><div class="az-mf-tabs" role="tablist" aria-label="Раздел торговца"></div></div></div>';
-    const frame=vendorDialog.querySelector('.az-mf');
+    const F=ELITE_FRAME,seller=vendorSeller(),next=document.createElement('div');vendorDialog.setAttribute('aria-label',seller);
+    next.innerHTML='<div class="az-mf-wrap"><div class="az-mf"><span class="az-mf-portrait" aria-hidden="true">' + gameIcon('coins') + '</span><strong class="az-mf-title">'+esc(seller)+'</strong><p class="az-mf-status" role="status"></p><div class="az-mf-items"></div><div class="az-mf-page"></div><p class="az-mf-hint"></p><span class="az-mf-left"></span><span class="az-mf-money"></span><div class="az-mf-tabs" role="tablist" aria-label="Раздел торговца"></div></div></div>';
+    const frame=next.querySelector('.az-mf');
     frame.style.backgroundImage='url('+F.mfTL+'),url('+F.mfTR+'),url('+F.mfBL+'),url('+F.mfBR+')';
     const close=gearButton('',()=>vendorDialog.close());close.className='az-mf-close';close.setAttribute('aria-label','Закрыть');close.style.backgroundImage='url('+F.close+')';frame.append(close);
     frame.querySelector('.az-mf-status').textContent=message||'';
@@ -449,7 +452,7 @@
     frame.querySelector('.az-mf-money').innerHTML=moneyHtml(S.money);
     const tabs=frame.querySelector('.az-mf-tabs'); /* высота вкладки 32, но рамка текстуры кончается выше: внутри неактивной 2–23,7, активной 0–25,7 — поля .az-mf-tab ставят надпись посередине, у активной на 1 ниже */
     for(const entry of [['equipment','Снаряжение'],['food','Провизия'],['sale','Продажа'],['buyback','Выкуп']]){
-      const b=gearButton(entry[1],function(){vendorTab=entry[0];vendorTip=null;vendorRender('');});b.className='az-mf-tab';b.id='vendor-tab-'+entry[0];b.setAttribute('role','tab');b.setAttribute('aria-selected',String(vendorTab===entry[0]));
+      const b=gearButton(entry[1],function(){vendorTab=entry[0];vendorTip=null;vendorRender('');MOTION.turn(vendorDialog.querySelector('.az-mf-items'));});b.className='az-mf-tab';b.id='vendor-tab-'+entry[0];b.setAttribute('role','tab');b.setAttribute('aria-selected',String(vendorTab===entry[0]));
       b.style.backgroundImage='url('+(vendorTab===entry[0]?F.tabOn:F.tabOff)+')';tabs.append(b);
     }
     if(!document.getElementById('az-mf-css')){const css=document.createElement('style');css.id='az-mf-css';css.textContent=
@@ -472,7 +475,7 @@
       '.az-mf-btn{position:sticky;bottom:0;margin-top:6px;min-height:calc(44px/var(--mf));font-size:13px;white-space:nowrap}.az-mf-btn img{width:11px;height:11px}.az-mf-retry{position:absolute;left:110px;top:396px;z-index:6}.az-mf-junk{position:absolute;left:56px;width:240px;bottom:84px;margin:0;padding:0 6px}'+
       '.az-mf-qty{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.az-mf-qty button{flex:1;min-width:0;min-height:calc(44px/var(--mf));padding:0;font-size:13px}.az-mf-qn{order:-1;flex:1 0 100%;text-align:center;color:#fff}';
       document.head.append(css);}
-    frame.style.setProperty('--mf-slot','url('+F.mfSlot+')');frame.style.setProperty('--mf-label','url('+F.mfLabel+')');
+    frame.style.setProperty('--mf-slot','url('+F.mfSlot+')');frame.style.setProperty('--mf-label','url('+F.mfLabel+')');return next;
   }
   window.AzerotGear={render:renderGearPanel};
 

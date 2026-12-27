@@ -3,12 +3,9 @@
   'use strict';
   const B = window.Battle;
   const LIMIT = 5;
-  const ARMS_HERO_MODE = window.__AZEROT_ARMS_HERO__ === true;
-  const KEY = ARMS_HERO_MODE ? 'azeroth-arms-hero-v1' : 'azeroth-ab-setup-v5';
-  if (ARMS_HERO_MODE) {
-    // Copy once into an isolated test namespace; never write normal saves.
-    try { if (localStorage.getItem(KEY) === null) { const raw = localStorage.getItem('azeroth-ab-setup-v5'); if (raw !== null) localStorage.setItem(KEY, raw); } } catch (e) {}
-  }
+  const KEY = 'azeroth-arms-hero-v1';
+  /* Сохранение прежней игры (до режима героя) переносится один раз, само оно не меняется. */
+  try { if (localStorage.getItem(KEY) === null) { const raw = localStorage.getItem('azeroth-ab-setup-v5'); if (raw !== null) localStorage.setItem(KEY, raw); } } catch (e) {}
   /* Срез 1, шаг 1 (В94–В95): автокопия сохранения при смене сборки (3 последние на ключ), в «Ещё»: экспорт в файл, импорт из файла, вернуть копию.
      Копия: localStorage['azeroth-backup-<дата>'] = {v, key, build, at, why, data}; data — строка сохранения как есть. Сохранение ключа KEY не меняется до явного импорта/возврата. */
   const AZ_BK = (function () {

@@ -191,7 +191,7 @@
   /* Окно итогов: табличка на рамке, середина прокручивается, кнопки всегда внизу. */
   function resultShow(title, body, buttons) {
     $('result').innerHTML = '<h2 class="ui-title">' + title + '</h2><div class="res-body">' + body + '</div><div class="btns">' + buttons + '</div>';
-    $('result').hidden = false; vitalsRefresh($('result'));
+    $('result').hidden = false; fightOver(); vitalsRefresh($('result'));
     bindTail();
   }
 

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import threading
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, settle
 from lib_journal import pick_quest
 
 out=Path('results/party-quest-ui')
@@ -12,7 +12,7 @@ out.mkdir(parents=True,exist_ok=True)
 server=http.server.ThreadingHTTPServer(('127.0.0.1',8767),functools.partial(http.server.SimpleHTTPRequestHandler,directory=light_preview()))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 checks=[]
-key='azeroth-ab-setup-v5'
+key='azeroth-arms-hero-v1'
 def setup_script(owned=True):
     coll={
         'ghighcommon':{'cls':'warrior','sp':'prot','br':0,'r':0,'k':1,'n':'Common','race':'human'},
@@ -21,7 +21,7 @@ def setup_script(owned=True):
     } if owned else {}
     hxp={'me':10000 if owned else 0,**{k:0 if k=='glowlegend' else 10000 for k in coll}}
     hero={'id':'party-ui-test','name':'Проверка','race':'human','cls':'warrior','level':1,'hxp':hxp,'party':['me'],'specs':{'me':'prot',**{k:v['sp'] for k,v in coll.items()}},'tav':{'st':200 if owned else 0,'coll':coll},'q':{'ef_candles':1,'garrick':1,'kobold_camp':2,'hogger':2},'qprog':{'ef_candles':[2]},'zone':'elwynn','at':'goldshire','onboarding':False,'intro':{'elwynn':1},'items':{},'gear':{},'money':0}
-    saved={'chars':[hero],'cur':hero['id'],'compAll':False,'allQ':owned,'sound':False}
+    saved={'chars':[hero],'cur':hero['id'],'hardcoreTold':True,'compAll':False,'allQ':owned,'sound':False}
     return 'localStorage.setItem('+json.dumps(key)+','+json.dumps(json.dumps(saved,ensure_ascii=False))+');'
 def saved_hero(page):
     return page.evaluate('key=>{const s=JSON.parse(localStorage.getItem(key));return s.chars.find(h=>h.id===s.cur);}',key)
@@ -48,6 +48,7 @@ try:
                 page.locator('#bnav [data-tab="party"]').click()
                 page.locator('#slots [data-empty-slot="1"]').click()
                 picker=page.locator('.compbag-pick[open]')
+                picker.wait_for(); settle(page)
                 candidates=picker.locator('[data-candidate]')
                 assert candidates.evaluate_all('(nodes)=>nodes.map(n=>n.dataset.candidate)')==['ghighrare','ghighcommon','glowlegend']
                 assert picker.locator('[data-candidate="ghighrare"]').evaluate('(n)=>getComputedStyle(n).borderTopColor')=='rgb(0, 112, 221)'

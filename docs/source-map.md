@@ -28,13 +28,14 @@
 | Гибель отряда в подземелье: дух бежит ко входу, поход идёт дальше | правило Classic — `docs/evidence/dungeon-death-2026-12-26/README.md`; кладбища — строка выше | запись похода `hero.dungeon` и её чистка — `src/core/dungeon-run.js` (`B.dungeonRun`); гибель — `endRoom` (`run.left` — кто остался в комнате) в `script-05/180`; возвращение — `dungeonBack`, `dungeonResume`, `dungeonKeep` в `script-06/187`; экран — `runScreen`, `tailHtml` (`220`); замер — `sim_elite_damage.cjs --retries 20`; тесты `test_dungeon_run.cjs`, `test_dungeon_death_browser.py` |
 | Полёты на грифонах: точки, цены, пересадки, изгибы | база VMaNGOS и ручной список `scripts/data/classic-flight-paths.json` (цены `TaxiPath.dbc`), изгибы `scripts/data/classic-flight-curves.json` (`TaxiPathNode`) → `scripts/build_flight_paths.py` → `src/generated/flight-paths.json` | правило точки и путь — `src/core/flights.js` (`B.flights`), окно «Город» → «Полёты» — `script-06/308-flights.js` (`hero.flights`), полёт — `walkContinent` (200); тесты `test_flights.cjs`, `test_flights_browser.py` |
 | Аукцион: что продаётся, цены, торги (LOOT-02) | база VMaNGOS → `scripts/build_auction_goods.py` → `src/generated/auction-goods.json` (после `build_quest_data.py`); аукционист — поле `auctioneer` места в файле зоны | правила — `src/core/auction.js` (`B.auction`), окно «Город» → «Аукцион» — `script-06/365-auction.js` (`hero.auction`); замер дохода — `scripts/sim_auction_economy.cjs`; тесты `test_auction.cjs`, `test_auction_browser.py`; решения — [README](evidence/auction-2026-12-26/README.md) |
+| Движение окон и отклик на касание | `src/styles.css`, глава «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА», «Движение»; `src/core/motion.js`, `script-06/085-motion.js`; обновление окна без мигания — `MOTION.patch`, вкладки — `MOTION.turn`; замер — `scripts/measure_ui_motion.py`, проверки — `scripts/test_motion_browser.py`, `scripts/test_redraw_browser.py` |
 | Почта между своими героями; что персонально при получении | письма — `hero.mail` получателя; привязка — поля `bind` снимков вещей → `scripts/build_item_binds.py` → `src/generated/item-binds.json` (после `build_auction_goods.py`); ящики — места с `rest` | правила — `src/core/mail.js` (`MAIL`, `cleanMail` в `script-06/060`), окно «Город» → «Почта» — `script-06/366-mail.js`; что можно отдать — `tradeBag`, `tradeFree`, `tradePart` (`020`, общие с аукционом); дорога к ближайшему месту — `townOpen` (`362`); наследство удалённого — `inherit` (`250`); тесты `test_mail.cjs`, `test_mail_browser.py`; решения — [README](evidence/mail-2026-12-26/README.md) |
 | Числа Classic 1.12 (STAT-01): характеристики героев, существа врагов, формулы эмулятора | база MaNGOS Zero → `scripts/build_classic_data.py` (враги с `body: vmangos` — здоровье, урон и броня VMaNGOS: `--db <сокет>` → `scripts/data/vmangos-creature-body.json`; + связки врагов `scripts/data/classic-creatures.json`) → `src/generated/classic-stats.json`, `classic-creatures.json`, `classic-outfits.json` (комплекты спутников из `item_template`; выбранные вещи — `docs/evidence/classic-outfits.md`), `classic-resource-ranks.json` (Э4: ранги тренера умений воина на ярости — уровень, ярость, число ранга; тренер `npc_trainer` MaNGOS Zero, обучающее заклинание → ранг: снимок `scripts/data/classic-trainer-teach.json` из таблицы SpellEffect клиента Classic Era на wago.tools; движок: `resourceRank` в `script-05/060`, `rankHit` в `120`), `classic-cooldowns.json` (перезарядка и время произнесения Classic умений ярости и энергии; снимок `scripts/data/classic-resource-tooltips.json`, бюджет 6 с), длительности и эффекты заклинаний воина — снимок `scripts/data/classic-warrior-spell-misc.json` (SpellMisc/SpellDuration/SpellEffect клиента; поля `secs` и `weapon` рангов; Э4б в движке: часы секунд эффектов `effectSecs`/`effectsEnd`/`stunSecs` в `120`, крики `warriorShoutStart`/`demoShare`, `retaliate`, `bloodthirstHeal` в `220`, сила атаки существа `meleeAP` — `creatureInFight`), значение блока щитов — `scripts/data/classic-shield-block.json` (MaNGOS `item_template`), таланты воина Classic — снимок `scripts/data/classic-warrior-talents.json` (таблицы Talent/TalentTab клиента Classic Era + подсказки Wowhead; пока только для сверки, спецификация `docs/warrior-classic-spec.md`), `classic-spells.json` (ранги всех заклинаний с маной: `spell_chain` + снимок подсказок Wowhead `scripts/data/classic-spell-tooltips.json`); формулы — `src/core/classic-stats.js`; в движке с Э2 (`script-05/060`: `CLASSIC`, `CLASSIC_OUTFITS`, `CLASSIC_SPELLS`, `CLASSIC_SPELL_ANCHORS`, `CLASSIC_SPELL_PARTS`, `spellParts`, `manaCostOf`; часть ранга в бою — `spellPart` в `120`; дух — `manaRegenOf` в `225`); тесты `test_classic_stats.cjs`, `test_hero_classic.cjs`, `test_companion_outfit.cjs`, `test_spell_ranks.cjs` |
 | Эффекты умений в бою (рецепты, частицы) | `src/core/spell-fx.js` → `SKILL_FX`, показ — `script-06/150` |
-| Заклинания вне боя (телепорт мага, походный облик, воскрешения): книга и карта | `SKILL_OUTSIDE` в `script-05/140-skill-book.js`; карта — `script-06/280` (`teleport`, `walkMul`) |
+| Заклинания вне боя (телепорт мага, походный облик, воскрешения): книга и карта | `SKILL_OUTSIDE` в `script-05/140-skill-book.js`; карта — `script-06/280` (`teleportCities`, `teleport`, `walkMul`) |
 | Звук боя: удары по оружию, фон и музыка мест | `scripts/data/classic-battle-sounds.json`, оружие врагов — `scripts/build_creature_weapons.py` → `scripts/data/classic-creature-weapons.json`; встраивает `core_sources.py`; удары — `script-06/175` (`heldWeapon`, `blowLand`), фон и музыка — `script-03`, место — `soundPlace` в `280`. Новая зона или подземелье: строка в `AREA` `scripts/build_classic_battle_sounds.py` и имя в `zoneNames` `script-03`; без них падает `scripts/test_battle_sound_tables.cjs` |
 | Что такое враг (манекен, учебная цель) | `src/core/enemies.js` → `ENEMY_KIND` в движке, `Battle.enemyKind` снаружи |
-| **Общие детали интерфейса**: кнопка `.btn` (`.go` — главная), вкладка `.ui-tab`, крестик `.ui-close`, полоса `.ui-bar`, окно `.ui-win`, панель `.ui-panel` (и `.box`), карточка выбора `.ui-card` (`.ui-rare` — цвет редкости), окно задания на пергаменте `.ui-quest`, строка вещи `.ui-item-row`, стрелка на вещи `.ui-cmp` (`gearMark`, `script-06/020`: лучше или хуже надетой), знак на кнопке `.ui-sign`, флажок, ползунок, список, два шрифта (`--ui-text`, `--ui-title`) | глава «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» в `src/styles.css`; камень окон `--ui-wall` (темнее — `--ui-well`, страница — `--page`); текстуры 1.12 `src/assets/ui` (окно задания — `scripts/build_quest_window.py`, камень — `scripts/build_window_stone.py`) → резкие копии ×3 `src/assets/ui/sharp` (`scripts/sharpen_ui_textures.py`, тот же инструмент, что у карт; числа нарезки `border-image` — ×3) → `scripts/build_elite_frame.py` → переменные `--ui-*` в `script-06/130`; проверка `scripts/test_ui_parts.cjs`. Новое окно берёт эти классы, своих видов не заводит (PLAN, правило 16) |
+| **Общие детали интерфейса**: кнопка `.btn` (`.go` — главная), вкладка `.ui-tab`, крестик `.ui-close`, полоса `.ui-bar`, окно `.ui-win`, панель `.ui-panel` (и `.box`), карточка выбора `.ui-card` (`.ui-rare` — цвет редкости), окно задания на пергаменте `.ui-quest`, строка вещи `.ui-item-row`, стрелка на вещи `.ui-cmp` (`gearMark`, `script-06/020`: лучше или хуже надетой; правило `gearVerdict`, веса сил `FORCE_WORTH`, замер `scripts/sim_gear_verdict.cjs`), знак на кнопке `.ui-sign`, флажок, ползунок, список, два шрифта (`--ui-text`, `--ui-title`) | глава «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» в `src/styles.css`; камень окон `--ui-wall` (темнее — `--ui-well`, страница — `--page`); текстуры 1.12 `src/assets/ui` (окно задания — `scripts/build_quest_window.py`, камень — `scripts/build_window_stone.py`) → резкие копии ×3 `src/assets/ui/sharp` (`scripts/sharpen_ui_textures.py`, тот же инструмент, что у карт; числа нарезки `border-image` — ×3) → `scripts/build_elite_frame.py` → переменные `--ui-*` в `script-06/130`; проверка `scripts/test_ui_parts.cjs`. Новое окно берёт эти классы, своих видов не заводит (PLAN, правило 16) |
 | **Экран боя и итоги**: полоса каста, цель, портреты, карточка бойца, рамка босса, скорость, итоги боя и окно между комнатами | полоса каста героя `#cast` — `castBarStart`, `castFace`, цель (красное кольцо) — `heroAim`, свой герой — `meHero`, `isMine` (`130`), журнал — `addLine`, `renderLog`, `logHtml` (`150`), портреты по сторонам и единица размера `--u` — `portraitRows` (`130`), карточка — `showCard` (`230`), босс — `updateBoss` (`130`), скорость `S.speed` — `speedApply` (`230`), итоги — `resultShow` (`210`), вещи в итогах и при сдаче — `lootBoxHtml` (`310`), между комнатами — `220` |
 | **Окно талантов** | `script-06/330` (`TALENT_WINDOW_BEGIN`), данные — `scripts/build_talent_window.py`; значки — общие `src/assets/icons` |
 | **Раскладка для компьютера** (от 1000×600): карта и журнал рядом, «Герой» с экипировкой, описание умения сбоку, рассказ о народе и классе в панели создания, «Отряд» столбцом, окна в середине, рост на большом мониторе | глава «КОМПЬЮТЕР» в конце `styles-29.css` (`--pc` — во сколько раз крупнее); `PC_VIEW` в `script-06/320-nav.js`; `script-16` (`mount`), `script-06/340` (`bookSideShow`), `script-14` (`__skillinfoInline`), колесо — `280` (`mapZoomWire`); клавиши WoW — `script-06/325-keys.js`; проверка `scripts/test_desktop_layout_browser.py` |
@@ -141,24 +142,25 @@
 |---|---|---|---|---|---|
 | `000-boot-backup` | 1–111 | 10.4 | IIFE, B, KEY, автокопия сохранений AZ_BK | 060↓ 130↓ | 34 участкам |
 | `010-state-records` | 112–233 | 13.6 | ZONE_KEYS, S, расы, записи героев таверны, миграции опыта/таверны, имена | 000 130↓ | 32 участкам |
-| `020-quest-gear-inventory` | 234–349 | 10.0 | квестовые вещи, сумка, снаряжение, equipmentStats | 000 010 080↓ 180↓ 300↓ 350↓ 360↓ | 060 110 180 210 290 310 350 360 |
+| `020-quest-gear-inventory` | 234–349 | 10.0 | квестовые вещи (по номеру — gearById), сумка, снаряжение, equipmentStats, стрелки заранее (gearAhead, зовёт 362) | 000 010 080↓ 180↓ 300↓ 350↓ 360↓ | 060 110 180 210 290 310 350 360 |
 | `030-quest-progress` | 350–354 | 1.8 | прогресс целей квеста, prepareQuestEnemies, «Хардкор» (soloPack) | 000 010 060↓ 080↓ 260↓ 300↓ | 180 210 310 350 |
 | `040-spec-switch` | 355–499 | 13.3 | переключатель спека, каст 2 с, звук SPEC_SOUND | 000 010 050↓ 060↓ 070↓ 080↓ 100↓ 110↓ 130↓ 180↓ 300↓ 330↓ 340↓ | 070 110 180 330 |
-| `050-arms-hero` | 500–732 | 27.8 | ARMS_HERO_BEGIN…END: таланты/набор героя, панель героя | 000 010 060↓ 070↓ 080↓ 100↓ 130↓ 180↓ 320↓ | 9 участкам |
+| `050-arms-hero` | 500–732 | 27.8 | ARMS_HERO_BEGIN…END: таланты/набор героя | 000 010 060↓ 070↓ 080↓ 100↓ 130↓ 180↓ 320↓ | 9 участкам |
 | `055-hero-looks` | — | — | внешность героя: образы из галереи, поля сохранения `gender` и `look`; стоит до загрузки сохранений | 000 | 060 360 |
 | `060-starter-load-save` | 733–805 | 9.7 | стартовый комплект, cleanChar, загрузка, save() | 000 010 020 050 080↓ 140↓ | 22 участкам |
 | `070-party-spec-rules` | 806–871 | 5.3 | размер отряда, кто идёт на групповое задание (`battleParty`, `questParty`), hLevel, SPEC_LEVEL, SPEC15, окно выбора спека | 000 010 040 060 080↓ 180↓ 330↓ | 22 участкам |
 | `080-levels-helpers` | 872–939 | 4.6 | syncLevel, ежедневные уровни, $, esc, бейджи, encOf, зачистка подземелий | 000 010 070 | 34 участкам |
+| `085-motion` | — | — | движение, отклик и обновление окон: `MOTION` (`window.AzMotion`); расчёт — `src/core/motion.js`, вид — глава «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА», «Движение» | — | 110, 120, 186, 220, 230, 330–366, `script-14`, `script-16`, `src/entry/screen.js` |
 | `090-analytics-hold` | 940–1016 | 8.1 | аналитика отряда, удержание на экране «Отряд» | 000 010 070 080 100↓ 180↓ | 100 120 |
-| `100-icons-registry` | 1017–1166 | 23.9 | иконки, реестр ассетов, wowIcon, skillsHtml, pagerHtml | 000 010 050 070 080 090 | 21 участкам |
+| `100-icons-registry` | 1017–1166 | 23.9 | иконки, реестр ассетов, wowIcon, skillsHtml | 000 010 050 070 080 090 | 21 участкам |
 | `110-prep-roster` | 1167–1276 | 10.5 | характеристики героя, карточки, renderPrep | 000 010 020 040 050 070 080 100 180↓ 190↓ 270↓ | 9 участкам |
 | `120-candidate-picker` | 1277–1392 | 11.6 | подбор героев в слот (az*) | 000 010 060 070 080 090 100 110 180↓ 190↓ 220↓ 260↓ 320↓ 350↓ | 220 270 |
-| `130-battle-view` | 1393–1607 | 17.4 | questFight, состояние боя, токены, позиции, аггро, enrage (аура удалена в шаге 4а) | 000 010 070 080 100 150↓ 170↓ 240↓ 280↓ | 21 участкам |
-| `140-skill-bar` | 1608–1750 | 12.1 | SLICE1_SKILL_BAR, cleanSkillBars, renderSkillBar (barPaint меняет только изменившиеся ячейки) | 000 010 060 070 080 100 130 150↓ 180↓ | 060 170 180 210 |
+| `130-battle-view` | 1393–1607 | 17.4 | questFight, состояние боя, токены, позиции, замеры мест (place, placesOff, goes; раз в кадр — placesNow), полосы (fill), аггро, enrage (аура удалена в шаге 4а) | 000 010 070 080 100 150↓ 170↓ 240↓ 280↓ | 21 участкам |
+| `140-skill-bar` | 1608–1750 | 12.1 | SLICE1_SKILL_BAR, cleanSkillBars, renderSkillBar (меняет только изменившиеся ячейки — MOTION.patch; ничего не изменилось — barFade), barAhead (просчёт панелей заранее; зовут 220 и 280), barCompanions (панели спутников нового состава — уже в бою) | 000 010 060 070 080 100 130 150↓ 180↓ | 060 170 180 210 |
 | `150-battle-fx` | 1751–1908 | 11.8 | всплывающие числа, эффекты умений на канвасе (связь с `src/core/spell-fx.js`: playAction, fxDo, hpHold), approachStep, лог | 000 080 100 130 | 130 140 170 180 230 |
 | `155-battle-behind` | — | 5.0 | разбойник за спиной врага: goBehind/backHome, вид незаметности; облик друида на фигурке, кошка за спиной | 000 100 130 150 | 130 150 170 |
 | `160-battle-summary` | 1909–2000 | 8.1 | SLICE1_SUMMARY: итоги боя | 000 080 100 130 230↓ | 170 180 210 230 |
-| `170-battle-playback` | 2001–2115 | 8.9 | живой бой: playBattle (одни часы на всех, LIVE), applyEvents, части ходов heroTurnParts и foeTurnParts, telegraphOn | 000 080 100 130 140 150 160 210↓ | 130 180 190 230 250 |
+| `170-battle-playback` | 2001–2115 | 8.9 | живой бой: playBattle (одни часы на всех, LIVE; такт — вместе с кадром), applyEvents, части ходов heroTurnParts и foeTurnParts, telegraphOn | 000 080 100 130 140 150 160 210↓ | 130 180 190 230 250 |
 | `175-skill-sound` | — | 5.5 | звуки умений Classic: spellSound, soundHold (каст, канал), soundWarm; таблица `scripts/data/classic-spell-sounds.json` + `src/assets/audio/spells`, встраивает `core_sources.py` | 000 300 | 130 150 170 |
 | `182-class-choices` | — | — | выбор до боя: Контроль над разумом, стиль воина, подстраховка друида, аура паладина (`hero.prep`), пометка про нежить | 020 080 100 180 | 110 180 350 |
 | `184-consumable-slots` | — | — | ячейки расходников (`hero.slots`), окно сумки (`bagFrame`, 360), баффы на бои (`hero.buffs`), списание из сумки | 020 080 180 | 170 180 |
@@ -177,14 +179,14 @@
 | `250-create-select` | 3143–3399 | 24.3 | создание и выбор персонажа, enterWorld | 000 010 060 070 080 100 130 170 180 260↓ 280↓ 320↓ | 350 370 |
 | `260-world-content` | 3400–3598 | 100.0 | PLACES, ROADS, QUESTS, ZONES, Темнолесье, v56/v57 миграции | 000 010 060 080 110 190 270↓ 280↓ 300↓ 350↓ | 15 участкам |
 | `270-tavern-catalog` | 3599–3624 | 8.9 | v571: услуги, бесплатный призыв, каталог | 000 010 070 080 100 110 120 190 260 300↓ 320↓ 360↓ | 110 190 260 370 |
-| `280-zones-travel` | 3625–3817 | 17.9 | зоны, интро, Рыбья опасность, дороги, walkTo, путь между зонами worldRoute, crossZone, открытие мест exploreHere, travel, travelZone, goTake/goTurn/goDo | 000 010 060 070 080 100 130 220 260 290↓ 300↓ 310↓ 350↓ | 10 участкам |
+| `280-zones-travel` | 3625–3817 | 17.9 | зоны, интро, Рыбья опасность, дороги, walkTo, движение героя и камера в пути (mapWalk), путь между зонами worldRoute, crossZone, открытие мест exploreHere, travel, travelZone, goTake/goTurn/goDo | 000 010 060 070 080 100 130 220 260 290↓ 300↓ 310↓ 350↓ | 10 участкам |
 | `290-quest-story-gather` | 3818–4001 | 29.2 | пересказ квеста, сбор в Элвинне | 000 010 020 060 080 130 180 190 260 280 300↓ 310↓ 320↓ 350↓ | 280 310 350 |
 | `300-ambush-quest-state-xp` | 4002–4148 | 12.5 | засада, состояние квестов, деньги, giveXp, новый уровень, звуки | 000 010 060 070 080 130 180 260 280 340↓ | 16 участкам |
 | `305-stealth-travel` | — | 5.4 | путь разбойника в незаметности: тумблер, встреча на дороге (напасть, обокрасть, уйти) | 000 080 100 180 300 | 180 280 |
 | `307-rare-enemies` | — | 9.0 | редкие враги: метки карты (`rareMarks`, `rarePlace`), окно (`rareJournal`), дорога (`rareGo`), победа (`rareWon`), `cleanRares` | 010 020 060 100 130 180 260 280 300 | 060 210 350 |
 | `308-flights` | — | 7.4 | полёты: известные точки (`flightKnown`, `flightLearn`), окно (`flightOpen`), дорога до укротителя и полёт (`flightGo`, `flightTake`), `cleanFlights` | 010 060 100 189 190 200 260 280 290 300 320 | 060 270 280 |
 | `310-turn-in` | 4149–4221 | 8.2 | получения, turnIn | 000 010 020 030 060 080 190 260 290 300 320↓ 350↓ | 180 210 280 290 350 |
-| `320-nav` | 4222–4238 | 1.3 | navOff, battleShow, showWorld | 010 080 110 280 330↓ 340↓ 350↓ | 9 участкам |
+| `320-nav` | 4222–4238 | 1.3 | navOff, battleShow, showWorld; какой экран открыт — `data-screen` у `<html>` (screenIs), поверх боя карточка или итоги — `data-fight-over` (fightOver): стили смотрят на них вместо `body:has()` | 010 080 110 280 330↓ 340↓ 350↓ | 9 участкам |
 | `330-hero-tab` | 4239–4515 | 32.4 | герой: дерево, TALENT_WINDOW, SLICE1_STATS, renderHero | 000 010 040 050 060 070 080 100 110 130 180 190 340↓ | 040 070 320 340 360 |
 | `340-skill-book` | 4516–4660 | 13.6 | SLICE1_BOOK_TAB / SKILL_BOOK, клик по вкладке героя | 000 010 050 060 070 080 100 180 300 330 | 040 300 320 330 |
 | `350-head-map-journal-more` | 4661–4871 | 23.7 | renderHead, renderMap, журнал, «Ещё», полный экран | 000 010 020 030 050 060 070 080 100 110 130 180 190 200 250 260 280 290 300 310 320 360↓ | 9 участкам |
@@ -216,13 +218,13 @@
 | Участок | Тесты (якоря) |
 |---|---|
 | 05: весь движок через `loadEngine()` | `test_ability_progression*`, `test_arms_proto`, `test_arms_metadata`, `test_arms_save_missing`, `test_caster_range`, `test_class_tools`, `test_class_rules`, `test_early_classic`, `test_neutral_training*`, `test_skill_book_when`, `test_talent_window`, `test_warrior_talents`, `test_deadmines_loot`, `test_free_dungeon`, `test_quest_receipts`, `test_quest_text_counts`, `sim_*`, `lib_class_probe`, `audit_release_abilities` |
-| 06 `000`, `010` | `test_arms_hero` (`const ARMS_HERO_MODE =`, `/* Все зоны игры.`), `test_player_zero_stars`, `test_stone_drop` (`cleanTav`, `migrateTav`), `test_xp_curve` (`legacyXpToV2`, `cleanHxp`) |
+| 06 `000`, `010` | `test_arms_hero` (`const KEY =`, `/* Все зоны игры.`), `test_player_zero_stars`, `test_stone_drop` (`cleanTav`, `migrateTav`), `test_xp_curve` (`legacyXpToV2`, `cleanHxp`) |
 | 06 `020` | `test_inventory`, `test_world_drop`, `test_world_quest_inventory`, `test_vendor`, `test_quest_receipts` (`const gearItems=`, `inventoryCount`, `equipmentStats`, `hasMorbentsBane`) |
 | 06 `030` | `test_bal05_06_curves` (`prepareQuestEnemies`) |
 | 06 `040` | `test_spec_sound` (`specCastSound`, `specCastBar`) |
-| 06 `050` | `test_arms_hero`, `test_arms_companion_policy`, `test_arms_preview_reveal`, `test_arms_resize_environment` (`ARMS_HERO_BEGIN…END`), `test_arms_integrated_rules` (`armsHeroData`) |
+| 06 `050` | `test_arms_hero`, `test_arms_companion_policy` (`ARMS_HERO_BEGIN…END`), `test_arms_integrated_rules` (`armsHeroData`) |
 | 06 `070` | `test_auto_spec15` (`specPickDone`) |
-| 06 `100` | `test_ability_ui` (`skillsHtml`…`pagerHtml`), `test_arms_integrated_rules` (`integratedSkillsHtml`, `passivesOf`…) |
+| 06 `100` | `test_ability_ui` (`skillsHtml`), `test_arms_integrated_rules` (`integratedSkillsHtml`, `passivesOf`…) |
 | 06 `140` | `test_skill_bar` (`SLICE1_SKILL_BAR_*`) |
 | 06 `160` | `test_battle_summary` (`SLICE1_SUMMARY_*`) |
 | 06 `180` | `test_inventory`, `test_world_drop`, `test_world_quest_inventory`, `test_vendor`, `test_quest_receipts` , `test_deadmines_loot`, `test_free_dungeon` (`const dungeonRoomReceipts`) |
@@ -235,7 +237,6 @@
 | 06 `300` | `test_coin_display` (`Q_MARK`, `moneyParts`), `test_free_dungeon` (`giveXp`) |
 | 06 `310` | `test_quest_compact_receipt` (`azItemReceiptHtml`, `turnIn`), `test_world_drop`, `test_quest_receipts` (`questItemReceipt`), `test_free_dungeon` (`questRewardEncounter`) |
 | 06 `320` | `test_quest_receipts` (`navOff`) |
-| 06 `330` | `test_hero_tree_navigation.py` (`HERO_TREE_VIEW_*`) |
 | 06 `360` | `test_inventory_comparison`, `test_inventory_layout` (`azGearStatRows`, `renderGearPanel`, `azGearTypeCount`), `test_vendor` |
 | 06, много участков | `test_spec15_transition` вырезает 35 функций из `010`, `020`, `050`, `060`, `070`, `080`, `180` |
 
@@ -254,12 +255,10 @@
 
 | Файл | Что |
 |---|---|
-| `scripts/split_script_sources.py` (`read_source`) | чтение папки; поддержку `.parts` оставить для `--check-original` (замороженная `03d3f53`) |
+| `scripts/split_script_sources.py` (`read_source`) | чтение папки (старый формат `.parts` убран 2026-12-27) |
 | `scripts/lib_engine_load.cjs` | `engineSource('src/scripts/script-05.txt')` → склейка папки; сигнатуру не менять, тогда 33 вызова в тестах не трогаем |
 | `scripts/check_source_edits.py` | читать через `read_source`; проверять правила имён; `node --check` по склейке |
-| `scripts/build_arms_proto.py` | читает `script-05.txt` напрямую (см. §7, находка 1) |
-| `scripts/script_sources.py` (`verify`) | читает `script-NN.txt` напрямую; в CI не вызывается, но сломается |
-| `scripts/test_split_source_mirror.cjs` | проверяет механизм `.parts`; добавить проверку папки и правил имён |
+| `scripts/test_split_source_mirror.cjs` | проверка папки и правил имён |
 | докстроки `build_talent_window.py`, `build_spec_sound.py`, `build_level_sound.py` | ссылаются на `script-06.txt` (только текст) |
 | `CLAUDE.md`, `DEVELOPMENT.md`, `docs/reading-source.md`, памятка в `docs/slice-1-work-map.md` | «правка = правка нужного участка в `src/scripts/script-NN/`» |
 
@@ -269,9 +268,9 @@ Workflows менять не нужно: фильтры путей `src/scripts/*
 
 ## 7. Попутные находки (не исправлены, нужно решение)
 
-1. **Подтверждено: `preview/arms-proto.html` не запускается.** `build_arms_proto.py` читает `script-05.txt` без `inline_core`, в странице остаётся `__AZEROT_CORE_ABILITY_PROGRESSION__`. Ошибки в Chromium: `__AZEROT_CORE_ABILITY_PROGRESSION__ is not defined`, затем `Cannot read properties of undefined (reading 'armsProto')`. Ошибка старая: на `36dd2e2` (до этапа 2) сборщик даёт файл с тем же SHA `258dda08…`. Прототип не публикуется и в CI не собирается (его вызывает только `build_classic_art_preview.py`). Исправление — одна строка (`inline_core`), но оно меняет вывод прототипа. Сделать в шаге 2 вместе с переходом на `read_source` или отдельно?
+1. Прототип `preview/arms-proto.html` не запускался; удалён 2026-12-27.
 2. **Устаревшие цифры в промпте:** «script-06 1 МБ» → 633 КБ (§1).
-3. **`test_split_source_mirror`** проверяет механизм `.parts`, которым после этапа 2 не пользуется ни один файл. Тест остаётся полезным, только если нарезка шага 2 будет использовать тот же читатель.
+3. `test_split_source_mirror`: старый формат `.parts` убран 2026-12-27, тест проверяет папки частей.
 
 ## 8. Вопросы владельцу
 
@@ -286,13 +285,13 @@ Workflows менять не нужно: фильтры путей `src/scripts/*
 1. Границы — как в таблицах (26 + 38). Мелкие файлы проще читать и править; укрупнить можно позже без изменения сборки.
 2. Расширение `.js`.
 3. Длинные строки данных — отдельным PR после нарезки, байты сборки те же.
-4. `arms-proto.html` починить в шаге 2: `build_arms_proto.py` всё равно переводится на `read_source`, туда же добавить `inline_core`. Прототип не публикуется, на игру не влияет.
+4. `arms-proto.html` и `build_arms_proto.py` удалены 2026-12-27 (решение владельца).
 
 ## 8б. Шаг 2 сделан (2026-12-04)
 
 `script-05.txt` заменён папкой `src/scripts/script-05/` (26 частей по таблице §3, имена как в таблице + `.js`). Склейка частей байт в байт равна прежнему файлу (SHA256 `be30c1c5…`), отпечатки сборки те же. Читатели: `split_script_sources.read_source` и `lib_engine_load.readSource` (одни правила; `test_split_source_mirror` сверяет их между собой и проверяет отказы). `check_source_edits.py` читает через `read_source` и ищет манифесты и в подпапках. `build_arms_proto.py` читает через `read_source` и встраивает ядро: находка 1 исправлена, прототип открывается без ошибок.
 
-Ещё одна старая находка: `python3 scripts/script_sources.py` (проверка шаблона против `game-1/2.txt`) падает «Rebuilt HTML differs from original» и на чистом `096c463`. В CI не вызывается. Читатель в нём переведён на `read_source`, сама проверка не чинилась.
+`scripts/script_sources.py` и сверка шаблона с `game-1/2.txt` удалены 2026-12-27 вместе с самой ноябрьской сборкой.
 
 ## 8в. Шаг 3 сделан (2026-12-04)
 

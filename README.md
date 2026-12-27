@@ -8,7 +8,7 @@ The game was previously named Azerot / Азерот. The repository name, site a
 
 Pocket Azeroth is a non-commercial hobby fan project made for fun. It is not affiliated with, endorsed or sponsored by Blizzard Entertainment. World of Warcraft, Warcraft, Azeroth and related names, characters, quest texts and artwork are trademarks or copyrighted material of Blizzard Entertainment, Inc.
 
-The repository has no licence file. No licence is granted for third-party material, including Blizzard textures and names (see the NOTICE.md inside `classic-original-art-*/` and `src/assets/ui/`), referenced quest data, music, sounds or icons. If a rights holder asks, the affected material will be changed or removed.
+The repository has no licence file. No licence is granted for third-party material, including Blizzard textures and names (see the NOTICE.md files inside `src/assets/*/`), referenced quest data, music, sounds or icons. If a rights holder asks, the affected material will be changed or removed.
 
 Некоммерческий фан-проект «для души». Не связан с Blizzard Entertainment и не одобрен ею. Права на World of Warcraft, названия, тексты и графику Blizzard принадлежат Blizzard Entertainment, Inc. Лицензии на сторонние материалы нет; по запросу правообладателя материалы будут переделаны или удалены.
 

@@ -75,7 +75,7 @@ assert.deepEqual(plain(historical.heroes[0].skills),plain(P.kit(15,{})));
 const source=load.source('src/scripts/script-06.txt');
 function fn(name){const start=source.indexOf('  function '+name+'(');assert.ok(start>=0,name);let depth=0,quote=null,escaped=false;for(let i=source.indexOf('{',start);i<source.length;i++){const c=source[i];if(quote){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c===quote)quote=null;continue;}if(c==='"'||c==="'"){quote=c;continue;}if(c==='{')depth++;if(c==='}'&&--depth===0)return source.slice(start,i+1);}throw Error(name);}
 const S={hero:{armsTalents:{}}};
-const context=vm.createContext({B,S,ARMS_HERO_MODE:true,SPEC_LEVEL:10,openSk:{},esc:x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),wowIcon:()=>''});
+const context=vm.createContext({B,S,SPEC_LEVEL:10,openSk:{},esc:x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),wowIcon:()=>''});
 vm.runInContext(['armsHeroData','integratedSkillsHtml','skillsHtml','passivesOf','integratedUnitPassives','integratedRageText'].map(fn).join('\n'),context);
 for(const level of [1,14,15,19,20,23,24,29,30])for(const isMain of [false,true]){
  const html=vm.runInContext("skillsHtml('warrior',B.CLASSES.warrior.specs.arms,B.CLASSES.warrior,"+isMain+','+level+')',context);

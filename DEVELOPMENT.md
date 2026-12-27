@@ -18,7 +18,7 @@ Historical requirements from the previous guide remain available in [its checkpo
 - Preserve hashed resources, approved artwork, stable internal identifiers and save keys.
 - `scripts/build_game.py` builds `preview/index.html` without publishing.
 - `scripts/build_entry_preview.py` builds the separate entry preview.
-- `scripts/build_combined_preview.py` builds the combined entry/hero candidate used by the release workflow and moves its embedded files into `preview/assets/` (serve the `preview/` folder, not the HTML file alone). `preview/index.html` and `arms-hero.html` stay self-contained.
+- `scripts/build_combined_preview.py` builds the combined entry/hero candidate used by the release workflow and moves its embedded files into `preview/assets/` (serve the `preview/` folder, not the HTML file alone). `preview/index.html` stays self-contained: the same game without the entry screen (the old ordinary mode was removed on 2026-12-27).
 
 Run from repository root:
 
@@ -101,7 +101,7 @@ The old assertion that production does not build from `src/` is obsolete. Root h
 
 ## Validation and reporting
 
-Distinguish frozen-baseline round-trip, ordinary startup smoke, subsystem regressions, combined-candidate checks, deployment and live acceptance. Run targeted tests for the affected system; inspect actual results, failures and skips. Do not report proposed tests as executed. Chromium emulation is not physical-phone or Safari acceptance. Seeded isolated-save tests are not a full production-save migration audit.
+Distinguish ordinary startup smoke, subsystem regressions, combined-candidate checks, deployment and live acceptance. Run targeted tests for the affected system; inspect actual results, failures and skips. Do not report proposed tests as executed. Chromium emulation is not physical-phone or Safari acceptance. Seeded isolated-save tests are not a full production-save migration audit.
 
 For each change report source revision, files changed, tests actually run, CI result, deployment evidence and remaining acceptance. No background execution or monitoring between chat turns is implied.
 

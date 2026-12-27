@@ -46,23 +46,22 @@
     return c.specs[selected] ? selected : c.def;
   }
   function canSpecialize(k) {
-    return !!B.CLASSES[clsOf(k)] && (hLevel(k) >= SPEC_LEVEL || (!ARMS_HERO_MODE && S.allSpecs));
+    return !!B.CLASSES[clsOf(k)] && hLevel(k) >= SPEC_LEVEL;
   }
   /* SPEC15_END */
-  /* стартовый путь до SPEC_LEVEL: воин — Защита, друид — Баланс (начинает заклинателем, облик медведя на 10 уровне), остальные — первый боец. */
-  function startSpec(cls) { return cls === 'warrior' ? 'prot' : cls === 'druid' ? 'balance' : ddSpec(cls); }
+  /* стартовый путь до SPEC_LEVEL: друид — Баланс (начинает заклинателем, облик медведя на 10 уровне), остальные — первый боец. */
+  function startSpec(cls) { return cls === 'druid' ? 'balance' : ddSpec(cls); }
   function effectiveSpec(c) {
     const sp = c && c.specs && c.specs.me, cl = c && B.CLASSES[c.cls];
     if (!cl) return null;
-    const level = ARMS_HERO_MODE && c.hxp && Number.isFinite(c.hxp.me) ? B.levelOf(c.hxp.me) : c.level;
-    if (ARMS_HERO_MODE && level < SPEC_LEVEL) return null;
-    if (!ARMS_HERO_MODE && level < SPEC_LEVEL && !S.allSpecs) return startSpec(c.cls);
+    const level = c.hxp && Number.isFinite(c.hxp.me) ? B.levelOf(c.hxp.me) : c.level;
+    if (level < SPEC_LEVEL) return null;
     return sp && cl.specs[sp] ? sp : cl.def;
   }
   /* SPEC_PICK (шаг 3б, владелец 2026-12-03): на 10 уровне — окно выбора специализации (вместо случайного autoSpec15). Смена потом — бесплатно, переключателем. */
   function specPickNeeded() {
     const a = S.hero && S.hero.autoSpec15;
-    return !!(ARMS_HERO_MODE && S.hero && S.main && a && a.version === 1 && a.chosen === null && hLevel('me') >= SPEC_LEVEL && Object.keys(B.CLASSES[S.main].specs).length);
+    return !!(S.hero && S.main && a && a.version === 1 && a.chosen === null && hLevel('me') >= SPEC_LEVEL && Object.keys(B.CLASSES[S.main].specs).length);
   }
   function specPickKeys() {
     const c = B.CLASSES[S.main], order = specTreeOrder().filter(function (k) { return c.specs[k]; });
@@ -75,7 +74,7 @@
     specSelectorStyle();
     let el = $('az-specpick');
     if (!el) {
-      el = document.createElement('div'); el.id = 'az-specpick'; document.body.appendChild(el);
+      el = document.createElement('div'); el.id = 'az-specpick'; el.className = 'ui-over'; el.hidden = true; document.body.appendChild(el);
       const s = document.createElement('style'); s.textContent = '#az-specpick{position:fixed;inset:0;z-index:92;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}#az-specpick[hidden]{display:none}#az-specpick .az-ns-in{max-width:420px;width:100%}#az-specpick .az-spec-cards{grid-template-columns:repeat(var(--az-spec-n,3),minmax(0,1fr))}#az-specpick .az-spec-card{min-height:96px}'; el.appendChild(s);
       el.addEventListener('click', function (ev) { const b = ev.target.closest && ev.target.closest('[data-spec-first]'); if (b) specPickDone(b.dataset.specFirst); });
     }

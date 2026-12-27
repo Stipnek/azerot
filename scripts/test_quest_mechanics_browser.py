@@ -13,7 +13,7 @@ from browser_test_page import page_dir  # instrumented page served from disk, no
 
 OUT = Path('test-results/quest-mechanics')
 OUT.mkdir(parents=True, exist_ok=True)
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
 anchor = '  if (S.chars.length) showSelect(); else openCreate();'
 assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
@@ -35,13 +35,13 @@ hook = r'''
     note: function(){const n=document.querySelector('#map .az-gather-note');return n?n.textContent:'';},
     cleared: function(k){return elwynnGatherState(k).cleared;},
     info: function(k){const C=GATHER[k]?elwynnGatherCfg(k):null,g=C?elwynnGatherState(k):{};return {state:qState(k),have:C?elwynnGatherHave(k):0,count:C&&C.count,nodes:C?elwynnGatherNodes(k):[],pending:g.pending,at:S.hero.at,walking:!!S.walk,busy:!!S.gatherBusy,battle:!$('battle').hidden,item:C&&C.item,text:B.ENCOUNTERS[k].text,places:C?C.nodes.map(n=>n.at):[],bag:worldQuestItems().map(i=>i.id)};},
-    saved: function(k){const o=JSON.parse(localStorage.getItem('azeroth-ab-setup-v5'));const h=o.chars.find(c=>c.id===o.cur);return {q:h.q[k]||0,items:h.items||{}};},
+    saved: function(k){const o=JSON.parse(localStorage.getItem('azeroth-arms-hero-v1'));const h=o.chars.find(c=>c.id===o.cur);return {q:h.q[k]||0,items:h.items||{}};},
     go: function(k){goDo(k);}, turn: function(k){goTurn(k);},
     click: function(i,k){elwynnGatherClick(i,k);},
     roll: function(v){window.__AZ_GATHER_ROLL=v;},
     kills: function(k){const q=QUESTS[qIdx(k)];S.hero.qprog[k]=q.goals.map(g=>g.count);save();renderMap();return questKillsDone(q)&&!questGoalsDone(q);},
     fight: function(){return st&&!$('battle').hidden?{amb:!!S.amb,questK:st.questK||null}:null;},
-    midTurn: function(){const e=st.enemies.find(x=>x.hp>0),v={};paused=true;clearTimeout(timer);st.heroes.concat(st.pets,st.enemies).forEach(u=>{v[u.id]=u.hp;});v[e.id]=Math.floor(e.maxHp/2);hpView=v;updateTokens();openCard(e.id);const b=document.querySelector('#card .az-card-bar.hp'),r={shown:v[e.id],card:+b.getAttribute('aria-valuenow'),computed:e.hp,over:parseFloat(toks[e.id].hp.style.width),bar:parseFloat(b.querySelector('i').style.width)};closeCard();hpView=null;return r;},
+    midTurn: function(){const e=st.enemies.find(x=>x.hp>0),v={};paused=true;clearTimeout(timer);st.heroes.concat(st.pets,st.enemies).forEach(u=>{v[u.id]=u.hp;});v[e.id]=Math.floor(e.maxHp/2);hpView=v;updateTokens();openCard(e.id);const b=document.querySelector('#card .az-card-bar.hp'),r={shown:v[e.id],card:+b.getAttribute('aria-valuenow'),computed:e.hp,over:100*/scaleX\(([\d.]+)/.exec(toks[e.id].hp.style.transform)[1],bar:parseFloat(b.querySelector('i').style.width)};closeCard();hpView=null;return r;},
     leave: function(){st.over=true;st.result='lose';toPrep();},
     endBattle: function(win){if(!st)throw Error('no battle');st.over=true;st.result=win?'win':'lose';toPrep();},
     xp: function(){return S.hero.hxp.me;},
@@ -51,7 +51,7 @@ hook = r'''
 html = html.replace(anchor, hook + anchor, 1)
 COLL = {'gtestpriest':{'cls':'priest','sp':'holy','br':0,'r':0,'k':1,'n':'Лекарь','race':'human'},'gtestrogue':{'cls':'rogue','sp':'combat','br':0,'r':0,'k':1,'n':'Разбойник','race':'human'}}  # companions for the group guards
 hero = {'id':'qm-browser','name':'Проводник','race':'human','cls':'warrior','level':25,'xpCurve':2,'hxp':{'me':330000,'gtestpriest':330000,'gtestrogue':330000},'party':['me','gtestpriest','gtestrogue'],'specs':{'me':'prot','gtestpriest':'holy','gtestrogue':'combat'},'tav':{'st':0,'coll':COLL},'q':{'tutorial_team':3},'qprog':{},'zone':'elwynn','at':'goldshire','onboarding':False,'intro':{'elwynn':1,'westfall':1,'redridge':1,'wetlands':1},'items':{},'gear':{},'money':0}
-saved = {'chars':[hero],'cur':hero['id'],'compAll':False,'allQ':False,'sound':False}
+saved = {'chars':[hero],'cur':hero['id'],'hardcoreTold':True,'compAll':False,'allQ':False,'sound':False}
 server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=page_dir(html)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)

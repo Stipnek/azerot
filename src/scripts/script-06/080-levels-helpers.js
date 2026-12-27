@@ -2,9 +2,6 @@
     if (S.hero && S.main) {
       if (!S.specs.me || !B.CLASSES[S.main].specs[S.specs.me]) S.specs.me = B.CLASSES[S.main].def;
       S.level = hLevel('me');
-      const auto = S.hero.autoSpec15;
-      /* Шаг 3б: случайного спека больше нет — на 10 игрок выбирает его в окне (specPickShow: после «Нового уровня» и при входе в мир). */
-      if (!ARMS_HERO_MODE && S.level < SPEC_LEVEL && !S.allSpecs) S.specs.me = startSpec(S.main);
     }
   }
 

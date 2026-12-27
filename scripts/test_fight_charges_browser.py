@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 from browser_test_page import light_preview
 
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/fight-charges-browser')
 OUT.mkdir(parents=True, exist_ok=True)
 hero = {'id': 'charges-browser', 'name': 'Заряды', 'race': 'human', 'cls': 'paladin', 'level': 40, 'xpCurve': 2, 'hxp': {'me': 499000},
@@ -30,7 +30,7 @@ try:
             pg.route('https://**/*', lambda r: r.abort())
             pg.goto(url, wait_until='domcontentloaded', timeout=90000)
             pg.wait_for_function('!!window.Battle')
-            pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
+            pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='domcontentloaded'); pg.locator('#sel-enter').click(timeout=30000)
             pg.locator('#bnav [data-tab="party"]').click()
             pg.locator('#az-charges .az-charge-ic').first.wait_for(state='visible', timeout=20000)

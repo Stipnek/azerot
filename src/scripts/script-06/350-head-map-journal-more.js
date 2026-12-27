@@ -1,6 +1,6 @@
   function renderHead() {
     const c = S.hero; if (!c) { $('w-head').innerHTML = ''; return; }
-    $('w-head').innerHTML = '<b style="--cc: var(--c-' + c.cls + ')">' + esc(c.name) + '</b><span>' + S.level + ' ур. · ' + esc(RACES[c.race].name) + ', ' + esc(B.CLASSES[c.cls].name) + '</span><span>Деньги: ' + moneyHtml(S.money) + '</span>' + (c.res ? '<span>Ресурсы: ' + c.res + '</span>' : '') + (function () { const tv0 = tavOf(); return tv0 ? '<span>' + gameIcon('stone') + ' Камни призыва: ' + tv0.st + '</span>' : ''; })() + vitalsHtml('head') + xpBarHtml(); vitalsRefresh($('w-head'));
+    MOTION.patch($('w-head'), '<b style="--cc: var(--c-' + c.cls + ')">' + esc(c.name) + '</b><span>' + S.level + ' ур. · ' + esc(RACES[c.race].name) + ', ' + esc(B.CLASSES[c.cls].name) + '</span><span>Деньги: ' + moneyHtml(S.money) + '</span>' + (c.res ? '<span>Ресурсы: ' + c.res + '</span>' : '') + (function () { const tv0 = tavOf(); return tv0 ? '<span>' + gameIcon('stone') + ' Камни призыва: ' + tv0.st + '</span>' : ''; })() + vitalsHtml('head') + xpBarHtml()); vitalsRefresh($('w-head'));
   }
   __AZEROT_CORE_WORLD_MAPS__
   const MAP_SVG = '';
@@ -44,13 +44,13 @@
     vis.forEach(function (q) { if(isDungeon(q.k)||q.dungeon&&qState(q.k)===1)return;/* на входе стоит значок подземелья (220) */ const p = qPlace(q); (byPl[p] = byPl[p] || []).push(q); });
     const selQ = vis.find(function (q) { return q.k === S.qsel; });
     const selPl = S.qopen && !S.rare ? (S.hub || (selQ ? qPlace(selQ) : null)) : null;
-    $('map').innerHTML = MAP_SVG + towns + Object.keys(byPl).map(function (pl) {
+    MOTION.patch($('map'), MAP_SVG + towns + Object.keys(byPl).map(function (pl) {
       const L = byPl[pl], p = PLACES[pl], sts = L.map(function (q) { return qState(q.k); });
       const s = sts.indexOf(2) !== -1 ? 2 : sts.indexOf(0) !== -1 ? 0 : sts.indexOf(1) !== -1 ? 1 : 3;
       const cls = ['avail', 'taken', 'done', 'turned'][s] + (L.some(function (q) { return encOf(q.k).size > 1; }) ? ' grp' : '') + (p.x < 22 ? ' lft' : p.x > 78 ? ' rgt' : '');
       const nm = L.length === 1 ? encOf(L[0].k).name : p.name + ': ' + qCount(L.length);
       return '<button class="qn ' + cls + '" style="left: ' + p.x + '%; top: ' + p.y + '%" data-pl="' + pl + '"' + (L.length === 1 ? ' data-q="' + L[0].k + '"' : '') + ' aria-pressed="' + (selPl === pl) + '" aria-label="' + esc(p.name + '. ' + (L.length === 1 ? encOf(L[0].k).name + ': ' + Q_WORD[sts[0]] : qCount(L.length))) + '"><span class="mk" aria-hidden="true">' + Q_MARK[s] + (cls.indexOf(' grp') !== -1 ? '<span class="grpb">' + gameIcon('group') + '</span>' : '') + '</span>' + (L.length > 1 ? '<span class="cnt" aria-hidden="true">' + L.length + '</span>' : '') + '<span class="nmx">' + esc(nm) + '</span></button>';
-    }).join('') + polyBtn() + rareMarks() + meHtml();
+    }).join('') + polyBtn() + rareMarks() + meHtml());
     const jgo = function (q) { /* куда идти в другой зоне: сдать — когда всё сделано или осталось только поговорить */
       const p = PLACES[qPlace(q)], turn = qState(q.k) === 2 || encOf(q.k).type === 'talk' && !GATHER[q.k] && (q.e || q.d) === q.d;
       return '<small>' + (turn ? 'Сдать: ' : 'Выполнить: ') + esc(p.name + ', ' + ZONES[p.z].name) + '</small>';
@@ -65,7 +65,7 @@
     const jgrp = jvis.filter(function (q) { return !q.tutorial && encOf(q.k).size > 1; }).sort(jsort);
     const jkeep = $('jl').scrollTop;
     $('jhandle').textContent = 'Журнал заданий · ' + jorder.length;
-    $('jl').innerHTML = (jtrain.length ? '<div class="jgh">Обучение</div>' + jtrain.map(jrow).join('') : '') + jsolo.map(jrow).join('') + (jgrp.length ? '<div class="jgh">Групповые квесты</div>' + jgrp.map(jrow).join('') : '') + (jaway.length ? '<div class="jgh">В других зонах</div>' + jaway.map(jrow).join('') : '');
+    MOTION.patch($('jl'), (jtrain.length ? '<div class="jgh">Обучение</div>' + jtrain.map(jrow).join('') : '') + jsolo.map(jrow).join('') + (jgrp.length ? '<div class="jgh">Групповые квесты</div>' + jgrp.map(jrow).join('') : '') + (jaway.length ? '<div class="jgh">В других зонах</div>' + jaway.map(jrow).join('') : ''), '.jq');
     $('jl').scrollTop = jkeep;
     const jsel = $('jl').querySelector('[aria-pressed="true"]');
     if (jsel && (jsel.offsetTop < jkeep || jsel.offsetTop + jsel.offsetHeight > jkeep + $('jl').clientHeight)) $('jl').scrollTop = Math.max(0, jsel.offsetTop - ($('jl').clientHeight - jsel.offsetHeight) / 2);
@@ -149,7 +149,9 @@
     if (S.walk) { if (ev.target.closest('[data-walkskip]')) S.walk.skip(); return; } /* касание карты в пути — не пропуск */
     const zg = ev.target.closest('[data-zgo]');
     if (zg) { travelZone(zg.dataset.zgo); return; }
-    if (ev.target.closest('[data-teleport]')) { teleport(); return; }
+    const tp = ev.target.closest('[data-teleport]');
+    if (tp) { teleport(tp.dataset.teleport); return; }
+    if (ev.target.closest('[data-teleport-list]')) { teleportList(!S.tport); return; }
     if (ev.target.closest('[data-hearth]')) { hearthTap(); return; }
     if (ev.target.closest('[data-hearth-stop]')) { hearthStop(); return; }
     if (ev.target.closest('[data-hearth-now]')) { clearTimeout(S.hearth && S.hearth.timer); hearthDone(); return; }
@@ -165,7 +167,7 @@
     if (ev.target.closest('[data-tav]')) { tavOpen(); return; }
     const pb = ev.target.closest('[data-pl]');
     if (pb) { S.rare = null; S.hub = pb.dataset.pl; S.qopen = true; renderMap(); return; }
-    if (ev.target.closest('#qclose') || ev.target.id === 'qsheet') { S.qopen = false; S.hub = null; renderMap(); return; }
+    if (ev.target.closest('#qclose') || ev.target.id === 'qsheet') { MOTION.still($('jd')); S.qopen = false; S.hub = null; renderMap(); return; }
     const k = S.qsel;
     if (ev.target.closest('#q-take')) { goTake(k); return; }
     if (ev.target.closest('#q-go')) { goDo(k); return; }
@@ -179,7 +181,7 @@
      специализации. Поверх другого окна, пути или засады не выходит — ждёт следующего показа карты (showWorld 320). */
   function hardcoreHintReady() {
     const lv = $('lvup'), ns = $('az-newskill');
-    return ARMS_HERO_MODE && !!S.hero && !S.hardcoreTold && hLevel('me') >= SPEC_LEVEL && !specPickNeeded() && !S.walk && !S.amb && S.tab === 'map' && !$('world').hidden && $('pop').hidden
+    return !!S.hero && !S.hardcoreTold && hLevel('me') >= SPEC_LEVEL && !specPickNeeded() && !S.walk && !S.amb && S.tab === 'map' && !$('world').hidden && $('pop').hidden
       && !(lv && lv.classList.contains('on')) && !(ns && !ns.hidden);
   }
   function hardcoreHint() { if (hardcoreHintReady()) setTimeout(hardcoreHintShow, 400); }
@@ -187,7 +189,7 @@
     if (!hardcoreHintReady()) return;
     let el = $('az-hardcore');
     if (!el) {
-      el = document.createElement('div'); el.id = 'az-hardcore'; document.body.appendChild(el);
+      el = document.createElement('div'); el.id = 'az-hardcore'; el.className = 'ui-over'; el.hidden = true; document.body.appendChild(el);
       el.innerHTML = '<div class="az-ns-in ui-win" role="dialog" aria-modal="true" aria-labelledby="az-hardcore-t"><div class="az-ns-t" id="az-hardcore-t">Режим «Хардкор»</div><p>В одиночку: 1–3 врага вместо 1–2</p><div class="row"><button type="button" class="btn az-ns-book" data-hardcore="0">Оставить 1–2</button><button type="button" class="btn az-ns-book" data-hardcore="1">Включить</button></div></div>';
       el.addEventListener('click', function (ev) { const b = ev.target.closest('[data-hardcore]'); if (!b) return; S.hardcore = b.dataset.hardcore === '1'; S.hardcoreTold = true; save(); el.hidden = true; });
     }
@@ -205,12 +207,6 @@
   });
   $('pick-no').addEventListener('click', function () { pickEnd(false); showWorld('map'); });
   document.addEventListener('click', function (ev) {
-    const pg = ev.target.closest('[data-pg]');
-    if (pg && !pg.disabled) {
-      if (pg.dataset.pg === 'ros') { S.rosPage += Number(pg.dataset.d); renderPrep(); }
-      else { S.selPage += Number(pg.dataset.d); S.selKeep = true; renderSelect(); }
-      return;
-    }
     const inf = ev.target.closest('[data-info]');
     if (inf) {
       const k = inf.dataset.info, ck = clsOf(k), c = B.CLASSES[ck], training=armsLoadout(k).neutralTraining===true, view=training?kStats(k):null;

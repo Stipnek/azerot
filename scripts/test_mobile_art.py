@@ -11,7 +11,7 @@ output.mkdir(parents=True,exist_ok=True)
 server=http.server.ThreadingHTTPServer(('127.0.0.1',8766),functools.partial(http.server.SimpleHTTPRequestHandler,directory=light_preview()))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 records=[]
-fixture="localStorage.setItem('azeroth-ab-setup-v5',JSON.stringify({chars:[{id:'mobile-art-fixture',name:'Проверка',race:'human',cls:'warrior',level:1,hxp:{me:0},money:0,party:['me'],specs:{me:'prot'}}],cur:'mobile-art-fixture'}));"
+fixture="localStorage.setItem('azeroth-arms-hero-v1',JSON.stringify({chars:[{id:'mobile-art-fixture',name:'Проверка',race:'human',cls:'warrior',level:1,hxp:{me:0},money:0,party:['me'],specs:{me:'prot'}}],cur:'mobile-art-fixture',hardcoreTold:true}));"
 
 def inspect(page,stage,slide,mode,label):
     page.wait_for_function("selector=>Array.from(document.querySelectorAll(selector)).some(im=>im.complete&&im.naturalWidth>0&&parseFloat(getComputedStyle(im).opacity)>0.5)",arg=slide,timeout=90000)

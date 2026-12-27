@@ -72,7 +72,7 @@
     dmLobby.querySelector('header button').onclick=()=>dmLobby.close();
     const body=dmLobby.querySelector('.az-dm-scroll'),panels=Array.from(body.children),nav=dmLobby.querySelector('nav'),tabs=[];
     function select(i){dmLobby.dataset.dmTab=String(i);panels.forEach((p,n)=>{p.hidden=n!==i;});tabs.forEach((t,n)=>t.setAttribute('aria-pressed',String(n===i)));body.scrollTop=0;}
-    ['Отряд','Боссы','Добыча','Правила'].forEach((label,i)=>{const b=gearButton(label,()=>select(i));b.className='ui-tab';b.setAttribute('aria-controls','az-dm-panel-'+i);panels[i].id='az-dm-panel-'+i;tabs.push(b);nav.append(b);});
+    ['Отряд','Боссы','Добыча','Правила'].forEach((label,i)=>{const b=gearButton(label,()=>{select(i);MOTION.turn(panels[i]);});b.className='ui-tab';b.setAttribute('aria-controls','az-dm-panel-'+i);panels[i].id='az-dm-panel-'+i;tabs.push(b);nav.append(b);});
     select(Math.min(3,Math.max(0,Number(dmLobby.dataset.dmTab)||0)));
     const level=hLevel('me'),below=level<d.level,over=S.party.length>d.size,young=level<(d.minLevel||1),allowed=dmLobbyAllowed();
     dmLobby.querySelector('.az-dm-meta').innerHTML='<div class="az-dm-stat ui-panel '+(below?'az-warn':'')+'"><small>Уровень героя</small><strong>'+level+' <span>/ рекоменд. '+d.level+'</span></strong></div><div class="az-dm-stat ui-panel"><small>Маршрут</small><strong>'+rooms.length+' <span>основных боёв</span></strong><small>'+optional.length+' по выбору</small></div><div class="az-dm-stat ui-panel"><small>Запас отряда</small><strong>'+rests+' <span>'+(rests===1?'полный отдых':rests>=2&&rests<=4?'полных отдыха':'полных отдыхов')+'</span></strong>'+(mage||bag?'<small>'+(mage?'С водой мага':bag.weak?'Последний неполный':'С едой из сумки')+'</small>':'')+'</div>';
@@ -102,7 +102,7 @@
     const start=gearButton('Начать забег',()=>{if(!dmLobbyAllowed()||S.hero!==dmLobbyHero||S.party.length>d.size)return;dmLobbyStarting=true;dmLobby.close();if(!enterDungeon(dk)){dmLobbyStarting=false;dmOpenLobby(dk);}});start.dataset.dmStart='';start.disabled=!allowed||over||young;start.setAttribute('aria-describedby',note.id);footer.append(start);
     if(oldSlot!==null){const slot=party.querySelector('button[data-dm-slot="'+oldSlot+'"]')||party.querySelector('button[data-dm-add]');if(slot&&!slot.closest('[hidden]'))slot.focus();}
   }
-  function dmOpenLobby(dk){if(!B.DUNGEONS[dk]||!dmLobbyAllowed())return false;if(dmLobby?.open){dmLobbyRender();return true;}if(!dmLobby){dmLobby=document.createElement('dialog');dmLobby.id='dm-lobby';dmLobby.className='az-sheet az-review ui-win';document.body.append(dmLobby);dmLobby.addEventListener('close',()=>{if(!dmLobbyStarting&&S.hero===dmLobbyHero)S.enc=dmLobbyPrevious;dmLobbyHero=null;dmLobbyPrevious=null;});}dmLobbyDungeon=dk;dmLobby.setAttribute('aria-label','Подготовка: '+B.DUNGEONS[dk].name);dmLobbyHero=S.hero;dmLobbyPrevious=S.enc;dmLobbyStarting=false;S.enc='dungeon:'+dk;S.qopen=false;$('qsheet').hidden=true;document.body.classList.remove('qlock');dmLobby.dataset.dmTab='0';dmLobby.showModal();dmLobbyRender();dmLobby.querySelector('.az-dm-close').focus();return true;}
+  function dmOpenLobby(dk){if(!B.DUNGEONS[dk]||!dmLobbyAllowed())return false;if(dmLobby?.open){dmLobbyRender();return true;}if(!dmLobby){dmLobby=document.createElement('dialog');dmLobby.id='dm-lobby';dmLobby.className='az-sheet az-review ui-win';document.body.append(dmLobby);dmLobby.addEventListener('close',()=>{if(!dmLobbyStarting&&S.hero===dmLobbyHero)S.enc=dmLobbyPrevious;dmLobbyHero=null;dmLobbyPrevious=null;});}dmLobbyDungeon=dk;dmLobby.setAttribute('aria-label','Подготовка: '+B.DUNGEONS[dk].name);dmLobbyHero=S.hero;dmLobbyPrevious=S.enc;dmLobbyStarting=false;S.enc='dungeon:'+dk;S.qopen=false;$('qsheet').hidden=true;document.body.classList.remove('qlock');dmLobby.dataset.dmTab='0';dmLobby.showModal();dmLobbyRender();dmLobby.querySelector('.az-dm-close').focus();barAhead();return true;}
   function dmInstallLobby(){azPick.addEventListener('close',()=>{if(dmLobby?.open)dmLobbyRender();});$('world').addEventListener('click',event=>{const entry=event.target.closest('[data-dungeon-entry]');if(!entry)return;event.preventDefault();event.stopImmediatePropagation();dmOpenLobby(entry.dataset.dungeonEntry);},true);}
   function bindTail() {
     clearTimeout(autoTimer);
@@ -141,7 +141,7 @@
     clearTimeout(timer); clearTimeout(autoTimer); st = null; logClear();
     battleShow();
     $('tokens').innerHTML = ''; $('aggro').innerHTML = ''; $('skillbar').innerHTML = ''; $('enr').textContent = ''; $('room').textContent = '';
-    $('bossbar').classList.remove('on'); $('card').hidden = true; $('cast').hidden = true;
+    $('bossbar').classList.remove('on'); $('card').hidden = true; fightOver(); $('cast').hidden = true;
     sceneShow();
   }
   function skipRun() { if (!autoAllowed()) return;

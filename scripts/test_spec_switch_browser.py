@@ -7,13 +7,13 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
 
-html = Path('preview/arms-hero.html').read_text(encoding='utf-8')
+html = Path('preview/index.html').read_text(encoding='utf-8')
 out = Path('test-results/spec-switch'); out.mkdir(parents=True, exist_ok=True)
 q = {k: 3 for k in ['tutorial_train', 'tutorial_hire', 'tutorial_party', 'tutorial_team']}
 hero = {'id': 'ss-hero', 'talentsV': 2, 'name': 'Торвин', 'race': 'human', 'cls': 'warrior', 'level': 30, 'hxp': {'me': 499000}, 'party': ['me'], 'specs': {'me': 'prot'},
         'tav': {'st': 0, 'coll': {}}, 'q': q, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': True, 'intro': {'elwynn': 1},
         'items': {}, 'gear': {}, 'money': 0, 'xpCurve': 2, 'armsTalents': {'imprend': 3}, 'specTalents': {'prot': {'shieldspec': 5, 'impbloodrage': 2, 'toughness': 1}}}
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 url = 'http://127.0.0.1:%d/?testspeed=256' % srv.server_port  # заставка входа в мир и бои на тестовой скорости (script-06/230)

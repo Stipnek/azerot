@@ -12,7 +12,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 ANCHOR = '  if (S.chars.length) showSelect(); else openCreate();'
 HOOK = "  window.__walkTest = { travel: travel, S: S, mePos: mePos, PLACES: PLACES };\n"
 OUT = ROOT / 'test-results' / 'map-walk'
@@ -54,7 +54,7 @@ try:
         pg.goto('http://127.0.0.1:%d/?testspeed=256' % srv.server_port, wait_until='domcontentloaded')
         pg.evaluate('''(key)=>{const hero={id:'walk-test',name:'Путник',race:'human',cls:'warrior',level:5,xpCurve:2,hxp:{me:0},party:['me'],
           specs:{},items:{},gear:{},money:0,q:{},zone:'elwynn',at:'goldshire',intro:{elwynn:1},onboarding:false,tav:{st:0,coll:{}}};
-          localStorage.setItem(key,JSON.stringify({chars:[hero],cur:hero.id,sound:false}));}''', KEY)
+          localStorage.setItem(key,JSON.stringify({chars:[hero],cur:hero.id,hardcoreTold:true,sound:false}));}''', KEY)
         pg.reload(wait_until='domcontentloaded')
         pg.locator('#sel-enter').click()
         pg.locator('#bnav [data-tab="map"]').click()

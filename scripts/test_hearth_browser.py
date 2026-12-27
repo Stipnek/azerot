@@ -31,7 +31,7 @@ with sync_playwright() as p:
     text = lambda: stone.inner_text().replace('\n', ' '); toast = lambda: pg.locator('#gtoast').inner_text().replace('\n', ' ')
     where = lambda: (saved()['zone'], saved().get('at'))
     # an old save in a tavern: the tavern is the home; elsewhere — the inn of the start zone. The button is big enough
-    enter(hero()); assert text() == 'Сторожевой холм вы дома' and home.count() == 0, text(); stone.click(); assert 'вы здесь' in toast(), toast(); assert cast.count() == 0
+    enter(hero()); assert text() == 'Сторожевой холм' and home.count() == 0, text(); stone.click(); assert 'вы здесь' in toast(), toast(); assert cast.count() == 0
     enter(hero(at='wf_elwynn')); assert text() == 'Златоземье', text(); box = stone.bounding_box(); assert box['height'] >= 44 and box['x'] + box['width'] <= 390, box
     # the full cast: 10 seconds, home, no new place opened, an hour of cooldown, the rest starts, the health stays as it was
     enter(hero(explored={}, hearth=GOLD)); xp = saved()['hxp']['me']; stone.click(); t0 = time.time(); assert 'Возвращение: Златоземье' in cast.inner_text(); pg.wait_for_timeout(5000)
@@ -66,9 +66,10 @@ with sync_playwright() as p:
     # a mage has both; nothing overlaps on the narrow phone, in landscape and on the desktop
     for w, hh in ((320, 568), (390, 844), (844, 390), (1366, 768)):
         pg.set_viewport_size({'width': w, 'height': hh}); enter(hero(cls='mage', specs={'me': 'fire'}, zone='stranglethorn', at='st_booty', hearth={'home': 'sentinel'}), .1); pg.wait_for_timeout(300)
-        r = [pg.locator(q).bounding_box() for q in ('[data-wm]', '[data-teleport]', '[data-hearth]', '[data-hearth-home]')]
+        r = [pg.locator(q).bounding_box() for q in ('[data-wm]', '[data-teleport-list]', '[data-hearth]', '[data-hearth-home]')]
         for a, d in zip(r, r[1:]): assert a['y'] + a['height'] <= d['y'] and d['x'] >= 0 and d['x'] + d['width'] <= w, (w, r)
         m = pg.locator('.mzb').bounding_box(); assert all(x['x'] >= m['x'] + m['width'] for x in r), (w, m, r); pg.screenshot(path=str(OUT / ('mage-%d.png' % w)))
+        pg.locator('[data-teleport-list]').click(); r = [x.bounding_box() for x in pg.locator('.map-side .btn').all()]; v = pg.locator('#mapv').bounding_box(); assert len(r) == 3 and all(m['x'] + m['width'] <= x['x'] and x['y'] + x['height'] <= v['y'] + v['height'] for x in r), (w, r, v); pg.screenshot(path=str(OUT / ('mage-cities-%d.png' % w)))
     # every place of every map can be moved out from under the stone (the widest name)
     hidden = {}
     for w, hh in ((390, 844), (1366, 768)):

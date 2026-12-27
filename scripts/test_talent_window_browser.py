@@ -3,9 +3,9 @@ fits the screen in portrait, landscape and desktop. Synthetic isolated save; not
 import functools, http.server, json, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import page_dir, settle  # instrumented page served from disk, not through page.route (12 s a load)
 
-html = Path('preview/arms-hero.html').read_text(encoding='utf-8')
+html = Path('preview/index.html').read_text(encoding='utf-8')
 q = {k: 3 for k in ['tutorial_train', 'tutorial_hire', 'tutorial_party', 'tutorial_team']}
 hero = {'id': 'tw-hero', 'talentsV': 2, 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 25, 'hxp': {'me': 400000}, 'party': ['me'], 'specs': {'me': 'arms'},
         'tav': {'st': 0, 'coll': {}}, 'q': q, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': True, 'intro': {'elwynn': 1},
@@ -28,11 +28,11 @@ try:
             c = b.new_context(viewport={'width': w, 'height': h}); pg = c.new_page(); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
             pg.goto(url, wait_until='load', timeout=90000)
-            pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': 'azeroth-ab-setup-v5', 'v': json.dumps(saved, ensure_ascii=False)})
+            pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': 'azeroth-arms-hero-v1', 'v': json.dumps(saved, ensure_ascii=False)})
             pg.reload(wait_until='load'); enter(pg)
             assert pg.locator('#w-hero [data-arms-panel]').count() == 0, 'old Arms panel is replaced by the launcher'
             pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tw-launch] [data-tree-view]').click()  # owner 2026-12-02: talents live in «Умения» (and «Отряд»), not «Герой»
-            dlg = pg.locator('dialog.az-talents[open]'); dlg.wait_for()
+            dlg = pg.locator('dialog.az-talents[open]'); dlg.wait_for(); settle(pg)
             box = pg.locator('.tw-box').bounding_box()
             assert box['x'] >= 0 and box['y'] >= 0 and box['x'] + box['width'] <= w + 1 and box['y'] + box['height'] <= h + 1, 'frame fits the screen: %s' % box
             for sel in ['.tw-tabs', '.tw-bar', '.tw-x']:
@@ -74,7 +74,7 @@ try:
         c = b.new_context(viewport={'width': 1280, 'height': 800}); pg = c.new_page(); errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.goto(url, wait_until='load', timeout=90000)
-        pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': 'azeroth-ab-setup-v5', 'v': json.dumps({'chars': [prot], 'cur': 'tw-prot', 'hardcoreTold': True, 'compAll': False, 'sound': False}, ensure_ascii=False)})
+        pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': 'azeroth-arms-hero-v1', 'v': json.dumps({'chars': [prot], 'cur': 'tw-prot', 'hardcoreTold': True, 'compAll': False, 'sound': False}, ensure_ascii=False)})
         pg.reload(wait_until='load'); enter(pg)
         pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tw-launch] [data-tree-view]').click()  # owner 2026-12-02: talents live in «Умения» (and «Отряд»), not «Герой»; pg.locator('dialog.az-talents[open]').wait_for()
         assert pg.locator('.tw-title').inner_text() == 'Защита', 'launcher opens the current spec tree'

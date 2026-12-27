@@ -21,7 +21,7 @@
   function backMove(t, to, side, ms) {
     const px = function (p) { return Math.round(p[0]) + 'px ' + Math.round(p[1]) + 'px'; }, from = t.backAt || [0, 0];
     t.backAt = to; if (t.backAnim) t.backAnim.cancel();
-    t.el.style.translate = to ? px(to) : '';
+    goes(t, reduced ? 0 : ms); t.el.style.translate = to ? px(to) : '';
     if (reduced || !t.el.animate || ms < 40) return;
     const end = to || [0, 0], mid = [(from[0] + end[0]) / 2 + side[0], (from[1] + end[1]) / 2 + side[1]];
     t.backAnim = t.el.animate([{ translate: px(from), opacity: 1 }, { translate: px(mid), opacity: 0.35, offset: 0.5 }, { translate: px(end), opacity: 1 }], { duration: ms, easing: 'ease-in-out' });
@@ -33,7 +33,7 @@
   }
   function goBehind(id, foeId, ms) {
     const t = toks[id], f = toks[foeId]; if (!t || !f || t.backOf === foeId) return;
-    const stage = stageRect(), box = t.el.offsetParent.getBoundingClientRect(), high = t.el.offsetHeight, b = restRect(f, f.el, box), fc = restRect(f, f.tc, box);
+    const stage = stageNow(), box = t.el.offsetParent.getBoundingClientRect(), high = t.el.offsetHeight, b = restRect(f, f.el, box), fc = restRect(f, f.tc, box);
     const x = box.left + t.el.offsetLeft, y = box.top + t.el.offsetTop; /* место фигурки по вёрстке: идущий выпад и сдвиг не мешают */
     let to, side;
     const crowd = !PORTRAIT_MQ.matches && st.enemies.some(function (e) { const o = toks[e.id]; if (e.id === foeId || e.ghost || hpOf(e) <= 0 || !o) return false; const d = o.el.offsetLeft - f.el.offsetLeft; return d > 0 && d < fc.width * 1.9; });

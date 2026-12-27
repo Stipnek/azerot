@@ -103,7 +103,7 @@
   function specKey(k) {
     const cls = clsOf(k), c = B.CLASSES[cls]; if (!c) return null;
     /* PLAY-02 (владелец, 27 ноября): спутник с 1 уровня сражается той специализацией, что показана в каталоге; правило «до 15 — стартовая» остаётся только для своего героя. */
-    if (ARMS_HERO_MODE && k === 'me' && !canSpecialize(k)) return cls === 'warrior' ? 'arms' : startSpec(cls);
+    if (k === 'me' && !canSpecialize(k)) return startSpec(cls);
     return selectedSpec(k);
   }
   /* New-player gate 2026-11-28: before 15 the main hero has no specialization (PLAY-06, bug hunt 1.4), so its badges show the class only. */
@@ -204,7 +204,7 @@
     if (S.hero) { const mh = st.heroes.find(function (h) { return h.isMain; }); if (mh) { mh.name = S.hero.name; mh.race = S.hero.race; } const bpk = battleParty(); st.heroes.forEach(function (h, i) { if (!h.isMain && !h.dummy && bpk[i]) { const nm = heroName(bpk[i]); if (nm) h.name = nm; h.key = bpk[i]; } }); }
     speedApply(); logIdx = 0; paused = false; cardPause = null; saidLow = {}; bd = {}; bdDeaths = []; bdLast = {}; bdTab = 'dmg'; playing = false;
     $('pause').textContent = 'Пауза'; $('quit').textContent = test ? 'Стоп' : 'Выйти';
-    $('result').hidden = true; $('card').hidden = true; $('result').innerHTML = '';
+    $('result').hidden = true; $('card').hidden = true; fightOver(); $('result').innerHTML = '';
     logClear();
     battleShow();
     buildTokens(); renderPull();

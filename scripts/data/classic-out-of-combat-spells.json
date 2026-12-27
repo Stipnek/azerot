@@ -1,5 +1,5 @@
 {
- "source": "Wowhead Classic (https://www.wowhead.com/classic/spell=<id>), read by the owner on 2026-12-23 and given in the task text; this is that reading, not a downloaded tooltip. The rank order of Redemption and Resurrection matches spell_chain of the MaNGOS Zero commit pinned in scripts/build_classic_data.py.",
+ "source": "Wowhead Classic (https://www.wowhead.com/classic/spell=<id>), read by the owner on 2026-12-23 and given in the task text; this is that reading, not a downloaded tooltip. The rank order of Redemption and Resurrection matches spell_chain of the MaNGOS Zero commit pinned in scripts/build_classic_data.py. Teleport: Ironforge: spell_template of the VMaNGOS dump of 14 June 2021 (3562, build 5086: level 20, 120 mana, the cast time index and the rune of 3561), read 2026-12-27.",
  "retrieved": "2026-12-23",
  "about": "Spells used outside the fight or deciding who falls in it. manaPct: % of base mana; mana: a flat cost; cast, cooldown, duration: seconds; range: yards; ranks: level, spell id, health and mana the resurrected player gets.",
  "spells": {
@@ -31,6 +31,10 @@
   "teleportstormwind": {
    "name": "Teleport: Stormwind", "ru": "Телепортация: Штормград", "class": "mage", "mana": 120, "cast": 10,
    "ranks": [{"level": 20, "spell": 3561}]
+  },
+  "teleportironforge": {
+   "name": "Teleport: Ironforge", "ru": "Телепортация: Стальгорн", "class": "mage", "mana": 120, "cast": 10,
+   "ranks": [{"level": 20, "spell": 3562}]
   },
   "travelform": {
    "name": "Travel Form", "ru": "Походный облик", "class": "druid", "manaPct": 20, "speedPct": 40,

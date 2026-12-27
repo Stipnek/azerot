@@ -1,6 +1,6 @@
   function float(id, text, cls) {
     const t = toks[id]; if (!t) return;
-    const c = center(t.tc);
+    const c = center(t);
     const s = document.createElement('span');
     s.textContent = text; s.className = 'ffct ' + (cls || '');
     s.style.left = (c.x + (Math.random() * 30 - 15)) + 'px'; s.style.top = (c.y - 6) + 'px';
@@ -16,8 +16,8 @@
   /* Где фигурка сейчас: один замер на кадр; ушедшая со сцены — на последнем месте. */
   function fxUnit(id) {
     if (fxSeen[id]) return fxSeen[id];
-    const t = toks[id], r = t && t.tc.getBoundingClientRect(); fxStage = fxStage || stageRect();
-    if (r && r.width) fxAt[id] = { id: id, x: r.left - fxStage.left + r.width / 2, y: r.top - fxStage.top + r.height / 2, r: r.width / 2 };
+    const t = toks[id], p = t && place(t); fxStage = fxStage || stageRect();
+    if (p && p.r) fxAt[id] = { id: id, x: p.x, y: p.y, r: p.r };
     return (fxSeen[id] = fxAt[id] || { id: id, x: fxStage.width / 2, y: fxStage.height / 2, r: 30 });
   }
   function fxCanvas(id) {
@@ -27,12 +27,12 @@
   }
   function fxShake() { const k = spellFx.shake * 26, v = k > 0 ? Math.round((Math.random() - 0.5) * k) + 'px ' + Math.round((Math.random() - 0.5) * k) + 'px' : ''; ['scene', 'tokens'].forEach(function (id) { $(id).style.translate = v; }); }
   function fxFrame(now) {
-    fxRaf = 0; fxSeen = {}; fxStage = stageRect();
+    fxRaf = 0; fxSeen = {}; if (beat) placesNow(now); fxStage = stageRect();
     const live = st && !$('battle').hidden; if (!live) spellFx.clear();
     const dt = Math.max(0, Math.min(0.1, (now - fxPrev) / 1000)) * speed; fxPrev = now;
     if (live && (fxGround -= dt) <= 0) { fxGround = 0.4; st.enemies.forEach(function (e) { if (e.hp > 0) e.effects.forEach(function (f) { if (f.skill === 'pconsecrate') spellFx.extend('ground:' + f.src, 1); }); }); } /* освящённая земля горит, пока действует */
     spellFx.step(dt); fxShake();
-    spellFx.draw(fxCanvas('fx-under'), 'under'); spellFx.draw(fxCanvas('fx-over'), 'over');
+    [['fx-under', 'under'], ['fx-over', 'over']].forEach(function (c) { const el = $(c[0]), any = spellFx.any(c[1]); if (!any && !el.painted) return; spellFx.draw(fxCanvas(c[0]), c[1]); el.painted = any; }); /* пустой холст не трогать: браузер не складывает его заново */
     if (spellFx.load()) fxRaf = requestAnimationFrame(fxFrame);
   }
   /* own === false — не про своего героя: рисуется бледнее. Перед каждым рисованием: свежие места фигурок, меньше частиц в большом бою, кадры идут, пока есть что рисовать. */
@@ -127,11 +127,11 @@
   }
   /* Выпад фигурки к целям: дойти, при удержании (вихрь, гром, освящение) постоять, вернуться. */
   function lunge(actor, tgts, go, hold, back, spin) {
-    const t = toks[actor.id], a = center(t.tc), all = go + hold + back, part = hold ? 0.8 : 0.62; let bx = 0, by = 0;
-    tgts.forEach(function (id) { const c = center(toks[id].tc); bx += c.x / tgts.length; by += c.y / tgts.length; });
+    const t = toks[actor.id], a = center(t), all = go + hold + back, part = hold ? 0.8 : 0.62; let bx = 0, by = 0;
+    tgts.forEach(function (id) { const c = center(toks[id]); bx += c.x / tgts.length; by += c.y / tgts.length; });
     const dx = (bx - a.x) * part, dy = t.tc.classList.contains('spr') ? 0 : (by - a.y) * part;
     const size = actor.pet ? ' scale(.62)' : '', near = 'translate(calc(-50% + ' + dx + 'px), calc(-100% + ' + dy + 'px))' + size, home = 'translate(-50%, -100%)' + size; /* размер питомца (.tok.pet, styles.css) */
-    t.el.animate([{ transform: home, easing: 'ease-in' }, { transform: near, offset: go / all }, { transform: near, offset: (go + hold) / all, easing: 'ease-out' }, { transform: home }], { duration: all });
+    goes(t, all); t.el.animate([{ transform: home, easing: 'ease-in' }, { transform: near, offset: go / all }, { transform: near, offset: (go + hold) / all, easing: 'ease-out' }, { transform: home }], { duration: all });
     if (spin) t.tc.animate([{ rotate: '0deg' }, { rotate: '720deg' }], { duration: hold, delay: go });
     return { x: a.x + dx, y: a.y + dy };
   }
@@ -178,15 +178,15 @@
     const prev = t.el.dataset.approach ? t.el.dataset.approach.split(',').map(Number) : [0, 0];
     if (!t.walk && back) t.walk = { from: [0, 0], by: prev }; /* the hero runs from him (170): he is left behind by the same way */
     if (!t.walk) {
-      const a = center(t.tc); let bx = 0, by = 0;
-      foes.forEach(function (h) { const c = center(toks[h.id].tc); bx += c.x; by += c.y; });
+      const a = center(t); let bx = 0, by = 0;
+      foes.forEach(function (h) { const c = center(toks[h.id]); bx += c.x; by += c.y; });
       const dx = (bx / foes.length - a.x) / 3, dy = (by / foes.length - a.y) / 3, len = Math.hypot(dx, dy) || 1, k = Math.min(1, 48 / len, dx ? walkRoom(actor, prev[0]) / Math.abs(dx) : 1);
       t.walk = { from: prev, by: [dx * k, dy * k] };
     }
     const to = [0, 1].map(function (i) { return t.walk.from[i] + t.walk.by[i] * share; }); t.el.dataset.approach = to.join(',');
     if (share >= 1) t.walk = null;
     const css = function (p) { return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; };
-    t.el.style.translate = css(to);
+    goes(t, reduced ? 0 : secs / speed * 1000); t.el.style.translate = css(to);
     if (!reduced && t.el.animate) t.el.animate([{ translate: css(prev) }, { translate: css(to) }], { duration: secs / speed * 1000 });
   }
   /* Широкий экран: враги стоят в один ряд — подходящий останавливается перед живым соседом, а не поверх него. */
@@ -204,7 +204,7 @@
   function retreatStep(id) {
     const t = toks[id]; if (t) t.walk = null; if (!t || !t.el || !t.el.dataset.approach) return;
     const prev = t.el.dataset.approach.split(',').map(Number), css = function (p) { return Math.round(p[0]) + 'px ' + Math.round(p[1]) + 'px'; };
-    delete t.el.dataset.approach;
+    delete t.el.dataset.approach; goes(t, reduced ? 0 : Math.min(700, 600 / speed));
     if (reduced || !t.el.animate) { t.el.style.translate = ''; return; }
     t.el.animate([{ translate: css(prev) }, { translate: '0px 0px' }], { duration: Math.min(700, 600 / speed), easing: 'ease-out' }).onfinish = function () { t.el.style.translate = ''; };
   }

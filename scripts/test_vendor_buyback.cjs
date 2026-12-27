@@ -61,7 +61,7 @@ assert.equal(c.h.money,1000);assert.equal(c.h.items[1433],3);assert.equal(c.h.it
   for(const [cls,spec] of [['mage','fire'],['priest','holy'],['druid','balance']]){const o={cls,spec};
     assert.deepEqual(junk({90019:1},{mainhand:90011},o).list(),{90019:1},cls+': the damage of a staff is nothing to a caster');assert.deepEqual(junk({90011:1},{mainhand:90019},o).list(),{},cls+': intellect');
     assert.deepEqual(junk({90003:1},{chest:90015},o).list(),{},cls+': armour against intellect is for the player');}
-  assert.deepEqual(junk({90012:1},{mainhand:90016},{cls:'paladin',spec:'ret'}).list(),{});assert.deepEqual(junk({90012:1},{mainhand:90016},{cls:'paladin',spec:'holy'}).list(),{90012:1});
+  assert.deepEqual(junk({90012:1},{mainhand:90016},{cls:'paladin',spec:'ret'}).list(),{});assert.deepEqual(junk({90012:1},{mainhand:90016},{cls:'paladin',spec:'holy'}).list(),{},'Holy swings between the spells too');
   assert.deepEqual(junk({90012:1},{mainhand:90016},{cls:'druid',spec:'bear'}).list(),{90012:1},'a bear does not swing it');
   assert.deepEqual(junk({90018:1,90019:1},{ranged:90017,mainhand:90011},{cls:'hunter',spec:'mm'}).list(),{90019:1},'the gun shoots, the staff in the hands does not');
   assert.deepEqual(junk({90013:1,90014:1},{finger1:90005,finger2:90005},{cls:'warrior',spec:'arms'}).list(),{},'stamina stays, and so does spirit: it brings health back between the fights');

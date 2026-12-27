@@ -57,9 +57,34 @@
   function isMeleeHero(u) { if (u.pet) return !RANGED_PETS[u.spec]; return u.role !== 'heal' && !B.autoOf(u.cls, u.spec).ranged && !(B.casterStaff && B.casterStaff(u)); } /* bug hunt 1.1: casters keep range */
   function isMelee(u) { return u.side === 'enemy' ? u.ai !== 'mystic' : (u.role === 'tank' || isMeleeHero(u)); }
   function heroRank(h) { return h.role === 'tank' ? 0 : (isMeleeHero(h) ? 1 : (h.role === 'dd' ? 2 : 3)); }
-  function stageRect() { return $('stage').getBoundingClientRect(); }
-  function center(el) { const f = stageRect(), r = el.getBoundingClientRect(); return { x: r.left - f.left + r.width / 2, y: r.top - f.top + r.height / 2 }; }
-  function topPoint(el) { const f = stageRect(), r = el.getBoundingClientRect(); return { x: r.left - f.left + r.width / 2, y: r.top - f.top - 3 }; }
+  /* Замеры в бою: замер вперемешку с записью заставляет браузер заново считать всю страницу. Сцена меряется, когда меняется её размер (placesOff),
+     фигурка — один раз, пока стоит; пока идёт (goes: выпад, «Сближение», за спину) или сцена дрожит — раз в кадр, в самом его начале, до записей (placesNow
+     из такта боя, 170): весь кадр пользуется этим местом. beat — время этого кадра, 0 — бой не идёт. */
+  let stageAt = null, beat = 0, beatWas = 0;
+  function stageRect() { return stageAt || (stageAt = $('stage').getBoundingClientRect()); }
+  function stageNow() { return (stageAt = $('stage').getBoundingClientRect()); } /* вместе с фигуркой: страница могла прокрутиться */
+  function placesOff() { stageAt = null; Object.keys(toks).forEach(function (id) { toks[id].place = null; }); }
+  function goes(t, ms) {
+    t.place = ms && beat && (placeStill(t) || t.place && t.place.beat === beat) ? Object.assign({}, t.place, { still: false, beat: beat }) : null; /* движение только начинается: до следующего кадра фигурка там же */
+    t.goes = Math.max(t.goes || 0, performance.now() + ms + 50);
+  }
+  function place(t) {
+    const p = t.place; t.asked = beat; return p && (placeStill(t) || (beat ? p.beat === beat : performance.now() - p.at < 12)) ? p : placeTake(t, stageNow());
+  }
+  function placeTake(t, f) {
+    const now = performance.now(), c = t.tc.getBoundingClientRect(), e = t.el.getBoundingClientRect();
+    return (t.place = { at: now, beat: beat, still: !$('tokens').style.translate, x: c.left - f.left + c.width / 2, y: c.top - f.top + c.height / 2, r: c.width / 2, topX: e.left - f.left + e.width / 2, top: e.top - f.top - 3 });
+  }
+  function placeStill(t) { return !!t.place && t.place.still && t.place.at >= (t.goes || 0); }
+  /* Идущая фигурка, чьё место спрашивали в прошлом кадре (над ней эффект или цифра): остальных мерить незачем. */
+  function placesNow(frame) {
+    if (beat === frame) return; beatWas = beat; beat = frame; let f = null;
+    Object.keys(toks).forEach(function (id) { const t = toks[id]; if (t.asked === beatWas && !placeStill(t)) placeTake(t, f || (f = stageNow())); });
+  }
+  function center(t) { const p = place(t); return { x: p.x, y: p.y }; }
+  function topPoint(t) { const p = place(t); return { x: p.topX, y: p.top }; }
+  if (window.ResizeObserver) new ResizeObserver(placesOff).observe($('stage'));
+  window.addEventListener('resize', placesOff);
   function say(u, kind) {
     if (!u || u.side !== 'hero') return;
     const a = (SAY[u.cls] || {})[kind]; if (!a || !a.length) return;
@@ -102,6 +127,15 @@ const SPR = {};
      из В), врага Classic — над ним; у спутников полос нет. Каст — жёлтая, заполняется; канал — зелёная, тает. Идёт по часам боя
      (castBarsAt из playBattle, 170): t.bar — { from, end } в секундах боя, поэтому паузу и скорость держит сама, а задержанный ударом
      каст отодвигает end. */
+  /* Полоса боя (здоровье, мана, каст): всегда во всю ширину и сжимается до своей доли — без пересчёта раскладки на каждом кадре. */
+  function fill(bar, share, from) { const v = 'translateX(' + (from || 0) + '%) scaleX(' + Math.round(share * 1e4) / 1e4 + ')'; if (bar.fillAt !== v) { bar.fillAt = v; bar.style.transform = v; } }
+  /* Запись в страницу только того, что изменилось: бой рисуется несколько раз в секунду. */
+  function putText(el, v) { if (el.textContent !== v) el.textContent = v; }
+  function putHtml(el, v) { if (el.htmlAt !== v) { el.htmlAt = v; el.innerHTML = v; } }
+  function meter(bar, value, max, title) {
+    const box = bar.parentElement, now = String(Number(value.toFixed(2))); if (box.hidden === !!max) { box.hidden = !max; placesOff(); } /* друид вне облика */ fill(bar, max ? value / max : 0);
+    if (box.getAttribute('aria-valuenow') !== now) box.setAttribute('aria-valuenow', now); if (box.title !== title) box.title = title;
+  }
   function castBarStart(u, skill, from, end, chan, name, icon) {
     const t = toks[u.id], d = B.SKILLS[skill]; if (!t || !t.cb || !(end > from)) return;
     t.bar = { from: from, end: end, chan: chan, name: d ? d.name : name || '' };
@@ -123,7 +157,7 @@ const SPR = {};
   function castBarDraw(t, now) {
     const b = t.bar, bar = t.cb.querySelector('.az-spec-bar'), left = Math.max(0, Math.min(1, (b.end - now) / (b.end - b.from))), pct = (b.chan ? left : 1 - left) * 100;
     const secs = b.chan ? secTxt(Math.round(Math.max(0, b.end - now) * 10) / 10).replace('.', ',') : '';
-    bar.querySelector('i').style.width = pct + '%'; bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+    fill(bar.querySelector('i'), pct / 100); if (b.pct !== Math.round(pct)) { b.pct = Math.round(pct); bar.setAttribute('aria-valuenow', String(b.pct)); }
     if (b.secs !== secs) { b.secs = secs; bar.querySelector('b').innerHTML = '<span>' + esc(b.name) + '</span>' + (secs ? '<span>' + esc(secs) + '</span>' : ''); bar.setAttribute('aria-label', b.name + (secs ? ' ' + secs : '')); }
   }
   function castBarsAt(now) { Object.keys(toks).forEach(function (id) { if (toks[id].bar) castBarDraw(toks[id], now); }); }
@@ -141,7 +175,7 @@ const SPR = {};
   }
   function buildTokens() {
     spreadPair();
-    toks = {}; hpHeld = {}; aimId = seen = null; tokDirty = false; $('cast').hidden = true; fxClear(); soundClear(); soundWarm();
+    toks = {}; stageAt = null; beat = 0; hpHeld = {}; aimId = seen = null; tokDirty = false; $('cast').hidden = true; fxClear(); soundClear(); soundWarm();
     const hs = st.heroes.slice().sort(function (a, b) { return heroRank(a) - heroRank(b); });
     $('tokens').innerHTML = hs.map(function (h, i) { return tokHtml(h, heroPos(i)); }).join('') + st.pets.map(function (p) { return tokHtml(p, petPos(hs, p)); }).join('') + st.enemies.map(function (e, i) { return e.ghost ? '<div id="t-' + e.id + '" hidden><i class="tc"></i></div>' : tokHtml(e, foePos(foeSlotOf(e, i))); }).join('');
     st.heroes.concat(st.pets, st.enemies).forEach(bindTok);
@@ -156,7 +190,7 @@ const SPR = {};
     hs.forEach(function (h, i) { const t = toks[h.id]; if (t) { const p = heroPos(i); t.el.style.left = p[0] + '%'; t.el.style.top = p[1] + '%'; } });
     st.pets.forEach(function (pt) { const t = toks[pt.id]; if (t) { const p = petPos(hs, pt); t.el.style.left = p[0] + '%'; t.el.style.top = p[1] + '%'; } });
     st.enemies.forEach(function (e, i) { const t = toks[e.id]; if (t) { const p = foePos(foeSlotOf(e, i)); t.el.style.left = p[0] + '%'; t.el.style.top = p[1] + '%'; } });
-    drawAggro();
+    placesOff(); drawAggro();
     Object.keys(toks).forEach(function (id) { const t = toks[id], foe = t.backOf; if (foe) { t.backOf = null; goBehind(id, foe, 0); } }); /* место за спиной — заново под новый размер */
   }
   if (PORTRAIT_MQ.addEventListener) PORTRAIT_MQ.addEventListener('change', relayout);
@@ -227,14 +261,15 @@ const SPR = {};
       const t = toks[u.id]; if (!t) return;
       const hp = t.hpShown = hpOf(u);
       const p = Math.max(0, hp / u.maxHp * 100);
-      t.hp.style.width = p + '%'; t.hp.style.setProperty('--hp-color', hpColor(p / 100));
+      fill(t.hp, p / 100); if (t.hpAt !== p) { t.hpAt = p; t.hp.style.setProperty('--hp-color', hpColor(p / 100)); }
       t.el.classList.toggle('low', p > 0 && p <= 20);
       const sh = efsOf(u).find(function (f) { return f.kind === 'shield'; });
-      t.sh.style.left = p + '%'; t.sh.style.width = (sh ? Math.min(100 - p, sh.amt / u.maxHp * 100) : 0) + '%';
-      if (t.mp) t.mp.style.width = Math.max(0, u.mana / u.maxMana * 100) + '%';
-      if (t.rp) { const value = Math.max(0, Math.min(u.maxRage, Number.isFinite(u.rage) ? u.rage : 0)); t.rp.parentElement.hidden = !u.maxRage; /* друид вне облика */ t.rp.style.width = (u.maxRage ? value / u.maxRage * 100 : 0) + '%'; t.rp.parentElement.setAttribute('aria-valuenow', Number(value.toFixed(2))); t.rp.parentElement.title = 'Ярость ' + Math.floor(value) + ' / ' + u.maxRage + ' — накапливается от ударов, расходуется умениями'; }
-      if (t.ep) { const value = Math.max(0, Math.min(u.maxEnergy, Number.isFinite(u.energy) ? u.energy : 0)); t.ep.parentElement.hidden = !u.maxEnergy; t.ep.style.width = (u.maxEnergy ? value / u.maxEnergy * 100 : 0) + '%'; t.ep.parentElement.setAttribute('aria-valuenow', Number(value.toFixed(2))); t.ep.parentElement.title = 'Энергия ' + Math.floor(value) + ' / ' + u.maxEnergy + ' — тратится на умения'; }
-      if (t.cp) t.cp.textContent = '●'.repeat(u.cp) + '○'.repeat(u.maxCp - u.cp);
+      const share = sh ? Math.min(100 - p, sh.amt / u.maxHp * 100) / 100 : 0, when = performance.now(); if (share) t.shOn = when; const none = !(when - t.shOn < 400); if (t.shNone !== none) { t.shNone = none; t.sh.style.transition = none ? 'none' : ''; } /* щита нет: край пустой полосы переставляется без движения */
+      fill(t.sh, share, p);
+      if (t.mp) fill(t.mp, Math.max(0, u.mana / u.maxMana));
+      if (t.rp) { const value = Math.max(0, Math.min(u.maxRage, Number.isFinite(u.rage) ? u.rage : 0)); meter(t.rp, value, u.maxRage, 'Ярость ' + Math.floor(value) + ' / ' + u.maxRage + ' — накапливается от ударов, расходуется умениями'); }
+      if (t.ep) { const value = Math.max(0, Math.min(u.maxEnergy, Number.isFinite(u.energy) ? u.energy : 0)); meter(t.ep, value, u.maxEnergy, 'Энергия ' + Math.floor(value) + ' / ' + u.maxEnergy + ' — тратится на умения'); }
+      if (t.cp) putText(t.cp, '●'.repeat(u.cp) + '○'.repeat(u.maxCp - u.cp));
       t.el.classList.toggle('dead', hp <= 0);
       if (hp <= 0 && t.tc.dataset.pose && t.tc.dataset.pose !== 'dead') setPose(u.id, 'dead');
       t.el.classList.remove('act'); /* живой бой: «чей ход» нет */
@@ -263,17 +298,17 @@ const SPR = {};
     /* id врага ('e' + номер) повторяется от боя к бою — сверяем ещё и тип, иначе портрет оставался от прошлого босса */
     if (el.dataset.boss !== boss.key + ':' + boss.id) { el.dataset.boss = boss.key + ':' + boss.id; $('bn-por').innerHTML = unitBadge(boss);
       el.querySelector('.wtf').setAttribute('aria-label', boss.boss ? 'Босс' : 'Редкий враг'); el.querySelector('.wtf-img').src = boss.boss || B.rares[boss.key].elite ? ELITE_FRAME.frame : ELITE_FRAME.frameRare; }
-    $('bn-n').textContent = boss.name;
+    putText($('bn-n'), boss.name);
     /* как в 1.12 (TargetFrame): враг на 10+ уровней выше — череп вместо уровня */
     const skull = boss.level >= S.level + 10;
-    $('bn-l').classList.toggle('skull', skull); $('bn-l').innerHTML = skull ? '' : '<b>' + esc(String(boss.level)) + '</b>'; $('bn-l').style.color = CON_COLOR[B.levelColor(S.level, boss.level)];
+    $('bn-l').classList.toggle('skull', skull); putHtml($('bn-l'), skull ? '' : '<b>' + esc(String(boss.level)) + '</b>'); $('bn-l').style.color = CON_COLOR[B.levelColor(S.level, boss.level)];
     $('bn-l').style.backgroundImage = skull ? 'url("' + ELITE_FRAME.skull + '")' : '';
     const hp = hpOf(boss); /* как полоски фигурок: на момент показанного удара */
-    $('bb-i').style.width = Math.max(0, hp / boss.maxHp * 100) + '%'; $('bb-i').style.setProperty('--hp-color', hpColor(hp / boss.maxHp));
-    $('bb-m').style.width = boss.maxMana ? Math.max(0, boss.mana / boss.maxMana * 100) + '%' : '0%';
-    $('bb-t').textContent = boss.dummyInf ? '∞' : (hp > 0 ? hp + ' / ' + boss.maxHp : 'Повержен');
+    fill($('bb-i'), Math.max(0, hp / boss.maxHp)); $('bb-i').style.setProperty('--hp-color', hpColor(hp / boss.maxHp));
+    fill($('bb-m'), boss.maxMana ? Math.max(0, boss.mana / boss.maxMana) : 0);
+    putText($('bb-t'), boss.dummyInf ? '∞' : (hp > 0 ? hp + ' / ' + boss.maxHp : 'Повержен'));
     const ph = boss.phases.filter(function (p) { return !boss.flags[p.flag]; });
-    $('bb-p').innerHTML = ph.map(function (p) { return '<u style="left: ' + (p.at * 100) + '%" title="' + esc(p.name) + '"></u>'; }).join('');
+    putHtml($('bb-p'), ph.map(function (p) { return '<u style="left: ' + (p.at * 100) + '%" title="' + esc(p.name) + '"></u>'; }).join(''));
   }
 
   /* Стрелка — от каждого врага, который бьёт своего героя (владелец 2026-12-25); остальные цели — в карточке врага. */
@@ -284,7 +319,7 @@ const SPR = {};
     const me = meHero();
     if (me && hpOf(me) > 0 && toks[me.id] && (playing || !st.over)) st.enemies.forEach(function (e) {
       if (e.ghost || hpOf(e) <= 0 || !toks[e.id] || (seen && e.id in seen.aggro ? seen.aggro[e.id] : e.aggro) !== me.id) return;
-      const a = topPoint(toks[e.id].el), b = topPoint(toks[me.id].el);
+      const a = topPoint(toks[e.id]), b = topPoint(toks[me.id]);
       const lift = Math.max(24, f.height * 0.2 + Math.abs(a.x - b.x) * 0.08);
       const cx = (a.x + b.x) / 2, cy = Math.min(a.y, b.y) - lift;
       const taunted = efsOf(e).some(function (x) { return x.kind === 'taunt'; });
@@ -300,6 +335,6 @@ const SPR = {};
     const el = $('enr');
     if (!st || !st.enrage || st.over) { el.textContent = ''; el.className = 'enr'; return; }
     const n = enrageSecs(B.enrageIn(st));
-    if (!st.enrageStacks) { el.className = 'enr' + (n <= 30 ? ' hot' : ''); el.textContent = 'Ярость врагов через ≈' + secTxt(n); }
-    else { el.className = 'enr bad'; el.textContent = 'Враги в ярости: урон +' + Math.round(st.enrageStacks * st.enrage.step * 100) + '%, ещё рост через ≈' + secTxt(n); }
+    if (!st.enrageStacks) { el.className = 'enr' + (n <= 30 ? ' hot' : ''); putText(el, 'Ярость врагов через ≈' + secTxt(n)); }
+    else { el.className = 'enr bad'; putText(el, 'Враги в ярости: урон +' + Math.round(st.enrageStacks * st.enrage.step * 100) + '%, ещё рост через ≈' + secTxt(n)); }
   }

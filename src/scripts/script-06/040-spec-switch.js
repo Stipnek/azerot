@@ -4,7 +4,7 @@
      Звук каста — оригинальный звук WotLK от владельца (src/assets/audio). */
   const SPEC_CAST_MS = 2000; /* В16: каст смены спека 2 с */
   let specPick = null, specCast = null;
-  function specSwitchAllowed() { return !!S.hero && ARMS_HERO_MODE && canSpecialize('me') && Object.keys(B.CLASSES[S.main].specs).length > 1; }
+  function specSwitchAllowed() { return !!S.hero && canSpecialize('me') && Object.keys(B.CLASSES[S.main].specs).length > 1; }
   function specInCombat() { return !!(st && !st.over) || !!run || playing; }
   function specIcon(key, size) {
     /* Владелец, 27 ноября: на карточке — только иконка спека (без иконки класса), маленькая. */

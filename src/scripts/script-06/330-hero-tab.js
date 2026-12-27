@@ -6,7 +6,6 @@
   }
   function mainStat(cls, spec) { return B.PRIMARY_NAMES[B.primaryKey(cls, spec)]; }
 
-  /* HERO_TREE_VIEW_BEGIN */
   const HERO_TREES = {
     warrior: [['arms','Оружие'],['fury','Неистовство'],['prot','Защита']],
     paladin: [['holy','Свет'],['prot','Защита'],['ret','Воздаяние']],
@@ -17,64 +16,6 @@
     rogue: [['assn','Ликвидация'],['combat','Бой'],['subt','Скрытность']],
     warlock: [['aff','Колдовство'],['demo','Демонология'],['destro','Разрушение']]
   };
-  function heroTreeLeaders(totals) {
-    if (!totals.length || totals.some(n => !Number.isSafeInteger(n) || n < 0)) return [];
-    const max = Math.max(...totals);
-    return max > 0 ? totals.flatMap((n,i) => n === max ? [i] : []) : [];
-  }
-  function heroTreeTotals() {
-    const rows = HERO_TREES[S.main] || [], totals = rows.map(() => 0);
-    if (S.main === 'warrior' && S.hero) {
-      const v = B.armsIntegrated.validate(S.hero.armsTalents || {}, hLevel('me'));
-      totals[0] = v.ok ? v.spent : null;
-    }
-    if (S.hero && B.specTalents) rows.forEach(function (row, i) { const key = row[0] === 'feral' ? feralSpec() : row[0], R = B.specTalents.rules(S.main, key); if (R) totals[i] = R.validate(specTalentData(S.hero, key, hLevel('me')), hLevel('me')).spent; });
-    return totals;
-  }
-  function heroTreeButtons(opened) {
-    const totals = heroTreeTotals(), leaders = heroTreeLeaders(totals);
-    return '<div role="group" aria-label="Деревья талантов" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">' + (HERO_TREES[S.main] || []).map((row,i) => '<button type="button" class="btn" data-tree-view="'+row[0]+'" data-primary-tree="'+leaders.includes(i)+'"'+(opened===row[0]?' aria-current="page"':'')+' style="min-height:48px;min-width:0;white-space:normal;overflow-wrap:anywhere;'+(leaders.includes(i)?'border:2px solid #e4bd52;':'')+'">'+esc(row[1])+'<br><small>Очки: '+(totals[i]===null?'?':totals[i])+(leaders.includes(i)?' · основное':'')+(opened===row[0]?' · просмотр':'')+'</small></button>').join('')+'</div>';
-  }
-  function openHeroTree(id, trigger) {
-    const tree = (HERO_TREES[S.main] || []).find(row => row[0] === id);
-    if (!tree || !S.hero) return;
-    let dialog = document.querySelector('#w-hero > dialog[data-tree-screen]');
-    if (!dialog) {
-      dialog = document.createElement('dialog'); dialog.dataset.treeScreen = '';
-      dialog.setAttribute('aria-label','Просмотр дерева талантов');
-      dialog.style.cssText = 'position:fixed;inset:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;box-sizing:border-box;padding:12px;overflow:auto;overscroll-behavior:contain;padding-bottom:40dvh';
-      $('w-hero').append(dialog);
-      dialog.addEventListener('close', () => {
-        document.querySelectorAll('#w-hero [data-tree-view]').forEach(b => b.removeAttribute('aria-current'));
-        if (dialog.treeReturn?.isConnected) dialog.treeReturn.focus({preventScroll:true});
-      });
-      dialog.addEventListener('click', ev => {
-        const node = ev.target.closest('[data-tree-node]');
-        if (!node) return;
-        const n = B.armsIntegrated.TREE.find(x => x.id === node.dataset.treeNode);
-        if (!n) return;
-        const effect = armsHeroEffect(n.id);
-        dialog.querySelector('[data-tree-inspector]').hidden = false;
-        dialog.querySelector('[data-tree-description]').textContent = n.ru + ': ' + (effect === 'Недоступно' ? 'Описание эффекта ещё не проверено.' : effect) + (B.armsIntegrated.CONFIG.unavailable.includes(n.id) ? ' Узел закрыт в текущей реализации; причина требует отдельной проверки.' : '');
-      });
-    }
-    if (!dialog.open) dialog.treeReturn = trigger;
-    dialog.innerHTML = '<header><h2>'+esc(tree[1])+'</h2><button type="button" class="btn" data-tree-close style="min-height:44px">Назад к герою</button></header>'+heroTreeButtons(id)+'<p>Просмотр не меняет боевой набор или сохранённые очки. Распределение между тремя деревьями ещё не подключено.</p>'+(S.main==='druid' && id==='feral'?'<p>Медведь и кошка относятся к этому дереву. Их боевые профили и механики сохранены раздельно.</p>':'')+'<aside data-tree-inspector hidden style="position:fixed;left:12px;right:12px;bottom:60px;max-height:30dvh;overflow:auto;background:var(--panel,#222);color:var(--ink,#fff);border:1px solid;padding:8px;z-index:2"><button type="button" class="btn" data-tree-hide>Скрыть описание</button><p data-tree-description role="status" style="overflow-wrap:anywhere"></p></aside><div data-tree-body></div><footer style="position:sticky;bottom:0;background:var(--panel,#222);padding:6px"><button type="button" class="btn" data-tree-close style="min-height:44px;width:100%">Назад к герою</button></footer>';
-    dialog.querySelectorAll('[data-tree-close]').forEach(b => { b.onclick = () => dialog.close(); });
-    dialog.querySelector('[data-tree-hide]').onclick = () => { dialog.querySelector('[data-tree-inspector]').hidden = true; };
-    const body = dialog.querySelector('[data-tree-body]');
-    if (S.main === 'warrior' && id === 'arms' && ARMS_HERO_MODE) {
-      const P = B.armsIntegrated, raw = S.hero.armsTalents || {}, valid = P.validate(raw,hLevel('me')).ok;
-      body.innerHTML = '<p>Текущее дерево Arms. Только просмотр: нажатие показывает описание, очки не тратятся. Баланс временный.</p>' + (valid?'':'<p role="alert">Сохранённые ранги не прошли проверку. Они не изменены.</p>') + [...new Set(P.TREE.map(n=>n.tier))].sort((a,b)=>a-b).map(tier => '<section><h3>Ряд '+tier+'</h3><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">'+P.TREE.filter(n=>n.tier===tier).map(n=>'<button type="button" class="btn" data-tree-node="'+esc(n.id)+'" style="min-height:48px;min-width:0;white-space:normal;overflow-wrap:anywhere">'+esc(n.ru)+'<br>'+esc(valid?(raw[n.id]||0):'?')+'/'+n.max+'</button>').join('')+'</div></section>').join('');
-    } else body.textContent = 'Данные этого дерева ещё не подключены к просмотру. Здесь нельзя тратить очки или менять боевую специализацию.';
-    document.querySelectorAll('#w-hero [data-tree-view]').forEach(b => {
-      if (b.dataset.treeView === id) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
-    });
-    if (!dialog.open) dialog.showModal();
-    dialog.scrollTop = 0;
-    dialog.querySelector('[data-tree-close]').focus({preventScroll:true});
-  }
-  /* HERO_TREE_VIEW_END */
 
   /* TALENT_WINDOW_BEGIN — окно талантов в виде WoW Classic (владелец, 27 ноября): одно окно для просмотра и распределения очков.
      Вид и раскладка берутся из данных (src/talents/<класс>.json → scripts/build_talent_window.py): для нового класса нужны только
@@ -86,7 +27,7 @@
   function feralSpec() { return S.hero && specKey('me') === 'cat' ? 'cat' : 'bear'; }
   function talentTrees() { return ((TALENT_WINDOW.classes[S.main] || {}).trees || []).map(function (t) { return t.id === 'feral' ? Object.assign({}, t, { id: feralSpec() }) : t; }); }
   function talentRules(tree) { return !tree ? null : tree.live === 'armsIntegrated' ? B.armsIntegrated : tree.live === 'specTalents' && B.specTalents ? B.specTalents.rules(S.main, tree.id) : null; }
-  function talentLive(tree) { return !!talentRules(tree) && ARMS_HERO_MODE && !!S.hero && specKey('me') === tree.id; }
+  function talentLive(tree) { return !!talentRules(tree) && !!S.hero && specKey('me') === tree.id; }
   function talentSaved(tree, level) { return !S.hero || !talentRules(tree) ? {} : tree.live === 'armsIntegrated' ? armsHeroData(S.hero, level) : specTalentData(S.hero, tree.id, level); }
   function talentEffect(tree, id) { const P = talentRules(tree); return tree.live === 'armsIntegrated' ? armsHeroEffect(id) : (P && P.effect(id)) || 'Недоступно'; }
   function talentNodes(tree) {
@@ -126,7 +67,7 @@
       + '.tw-side{display:flex;flex-direction:column;gap:8px;width:min(340px,100%)}.tw-col .tw-side{width:min(384px,100%)}'
       + '.tw-tabs,.tw-bar{display:flex;gap:6px}.tw-tabs button,.tw-bar button{flex:1}'
       + ''
-      + '.az-talents[open]:has(.tw-wide){display:grid;align-items:center}.tw-wide{height:auto}.tw-wide .tw-side{zoom:var(--pc,1)}'
+      + '.az-talents:has(.tw-wide){align-items:center}.az-talents[open]:has(.tw-wide){display:grid}.tw-wide{height:auto}.tw-wide .tw-side{zoom:var(--pc,1)}'
       + '.tw-info{box-sizing:border-box;padding:10px 12px;font:13px/1.45 var(--ui-text)}'
       + '.tw-col .tw-info{position:fixed;left:8px;right:8px;bottom:8px;z-index:2;max-height:45dvh;overflow:auto}'
       + '.tw-info h3{margin:0 0 2px;font:bold 15px/1.3 var(--ui-text);color:#fff}.tw-info p{margin:4px 0}.tw-info .tw-desc{color:#ffd100}.tw-info .tw-need{color:#ff2020}.tw-info .tw-msg{color:#ff9f6b}'
@@ -163,14 +104,14 @@
         + (s0.live && !sel.baseline ? '<div class="tw-acts"><button type="button" class="btn" data-tw-add aria-disabled="' + !add + '">Добавить ранг</button><button type="button" class="btn" data-tw-del aria-disabled="' + !del + '">Убрать ранг</button><button type="button" class="btn" data-tw-hide>Скрыть</button></div>' : '<div class="tw-acts"><button type="button" class="btn" data-tw-hide>Скрыть</button></div>') + '</div>';
     }
     const status = s0.live ? (s0.level < SPEC_LEVEL ? 'Таланты откроются на ' + SPEC_LEVEL + ' уровне' : 'Свободно очков: ' + Math.max(0, s0.budget - s0.spent)) : '';
-    d.innerHTML = '<div class="tw-wrap"><div class="tw-main"><div class="tw-box"><div class="tw-frame"><h2 class="tw-title">' + esc(tree.name) + '</h2><p class="tw-status">' + esc(status) + '</p>'
+    MOTION.patch(d, '<div class="tw-wrap"><div class="tw-main"><div class="tw-box"><div class="tw-frame"><h2 class="tw-title">' + esc(tree.name) + '</h2><p class="tw-status">' + esc(status) + '</p>'
       + '<div class="tw-portrait" aria-hidden="true">' + classBadge(S.main, specKey('me')) + '</div>'
       + '<button type="button" class="ui-close tw-x" data-tw-close aria-label="Закрыть таланты">✕</button>'
       + '<div class="tw-tree" style="background-image:url(' + tree.bg + ')"><svg aria-hidden="true">' + arrows + '</svg>' + nodes.map(cell).join('') + '</div>'
       + '<p class="tw-foot">' + (s0.P ? 'Потрачено в ветке: ' + s0.spent + ' из ' + s0.budget : 'Уровень ' + s0.level) + '</p></div></div></div>'
       + '<div class="tw-side"><div class="tw-tabs" role="group" aria-label="Ветки талантов">' + talentTrees().map(function (t) { return '<button type="button" class="ui-tab" data-tw-tab="' + esc(t.id) + '" aria-pressed="' + (t.id === tree.id) + '">' + esc(t.name) + '</button>'; }).join('') + '</div>'
       + '<div class="tw-bar">' + (s0.live ? '<button type="button" class="btn" data-tw-reset aria-disabled="' + !s0.spent + '">Сбросить очки</button>' : talentRules(tree) && specSwitchAllowed() ? '<button type="button" class="btn" data-spec-activate="' + esc(tree.id) + '" aria-disabled="' + !!specCast + '">Активировать</button>' : '') + '</div>'
-      + (sel ? '' : (d.msg ? '<p class="tw-msg" role="status">' + esc(d.msg) + '</p>' : '')) + info + '</div></div>';
+      + (sel ? '' : (d.msg ? '<p class="tw-msg" role="status">' + esc(d.msg) + '</p>' : '')) + info + '</div></div>');
     if (specCast) specCastBar();
     talentFit();
   }
@@ -207,7 +148,7 @@
   function talentClick(ev) {
     const t = ev.target.closest('button'); if (!t || !talentDlg.contains(t)) return;
     if (t.hasAttribute('data-tw-close')) { talentDlg.close(); return; }
-    if (t.dataset.twTab) { talentDlg.tree = t.dataset.twTab; talentDlg.sel = null; talentDlg.msg = ''; talentRender(); return; }
+    if (t.dataset.twTab) { talentDlg.tree = t.dataset.twTab; talentDlg.sel = null; talentDlg.msg = ''; talentRender(); MOTION.turn(talentDlg.querySelector('.tw-tree')); return; }
     if (t.dataset.twNode) { talentDlg.sel = t.dataset.twNode; talentDlg.msg = ''; talentRender(); const b = talentDlg.querySelector('[data-tw-node="' + t.dataset.twNode + '"]'); if (b) b.focus({ preventScroll: true }); return; }
     if (t.hasAttribute('data-tw-hide')) { talentDlg.sel = null; talentDlg.msg = ''; talentRender(); return; }
     if (t.getAttribute('aria-disabled') === 'true') return;
@@ -289,13 +230,9 @@
   function renderHero() {
     const c = S.hero; if (!c) { $('w-hero').innerHTML = ''; return; }
     const cl = B.CLASSES[S.main], sk = specKey('me'), sp = B.specOf(S.main, sk), lv = hLevel('me'), view = kStats('me'), unit = view.unit, hs = unit.neutralTraining ? {primary:view.primary} : B.heroStats(S.main, sk, lv);
-    const p = B.levelProgress(c.hxp.me || 0), keys = Object.keys(cl.specs);
-    const specNotice = !canSpecialize('me')
-      ? (armsLoadout('me').neutralTraining === true ? '<p class="hint">Специализация — на ' + SPEC_LEVEL + ' уровне.</p>' : '<p class="hint">Специализация — на ' + SPEC_LEVEL + ' уровне · ' + esc(B.specOf(S.main, selectedSpec('me')).name) + '.</p>')
-      : '';
+    const p = B.levelProgress(c.hxp.me || 0);
     $('w-hero').innerHTML =
       '<div class="box"><div class="hhead" style="--cc: var(--c-' + S.main + ')"><span class="hpor" aria-hidden="true">' + classBadge(S.main, armsLoadout('me').neutralTraining === true ? '' : specKey('me')) + '</span><div><div class="hname">' + esc(c.name) + '</div><div class="hint">' + esc(RACES[c.race].name) + ', ' + esc(cl.name) + ' · ' + lv + ' ур.' + (p.need ? ' · опыт ' + p.cur + ' / ' + p.need : '') + '</div></div></div></div>' +
-      (ARMS_HERO_MODE ? '' : ('<div class="box" data-hero-spec><p class="sect">' + (ARMS_HERO_MODE && lv < SPEC_LEVEL ? 'Без специализации' : 'Спек: ' + esc(sp.name) + ' <small>' + RN[sp.role] + '</small>') + '</p>' + specNotice + (talentTrees().length ? heroTreeButtons() : '') + '</div>')) +
       '<div class="box"><p class="sect">Характеристики</p>' + buffLine() + '<div class="hstats az-stsheet ui-panel">' + statSheetHtml('me', view, statBase('me')) +
         '</div>' + statHelpHtml(unit) + '<p class="hint az-st-help"><b>' + (view.mana ? 'Мана' : unit.maxRage ? 'Ярость' : 'Энергия') + '</b> — ' +
         (view.mana ? '+' + Math.round(unit.spiritMana === undefined ? B.MANA_CFG.regen : unit.spiritMana) + ' каждые ' + B.TURN_SEC + ' с от духа' + (unit.itemMana ? ', +' + statText(Math.round(unit.itemMana / B.TURN_SEC * 50) / 10) + ' каждые 5 с от вещей' : '') : unit.maxRage ? 'от ударов' : '+' + B.ENERGY_CFG.regen + ' каждые ' + B.TURN_SEC + ' с') + '</p></div>' +

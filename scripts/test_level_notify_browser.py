@@ -8,6 +8,7 @@ in the same notice, and the book card of Fireball says «ранг 2». STAT-01 �
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import settle
 from lib_journal import pick_quest
 
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -52,7 +53,7 @@ try:
             pg.screenshot(path=str(out / (name + '-2-new-skill.png')))
             pg.locator('[data-ns-book]').click()
             pg.locator('#az-book-dlg[open]').wait_for(state='visible', timeout=5000)
-            assert pg.locator('#az-newskill').is_hidden()
+            assert settle(pg).locator('#az-newskill').is_hidden()
             tile = pg.locator('#az-book-dlg [data-book-skill="thunder"]')
             assert 'az-book-new' in tile.get_attribute('class') and 'az-book-locked' not in tile.get_attribute('class')
             assert pg.locator('#az-book-dlg .az-book-new').count() == 1, 'only the new skill glows'

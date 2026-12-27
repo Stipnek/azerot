@@ -73,7 +73,7 @@
   }
   function slotRow(meals) { return S.hero ? '<div class="az-con"><p class="sect">Расходники</p><div class="az-con-row" role="group" aria-label="Расходники"' + (meals ? ' data-meals' : '') + '>' + slotButtons(meals) + '</div></div>' : ''; }
   function slotPanel(k) { return k !== 'me' || !S.hero ? '' : '<div class="az-spec az-spec-party" data-prep="consumables">' + slotRow(true) + '</div>'; }
-  function slotRefresh() { document.querySelectorAll('.az-con-row').forEach(function (d) { d.innerHTML = slotButtons('meals' in d.dataset); }); }
+  function slotRefresh() { document.querySelectorAll('.az-con-row').forEach(function (d) { MOTION.patch(d, slotButtons('meals' in d.dataset)); }); }
   /* Что сейчас действует — линия над характеристиками героя. */
   function buffLine() {
     const list = liveBuffs(); if (!list.length) return '';
@@ -105,8 +105,8 @@
     const own = gearItems.concat(worldQuestItems()).filter(function (i, n, all) { return bagHas(i) > 0 && all.indexOf(i) === n; }), inSlot = slotItemAt(slotAt.n);
     const list = own.filter(function (i) { return !consumableWhy(i, meal); }).concat(own.filter(function (i) { return consumableWhy(i, meal); })), any = list.some(function (i) { return !consumableWhy(i, meal); });
     const sel = list.find(function (i) { return i.id === slotAt.sel; }) || (meal ? mealItem : consumableItem)(slotAt.sel), why = sel ? consumableWhy(sel, meal) : '', old = slotBag.querySelector('.az-cb-scroll'), scroll = old ? old.scrollTop : 0;
-    slotBag.innerHTML = '<div class="az-gv" data-only="bag"><div class="az-cf-tip" role="status"></div></div>';
-    const box = slotBag.firstChild, tip = slotBag.querySelector('.az-cf-tip'), line = function (text, cls) { const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = text; tip.append(s); };
+    const next = document.createElement('div'), was = slotBag.firstElementChild; next.innerHTML = '<div class="az-gv" data-only="bag"><div class="az-cf-tip" role="status"></div></div>';
+    const box = next.firstChild, tip = next.querySelector('.az-cf-tip'), line = function (text, cls) { const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = text; tip.append(s); };
     box.prepend(bagFrame(list.map(function (i) { return { item: i, count: bagHas(i) }; }), function (b, c) {
       const no = consumableWhy(c.item, meal); b.dataset.conItem = c.item.id; if (no) { b.classList.add('red'); b.setAttribute('aria-label', b.getAttribute('aria-label') + '. ' + no); }
       b.setAttribute('aria-pressed', String(!!sel && sel.id === c.item.id));
@@ -118,6 +118,7 @@
       if (why || !meal) line(why || consumableText(sel), why ? 'r' : 'y');
       if (sel.id === inSlot || !why) { const acts = document.createElement('div'); acts.className = 'az-cf-acts'; acts.innerHTML = '<button type="button" class="btn az-equip-action" data-con-put="' + (sel.id === inSlot ? 0 : sel.id) + '">' + (sel.id === inSlot ? 'Убрать из ячейки' : 'Вставить') + '</button>'; tip.append(acts); }
     }
+    if (was) { box.className = was.className; box.style.cssText = was.style.cssText; } MOTION.patch(slotBag, next);
     azGearFit(slotBag); slotBag.querySelector('.az-cb-scroll').scrollTop = scroll;
   }
   function putInSlot(n, id) {

@@ -39,7 +39,7 @@
     if(!keys.length)list.textContent='Нет свободных спутников';
   }
   function azOpen(i,trigger){if(i<1)return;azSlot=i;azRole='all';azRarity='all';azSort='level';azReturn=trigger;azCandidates();azPick.showModal();}
-  azPick.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-close'))return azPick.close();if(b.dataset.role){azRole=b.dataset.role;azCandidates();azPick.querySelector('[aria-pressed=true]')?.focus();return;}
+  azPick.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-close'))return azPick.close();if(b.dataset.role){azRole=b.dataset.role;azCandidates();MOTION.turn(azPick.querySelector('.az-candidates'));azPick.querySelector('[aria-pressed=true]')?.focus();return;}
     const k=b.dataset.candidate,old=S.party[azSlot];if(b.hasAttribute('data-remove')&&old&&old!=='me'){azPick.close();azLeave(old);return;}else if(k&&azSlot<maxSize()&&azSlot<=S.party.length&&tavRec(k)&&rosterKeys().includes(k)&&!S.party.includes(k)){if(old){S.party.splice(azSlot,1,k);azLeft(old);}else S.party.push(k);S.ptSel=k;}else return;completeTutorialParty();save();azPick.close();renderPrep();azSlotFocus(azSlot);});
   azPick.addEventListener('close',()=>{if(azReturn?.isConnected)azReturn.focus();});
   let azCandidateHold=null,azCandidateBlocked=null,azCandidateBlockUntil=0;
@@ -99,7 +99,7 @@
     const flt = ev.target.closest('[data-flt]');
     if (ev.target.closest('#pt-head')) { openAnalytics(); return; }
     if (ev.target.closest('[data-gohero]')) { showWorld('hero'); return; }
-    if (flt) { S.ptF.role = flt.dataset.flt; S.rosPage = 0; renderPrep(); return; }
+    if (flt) { S.ptF.role = flt.dataset.flt; renderPrep(); return; }
     if (sel) { const at = Array.from($('slots').children).indexOf(sel.parentElement); S.ptSel = sel.dataset.sel; $('msg').textContent = ''; renderPrep(); if (at !== -1) azSlotFocus(at); return; }
     if (!spB) return;
     $('msg').textContent = '';

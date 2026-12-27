@@ -21,15 +21,16 @@ function fn(name) {
   }
   throw new Error('Unclosed function: ' + name);
 }
-const names = ['specPickNeeded','hLevel','selectedSpec','canSpecialize','startSpec','effectiveSpec','ddSpec','syncLevel','specKey','save','cleanChar','cleanSpecs','cleanHxp','legacyXpToV2','cleanNames','cleanQuestProgress','inventoryCount','worldQuestItems','suffixItem','cleanInventory','canEquipQuestGear','gearSlotReady','gearSlotKeysFor','canDualWield','classicHeroLevel','gearKeyAllowed','cleanGear','cleanTav','migrateTav','isGid','cleanParty','startParty','clsOf','tavRec','armsHeroData','specTalentData','specTalentsClean','armsLoadout','partyArg','petFree'];
+const names = ['specPickNeeded','hLevel','selectedSpec','canSpecialize','startSpec','effectiveSpec','ddSpec','syncLevel','specKey','save','cleanChar','cleanSpecs','cleanHxp','legacyXpToV2','cleanNames','cleanQuestProgress','inventoryCount','worldQuestItems','gearById','suffixItem','cleanInventory','canEquipQuestGear','gearSlotReady','gearSlotKeysFor','canDualWield','classicHeroLevel','gearKeyAllowed','cleanGear','cleanTav','migrateTav','isGid','cleanParty','startParty','clsOf','tavRec','armsHeroData','specTalentData','specTalentsClean','armsLoadout','partyArg','petFree'];
 /* SLOT-01: the slot list is a constant next to the gear helpers. */
 const slotConsts = source.slice(source.indexOf('  const GEAR_SLOTS='), source.indexOf('  function canDualWield('));
 assert.ok(slotConsts.includes('GEAR_SLOT_KEYS'), 'slot constants');
 const suffixConst = source.match(/  const SUFFIX_ID = \d+;\n/)[0];
-const code = slotConsts + suffixConst + names.map(fn).join('\n');
+const gearIndexConst = source.match(/  const gearIndex=.*;\n/)[0]; /* the index of gearById */
+const code = slotConsts + suffixConst + gearIndexConst + names.map(fn).join('\n');
 const S = {main:'warrior',specs:{me:'fury'},level:9,party:['me','g_low'],allSpecs:false,chars:[],cur:'hero'};
 const values = new Map();
-const sandbox = {B,S,LIMIT,ARMS_HERO_MODE:true,SPEC_LEVEL:10,TALENTS_V:2,setTimeout:()=>0,PET_SELECTION_LEVEL:10,KEY:'isolated-test',
+const sandbox = {B,S,LIMIT,SPEC_LEVEL:10,TALENTS_V:2,setTimeout:()=>0,PET_SELECTION_LEVEL:10,KEY:'isolated-test',
   HERO_NAMES:{},ZONE_KEYS:['elwynn'],RACES:{human:{classes:['warrior','paladin','rogue','priest','mage','warlock']},dwarf:{classes:['warrior','paladin','hunter','rogue','priest']},nelf:{classes:['warrior','hunter','rogue','priest','druid']}},
   gearItems:[{id:57001,slot:'chest',armorFlat:1}],
   heroNameFor:()=>null,raceOk:()=>true,pickRace:()=> 'human',newId:()=> 'generated',
@@ -77,9 +78,6 @@ assert.equal(call("canSpecialize('me')"),false,'debug switch cannot leak future 
 assert.equal(call("specKey('me')"),'arms');assert.equal(S.specs.me,'fury');
 S.hero.hxp.g_low=B.xpAt(10);assert.equal(call("petFree('g_low')"),true,'pet threshold remains 10');
 S.allSpecs=false;
-sandbox.ARMS_HERO_MODE=false;sandbox.SPEC_LEVEL=10;
-S.hero.hxp.me=B.xpAt(12);S.specs.me='fury';call('syncLevel()');assert.equal(call("specKey('me')"),'fury');
-S.hero.hxp.me=B.xpAt(9);call('syncLevel()');assert.equal(S.specs.me,'prot','legacy mode unchanged');
 assert.ok(source.includes("if (!canSpecialize('me') || !B.CLASSES[S.main].specs[b.dataset.hspec]) return;"));
 assert.ok(source.includes('!canSpecialize(spB.dataset.cls)'));
-console.log('Spec-10 warrior transition passed (step 3b): real inventory/character cleaner/save, 5..9 migration, 9/10 own-level units, no pre-10 aura/passives, item quantities/equipment/XP preservation and legacy mode');
+console.log('Spec-10 warrior transition passed (step 3b): real inventory/character cleaner/save, 5..9 migration, 9/10 own-level units, no pre-10 aura/passives, item quantities/equipment/XP preservation');
