@@ -323,4 +323,3 @@
       '</ul></details>';
   }
 
-  function pagerHtml(page, pages, id) { return pages > 1 ? '<button class="btn" data-pg="' + id + '" data-d="-1" aria-label="Предыдущая страница"' + (page ? '' : ' disabled') + '>‹</button><span>' + (page + 1) + ' / ' + pages + '</span><button class="btn" data-pg="' + id + '" data-d="1" aria-label="Следующая страница"' + (page < pages - 1 ? '' : ' disabled') + '>›</button>' : ''; }

@@ -29,7 +29,7 @@ const PART_NAME = /^([0-9]{3})-[a-z0-9]+(?:-[a-z0-9]+)*\.js$/;
 function readSource(file) {
   const folder = file.replace(/\.txt$/, '');
   if (folder !== file && fs.existsSync(folder) && fs.statSync(folder).isDirectory()) {
-    if (fs.existsSync(file) || fs.existsSync(folder + '.parts')) throw new Error('Two sources for one script: ' + file + ' and ' + folder);
+    if (fs.existsSync(file)) throw new Error('Two sources for one script: ' + file + ' and ' + folder);
     const names = fs.readdirSync(folder).sort();
     if (!names.length) throw new Error('Empty source folder: ' + folder);
     const bad = names.filter(function (n) { return !PART_NAME.test(n) || !fs.statSync(path.join(folder, n)).isFile(); });

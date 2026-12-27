@@ -145,14 +145,14 @@
 | `020-quest-gear-inventory` | 234–349 | 10.0 | квестовые вещи, сумка, снаряжение, equipmentStats | 000 010 080↓ 180↓ 300↓ 350↓ 360↓ | 060 110 180 210 290 310 350 360 |
 | `030-quest-progress` | 350–354 | 1.8 | прогресс целей квеста, prepareQuestEnemies, «Хардкор» (soloPack) | 000 010 060↓ 080↓ 260↓ 300↓ | 180 210 310 350 |
 | `040-spec-switch` | 355–499 | 13.3 | переключатель спека, каст 2 с, звук SPEC_SOUND | 000 010 050↓ 060↓ 070↓ 080↓ 100↓ 110↓ 130↓ 180↓ 300↓ 330↓ 340↓ | 070 110 180 330 |
-| `050-arms-hero` | 500–732 | 27.8 | ARMS_HERO_BEGIN…END: таланты/набор героя, панель героя | 000 010 060↓ 070↓ 080↓ 100↓ 130↓ 180↓ 320↓ | 9 участкам |
+| `050-arms-hero` | 500–732 | 27.8 | ARMS_HERO_BEGIN…END: таланты/набор героя | 000 010 060↓ 070↓ 080↓ 100↓ 130↓ 180↓ 320↓ | 9 участкам |
 | `055-hero-looks` | — | — | внешность героя: образы из галереи, поля сохранения `gender` и `look`; стоит до загрузки сохранений | 000 | 060 360 |
 | `060-starter-load-save` | 733–805 | 9.7 | стартовый комплект, cleanChar, загрузка, save() | 000 010 020 050 080↓ 140↓ | 22 участкам |
 | `070-party-spec-rules` | 806–871 | 5.3 | размер отряда, кто идёт на групповое задание (`battleParty`, `questParty`), hLevel, SPEC_LEVEL, SPEC15, окно выбора спека | 000 010 040 060 080↓ 180↓ 330↓ | 22 участкам |
 | `080-levels-helpers` | 872–939 | 4.6 | syncLevel, ежедневные уровни, $, esc, бейджи, encOf, зачистка подземелий | 000 010 070 | 34 участкам |
 | `085-motion` | — | — | движение, отклик и обновление окон: `MOTION` (`window.AzMotion`); расчёт — `src/core/motion.js`, вид — глава «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА», «Движение» | — | 110, 120, 186, 220, 230, 330–366, `script-14`, `script-16`, `src/entry/screen.js` |
 | `090-analytics-hold` | 940–1016 | 8.1 | аналитика отряда, удержание на экране «Отряд» | 000 010 070 080 100↓ 180↓ | 100 120 |
-| `100-icons-registry` | 1017–1166 | 23.9 | иконки, реестр ассетов, wowIcon, skillsHtml, pagerHtml | 000 010 050 070 080 090 | 21 участкам |
+| `100-icons-registry` | 1017–1166 | 23.9 | иконки, реестр ассетов, wowIcon, skillsHtml | 000 010 050 070 080 090 | 21 участкам |
 | `110-prep-roster` | 1167–1276 | 10.5 | характеристики героя, карточки, renderPrep | 000 010 020 040 050 070 080 100 180↓ 190↓ 270↓ | 9 участкам |
 | `120-candidate-picker` | 1277–1392 | 11.6 | подбор героев в слот (az*) | 000 010 060 070 080 090 100 110 180↓ 190↓ 220↓ 260↓ 320↓ 350↓ | 220 270 |
 | `130-battle-view` | 1393–1607 | 17.4 | questFight, состояние боя, токены, позиции, замеры мест (place, placesOff, goes), полосы (fill), аггро, enrage (аура удалена в шаге 4а) | 000 010 070 080 100 150↓ 170↓ 240↓ 280↓ | 21 участкам |
@@ -222,9 +222,9 @@
 | 06 `020` | `test_inventory`, `test_world_drop`, `test_world_quest_inventory`, `test_vendor`, `test_quest_receipts` (`const gearItems=`, `inventoryCount`, `equipmentStats`, `hasMorbentsBane`) |
 | 06 `030` | `test_bal05_06_curves` (`prepareQuestEnemies`) |
 | 06 `040` | `test_spec_sound` (`specCastSound`, `specCastBar`) |
-| 06 `050` | `test_arms_hero`, `test_arms_companion_policy`, `test_arms_preview_reveal`, `test_arms_resize_environment` (`ARMS_HERO_BEGIN…END`), `test_arms_integrated_rules` (`armsHeroData`) |
+| 06 `050` | `test_arms_hero`, `test_arms_companion_policy` (`ARMS_HERO_BEGIN…END`), `test_arms_integrated_rules` (`armsHeroData`) |
 | 06 `070` | `test_auto_spec15` (`specPickDone`) |
-| 06 `100` | `test_ability_ui` (`skillsHtml`…`pagerHtml`), `test_arms_integrated_rules` (`integratedSkillsHtml`, `passivesOf`…) |
+| 06 `100` | `test_ability_ui` (`skillsHtml`), `test_arms_integrated_rules` (`integratedSkillsHtml`, `passivesOf`…) |
 | 06 `140` | `test_skill_bar` (`SLICE1_SKILL_BAR_*`) |
 | 06 `160` | `test_battle_summary` (`SLICE1_SUMMARY_*`) |
 | 06 `180` | `test_inventory`, `test_world_drop`, `test_world_quest_inventory`, `test_vendor`, `test_quest_receipts` , `test_deadmines_loot`, `test_free_dungeon` (`const dungeonRoomReceipts`) |
@@ -237,7 +237,6 @@
 | 06 `300` | `test_coin_display` (`Q_MARK`, `moneyParts`), `test_free_dungeon` (`giveXp`) |
 | 06 `310` | `test_quest_compact_receipt` (`azItemReceiptHtml`, `turnIn`), `test_world_drop`, `test_quest_receipts` (`questItemReceipt`), `test_free_dungeon` (`questRewardEncounter`) |
 | 06 `320` | `test_quest_receipts` (`navOff`) |
-| 06 `330` | `test_hero_tree_navigation.py` (`HERO_TREE_VIEW_*`) |
 | 06 `360` | `test_inventory_comparison`, `test_inventory_layout` (`azGearStatRows`, `renderGearPanel`, `azGearTypeCount`), `test_vendor` |
 | 06, много участков | `test_spec15_transition` вырезает 35 функций из `010`, `020`, `050`, `060`, `070`, `080`, `180` |
 
@@ -256,12 +255,10 @@
 
 | Файл | Что |
 |---|---|
-| `scripts/split_script_sources.py` (`read_source`) | чтение папки; поддержку `.parts` оставить для `--check-original` (замороженная `03d3f53`) |
+| `scripts/split_script_sources.py` (`read_source`) | чтение папки (старый формат `.parts` убран 2026-12-27) |
 | `scripts/lib_engine_load.cjs` | `engineSource('src/scripts/script-05.txt')` → склейка папки; сигнатуру не менять, тогда 33 вызова в тестах не трогаем |
 | `scripts/check_source_edits.py` | читать через `read_source`; проверять правила имён; `node --check` по склейке |
-| `scripts/build_arms_proto.py` | читает `script-05.txt` напрямую (см. §7, находка 1) |
-| `scripts/script_sources.py` (`verify`) | читает `script-NN.txt` напрямую; в CI не вызывается, но сломается |
-| `scripts/test_split_source_mirror.cjs` | проверяет механизм `.parts`; добавить проверку папки и правил имён |
+| `scripts/test_split_source_mirror.cjs` | проверка папки и правил имён |
 | докстроки `build_talent_window.py`, `build_spec_sound.py`, `build_level_sound.py` | ссылаются на `script-06.txt` (только текст) |
 | `CLAUDE.md`, `DEVELOPMENT.md`, `docs/reading-source.md`, памятка в `docs/slice-1-work-map.md` | «правка = правка нужного участка в `src/scripts/script-NN/`» |
 
@@ -271,9 +268,9 @@ Workflows менять не нужно: фильтры путей `src/scripts/*
 
 ## 7. Попутные находки (не исправлены, нужно решение)
 
-1. **Подтверждено: `preview/arms-proto.html` не запускается.** `build_arms_proto.py` читает `script-05.txt` без `inline_core`, в странице остаётся `__AZEROT_CORE_ABILITY_PROGRESSION__`. Ошибки в Chromium: `__AZEROT_CORE_ABILITY_PROGRESSION__ is not defined`, затем `Cannot read properties of undefined (reading 'armsProto')`. Ошибка старая: на `36dd2e2` (до этапа 2) сборщик даёт файл с тем же SHA `258dda08…`. Прототип не публикуется и в CI не собирается (его вызывает только `build_classic_art_preview.py`). Исправление — одна строка (`inline_core`), но оно меняет вывод прототипа. Сделать в шаге 2 вместе с переходом на `read_source` или отдельно?
+1. Прототип `preview/arms-proto.html` не запускался; удалён 2026-12-27.
 2. **Устаревшие цифры в промпте:** «script-06 1 МБ» → 633 КБ (§1).
-3. **`test_split_source_mirror`** проверяет механизм `.parts`, которым после этапа 2 не пользуется ни один файл. Тест остаётся полезным, только если нарезка шага 2 будет использовать тот же читатель.
+3. `test_split_source_mirror`: старый формат `.parts` убран 2026-12-27, тест проверяет папки частей.
 
 ## 8. Вопросы владельцу
 
@@ -288,13 +285,13 @@ Workflows менять не нужно: фильтры путей `src/scripts/*
 1. Границы — как в таблицах (26 + 38). Мелкие файлы проще читать и править; укрупнить можно позже без изменения сборки.
 2. Расширение `.js`.
 3. Длинные строки данных — отдельным PR после нарезки, байты сборки те же.
-4. `arms-proto.html` починить в шаге 2: `build_arms_proto.py` всё равно переводится на `read_source`, туда же добавить `inline_core`. Прототип не публикуется, на игру не влияет.
+4. `arms-proto.html` и `build_arms_proto.py` удалены 2026-12-27 (решение владельца).
 
 ## 8б. Шаг 2 сделан (2026-12-04)
 
 `script-05.txt` заменён папкой `src/scripts/script-05/` (26 частей по таблице §3, имена как в таблице + `.js`). Склейка частей байт в байт равна прежнему файлу (SHA256 `be30c1c5…`), отпечатки сборки те же. Читатели: `split_script_sources.read_source` и `lib_engine_load.readSource` (одни правила; `test_split_source_mirror` сверяет их между собой и проверяет отказы). `check_source_edits.py` читает через `read_source` и ищет манифесты и в подпапках. `build_arms_proto.py` читает через `read_source` и встраивает ядро: находка 1 исправлена, прототип открывается без ошибок.
 
-Ещё одна старая находка: `python3 scripts/script_sources.py` (проверка шаблона против `game-1/2.txt`) падает «Rebuilt HTML differs from original» и на чистом `096c463`. В CI не вызывается. Читатель в нём переведён на `read_source`, сама проверка не чинилась.
+`scripts/script_sources.py` и сверка шаблона с `game-1/2.txt` удалены 2026-12-27 вместе с самой ноябрьской сборкой.
 
 ## 8в. Шаг 3 сделан (2026-12-04)
 

@@ -724,7 +724,6 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .more .box p { margin: 0; }
 .pick { background: var(--panel-2); border: 1px solid var(--gold); border-radius: 6px; padding: 7px 10px; display: grid; gap: 6px; font-size: 13.5px; }
 .pick .row { display: flex; gap: 6px; } .pick .row > * { flex: 1; } 
-.pager { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 6px; font-size: 13px; color: var(--muted); }
 
 .roster { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
 .pop { position: fixed; inset: 0; z-index: 80; background: #0009; display: grid; place-items: center; padding: 16px; }
@@ -929,8 +928,6 @@ body.navon #prep .roster { flex: 1 1 auto; min-height: 0; display: grid; grid-te
 .rt .rs { font-size: 9px; color: #e0a800; letter-spacing: .5px; line-height: 1; }
 .rt.on::after { content: '✓'; position: absolute; top: 1px; right: 4px; font-size: 11px; font-weight: 700; color: var(--gold); }
 
-#prep .pager { flex: 0 0 auto; display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 0; }
-#prep .pager:empty { display: none; }
 
 #prep #comp { flex: 0 0 auto; margin: 0; font-size: 12px; }
 #prep #msg { flex: 0 0 auto; margin: 0; font-size: 12.5px; } #prep #msg:empty { display: none; }

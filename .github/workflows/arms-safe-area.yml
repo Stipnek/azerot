@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: '22'
       - run: python3 scripts/check_source_edits.py
-      - run: node scripts/test_arms_hero.cjs && node scripts/test_arms_preview_reveal.cjs
+      - run: node scripts/test_arms_hero.cjs
       - run: python3 scripts/build_combined_preview.py
       - run: python -m pip install playwright==1.56.0
       - run: python -m playwright install --with-deps chromium

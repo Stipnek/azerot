@@ -207,12 +207,6 @@
   });
   $('pick-no').addEventListener('click', function () { pickEnd(false); showWorld('map'); });
   document.addEventListener('click', function (ev) {
-    const pg = ev.target.closest('[data-pg]');
-    if (pg && !pg.disabled) {
-      if (pg.dataset.pg === 'ros') { S.rosPage += Number(pg.dataset.d); renderPrep(); }
-      else { S.selPage += Number(pg.dataset.d); S.selKeep = true; renderSelect(); }
-      return;
-    }
     const inf = ev.target.closest('[data-info]');
     if (inf) {
       const k = inf.dataset.info, ck = clsOf(k), c = B.CLASSES[ck], training=armsLoadout(k).neutralTraining===true, view=training?kStats(k):null;

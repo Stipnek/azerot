@@ -295,26 +295,17 @@
   }
   /* Отправиться в зону с карты мира или кнопкой «Отправиться»: пешком до её главного места. */
   function travelZone(z) { travel(ZONES[z].entry, function () { renderMap(); zoneIntro(z); }); }
-  function legacyElwynnGoTake(k) {
+  function goTake(k) {
     const q = QUESTS[qIdx(k)];
     travel(q.t, function () { setQ(k, 1); questAcceptSound(); S.qsel = k; S.qopen = true; renderMap(); });
   }
-  function legacyElwynnGoTurn(k) {
+  function goTurn(k) {
     const q = QUESTS[qIdx(k)];
     travel(q.e || q.t, function () { turnIn(k); });
   }
-  const ELWYNN_STORY = {
-    key: 'ef_eagan', classicId: 5261, source: 'https://classicdb.ch/?quest=5261',
-    translation: 'working-ru',
-    offer: 'Иган Шкуродер ищет того, кто поохотится для него на волков. Это хорошая новость: в последнее время в Североземской долине их становится всё больше. Если тебе интересно, поговори с Иганом. Он сбоку от аббатства, слева.',
-    completion: 'Верно. Я ищу того, кто поохотится для меня на волков! Ты возьмёшься?'
-  };
   /* QUEST-07 (владелец, 27 ноября): задание показывается только карточкой квеста, отдельного окна диалога нет.
      Иган принимается и сдаётся обычными кнопками карточки, как остальные задания; лор — короткий пересказ в карточке (questStory). */
-  function elwynnStoryQuest() { return QUESTS.find(function(q) { return q.k === ELWYNN_STORY.key; }); }
-  function goTake(k) { return legacyElwynnGoTake(k); }
-  function goTurn(k) { return legacyElwynnGoTurn(k); }
   function goDo(k) {
     if (GATHER[k] && !(qState(k) === 1 && !questKillsDone(QUESTS[qIdx(k)]))) return elwynnGatherGo(k); /* бой и сбор вместе: сначала бой */
-    return legacyElwynnGoDo(k);
+    return goFight(k);
   }

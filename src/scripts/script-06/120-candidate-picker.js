@@ -99,7 +99,7 @@
     const flt = ev.target.closest('[data-flt]');
     if (ev.target.closest('#pt-head')) { openAnalytics(); return; }
     if (ev.target.closest('[data-gohero]')) { showWorld('hero'); return; }
-    if (flt) { S.ptF.role = flt.dataset.flt; S.rosPage = 0; renderPrep(); return; }
+    if (flt) { S.ptF.role = flt.dataset.flt; renderPrep(); return; }
     if (sel) { const at = Array.from($('slots').children).indexOf(sel.parentElement); S.ptSel = sel.dataset.sel; $('msg').textContent = ''; renderPrep(); if (at !== -1) azSlotFocus(at); return; }
     if (!spB) return;
     $('msg').textContent = '';

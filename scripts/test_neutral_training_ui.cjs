@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),{createRequire}=require('node:module');
 const fixturePath=path.resolve(__dirname,'test_spec15_transition.cjs');
 const extra=`
-vm.runInContext(['neutralTrainingText','neutralTrainingSkillsHtml','armsHeroPanel','skillsHtml','integratedUnitPassives','previewStats','partyHeroes','kStats','secTxt'].map(fn).join(';'),context);
+vm.runInContext(['neutralTrainingText','neutralTrainingSkillsHtml','skillsHtml','integratedUnitPassives','previewStats','partyHeroes','kStats','secTxt'].map(fn).join(';'),context);
 sandbox.wowIcon=()=>'<i></i>';sandbox.passivesOf=sp=>sp.passives||(sp.passive?[sp.passive]:[]);
 sandbox.esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 sandbox.liveBuffs=()=>[];sandbox.SPEC_LEVEL=10;sandbox.specPickShow=()=>{};
@@ -13,7 +13,7 @@ for(const [cls,c] of Object.entries(B.CLASSES))for(const roll of [0,0.999999])fo
  const party=plain(call('partyArg()')),state=B.createBattle({party,main:cls,level:30,encounter:'daily_wf_coast',seed:13}),h=state.heroes[0];
  assert.equal(h.neutralTraining,true);assert.equal(h.level,level);assert.equal(h.spec,null);assert.deepEqual(plain(h.skills),plain(B.neutralTraining.active(cls,level)));assert.deepEqual(plain(call('integratedUnitPassives({neutralTraining:true})')),[]);
  const view=plain(call("kStats('me')"));assert.equal(view.role,'training');assert.equal(view.unit.spec,null);assert.deepEqual(view.primary,plain(h.primary));
- const html=call('armsHeroPanel()'),generic=call("skillsHtml(S.main,B.specOf(S.main,specKey('me')),B.CLASSES[S.main],true,hLevel('me'))");assert.equal(html,generic);assert.ok(html.includes('data-neutral-training="'+cls+'"'));assert.ok(!html.includes('data-arms-panel'));
+ const html=call("skillsHtml(S.main,B.specOf(S.main,specKey('me')),B.CLASSES[S.main],true,hLevel('me'))");assert.ok(html.includes('data-neutral-training="'+cls+'"'));assert.ok(!html.includes('data-arms-panel'));
  for(const slot of B.neutralTraining.slots(cls,level)){const tag=html.match(new RegExp('<li[^>]*data-neutral-skill="'+slot.id+'"[^>]*>'));assert.ok(tag);assert.ok(tag[0].includes('data-available="'+slot.available+'"'));assert.ok(tag[0].includes('data-own-level="'+level+'"'));}
  assert.equal(call('save()'),true);const saved=JSON.parse(values.get('isolated-test')).chars[0];install(saved);assert.equal(S.hero.autoSpec15.roll,roll);assert.equal(S.hero.autoSpec15.chosen,null);assert.equal(S.hero.money,12345);assert.deepEqual(plain(S.hero.items),{'57001':3});assert.deepEqual(plain(S.hero.gear),{chest:57001});
  S.hero.hxp.me=B.xpAt(10);call('syncLevel()');assert.ok(!call("armsLoadout('me').neutralTraining"));assert.equal(S.specs.me,c.def,'step 3b: no random spec; the window asks');assert.equal(S.hero.autoSpec15.chosen,null);assert.equal(call('specPickNeeded()'),true);

@@ -15,7 +15,7 @@ src/template.html  (markup, order of style and script blocks)
 ```
 
 - The script file or folder *is* the effective source: edit it directly. A script must not exist both as `.txt` and as a folder. `script-05` (engine) and `script-06` (interface) are folders; their parts share one closure, so a function in one part is visible in the others. Map of parts and systems: [source-map.md](source-map.md).
-- `scripts/check_source_edits.py` rejects `*.edits.json` manifests and syntax-checks every script. The builder still reads manifests only for the frozen baseline round-trip (`browser-smoke.yml`, root `game-1.txt` + `game-2.txt`).
+- `scripts/check_source_edits.py` rejects `*.edits.json` manifests and syntax-checks every script.
 - `scripts/core_sources.py` inlines core modules and generated data; core modules must not contain the text of a core marker.
 - Generated data changes only through its generator: `build_talent_window.py`, `build_level_sound.py`, `build_spec_sound.py`, `build_quest_sound.py`, `build_elite_frame.py` (each has `--check`). Vendored icons: `scripts/icon_assets.py` (`src/assets/icons`, manifest checked by the build).
 - Node tests read a script exactly as the build assembles it through `scripts/lib_engine_load.cjs` (`.source(path)` for text, `()` for the engine). Tests cut pieces of the glued text by anchors such as `'  function X('`.

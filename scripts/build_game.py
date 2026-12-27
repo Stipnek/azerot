@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 from urllib.parse import quote
 from coin_assets import restore_coin
 from split_script_sources import read_source
@@ -12,28 +13,14 @@ from remote_assets import vendor as vendor_remote
 
 p = argparse.ArgumentParser(description='Build Azerot without publishing')
 p.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
-p.add_argument('--check-original', action='store_true')
 p.add_argument('--entry-screen', action='store_true', help='Include the entry screen in preview/index.html without publishing')
 a = p.parse_args()
-if a.entry_screen and a.check_original:
-    p.error('--entry-screen cannot be combined with --check-original')
 root = a.root.resolve()
 src = root / 'src'
 
 def script(m):
     path = src / 'scripts' / f'script-{int(m[1]):02d}.txt'
     data = read_source(path)
-    original_sha = hashlib.sha256(data).hexdigest()
-    original_blob = hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
-    for edits in sorted(path.parent.glob(path.stem + '*.edits.json')):
-        spec = json.loads(edits.read_text(encoding='utf-8'))
-        if spec.get('sourceSha256') != original_sha and spec.get('sourceBlobSha1') != original_blob:
-            raise SystemExit(f'Source changed: inspect {edits.name}')
-        for edit in spec['edits']:
-            old, new = edit['old'].encode('utf-8'), edit['new'].encode('utf-8')
-            if not old or data.count(old) != 1:
-                raise SystemExit(f'Non-unique source edit in {edits.name}: {edit["name"]}')
-            data = data.replace(old, new, 1)
     return inline_core(data, root)
 
 def asset(folder):
@@ -62,33 +49,25 @@ if entrance_marker in data:
     data = data.replace(entrance_marker, entrance_uri)
 if re.search(rb'__AZEROT_(?:SCRIPT_SOURCE|CSS_BLOCK|HTML_ASSET|CSS_ASSET|COIN_ICON|DUNGEON_ENTRANCE)_[A-Za-z0-9_]*__', data) or entrance_marker in data:
     raise SystemExit('Unresolved source marker in build')
-if not a.check_original:
-    data = vendor_icons(data)  # owner 2026-11-28: Wowhead icons are embedded, not loaded at runtime
-    data = vendor_remote(data)  # owner 2026-12-05: Hearthstone art and fonts from our folders, not other sites
-if a.check_original:
-    original = (root / 'game-1.txt').read_bytes() + (root / 'game-2.txt').read_bytes()
-    if data != original:
-        raise SystemExit('Rebuilt HTML differs from original')
-    print('OK: byte-for-byte original match')
-else:
-    import subprocess
-    def git_value(*args):
-        return subprocess.check_output(['git', '-C', str(root), *args], text=True).strip()
-    try:
-        commit = git_value('rev-parse', 'HEAD')
-        source_date = git_value('show', '-s', '--format=%cI', 'HEAD')
-    except (OSError, subprocess.CalledProcessError):
-        commit, source_date = 'unknown', 'unknown'
-    metadata = {'version': 'build-' + commit[:7] if commit != 'unknown' else 'local-preview', 'sourceCommit': commit, 'sourceDate': source_date}
-    payload = json.dumps(metadata, ensure_ascii=True).replace('<', '\u003c').encode('ascii')
-    ui = (src / 'build-info.js').read_bytes()
-    if b'</script' in ui.lower():
-        raise SystemExit('Unsafe build-info script terminator')
-    addition = b'<script type="application/json" id="az-build-metadata">' + payload + b'</script><script>' + ui + b'</script>'
-    position = data.lower().rfind(b'</body>')
-    if position < 0:
-        raise SystemExit('Missing body close for build information')
-    data = data[:position] + addition + data[position:]
+data = vendor_icons(data)  # owner 2026-11-28: Wowhead icons are embedded, not loaded at runtime
+data = vendor_remote(data)  # owner 2026-12-05: Hearthstone art and fonts from our folders, not other sites
+def git_value(*args):
+    return subprocess.check_output(['git', '-C', str(root), *args], text=True).strip()
+try:
+    commit = git_value('rev-parse', 'HEAD')
+    source_date = git_value('show', '-s', '--format=%cI', 'HEAD')
+except (OSError, subprocess.CalledProcessError):
+    commit, source_date = 'unknown', 'unknown'
+metadata = {'version': 'build-' + commit[:7] if commit != 'unknown' else 'local-preview', 'sourceCommit': commit, 'sourceDate': source_date}
+payload = json.dumps(metadata, ensure_ascii=True).replace('<', '\u003c').encode('ascii')
+ui = (src / 'build-info.js').read_bytes()
+if b'</script' in ui.lower():
+    raise SystemExit('Unsafe build-info script terminator')
+addition = b'<script type="application/json" id="az-build-metadata">' + payload + b'</script><script>' + ui + b'</script>'
+position = data.lower().rfind(b'</body>')
+if position < 0:
+    raise SystemExit('Missing body close for build information')
+data = data[:position] + addition + data[position:]
 if a.entry_screen:
     from build_entry_preview import assemble
     data = assemble(root, data.decode('utf-8')).encode('utf-8')
