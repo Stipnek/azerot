@@ -141,7 +141,7 @@
     clearTimeout(timer); clearTimeout(autoTimer); st = null; logClear();
     battleShow();
     $('tokens').innerHTML = ''; $('aggro').innerHTML = ''; $('skillbar').innerHTML = ''; $('enr').textContent = ''; $('room').textContent = '';
-    $('bossbar').classList.remove('on'); $('card').hidden = true; $('cast').hidden = true;
+    $('bossbar').classList.remove('on'); $('card').hidden = true; fightOver(); $('cast').hidden = true;
     sceneShow();
   }
   function skipRun() { if (!autoAllowed()) return;

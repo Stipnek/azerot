@@ -426,7 +426,7 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
  body.navon .bnav button,body.navon .bnav .big{flex:0 1 170px;max-width:190px;min-width:110px;flex-direction:row;justify-content:center;gap:10px;padding:8px 20px;font-size:15px;border-radius:6px}
  body.navon .bnav .i,body.navon .bnav .big .i{font-size:21px}
  body.navon #fsb{top:6px;bottom:auto;right:18px}
- body.navon:has(#prep:not([hidden])) #fsb{display:none}
+ [data-screen="party"] #fsb{display:none}
  body.navon .w-head{zoom:var(--pc);font-size:15px;gap:7px 16px;margin:0;padding:0;flex:0 0 auto}
  body.navon .w-head b{font-size:26px}
  body.navon #w-map:not([hidden]){position:relative;flex:1 1 0;display:grid;grid-template-columns:minmax(0,1fr) calc(var(--pc)*clamp(320px,29vw/var(--pc),420px));grid-template-rows:minmax(0,1fr);height:auto;max-height:none;gap:14px;align-items:stretch;overflow:hidden}

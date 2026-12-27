@@ -118,7 +118,7 @@
   /* Живой бой (владелец 2026-12-25): все бойцы действуют одновременно, x1 — секунда в секунду, x2–x8 — ускорение. Расчёт идёт ходами по 0,5 с
      чуть впереди экрана (ahead), части ходов всех бойцов ложатся на одни часы now и показываются в свою секунду. Пауза останавливает часы.
      Погибший на экране больше не действует и не получает ударов. */
-  const LIVE = Object.freeze({ intro: 0.6, ahead: 0.3, gap: 0.25, sums: 2, frame: 16, hud: 200, skip: 1, outro: 0.9 }); /* gap — между действиями бойца в одну секунду; sums — раз во сколько секунд показана сумма урона со временем; skip — самый длинный скачок часов (вкладка была скрыта); outro — долёт последнего удара до итога боя */
+  const LIVE = Object.freeze({ intro: 0.6, ahead: 0.3, gap: 0.25, sums: 2, late: 250, hud: 200, skip: 1, outro: 0.9 }); /* gap — между действиями бойца в одну секунду; sums — раз во сколько секунд показана сумма урона со временем; late — мс без кадра, после которых такт идёт по таймеру; skip — самый длинный скачок часов (вкладка была скрыта); outro — долёт последнего удара до итога боя */
   function playBattle() {
     const mySt = st, items = [], down = {}, last = {}, hp = {}, sums = {};
     let now = -LIVE.intro, calc = -1, shot = -1, prev = performance.now(), n = 0, drawn = 0, close = null;
@@ -225,8 +225,11 @@
         if (fresh.length) { fresh.forEach(function (l) { addLine(l.text, l.cls); }); renderLog(); }
       });
     };
-    const run = function () {
+    /* Такт — вместе с кадром: одна раскладка на кадр. Вкладка скрыта — кадров нет, бой идёт по таймеру. */
+    const next = function () { const go = function (frame) { cancelAnimationFrame(raf); clearTimeout(late); run(frame); }, raf = requestAnimationFrame(go), late = setTimeout(function () { go(performance.now()); }, LIVE.late); };
+    const run = function (frame) {
       if (st !== mySt) return;
+      placesNow(frame);
       const t = performance.now(); if (!paused) now += Math.min(LIVE.skip, (t - prev) / 1000) * speed; prev = t; logAt = Math.max(0, now);
       while (!st.over && calc < now + lead() + LIVE.ahead) plan();
       items.sort(function (a, b) { return a.t - b.t || a.n - b.n; });
@@ -237,9 +240,9 @@
       if (st.over && !items.length && close === null) close = now + LIVE.outro;
       if (close !== null && now >= close) {
         trackBd(Object.keys(sums).map(function (k) { const a = sums[k]; return Object.assign({}, a.e, { amt: a.amt, absorbed: a.absorbed }); })); /* недосчитанные суммы — в итоги боя */
-        playing = false; hpView = seen = null; updateTokens(); drawAggro(); finish(); return;
+        playing = false; beat = 0; hpView = seen = null; updateTokens(); drawAggro(); finish(); return;
       }
-      setTimeout(run, LIVE.frame);
+      next();
     };
-    playing = true; run();
+    playing = true; run(performance.now());
   }
