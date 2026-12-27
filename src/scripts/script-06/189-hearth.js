@@ -26,7 +26,7 @@
   function hearthButton() {
     const home = hearthHome(), at = S.hero.at === home, left = hearthLeft(), note = S.hearth ? 'читаем' : left ? hearthWait(left) : at ? 'вы дома' : '';
     return '<button type="button" class="btn' + (left || at ? ' hearth-wait' : '') + '" data-hearth' + (S.hearth ? ' aria-pressed="true"' : '') + ' aria-label="Камень возвращения: ' + esc(hearthName(home)) + (left ? ', готов через ' + hearthWait(left) : at ? ', вы дома' : '') + '">'
-      + gameIcon('hearth') + '<span>' + esc(hearthName(home)) + (note ? '<small>' + note + '</small>' : '') + '</span></button>'
+      + lineIcon('hearth') + '<span>' + esc(hearthName(home)) + (note ? '<small>' + note + '</small>' : '') + '</span></button>'
       + (S.hero.at !== home && hearthPlace(S.hero.at) && S.mapZ === heroZone() && !S.hearth ? '<button type="button" class="btn" data-hearth-home>Сделать домом</button>' : '');
   }
   /* Чтение: полоса внизу карты. Выбрал другое дело или ушёл с карты — чтение прервано, час не потрачен. */

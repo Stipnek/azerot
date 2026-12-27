@@ -19,7 +19,7 @@
     const names=[...new Set(targets.map(q=>ZONES[qZone(q)].name))].join(', ');
     return active.length?'Квест ведёт в другую зону: '+names:'Здесь нет доступных заданий. Задания есть: '+names;
   }
-  function worldMapButton(){const hint=worldTravelHint();return '<button type="button" class="btn wmb'+(hint?' az-world-travel-hint':'')+'" data-wm="1" title="'+esc(hint||'Карта мира')+'" aria-label="'+esc('Карта мира'+(hint?'. '+hint:''))+'">Карта мира</button>';}
+  function worldMapButton(){const hint=worldTravelHint();return '<button type="button" class="btn wmb'+(hint?' az-world-travel-hint':'')+'" data-wm="1" title="'+esc(hint||'Карта мира')+'" aria-label="'+esc('Карта мира'+(hint?'. '+hint:''))+'">'+lineIcon('worldmap')+'<span>Карта мира</span></button>';}
   function polyBtn() {
     /* Службы (таверна, полигон) — значок на точке своего места из файла зоны (поле svc), а не отдельные координаты в коде:
        владелец 2026-12-12 — точка и значок стояли в разных местах. */
