@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright, expect
 from browser_test_page import light_preview
 
 OUT = Path('test-results/equipment-browser')
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 ITEMS = {'1433': 2, '1427': 1, '2954': 1}
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
 threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -92,7 +92,7 @@ def run(browser, label, viewport):
             const hero={id:'equipment-browser',name:'Проверка сумки',race:'human',cls:'warrior',level:20,
                 xpCurve:2,hxp:{me:Battle.xpAt(20)},party:['me'],specs:{me:'prot'},items,gear:{chest:1433},
                 money:123,q:{},zone:'elwynn',at:'goldshire',intro:{elwynn:1},starterKit:1,starterMeals:1,onboarding:false,tav:{st:0,coll:{}}};
-            localStorage.setItem(key,JSON.stringify({chars:[hero],cur:hero.id,sound:false,compAll:false}));
+            localStorage.setItem(key,JSON.stringify({chars:[hero],cur:hero.id,hardcoreTold:true,sound:false,compAll:false}));
         }""", {'key': KEY, 'items': ITEMS})
         page.reload(wait_until='domcontentloaded')
         enter_and_open()
@@ -190,7 +190,7 @@ def run_slots(browser):
             const hero={id:'equipment-slots',name:'Проверка слотов',race:'human',cls:'warrior',level:20,
                 xpCurve:2,hxp:{me:Battle.xpAt(20)},party:['me'],specs:{me:'arms'},items:{1319:1,2043:1,2917:1,2074:1,4840:1},gear:{mainhand:2074},
                 money:0,q:{},zone:'elwynn',at:'goldshire',intro:{elwynn:1},starterKit:1,starterMeals:1,onboarding:false,tav:{st:0,coll:{}}};
-            localStorage.setItem(key,JSON.stringify({chars:[hero],cur:hero.id,sound:false,compAll:false}));
+            localStorage.setItem(key,JSON.stringify({chars:[hero],cur:hero.id,hardcoreTold:true,sound:false,compAll:false}));
         }""", KEY)
         page.reload(wait_until='domcontentloaded')
         page.locator('#sel-enter').click()

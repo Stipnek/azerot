@@ -21,7 +21,7 @@ Start with [CLAUDE.md](../CLAUDE.md), [PLAN.md](PLAN.md), [AI-HANDOFF.md](AI-HAN
 | Generated data | `src/generated/*.json` and their generators `scripts/build_*.py` |
 | Assets | `src/assets/` (icons, talents, ui textures, entry art), `src/html-assets/`; `scripts/icon_assets.py`, `coin_assets.py`, `css_assets.py`, `html_assets.py` |
 | Entry screen | `src/entry/`; `scripts/build_entry_preview.py`; [ENTRY-SCREEN.md](ENTRY-SCREEN.md) |
-| Build variants | `build_game.py` (index), `build_arms_hero.py`, `build_entry_preview.py`, `build_combined_preview.py` (released), `build_arms_proto.py`, `build_classic_art_preview.py` |
+| Build variants | `build_game.py` (index), `build_entry_preview.py`, `build_combined_preview.py` (released), `build_arms_proto.py`, `build_classic_art_preview.py` |
 | Release | `.github/workflows/pages.yml`, `scripts/package_site.py`; [DEVELOPMENT.md](../DEVELOPMENT.md) |
 
 ## Tests

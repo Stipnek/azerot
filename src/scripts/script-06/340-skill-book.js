@@ -71,7 +71,7 @@
   }
   function bookSpecHtml(k) {
     /* Владелец 2026-12-04: выбор специализации — в шапке вкладки «Умения» (те же карточки и каст, что в «Отряде»), не в «Герое». */
-    if (k !== 'me' || !ARMS_HERO_MODE || !S.hero) return '';
+    if (k !== 'me' || !S.hero) return '';
     if (!canSpecialize('me')) return '<p class="hint" data-spec-later>Специализация — на ' + SPEC_LEVEL + ' уровне</p>';
     return specSelectorHtml('book');
   }

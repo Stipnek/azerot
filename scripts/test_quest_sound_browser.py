@@ -9,7 +9,7 @@ import threading
 from playwright.sync_api import sync_playwright
 from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
 
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
 anchor = '  if (S.chars.length) showSelect(); else openCreate();'
 assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
@@ -39,7 +39,7 @@ try:
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.route('https://**/*', lambda r: r.abort())
         pg.goto(url, wait_until='load', timeout=90000)
-        pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,sound:true,compAll:false,allQ:false}))}", {'k': KEY, 'h': hero})
+        pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:true,compAll:false,allQ:false}))}", {'k': KEY, 'h': hero})
         pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000); pg.locator('#bnav [data-tab="map"]').click()
         k = pg.evaluate('()=>window.__qs.pick()'); assert k, 'no quest to take'
         pg.evaluate('(k)=>window.__qs.take(k)', k)

@@ -12,7 +12,7 @@ from browser_test_page import page_dir
 
 OUT = Path('test-results/quest-group-foes')
 OUT.mkdir(parents=True, exist_ok=True)
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 FIGHTS = json.loads(Path('src/generated/quest-fights.json').read_text(encoding='utf-8'))['fights']
 html = Path('preview/index.html').read_text(encoding='utf-8')
 ANCHOR = '  if (S.chars.length) showSelect(); else openCreate();'
@@ -55,7 +55,7 @@ try:
             pg.on('pageerror', lambda e: errors.append(str(e)))
             pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL, wait_until='load', timeout=90000)
-            pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,sound:false,compAll:false,allQ:false}))}", {'k': KEY, 'h': hero})
+            pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:false,compAll:false,allQ:false}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='load')
             pg.locator('#sel-enter').click(timeout=30000)
             pg.wait_for_function('()=>window.__foesReady()', timeout=30000)

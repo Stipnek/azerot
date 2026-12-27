@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id),clamp=v=>Math.max(0,Math.min(1,v));
 const cfg={enabled:true,master:1,musicEnabled:true,music:.3,sfx:1,forceNight:false};
 try{const old=JSON.parse(localStorage.getItem('azeroth-ab-audio-v2')||'{}');for(const k of ['enabled','musicEnabled','forceNight'])if(typeof old[k]==='boolean')cfg[k]=old[k];for(const k of ['master','music','sfx'])if(Number.isFinite(old[k]))cfg[k]=clamp(old[k]);}catch(_){}
-let effects=true;try{effects=JSON.parse(localStorage.getItem('azeroth-ab-setup-v5')||'{}').sound!==false;}catch(_){}
+let effects=true;try{effects=JSON.parse(localStorage.getItem('azeroth-arms-hero-v1')||'{}').sound!==false;}catch(_){}
 $('chk-snd').checked=effects;
 const names=['Legends of Azeroth','DayForest01','DayForest02','DayForest03','DayPlains01','DayPlains02','NightPlains01','NightPlains02'];
 /* Музыка и фон местности Classic (scripts/data/classic-battle-sounds.json, встраивает scripts/core_sources.py; в выпуске — отдельные файлы, грузятся, когда понадобятся).

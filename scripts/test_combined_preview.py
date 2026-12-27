@@ -62,7 +62,6 @@ def run(browser, label, viewport):
     try:
         page.goto(URL, wait_until='domcontentloaded', timeout=90000)
         page.wait_for_function('!!(window.Battle && Battle.armsIntegrated)')
-        assert page.evaluate('window.__AZEROT_ARMS_HERO__ === true')
         page.evaluate("""({key, normal}) => {
             const hero={id:'combined-test',name:'Общий тест',race:'human',cls:'warrior',level:15,
                 xpCurve:2,hxp:{me:Battle.xpAt(15)},party:['me'],specs:{me:'arms',warrior:'arms'},armsTalents:{},

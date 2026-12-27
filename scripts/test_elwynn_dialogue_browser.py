@@ -8,7 +8,7 @@ from browser_test_page import page_dir  # instrumented page served from disk, no
 
 OUT = Path('results/elwynn-dialogue')
 OUT.mkdir(parents=True, exist_ok=True)
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
 anchor = '  if (S.chars.length) showSelect(); else openCreate();'
 assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
@@ -39,7 +39,7 @@ hook = r'''
 '''
 html = html.replace(anchor, hook + anchor, 1)
 hero = {'id':'eagan-browser','name':'Проверка','race':'human','cls':'warrior','level':1,'hxp':{'me':10000},'party':['me'],'specs':{'me':'prot'},'tav':{'st':0,'coll':{}},'q':{},'qprog':{},'zone':'elwynn','at':'abbey','onboarding':True,'intro':{'elwynn':1},'items':{},'gear':{},'money':0}
-saved = {'chars':[hero],'cur':hero['id'],'compAll':False,'allQ':False,'sound':False}
+saved = {'chars':[hero],'cur':hero['id'],'hardcoreTold':True,'compAll':False,'allQ':False,'sound':False}
 server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=page_dir(html)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)

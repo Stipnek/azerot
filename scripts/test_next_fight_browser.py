@@ -9,7 +9,7 @@ import threading
 from playwright.sync_api import sync_playwright
 from browser_test_page import page_dir
 
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
 anchor = '  if (S.chars.length) showSelect(); else openCreate();'
 assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
@@ -39,7 +39,7 @@ try:
         pg.route('https://**/*', lambda r: r.abort())
         pg.add_init_script('Math.random=()=>0.5;')  # no ambush on the road, every kobold drops its candle (Classic: 66%), a fight starts with two
         pg.goto('http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256', wait_until='load', timeout=90000)
-        pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
+        pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
 
         def enter():
             pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000)

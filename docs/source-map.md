@@ -218,7 +218,7 @@
 | Участок | Тесты (якоря) |
 |---|---|
 | 05: весь движок через `loadEngine()` | `test_ability_progression*`, `test_arms_proto`, `test_arms_metadata`, `test_arms_save_missing`, `test_caster_range`, `test_class_tools`, `test_class_rules`, `test_early_classic`, `test_neutral_training*`, `test_skill_book_when`, `test_talent_window`, `test_warrior_talents`, `test_deadmines_loot`, `test_free_dungeon`, `test_quest_receipts`, `test_quest_text_counts`, `sim_*`, `lib_class_probe`, `audit_release_abilities` |
-| 06 `000`, `010` | `test_arms_hero` (`const ARMS_HERO_MODE =`, `/* Все зоны игры.`), `test_player_zero_stars`, `test_stone_drop` (`cleanTav`, `migrateTav`), `test_xp_curve` (`legacyXpToV2`, `cleanHxp`) |
+| 06 `000`, `010` | `test_arms_hero` (`const KEY =`, `/* Все зоны игры.`), `test_player_zero_stars`, `test_stone_drop` (`cleanTav`, `migrateTav`), `test_xp_curve` (`legacyXpToV2`, `cleanHxp`) |
 | 06 `020` | `test_inventory`, `test_world_drop`, `test_world_quest_inventory`, `test_vendor`, `test_quest_receipts` (`const gearItems=`, `inventoryCount`, `equipmentStats`, `hasMorbentsBane`) |
 | 06 `030` | `test_bal05_06_curves` (`prepareQuestEnemies`) |
 | 06 `040` | `test_spec_sound` (`specCastSound`, `specCastBar`) |

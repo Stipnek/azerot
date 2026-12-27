@@ -26,7 +26,7 @@ OBSERVER = """(() => {
   };
  }});
 })();"""
-server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=light_preview('arms-hero.html')))
+server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=light_preview('index.html')))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 BASE = f'http://127.0.0.1:{server.server_port}'
 
@@ -154,7 +154,7 @@ def run_case(browser,label,options,cls):
     status='failed'
     try:
         stage(page,'load preview and initialize test saves')
-        page.goto(BASE+'/arms-hero.html?testspeed=256',wait_until='domcontentloaded')
+        page.goto(BASE+'/index.html?testspeed=256',wait_until='domcontentloaded')
         page.wait_for_function('!!window.Battle?.neutralTraining')
         page.evaluate('({key,normalKey,normal})=>{localStorage.setItem(normalKey,normal);localStorage.setItem(key,JSON.stringify({chars:[],hardcoreTold:true,sound:false,compAll:false,allSpecs:false}));}',{'key':KEY,'normalKey':NORMAL_KEY,'normal':NORMAL})
         page.reload(wait_until='domcontentloaded')

@@ -16,7 +16,7 @@ const esc = value => String(value).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&l
 let stored, writes = 0, refreshes = 0, allowSave = true, alerts = 0;
 const S = { hero: {id:'first',cls:'warrior',race:'human',name:'First',level:30,hxp:{me:B.xpAt(30)},armsTalents:plain(B.armsIntegrated.line(30))}, main:'warrior', party:['me','low','healer'] };
 const specs = {me:'arms',low:'arms',healer:'holy'}, levels = {me:30,low:14,healer:30};
-const context = vm.createContext({B,S,ARMS_HERO_MODE:true,SPEC_LEVEL:10,st:null,esc,
+const context = vm.createContext({B,S,SPEC_LEVEL:10,st:null,esc,
   document:{addEventListener(){}}, window:{alert(){alerts++;}},
   clsOf:k=>k==='me'?S.main:k==='healer'?'priest':'warrior',specKey:k=>specs[k],hLevel:k=>levels[k],
   battleParty:()=>S.party,tavRec:()=>null,petFor:()=>null,trapFor:()=>undefined,poisonsFor:()=>undefined,consumablesArg:()=>undefined,prepArg:()=>undefined,sacFor:()=>false,heroName:k=>k,equipmentStats:()=>({}),equippedWeapon:()=>undefined,equippedWeapons:()=>undefined,companionRarity:()=>undefined,hasMorbentsBane:()=>false,tavBonus:()=>0,
@@ -119,16 +119,14 @@ levels.me=30;specs.me='prot';assert.deepEqual(plain(call("armsLoadout('me')")),{
  assert.deepEqual(plain(call('specTalentsClean(S.hero,30)')),{prot:plain(R.line(30))});
  assert.deepEqual(plain(call('armsHeroData(S.hero,30)')),plain(B.armsIntegrated.line(30)),'Arms build kept separately');
  delete S.hero.specTalents;}
-specs.me='arms';context.ARMS_HERO_MODE=false;
-assert.deepEqual(plain(call("armsLoadout('me')")),{});assert.equal(call('armsHeroPanel()'),'');
-const keyBegin=source.indexOf('  const ARMS_HERO_MODE =');
+const keyBegin=source.indexOf('  const KEY =');
 const keyEnd=source.indexOf('  const S = {',keyBegin);
 assert.ok(keyBegin>=0&&keyEnd>keyBegin);
 const original=JSON.stringify({chars:[{id:'keep'}]}),values=new Map([['azeroth-ab-setup-v5',original]]),keys=[];
 const keyCode=source.slice(keyBegin,keyEnd);
-function openSave(){return vm.runInNewContext(keyCode+'\nKEY',{window:{__AZEROT_ARMS_HERO__:true},localStorage:{getItem:k=>values.has(k)?values.get(k):null,setItem(k,v){keys.push(k);values.set(k,String(v));}}});}
+function openSave(){return vm.runInNewContext(keyCode+'\nKEY',{localStorage:{getItem:k=>values.has(k)?values.get(k):null,setItem(k,v){keys.push(k);values.set(k,String(v));}}});}
 assert.equal(openSave(),'azeroth-arms-hero-v1');assert.equal(values.get('azeroth-arms-hero-v1'),original);
 values.set('azeroth-arms-hero-v1','updated');openSave();
 assert.equal(values.get('azeroth-arms-hero-v1'),'updated');assert.equal(values.get('azeroth-ab-setup-v5'),original);
 assert.deepEqual(keys,['azeroth-arms-hero-v1']);
-console.log('Arms hero integration: preview without writes, explicit actions, own-level adapter, isolation, validation, rollback and flag-off passed');
+console.log('Arms hero integration: preview without writes, explicit actions, own-level adapter, isolation, validation, rollback and the old save copied once passed');

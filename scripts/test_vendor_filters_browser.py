@@ -13,7 +13,7 @@ from playwright.sync_api import expect, sync_playwright
 from browser_test_page import light_preview
 
 OUT = Path('test-results/vendor-filters-browser')
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 SLOW_MS = 1000  # the longest a tap may take on a processor four times slower
 
 

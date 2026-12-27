@@ -5,7 +5,7 @@ const extra=`
 vm.runInContext(['neutralTrainingText','neutralTrainingSkillsHtml','armsHeroPanel','skillsHtml','integratedUnitPassives','previewStats','partyHeroes','kStats','secTxt'].map(fn).join(';'),context);
 sandbox.wowIcon=()=>'<i></i>';sandbox.passivesOf=sp=>sp.passives||(sp.passive?[sp.passive]:[]);
 sandbox.esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-sandbox.liveBuffs=()=>[];sandbox.ARMS_HERO_MODE=true;sandbox.SPEC_LEVEL=10;sandbox.specPickShow=()=>{};
+sandbox.liveBuffs=()=>[];sandbox.SPEC_LEVEL=10;sandbox.specPickShow=()=>{};
 let cases=0;
 for(const [cls,c] of Object.entries(B.CLASSES))for(const roll of [0,0.999999])for(const level of [1,2,5,9]){
  const raw=character(level,c.def);raw.cls=cls;raw.race=cls==='druid'?'nelf':cls==='hunter'?'dwarf':'human';raw.specs[cls]=c.def;raw.autoSpec15={version:1,roll,chosen:null};install(raw);S.party=['me'];
@@ -22,7 +22,7 @@ for(const [cls,c] of Object.entries(B.CLASSES))for(const roll of [0,0.999999])fo
 }
 install(character(9,'prot'));assert.ok(!call("armsLoadout('me').neutralTraining"));
 for(const marker of [{version:2,roll:0,chosen:null},{version:1,roll:-1,chosen:null},{version:1,roll:1,chosen:null},{version:1,roll:'0',chosen:null},{version:1,roll:0,chosen:'arms'}]){S.hero.autoSpec15=marker;assert.ok(!call("armsLoadout('me').neutralTraining"));}
-S.hero.autoSpec15={version:1,roll:0,chosen:null};sandbox.ARMS_HERO_MODE=false;assert.deepEqual(plain(call("armsLoadout('me')")),{});sandbox.ARMS_HERO_MODE=true;
+S.hero.autoSpec15={version:1,roll:0,chosen:null};
 const originalB=sandbox.B;sandbox.B={...B,neutralTraining:{...B.neutralTraining,slots:(cls,level)=>B.neutralTraining.slots(cls,level).map(s=>({...s,name:'<unsafe>',description:'<unsafe-description>'}))}};
 const escaped=call("neutralTrainingSkillsHtml('mage',2)");assert.ok(escaped.includes('&lt;unsafe&gt;'));assert.ok(escaped.includes('&lt;unsafe-description&gt;'));assert.ok(!escaped.includes('<unsafe>'));sandbox.B=originalB;
 assert.ok(!call("neutralTrainingText('heroicstrike',B.SKILLS.heroicstrike.text)").includes('сохраняет 20'));

@@ -181,7 +181,7 @@
      специализации. Поверх другого окна, пути или засады не выходит — ждёт следующего показа карты (showWorld 320). */
   function hardcoreHintReady() {
     const lv = $('lvup'), ns = $('az-newskill');
-    return ARMS_HERO_MODE && !!S.hero && !S.hardcoreTold && hLevel('me') >= SPEC_LEVEL && !specPickNeeded() && !S.walk && !S.amb && S.tab === 'map' && !$('world').hidden && $('pop').hidden
+    return !!S.hero && !S.hardcoreTold && hLevel('me') >= SPEC_LEVEL && !specPickNeeded() && !S.walk && !S.amb && S.tab === 'map' && !$('world').hidden && $('pop').hidden
       && !(lv && lv.classList.contains('on')) && !(ns && !ns.hidden);
   }
   function hardcoreHint() { if (hardcoreHintReady()) setTimeout(hardcoreHintShow, 400); }

@@ -12,7 +12,7 @@ from browser_test_page import page_dir  # instrumented page served from disk, no
 
 OUT = Path('test-results/quest-gather')
 OUT.mkdir(parents=True, exist_ok=True)
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
 anchor = '  if (S.chars.length) showSelect(); else openCreate();'
 assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
@@ -30,7 +30,7 @@ hook = r'''
       renderMap();
     },
     info: function(k){const C=elwynnGatherCfg(k),g=elwynnGatherState(k);return {state:qState(k),have:elwynnGatherHave(k),count:C.count,nodes:elwynnGatherNodes(k),pending:g.pending,at:S.hero.at,walking:!!S.walk,busy:!!S.gatherBusy,battle:!$('battle').hidden,item:C.item,text:B.ENCOUNTERS[k].text,places:C.nodes.map(n=>n.at),bag:worldQuestItems().map(i=>i.id)};},
-    saved: function(k){const o=JSON.parse(localStorage.getItem('azeroth-ab-setup-v5'));const h=o.chars.find(c=>c.id===o.cur);return {q:h.q[k]||0,items:h.items||{}};},
+    saved: function(k){const o=JSON.parse(localStorage.getItem('azeroth-arms-hero-v1'));const h=o.chars.find(c=>c.id===o.cur);return {q:h.q[k]||0,items:h.items||{}};},
     go: function(k){goDo(k);}, turn: function(k){goTurn(k);},
     click: function(i,k){elwynnGatherClick(i,k);},
     roll: function(v){window.__AZ_GATHER_ROLL=v;},
@@ -41,7 +41,7 @@ hook = r'''
 '''
 html = html.replace(anchor, hook + anchor, 1)
 hero = {'id':'qg-browser','name':'Сборщик','race':'human','cls':'warrior','level':14,'xpCurve':2,'hxp':{'me':60000},'party':['me'],'specs':{'me':'prot'},'tav':{'st':0,'coll':{}},'q':{'tutorial_team':3},'qprog':{},'zone':'elwynn','at':'goldshire','onboarding':False,'intro':{'elwynn':1,'westfall':1},'items':{},'gear':{},'money':0}
-saved = {'chars':[hero],'cur':hero['id'],'compAll':False,'allQ':False,'sound':False}
+saved = {'chars':[hero],'cur':hero['id'],'hardcoreTold':True,'compAll':False,'allQ':False,'sound':False}
 server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=page_dir(html, pictures_inline=True)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256&ambush=1'  # заставка входа в мир и бои на тестовой скорости (script-06/230)

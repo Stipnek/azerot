@@ -24,7 +24,7 @@ def fingerprint(path):
     return {'bytes': len(data), 'sha256': hashlib.sha256(normalized).hexdigest()}
 
 
-result = {name: fingerprint(ROOT / 'preview' / name) for name in ('index.html', 'arms-hero.html', 'combined.html')}
+result = {name: fingerprint(ROOT / 'preview' / name) for name in ('index.html', 'combined.html')}
 if '--json' in sys.argv:
     print(json.dumps(result, indent=1))
 else:

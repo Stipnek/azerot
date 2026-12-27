@@ -43,13 +43,13 @@ assert.ok(state.over,'complete the combat fixture');
 const source = load.source('src/scripts/script-06.txt');
 const begin = source.indexOf('  /* ARMS_HERO_BEGIN */'), end = source.indexOf('  /* ARMS_HERO_END */',begin);
 assert.ok(begin >= 0 && end > begin);
-function adapter(enabled) {
+function adapter() {
   return vm.runInNewContext(source.slice(begin,end)+'\n({main:armsLoadout("me"),companion:armsLoadout("companion")})',{
-    B,ARMS_HERO_MODE:enabled,S:{hero:{id:'hero',armsTalents:plain(P.line(30))},main:'warrior'},
+    B,S:{hero:{id:'hero',armsTalents:plain(P.line(30))},main:'warrior'},
     clsOf:()=> 'warrior',specKey:()=> 'arms',hLevel:()=>30,document:{addEventListener(){}}
   });
 }
-const wired = adapter(true);
+const wired = adapter();
 // TALENT-03 (owner 2026-11-27): integrated companions take ability talents (Sweeping Strikes, Mortal Strike) on their own line;
 // the main-only policy above remains only for the historical isolated prototype.
 assert.ok(!wired.companion.protoNoExtraActive,'integrated companions are not restricted to passives');
@@ -59,5 +59,4 @@ assert.equal(wired.companion.integratedArms,true);
  assert.deepEqual(plain(st.heroes[1].tal),plain(B.armsIntegrated.line(30)));}
 assert.ok(!wired.main.protoNoExtraActive,'do not disable main talents');
 assert.deepEqual(plain(wired.main.talents),plain(P.line(30)));
-assert.deepEqual(plain(adapter(false)),{main:{},companion:{}},'flag-off adapter unchanged');
-console.log('Integrated companion policy passed:',checked,'own levels, passive ranks, real adapter, combat execution and historical flag-off');
+console.log('Integrated companion policy passed:',checked,'own levels, passive ranks, real adapter and combat execution');

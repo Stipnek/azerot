@@ -15,7 +15,7 @@ ROUND_TURNS = 12  # the enrage of a battle is written in rounds of 6 s, a turn i
 from playwright.sync_api import sync_playwright
 from browser_test_page import page_dir, settle  # instrumented page served from disk, not through page.route (12 s a load)
 
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
 anchor = '  if (S.chars.length) showSelect(); else openCreate();'
 assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
