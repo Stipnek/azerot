@@ -13,6 +13,7 @@ const THINGS = [blade(1, 5), blade(2, 3), blade(3, 6), blade(4, 9, { hand: 'Дв
   gear(24, 'mainhand', { hand: 'Двуручное', twoHand: true, weaponType: 'mace', dmg: [30, 40], speed: 3 }), gear(25, 'mainhand', { hand: 'Двуручное', twoHand: true, weaponType: 'mace', dmg: [60, 80], speed: 3 }), gear(26, 'mainhand', { hand: 'Двуручное', twoHand: true, weaponType: 'mace', dmg: [20, 30], speed: 3, strength: 12, agility: 12, stamina: 6 }),
   gear(27, 'chest', { armorType: 'cloth', armorFlat: 40, intellect: 6 }), gear(28, 'chest', { armorType: 'cloth', armorFlat: 60 }), gear(29, 'chest', { armorType: 'cloth', armorFlat: 38, intellect: 9 }), gear(30, 'finger', { spirit: 20 }), gear(31, 'finger', { intellect: 4 }), gear(32, 'finger', { intellect: 7 }), gear(33, 'back', { armorFlat: 10, stamina: 1 }), gear(34, 'back', { armorFlat: 9, stamina: 5 }),
   blade(35, 6, { weaponType: 'dagger' }), blade(36, 8), blade(37, 8, { weaponType: 'dagger' }), gear(38, 'mainhand', { hand: 'Одноручное', weaponType: 'mace', dmg: [6, 10], speed: 2 }), gear(39, 'mainhand', { hand: 'Одноручное', weaponType: 'mace', dmg: [16, 24], speed: 2 }), gear(40, 'chest', { armorType: 'cloth', armorFlat: 45, intellect: 6 }),
+  gear(41, 'mainhand', { hand: 'Двуручное', twoHand: true, weaponType: 'mace', dmg: [38, 38], speed: 1.9 }), gear(42, 'mainhand', { hand: 'Двуручное', twoHand: true, weaponType: 'mace', dmg: [76, 76], speed: 3.8 }),
   gear(11, 'finger', { stamina: 1 }), gear(12, 'finger', { stamina: 2 }), gear(13, 'finger', { stamina: 9 }), blade(14, 4, { hand: 'Правая рука' })];
 function fixture(worn, bag, o) {
   const hero = { cls: 'warrior', level: 25, ...(o && o.hero), gear: Object.assign({}, worn), items: {} }, log = [];
@@ -70,6 +71,13 @@ ok('the arrow stands where the thing helps in a fight: measured by the same figh
   for (const o of [arms, at('mage', 'frost', 25), at('druid', 'bear', 25)]) assert.equal(m({}, 30, o), 'up', 'spirit alone: health and mana between the fights'); assert.equal(m({ finger1: 13, finger2: 13 }, 30, arms), '', '20 spirit for 9 stamina: the player decides');
   assert.equal(m({}, 31, arms), '', 'intellect alone for a warrior'); assert.equal(m({}, 31, at('mage', 'frost', 25)), 'up');
   assert.equal(m({}, 10, at('warrior', 'arms', 29)), '', 'a thing of level 30 at 29'); assert.equal(m({}, 10, at('warrior', 'arms', 30)), 'up');
+});
+ok('the damage of a weapon goes with its speed: a skill hits with the whole weapon', () => {
+  const m = (worn, id, cls, spec, level) => fixture(worn, [id], { hero: { cls, level }, spec }).mark(id);
+  for (const spec of ['arms', 'fury', 'prot']) { assert.equal(m({ mainhand: 41 }, 42, 'warrior', spec, 40), 'up', 'the same 20 damage a second, slow for quick: ' + spec); assert.equal(m({ mainhand: 42 }, 41, 'warrior', spec, 40), 'down', 'quick for slow: ' + spec); }
+  assert.equal(m({ mainhand: 42 }, 41, 'mage', 'frost', 40), '', 'a mage does not swing it');
+  const pike = fixture({ head: 7413, shoulder: 6597, wrist: 76514206, feet: 101915330, finger1: 135911968, finger2: 2039, mainhand: 2522, offhand: 2446, ranged: 15285 }, [3413], { hero: { level: 30 }, spec: 'prot' }), is = key => { pike.c.key = key; return vm.runInContext('gearVerdict(S.hero, item, key).is', pike.c); };
+  assert.equal(pike.mark(3413), 'up', 'the arrow is for the left hand'); assert.equal(is('mainhand'), 'worse', 'the dagger of 16.3 a second and speed 1.5 for the axe of 17.1 and 2.6: 13 points of wins less (600 fights)'); assert.equal(is('offhand'), 'better', 'the same dagger for the shield: 7 points more');
 });
 ok('the forecast is counted once: many questions, no new heroes', () => {
   const f = fixture({ finger1: 11, finger2: 12, chest: 7, mainhand: 1, offhand: 2 }, [13, 8, 3]); [13, 8, 3].forEach(f.key); const n = f.c.previews; for (let i = 0; i < 50; i++) [13, 8, 3].forEach(f.row);

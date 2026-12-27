@@ -258,19 +258,42 @@
   function gearReplaced(hero, key) { return gearItemIn(hero, key) || (key === 'offhand' && !gearKeyFree(hero, key) ? gearItemIn(hero, 'mainhand') : null); }
   /* Лучше ли вещь надетой, решает прогноз боя, а не числа вещи: герой собирается тем же расчётом, что «Если надеть» и сам бой (partyHeroes), до и после
      смены. Поэтому класс и специализация учтены сами: облику зверя урон оружия ничего не даёт, охотнику его даёт дальнобойное.
-     heroForce — чем герой силён: life — сколько физического урона выдержит (здоровье, броня, уклонение, защита вещей), hp — здоровье, damage — урон в
-     секунду с критом, меткостью и эффектами оружия «при попадании»; у того, кто бьёт и лечит заклинаниями, вместо него power — сила его заклинаний — и side —
+     heroForce — чем герой силён: life — сколько физического урона выдержит (здоровье, броня, уклонение, защита вещей), hp — здоровье, damage — урон
+     оружием в секунду (weaponDps) с критом, меткостью и эффектами оружия «при попадании»; у того, кто бьёт и лечит заклинаниями, вместо него power — сила его заклинаний — и side —
      удары между ними: выстрелы жезлом, у паладина Света — оружие; mana — запас и то, что вернётся за FORCE_SECS от духа и вещей; block и ward — доли: блок
      щитом и сопротивления; rest — здоровье и мана от духа за тик между боями. Сила против вида существ в прогноз не входит. */
   const FORCE_SECS = 30; /* наше: примерно один бой */
   function unitDps(u) { return B.classicHit({ rnd: function () { return .5; } }, u, { auto: true }) / B.TURN_SEC; }
+  /* Урон оружием в секунду: белые удары обеих рук и умения, которые бьют уроном оружия. Удар умения — тем же расчётом, что в бою (classicHit: своя или
+     нормализованная скорость, прибавка и доля ранга), поэтому медленное оружие сильнее быстрого с тем же уроном в секунду. Как часто: воин тратит на них
+     ярость своих белых ударов — по порядку WARRIOR_BLOWS, не чаще перезарядки; разбойник — всю энергию; Печать повиновения — раз в минуту 7 (Classic).
+     Превосходство — после промаха; Вихрь — в половине боёв, где врагов двое, по обоим; Удар героя заменяет белый, поэтому прибавляет только число ранга.
+     HUNTER_PACE — наше, по замеру боёв: охотник успевает половину выстрелов, что позволяет перезарядка. */
+  const WARRIOR_BLOWS = ['overpower', 'mortal', 'bloodthirst', 'shieldslam', 'whirlwind', 'slam'], HUNTER_PACE = 0.5, SEAL_A_MINUTE = 7, NO_BOW = 0.1 /* без лука выстрелов нет: рукопашный бой ценится меньше любого лука */;
+  function weaponDps(u, miss, dualMiss) {
+    const C = B.classic, c = u.classic, lv = u.level, mid = { rnd: function () { return .5; } }, has = function (s) { return u.skills.indexOf(s) !== -1; }, two = c.off && !c.shoots;
+    const rank = function (s) { return u.cls === 'warrior' ? B.resourceRank(s, lv) : C.spellRank(B.CLASSIC_SPELLS[s].ranks, lv); }, num = function (x) { return typeof x === 'number' ? x : x ? C.rankAmount(x, lv) : 0; }, cd = function (s) { return B.skillCooldown(s).sec; };
+    const blow = function (s, ranged) { const r = rank(s); return (r.apPct ? B.meleeAP(u) * num(r.apPct) / 100 : r.hit ? (num(r.hit.min) + num(r.hit.max)) / 2 : (B.classicHit(mid, u, { real: r.weapon === 'real', ranged: ranged }) + num(r.bonus)) * (r.pct || 100) / 100) * (1 - miss); };
+    const white = unitDps(u) * (1 - (two ? dualMiss : miss)); let sum = white;
+    if (u.cls === 'warrior') {
+      const full = Object.assign({}, u, { rage: B.RAGE_CFG.max }), swings = C.swingsPerTurn((c.main || C.UNARMED).speed) / B.TURN_SEC; let rage = white * B.RAGE_CFG.autoFactor / B.rageConversion(lv);
+      WARRIOR_BLOWS.forEach(function (s) {
+        if (!has(s) || s === 'shieldslam' && !B.hasShield(u)) return;
+        const cost = B.rageCost(full, s), often = Math.min(rage / cost, s === 'overpower' ? swings * miss : s === 'whirlwind' ? .5 / cd(s) : 1 / (cd(s) || B.GCD.base)); rage -= often * cost; sum += often * blow(s) * (s === 'whirlwind' ? 2 : 1);
+      });
+      if (has('heroicstrike')) sum += rage / B.rageCost(full, 'heroicstrike') * num(rank('heroicstrike').bonus);
+    } else if (u.cls === 'rogue') { const s = has('hemorrhage') ? 'hemorrhage' : 'sinister'; sum += B.ENERGY_CFG.regen / B.TURN_SEC / B.ENERGY_COST[s] * blow(s); }
+    else if (u.cls === 'paladin' && u.spec === 'ret' && has('seal')) sum += SEAL_A_MINUTE / 60 * blow('seal');
+    else if (u.cls === 'hunter') { (c.ranged ? ['aimed', 'multishot'] : []).concat(c.shoots ? [] : ['raptor']).forEach(function (s) { if (has(s)) sum += HUNTER_PACE / cd(s) * blow(s, s !== 'raptor'); }); }
+    return sum;
+  }
   function heroForce(u) {
     const C = B.classic, c = u.classic, g = c.gear || {}, spells = u.type === 'magic' && u.role !== 'tank' /* паладин «Защиты» бьёт оружием */, wand = c.ranged && c.ranged.kind === 'wand' ? c.ranged : null, mana = u.resource === 'mana';
     const w = c.shoots ? c.ranged : c.main, skill = w && !c.form && w.skill || 0, ticks = FORCE_SECS / C.TICK_SECONDS, res = u.resist || {}, schools = B.creatureSchools.RESIST_SCHOOLS;
-    const hits = 1 - C.meleeMissChance(u.level, u.level, { hitBonus: g.hit || 0, weaponSkill: skill }) / 100;
+    const miss = function (two) { return C.meleeMissChance(u.level, u.level, { hitBonus: g.hit || 0, weaponSkill: skill, dualWield: two }) / 100; };
     const saved = (g.defense || 0) * C.DEFENSE_POINT * (u.parryBase ? 2 : 1); /* промах врага и парирование; уклонение от защиты уже в dodgeBase */
     return { life: u.maxHp / (1 - B.armorShare(u)) / (1 - (u.dodgeBase || 0) - saved), hp: u.maxHp + (g.healthPer5 || 0) * FORCE_SECS / 5,
-      damage: spells || u.cls === 'hunter' && !c.ranged /* без лука нет выстрелов: первый — всегда рост */ ? 0 : (unitDps(u) * (1 + ((u.crit || 0) + skill * C.DEFENSE_POINT) * (C.CRIT_MULTIPLIER.physical - 1)) + B.itemProcDps(u)) * hits,
+      damage: spells ? 0 : (weaponDps(u, miss(false), miss(true)) * (1 + ((u.crit || 0) + skill * C.DEFENSE_POINT) * (C.CRIT_MULTIPLIER.physical - 1)) + B.itemProcDps(u) * (1 - miss(false))) * (u.cls === 'hunter' && !c.ranged ? NO_BOW : 1),
       power: spells && u.spellBook ? u.skills.reduce(function (a, s) { const b = u.spellBook[s]; return a + (b ? ['d', 'o', 'h', 'a'].reduce(function (n, k) { return n + (b[k] ? b[k].ref : 0); }, 0) : 0); }, 0) : 0,
       mana: mana ? C.mana(u.cls, u.level, c.stats.int) + C.spiritManaPerTick(u.cls, c.stats.spi) * ticks + (g.manaPer5 || 0) * FORCE_SECS / 5 : 0, side: wand ? (wand.min + wand.max) / 2 / wand.speed : spells && u.cls === 'paladin' ? unitDps(u) : 0,
       block: 1 + (c.shield ? (g.blockChance || 0) / 100 + (g.defense || 0) * C.DEFENSE_POINT : 0), ward: 1 + schools.reduce(function (a, x) { return a + B.creatureSchools.resistAvg(res[x] || 0, u.level); }, 0) / schools.length,
