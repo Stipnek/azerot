@@ -17,7 +17,7 @@ function body(name) {
   assert.ok(i >= 0 && j > i, name);
   return source.slice(i, j);
 }
-for (const name of ['legacyElwynnGoDo', 'legacyGatherTurnIn']) {
+for (const name of ['goFight', 'legacyGatherTurnIn']) {
   const code = body(name);
   assert.ok(code.includes('runQuestAction(k, '), name + ' runs quest actions');
   for (const k of Object.keys(actions)) assert.ok(!code.includes("'" + k + "'"), name + ': no condition on the quest key ' + k);

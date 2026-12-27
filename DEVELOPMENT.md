@@ -101,7 +101,7 @@ The old assertion that production does not build from `src/` is obsolete. Root h
 
 ## Validation and reporting
 
-Distinguish frozen-baseline round-trip, ordinary startup smoke, subsystem regressions, combined-candidate checks, deployment and live acceptance. Run targeted tests for the affected system; inspect actual results, failures and skips. Do not report proposed tests as executed. Chromium emulation is not physical-phone or Safari acceptance. Seeded isolated-save tests are not a full production-save migration audit.
+Distinguish ordinary startup smoke, subsystem regressions, combined-candidate checks, deployment and live acceptance. Run targeted tests for the affected system; inspect actual results, failures and skips. Do not report proposed tests as executed. Chromium emulation is not physical-phone or Safari acceptance. Seeded isolated-save tests are not a full production-save migration audit.
 
 For each change report source revision, files changed, tests actually run, CI result, deployment evidence and remaining acceptance. No background execution or monitoring between chat turns is implied.
 

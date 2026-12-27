@@ -237,7 +237,7 @@
       setTimeout(function () { wave(0); }, 600);
     });
   }
-  function legacyElwynnGoDo(k) {
+  function goFight(k) {
     if (ESCORT[k] && qState(k) === 1) return escortGo(k);
     if (runQuestAction(k, false)) return;
     const q = QUESTS[qIdx(k)], e = encOf(k);

@@ -6,8 +6,8 @@ const load = require('./lib_engine_load.cjs');
 const B = load();
 const source = load.source('src/scripts/script-06.txt');
 const start = source.indexOf('  function skillsHtml(');
-const end = source.indexOf('  function pagerHtml(', start);
-assert.ok(start >= 0 && end > start, 'locate the real assembled renderer');
+const end = source.indexOf('\n  }\n', start) + 5;
+assert.ok(start >= 0 && end > start + 5, 'locate the real assembled renderer');
 const passiveHelper = source.match(/  function passivesOf\(sp\) \{[^\n]*\}/);
 assert.ok(passiveHelper, 'load the real passive helper used by skillsHtml');
 // Every skills view must pass the displayed character's own level; a new view must be added here explicitly.

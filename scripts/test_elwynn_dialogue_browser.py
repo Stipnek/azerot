@@ -15,7 +15,7 @@ assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
 hook = r'''
   window.__elwynnTest = {
     prepare: function(allowed, state) {
-      const q=elwynnStoryQuest();
+      const q=QUESTS.find(x=>x.k==='ef_eagan');
       if (!q) throw Error('Eagan quest missing from built game');
       S.hero.onboarding=true;
       (q.need||[]).forEach(k=>{S.hero.q[k]=3;});

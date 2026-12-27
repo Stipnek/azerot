@@ -19,9 +19,9 @@ Start with [CLAUDE.md](../CLAUDE.md), [PLAN.md](PLAN.md), [AI-HANDOFF.md](AI-HAN
 | Zone maps | `src/assets/<zone>.png` (the Classic map, 1002×668, and its ×3 `.webp`), listed in `MAP_ASSETS` (`scripts/core_sources.py`) and `WORLD_MAP_ART` (`src/core/world-maps.js`); test `test_world_map_inlining.cjs` |
 | Quest machine | `src/quests/zones/*.json` → `scripts/build_quest_data.py` → `src/generated/quest-data.json`, `quest-xp.json`; [MACHINE.md](quests/MACHINE.md) |
 | Generated data | `src/generated/*.json` and their generators `scripts/build_*.py` |
-| Assets | `src/assets/` (icons, talents, ui textures, entry art), `src/html-assets/`; `scripts/icon_assets.py`, `coin_assets.py`, `css_assets.py`, `html_assets.py` |
+| Assets | `src/assets/` (icons, talents, ui textures, entry art), `src/html-assets/`; `scripts/icon_assets.py`, `coin_assets.py` |
 | Entry screen | `src/entry/`; `scripts/build_entry_preview.py`; [ENTRY-SCREEN.md](ENTRY-SCREEN.md) |
-| Build variants | `build_game.py` (index), `build_entry_preview.py`, `build_combined_preview.py` (released), `build_arms_proto.py`, `build_classic_art_preview.py` |
+| Build variants | `build_game.py` (index), `build_entry_preview.py`, `build_combined_preview.py` (released) |
 | Release | `.github/workflows/pages.yml`, `scripts/package_site.py`; [DEVELOPMENT.md](../DEVELOPMENT.md) |
 
 ## Tests

@@ -184,7 +184,6 @@ function renderCreate() {
 
     const c = curChar();
     stopCrGallery();
-    $('sel-pager').hidden = true;
     $('sel-chars').innerHTML = recentChars().slice(0, 3).map(charCard).join('') || '<p class="hint">Персонажей нет</p>';
     $('sel-all').textContent = 'Все персонажи · ' + S.chars.length + '/10';
     $('sel-all').disabled = !S.chars.length;
