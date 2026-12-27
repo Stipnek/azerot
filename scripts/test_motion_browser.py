@@ -24,14 +24,17 @@ HERO = {'name': 'Ариан', 'race': 'human', 'cls': 'warrior', 'level': 21, 'x
         'zone': 'elwynn', 'at': 'ew_stormwind', 'explored': {'ew_stormwind': 1, 'goldshire': 1}, 'intro': {'elwynn': 1}, 'starterKit': 1, 'starterMeals': 1, 'onboarding': False, 'tav': {'st': 45, 'coll': {}}}
 SEED = """({key, hero}) => { const chars = ['a', 'm'].map((id, i) => Object.assign({}, hero, {id: id, name: i ? 'Мира' : hero.name, hxp: {me: Battle.xpAt(hero.level)}, lastEntered: 2 - i}));
   localStorage.setItem(key, JSON.stringify({chars, cur: 'a', sound: false, compAll: true, hardcoreTold: true, allQ: true})); }"""
-# What moved while a window opened or closed: names of the animated properties, the time it took, the box at the end.
-WATCH = """([sel, open]) => new Promise(done => { const t0 = performance.now(), props = new Set(); let seen = 0, last = 0, lows = 0;
+# What moved while a window opened or closed: names of the animated properties, the time the movement itself takes (not the frames of a busy machine),
+# how solid the window is at a third of it, the box at the end.
+WATCH = """([sel, open]) => new Promise(done => { const t0 = performance.now(), props = new Set(); let seen = 0, ms = 0, mid = 0;
   const shown = e => e && getComputedStyle(e).display !== 'none';
   const tick = () => { const e = document.querySelector(sel), now = performance.now();
     const all = e ? e.getAnimations({subtree: true}).filter(a => { const n = a.effect.target; return n === e || n.parentElement === e; }) : [];
     all.forEach(a => a.effect.getKeyframes().forEach(k => Object.keys(k).forEach(p => { if (!/^(offset|computedOffset|easing|composite)$/.test(p)) props.add(p); })));
-    if (all.length) { seen = seen || now; last = now; const o = Math.min(+getComputedStyle(e).opacity, ...[...e.children].map(c => +getComputedStyle(c).opacity)); if (o > .03 && o < .97) lows++; }
-    if (now - t0 > 3000 || seen && !all.length && (open ? shown(e) : !shown(e))) { const r = shown(e) ? e.getBoundingClientRect() : null; done({props: [...props].sort(), ms: Math.round(last - seen), half: lows, box: r && [r.left, r.top, r.width, r.height].map(Math.round), shown: shown(e)}); }
+    const fades = all.filter(a => a.effect.getKeyframes().some(k => 'opacity' in k));
+    if (fades.length && !seen) { seen = now; const at = fades.map(a => a.currentTime), long = a => a.effect.getComputedTiming().endTime; ms = Math.max(...fades.map(long));
+      fades.forEach(a => { a.pause(); a.currentTime = long(a) / 3; }); mid = Math.min(+getComputedStyle(e).opacity, ...[...e.children].map(c => +getComputedStyle(c).opacity)); fades.forEach((a, i) => { a.currentTime = at[i]; a.play(); }); }
+    if (now - t0 > 3000 || seen && !all.length && (open ? shown(e) : !shown(e))) { const r = shown(e) ? e.getBoundingClientRect() : null; done({props: [...props].sort(), ms: Math.round(ms), mid: mid, box: r && [r.left, r.top, r.width, r.height].map(Math.round), shown: shown(e)}); }
     else requestAnimationFrame(tick); };
   requestAnimationFrame(tick); })"""
 
@@ -88,9 +91,9 @@ with sync_playwright() as p:
         for step, act, is_open in (('открытие', opened, True), ('закрытие', closed, False)):
             pg.evaluate("([a,o])=>{window.__w=(%s)([a,o])}" % WATCH, [sel, is_open]); act(); r = pg.evaluate('()=>__w')
             assert set(r['props']) <= {'opacity', 'translate', 'display', 'overlay'} and 'opacity' in r['props'], (name, step, r)
-            assert 90 <= r['ms'] <= 330 and r['half'] >= 2, (name, step, 'плавно, 120–200 мс (на занятой машине до 330)', r)
+            assert 120 <= r['ms'] <= 200 and .03 < r['mid'] < .97, (name, step, 'плавно, 120–200 мс', r)
             assert bool(r['shown']) == is_open, (name, step, r)
-        print('ok', name)
+            print('ok', name, step, r['ms'], 'мс, на трети видно', round(r['mid'], 2))
     # the closed window is out of the way at once: the next touch lands on what is under it
     pg.locator('#bnav [data-tab="map"]').click(); pg.locator('.wmb').first.click(); pg.wait_for_timeout(350)
     r = pg.evaluate("""() => { const nav = document.querySelector('#bnav [data-tab="hero"]').getBoundingClientRect(), at = [nav.left + 10, nav.top + 10], hit = () => !!document.elementFromPoint(...at).closest('#bnav');
