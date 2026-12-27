@@ -22,11 +22,11 @@
     return out;
   })();
   /* Масштаб: рамка героя — --cf, сумка — --cb. Рядом, если экран лежачий; иначе друг под другом, и рамка уступает место двум с лишним рядам сумки. */
-  const CF_W=352,CF_H=440,CB_W=360,CB_EDGE=56,CB_ROW=41,CB_TIP=256;
+  const CF_W=352,CF_H=440,CB_W=360,CB_EDGE=53,CB_ROW=41,CB_TIP=256;
   function azGearFit(root){
     const gv=root.querySelector('.az-gv');if(!gv)return;
     const W=Math.max(200,(root.clientWidth||window.innerWidth)-2),H=Math.max(200,root.clientHeight||window.innerHeight-16),set=(k,v)=>gv.style.setProperty(k,String(Math.floor(v*1000)/1000));
-    const rows=+gv.dataset.rows||1,big=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pc'))||1; /* большой монитор — крупнее (styles-29, «Компьютер») */
+    const rows=+gv.dataset.rows||1,big=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pc'))||1; /* размер на большом мониторе (styles-29, «Компьютер») */
     const side=W>H*1.2;gv.classList.toggle('side',side);
     if(gv.dataset.only==='bag'){set('--cb',Math.min(1.3,(gv.clientWidth-(side?8+CB_TIP:0))/CB_W));return;} /* одна сумка (184), подсказка под ней или сбоку */
     const cf=side?Math.min(1.5*big,H/CF_H,(W-8)*.5/CF_W):0,cb=side?Math.min(1.2*big,(W-8-CF_W*cf)/CB_W):Math.min(1.5*big,W/CB_W);
@@ -144,8 +144,9 @@
           for(const [text,cls] of azGearTipLines(h,item))line(text,cls==='r'?'r':cls==='g'?'g':cls==='n'?'n':'');
           const wornKeys=gearWornKeys(h,item),buttons=[],acts=document.createElement('div');acts.className='az-cf-acts';
           const make=(text,fn,after)=>{const b=gearButton(text,commit(fn,after));b.className='btn az-equip-action';return b;};
-          let target=null;
-          if(item.kind&&item.kind!=='gear');
+          let target=null;const supply=slotActs(item); /* расходник, еда, вода: в ячейки сразу отсюда (184) */
+          if(supply){if(supply.why&&!/^Нужен уровень/.test(supply.why))line(supply.why,'r');for(const a of supply.acts){const b=make(a.text,()=>{putInSlot(a.n,a.id);return true;},{id:item.id});b.dataset.supplySlot=a.n;buttons.push(b);}}
+          else if(item.kind&&item.kind!=='gear');
           else if(sel.key)buttons.push(make('Снять',()=>unequipGear(h,sel.key),{id:item.id}));
           else{
             const keys=gearEquipKeys(h,item).filter(k=>!wornKeys.includes(k)),free=keys.find(k=>gearKeyFree(h,k)),hand={mainhand:'В правую руку',offhand:'В левую руку'};
@@ -213,8 +214,8 @@
   }
   var vendorSavePending = false;
   let vendorTab = 'equipment', vendorPick = null;
-  /* Отбор снаряжения (владелец 2026-12-26: «нужны фильтры»), помнится до перезагрузки: wear — уровень уже позволяет, better — лучше надетого, slot — ячейка. */
-  const vendorFilter = { wear: true, better: false, slot: '' };
+  /* Отбор снаряжения (владелец 2026-12-26: «нужны фильтры»), помнится до перезагрузки: wear — уровень уже позволяет (сначала видно всё, рано носить — красное: владелец 2026-12-27), better — лучше надетого, slot — ячейка. */
+  const vendorFilter = { wear: false, better: false, slot: '' };
   /* LOOT-04 (владелец 2026-12-23): белое оружие и броня торговцев Classic из наших зон, цена 1.12 — scripts/build_vendor_goods.py. */
   const VENDOR_PRICES = { stone: 100, items: __AZEROT_DATA_VENDOR_GOODS__ };
   const VENDOR_SLOTS = ['mainhand','offhand','ranged','head','neck','shoulder','back','chest','wrist','hands','waist','legs','feet','finger','trinket'];
@@ -316,8 +317,8 @@
     const item = row.item, lv = hLevel('me'), out = ['<b style="color:' + esc(row.color) + '">' + esc(row.name) + '</b>'];
     if (!item) { out.push('<span>Призыв героя в таверне.</span>', '<span class="g">Количество: ' + row.stones + '</span>'); return out.join(''); }
     const material = { cloth: 'Ткань', leather: 'Кожа', mail: 'Кольчуга', plate: 'Латы' }[item.armorType], weapon = item.weaponType && B.WEAPON_TYPES ? B.WEAPON_TYPES[item.weaponType] : '';
-    const worn = gearItemIn(hero, gearDefaultKey(hero, item)); /* SLOT-01: вещь в ячейке, куда ляжет покупка */
-    if (item.classic) for (const pair of questLootLines(hero, item)) out.push('<span' + (pair[1] === 'r' ? ' class="r"' : pair[1] === 'g' ? ' class="g"' : '') + '>' + esc(pair[0]) + '</span>'); /* LOOT-01 */
+    const key = gearDefaultKey(hero, item), worn = gearItemIn(hero, key), bare = !!key && !worn && gearKeyFree(hero, key); /* SLOT-01: вещь в ячейке, куда ляжет покупка; bare — ячейка пуста */
+    if (item.classic) for (const pair of questLootLines(hero, item)) out.push('<span' + (pair[1] === 'r' ? ' class="r"' : pair[1] ? ' class="' + pair[1] + '"' : '') + '>' + esc(pair[0]) + '</span>'); /* LOOT-01 */
     else {
     out.push('<span class="row"><span>' + esc(item.label) + '</span><span>' + esc(material || weapon || '') + '</span></span>');
     if (item.armorFlat) out.push('<span>Броня: ' + item.armorFlat + '</span>');
@@ -326,9 +327,9 @@
     if (!canEquipQuestGear(hero, item)) out.push('<span class="r">Не для вашего класса</span>');
     }
     if (row.mark) out.push(row.mark === 'up' ? '<span class="g">Лучше надетого</span>' : '<span class="r">Хуже надетого</span>');
-    if (row.act === 'buy' && worn && worn.id !== item.id) {
-      const diff = gearDiff(item, worn).map(function (d) { return '<span class="' + (d.up ? 'g' : 'r') + '">' + esc(d.label + ' ' + d.value) + '</span>'; }).join('');
-      out.push('<span class="cmp">Вместо «' + esc(worn.name) + '»:</span>' + (diff || '<span>без разницы</span>'));
+    if (row.act === 'buy' && (bare || worn && worn.id !== item.id)) {
+      const diff = gearDiff(item, worn || {}).map(function (d) { return '<span class="' + (d.up ? 'g' : 'r') + '">' + esc(d.label + ' ' + d.value) + '</span>'; }).join('');
+      out.push('<span class="cmp">' + (bare ? 'Сейчас ячейка пуста:' : 'Вместо «' + esc(worn.name) + '»:') + '</span>' + (diff || '<span>без разницы</span>'));
     }
     if (row.act === 'sell') out.push('<span class="g">В сумке: ' + row.count + '</span>');
     return out.join('');
@@ -471,7 +472,7 @@
       '.az-mf-page{position:absolute;left:0;top:340px;width:384px;height:32px}.az-mf-pbtn{position:absolute;top:0;width:32px;height:32px;padding:0;border:0;background:center/32px no-repeat;cursor:pointer}.az-mf-pbtn::before,.az-mf-slot::before{content:"";position:absolute;inset:-9px}.az-mf-slot::before{inset:-4px -4px -10px}.az-mf-pbtn.prev{left:21px}.az-mf-pbtn.next{left:308px}.az-mf-plabel{position:absolute;top:9px;color:#ffd100}.az-mf-plabel.l{left:56px}.az-mf-plabel.r{right:79px}.az-mf-ptext{position:absolute;left:110px;width:140px;top:9px;text-align:center;color:#ffd100}'+
       '.az-mf-hint{position:absolute;left:28px;width:300px;top:382px;margin:0;color:#ccc;font-size:11px;text-align:center}.az-mf-left{position:absolute;left:22px;top:430px;width:152px;height:13px;line-height:13px;display:flex;align-items:center;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden}.az-mf-money{position:absolute;left:191px;top:431px;width:143px;height:13px;line-height:13px;display:flex;align-items:center;justify-content:flex-end;font-size:11px;white-space:nowrap;overflow:hidden}.az-mf-money *{line-height:13px}.az-mf-money>span,.az-mf-price>span{display:inline-flex;align-items:center;gap:2px;margin-right:4px;height:13px}.az-mf-money>span:last-child,.az-mf-price>span:last-child{margin-right:0}.az-mf-money img,.az-mf-price img{vertical-align:0!important}.az-mf-money img{width:11px;height:11px;vertical-align:-1px}'+
       '.az-mf-tabs{position:absolute;left:12px;top:450px;display:flex}.az-mf-tab{min-width:84px;height:32px;margin-right:-14px;padding:2px 18px 8px;border:0;background:center top/100% 32px no-repeat;color:#ffd100;font-size:11px;cursor:pointer;white-space:nowrap}.az-mf-tab[aria-selected=true]{color:#fff;padding-top:4px}'+
-      '.az-mf-tip{position:absolute;width:196px;z-index:5;box-sizing:border-box;padding:4px 7px;display:flex;flex-direction:column;gap:2px;border:5px solid transparent;border-image:var(--ui-panel) 48/13px/2px round;background:#090914f2;font-size:12px;max-height:480px;overflow-y:auto}.az-mf-tip>*{flex:none}.az-mf-tip b{font-size:14px;font-weight:400}.az-mf-tip .row{display:flex;justify-content:space-between;gap:8px}.az-mf-tip .g{color:#1eff00}.az-mf-tip .r{color:#ff2020}.az-mf-tip .cmp{color:#ffd100;margin-top:4px}'+
+      '.az-mf-tip{position:absolute;width:196px;z-index:5;box-sizing:border-box;padding:4px 7px;display:flex;flex-direction:column;gap:2px;border:5px solid transparent;border-image:var(--ui-panel) 48/13px/2px round;background:#090914f2;font-size:12px;max-height:480px;overflow-y:auto}.az-mf-tip>*{flex:none}.az-mf-tip b{font-size:14px;font-weight:400}.az-mf-tip .row{display:flex;justify-content:space-between;gap:8px}.az-mf-tip .g{color:#1eff00}.az-mf-tip .r{color:#ff2020}.az-mf-tip .n{color:#9d9d9d}.az-mf-tip .cmp{color:#ffd100;margin-top:4px}'+
       '.az-mf-btn{position:sticky;bottom:0;margin-top:6px;min-height:calc(44px/var(--mf));font-size:13px;white-space:nowrap}.az-mf-btn img{width:11px;height:11px}.az-mf-retry{position:absolute;left:110px;top:396px;z-index:6}.az-mf-junk{position:absolute;left:56px;width:240px;bottom:84px;margin:0;padding:0 6px}'+
       '.az-mf-qty{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.az-mf-qty button{flex:1;min-width:0;min-height:calc(44px/var(--mf));padding:0;font-size:13px}.az-mf-qn{order:-1;flex:1 0 100%;text-align:center;color:#fff}';
       document.head.append(css);}

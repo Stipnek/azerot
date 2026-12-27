@@ -94,7 +94,7 @@
   "wt_shore": {"x": 20, "y": 35, "name": "Берег Синежабрых", "label": "Синежабрые", "lx": 0, "ly": -5, "z": "wetlands_route", "area": 1022},
   "wt_ships": {"x": 14, "y": 25, "name": "Корабли Третьего флота", "label": "Третий флот", "lx": 0, "ly": -5, "z": "wetlands_route", "area": 1039},
   "wt_croc": {"x": 20, "y": 49, "name": "Заболоченный залив", "label": "Залив", "lx": 0, "ly": -5, "z": "wetlands_route", "area": 1018},
-  "wt_dig": {"x": 38, "y": 48, "name": "Раскопки Вельгара", "label": "Раскопки", "lx": 0, "ly": -5, "z": "wetlands_route", "area": 118},
+  "wt_dig": {"x": 38, "y": 48, "name": "Раскопки Вельгара", "label": "Раскопки", "lx": 0, "ly": 5, "z": "wetlands_route", "area": 118},
   "wt_dunmodr": {"x": 49, "y": 17, "name": "Дун Модр", "label": "Дун Модр", "lx": 0, "ly": -5, "z": "wetlands_route", "area": 205},
   "wt_thandol": {"x": 51, "y": 8, "name": "Мост Тандол", "label": "Мост Тандол", "lx": 0, "ly": -5, "z": "wetlands_route"},
   "wt_tomb": {"x": 45, "y": 31, "name": "Гробница Железнобородого", "label": "Гробница", "lx": 0, "ly": -5, "z": "wetlands_route", "area": 309},

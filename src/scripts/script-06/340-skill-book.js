@@ -52,6 +52,8 @@
     box.querySelectorAll('li.au, li[data-integrated-passive], li[data-permanent-effect], li[data-talent-passive]').forEach(function (li) {
       const b = li.querySelector('b'); if (!b) return;
       const name = b.textContent, off = /opacity/.test(li.getAttribute('style') || '');
+      /* Умение, которое действует само весь бой (Знак дикой природы, доспехи, яды), уже есть в списке: одна карточка — ранг и «когда» оттуда, числа уровня отсюда (владелец 2026-12-27: «почему 2 раза?»). */
+      const same = list.find(function (e) { return e.tab === 'passive' && e.name === name; }); if (same) { if (!off) same.text = bookRowText(li); return; }
       const lvl = (li.textContent.match(/с (\d+) ур\./) || [])[1]; /* владелец 2026-12-06: у закрытой пассивки (ауры паладина) уровень открытия брался как undefined */
       list.push({ id: 'p' + list.length, tab: 'passive', name: name, icon: bookIcon(li) || '✦', available: !off, meta: off ? (lvl ? 'с ' + lvl + ' ур.' : '') : 'пассивно', unlock: lvl ? Number(lvl) : null,
         text: bookRowText(li), when: '' });
@@ -82,7 +84,9 @@
     const tabs = BOOK_TABS.filter(function (t) { return t[0] !== 'talents' || talents; }).map(function (t) { const n = t[0] === 'talents' ? 0 : t[0] === 'all' ? all.length : all.filter(function (e) { return e.tab === t[0]; }).length;
       return '<button type="button" class="ui-tab" data-book-tab="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + t[1] + (n ? ' <small>' + n + '</small>' : '') + '</button>'; }).join('');
     const tiles = tab === 'talents' ? talentLauncher() : (function () {
-      const rows = tab === 'all' ? all.map(function (e, i) { return [e, i]; }).sort(function (a, b) { return BOOK_ORDER[a[0].tab] - BOOK_ORDER[b[0].tab] || a[1] - b[1]; }).map(function (a) { return a[0]; }) : all.filter(function (e) { return e.tab === tab; });
+      /* Сначала то, что герой уже умеет, потом закрытое — по уровню открытия (владелец 2026-12-27: «полученные скиллы не должны быть внизу»). */
+      const rows = all.filter(function (e) { return tab === 'all' || e.tab === tab; }).map(function (e, i) { return [e, i]; }).sort(function (a, b) { const x = a[0], y = b[0];
+        return !x.available - !y.available || (x.available ? 0 : (x.unlock || 99) - (y.unlock || 99)) || BOOK_ORDER[x.tab] - BOOK_ORDER[y.tab] || a[1] - b[1]; }).map(function (a) { return a[0]; });
       if (!rows.length) return '<p class="hint">Пока пусто.</p>';
       return '<ul class="az-book-grid">' + rows.map(function (e) {
         return (e.charge ? (fightChargeStyle(), '') : '') + '<li><button type="button" class="az-book-tile ui-card' + (e.charge && e.charge.have < e.charge.need ? ' charging' : '') + (e.available ? '' : ' az-book-locked') + (k === 'me' && e.available && bookNew[e.id] ? ' az-book-new' : '') + '" data-book-skill="' + esc(e.id) + '" aria-haspopup="dialog"><span class="az-book-ic" aria-hidden="true">' + e.icon + (e.charge && e.charge.have < e.charge.need ? '<i class="az-ch" style="--p:' + (1 - e.charge.have / e.charge.need) * 100 + '%"></i>' : '') + '</span><span class="az-book-nm"><b>' + esc(e.name) + '</b><small>' + esc([e.meta, e.short, e.charge ? (e.charge.have < e.charge.need ? 'заряд ' + e.charge.have + '/' + e.charge.need : 'заряжено') : ''].filter(Boolean).join(' · ')) + '</small></span></button></li>';

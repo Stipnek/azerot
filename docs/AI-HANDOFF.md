@@ -15,6 +15,20 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
   - Waiting for the owner: the Deadmines (0 of 30 at level 19); items that do nothing (recipes, materials, lockboxes, 6 «Использование»: the table in next-work.md); the look of the rare enemies, the death and the gryphons before their merge.
 - **The auction** (#263): rules `src/core/auction.js` (`B.auction`), window `script-06/365`, `hero.auction`; worn pieces are bound, `hero.bound` (`script-06/020`): a preview that calls `equipGear` on the real hero must restore it. The browser test runs on `combined.html`, whose save key is `azeroth-arms-hero-v1`. [Numbers](evidence/auction-2026-12-26/README.md).
 - **The mail** (#269): rules `src/core/mail.js` (`MAIL`, not `B.mail`: `script-06/060`), window `script-06/366`, letters in `hero.mail` of the receiver; what may be given away is one rule for auction and mail, `tradeBag`/`tradeFree`/`tradePart` (`020`); the way to the nearest town service is `script-06/362`. Summoning stones are `tav.st`, `res` is the old «Ресурсы».
+- **Bugs from play, 2026-12-27** (branch `claude/create-name-layout-druid-specs`; the list is in the PLAN journal):
+  - On a dense large screen (4K at 150–200%) the interface is `--pc: .625` / `.75` (`styles-29.css`), on other computers 1; the battle unit `--u` is half of what it was. Text is not selectable outside fields (`styles.css`): the caret in headings was the browser's caret browsing (F7).
+  - Off a place the hero walks to the nearest road: `nearRoad`, `offRoadLine` (`script-06/280`), used by `rareGo` (`307`) both ways.
+  - The training stands where heroes begin: Northshire (`START_AT`) or `map.training` (Coldridge Valley); Thelsamar and Goldshire have none.
+  - The druid shows three trees only in the overview of the class (`skillinfoSpecs`, `250`); the engine and saves still keep `bear` and `cat` apart, see the open questions.
+  - Shop and auction: everything is in sight at once («Могу носить» starts off), what the hero cannot use is red; the auction holds 70-80 lots, 65% of any level up to 45 (`FAR`, `src/core/auction.js`). The tooltip compares with an empty slot too.
+  - After a fight in the world a healer heals nobody any more (`partyAid(…, rooms)`, `script-05/180`); between the rooms of a dungeon as before.
+  - Effect badges stand over every enemy, all of them, in rows upward (`paintTokens`, `130`); over allies only the own hero.
+  - Battle bar: at least four rotation places (`BAR_SHOW`), a line, two situational cells. Skill book: a skill that works by itself is one card (`test_book_unique_browser.py`).
+  - Map names: the Ponomar font, no plate (`--ui-map`, `--ui-map-ink` in `styles.css`); a place with `rest: inn` has a mug at its name, a tap walks the hero there and opens «Город» (`innGo`, `script-06/362`). Alterac and Arathi have no innkeeper of the Alliance in Classic, so no mug. No name over another in any zone: `test_map_names_browser.py`.
+  - Supplies go into their slots from the bag card too: `slotActs` (`script-06/184`) gives the buttons, `SLOT_IN`/`SLOT_OUT` are the words of both windows.
+  - Water begun before a battle goes on in it: `carry[i].drink` (`vitalsFight`, `script-06/186`) → the effect `drink` → `drinkMana` (`script-05/225`); what is left goes on afterwards. A battle never starts a new one.
+  - What an item does is said by one function, `itemEffectLines` (`script-06/020`): food, water and consumables from the numbers of the battle, mana times `manaUnit`. The icon of a taken quest: `questWork` (`script-06/300`).
+  - Rare enemy window: type, nearest place, health, respawn, what its Classic skills do (`rareFact`, `script-06/307`).
 - **Health and mana outside battle** (owner 2026-12-25) is merged as #233. [Rules and numbers](evidence/recovery-2026-12-25/README.md). What a new session must know:
   - The rules are `src/core/recovery.js` (`B.recovery`), the game side is `script-06/186`: `hero.vitals` (shares of the maximum, nobody in `who` = full), `hero.meals` (food, water), `starterMeals`. Time is counted lazily up to `Date.now()`; it stands during a fight and between the rooms of a dungeon.
   - The screen reads maximums from a preview battle (`partyHeroes`, `encounter: 'test', preview: true`) once a second while somebody is hurt: a test that hooks `createBattle` must skip `preview`.
@@ -64,6 +78,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Open owner questions
 
 - The rogue and the cat stay behind the enemy while they strike from there: keep?
+- The druid in the game itself (choice at level 10, «Умения», «Отряд»): join bear and cat into one «Сила зверя» with a switch of the form? It touches saves, roles and talent points: a separate PR.
 2. Teleport: Stormwind needs a Rune of Teleportation (17031) in Classic — skip or charge?
 3. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
 4. Since the fallen come back with 50%, the second rest (mage's water, food) adds almost nothing in the runs (evidence, last section): keep as is?

@@ -179,20 +179,17 @@
       '<div class="tv-face tv-front"><img class="az-lion-front" src="data:image/png;base64,__AZEROT_HTML_ASSET_fbdeb4e6c8e2dd3de8587c81a9248dfa42c6fae811dd0c3e27a9d12c057f7506__" alt=""><i class="tv-ribbon">' + TV_KIND[o.kind] + '</i><div class="tv-ico">' + classBadge(o.cls, o.sp) + '</div><div class="tn">' + esc(o.nm) + '</div>' +
       '<small>' + esc(raceT + cc.name) + ' · ' + esc(B.specOf(o.cls, o.sp).name) + '</small><div class="tv-rar">' + R.n + '</div>' +
       '<div class="tv-stars">' + tvStars(o.kind === 'ascend' ? 5 : o.k1, o.kind === 'merge' ? o.k1 - 1 : o.kind === 'ascend' ? 4 : -1) + '</div></div></div></div>' + parts + '<i class="tv-flash"></i></div>';
-    let tag;
-    if (o.kind === 'new') tag = '<span class="tv-tag good">Новый герой' + (tavBonus(g) > 0 ? ': +' + Math.round(tavBonus(g) * 100) + '% к комплекту' : '') + '</span>';
-    else if (o.kind === 'merge') tag = '<span class="tv-tag gold">★ ' + o.k0 + ' → ' + o.k1 + '</span>';
-    else if (o.kind === 'ascend') tag = '<span class="tv-tag good" style="color:' + RAR[o.r1].c + '">' + RAR[o.r0].n + ' → ' + RAR[o.r1].n + '</span>';
-    else tag = '<span class="tv-tag gold">' + stonesHtml('+' + o.gain) + '</span>';
-    host.innerHTML = stage + '<div class="tv-out" id="tv-out">' + tag + (o.msg ? '<p>' + o.msg + '</p>' : '') + '</div>';
+    /* Итог — на самой карте (лента, звёзды); чего на ней нет — всплывающей надписью: строка под картой двигала окно (владелец 2026-12-27). */
+    const news = { new: '', merge: '★ ' + o.k0 + ' → ' + o.k1, ascend: RAR[o.r0].n + ' → ' + RAR[o.r1].n, maxmerge: stonesHtml('+' + o.gain) }[o.kind] + (o.msg ? '<br>' + o.msg : '');
+    host.innerHTML = stage;
     if(o.replay)host.querySelector('.tv-ribbon').textContent='Первый спутник';
-    const st = $('tv-stage'), out = $('tv-out');
+    const st = $('tv-stage');
     const hl = null;
     o.up = o.kind === 'ascend';
     const brief = { new: o.joined ? 'вступает в отряд' : 'в коллекции', merge: '+1 ★', ascend: RAR[o.r1].n.toLowerCase() + '!', maxmerge: stonesHtml('+25') }[o.kind];
     const timers = [], later = function (fn, ms) { timers.push(setTimeout(fn, ms)); };
-    function showOut(instant) {
-      out.classList.add('show');
+    function showOut(instant, early) {
+      if (news && !early) tvToast(news, 2400);
       if (!instant && o.gain) { tvFloat(stonesHtml('+' + o.gain), 'up'); tvCount(s1, t.st, 700); tvSfx('coin'); }
     }
     function finish(early) {
@@ -207,8 +204,7 @@
     function skip(early) {
       timers.forEach(clearTimeout); timers.length = 0;
       st.classList.remove('shake', 'tell'); st.classList.add('skip', 'flip', 'done');
-      out.classList.add('skip');
-      showOut(true);
+      showOut(true, early);
       finish(!!early);
     }
     tavBusy = { skip: skip };

@@ -1,6 +1,6 @@
 """Health and mana outside battle (owner 2026-12-25): script-06/186-recovery.js on the combined build, phone 390x844 and landscape 844x390, isolated synthetic saves.
 An old save is full and gets the starter food once; wounds go into the next fight and into the save; after a fight the wounded eat from the slot, the piece leaves
-the bag and ticks while the game stands; a new fight breaks the meal; a healer of the party heals at once; the polygon starts full and changes nothing. Frames: test-results/recovery."""
+the bag and ticks while the game stands; a new fight breaks the meal; a healer of the party heals nobody outside a dungeon; the polygon starts full and changes nothing. Frames: test-results/recovery."""
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -53,15 +53,25 @@ with sync_playwright() as p:
     # a closed game: an hour later everybody is full, without food too
     enter(hero(starterMeals=1), {'me': {'hp': 0.1, 'mana': 1}}); pg.evaluate("(k)=>{const d=JSON.parse(localStorage.getItem(k));d.chars[0].vitals={at:Date.now()-3600e3,who:{me:{hp:.1,mana:1}}};localStorage.clear();localStorage.setItem(k,JSON.stringify(d))}", KEY)
     enter(); now, full = head().locator('.vit-hp').inner_text().split(' / '); assert now == full, (now, full)
-    # a healer of the party heals at once, nothing is eaten
+    # a healer of the party heals nobody after the fight (owner 2026-12-27): the wounded hero eats from the bag
     enter(hero(items={'4541': 6}, meals=[4541, 0], starterMeals=1, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}), hp=0.3); fight(); text = over()
-    assert 'лечит' not in text and 'Из сумки' not in text, text; pg.screenshot(path=str(OUT / 'healer.png')); s = saved(); assert s['items']['4541'] == 6 and 'me' not in s['vitals']['who'], s
+    assert 'Из сумки' in text, text; pg.screenshot(path=str(OUT / 'healer.png')); s = saved(); assert s['items']['4541'] < 6 and s['vitals']['who']['me']['hp'] < 1, s
     # the polygon: full, nothing eaten, the wounds stay as they were; the look inside the fight takes a slow speed
     pg.goto(URL.replace('=256', '=4'), wait_until='load')
     enter(hero(starterMeals=1), {'me': {'hp': 0.2, 'mana': 1}}, hp=0.5); pg.evaluate("()=>{const o=Battle.createBattle;window.__poly=null;Battle.createBattle=function(a){const s=o.call(this,Object.assign({seed:7},a));if(a.test)window.__poly=[a.carry||null,s.heroes[0].hp/s.heroes[0].maxHp];return s}}")
     before = saved()['vitals']['who']['me']['hp']; pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').click(); pg.wait_for_function('()=>window.__poly'); assert pg.evaluate('()=>window.__poly') == [None, 1]
     pg.wait_for_timeout(1500); pg.locator('#quit').click(); s = saved(); assert before <= s['vitals']['who']['me']['hp'] < 0.5 and s['items'] == {}, s['vitals']
     pg.goto(URL, wait_until='load')
+    # water begun before the battle goes on in it as an effect of the hero (owner 2026-12-27)
+    enter(hero(cls='priest', specs={'me': 'shadow'}, items={'1179': 5}, meals=[0, 1179], starterMeals=1), {'me': {'hp': 1, 'mana': 0.1}}, hp=None)
+    pg.evaluate("()=>{const o=Battle.createBattle;window.__drink=null;Battle.createBattle=function(a){const s=o.call(this,a);window.__drink=[(a.carry||[])[0],s.heroes[0].effects.filter(f=>f.kind==='drink').map(f=>[f.meal,f.sec,f.desc])];return s}}")
+    fight(); pg.wait_for_function('()=>window.__drink'); d = pg.evaluate('()=>window.__drink'); assert d[0]['drink']['id'] == 1179 and d[1][0][0] == 1179 and 0 < d[1][0][1] <= 30 and 'маны каждые 2 с' in d[1][0][2], d
+    # what the card says is what the hero gets (owner 2026-12-27): mana in the units of the game, the potion too
+    enter(hero(cls='priest', specs={'me': 'shadow'}, items={'1179': 5, '2455': 2, '858': 1, '1970': 1}, meals=[0, 1179], starterMeals=1), None, hp=None)
+    said = lambda i: (pg.locator('.az-cb-slot:visible[data-item-id="%d"]' % i).click(), pg.wait_for_timeout(200), pg.locator('.az-cf-tip:visible').inner_text())[2]
+    pg.locator('#bnav [data-tab="hero"]').click(); pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click(); water, potion, health, balm = said(1179), said(2455), said(858), said(1970)
+    unit = pg.evaluate("()=>{const l=JSON.parse(localStorage.getItem('%s')).chars[0].level;return Battle.createBattle({party:[{cls:'priest',spec:'shadow',level:l}],main:'priest',encounter:'hogger',level:l}).heroes[0].manaUnit}" % KEY); js = lambda x: int(x * unit + 0.5)
+    assert 'Восстанавливает %d маны за 21 с' % js(436.8) in water and '%d–%d маны' % (js(140), js(180)) in potion and '140–180 здоровья' in health and 'пока не действует' in balm, (unit, water, potion, health, balm)
     # the slot opens the bag of food; the head and the card fit the narrow phone and the landscape
     enter(hero(cls='mage', specs={'me': 'fire'}, items={'4541': 6, '1179': 5}, meals=[0, 1179], starterMeals=1), {'me': {'hp': 0.4, 'mana': 0.2}})
     pg.locator('#bnav [data-tab="party"]').click(); pg.locator('.az-modes button', has_text='Состав').first.click(); slot = pg.locator('.pt-card:visible [data-con-slot="health"]'); assert slot.bounding_box()['height'] >= 44

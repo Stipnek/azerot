@@ -78,7 +78,7 @@
   const RECOVERY_WORLD = __AZEROT_CORE_RECOVERY__(CLASSIC, __AZEROT_DATA_RECOVERY__); /* src/core/recovery.js: здоровье и мана вне боя */
   const RETURN = Object.freeze({ hp: 0.5, mana: 0.5 });
   const RESURRECT = Object.freeze({ priest: 'resurrection', paladin: 'redemption' });
-  function partyAid(heroes, carry) {
+  function partyAid(heroes, carry, rooms) {
     const did = [], up = function (i) { return carry[i].hp > 0; }, order = ['priest', 'paladin'];
     const rezOf = function (h) {
       const d = CLASSIC_SPELLS[RESURRECT[h.cls]], r = d && CLASSIC.spellRank(d.ranks, h.level);
@@ -98,7 +98,8 @@
       did.push({ act: 'raise', spell: r.name, by: by, target: i });
     });
     const healer = all.filter(function (i) { return up(i) && AID_HEALERS.indexOf(heroes[i].cls) !== -1; }).sort(function (a, b) { return (heroes[b].role === 'heal') - (heroes[a].role === 'heal') || AID_HEALERS.indexOf(heroes[a].cls) - AID_HEALERS.indexOf(heroes[b].cls); })[0];
-    if (healer !== undefined && carry.some(function (c) { return c.hp > 0 && c.hp < c.maxHp; })) {
+    /* Лечат только между комнатами (rooms): вне подземелья здоровье растёт, как мана, — от духа и еды (владелец 2026-12-27). */
+    if (rooms && healer !== undefined && carry.some(function (c) { return c.hp > 0 && c.hp < c.maxHp; })) {
       carry.forEach(function (c) { if (c.hp > 0) c.hp = c.maxHp; });
       did.push({ act: 'heal', by: healer });
     }
@@ -131,7 +132,7 @@
         const alive = h.hp > 0;
         return Object.assign(usedOf(h), { hp: alive ? Math.min(h.maxHp, h.hp + h.maxHp * rc.hp) : 0, maxHp: h.maxHp, unit: h.manaUnit, mana: !alive ? h.mana : h.maxMana ? Math.min(h.maxMana, h.mana + h.maxMana * rc.mana) : 0, maxMana: h.maxMana, sacrificed: !!warlockSacrificeOf(h) });
       });
-      run.aid = run.idx + 1 < run.rooms.length ? partyAid(st.heroes, run.carry) : [];
+      run.aid = run.idx + 1 < run.rooms.length ? partyAid(st.heroes, run.carry, true) : [];
       run.idx++;
       run.state = run.idx >= run.rooms.length ? 'cleared' : 'between';
     } else {
@@ -139,7 +140,7 @@
       const up = DUNGEON_RUN.left(st); if (up.length) run.left[key] = up;
       run.wipes++;
       run.carry = st.heroes.map(function (h) { return Object.assign(usedOf(h), { hp: Math.max(0, h.hp), maxHp: h.maxHp, unit: h.manaUnit, mana: h.mana, maxMana: h.maxMana, sacrificed: false }); });
-      run.aid = partyAid(st.heroes, run.carry);
+      run.aid = partyAid(st.heroes, run.carry, true);
       run.state = 'wipe';
     }
     return drop; /* добыча победы: { items, money }; поражение — null */

@@ -114,12 +114,21 @@
     if (!sel) { if (any) tip.remove(); else line(meal === 'mana' ? 'Воды нет' : meal ? 'Еды нет' : 'Расходников нет', 'n'); }
     else {
       const name = document.createElement('b'); name.textContent = sel.name; name.style.color = sel.color || '#fff'; tip.append(name);
-      (sel.effects || []).forEach(function (e) { line((e.kind === 'use' ? 'Использование: ' : e.kind === 'hit' ? 'При попадании: ' : 'Если на персонаже: ') + e.text, 'g'); });
-      if (why || !meal) line(why || consumableText(sel), why ? 'r' : 'y');
-      if (sel.id === inSlot || !why) { const acts = document.createElement('div'); acts.className = 'az-cf-acts'; acts.innerHTML = '<button type="button" class="btn az-equip-action" data-con-put="' + (sel.id === inSlot ? 0 : sel.id) + '">' + (sel.id === inSlot ? 'Убрать из ячейки' : 'Вставить') + '</button>'; tip.append(acts); }
+      itemEffectLines(sel).forEach(function (l) { line(l[0], l[1]); });
+      if (why || !meal && sel.consumable.type !== 'buff') line(why || consumableText(sel), why ? 'r' : 'n');
+      if (sel.id === inSlot || !why) { const acts = document.createElement('div'); acts.className = 'az-cf-acts'; acts.innerHTML = '<button type="button" class="btn az-equip-action" data-con-put="' + (sel.id === inSlot ? 0 : sel.id) + '">' + (sel.id === inSlot ? SLOT_OUT : SLOT_IN) + '</button>'; tip.append(acts); }
     }
     if (was) { box.className = was.className; box.style.cssText = was.style.cssText; } MOTION.patch(slotBag, next);
     azGearFit(slotBag); slotBag.querySelector('.az-cb-scroll').scrollTop = scroll;
+  }
+  /* Кнопки расходника, еды и воды в карточке сумки (владелец 2026-12-27: «чтобы не обязательно надо было идти во вкладку отряд») — те же слова и правила, что в окне
+     ячейки: стоит — убрать; есть пустая ячейка — в неё; все заняты — вместо чего, как у колец. Ничего, если это не расходник; why — почему нельзя. */
+  const SLOT_IN = 'В расходники', SLOT_OUT = 'Убрать из расходников';
+  function slotActs(i) {
+    const meal = i.meal && MEAL_KINDS.indexOf(i.restores) !== -1 ? i.restores : ''; if (!meal && !i.consumable) return null;
+    const at = meal ? [meal] : heroSlots(true).map(function (_, n) { return n; }), here = at.filter(function (n) { return slotItemAt(n) === i.id; })[0], why = consumableWhy(i, meal), free = at.filter(function (n) { return !slotItemAt(n); })[0];
+    return { why: why, acts: here !== undefined ? [{ text: SLOT_OUT, n: here, id: 0 }] : why ? [] : free !== undefined ? [{ text: SLOT_IN, n: free, id: i.id }]
+      : at.map(function (n) { return { text: 'Вместо «' + (meal ? mealItem : consumableItem)(slotItemAt(n)).name + '»', n: n, id: i.id }; }) };
   }
   function putInSlot(n, id) {
     if (S.hero && MEAL_KINDS.indexOf(n) !== -1) {

@@ -63,7 +63,9 @@
     });
     return out.join(' ');
   }
-  const Q_MARK = ['!', gameIcon('fight'), '?', '✓'];
+  /* Значок задания по его ходу; у взятого — что делать: мечи — только где бой, что собрать — у сбора, записка — разговор и посылка (владелец 2026-12-27). */
+  function questWork(k) { const g = GATHER[k], q = QUESTS[qIdx(k)]; return g && !(qState(k) === 1 && !questKillsDone(q)) ? gameIcon('gather', g.icon) : gameIcon(encOf(k).type === 'talk' ? 'talk' : 'fight'); }
+  function questMark(k, s) { return s === 1 ? questWork(k) : ['!', '', '?', '✓'][s]; }
   const Q_WORD = ['можно взять', 'взят', 'выполнен, сдай', 'сдан'];
   function qState(k) { return (S.hero && S.hero.q && S.hero.q[k]) || 0; }
   function setQ(k, v) { if (!S.hero) return; S.hero.q[k] = v; save(); }

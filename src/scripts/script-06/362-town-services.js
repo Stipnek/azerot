@@ -13,6 +13,14 @@
     const to = townNear(name); if (S.tab !== 'map') showWorld('map'); S.rare = null;
     travel(to, function () { if (townHere(name)) townOpen(name, show); }, hearthName(to));
   }
+  /* Таверна на карте — кружка у названия (владелец 2026-12-27: «добавить таверны везде и герой будет ходить к ближайшей, чтобы там почтой пользоваться»):
+     герой доходит туда и открывает «Город»: почта, торговец, призыв. Место — rest: inn в файле зоны, только где в Classic есть трактирщик. */
+  function innGo(k) {
+    if (!S.hero || S.trip || !elwynnGatherFree()) return;
+    const open = function () { if (S.hero.at === k) $('az-services-toggle').click(); };
+    if (S.hero.at === k) { open(); return; }
+    S.rare = null; travel(k, function () { renderMap(); open(); }, hearthName(k));
+  }
   document.addEventListener('click', function (ev) {
     if (!S.hero || !ev.target.closest('#az-services-toggle')) return;
     gearAhead(function (h) {

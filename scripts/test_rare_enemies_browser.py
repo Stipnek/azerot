@@ -47,12 +47,12 @@ def check(p, kind, w, h, scale):
     spot = pg.evaluate("(k)=>Battle.rareSpawns.spot(k,Battle.rares[k],{},Date.now())", THUROS)
     assert mark(THUROS).evaluate('e=>[parseFloat(e.style.left),parseFloat(e.style.top)]') == DATA['rares'][THUROS]['spots'][spot]
     assert mark(THUROS).evaluate("e=>{const a=e.querySelector('.mk').getBoundingClientRect(),b=e.querySelector('.az-crw').getBoundingClientRect();return Math.hypot(a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2)<1}"), 'the face is in the middle of its ring'
-    assert mark(THUROS).locator('img').evaluate('i=>i.complete&&i.naturalWidth>0'); box = mark(THUROS).bounding_box(); assert box['width'] >= 34 and box['height'] >= 34, box
+    assert mark(THUROS).locator('img').evaluate('i=>i.complete&&i.naturalWidth>0'); box = mark(THUROS).bounding_box(); assert box['width'] >= 34 and box['height'] >= 34, box; assert mark(THUROS).locator('.rare-dragon:not(.elite)').count() == 1
     assert pg.evaluate(OVERLAPS) == [], pg.evaluate(OVERLAPS); shot('map')
     # the window
     mark(THUROS).evaluate("e=>e.scrollIntoView({block:'center',inline:'center'})"); mark(THUROS).click(); text = ' '.join(pg.locator('#jd').inner_text().split())
     xp = pg.evaluate("(k)=>Battle.xpFor(16,Battle.ENCOUNTERS[k])", THUROS)
-    assert 'Турос Ловкорук' in text and 'Уровень 11' in text and 'Редкий враг, 1 герой' in text and f'{xp} опыта' in text, text; assert mark(THUROS).get_attribute('aria-pressed') == 'true'; shot('window')
+    assert 'Турос Ловкорук' in text and 'Уровень 11' in text and 'Гуманоид · Редкий враг' in text and 'Чем опасен' in text and 'Удар в спину' in text and 'Каждые' not in text and 'вернётся через 1,5–2,5 ч' in text and 'Здоровье: 222' in text and f'{xp} опыта' in text, text; assert mark(THUROS).get_attribute('aria-pressed') == 'true'; shot('window')
     pg.locator('#qclose').click(); assert settle(pg).locator('#qsheet').is_hidden() and mark(THUROS).get_attribute('aria-pressed') == 'false'
     # a quest opened after it is a quest again
     q = pg.locator('#jl [data-q]').first; q.evaluate('e=>e.click()'); assert pg.locator('#rare-fight').count() == 0 and pg.locator('#jd h3').inner_text(); pg.locator('#qclose').click()
@@ -79,7 +79,7 @@ def check(p, kind, w, h, scale):
         skip = pg.locator('[data-walkskip]'); skip.count() and skip.first.evaluate('e=>e.click()'); pg.wait_for_timeout(50)
     pg.locator('#back').wait_for(state='visible', timeout=120000); assert 'Поражение' in pg.locator('#result').inner_text() and not saved().get('rares'); pg.locator('#back').click(); assert LORD in marks()
     # a rare elite is a fight for three; a zone without quests of ours has marks and the window too
-    NOBLE = 'rare_narillasanz'; enter(hero(level=40, zone='alterac', at=next(z['entry'] for z in WORLD['zones'] if z['key'] == 'alterac'), party=['me', 'priest', 'mage', 'rogue']), when([NOBLE])); mark(NOBLE).evaluate('e=>e.click()')
+    assert mark(LORD).locator('.rare-dragon').count() == 1; NOBLE = 'rare_narillasanz'; enter(hero(level=40, zone='alterac', at=next(z['entry'] for z in WORLD['zones'] if z['key'] == 'alterac'), party=['me', 'priest', 'mage', 'rogue']), when([NOBLE])); assert mark(NOBLE).locator('.rare-dragon.elite').count() == 1, 'a golden dragon for the elite, a silver one for the rest'; mark(NOBLE).evaluate('e=>e.click()')
     text = ' '.join(pg.locator('#jd').inner_text().split()); assert 'до 3 героев' in text and 'элита' in text and 'Пойдут:' in text, text; shot('elite'); pg.locator('#rare-party').click(); assert pg.locator('#prep').is_visible(); pg.locator('#pick-ok').click(); assert 'Нарилласанз' in pg.locator('#jd h3').inner_text()
     BAYNE = 'rare_bayne'; enter(hero(zone='tirisfal', at='tg_brill'), when([BAYNE])); mark(BAYNE).evaluate('e=>e.click()'); assert 'Зверр' in pg.locator('#jd h3').inner_text() and pg.locator('#rare-fight').is_visible(); pg.locator('#qclose').click(); assert settle(pg).locator('#qsheet').is_hidden()
     # no mark covers a quest or another mark anywhere, whoever is there; every one can be reached

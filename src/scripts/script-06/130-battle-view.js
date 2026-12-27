@@ -109,7 +109,7 @@ const SPR = {};
   document.documentElement.style.setProperty('--az-res', 'url("' + ELITE_FRAME.resist + '")'); /* иконки сопротивлений окна персонажа 1.12 */
   /* Текстуры общих деталей интерфейса (src/styles.css, «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА»; владелец 2026-12-24). */
   Object.entries({ btn: 'btnUp', 'btn-down': 'btnDown', 'btn-off': 'btnOff', 'tab-on': 'helpTabOn', 'tab-off': 'helpTabOff', close: 'close', bar: 'barBorder', 'cast-bar': 'castBar', win: 'winBorder', panel: 'panelBorder', select: 'selectBorder', check: 'checkBox', mark: 'checkMark', thumb: 'sliderThumb', plate: 'winTitle', 'item-name': 'itemName', line: 'breakLine', 'slot-empty': 'mfSlot', stone: 'stone', quest: 'questWin', 'quest-book': 'questBook', 'quest-take': 'questTake', 'quest-turn': 'questTurn',
-    'bag-head': 'bagHead', 'bag-row': 'bagRow', 'bag-foot': 'bagFoot', 'bag-icon': 'bagIcon', slot: 'itemBorder', stats: 'statBox', 'look-prev': 'lookPrev', 'look-next': 'lookNext', gender: 'gender' }).forEach(function (v) { document.documentElement.style.setProperty('--ui-' + v[0], 'url("' + ELITE_FRAME[v[1]] + '")'); });
+    'bag-head': 'bagHead', 'bag-row': 'bagRow', 'bag-foot': 'bagFoot', 'bag-icon': 'bagIcon', slot: 'itemBorder', stats: 'statBox', 'look-prev': 'lookPrev', 'look-next': 'lookNext', gender: 'gender', 'dragon-elite': 'frame', 'dragon-rare': 'frameRare' }).forEach(function (v) { document.documentElement.style.setProperty('--ui-' + v[0], 'url("' + ELITE_FRAME[v[1]] + '")'); });
   const CON_COLOR = { red: '#ff2020', orange: '#ff8040', yellow: '#ffff00', green: '#40c040', grey: '#808080' };
   function tokHtml(u, p) {
     const foe = u.side === 'enemy';
@@ -275,12 +275,12 @@ const SPR = {};
       t.el.classList.remove('act'); /* живой бой: «чей ход» нет */
       stealthLook(u); formLook(u); /* 155 */
       t.el.classList.toggle('aim', u.id === aimId && hp > 0);
-      const efs = hp > 0 && (u === me || u.id === aimId) ? efsOf(u) : []; /* значки — у своего героя и его цели, остальные — в карточке */
+      const foe = u.side === 'enemy', efs = hp > 0 && (u === me || foe) ? efsOf(u) : []; /* значки — у своего героя и у всех врагов, у врагов — все до одного (владелец 2026-12-27: «показывать все бафы и дебафы врагов»); спутники — в карточке */
       /* владелец 2026-12-05: значки эффектов над фигурками — иконки WoW, как в карточке (cardEffIcon, 230-battle-cards.js); нет иконки — прежний значок */
       const foeMade = function (g) { const s = g[0].src && B.byId(st, g[0].src); return s && s.side !== u.side ? 0 : 1; };
       const auras = effAuras(efs).sort(function (a, b) { return foeMade(a) - foeMade(b); }); /* эффекты одного заклинания — один значок (230); первыми — от противника: их не прячет «+N» */
-      const shown = auras.slice(0, 3).map(function (g) { const f = g[0]; return '<span class="bf">' + cardEffIcon(f) + (B.effTimeText(f) ? '<i>' + B.effTimeText(f).replace(/\s*мин/, 'м').replace(/\s*с$/, '') + '</i>' : '') + '</span>'; }).join(''); /* коротко, «2м» и «10», — подписи соседних значков не налезают */
-      const bfHtml = shown + (auras.length > 3 ? '<span class="bf">+' + (auras.length - 3) + '</span>' : '');
+      const most = foe ? auras.length : 3, shown = auras.slice(0, most).map(function (g) { const f = g[0]; return '<span class="bf">' + cardEffIcon(f) + (B.effTimeText(f) ? '<i>' + B.effTimeText(f).replace(/\s*мин/, 'м').replace(/\s*с$/, '') + '</i>' : '') + '</span>'; }).join(''); /* коротко, «2м» и «10», — подписи соседних значков не налезают */
+      const bfHtml = shown + (auras.length > most ? '<span class="bf">+' + (auras.length - most) + '</span>' : '');
       if (t.bfHtml !== bfHtml) { t.bf.innerHTML = bfHtml; t.bfHtml = bfHtml; } /* не пересоздавать картинки иконок без изменений */
       if (u.side === 'enemy') t.el.classList.toggle('warn', hp > 0 && u.eskills.some(function (s) { return !s.cond && (u.cd[s.id] || 0) <= 1; }));
       if (u.side === 'hero' && !u.pet && !u.dummy && hp > 0 && hp / u.maxHp < 0.25 && !saidLow[u.id]) { saidLow[u.id] = true; say(u, 'low'); }
@@ -311,13 +311,14 @@ const SPR = {};
     putHtml($('bb-p'), ph.map(function (p) { return '<u style="left: ' + (p.at * 100) + '%" title="' + esc(p.name) + '"></u>'; }).join(''));
   }
 
-  /* Стрелка — от каждого врага, который бьёт своего героя (владелец 2026-12-25); остальные цели — в карточке врага. */
+  /* Стрелка — от каждого врага, который бьёт своего героя (владелец 2026-12-25); остальные цели — в карточке врага.
+     Герой на поле один — бить больше некого, стрелок нет (владелец 2026-12-27). */
   function drawAggro() {
     const svg = $('aggro'), f = stageRect();
     svg.setAttribute('viewBox', '0 0 ' + f.width + ' ' + f.height);
     let out = '<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#ff5a4a"/></marker></defs>';
-    const me = meHero();
-    if (me && hpOf(me) > 0 && toks[me.id] && (playing || !st.over)) st.enemies.forEach(function (e) {
+    const me = meHero(), alone = st.heroes.concat(st.pets).filter(function (u) { return !u.dummy && hpOf(u) > 0; }).length < 2;
+    if (!alone && me && hpOf(me) > 0 && toks[me.id] && (playing || !st.over)) st.enemies.forEach(function (e) {
       if (e.ghost || hpOf(e) <= 0 || !toks[e.id] || (seen && e.id in seen.aggro ? seen.aggro[e.id] : e.aggro) !== me.id) return;
       const a = topPoint(toks[e.id]), b = topPoint(toks[me.id]);
       const lift = Math.max(24, f.height * 0.2 + Math.abs(a.x - b.x) * 0.08);

@@ -29,15 +29,18 @@
     const item = mailItem();
     return mailOthers().some(function (h) { return h.id === mailDraft.to; }) ? MAIL.why(mailParcel(), { money: S.money, stones: tavOf().st, free: item ? tradePart(S.hero, item) : 0 }) : 'to';
   }
+  /* Как ящик Classic: под письма всегда семь ячеек (INBOXITEMS_TO_DISPLAY), пустые видны; писем больше — список прокручивается (владелец 2026-12-27). */
+  const MAIL_CELLS = 7;
   function mailLetterHtml(l) {
     const item = l.n ? suffixItem(l.id) : null, sums = (l.money ? '<span>' + moneyHtml(l.money) + '</span>' : '') + (l.stones ? '<span>' + stonesHtml(l.stones) + '</span>' : '');
-    return '<div class="ui-panel mail-letter" data-mail-letter="' + l.no + '" role="group" aria-label="Письмо: ' + esc(l.from) + '"><span class="ui-slot">' + (item ? azItemIconHtml(item) + (l.n > 1 ? '<small>' + l.n + '</small>' : '') : gameIcon('mail')) + '</span>' +
+    return '<div class="ui-panel mail-cell mail-letter" data-mail-letter="' + l.no + '" role="group" aria-label="Письмо: ' + esc(l.from) + '"><span class="ui-slot">' + (item ? azItemIconHtml(item) + (l.n > 1 ? '<small>' + l.n + '</small>' : '') : gameIcon('mail')) + '</span>' +
       '<span class="mail-text">' + (item ? '<b style="color:' + esc(item.color) + '">' + esc(item.name) + '</b>' : '') + (sums ? '<span class="mail-sums">' + sums + '</span>' : '') + '<small>' + esc(l.from) + '</small></span>' +
       '<button type="button" class="btn" data-mail-take="' + l.no + '">Взять</button></div>';
   }
   function mailInHtml() {
     const box = S.hero.mail || [];
-    return (mailGot.length ? '<div class="ui-items">' + lootStacks(mailGot).map(function (g) { return lootRowHtml(g.item, g.count); }).join('') + '</div>' : '') + box.slice().reverse().map(mailLetterHtml).join('') || '<p class="mail-empty">Пусто</p>';
+    return (mailGot.length ? '<div class="ui-items">' + lootStacks(mailGot).map(function (g) { return lootRowHtml(g.item, g.count); }).join('') + '</div>' : '') + box.slice().reverse().map(mailLetterHtml).join('') +
+      '<div class="ui-panel mail-cell" aria-hidden="true"><span class="ui-slot"></span></div>'.repeat(Math.max(0, MAIL_CELLS - box.length));
   }
   function mailSendHtml() {
     const hero = S.hero, d = mailDraft, others = mailOthers(), item = mailItem(), part = item ? tradePart(hero, item) : 0;
@@ -66,7 +69,7 @@
     const d = mailDialog, body = d.querySelector('.mail-body'), bag = body.querySelector('.mail-bag'), top = [body.scrollTop, bag ? bag.scrollTop : 0], others = mailOthers(), n = (S.hero.mail || []).length;
     if (!others.some(function (h) { return h.id === mailDraft.to; })) mailDraft.to = others.length ? others[0].id : '';
     if (!mailItem()) { mailDraft.id = 0; mailDraft.n = ''; }
-    body.classList.toggle('mail-send', mailTab === 'send' && others.length > 0); MOTION.patch(body, mailTab === 'send' ? mailSendHtml() : mailInHtml(), '.mail-letter');
+    body.classList.toggle('mail-send', mailTab === 'send' && others.length > 0); body.classList.toggle('mail-box', mailTab === 'in'); MOTION.patch(body, mailTab === 'send' ? mailSendHtml() : mailInHtml(), '.mail-letter');
     body.scrollTop = top[0]; if (body.querySelector('.mail-bag')) body.querySelector('.mail-bag').scrollTop = top[1];
     d.querySelectorAll('[data-mail-tab]').forEach(function (b) { const on = b.dataset.mailTab === mailTab; b.setAttribute('aria-selected', String(on)); b.textContent = b.dataset.mailTab === 'send' ? 'Отправить' : 'Входящие' + (n ? ' · ' + n : ''); });
     mailFoot(say); mailBadge();

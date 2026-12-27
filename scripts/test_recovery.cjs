@@ -38,9 +38,17 @@ ok('a new hero: 4 food, casters 2 water more, warriors and rogues food only; eve
   const kinds = (race, cls) => R.starter(race, cls).map(x => (assert.ok(ITEMS[x[0]] && ITEMS[x[0]].meal, race + ' ' + cls + ' ' + x[0]), ITEMS[x[0]].restores + x[1])).join();
   assert.equal(kinds('human', 'warrior'), 'health4'); assert.equal(kinds('human', 'rogue'), 'health4'); assert.equal(kinds('human', 'mage'), 'health4,mana2');
 });
-ok('help after a fight is the same as in a dungeon: a healer heals the living, the dead without one get up with half', () => {
+ok('after a fight in the world nobody heals the living (owner 2026-12-27), between the rooms of a dungeon a healer does; the dead get up with half', () => {
   const H = (cls, role) => ({ cls, role, level: 20, manaUnit: 1 }), C = (hp, mana) => ({ hp, maxHp: 100, mana, maxMana: 100 });
-  let c = [C(10, 40), C(30, 100)]; B.partyAid([H('warrior', 'dps'), H('priest', 'healer')], c); assert.equal(c[0].hp, 100); assert.equal(c[0].mana, 40);
+  let c = [C(10, 40), C(30, 100)]; const team = [H('warrior', 'dps'), H('priest', 'healer')]; assert.equal(B.partyAid(team, c).length, 0); assert.deepEqual([c[0].hp, c[1].hp, c[1].mana], [10, 30, 100]);
+  B.partyAid(team, c, true); assert.equal(c[0].hp, 100); assert.equal(c[0].mana, 40);
   c = [C(0, 0)]; B.partyAid([H('rogue', 'dps')], c); assert.deepEqual([c[0].hp, c[0].mana], [50, 50]);
+});
+ok('water begun before the battle goes on in it (owner 2026-12-27): the numbers of the item, only its own seconds, nothing for those without mana', () => {
+  const [amount, secs] = ITEMS[159].meal, ticks = secs / 2, drink = { id: 159, name: 'вода', left: ticks, per: amount / ticks };
+  const start = (cls, d) => B.createBattle({ party: [{ cls, level: 10 }], main: cls, encounter: 'hogger', level: 10, seed: 3, carry: [{ hp: 100, mana: 0, drink: d }] }), m = start('mage', drink).heroes[0], dry = start('mage').heroes[0], w = start('warrior', drink).heroes[0];
+  const f = m.effects.find(x => x.kind === 'drink'); assert.ok(f && f.sec === secs); assert.ok(Math.abs(B.manaRegenOf(m) - B.manaRegenOf(dry) - amount / ticks * m.manaUnit * B.classic.TURN_SECONDS / 2) < 1e-6, 'its share of a turn');
+  f.sec = 0; assert.equal(B.manaRegenOf(m), B.manaRegenOf(dry), 'drunk up'); assert.ok(!w.effects.some(x => x.kind === 'drink'));
+  const run = d => { const st = start('mage', d); let most = 0; for (let i = 0; i < 40 && !st.over; i++) { B.step(st); most = Math.max(most, st.heroes[0].mana); } return [most, st.heroes[0].effects.some(x => x.kind === 'drink')]; }; assert.ok(run(drink)[0] > run()[0], 'more mana in the battle');
 });
 console.log(n + ' recovery rules passed');

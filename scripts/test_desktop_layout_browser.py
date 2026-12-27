@@ -77,6 +77,28 @@ try:
         assert len(pg.locator('#cr-page .skillinfo-inline').inner_text()) > 200; pg.locator('#cr-go').click(); pg.locator('[data-crcls=mage]').click(); box = pg.locator('#cr-page .skillinfo-inline')
         box.locator('[data-skillinfo-tab]').nth(1).click(); assert box.locator('[data-skillinfo-panel]:not([hidden])').count() == 1; box.locator('[data-skillinfo-panel]:not([hidden]) .skillinfo-sk').first.click()
         assert 'У нас' in box.locator('[data-skillinfo-panel]:not([hidden]) .skillinfo-skcard').inner_text() and not pg.locator('dialog[open]').count(); pg.context.close()
+        # creation, the last step: a click on the name moves nothing (owner 2026-12-27); the druid has the three trees of Classic, bear and cat in one
+        for size in SCREENS + [(844, 390)]:
+            pg = start(*size); pg.evaluate("()=>localStorage.clear()"); pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('[data-race=nelf]').first.click(); pg.locator('#cr-go').click()
+            pg.locator('[data-crcls=druid]').click()
+            if size == SCREENS[1]:
+                box = pg.locator('#cr-page .skillinfo-inline'); assert box.locator('[data-skillinfo-tab] b').all_inner_texts() == ['Баланс', 'Сила зверя', 'Исцеление']
+                box.locator('[data-skillinfo-tab=feral]').click(); panel = box.locator('[data-skillinfo-panel=feral]'); assert 'Танк или урон' in panel.inner_text()
+                kit = pg.evaluate("()=>__skillinfoDescribe('nelf','druid',1).specs[1].kit.base"); assert len({x['id'] for x in kit}) == len(kit)
+                for skill in ('maul', 'claw'): assert not next(x for x in kit if x['id'] == skill)['when'].startswith('Не применяется'), skill
+                # «Таланты» of the overview: the trees of the class to look at, no points and no save
+                saved = pg.evaluate("()=>JSON.stringify(localStorage)"); panel.locator('[data-talent-view]').click(); win = pg.locator('.az-talents'); assert win.locator('.tw-title').inner_text() == 'Сила зверя'
+                win.locator('.tw-node').first.click(); assert len(win.locator('.tw-desc').inner_text()) > 10 and not win.locator('[data-tw-add],[data-tw-reset],[data-spec-activate],.tw-need').count()
+                win.locator('[data-tw-tab=resto]').click(); assert win.locator('.tw-title').inner_text() == 'Исцеление'; pg.keyboard.press('Escape'); assert not settle(pg).locator('dialog[open]').count() and pg.evaluate("()=>JSON.stringify(localStorage)") == saved
+            pg.locator('#cr-go').click(); places = lambda: [settle(pg).evaluate(BOX, s) for s in ('#create .cr-fig', '#create .screen-controls', '#cr-name', '#cr-go')]
+            typed = pg.evaluate("()=>['#create .screen-title','#cr-name'].map(s=>{const c=getComputedStyle(document.querySelector(s));return [c.userSelect,c.caretColor==='rgba(0, 0, 0, 0)']})"); assert typed == [['none', True], ['text', False]], ('a caret outside a field', typed)
+            was = places(); pg.locator('#cr-name').click(); pg.wait_for_timeout(200); assert places() == was, (size, 'a click on the name moves the screen', was, places()); pg.context.close()
+        # a 4K monitor at 175% (owner 2026-12-27): the game is small and reaches both sides, the full-screen button covers nothing
+        c = b.new_context(viewport={'width': 2194, 'height': 1234}, device_scale_factor=1.75); pg = c.new_page(); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load')
+        saved = start(1366, 768); state = saved.evaluate("()=>Object.entries(localStorage)"); saved.context.close(); pg.evaluate("(s)=>s.forEach(([k,v])=>localStorage.setItem(k,v))", state)
+        pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#mapv').wait_for(); r = settle(pg).evaluate("""()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),f=q('#fsb');
+          return {left:q('#mapv').left,right:innerWidth-q('#journal').right,tab:q('#bnav [data-tab=map]').height,under:[...document.querySelectorAll('.ui-bar')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&b.right>f.left&&b.left<f.right&&b.bottom>f.top&&b.top<f.bottom}).length}}""")
+        assert r['left'] < 40 and abs(r['left'] - r['right']) < 2 and r['tab'] < 34 and not r['under'], r; c.close()
         # a phone is as it was: a card of a skill is a window, the equipment has its own window
         pg = start(384, 740); pg.locator('#bnav [data-tab="book"]').click(); assert not pg.locator('.az-book-side').count(); pg.locator('#w-book .az-book-tile').nth(3).click(); assert pg.locator('dialog[open]').count() == 1
         assert not errors, errors

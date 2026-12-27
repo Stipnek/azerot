@@ -39,7 +39,7 @@ ok('rings and cloaks: an empty finger, then the one worth less; what does not wo
 const who = (cls, spec) => ({ hero: { cls }, spec }), better = (o, worn, id) => fixture(worn, [id], o).key(id);
 ok('casters: intellect decides, not the damage of the weapon; a wand by its shots', () => {
   for (const o of [who('mage', 'fire'), who('warlock', 'aff')]) { assert.equal(better(o, { mainhand: 15 }, 16), null, 'a sword for the staff'); assert.equal(better(o, { mainhand: 15 }, 17), 'mainhand'); assert.equal(better(o, { mainhand: 17 }, 15), null); }
-  for (const o of [who('priest', 'holy'), who('priest', 'shadow'), who('druid', 'balance'), who('druid', 'resto')]) { assert.equal(better(o, { mainhand: 15 }, 39), null, 'a mace for the staff'); assert.equal(better(o, { mainhand: 39 }, 15), 'mainhand'); assert.equal(better(o, { mainhand: 38 }, 39), null, 'only damage grew'); }
+  for (const o of [who('priest', 'holy'), who('priest', 'shadow'), who('druid', 'balance'), who('druid', 'resto')]) { assert.equal(better(o, { mainhand: 15 }, 39), null, 'a mace for the staff'); assert.equal(better(o, { mainhand: 39 }, 15), 'mainhand'); assert.equal(better(o, { mainhand: 38 }, 39), 'mainhand', 'only damage grew: nothing lost, so better (owner 2026-12-27)'); }
   const priest = who('priest', 'holy'); assert.equal(better(priest, { chest: 27 }, 28), null, 'armour for intellect: the player decides'); assert.equal(better(priest, { chest: 27 }, 29), 'chest', 'two armour less is not noticed'); assert.equal(better(priest, { chest: 27 }, 40), 'chest');
   assert.equal(better(priest, { ranged: 22 }, 23), 'ranged'); assert.equal(better(priest, { ranged: 23 }, 22), null);
 });

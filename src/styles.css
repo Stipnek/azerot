@@ -12,6 +12,10 @@ html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 50; background: var(--bg); }
 *, *::before, *::after { box-sizing: inherit; }
 body { margin: 0; background: var(--page, var(--bg)); color: var(--ink); font: 15px/1.4 'PT Sans', 'Trebuchet MS', system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+/* Текст игры — не поле ввода (владелец 2026-12-27): каретка и выделение только там, где пишут; окно в фокусе — без рамки браузера. */
+html { user-select: none; -webkit-user-select: none; caret-color: transparent; }
+input, textarea { user-select: text; -webkit-user-select: text; caret-color: auto; }
+dialog:focus, dialog:focus-visible { outline: none; }
 button { font: inherit; color: inherit; }
 button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 [hidden] { display: none !important; }
@@ -23,7 +27,7 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); ou
    Новые окна берут эти классы и не задают свой фон, рамку, цвет и шрифт (scripts/test_ui_parts.cjs); в своих стилях окна
    остаётся только раскладка. Текстуры --ui-* ставит script-06/130 из src/assets/ui (NOTICE.md); они втрое крупнее
    оригинала (scripts/sharpen_ui_textures.py), поэтому числа нарезки border-image — это числа 1.12, умноженные на 3. */
-:root { --ui-gold: #ffd100; --ui-off: #9d9689; --ui-text: 'PT Sans', system-ui, sans-serif; --ui-title: 'Forum', Georgia, serif;
+:root { --ui-gold: #ffd100; --ui-off: #9d9689; --ui-text: 'PT Sans', system-ui, sans-serif; --ui-title: 'Forum', Georgia, serif; --ui-map: 'Ponomar', 'Forum', Georgia, serif; --ui-map-ink: 0 0 2px #1d0f04, 0 0 2px #1d0f04, 0 0 3px #1d0f04, 0 0 4px #1d0f04, 0 1px 5px #000;
   --ui-wall: #1b1713 var(--ui-stone) 50% 0 / 256px 300px; --ui-well: linear-gradient(#0007 0 0), var(--ui-wall); } /* камень окна и он же темнее: карточки, поля, вложенные панели */
 .btn, .go { min-height: 44px; padding: 3px 6px; border: solid transparent; border-width: 4px var(--ui-btn-side, 9px); border-image: var(--ui-btn) 21 30 fill / 11px 15px / 0 stretch; background: none; border-radius: 0; color: var(--ui-gold); font: 700 15px/1.15 var(--ui-text); text-align: center; text-shadow: 1px 1px 1px #000; cursor: pointer; }
 .go { min-height: 50px; font-size: 18px; }
@@ -249,6 +253,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .tok { position: absolute; transform: translate(-50%, -100%); width: calc(10 * var(--u)); display: flex; flex-direction: column; align-items: center; gap: calc(.35 * var(--u)); pointer-events: auto; cursor: pointer; }
 .tok.boss { width: calc(13 * var(--u)); }
 .tok .bfs { height: calc(2.7 * var(--u)); display: flex; gap: calc(.3 * var(--u)); justify-content: center; align-items: flex-end; }
+.tok.foe .bfs { flex-wrap: wrap-reverse; align-content: flex-start; } /* много значков — новый ряд сверху, фигурка на месте */
 .bf { font-size: calc(1.9 * var(--u)); line-height: 1; position: relative; padding-bottom: calc(.2 * var(--u)); }
 .bf i { position: absolute; right: calc(-.5 * var(--u)); bottom: calc(-.3 * var(--u)); font-style: normal; font-size: max(9px, calc(1.15 * var(--u))); font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000, 0 0 2px #000; }
 .bars { width: calc(6.6 * var(--u)); display: grid; gap: 3px; }
@@ -454,9 +459,18 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .qn { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px; background: none; border: 0; cursor: pointer; padding: 2px; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; font-size: 11.5px; font-weight: 700; width: 34px; text-align: center; line-height: 1.1; }
 .qn .mk { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 700; background: #2b2216; border: 2px solid #ffd75e; color: #ffd75e; text-shadow: none; }
 .qn .mk { border-color: #ff9a1f; color: #ff9a1f; }
-.qn.lock { opacity: .7; } .qn .nmx { pointer-events: none; display: none; position: absolute; top: calc(100% - 1px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 132px; background: #000b; border-radius: 4px; padding: 1px 5px; } .qn.lft .nmx { transform: translateX(-12px); text-align: left; } .qn.rgt .nmx { left: auto; right: 50%; transform: translateX(12px); text-align: right; } .qn[aria-pressed="true"] { z-index: 3; } .qn[aria-pressed="true"] .nmx { display: block; } .qn.lock .mk { border-color: #999; color: #bbb; font-size: 14px; }
+.qn.lock { opacity: .7; } .qn .nmx { pointer-events: none; display: none; position: absolute; top: calc(100% - 1px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 150px; font: max(16px, 1.3em)/1.05 var(--ui-map); color: #fff1cf; text-shadow: var(--ui-map-ink); padding: 1px 3px; } .qn.lft .nmx { transform: translateX(-12px); text-align: left; } .qn.rgt .nmx { left: auto; right: 50%; transform: translateX(12px); text-align: right; } .qn[aria-pressed="true"] { z-index: 3; } .qn[aria-pressed="true"] .nmx { display: block; } .qn.lock .mk { border-color: #999; color: #bbb; font-size: 14px; }
 .qn.taken .mk, .qn.rare .mk { border-color: #bbb; color: #ddd; }
 .qn.rare .mk { position: relative; } /* портрет редкого врага (.az-crw) — в самом круге */
+/* Дракон редкого — кусок рамки цели (256x128): точки 138–256 по ширине и 0–100 по высоте, середина кольца 182, 44, просвет 60 = портрет; полосы рамки слева срезаны. */
+#map .qn.rare .mk { border: 0; }
+.rare-dragon { position: absolute; left: -23%; top: -23.7%; width: 196.7%; height: 166.7%; background: var(--ui-dragon-rare) 100% 0 / 216.95% 128% no-repeat; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 66%, 11.4% 66%, 11.4% 21%, 0 21%); pointer-events: none; }
+.rare-dragon.elite { background-image: var(--ui-dragon-elite); }
+.qn.rare .grpb { left: 86.7%; top: 84.7%; right: auto; bottom: auto; width: 42%; height: 42%; transform: translate(-50%, -50%); }
+.rare-who { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; } .rare-who p, .rare-skills p { margin: 0; min-width: 0; line-height: 1.35; }
+.rare-face { position: relative; flex: none; width: 64px; height: 64px; } .rare-face > * { width: 100%; height: 100%; }
+.rare-skills { list-style: none; margin: 4px 0 12px; padding: 0; display: grid; gap: 8px; } .rare-skills li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.qn.rare .nmx { margin-top: 34%; }
 .qn.turned .mk { border-color: #9fd27a; color: #9fd27a; }
 .qn[aria-pressed="true"] .mk { box-shadow: 0 0 0 3px #fff9; transform: scale(1.12); }
 .me { position: absolute; transform: translate(calc(-50% - 20px), calc(-50% + 14px)); transition: transform .2s; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; line-height: 1; background: #f3e9d0; border: 2px solid var(--cc, #ffd75e); box-shadow: 0 0 0 2px #000a, 0 2px 6px #000a; z-index: 4; pointer-events: none; }
@@ -566,13 +580,6 @@ html:is([data-screen="world"], [data-screen="party"]) { overscroll-behavior: non
   .tv-p { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--rc); box-shadow: 0 0 8px 2px var(--rc); opacity: 0; pointer-events: none; }
   .tv-stage.flip .tv-p { animation: tvp 1.2s ease-out var(--d) forwards; }
   @keyframes tvp { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
-  .tv-out { margin: 4px 0 8px; opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
-  .tv-out.show { opacity: 1; transform: none; }
-  .tv-out.skip { transition: none; }
-  .tv-out p { margin: 6px 0 0; font-size: 13.5px; }
-  .tv-tag { display: inline-block; font-weight: 700; font-size: 14px; padding: 2px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); }
-  .tv-tag.good { border-color: #4f9d3a; color: #4f9d3a; }
-  .tv-tag.gold { border-color: var(--gold); color: var(--gold); }
   .tv-bar { position: relative; height: 15px; margin: 8px 0 2px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
   .tv-bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #c9a24f, #ffd84d); transition: width .7s ease-out; }
   .tv-bar.nt i { transition: none; }
@@ -590,7 +597,7 @@ html:is([data-screen="world"], [data-screen="party"]) { overscroll-behavior: non
   .qn.ready .mk { position: relative; }
   .qn.ready .mk::after { content: ""; position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 50%; background: #ffd75e; border: 2px solid #2b2216; animation: tvdot 1.6s ease-in-out infinite; }
   @keyframes tvdot { 50% { transform: scale(1.35); } }
-  @media (prefers-reduced-motion: reduce) { .tv-rays, .tv-p, .tv-flash, .tv-s, .tv-float, .tav-card.hl, .qn.ready .mk::after, .tv-shaker { animation: none !important; } .tv-card, .tv-out, .gtoast, .tv-glow, .tv-bar i { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .tv-rays, .tv-p, .tv-flash, .tv-s, .tv-float, .tav-card.hl, .qn.ready .mk::after, .tv-shaker { animation: none !important; } .tv-card, .gtoast, .tv-glow, .tv-bar i { transition: none; } }
   .ros .ts { color: #ffd84d; letter-spacing: 1px; }
 body.navon { position: fixed; inset: env(safe-area-inset-top, 0px) 0 0 0; width: 100%; overflow: hidden; overscroll-behavior: none; }
 body.navon main { height: 100%; display: flex; flex-direction: column; }
@@ -675,7 +682,15 @@ body.navon #w-hero:not([hidden]) { flex: 1 1 auto; min-height: 0; overflow-y: au
 #w-hero .hstats b { font-weight: 700; }
 #w-hero .specs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .pin { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #f3e9d0; border: 1px solid #2b2216; box-shadow: 0 1px 2px #000a; pointer-events: none; }
-.town { position: absolute; transform: translate(-50%, -50%); color: #fff; font-size: 11px; font-style: italic; white-space: nowrap; background: #0006; border-radius: 8px; padding: 0 6px; text-shadow: 0 1px 2px #000; pointer-events: none; }
+/* Названия мест (владелец 2026-12-27: «фентези шрифт… убрать фон у названий»): шрифт Ponomar выбрал владелец, без плашки — тёмная обводка. */
+.town { position: absolute; transform: translate(-50%, -50%); color: #fff1cf; font: 17px/1.1 var(--ui-map); white-space: nowrap; padding: 0 3px; text-shadow: var(--ui-map-ink); pointer-events: none; }
+.town.edge-right { transform: translate(-100%, -50%); }
+.town.edge-left { transform: translate(0, -50%); }
+/* Таверна: кружка у названия места; нажал — герой идёт туда и открывает «Город» (362). */
+button.town { appearance: none; margin: 0; border: 0; background: none; display: flex; align-items: center; gap: 4px; cursor: pointer; pointer-events: auto; z-index: 1; }
+button.town::before { content: ""; position: absolute; inset: -9px -4px; }
+button.town .game-ic { width: 1.35em; height: 1.35em; border-radius: 50%; border: 1px solid #d0a85a; box-shadow: 0 1px 3px #000; box-sizing: border-box; }
+.map.walking button.town { pointer-events: none; }
 .journal { padding: 8px 10px; display: grid; gap: 6px; }
 .jl { display: grid; gap: 4px; }
 .jq { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; padding: 3px 8px; cursor: pointer; font-size: 13.5px; }
@@ -790,18 +805,19 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .auction-ask { min-height: 44px; padding: 2px; font: inherit; }
 .auction-empty, .mail-empty { margin: 40px 0; text-align: center; color: var(--ui-gold); }
 @media (min-width: 700px) {
-  #auction, #mail { width: min(820px, 100vw - 32px); height: min(600px, (100dvh - 44px) / var(--pc)); }
+  #auction { width: min(820px, 100vw - 32px); height: min(600px, (100dvh - 44px) / var(--pc)); }
   .sided .auction-in { grid-template-columns: minmax(0, 1fr) minmax(0, 320px); } .sided :is(.auction-tabs, .auction-filter, .auction-foot) { grid-column: 1 / -1; }
   .sided .auction-side { display: block; } .auction-side .auction-info { position: relative; box-sizing: border-box; max-height: 100%; display: flex; flex-direction: column; } .auction-side .auction-text { overflow-y: auto; min-height: 0; } .auction-side .auction-info > .ui-slot { position: absolute; left: 12px; top: 12px; }
   .auction-side .auction-text > b { display: flex; align-items: center; min-height: 48px; margin-left: 56px; font-size: 16px; line-height: 1.15; } .auction-side .auction-acts { flex: none; }
 }
 @media (max-width: 350px) { .auction-filter select { font-size: 13px; } .auction-filter label { gap: 3px; } }
 @media (min-width: 700px) and (max-height: 520px) { .auction-filter { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; } #auction, #mail { padding-top: 8px; } .auction-in, .mail-in { gap: 3px; } }
-/* Почта (script-06/366): письма или форма с сумкой; на широком экране сумка справа от формы. */
+/* Почта (script-06/366): узкое окно с ячейками писем, как ящик Classic; форма с сумкой. На низком широком экране (телефон боком) окно широкое: ячейки в два столбца, сумка справа от формы. */
 .mail-in { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; height: 100%; }
 .mail-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 .mail-body { display: grid; grid-auto-rows: max-content; align-content: start; gap: 6px; overflow-y: auto; overscroll-behavior: contain; padding: 3px; } .mail-body > .ui-items { display: block; }
-.mail-letter { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 5px 4px 5px 7px; } .mail-letter > .btn { min-width: 78px; }
+.mail-box { grid-auto-rows: minmax(max-content, 1fr); align-content: stretch; } .mail-box > .ui-items { grid-column: 1 / -1; }
+.mail-cell { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 52px; box-sizing: border-box; padding: 5px 4px 5px 7px; } .mail-letter > .btn { min-width: 78px; }
 .mail-text { display: grid; gap: 2px; line-height: 1.2; overflow-wrap: anywhere; } .mail-text small { color: var(--muted); font-size: 12.5px; } .mail-sums { display: flex; flex-wrap: wrap; gap: 2px 12px; } .mail-sums > span { white-space: nowrap; }
 .mail-form { display: grid; align-content: start; gap: 6px; } .mail-form select { width: 100%; min-width: 0; }
 .mail-line { display: flex; align-items: center; gap: 6px; } .mail-line > .btn { flex: none; min-width: 56px; } .mail-field { flex: 1 1 0; display: flex; align-items: center; gap: 3px; min-width: 0; white-space: nowrap; }
@@ -810,7 +826,8 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .mail-bag { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 5px; } .mail-bag > .mail-empty { grid-column: 1 / -1; }
 .mail-thing { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; align-items: center; min-height: 52px; padding: 3px 4px; font: inherit; font-size: 13px; line-height: 1.12; text-align: left; } .mail-thing > b { overflow-wrap: break-word; hyphens: auto; }
 .mail-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; padding: 0 4px; } .mail-foot > .btn { grid-column: 1 / -1; min-height: 48px; } .mail-purse { display: flex; gap: 12px; font-weight: 700; } .mail-purse > span, .mail-foot > .btn span { white-space: nowrap; }
-@media (min-width: 700px) {
+@media (min-width: 700px) and (max-height: 520px) {
+  #mail { width: min(820px, 100vw - 32px); } .mail-box { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mail-send { grid-template: minmax(0, 1fr) / minmax(0, 330px) minmax(0, 1fr); gap: 12px; overflow: hidden; } .mail-send > * { min-height: 0; overflow-y: auto; }
   .mail-foot { grid-template-columns: minmax(0, 1fr) auto minmax(200px, auto); } .mail-foot > .btn { grid-column: auto; }
 }
@@ -826,7 +843,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .side-crest.split::after { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; margin-left: -.5px; background: #ffd75e; }
 .wmz .side-crest { width: 100%; height: 100%; }
 .wmz .mk b { position: absolute; top: -5px; right: -8px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #b3261e; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
-.wmz .wmz-n { font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px #000, 0 0 8px #000; white-space: nowrap; }
+.wmz .wmz-n { font: 18px/1.05 var(--ui-map); color: #fff1cf; text-shadow: var(--ui-map-ink); white-space: nowrap; }
 .wmz .wmz-l { font-size: 11.5px; font-weight: 700; color: #ffd75e; text-shadow: 0 1px 3px #000; white-space: nowrap; }
 .wmz .wmz-h { font-size: 10.5px; color: #9fe08a; text-shadow: 0 1px 3px #000; white-space: nowrap; }
 .wmz.cur .mk { box-shadow: 0 0 0 4px rgba(255, 215, 94, .35), 0 2px 10px #000c; }
@@ -967,20 +984,13 @@ body.navon #prep .roster { flex: 1 1 auto; min-height: 0; display: grid; grid-te
 
 /* Elwynn map. */
 .wmx { color:#272e22; text-shadow:0 1px 2px #efe0ae,1px 0 2px #efe0ae,-1px 0 2px #efe0ae; }
-.wmx b { font-family:var(--ui-title); font-size:12px; max-width:112px; }
+.wmx b { font-family:var(--ui-map); font-weight:400; font-size:15px; max-width:112px; }
 .wmx small { color:#682b20; background:#e4d5aabf; padding:1px 5px; border-radius:6px; }
 .wmx .side-crest { width: 18px; height: 18px; border-width: 1px; margin-bottom: 2px; }
 .wm-cv.far .wmx { display:none; } /* as in Classic: the continent map names no lands; zoom in to read them */
 .wm-cv.far .wmz-h, .wm-cv.far .wmz-l i, .wm-cv.whole .wmz-l { display:none; } /* весь материк: уровни не помещаются, они видны ближе */
 .wmz-l i { font-style:normal; }
 .map[data-zone="elwynn"] { background-size:100% 100%; background-position:center; }
-.map[data-zone="elwynn"] .town { font-size: 12px; line-height: 1.15; padding: 1px 4px; background: #1c241acc; font-style: normal; border-radius: 3px; }
-.map[data-zone="elwynn"] .town.edge-right { transform: translate(-100%, -50%); }
-.map[data-zone="elwynn"] .town.edge-left { transform: translate(0, -50%); }
 #az-settings{gap:10px;min-width:0}.az-slider{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;font-size:13px}.az-slider input{width:100%;min-width:0;height:44px;margin:0}.az-slider output{color:var(--gold)}#az-settings input[type=checkbox],#chk-hardcore,#az-force-night{accent-color:var(--gold)}#az-status{overflow-wrap:anywhere}#az-entry{position:fixed;inset:0;z-index:300;display:grid;place-content:center;text-align:center;padding:25px;color:#efdfad;background:radial-gradient(ellipse at center,#343325,#080d0d)}#az-entry[hidden]{display:none!important}#az-entry h2{color:#efdfad}
 
-/* Duskwood: approved artwork, embedded offline. */
-.map[data-zone="duskwood"] .town{color:#f1e7c5;text-shadow:0 2px 3px #000,0 0 5px #000;background:#14201f9c;border-radius:4px;padding:1px 3px;}
-
-.map[data-zone="wetlands_route"] .town{color:#f1e7c5;text-shadow:0 2px 4px #000;background:#152225c9;padding:2px;border-radius:4px;}
 .reward-item{padding:8px;}.reward-item p{margin:8px 0}

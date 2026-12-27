@@ -10,16 +10,16 @@
      QUEST_DATA in 020-quest-gear-inventory.js), in its order. There is no other quest source in game code;
      scripts/test_world_content_snapshot.py guards the result. */
   const QUESTS = QUEST_DATA.order.map(function (k) { const d = QUEST_DATA.quests[k]; return Object.assign({ k: k }, JSON.parse(JSON.stringify(d.quest)), { need: d.need.slice(), minLevel: d.minLevel }); });
-  /* Training (quest.tutorial) is its own kind of quest: one set for the hero, met in every zone with map.training (owner 2026-12-24), in Goldshire
-     for the zones without one; done once, it is gone everywhere. map.training.races: new heroes of these races begin there, the others in Goldshire. */
-  const START_AT = 'goldshire', TRAINING_HOME = {};
+  /* Training (quest.tutorial) is its own kind of quest: one set for the hero, standing where Classic heroes begin (owner 2026-12-27): Northshire
+     (START_AT, the quests of elwynn.json) or map.training of the zone of the races listed there; done once, it is gone everywhere. */
+  const START_AT = 'abbey', TRAINING_HOME = {};
   function heroStart(race) {
     const z = Object.keys(ZONES).find(function (k) { const t = ZONES[k].training; return t && (t.races || []).indexOf(race) !== -1; }), at = z ? ZONES[z].training.at : START_AT;
     return { zone: PLACES[at].z, at: at, pos: spot(at), intro: { [PLACES[at].z]: 1 } };
   }
-  /* The training quests stand in the hero's zone: called when the hero enters the world and crosses into another zone. */
+  /* In a zone where heroes begin the training is met there, elsewhere at the start of the hero's race: called when the hero enters the world and crosses into another zone. */
   function placeTraining() {
-    const t = ZONES[heroZone()].training;
+    const z = heroZone(), t = z === PLACES[START_AT].z ? null : ZONES[z].training || ZONES[heroStart(S.hero.race).zone].training;
     QUESTS.forEach(function (q) {
       if (!q.tutorial) return;
       const e = B.ENCOUNTERS[q.k], home = TRAINING_HOME[q.k] = TRAINING_HOME[q.k] || { quest: { t: q.t, d: q.d, e: q.e, npc: q.npc }, enc: { name: e.name, place: e.place, text: e.text, verb: e.verb } };

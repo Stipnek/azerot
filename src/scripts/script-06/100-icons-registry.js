@@ -95,8 +95,8 @@
   const UI_ICON = { stone: 'inv_misc_gem_sapphire_02', lock: 'inv_misc_key_14', group: 'inv_misc_groupneedmore', fight: 'ability_dualwield', death: 'inv_misc_bone_humanskull_01', win: 'inv_misc_ribbon_01',
     wait: 'inv_misc_pocketwatch_01', skip: 'ability_rogue_sprint', tavern: 'inv_drink_04', coins: 'inv_misc_coin_02', target: 'ability_marksmanship', heal: 'spell_holy_flashheal', tank: 'ability_warrior_defensivestance',
     styleTwo: 'ability_warrior_savageblow', styleShield: 'inv_shield_05', unknown: 'inv_misc_questionmark',
-    teleport: 'spell_arcane_teleportstormwind', flight: 'ability_mount_gryphon_01', hearth: 'inv_misc_rune_01', mail: 'inv_letter_15', travelform: 'ability_druid_travelform', resurrection: 'spell_holy_resurrection' };
-  function gameIcon(k) { const n = UI_ICON[k]; return '<img class="game-ic' + (k === 'stone' ? ' gem' : '') + '" src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false">'; }
+    teleport: 'spell_arcane_teleportstormwind', flight: 'ability_mount_gryphon_01', hearth: 'inv_misc_rune_01', mail: 'inv_letter_15', talk: 'inv_misc_note_01', gather: 'inv_tradeskillitem_03', travelform: 'ability_druid_travelform', resurrection: 'spell_holy_resurrection' };
+  function gameIcon(k, own) { const n = own || UI_ICON[k]; return '<img class="game-ic' + (k === 'stone' ? ' gem' : '') + '" src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false">'; }
   const UI_SIGN = { plus: 'M10 3v14M3 10h14', minus: 'M3 10h14', full: 'M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4', exit: 'M7 3v4H3M17 7h-4V3M13 17v-4h4M3 13h4v4', here: 'M3 10a7 7 0 0 1 14 0a7 7 0 0 1-14 0M9.4 10a.6.6 0 0 1 1.2 0a.6.6 0 0 1-1.2 0' }; /* знаки на кнопках рисунком: буква шрифта стоит не по центру */
   /* Кнопки на карте — простым контуром, как здания в меню «Город» (script-17), а не картинкой (владелец 2026-12-27). */
   const LINE_ICON = {

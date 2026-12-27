@@ -24,4 +24,9 @@ for (const cls of Object.keys(now.B.CLASSES)) for (const spec of Object.keys(now
   const a = ask(now), b = ask(plain); assert.deepEqual(a, b, cls + ' ' + spec + ' ' + level); a.forEach(x => { if (x[2] && x[2].is !== undefined) { n++; kinds[x[2].is] = (kinds[x[2].is] || 0) + 1; } });
 }
 assert.ok(n > 1000 && kinds.better && kinds.worse && kinds[''], 'things of every kind are compared: ' + JSON.stringify(kinds));
+// A caster gets no strength from the weapon's damage, but with nothing lost the harder hitting one is better (owner 2026-12-27: the militia staff of a level 4 druid had no arrow); in the forms of the beast the weapon gives nothing.
+{ const { c, run } = now, fresh = run('gearItems').find(i => i.name === 'Окованный посох ополчения'), old = Object.assign({}, fresh, { id: 3661, name: 'Посох ручной работы', dmg: [3, 5], speed: 2.9 }); run('gearItems').push(old);
+  const mark = (cls, spec, level, worn, item) => { c.spec = spec; const hero = c.S.hero = { id: cls + spec + 'staff', cls, level, items: { [old.id]: 1, [fresh.id]: 1 }, gear: { mainhand: worn.id } }; return run('gearMark')(hero, item); };
+  for (const [cls, spec, level] of [['druid', 'balance', 4], ['druid', 'balance', 45], ['mage', 'frost', 4], ['priest', 'holy', 20]]) assert.deepEqual([mark(cls, spec, level, old, fresh), mark(cls, spec, level, fresh, old)], ['up', 'down'], cls + ' ' + level);
+  assert.equal(mark('druid', 'bear', 20, old, fresh), ''); }
 console.log('Gear verdict: ' + n + ' comparisons, the same with and without what is remembered', JSON.stringify(kinds));

@@ -2,10 +2,10 @@
 function nav(){const b=document.querySelector('.bnav');if(!b)return;const r=b.getBoundingClientRect();root.style.setProperty('--mobile-nav',(r.height&&r.top>innerHeight/2?Math.ceil(r.height):0)+'px');}
 if(window.ResizeObserver){const b=document.querySelector('.bnav');if(b)new ResizeObserver(nav).observe(b);}addEventListener('resize',nav);nav();
 const vv=window.visualViewport;let typing=false;function view(){if(!vv)return;const yes=typing&&vv.scale<=1.02&&vv.height<innerHeight-60;root.classList.toggle('mobile-keyboard',yes);if(yes){root.style.setProperty('--mobile-vh',Math.round(vv.height)+'px');root.style.setProperty('--mobile-vtop',Math.round(vv.offsetTop)+'px');}}
-document.addEventListener('focusin',e=>{if(e.target.id==='cr-name'){typing=true;$('create').classList.add('mobile-typing');view();}});
-document.addEventListener('focusout',e=>{if(e.target.id==='cr-name')setTimeout(()=>{if(document.activeElement!==$('cr-name')){typing=false;$('create').classList.remove('mobile-typing');view();}},100);});if(vv)vv.addEventListener('resize',view);
+document.addEventListener('focusin',e=>{if(e.target.id==='cr-name'){typing=true;view();}});
+document.addEventListener('focusout',e=>{if(e.target.id==='cr-name')setTimeout(()=>{if(document.activeElement!==$('cr-name')){typing=false;view();}},100);});if(vv)vv.addEventListener('resize',view);
 let hold=null,suppress=0;function clear(){if(hold){hold.c.classList.remove('mobile-shake');hold=null;}}
-function pull(){const b=$('tav-pull');if(b&&!b.disabled){b.click();return;}const t=$('tav-result');if(t&&!t.querySelector('.mobile-notice')){const n=document.createElement('p');n.className='mobile-notice';n.setAttribute('role','status');n.textContent='Не хватает камней призыва';t.append(n);setTimeout(()=>n.remove(),2200);}}
+function pull(){document.dispatchEvent(new CustomEvent('az-tavern-pull'));} /* карта в таверне — та же кнопка «Призыв героя» (190); не хватает камней — всплывающая надпись, окно не меняется (владелец 2026-12-27) */
 document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('.tav-ready-card');if(!c||e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0))return;hold={c,x:e.clientX,y:e.clientY};c.classList.add('mobile-shake');});
 document.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>12){suppress=performance.now()+500;clear();}});
 document.addEventListener('pointerup',e=>{if(!hold)return;const ok=hold.c.contains(e.target);clear();suppress=performance.now()+500;if(ok)pull();});
