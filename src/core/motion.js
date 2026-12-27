@@ -39,8 +39,10 @@
     if (box.uiBack) box.uiBack();
     const old = box.cloneNode(true); old.removeAttribute('id'); old.querySelectorAll('[id]').forEach(function (x) { x.removeAttribute('id'); }); old.inert = true; old.setAttribute('aria-hidden', 'true');
     box.after(old); box.style.display = 'none';
-    const back = function () { win.clearTimeout(timer); old.remove(); box.style.display = ''; if (box.uiBack === back) box.uiBack = null; }, timer = win.setTimeout(back, ms);
+    const back = function () { win.clearTimeout(timer); again.disconnect(); old.remove(); box.style.display = ''; if (box.uiBack === back) box.uiBack = null; }, timer = win.setTimeout(back, ms);
+    const again = new win.MutationObserver(function () { if (!box.closest('[hidden]')) back(); }); /* окно открыли снова раньше, чем оно погасло */
     box.uiBack = back;
+    again.observe(box.closest('.ui-over'), { attributes: true, attributeFilter: ['hidden'] });
   }
   const EASE = 'cubic-bezier(.2, .8, .2, 1)', HANDLERS = ['onclick', 'onchange', 'oninput'];
   function play(el, from, ms) { if (!calm.matches && el.animate) el.animate([from, {}], { duration: ms, easing: EASE }); }
