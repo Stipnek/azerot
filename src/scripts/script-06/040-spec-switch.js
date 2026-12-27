@@ -29,20 +29,35 @@
       + '.az-spec-cast small{font:12px var(--ui-text)}';
     document.head.append(s);
   }
-  /* Спеки в порядке веток Classic; «Сила зверя» друида — два спека на одну ветку: медведь и кошка. */
+  /* Спеки в порядке веток Classic. «Сила зверя» друида — одна специализация с двумя обликами (владелец 2026-12-27): в движке и сохранении облик — это спек bear или cat,
+     на экране карточка одна, облик меняется кнопкой под ней сразу, без каста; таланты у обликов общие (050-arms-hero.js). */
+  const FERAL_FORMS = { bear: 'Медведь', cat: 'Кошка' };
+  function specCardKeys(keys, now) { const form = FERAL_FORMS[now] ? now : 'cat'; return keys.filter(function (k) { return !FERAL_FORMS[k] || k === form; }); }
+  function specRoleText(key) { return FERAL_FORMS[key] ? 'Танк или урон' : RN[B.CLASSES[S.main].specs[key].role]; }
+  function feralFormHtml(active, pick, busy) {
+    const now = pick || active; if (!FERAL_FORMS[now]) return '';
+    return '<div class="az-form-pick" role="group" aria-label="Облик">' + Object.keys(FERAL_FORMS).map(function (k) { return '<button type="button" class="btn" data-feral-form="' + k + '" aria-pressed="' + (k === now) + '"' + (busy ? ' disabled' : '') + '>' + esc(FERAL_FORMS[k] + ' · ' + RN[B.CLASSES.druid.specs[k].role]) + '</button>'; }).join('') + '</div>'
+      + (now === 'cat' && hLevel('me') < 20 ? '<p class="hint">Облик кошки — с 20 уровня, до него друид бьётся медведем.</p>' : '');
+  }
+  function feralFormSet(form) {
+    if (specInCombat() || specCast) return;
+    if (!FERAL_FORMS[specKey('me')] || specPick) specPick = form;
+    else { const old = S.specs.me; S.specs.me = form; if (!save()) S.specs.me = old; }
+    specRefresh();
+  }
   function specTreeOrder() { return (typeof HERO_TREES !== 'undefined' && HERO_TREES[S.main] || []).reduce(function (a, r) { return a.concat(r[0] === 'feral' ? ['bear', 'cat'] : r[0]); }, []); }
   function specSelectorHtml(where) {
     if (!specSwitchAllowed()) return '';
     specSelectorStyle();
     const c = B.CLASSES[S.main], active = specKey('me'), hero = where === 'hero', book = where === 'book';
     const order = specTreeOrder().filter(function (k) { return c.specs[k]; });
-    const keys = order.concat(Object.keys(c.specs).filter(function (k) { return order.indexOf(k) === -1; })); /* порядок веток Classic, как в окне талантов */
     if (specPick === active || !c.specs[specPick]) specPick = null;
+    const keys = specCardKeys(order.concat(Object.keys(c.specs).filter(function (k) { return order.indexOf(k) === -1; })), specCast ? specCast.spec : specPick || active); /* порядок веток Classic, как в окне талантов */
     const busy = !!specCast;
     const cards = keys.map(function (key) {
       const sp = c.specs[key], on = key === active, picked = key === (specCast ? specCast.spec : specPick), pts = '';
       return '<button type="button" role="radio" class="az-spec-card ui-card' + (picked ? ' az-spec-picked' : '') + '" data-spec-pick="' + esc(key) + '" aria-checked="' + on + '"' + (busy ? ' disabled' : '') + '>'
-        + specIcon(key, hero ? 32 : 24) + '<span>' + esc(sp.name) + '</span><small>' + esc(RN[sp.role] + (pts ? ' · ' + pts : '') + '') + '</small></button>';
+        + specIcon(key, hero ? 32 : 24) + '<span>' + esc(sp.name) + '</span><small>' + esc(specRoleText(key) + (pts ? ' · ' + pts : '')) + '</small></button>';
     }).join('');
     const pick = specCast ? null : specPick;
     const go = pick ? '<button type="button" class="go az-spec-go" data-spec-activate="' + esc(pick) + '">Активировать «' + esc(c.specs[pick].name) + '»</button>' /* владелец 2026-12-01: без « · 2 с», время видно на полосе каста */ : '';
@@ -50,7 +65,7 @@
     const pts = '';
     const talents = !hero && !book && talentTrees().length ? '<div data-tw-launch><button type="button" class="btn" data-tree-view="' + esc(active) + '" style="width:100%;min-height:44px">Таланты «' + esc(c.specs[active].name) + '»' + (pts ? ' · ' + pts : '') + '</button></div>' : '';
     const body = '<div class="az-spec-head"><p class="sect" style="margin:0">Специализация</p>' + '' + '</div>'
-      + '<div class="az-spec-cards" role="radiogroup" aria-label="Специализация" style="--az-spec-n:' + keys.length + '">' + cards + '</div>' + go + note + talents;
+      + '<div class="az-spec-cards" role="radiogroup" aria-label="Специализация" style="--az-spec-n:' + keys.length + '">' + cards + '</div>' + feralFormHtml(active, specCast ? specCast.spec : specPick, busy) + go + note + talents;
     return hero ? '<section class="box az-spec" data-spec-switch="hero">' + body + '</section>' : '<div class="az-spec az-spec-party" data-spec-switch="' + (book ? 'book' : 'party') + '">' + body + '</div>';
   }
   function specRefresh() {
@@ -127,12 +142,13 @@
     specRefresh();
   }
   document.addEventListener('click', function (ev) {
-    const t = ev.target.closest && ev.target.closest('[data-spec-pick],[data-spec-activate],[data-spec-cancel]');
+    const t = ev.target.closest && ev.target.closest('[data-spec-pick],[data-spec-activate],[data-spec-cancel],[data-feral-form]');
     if (!t) return;
     ev.preventDefault(); ev.stopPropagation();
     if (t.hasAttribute('data-spec-cancel')) { specCastCancel(); return; }
     if (t.dataset.specActivate) { specCastStart(t.dataset.specActivate); return; }
     if (specCast || t.disabled) return;
+    if (t.dataset.feralForm) { feralFormSet(t.dataset.feralForm); return; }
     const key = t.dataset.specPick;
     specPick = key === specKey('me') ? null : key;
     specRefresh();

@@ -25,7 +25,7 @@
   let talentDlg = null;
   /* Обзор класса («О классе», создание героя; владелец 2026-12-27): то же окно для просмотра веток любого класса — talentDlg.view; без героя, очков и сохранения. */
   function talentView() { return (talentDlg && talentDlg.view) || ''; }
-  /* «Сила зверя» друида — одна ветка на два спека: id дерева — спек кошки, если он выбран, иначе медведя (очки у каждого свои). */
+  /* «Сила зверя» друида — одна ветка на два спека: id дерева — спек кошки, если он выбран, иначе медведя; очки у обликов общие. */
   function feralSpec() { return !talentView() && S.hero && specKey('me') === 'cat' ? 'cat' : 'bear'; }
   function talentTrees() { return ((TALENT_WINDOW.classes[talentView() || S.main] || {}).trees || []).map(function (t) { return t.id === 'feral' ? Object.assign({}, t, { id: feralSpec() }) : t; }); }
   function talentRules(tree) { return !tree ? null : tree.live === 'armsIntegrated' ? B.armsIntegrated : tree.live === 'specTalents' && B.specTalents ? B.specTalents.rules(talentView() || S.main, tree.id) : null; }
@@ -144,6 +144,7 @@
     const had = Object.prototype.hasOwnProperty.call(S.hero, field), old = S.hero[field];
     if (arms) S.hero.armsTalents = Object.fromEntries(Object.entries(r.alloc));
     else S.hero.specTalents = Object.assign({}, old && typeof old === 'object' && !Array.isArray(old) ? old : {}, { [tree.id]: Object.fromEntries(Object.entries(r.alloc)) });
+    if (!arms && S.main === 'druid' && FERAL_FORMS[tree.id]) feralTalents(S.hero.specTalents, S.hero.specTalents[tree.id]); /* ветка одна на оба облика */
     if (!save()) { if (had) S.hero[field] = old; else delete S.hero[field]; d.msg = 'Не удалось сохранить. Изменение отменено.'; return talentRender(); }
     d.changed = true; d.msg = reset ? 'Очки сброшены.' : ''; talentRender();
   }

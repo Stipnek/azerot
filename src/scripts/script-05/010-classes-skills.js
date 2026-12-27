@@ -70,7 +70,7 @@
       } },
     druid: { name: 'Друид', icon: '🐻', def: 'bear',
       specs: {
-        bear: { name: 'Медведь', role: 'tank', hp: 1650, atk: 70, armor: 0.33, spd: 95, crit: 0.08, threat: 3, type: 'phys', auto: { name: AUTO_NAME.melee, icon: '🐾', type: 'phys' }, skills: DRUID_TRAINER.map(function (r) { return r[0]; }) },
+        bear: { name: 'Сила зверя', role: 'tank', hp: 1650, atk: 70, armor: 0.33, spd: 95, crit: 0.08, threat: 3, type: 'phys', auto: { name: AUTO_NAME.melee, icon: '🐾', type: 'phys' }, skills: DRUID_TRAINER.map(function (r) { return r[0]; }) },
         resto: { name: 'Исцеление', role: 'heal', hp: 900, atk: 40, armor: 0.15, spd: 103, crit: 0.08, threat: 1, type: 'magic', heal: 156, skills: DRUID_TRAINER.map(function (r) { return r[0]; }) },
         cat: { name: 'Сила зверя', role: 'dd', hp: 1000, atk: 105, armor: 0.22, spd: 108, crit: 0.12, threat: 1, type: 'phys', combo: 5,
           auto: { name: AUTO_NAME.melee, icon: '🐾', type: 'phys' }, skills: DRUID_TRAINER.map(function (r) { return r[0]; }) },
