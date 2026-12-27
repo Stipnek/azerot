@@ -13,7 +13,7 @@ function section(start, end) {
 }
 const paidName = source.includes('function tavPullResolved()') ? 'tavPullResolved' : 'tavPull';
 const paid = section('  function ' + paidName + '()', '  function tavReveal(');
-const core = eval(fs.readFileSync(path.join(root, 'src/core/summon.js'), 'utf8'));
+const core = require('./lib_engine_load.cjs').core('summon');
 const lines = section('  function tavLines()', '  function tavPullResolved()');
 const free = section('  function tutorialHire()', '  function completeTutorialParty(');
 const tier = source.match(/function tavTier\(g\) \{[^}]+\}/);

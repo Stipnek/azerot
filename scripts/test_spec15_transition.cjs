@@ -30,7 +30,7 @@ const gearIndexConst = source.match(/  const gearIndex=.*;\n/)[0]; /* the index 
 const code = slotConsts + suffixConst + gearIndexConst + names.map(fn).join('\n');
 const S = {main:'warrior',specs:{me:'fury'},level:9,party:['me','g_low'],allSpecs:false,chars:[],cur:'hero'};
 const values = new Map();
-const sandbox = {SUMMON:eval(require('node:fs').readFileSync(require('node:path').resolve(__dirname,'../src/core/summon.js'),'utf8')),B,S,LIMIT,SPEC_LEVEL:10,TALENTS_V:2,setTimeout:()=>0,PET_SELECTION_LEVEL:10,KEY:'isolated-test',
+const sandbox = {SUMMON:require('./lib_engine_load.cjs').core('summon'),B,S,LIMIT,SPEC_LEVEL:10,TALENTS_V:2,setTimeout:()=>0,PET_SELECTION_LEVEL:10,KEY:'isolated-test',
   HERO_NAMES:{},ZONE_KEYS:['elwynn'],RACES:{human:{classes:['warrior','paladin','rogue','priest','mage','warlock']},dwarf:{classes:['warrior','paladin','hunter','rogue','priest']},nelf:{classes:['warrior','hunter','rogue','priest','druid']}},
   gearItems:[{id:57001,slot:'chest',armorFlat:1}],
   heroNameFor:()=>null,raceOk:()=>true,pickRace:()=> 'human',newId:()=> 'generated',

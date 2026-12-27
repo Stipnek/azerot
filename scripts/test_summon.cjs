@@ -2,7 +2,7 @@
 // The tavern's summon (src/core/summon.js): a legend at the latest on the 50th summon and a new one until all are there, no hero past his limit.
 const assert = require('node:assert/strict');
 const load = require('./lib_engine_load.cjs'), B = load(), source = load.source('src/scripts/script-06.txt');
-const SUMMON = eval(require('node:fs').readFileSync(require('node:path').resolve(__dirname, '../src/core/summon.js'), 'utf8'));
+const SUMMON = load.core('summon');
 const LEG = JSON.parse(source.match(/HERO_NAMES_LEG=(\[.*?\]);/)[1]);
 const W = [...source.slice(source.indexOf('const RAR = ['), source.indexOf('];', source.indexOf('const RAR = ['))).matchAll(/w: (\d+)/g)].map(m => +m[1]);
 const all = SUMMON.lines(B.CLASSES, LEG), key = l => l.cls + l.sp + l.br;

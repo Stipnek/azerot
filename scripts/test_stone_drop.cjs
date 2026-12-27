@@ -6,7 +6,7 @@ const begin=source.indexOf('  const stoneDropReceipts'),end=source.indexOf('  fu
 const cleanStart=source.indexOf('  function cleanTav('),cleanEnd=source.indexOf('  function migrateTav(',cleanStart);
 assert.ok(begin>=0&&end>begin&&cleanStart>=0&&cleanEnd>cleanStart);
 const helper=source.slice(cleanStart,cleanEnd)+source.slice(begin,end);
-const SUMMON=eval(require('node:fs').readFileSync(require('node:path').resolve(__dirname,'../src/core/summon.js'),'utf8'));
+const SUMMON=require('./lib_engine_load.cjs').core('summon');
 function fixture(){
  const h={tav:{st:10,coll:{}}},env={roll:0,saved:[]},math=Object.create(Math);math.random=()=>env.roll;
  const c={h,env,Math:math,SUMMON,S:{hero:h},tavOf:()=>h.tav,

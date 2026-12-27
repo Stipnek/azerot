@@ -54,5 +54,7 @@ module.exports = function loadEngine(sourcePath) {
   return m.exports;
 };
 module.exports.source = engineSource;
+// One module of src/core/ by itself: load.core('summon').
+module.exports.core = function (name) { return vm.runInThisContext(fs.readFileSync(path.resolve(__dirname, '../src/core', name + '.js'), 'utf8')); };
 module.exports.inlineCore = inlineCore;
 module.exports.readSource = readSource;
