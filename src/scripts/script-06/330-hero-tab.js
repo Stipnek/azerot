@@ -63,7 +63,7 @@
     dialog.querySelectorAll('[data-tree-close]').forEach(b => { b.onclick = () => dialog.close(); });
     dialog.querySelector('[data-tree-hide]').onclick = () => { dialog.querySelector('[data-tree-inspector]').hidden = true; };
     const body = dialog.querySelector('[data-tree-body]');
-    if (S.main === 'warrior' && id === 'arms' && ARMS_HERO_MODE) {
+    if (S.main === 'warrior' && id === 'arms') {
       const P = B.armsIntegrated, raw = S.hero.armsTalents || {}, valid = P.validate(raw,hLevel('me')).ok;
       body.innerHTML = '<p>Текущее дерево Arms. Только просмотр: нажатие показывает описание, очки не тратятся. Баланс временный.</p>' + (valid?'':'<p role="alert">Сохранённые ранги не прошли проверку. Они не изменены.</p>') + [...new Set(P.TREE.map(n=>n.tier))].sort((a,b)=>a-b).map(tier => '<section><h3>Ряд '+tier+'</h3><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">'+P.TREE.filter(n=>n.tier===tier).map(n=>'<button type="button" class="btn" data-tree-node="'+esc(n.id)+'" style="min-height:48px;min-width:0;white-space:normal;overflow-wrap:anywhere">'+esc(n.ru)+'<br>'+esc(valid?(raw[n.id]||0):'?')+'/'+n.max+'</button>').join('')+'</div></section>').join('');
     } else body.textContent = 'Данные этого дерева ещё не подключены к просмотру. Здесь нельзя тратить очки или менять боевую специализацию.';
@@ -86,7 +86,7 @@
   function feralSpec() { return S.hero && specKey('me') === 'cat' ? 'cat' : 'bear'; }
   function talentTrees() { return ((TALENT_WINDOW.classes[S.main] || {}).trees || []).map(function (t) { return t.id === 'feral' ? Object.assign({}, t, { id: feralSpec() }) : t; }); }
   function talentRules(tree) { return !tree ? null : tree.live === 'armsIntegrated' ? B.armsIntegrated : tree.live === 'specTalents' && B.specTalents ? B.specTalents.rules(S.main, tree.id) : null; }
-  function talentLive(tree) { return !!talentRules(tree) && ARMS_HERO_MODE && !!S.hero && specKey('me') === tree.id; }
+  function talentLive(tree) { return !!talentRules(tree) && !!S.hero && specKey('me') === tree.id; }
   function talentSaved(tree, level) { return !S.hero || !talentRules(tree) ? {} : tree.live === 'armsIntegrated' ? armsHeroData(S.hero, level) : specTalentData(S.hero, tree.id, level); }
   function talentEffect(tree, id) { const P = talentRules(tree); return tree.live === 'armsIntegrated' ? armsHeroEffect(id) : (P && P.effect(id)) || 'Недоступно'; }
   function talentNodes(tree) {
@@ -289,13 +289,9 @@
   function renderHero() {
     const c = S.hero; if (!c) { $('w-hero').innerHTML = ''; return; }
     const cl = B.CLASSES[S.main], sk = specKey('me'), sp = B.specOf(S.main, sk), lv = hLevel('me'), view = kStats('me'), unit = view.unit, hs = unit.neutralTraining ? {primary:view.primary} : B.heroStats(S.main, sk, lv);
-    const p = B.levelProgress(c.hxp.me || 0), keys = Object.keys(cl.specs);
-    const specNotice = !canSpecialize('me')
-      ? (armsLoadout('me').neutralTraining === true ? '<p class="hint">Специализация — на ' + SPEC_LEVEL + ' уровне.</p>' : '<p class="hint">Специализация — на ' + SPEC_LEVEL + ' уровне · ' + esc(B.specOf(S.main, selectedSpec('me')).name) + '.</p>')
-      : '';
+    const p = B.levelProgress(c.hxp.me || 0);
     $('w-hero').innerHTML =
       '<div class="box"><div class="hhead" style="--cc: var(--c-' + S.main + ')"><span class="hpor" aria-hidden="true">' + classBadge(S.main, armsLoadout('me').neutralTraining === true ? '' : specKey('me')) + '</span><div><div class="hname">' + esc(c.name) + '</div><div class="hint">' + esc(RACES[c.race].name) + ', ' + esc(cl.name) + ' · ' + lv + ' ур.' + (p.need ? ' · опыт ' + p.cur + ' / ' + p.need : '') + '</div></div></div></div>' +
-      (ARMS_HERO_MODE ? '' : ('<div class="box" data-hero-spec><p class="sect">' + (ARMS_HERO_MODE && lv < SPEC_LEVEL ? 'Без специализации' : 'Спек: ' + esc(sp.name) + ' <small>' + RN[sp.role] + '</small>') + '</p>' + specNotice + (talentTrees().length ? heroTreeButtons() : '') + '</div>')) +
       '<div class="box"><p class="sect">Характеристики</p>' + buffLine() + '<div class="hstats az-stsheet ui-panel">' + statSheetHtml('me', view, statBase('me')) +
         '</div>' + statHelpHtml(unit) + '<p class="hint az-st-help"><b>' + (view.mana ? 'Мана' : unit.maxRage ? 'Ярость' : 'Энергия') + '</b> — ' +
         (view.mana ? '+' + Math.round(unit.spiritMana === undefined ? B.MANA_CFG.regen : unit.spiritMana) + ' каждые ' + B.TURN_SEC + ' с от духа' + (unit.itemMana ? ', +' + statText(Math.round(unit.itemMana / B.TURN_SEC * 50) / 10) + ' каждые 5 с от вещей' : '') : unit.maxRage ? 'от ударов' : '+' + B.ENERGY_CFG.regen + ' каждые ' + B.TURN_SEC + ' с') + '</p></div>' +

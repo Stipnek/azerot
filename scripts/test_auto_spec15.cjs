@@ -6,7 +6,7 @@ const fixturePath=path.resolve(__dirname,'test_spec15_transition.cjs');
 const extra=`
 // Step 3b (owner 2026-12-03): no random spec any more. At 10 the player picks any spec in a window (specPickNeeded / specPickDone);
 // on rollout every hero's talents are reset once (talentsV 2), the chosen spec stays.
-sandbox.ARMS_HERO_MODE=true;sandbox.SPEC_LEVEL=10;sandbox.$=()=>null;sandbox.specCastSound=()=>{};sandbox.specRefresh=()=>{};sandbox.hardcoreHint=()=>{};sandbox.specPickShow=()=>{};
+sandbox.SPEC_LEVEL=10;sandbox.$=()=>null;sandbox.specCastSound=()=>{};sandbox.specRefresh=()=>{};sandbox.hardcoreHint=()=>{};sandbox.specPickShow=()=>{};
 vm.runInContext(fn('specPickDone'),context);
 let autoCases=0;
 for(const [cls,definition] of Object.entries(B.CLASSES)) {
@@ -44,10 +44,7 @@ install(character(9,'prot'));S.hero.hxp.me=B.xpAt(10);call('syncLevel()');assert
  S.hero.specTalents={prot:plain(R.line(30))};S.hero.armsTalents=plain(B.armsIntegrated.line(30));assert.equal(call('save()'),true);
  install(JSON.parse(values.get('isolated-test')).chars[0]);
  assert.deepEqual(plain(S.hero.specTalents),{prot:plain(R.line(30))},'new build kept after the reset');assert.deepEqual(plain(S.hero.armsTalents),plain(B.armsIntegrated.line(30)));}
-sandbox.ARMS_HERO_MODE=false;sandbox.SPEC_LEVEL=10;
-const legacy=character(9,'prot');legacy.autoSpec15={version:1,roll:0,chosen:null};install(legacy);
-assert.equal(S.hero.autoSpec15,undefined);assert.equal(S.hero.talentsV,undefined);S.hero.hxp.me=B.xpAt(15);call('syncLevel()');assert.equal(S.specs.me,'arms','the old mode too: no warrior starts as Protection (owner 2026-12-27)');
 assert.ok(source.includes('autoSpec15: { version: 1, roll: Math.random(), chosen: null }, talentsV: TALENTS_V'));
-console.log('Spec pick at 10 passed:',autoCases,'class/spec cases; actual character cleaner/save, 9/10 boundary, old heroes 10-14 and 15+, invalid markers, one-time talent reset and ordinary mode. Window clicks are covered by the browser test.');
+console.log('Spec pick at 10 passed:',autoCases,'class/spec cases; actual character cleaner/save, 9/10 boundary, old heroes 10-14 and 15+, invalid markers, one-time talent reset. Window clicks are covered by the browser test.');
 `;
 vm.runInNewContext(fs.readFileSync(fixturePath,'utf8')+'\n'+extra,{require:createRequire(fixturePath),console},{filename:fixturePath,timeout:30000});

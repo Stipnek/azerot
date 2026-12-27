@@ -103,7 +103,7 @@
   function specKey(k) {
     const cls = clsOf(k), c = B.CLASSES[cls]; if (!c) return null;
     /* PLAY-02 (владелец, 27 ноября): спутник с 1 уровня сражается той специализацией, что показана в каталоге; правило «до 15 — стартовая» остаётся только для своего героя. */
-    if (ARMS_HERO_MODE && k === 'me' && !canSpecialize(k)) return startSpec(cls);
+    if (k === 'me' && !canSpecialize(k)) return startSpec(cls);
     return selectedSpec(k);
   }
   /* New-player gate 2026-11-28: before 15 the main hero has no specialization (PLAY-06, bug hunt 1.4), so its badges show the class only. */

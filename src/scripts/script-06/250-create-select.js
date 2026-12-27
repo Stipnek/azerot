@@ -278,7 +278,7 @@ function renderCreate() {
     if (!/^[A-Za-zА-Яа-яЁё]{2,12}$/.test(raw)) { $('cr-msg').textContent = raw ? 'Имя: от 2 до 12 букв' : 'Введи имя героя'; $('cr-name').focus(); return; }
     const name = raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
     if (S.chars.some(function (c) { return c.name.toLowerCase() === name.toLowerCase(); })) { $('cr-msg').textContent = 'Имя «' + name + '» занято'; $('cr-name').focus(); return; }
-    const c = { ...(ARMS_HERO_MODE ? { autoSpec15: { version: 1, roll: Math.random(), chosen: null }, talentsV: TALENTS_V } : {}), ...heroStart(CR.race), onboarding:true, id: newId(), name: name, race: CR.race, cls: CR.cls, ...cleanLook(CR), level: 1, party: startParty(CR.cls), specs: cleanSpecs(null), q: {}, hxp: cleanHxp({ level: 1, hxp: {}, xpCurve: 2 }), xpCurve: 2, names: cleanNames(null), dly: {}, res: 0, money: 0, tav: cleanTav(null) };
+    const c = { autoSpec15: { version: 1, roll: Math.random(), chosen: null }, talentsV: TALENTS_V, ...heroStart(CR.race), onboarding:true, id: newId(), name: name, race: CR.race, cls: CR.cls, ...cleanLook(CR), level: 1, party: startParty(CR.cls), specs: cleanSpecs(null), q: {}, hxp: cleanHxp({ level: 1, hxp: {}, xpCurve: 2 }), xpCurve: 2, names: cleanNames(null), dly: {}, res: 0, money: 0, tav: cleanTav(null) };
     withStarterKit(c, null); /* PLAY-18 */
     S.chars.push(c); S.cur = c.id;
     save(); showSelect();

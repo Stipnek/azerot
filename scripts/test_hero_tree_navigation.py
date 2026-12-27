@@ -5,7 +5,7 @@ import traceback
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
-FIXTURE = 'const S=Object.freeze({main:CLASS,hero:Object.freeze({id:\'test\',armsTalents:Object.freeze({ihs:2})}),specs:Object.freeze({me:CLASS===\'druid\'?\'bear\':CLASS===\'warrior\'?\'arms\':\'unchanged\'})});\nconst B={armsIntegrated:{validate:raw=>({ok:typeof raw===\'object\',spent:Object.values(raw).reduce((a,b)=>a+b,0)}),TREE:[{id:\'ihs\',ru:\'Улучшенный удар\',tier:1,max:3},{id:\'anger\',ru:\'Управление гневом\',tier:3,max:1}],CONFIG:{unavailable:[\'anger\']}}};\nconst ARMS_HERO_MODE=true;const hLevel=()=>15;const $=id=>document.getElementById(id);const esc=x=>String(x).replace(/[&<>"\']/g,c=>({\'&\':\'&amp;\',\'<\':\'&lt;\',\'>\':\'&gt;\',\'"\':\'&quot;\',"\'":\'&#39;\'}[c]));\nconst armsHeroEffect=id=>id===\'ihs\'?\'Стоимость меньше.\':\'Недоступно\';const save=()=>{throw Error(\'Unexpected save\')};\n'
+FIXTURE = 'const S=Object.freeze({main:CLASS,hero:Object.freeze({id:\'test\',armsTalents:Object.freeze({ihs:2})}),specs:Object.freeze({me:CLASS===\'druid\'?\'bear\':CLASS===\'warrior\'?\'arms\':\'unchanged\'})});\nconst B={armsIntegrated:{validate:raw=>({ok:typeof raw===\'object\',spent:Object.values(raw).reduce((a,b)=>a+b,0)}),TREE:[{id:\'ihs\',ru:\'Улучшенный удар\',tier:1,max:3},{id:\'anger\',ru:\'Управление гневом\',tier:3,max:1}],CONFIG:{unavailable:[\'anger\']}}};\nconst hLevel=()=>15;const $=id=>document.getElementById(id);const esc=x=>String(x).replace(/[&<>"\']/g,c=>({\'&\':\'&amp;\',\'<\':\'&lt;\',\'>\':\'&gt;\',\'"\':\'&quot;\',"\'":\'&#39;\'}[c]));\nconst armsHeroEffect=id=>id===\'ihs\'?\'Стоимость меньше.\':\'Недоступно\';const save=()=>{throw Error(\'Unexpected save\')};\n'
 CLASSES=['warrior','paladin','druid','priest','mage','hunter','rogue','warlock']
 
 def run(page,helper,cls):
@@ -44,9 +44,7 @@ def main():
  source=subprocess.check_output(['node','-e',"process.stdout.write(require('./scripts/lib_engine_load.cjs').source('src/scripts/script-06.txt'))"],text=True)
  start='/* HERO_TREE_VIEW_BEGIN */';end='/* HERO_TREE_VIEW_END */'
  assert source.count(start)==source.count(end)==1
- # Owner 2026-12-04: in hero mode «Герой» has no spec block (the selector is in the «Умения» header); outside hero mode the old box keeps the tree buttons.
- # Bug hunt 2026-11-28 (1.4): the tree buttons show only for classes with the talent window; the helper itself is still tested below.
- assert "(ARMS_HERO_MODE ? '' : ('<div class=\"box\" data-hero-spec>" in source and "specNotice + (talentTrees().length ? heroTreeButtons() : '') + '</div>'" in source
+ # The buttons open the talent window from «Умения»; the helper itself is tested below.
  helper=source.split(start)[1].split(end)[0]
  commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
  out=Path('test-results/hero-layout/tree-navigation');out.mkdir(parents=True,exist_ok=True)

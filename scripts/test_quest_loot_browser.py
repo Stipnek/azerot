@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright, expect
 from lib_journal import pick_quest
 from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
 
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/quest-loot-browser')
 OUT.mkdir(parents=True, exist_ok=True)
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -57,7 +57,7 @@ try:
             pg.route('https://**/*', lambda r: r.abort())
             pg.goto(url, wait_until='load', timeout=90000)
             h = dict(hero, hxp={'me': pg.evaluate('()=>Battle.xpAt(20)')})
-            pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,sound:false,compAll:false,allQ:false}))}", {'k': KEY, 'h': h})
+            pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:false,compAll:false,allQ:false}))}", {'k': KEY, 'h': h})
             pg.reload(wait_until='load', timeout=90000)
             pg.locator('#sel-enter').click(timeout=30000)
             pg.locator('#bnav [data-tab="map"]').click()

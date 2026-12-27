@@ -1,5 +1,5 @@
 """Slice 1 step 1 (В94–В95): save backup and export in the real built game, Chromium, isolated synthetic saves only.
-Checks per build (preview/index.html with the normal key; preview/combined.html, the release candidate, with the hero key):
+Checks preview/combined.html, the release candidate:
 a copy is made only when the build marker changes, identical data is not copied twice, only 3 latest copies are kept;
 «Ещё»: export downloads a file, import of that file restores the same save, a broken file changes nothing,
 «Вернуть» puts back a copy and keeps the replaced save as «До замены». Not covered: physical devices, Safari, real production saves."""
@@ -20,7 +20,7 @@ def hero(money):
             'items': {}, 'gear': {}, 'money': money, 'q': {}, 'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 
 def save_text(money):
-    return json.dumps({'chars': [hero(money)], 'cur': 'bk-1', 'sound': False, 'compAll': False}, ensure_ascii=False)
+    return json.dumps({'chars': [hero(money)], 'cur': 'bk-1', 'hardcoreTold': True, 'sound': False, 'compAll': False}, ensure_ascii=False)
 
 def run(page_name, key, entry):
     errors = []
@@ -105,11 +105,11 @@ def run(page_name, key, entry):
     print('%s (%s): copy on build change, no duplicates, 3 kept, export/import round trip, broken file rejected, restore and cancel.' % (page_name, key))
 
 try:
-    targets = sys.argv[1:] or ['index.html', 'combined.html']
+    targets = sys.argv[1:] or ['combined.html']
     for name in targets:
         if not Path('preview', name).is_file():
             raise SystemExit('Build preview/%s first' % name)
-        run(name, 'azeroth-arms-hero-v1' if name == 'combined.html' else 'azeroth-ab-setup-v5', name == 'combined.html')
+        run(name, 'azeroth-arms-hero-v1', name == 'combined.html')
     print('Save backup browser test passed.')
 finally:
     srv.shutdown(); srv.server_close()

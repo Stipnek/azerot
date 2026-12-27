@@ -6,7 +6,7 @@ import functools, http.server, json, threading
 from playwright.sync_api import sync_playwright
 from browser_test_page import light_preview, settle
 
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 SIZES = [(320, 568), (384, 740), (430, 932), (740, 360), (568, 320)]
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
 threading.Thread(target=srv.serve_forever, daemon=True).start()

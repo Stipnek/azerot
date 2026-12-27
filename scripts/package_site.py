@@ -25,7 +25,7 @@ def main():
     digest = hashlib.sha256(raw).hexdigest()
     if manifest.get('sourceCommit') != source_commit or manifest.get('sha256', {}).get('combined.html') != digest:
         raise SystemExit('Combined build identity changed or source commit mismatch')
-    if game.count('id="pa-entry"') != 1 or game.count('window.__AZEROT_ARMS_HERO__=true;') != 1:
+    if game.count('id="pa-entry"') != 1:
         raise SystemExit('Release must include entry and hero integration exactly once')
     if 'id="az-clean-crest"' not in game or '</html>' not in game.lower() or 'function dmOpenLobby(' not in game:
         raise SystemExit('Incomplete source build or missing lobby hotfix')

@@ -6,7 +6,7 @@ import functools, http.server, json, threading
 from playwright.sync_api import sync_playwright
 from browser_test_page import light_preview
 
-KEY = 'azeroth-ab-setup-v5'
+KEY = 'azeroth-arms-hero-v1'
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = 'http://127.0.0.1:%d/index.html?testspeed=256' % srv.server_port
@@ -27,7 +27,7 @@ try:
         # 1. Old save: warrior with quest chest equipped, no flag.
         hero = {'id': 'kit-old', 'name': 'Старый', 'race': 'human', 'cls': 'warrior', 'level': 5, 'xpCurve': 2, 'hxp': {'me': 3000}, 'party': ['me'], 'specs': {'me': 'prot'},
                 'items': {'1433': 1}, 'gear': {'chest': 1433}, 'money': 7, 'q': {}, 'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'tav': {'st': 0, 'coll': {}}}
-        pg.evaluate('(d)=>localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,sound:false,compAll:false}))', {'k': KEY, 'h': hero})
+        pg.evaluate('(d)=>localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:false,compAll:false}))', {'k': KEY, 'h': hero})
         pg.reload(wait_until='domcontentloaded'); pg.wait_for_function('!!window.Battle', timeout=120000)
         pg.locator('#sel-enter').click(); pg.wait_for_function('(k)=>JSON.parse(localStorage.getItem(k)).chars[0].starterKit===1', arg=KEY, timeout=20000)
         h = stored(pg)['chars'][0]
@@ -43,7 +43,7 @@ try:
         # 3. A dwarf warrior with the old invented set: replaced by the dwarf outfit; every invented item is gone (owner 2026-12-23), Classic gear kept.
         old = dict(hero, id='kit-dw', race='dwarf', starterKit=1, items={'1433': 1, '910001': 1, '930201': 2, '920001': 1, '920002': 1, '920003': 1, '920004': 1},
                    gear={'chest': 1433, 'legs': 920002, 'feet': 920003, 'mainhand': 920004, 'head': 930001})
-        pg.evaluate('(d)=>localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,sound:false,compAll:false}))', {'k': KEY, 'h': old})
+        pg.evaluate('(d)=>localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:false,compAll:false}))', {'k': KEY, 'h': old})
         pg.reload(wait_until='domcontentloaded'); pg.wait_for_function('!!window.Battle', timeout=120000)
         pg.locator('#sel-enter').click(); pg.wait_for_timeout(1500)
         h = stored(pg)['chars'][0]

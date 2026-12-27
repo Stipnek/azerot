@@ -294,10 +294,10 @@
   function integratedRageText(u,id) { const cost=u.integratedArms?B.armsIntegrated.cost(id,u.tal):undefined;return id==='execute'||cost===undefined?B.rageCostText(id):String(cost); }
 
   function skillsHtml(k, sp, c, isMain, ownLevel, poisons) { /* poisons — яды по выбору игрока (180) */
-    if (typeof ARMS_HERO_MODE !== 'undefined' && ARMS_HERO_MODE && isMain && k===S.main && armsLoadout('me').neutralTraining === true) return neutralTrainingSkillsHtml(k,ownLevel);
+    if (isMain && k===S.main && armsLoadout('me').neutralTraining === true) return neutralTrainingSkillsHtml(k,ownLevel);
     const A = sp.auto || B.AUTO[k] || B.AUTO_DEFAULT, auKey = Object.keys(c.specs).find(function (x) { return c.specs[x] === sp; }) || c.def;
     /* PLAY-02: учебный набор воина до 15 — только у своего героя; спутник показывает умения выпавшей специализации. */
-    if (typeof ARMS_HERO_MODE !== 'undefined' && ARMS_HERO_MODE && k === 'warrior' && ((isMain && ownLevel < SPEC_LEVEL) || auKey === 'arms')) return integratedSkillsHtml(ownLevel,isMain);
+    if (k === 'warrior' && ((isMain && ownLevel < SPEC_LEVEL) || auKey === 'arms')) return integratedSkillsHtml(ownLevel,isMain);
     const autoLi = '<li><span class="sic" aria-hidden="true">' + wowIcon(A) + '</span><span><b>' + esc(A.name) + '</b> <span class="scd">автоатака</span><br>' + esc(B.autoAttackText(k, auKey, A)) + '</span></li>';
     const items = autoLi + B.abilityProgression.slots(k, auKey, ownLevel).slice().sort(function (a, b) { return (a.unlockLevel || 0) - (b.unlockLevel || 0); }).map(function (slot) { /* шаг 2: по уровню открытия */
       const s = slot.id, d = B.SKILLS[s];
@@ -309,7 +309,7 @@
       return '<li class="az-ability-row' + (slot.available ? '' : ' az-ability-locked') + '" data-skill="' + s + '" data-available="' + slot.available + '" data-own-level="' + ownLevel + '"' + (slot.available ? '' : ' style="opacity:.55;filter:grayscale(1)"') + '><span class="sic" aria-hidden="true">' + wowIcon(d) + '</span><span><b>' + esc(slot.name) + '</b> <span class="scd">' + cd + mana + rage + energy + esc(unlock) + '</span><br>' + esc(slot.description) + '</span></li>';
     }).join('') + (function () {
       /* TALENT-03: умения из талантов (у своего героя — по сохранённой раскладке, у спутника — по его линии). */
-      const TR = typeof ARMS_HERO_MODE !== 'undefined' && ARMS_HERO_MODE && B.specTalents ? B.specTalents.rules(k, auKey) : null;
+      const TR = B.specTalents ? B.specTalents.rules(k, auKey) : null;
       if (!TR) return '';
       const a = isMain && S.hero ? specTalentData(S.hero, auKey, ownLevel) : TR.line(ownLevel);
       return TR.slots(ownLevel, a).map(function (slot) {

@@ -22,13 +22,13 @@
     return out;
   }
   function armsLoadout(k) {
-    if (ARMS_HERO_MODE && S.hero && k === 'me') {
+    if (S.hero && k === 'me') {
       const a=S.hero.autoSpec15,level=hLevel(k);
       if (a && a.version===1 && a.chosen===null && Number.isFinite(a.roll) && a.roll>=0 && a.roll<1 && Number.isInteger(level) && level>=1 && level<SPEC_LEVEL) return {neutralTraining:true};
     }
 
-    if (ARMS_HERO_MODE && S.hero && k === 'me' && B.specTalents && B.specTalents.rules(clsOf(k), specKey(k))) return { talents: specTalentData(S.hero, specKey(k), hLevel(k)) };
-    if (!ARMS_HERO_MODE || !S.hero || clsOf(k) !== 'warrior' || specKey(k) !== 'arms') return {};
+    if (S.hero && k === 'me' && B.specTalents && B.specTalents.rules(clsOf(k), specKey(k))) return { talents: specTalentData(S.hero, specKey(k), hLevel(k)) };
+    if (!S.hero || clsOf(k) !== 'warrior' || specKey(k) !== 'arms') return {};
     return k === 'me' ? { proto: 'arms', integratedArms: true, talents: armsHeroData(S.hero, hLevel(k)) } : { proto: 'arms', integratedArms: true };
   }
   function armsHeroEffect(id) {
@@ -79,7 +79,7 @@
   }
   function armsHeroPanel() {
     if (armsLoadout('me').neutralTraining === true) return neutralTrainingSkillsHtml(S.main,hLevel('me'));
-    if (!ARMS_HERO_MODE || !S.hero || S.main !== 'warrior' || specKey('me') !== 'arms') return '';
+    if (!S.hero || S.main !== 'warrior' || specKey('me') !== 'arms') return '';
     const P = B.armsIntegrated, level = hLevel('me'), alloc = armsHeroData(S.hero, level), v = P.validate(alloc, level);
     const icons = [[/heroic/i,1,'ability_warrior_savageblow'],[/deflection/i,2,'ability_parry'],[/rend/i,3,'ability_gouge'],[/charge/i,1,'ability_warrior_charge'],[/tactical/i,2,'spell_nature_enchantarmor'],[/thunder/i,4,'ability_thunderclap'],[/overpower/i,1,'inv_sword_05'],[/anger/i,2,'spell_holy_blessingofstamina'],[/deep/i,3,'ability_backstab'],[/two.hand/i,2,'inv_axe_09'],[/impale/i,3,'ability_searingarrow'],[/axe/i,1,'inv_axe_06'],[/sweeping/i,2,'ability_rogue_slicedice'],[/mace/i,3,'inv_mace_01'],[/sword/i,4,'inv_sword_27'],[/hamstring/i,3,'ability_shockwave'],[/polearm/i,1,'inv_weapon_halbard_01'],[/mortal/i,2,'ability_warrior_savageblow']];
     const nodes = P.TREE.map(function(n) {
@@ -159,7 +159,7 @@
     const button = ev.target.closest('[data-arms-node],[data-arms-reset]');
     if (!button) return;
     ev.preventDefault(); ev.stopPropagation();
-    if (!ARMS_HERO_MODE || !S.hero || S.hero.id !== button.dataset.armsHero || S.main !== 'warrior' || specKey('me') !== 'arms' || (st && !st.over)) return;
+    if (!S.hero || S.hero.id !== button.dataset.armsHero || S.main !== 'warrior' || specKey('me') !== 'arms' || (st && !st.over)) return;
     if (ev.type === 'click' && button.dataset.armsNode && !button.dataset.armsDelta) {
       const panel = button.closest('[data-arms-panel]');
       if (!panel) return;

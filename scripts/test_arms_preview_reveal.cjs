@@ -37,7 +37,7 @@ function scenario(mode) {
     getBoundingClientRect:()=>rect(initialY+100-position,83),
     scrollIntoView(){throw Error('Use measured safe bounds, not nearest scrolling');}};
   const S={hero:{id:'reveal-test',armsTalents:{}},main:'warrior'};
-  const context=vm.createContext({B,S,ARMS_HERO_MODE:true,st:null,esc:String,hLevel:()=>30,specKey:()=>'arms',
+  const context=vm.createContext({B,S,st:null,esc:String,hLevel:()=>30,specKey:()=>'arms',
     document:{addEventListener(){}},window:{alert(){throw Error('Unexpected alert');}},
     getComputedStyle(element){assert.equal(element,scroller);return {overflowY:'auto'};},
     requestAnimationFrame(callback){frames.push(callback);},
