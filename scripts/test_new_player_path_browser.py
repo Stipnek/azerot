@@ -270,7 +270,7 @@ def flow(c, cls, folder):
     except Exception:
         failures.append('%s / level 10: no specialization window' % cls)
     else:
-        if pick.count() != len(pg.evaluate('(c)=>Object.keys(Battle.CLASSES[c].specs)', cls)):
+        if pick.count() != len(pg.evaluate('(c)=>[...new Set(Object.values(Battle.CLASSES[c].specs).map(x=>x.name))]', cls)):
             failures.append('%s / level 10: spec window does not offer every spec' % cls)
         check_text(pg, cls, 'spec window'); pg.screenshot(path=str(folder / 'spec-pick.png'))
         pick.first.click()
@@ -286,7 +286,7 @@ def flow(c, cls, folder):
     if pg.locator('#w-hero [data-spec-switch], #w-hero [data-spec-pick]').count() != 0:
         failures.append('%s / hero tab 10: spec block still in «Герой»' % cls)
     pg.locator('#bnav [data-tab="book"]').click(); pg.wait_for_timeout(300)  # talents and the spec selector live in «Умения» (owner 2026-12-04)
-    if pg.locator('#w-book [data-spec-switch="book"] [data-spec-pick]').count() != len(pg.evaluate('(c)=>Object.keys(Battle.CLASSES[c].specs)', cls)):
+    if pg.locator('#w-book [data-spec-switch="book"] [data-spec-pick]').count() != len(pg.evaluate('(c)=>[...new Set(Object.values(Battle.CLASSES[c].specs).map(x=>x.name))]', cls)):
         failures.append('%s / book 10: no spec selector in the header' % cls)
     # owner 2026-12-02: the «Таланты» tab exists only when the talent window can be opened (no buttons that open nothing)
     has_tree = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'talents', cls + '.json'))

@@ -24,7 +24,7 @@
     /* Службы (таверна, полигон) — значок на точке своего места из файла зоны (поле svc), а не отдельные координаты в коде:
        владелец 2026-12-12 — точка и значок стояли в разных местах. */
     const SVC={tavern:['data-tav','tavern'],poly:['data-poly','target']};
-    const places=Object.keys(PLACES).filter(function(k){return PLACES[k].svc&&PLACES[k].z===S.mapZ;}).map(function(k){const p=PLACES[k],v=SVC[p.svc];return '<button class="qn pol" '+v[0]+'="1" style="left:'+p.x+'%;top:'+p.y+'%" aria-label="'+esc(p.name)+'"><span class="mk">'+gameIcon(v[1])+'</span></button>';}).join('');
+    const places=Object.keys(PLACES).filter(function(k){return PLACES[k].svc&&PLACES[k].z===S.mapZ;}).map(function(k){const p=PLACES[k],v=SVC[p.svc];return '<button class="qn pol" '+v[0]+'="'+k+'" style="left:'+p.x+'%;top:'+p.y+'%" aria-label="'+esc(p.name)+'"><span class="mk">'+gameIcon(v[1])+'</span></button>';}).join('');
     const go=S.mapZ&&S.mapZ!==heroZone()?'<button type="button" class="btn zgo" data-zgo="'+S.mapZ+'">Отправиться: '+esc(ZONES[S.mapZ].name)+'</button>':'';
     $('mapui').innerHTML=mapZoomButtons()+go+worldMapButton()+(S.hero?'<div class="map-side">'+mapSideHtml()+'</div>'+hearthCastHtml():'');
     return dmEntranceHtml()+places;

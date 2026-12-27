@@ -27,6 +27,8 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
   - Map names: the Ponomar font, no plate (`--ui-map`, `--ui-map-ink` in `styles.css`); a place with `rest: inn` has a mug at its name, a tap walks the hero there and opens «Город» (`innGo`, `script-06/362`). Alterac and Arathi have no innkeeper of the Alliance in Classic, so no mug. No name over another in any zone: `test_map_names_browser.py`.
   - Supplies go into their slots from the bag card too: `slotActs` (`script-06/184`) gives the buttons, `SLOT_IN`/`SLOT_OUT` are the words of both windows.
   - Water begun before a battle goes on in it: `carry[i].drink` (`vitalsFight`, `script-06/186`) → the effect `drink` → `drinkMana` (`script-05/225`); what is left goes on afterwards. A battle never starts a new one.
+  - Druid: one «Сила зверя» on screen (`FERAL_FORMS`, `script-06/040`), forms `bear`/`cat` inside; one talent build (`feralTalents`, 050).
+  - «Город»: every service stands at a place (`TOWN_SERVICES`, `script-06/362`), the hero walks to the nearest; merchants — `sellers` in the zone file, signs on the map — `townSign`.
   - What an item does is said by one function, `itemEffectLines` (`script-06/020`): food, water and consumables from the numbers of the battle, mana times `manaUnit`. The icon of a taken quest: `questWork` (`script-06/300`).
   - Rare enemy window: type, nearest place, health, respawn, what its Classic skills do (`rareFact`, `script-06/307`).
 - **Health and mana outside battle** (owner 2026-12-25) is merged as #233. [Rules and numbers](evidence/recovery-2026-12-25/README.md). What a new session must know:

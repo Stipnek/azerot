@@ -96,7 +96,7 @@ def gear(browser, name, viewport):
     pg.screenshot(path=str(OUT / f'{name}-gear.png'))
     for size in ({'width': 320, 'height': 640}, {'width': 412, 'height': 915}, {'width': 915, 'height': 412}, {'width': 1366, 'height': 768}, viewport):
         pg.set_viewport_size(size)
-        pg.wait_for_timeout(50)
+        pg.wait_for_timeout(400)  # the window takes its new scale; 50 ms was too short for a slow runner
         filters_fit(pg, size)
     first = pages(pg)
     assert first and all(r['level'] <= 19 and not r['red'] for r in first), 'only what the hero can wear'
@@ -157,7 +157,7 @@ def gear(browser, name, viewport):
 
 
 def provisions(browser, name, viewport):
-    for zone, at, smith, seller in (('elwynn', 'goldshire', 'Корина Сталль', 'Трактирщик Фарли'), ('duskwood', 'dw_town', 'Гавин Гнутодрев', 'Трактирщица Трилана'), ('westfall', 'sentinel', 'Интендант Льюис', 'Трактирщица Хизер'), ('arathi', 'ar_refuge', 'Джаннос Неуступ', 'Торговец')):
+    for zone, at, smith, seller in (('elwynn', 'goldshire', 'Корина Сталль', 'Трактирщик Фарли'), ('duskwood', 'dw_town', 'Гавин Гнутодрев', 'Трактирщица Трилана'), ('westfall', 'sentinel', 'Интендант Льюис', 'Трактирщица Хизер'), ('arathi', 'ar_refuge', 'Джаннос Неуступ', 'Нардж Ломтерез')):
         pg = enter(browser, viewport, zone=zone, at=at)
         open_vendor(pg)
         expect(pg.locator('.az-mf-title')).to_have_text(smith)

@@ -435,11 +435,11 @@
     };
     return row;
   }
-  /* Кто торгует: поле sellers города в файле зоны (src/quests/zones) — оружейник или бронник и трактирщик, что стоят там в Classic
-     (creature_template и locales_creature VMaNGOS). Где трактира нет, провизию продаёт просто «Торговец». */
+  /* Кто торгует: поле sellers города в файле зоны (src/quests/zones) — оружейник или бронник и трактирщик или бакалейщик, что стоят там в Classic
+     (creature_template и locales_creature VMaNGOS). Где такого нет, провизию продаёт просто «Торговец». */
   function vendorSeller() {
-    const town = Object.keys(PLACES).find(function (k) { return PLACES[k].sellers && PLACES[k].z === heroZone(); });
-    return town && PLACES[town].sellers[vendorTab === 'food' ? 'food' : 'gear'] || 'Торговец';
+    const at = PLACES[S.hero.at];
+    return at && at.sellers && at.sellers[vendorTab === 'food' ? 'food' : 'gear'] || 'Торговец';
   }
   function vendorSaleRender(message){
     /* Каркас окна; вкладки Снаряжение/Провизия/Продажа/Выкуп под рамкой, как вкладки «Торговец»/«Выкуп» в WoW. Продажа — vendorAct (vendorSavePending=!saved). */

@@ -21,13 +21,14 @@ function fn(name) {
   }
   throw new Error('Unclosed function: ' + name);
 }
-const names = ['specPickNeeded','hLevel','selectedSpec','canSpecialize','startSpec','effectiveSpec','ddSpec','syncLevel','specKey','save','cleanChar','cleanSpecs','cleanHxp','legacyXpToV2','cleanNames','cleanQuestProgress','inventoryCount','worldQuestItems','gearById','suffixItem','cleanInventory','canEquipQuestGear','gearSlotReady','gearSlotKeysFor','canDualWield','classicHeroLevel','gearKeyAllowed','cleanGear','cleanTav','migrateTav','isGid','cleanParty','startParty','clsOf','tavRec','armsHeroData','specTalentData','specTalentsClean','armsLoadout','partyArg','petFree'];
+const names = ['specPickNeeded','hLevel','selectedSpec','canSpecialize','startSpec','effectiveSpec','ddSpec','syncLevel','specKey','save','cleanChar','cleanSpecs','cleanHxp','legacyXpToV2','cleanNames','cleanQuestProgress','inventoryCount','worldQuestItems','gearById','suffixItem','cleanInventory','canEquipQuestGear','gearSlotReady','gearSlotKeysFor','canDualWield','classicHeroLevel','gearKeyAllowed','cleanGear','cleanTav','migrateTav','isGid','cleanParty','startParty','clsOf','tavRec','armsHeroData','specTalentData','specTalentsClean','feralTalents','armsLoadout','partyArg','petFree'];
 /* SLOT-01: the slot list is a constant next to the gear helpers. */
 const slotConsts = source.slice(source.indexOf('  const GEAR_SLOTS='), source.indexOf('  function canDualWield('));
 assert.ok(slotConsts.includes('GEAR_SLOT_KEYS'), 'slot constants');
 const suffixConst = source.match(/  const SUFFIX_ID = \d+;\n/)[0];
 const gearIndexConst = source.match(/  const gearIndex=.*;\n/)[0]; /* the index of gearById */
-const code = slotConsts + suffixConst + gearIndexConst + names.map(fn).join('\n');
+const formsConst = source.match(/  const FERAL_FORMS = .*;\n/)[0]; /* one talent build for both forms of the druid */
+const code = formsConst + slotConsts + suffixConst + gearIndexConst + names.map(fn).join('\n');
 const S = {main:'warrior',specs:{me:'fury'},level:9,party:['me','g_low'],allSpecs:false,chars:[],cur:'hero'};
 const values = new Map();
 const sandbox = {SUMMON:require('./lib_engine_load.cjs').core('summon'),B,S,LIMIT,SPEC_LEVEL:10,TALENTS_V:2,setTimeout:()=>0,PET_SELECTION_LEVEL:10,KEY:'isolated-test',
