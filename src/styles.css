@@ -425,7 +425,7 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .mzb button{width: 44px}
 
 .wskip{margin-left: 8px;pointer-events: auto} /* пропустить путь (подпись .wcap сама нажатия не ловит) */
-.map svg:not(.ui-sign) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map svg:not(.ui-sign, .line-ic) { position: absolute; inset: 0; width: 100%; height: 100%; }
 .qn { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px; background: none; border: 0; cursor: pointer; padding: 2px; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; font-size: 11.5px; font-weight: 700; width: 34px; text-align: center; line-height: 1.1; }
 .qn .mk { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 700; background: #2b2216; border: 2px solid #ffd75e; color: #ffd75e; text-shadow: none; }
 .qn .mk { border-color: #ff9a1f; color: #ff9a1f; }
@@ -731,8 +731,9 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .map.walking .wmb{display: none}
 .map-side { position: absolute; top: 56px; right: 8px; z-index: 6; display: grid; justify-items: end; gap: 4px; pointer-events: none; } /* переносы: телепорт мага, камень возвращения */
 .map-side .btn { display: inline-flex; align-items: center; gap: 6px; pointer-events: auto; }
-.map-side .btn .game-ic { width: 32px; height: 32px; border-radius: 5px; } .map-side small { display: block; font-size: 12px; color: #fff; }
-.map-side .hearth-wait .game-ic { filter: grayscale(1) brightness(.65); } /* камень ещё не готов или герой дома */
+.map-side small { display: block; font-size: 12px; color: #fff; }
+.line-ic { flex: none; width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.map-side .hearth-wait .line-ic { opacity: .55; } /* камень ещё не готов или герой дома */
 .map.walking .map-side { display: none; }
 .hearth-cast { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 6; box-sizing: border-box; width: min(94%, 320px); padding: 12px; }
 .hearth-cast .ui-bar { height: 20px; } .hearth-cast .ui-bar i { position: absolute; inset: 0 auto 0 0; background: var(--az-sb) 0 0/100% 100%, #ffb200; background-blend-mode: multiply; animation: hearth-cast linear both; }

@@ -31,7 +31,7 @@ with sync_playwright() as p:
     text = lambda: stone.inner_text().replace('\n', ' '); toast = lambda: pg.locator('#gtoast').inner_text().replace('\n', ' ')
     where = lambda: (saved()['zone'], saved().get('at'))
     # an old save in a tavern: the tavern is the home; elsewhere — the inn of the start zone. The button is big enough
-    enter(hero()); assert text() == 'Сторожевой холм вы дома' and home.count() == 0, text(); stone.click(); assert 'вы здесь' in toast(), toast(); assert cast.count() == 0
+    enter(hero()); assert text() == 'Сторожевой холм' and home.count() == 0, text(); stone.click(); assert 'вы здесь' in toast(), toast(); assert cast.count() == 0
     enter(hero(at='wf_elwynn')); assert text() == 'Златоземье', text(); box = stone.bounding_box(); assert box['height'] >= 44 and box['x'] + box['width'] <= 390, box
     # the full cast: 10 seconds, home, no new place opened, an hour of cooldown, the rest starts, the health stays as it was
     enter(hero(explored={}, hearth=GOLD)); xp = saved()['hxp']['me']; stone.click(); t0 = time.time(); assert 'Возвращение: Златоземье' in cast.inner_text(); pg.wait_for_timeout(5000)
