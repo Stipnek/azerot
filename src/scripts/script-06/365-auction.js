@@ -95,18 +95,18 @@
     const hero = S.hero, d = auctionDialog, list = d.querySelector('.auction-list'), side = d.querySelector('.auction-side'), wide = auctionWide(), top = list.scrollTop, a = hero.auction;
     const groups = auctionRows(hero), rows = groups.flatMap(function (g) { return g[1]; }); let info = '';
     if (!rows.some(function (r) { return r.key && r.key === auctionPick; })) auctionPick = wide ? (rows.find(function (r) { return r.key; }) || {}).key || '' : '';
-    list.innerHTML = (auctionGot ? '<div class="ui-items">' + lootRowHtml(auctionGot.item, auctionGot.count) + '</div>' : '') + groups.map(function (g) {
+    MOTION.patch(list, (auctionGot ? '<div class="ui-items">' + lootRowHtml(auctionGot.item, auctionGot.count) + '</div>' : '') + groups.map(function (g) {
       return g[1].length ? (g[0] ? '<h3>' + g[0] + '</h3>' : '') + g[1].map(function (r) {
         const html = auctionRowHtml(hero, r); if (!r.key || r.key !== auctionPick) return html;
         info = auctionInfoHtml(hero, r); return html + (wide ? '' : info);
       }).join('') : '';
-    }).join('') || '<p class="auction-empty">' + (auctionTab === 'lots' && auctionFilter.better ? 'Лучше надетого нет' : 'Пусто') + '</p>';
-    list.scrollTop = top; side.innerHTML = wide ? info : ''; d.classList.toggle('sided', wide && !!info);
+    }).join('') || '<p class="auction-empty">' + (auctionTab === 'lots' && auctionFilter.better ? 'Лучше надетого нет' : 'Пусто') + '</p>', '[data-auction-row], .auction-info, h3');
+    list.scrollTop = top; MOTION.patch(side, wide ? info : ''); d.classList.toggle('sided', wide && !!info);
     const count = { bids: a.lots.filter(function (l) { return l.who === 2 || l.was; }).length, sell: a.sales.length };
     d.querySelectorAll('[data-auction-tab]').forEach(function (b) { const k = b.dataset.auctionTab, on = k === auctionTab; b.setAttribute('aria-selected', String(on)); b.textContent = { lots: 'Торги', bids: 'Ставки', sell: 'Продать' }[k] + (count[k] ? ' · ' + count[k] : ''); });
     d.querySelector('.auction-filter').hidden = auctionTab !== 'lots';
     d.querySelector('.auction-say').innerHTML = vendorSavePending ? 'Не сохранено' : say || '';
-    d.querySelector('.auction-money').innerHTML = moneyHtml(S.money);
+    MOTION.patch(d.querySelector('.auction-money'), moneyHtml(S.money));
   }
   function auctionAct(act, sum) {
     const hero = S.hero, no = +auctionPick.split(':')[1]; let say = '';
@@ -134,7 +134,7 @@
     d.addEventListener('click', function (ev) {
       const at = function (x) { return ev.target.closest('[data-auction-' + x + ']'); }, tab = at('tab'), row = at('row'), act = at('act');
       if (at('close')) d.close();
-      else if (tab) { auctionTab = tab.dataset.auctionTab; auctionPick = ''; auctionGot = null; auctionDraw(); d.querySelector('.auction-list').scrollTop = 0; }
+      else if (tab) { auctionTab = tab.dataset.auctionTab; auctionPick = ''; auctionGot = null; auctionDraw(); d.querySelector('.auction-list').scrollTop = 0; MOTION.turn(d.querySelector('.auction-list')); }
       else if (row) { const key = row.dataset.auctionRow; auctionPick = key === auctionPick && !auctionWide() ? '' : key; auctionGot = null; auctionDraw(); const b = d.querySelector('[data-auction-row="' + key + '"]'), info = b.nextElementSibling; b.focus({ preventScroll: true }); (!auctionWide() && info && info.matches('.auction-info') ? info : b).scrollIntoView({ block: 'nearest' }); }
       else if (at('ask')) { auctionAsk = +at('ask').dataset.auctionAsk; auctionDraw(); d.querySelector('[data-auction-ask="' + auctionAsk + '"]').focus({ preventScroll: true }); }
       else if (act) auctionAct(act.dataset.auctionAct, +act.dataset.sum);
