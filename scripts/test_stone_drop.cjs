@@ -37,5 +37,15 @@ c=fixture();r=credit(c,battle());c.receipt=r;assert.ok(vm.runInContext('stoneDro
 /* a dungeon boss: ten stones every run (owner 2026-12-24), the 1% of every kill on top; a lost fight and a second settlement give nothing */
 c=fixture();c.env.roll=0.9;s=battle('boss',[{key:'ogre',hp:0},{key:'bandit',hp:0}]);assert.equal(credit(c,s).stones,10);assert.equal(credit(c,s).stones,10);assert.equal(c.h.tav.st,20);
 c.env.roll=0;assert.equal(credit(c,battle('boss',[{key:'ogre',hp:0},{key:'bandit',hp:0}])).stones,11);s=battle('boss');s.result='lose';assert.equal(credit(c,s),null);assert.equal(c.h.tav.st,31);
-assert.ok(source.includes('const stoneDrop = creditStoneDrop(st);'));assert.ok(source.includes('stoneDropHtml(stoneDrop)'));
+/* a whole dungeon run (owner 2026-12-27): 100 stones together with the bosses on the way, 50 on top where the bosses alone give 100; only by the last room of a cleared run */
+{ const real=require('./lib_engine_load.cjs')(),long=Array.from({length:12},(_,i)=>'b'+i);c=fixture();c.B.DUNGEONS=Object.assign({long:{rooms:long}},real.DUNGEONS);
+  Object.assign(c.B.DUNGEON_LOOT,real.DUNGEON_LOOT);long.forEach(k=>{c.B.DUNGEON_LOOT[k]=[{}];});
+  const stones=dk=>vm.runInContext('clearStones("'+dk+'")',c),bosses=dk=>c.B.DUNGEONS[dk].rooms.filter(k=>c.B.DUNGEON_LOOT[k]).length*10;
+  for(const dk in real.DUNGEONS)assert.equal(stones(dk)+bosses(dk),100,dk);assert.equal(stones('deadmines'),40);assert.equal(stones('stockade'),50);assert.equal(stones('long'),50);
+  const last=(run,encounter)=>{c.run=run;c.state={encounter};return vm.runInContext('runStones(state)',c);},rooms=real.DUNGEONS.stockade.rooms;
+  assert.equal(last({state:'cleared',dk:'stockade',rooms},'stock_thredd'),50);assert.equal(last({state:'between',dk:'stockade',rooms},'stock_thredd'),0);
+  assert.equal(last({state:'wipe',dk:'stockade',rooms},'stock_thredd'),0);assert.equal(last({state:'cleared',dk:'stockade',rooms},'low'),0);assert.equal(last(null,'low'),0);
+  c.env.roll=0.9;const s=battle('boss',[{key:'ogre',hp:0}]);c.state=s;const get=()=>vm.runInContext('creditStoneDrop(state,50)',c);r=get();assert.equal(r.stones,60);assert.equal(get(),r);assert.equal(c.h.tav.st,70);
+  c.receipt=r;assert.ok(vm.runInContext('stoneDropHtml(receipt)',c).includes('<b>+60</b>, за прохождение 50')); }
+assert.ok(source.includes('const stoneDrop = creditStoneDrop(st, runStones(st));'));assert.ok(source.includes('stoneDropHtml(stoneDrop)'));
 console.log('Stone drop tests passed: combined syntax, original-enemy eligibility, training exclusions, capped probability, existing wallet credit, no rerolls or double grants, actual cleanTav reload normalization, save errors and rendering. Not a full browser gameplay test.');

@@ -42,6 +42,14 @@
   const stoneDropReceipts = new WeakMap();
   const STONE_DROP_CHANCE = 0.01;
   const BOSS_STONES = 10; /* за босса подземелья в каждом походе (владелец 2026-12-24); комната с боссом — та, у которой есть своя добыча */
+  /* За полный проход (владелец 2026-12-27): вместе с обязательными боссами 100 камней, два призыва; где боссы сами дают 100 — ещё 50. Необязательные боссы — сверх этого. */
+  const RUN_STONES = 100, LONG_RUN_STONES = 50;
+  function clearStones(dk) {
+    const bosses = B.DUNGEONS[dk].rooms.filter(function (k) { return B.DUNGEON_LOOT[k]; }).length * BOSS_STONES;
+    return bosses < RUN_STONES ? RUN_STONES - bosses : LONG_RUN_STONES;
+  }
+  /* Камни за поход, который закончила эта победа; гибель и выход их не дают. */
+  function runStones(state) { return run && run.state === 'cleared' && run.rooms[run.rooms.length - 1] === state.encounter ? clearStones(run.dk) : 0; }
   function rollStoneDrop(state, random) {
     random = random || Math.random;
     if (!state || state.test || state.result !== 'win' || /^tutorial/.test(state.encounter || '')) return 0;
@@ -55,12 +63,12 @@
     const roll = random();
     return Number.isFinite(roll) && roll >= 0 && roll < 1 - Math.pow(1 - STONE_DROP_CHANCE, killed) ? 1 : 0;
   }
-  function creditStoneDrop(state) {
+  function creditStoneDrop(state, forRun) {
     if (!state || state.test || state.result !== 'win' || !S.hero) return null;
     if (stoneDropReceipts.has(state)) return stoneDropReceipts.get(state);
-    const receipt = { stones: 0, saved: true, failed: false };
+    const receipt = { stones: 0, run: forRun || 0, saved: true, failed: false };
     stoneDropReceipts.set(state, receipt);
-    const amount = rollStoneDrop(state) + (B.DUNGEON_LOOT[state.encounter] ? BOSS_STONES : 0);
+    const amount = rollStoneDrop(state) + (B.DUNGEON_LOOT[state.encounter] ? BOSS_STONES : 0) + receipt.run;
     if (!amount) return receipt;
     const wallet = tavOf();
     if (!wallet || !Number.isSafeInteger(wallet.st) || wallet.st < 0 || !Number.isSafeInteger(wallet.st + amount)) { receipt.failed = true; return receipt; }
@@ -72,7 +80,7 @@
     if (!receipt) return '';
     if (receipt.failed) return '<p role="alert">Не удалось зачислить выпавший камень призыва.</p>';
     if (!receipt.stones) return '';
-    return '<span>Камни призыва: <b>+' + receipt.stones + '</b></span>' + (receipt.saved ? '' : '<p role="alert">Не удалось сохранить камни. Не закрывайте вкладку до успешного сохранения.</p>');
+    return '<span>Камни призыва: <b>+' + receipt.stones + '</b>' + (receipt.run ? ', за прохождение ' + receipt.run : '') + '</span>' + (receipt.saved ? '' : '<p role="alert">Не удалось сохранить камни. Не закрывайте вкладку до успешного сохранения.</p>');
   }
   /* dungeon — итог комнаты подземелья (settleDungeonRoom): за босса — деньги Classic (LOOT-03), за остальных врагов комнаты — как в обычном бою, монеты Classic каждого (LOOT-04). */
   function creditBattleCoins(state, dungeon) {
@@ -165,7 +173,7 @@
     if (typeof settleFightCharges === 'function' && settleFightCharges(st)) { try { save(); } catch (_) {} }
     const battleCoins = creditBattleCoins(st, dungeonRoom);
     const worldDrop = creditWorldDrop(st);
-    const stoneDrop = creditStoneDrop(st);
+    const stoneDrop = creditStoneDrop(st, runStones(st));
     rareWon(st);
     const aliveN = st.heroes.filter(function (h) { return h.hp > 0; }).length;
     const tip = win ? null : defeatTip(st);
