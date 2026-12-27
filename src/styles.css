@@ -397,13 +397,13 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
   .skillbar { left: 2cqw; right: 2cqw; transform: none; width: auto; bottom: calc(1.4 * var(--u)); justify-content: center; flex-wrap: nowrap; }
   .journal { display: flex; flex-direction: column; }
   #fsb { top: calc(env(safe-area-inset-top, 0px) + 6px); bottom: auto; }
-  body:has(#prep:not([hidden])) #fsb { display: none; } /* на «Отряде» его место занимают вкладки */
+  [data-screen="party"] #fsb { display: none; } /* на «Отряде» его место занимают вкладки */
   body.navon #fsb { bottom: auto; }
-  body:has(#battle:not([hidden])) #fsb { display: none; }
+  [data-screen="battle"] #fsb { display: none; }
 }
 @media (orientation: portrait) and (max-height: 620px) { .res .btns > .btn:not(#rdetour) { flex-basis: 28%; font-size: 14px; } }
 @media (orientation: landscape) { .res { width: min(100% - 12px, 680px); } .res .btns > :is(button, #rdetour) { flex: 1 1 18%; } .res .btns > .go { flex: 1 0 auto; white-space: nowrap; } }
-body:has(#battle:not([hidden]) :is(#result, #card):not([hidden])) #fsb { display: none; }
+[data-screen="battle"][data-fight-over] #fsb { display: none; }
 #fsb { position: fixed; right: max(6px, env(safe-area-inset-right)); bottom: max(6px, env(safe-area-inset-bottom)); z-index: 70; width: 44px; height: 44px; padding: 0; }
 body.navon .wrap { padding-bottom: 78px; }
 .cg { color: var(--coin-g); font-weight: 700; } .cs { color: var(--coin-s); font-weight: 700; } .cm { color: var(--coin-c); font-weight: 700; }
@@ -506,7 +506,7 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 }
 :root { --c-dummy: #4caf50; } .qn.pol .mk { border-color: #7fd1ff; color: #7fd1ff; overflow: hidden; } .qn.pol .mk img { width: 100%; height: 100%; display: block; } .prow { display: flex; flex-wrap: wrap; gap: 6px; } .pchip { border: 1px solid #8a7a5a; background: #2b2216; color: #f3e9d0; border-radius: 16px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; } .pchip[aria-pressed="true"] { background: #c9a24f; color: #1c140a; border-color: #ffd75e; font-weight: 700; } .phist { margin: 0; padding-left: 18px; font-size: 13px; display: grid; gap: 6px; } .ptab { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 8px 0; } .ptab th, .ptab td { padding: 5px 5px; text-align: right; border-bottom: 1px solid #5b4a2a; } .ptab th:first-child, .ptab td:first-child { text-align: left; } .ptab .up { color: #7fe08a; } .ptab .dn { color: #ff8a7a; } .pnote { font-size: 13px; margin: 4px 0; } .pchart { width: 100%; height: auto; margin: 6px 0; background: #1b140c; border-radius: 8px; } .pscroll { overflow-x: auto; } .ptab td:first-child { white-space: nowrap; } .ptab th { white-space: nowrap; font-size: 12px; } .pleg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; margin: 2px 0 8px; } .pleg i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; } .pasbox { margin-left: auto; align-self: center; display: flex; padding: .6cqw; border: .3cqw solid #5b4a2a; border-radius: 1.2cqw; background: rgba(10,8,4,.45); } .ab.pass { opacity: .6; filter: grayscale(.55); border-style: dotted; border-color: #6e6048; cursor: default; } .ab.racial { opacity: .85; filter: none; border-style: solid; cursor: pointer; } .ab.racial::after { content: "раса"; } .ab.racial.oncd { opacity: .45; filter: grayscale(.6); } .ab.pass::after { content: "пассив"; position: absolute; left: 0; right: 0; bottom: .08em; text-align: center; font-size: .30em; line-height: 1; font-weight: 700; color: #cbbf9d; text-shadow: 0 1px 2px #000; }
 .ab.auto::after { content: "авто"; position: absolute; left: 0; right: 0; bottom: .08em; text-align: center; font-size: .34em; line-height: 1; font-weight: 700; color: #ffd75e; text-shadow: 0 1px 2px #000; }
-html:has(body.navon) { overscroll-behavior: none; }
+html:is([data-screen="world"], [data-screen="party"]) { overscroll-behavior: none; }
   #tavsheet { justify-content: center; align-items: center; }
   #tavsheet .qs-in { width: min(500px, 94vw); max-height: 88dvh; overflow-y: auto; padding: 14px; position: relative; }
   .tav-h { margin: 2px 0 4px; }
@@ -851,7 +851,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 /* ===== v3: адаптивная вёрстка (экраны создания, выбора героя и окна) ===== */
 html { overflow-x: hidden; overscroll-behavior-x: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 /* создание и выбор героя: экран ровно по высоте, страница не прокручивается и не дёргается, прокручивается только середина */
-body:has(#create:not([hidden])), body:has(#select:not([hidden])) { position: fixed; inset: 0; width: 100%; overflow: hidden; overscroll-behavior: none; }
+[data-screen="create"] body, [data-screen="select"] body { position: fixed; inset: 0; width: 100%; overflow: hidden; overscroll-behavior: none; }
 #create:not([hidden]), #select:not([hidden]) { height: 100vh; height: 100dvh; display: flex; flex-direction: column; box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); }
 #create .wrap, #select .wrap { width: 100%; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-top: 8px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 #create .cr, #select .sel { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; align-content: start; align-items: start; }

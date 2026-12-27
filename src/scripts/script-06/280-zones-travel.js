@@ -44,6 +44,7 @@
     if (cx == null) return;
     sc.scrollLeft = cx / 100 * sc.scrollWidth - sc.clientWidth / 2;
     sc.scrollTop = cy / 100 * sc.scrollHeight - sc.clientHeight / 2;
+    if (S.walk && S.walk.fit) S.walk.fit();
   }
   function mapZoomCenter() { const sc = $('mapsc'); return { x: (sc.scrollLeft + sc.clientWidth / 2) / (sc.scrollWidth || 1) * 100, y: (sc.scrollTop + sc.clientHeight / 2) / (sc.scrollHeight || 1) * 100 }; }
   function mapZoomZone(Z) {
@@ -52,14 +53,26 @@
     const p = S.hero && heroZone() === Z ? mePos() : { x: 50, y: 50 };
     mapZoomApply(p.x, p.y); requestAnimationFrame(function () { mapZoomApply(p.x, p.y); });
   }
-  /* Держать героя (#me) в центре окна, пока идёт путь и игрок не тянет карту сам. */
-  function mapFollowHero() {
-    const sc = $('mapsc'), me = $('me');
-    if (!S.walk || !mapFollow || !sc || !me || (sc.scrollWidth <= sc.clientWidth && sc.scrollHeight <= sc.clientHeight)) return; /* камере есть куда ехать */
-    const a = sc.getBoundingClientRect(), b = me.getBoundingClientRect();
-    sc.scrollLeft += (b.left + b.width / 2) - (a.left + a.width / 2);
-    sc.scrollTop += (b.top + b.height / 2) - (a.top + a.height / 2);
-    requestAnimationFrame(mapFollowHero);
+  /* Герой (#me) идёт по точкам way ({ x, y } в долях карты, offset — доля пути) через translate, а камера держит его в центре окна, пока игрок не тянет
+     карту сам. Место берётся из хода анимации: ни идущий герой, ни камера не заставляют браузер считать раскладку карты на каждом кадре. Размеры карты
+     и окна меряются в начале и когда они сменились (fit: масштаб, поворот телефона). */
+  function mapWalk(me, way, ms) {
+    const sc = $('mapsc'), map = $('map'), a = way[0]; let size = null;
+    const frames = function () {
+      size = { w: map.clientWidth, h: map.clientHeight, sw: sc.clientWidth, sh: sc.clientHeight };
+      return way.map(function (p) { return { translate: (p.x - a.x) / 100 * size.w + 'px ' + (p.y - a.y) / 100 * size.h + 'px', offset: p.offset }; });
+    };
+    me.style.left = a.x + '%'; me.style.top = a.y + '%';
+    const an = me.animate(frames(), { duration: ms, easing: 'linear', fill: 'forwards' }), walk = S.walk;
+    walk.fit = function () { if (map.clientWidth !== size.w || map.clientHeight !== size.h || sc.clientWidth !== size.sw || sc.clientHeight !== size.sh) an.effect.setKeyframes(frames()); };
+    const follow = function () {
+      if (S.walk !== walk || !mapFollow) return;
+      const t = an.effect.getComputedTiming().progress || 0, i = Math.max(1, way.findIndex(function (p) { return p.offset >= t; })), p = way[i - 1], q = way[i], k = q.offset > p.offset ? (t - p.offset) / (q.offset - p.offset) : 1;
+      if (size.w > size.sw || size.h > size.sh) { sc.scrollLeft = (p.x + (q.x - p.x) * k) / 100 * size.w - size.sw / 2; sc.scrollTop = (p.y + (q.y - p.y) * k) / 100 * size.h - size.sh / 2; }
+      requestAnimationFrame(follow);
+    };
+    requestAnimationFrame(follow);
+    return an;
   }
   function mapZoomButtons() {
     return '<div class="mzb" role="group" aria-label="Масштаб карты"><button type="button" class="btn" data-mz="1" aria-label="Приблизить"' + (mapZoomLv >= MAP_ZOOMS.length - 1 ? ' disabled' : '') + '>' + signIcon('plus') + '</button><button type="button" class="btn" data-mz="-1" aria-label="Отдалить"' + (!mapZoomLv ? ' disabled' : '') + '>' + signIcon('minus') + '</button><button type="button" class="btn" data-mz="0" aria-label="К герою">' + signIcon('here') + '</button></div>';
@@ -75,7 +88,7 @@
     const sc = $('mapsc'); let d = null, dragEnd = 0;
     ['pointerdown', 'wheel'].forEach(function (t) { sc.addEventListener(t, function () { mapFollow = false; }, { passive: true }); }); /* свой осмотр останавливает камеру */
     /* Телефон повернули или окно сменило размер: пока игрок не сдвинул карту сам, герой снова в центре. */
-    if (typeof ResizeObserver === 'function') new ResizeObserver(function () { if (mapFollow && !S.walk && sc.clientWidth) mapZoomStep(0); }).observe(sc);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(function () { if (S.walk && S.walk.fit) S.walk.fit(); if (mapFollow && !S.walk && sc.clientWidth) mapZoomStep(0); }).observe(sc);
     /* Колесо мыши: шаг масштаба, место под курсором остаётся под ним. */
     let wheelAt = 0;
     sc.addEventListener('wheel', function (e) {
@@ -238,7 +251,7 @@
     const me = $('me'); if (me) me.classList.add('mw');
     window.scrollTo(0, 0);
     let run2 = 0, an = null;
-    const kf = cut.map(function (p, i) { if (i) run2 += pdist(cut[i - 1], p); return { left: p.x + '%', top: p.y + '%', offset: Math.min(1, run2 / goal) }; });
+    const kf = cut.map(function (p, i) { if (i) run2 += pdist(cut[i - 1], p); return { x: p.x, y: p.y, offset: Math.min(1, run2 / goal) }; });
     kf[kf.length - 1].offset = 1;
     const fin = function () {
       if (!S.walk) return;
@@ -249,7 +262,7 @@
     };
     S.walk = { skip: function () { if (S.trip) S.trip.skip = true; fin(); } }; barAhead();
     if (hurry) { fin(); return; }
-    if (me && me.animate && !tp.still) { an = me.animate(kf, { duration: ms, easing: 'linear', fill: 'forwards' }); an.onfinish = fin; requestAnimationFrame(mapFollowHero); }
+    if (me && me.animate && !tp.still) { an = mapWalk(me, kf, ms); an.onfinish = fin; }
     else setTimeout(fin, tp.still ? 1500 : 300);
   }
   /* Путь между зонами пешком (владелец 2026-12-23): по переходам LINKS (src/quests/zone-links.json) — кратчайший в ярдах.

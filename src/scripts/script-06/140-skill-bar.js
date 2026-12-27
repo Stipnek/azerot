@@ -75,40 +75,58 @@
     barPre = keys.map(function (k, i) {
       const probe = barProbe(args[i]); if (!probe) return null;
       const spec = probe.spec || 'none'; /* до специализации — учебный набор */
-      return { k: k, spec: spec, rec: barEnsure(k, spec, probe, args[i]) };
-    }); barJobs = {};
+      const ready = k === 'me' || barFits((barStore()[k] || {})[spec], barSkills(probe)); /* на экране панель только своего героя: спутники не задерживают начало боя */
+      return { k: k, spec: spec, probe: probe, arg: args[i], rec: ready ? barEnsure(k, spec, probe, args[i]) : null };
+    });
+    const later = {}; barPre.forEach(function (m) { if (m && !m.rec) { const key = JSON.stringify(m.arg); if (barJobs[key]) later[key] = barJobs[key]; } }); barJobs = later;
+  }
+  function barLate(m) { if (!m.rec) m.rec = barEnsure(m.k, m.spec, m.probe, m.arg); return m.rec; }
+  /* Панели спутников нового состава — уже в бою, по 4 мс между кадрами: у просчёта свой бой и своё зерно, идущего он не касается. Не успел до конца боя — досчитает barFinish. */
+  function barCompanions() {
+    const wait = Object.keys(barMap).map(function (id) { return barMap[id]; }).filter(function (m) { return !m.rec; }), mine = st; if (!wait.length) return;
+    const slice = function () {
+      if (st !== mine) return;
+      const until = performance.now() + 4;
+      do { if (wait[0].rec || barJobStep(barJob(wait[0].arg))) barLate(wait.shift()); } while (wait.length && performance.now() < until);
+      if (wait.length) setTimeout(slice, 24); else barJobs = {};
+    };
+    setTimeout(slice, 900); /* бой уже на экране */
   }
   function barBegin() {
     barMap = {}; barUse = {}; barSit = {};
     if (!S.hero || !st || !barPre) return;
     st.heroes.forEach(function (u, i) {
-      const pre = barPre[i]; if (u.dummy || u.pet || !pre || !pre.rec) return;
+      const pre = barPre[i]; if (u.dummy || u.pet || !pre) return;
       barMap[u.id] = pre;
     });
+    barCompanions();
   }
   function barCount(evs) {
     evs.forEach(function (e) {
       if (e.t !== 'skill' || !barMap[e.src]) return;
       const c = barUse[e.src] || (barUse[e.src] = {}); c[e.skill] = (c[e.skill] || 0) + 1;
-      if (barMap[e.src].rec.bar.indexOf(e.skill) === -1) barSit[e.src] = [{ id: e.skill, at: st.actions }].concat((barSit[e.src] || []).filter(function (x) { return x.id !== e.skill; })).slice(0, BAR_FLOAT);
+      if (barMap[e.src].rec && barMap[e.src].rec.bar.indexOf(e.skill) === -1) barSit[e.src] = [{ id: e.skill, at: st.actions }].concat((barSit[e.src] || []).filter(function (x) { return x.id !== e.skill; })).slice(0, BAR_FLOAT);
     });
   }
   function barFinish() {
     if (!S.hero || !st || st.test) return;
     let changed = false;
-    st.heroes.forEach(function (u) { const m = barMap[u.id]; if (!m) return; barUpdate(m.rec, barSkills(u), barUse[u.id] || {}); changed = true; });
+    st.heroes.forEach(function (u) { const m = barMap[u.id]; if (!m) return; barUpdate(barLate(m), barSkills(u), barUse[u.id] || {}); changed = true; });
     if (changed) save();
   }
   function barIds(u) {
-    const m = barMap[u.id]; if (!m) return u.skills;
+    const m = barMap[u.id]; if (!m || !m.rec) return u.skills;
     const out = m.rec.bar.filter(function (id) { return u.skills.indexOf(id) !== -1; });
     return out.concat((barSit[u.id] || []).map(function (x) { return x.id; }).filter(function (id) { return out.indexOf(id) === -1; }));
+  }
+  function barFade(u, el) {
+    (barSit[u.id] || []).forEach(function (x) { const c = el.querySelector('.abrow .ab[data-sk="' + x.id + '"]'); if (c) { c.classList.add('sit'); c.style.setProperty('--sit-age', String(Math.min(1, Math.max(0, (st.actions - x.at) / (12 * B.ROUND_SEC / B.TURN_SEC))))); } });
   }
   function barDecorate(u, el) {
     const m = barMap[u.id]; if (!m) return;
     const row = el.querySelector('.abrow'); if (!row) return;
     const fl = barSit[u.id] || [];
-    fl.forEach(function (x) { const c = row.querySelector('.ab[data-sk="' + x.id + '"]'); if (c) { c.classList.add('sit'); c.style.setProperty('--sit-age', String(Math.min(1, Math.max(0, (st.actions - x.at) / (12 * B.ROUND_SEC / B.TURN_SEC))))); } });
+    barFade(u, el);
     for (let i = fl.length; i < BAR_FLOAT; i++) row.insertAdjacentHTML('beforeend', '<div class="ab sit empty" aria-hidden="true"></div>');
     const first = row.querySelector('.ab.sit'); if (first) first.classList.add('sit1');
   }
@@ -143,7 +161,7 @@
   function renderSkillBar() {
     if (st.over && playing) return; /* расчёт кончился раньше показа: панель гаснет с последним ударом */
     const u = meHero(), el = $('skillbar'); /* живой бой: панель всегда главного героя */
-    if (st.over || !u || u.dummy) { el.innerHTML = ''; return; }
+    if (st.over || !u || u.dummy) { el.innerHTML = ''; el.barKey = null; return; }
     barUid = u.id;
     let pr = '';
     let h = '<div class="wico" title="' + esc(u.name) + '" style="--tc: var(--c-' + u.cls + ')"><span aria-hidden="true">' + unitBadge(u) + '</span>' + (u.maxCp ? '<i>' + '●'.repeat(u.cp) + '○'.repeat(u.maxCp - u.cp) + '</i>' : '') + '</div>';
@@ -158,6 +176,10 @@
     }).join('');
     const pss = integratedUnitPassives(u).concat(u.racePassive ? [u.racePassive] : []);
     if (barMap[u.id]) pr = ''; else if (!pss.length && !u.racial) pr = '<div class="pasrow" aria-hidden="true" style="visibility:hidden"><div class="pasbox"><div class="ab pass"><span>•</span></div></div></div>'; else pr = '<div class="pasrow"><div class="pasbox">' + pss.map(function (ps, i) { return '<div class="ab pass" data-sk="passive:' + i + '" title="' + esc(ps.name) + '"><span aria-hidden="true">' + wowIcon(ps) + '</span></div>'; }).join('') + (u.racial ? '<div class="ab pass racial' + ((u.cd[u.racial] || 0) ? ' oncd' : '') + '" data-sk="racial" title="' + esc(B.SKILLS[u.racial].name) + '"><span aria-hidden="true">' + wowIcon(B.SKILLS[u.racial]) + '</span></div>' : '') + '</div></div>';
+    /* Панель зовут несколько раз в секунду, и чаще всего в ней ничего не изменилось: тогда меняется только затухание плавающих ячеек и гаснет вспышка применённого. */
+    const key = [pr, h, barSoon, (barSit[u.id] || []).map(function (x) { return x.id; }), !!st.questPull].join('\n');
+    if (el.barKey === key && el.querySelector('.abrow')) { el.querySelectorAll('.used').forEach(function (c) { c.classList.remove('used'); }); barFade(u, el); renderPull(); return; }
+    el.barKey = key;
     const next = document.createElement('div'); next.innerHTML = pr + '<div class="abrow">' + h + '</div>';
     barDecorate(u, next); const rw = next.querySelector('.abrow'); if (st.questPull) { rw.classList.add('has-pull'); rw.insertAdjacentHTML('beforeend', '<div class="ab pullc" id="pull" role="button" tabindex="0"><span aria-hidden="true">' + wowIcon({ azIconKey: 'skill:roar', name: 'Пулл' }) + '</span><b class="pull-lb">Пулл</b><span class="az-tint"></span></div>'); }
     const soon = barSoon && rw.querySelector('.ab[data-sk="' + barSoon + '"]'); if (soon) soon.classList.add('pre');

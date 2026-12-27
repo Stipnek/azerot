@@ -165,7 +165,7 @@ function renderCreate() {
     window.AzerothAudio.menu();
     CR.race = 'human'; CR.cls = 'warrior'; CR.gender = 'male'; CR.look = 'male-1'; CR.name = ''; CR.step = 0;
     $('cr-name').value = ''; $('cr-msg').textContent = '';
-    navOff(); $('prep').hidden = true; $('battle').hidden = true; $('select').hidden = true; $('create').hidden = false;
+    navOff(); $('prep').hidden = true; $('battle').hidden = true; $('select').hidden = true; $('create').hidden = false; screenIs('create');
     renderCreate(); window.scrollTo(0, 0);
   }
   function curChar() { return S.chars.find(function (c) { return c.id === S.cur; }) || null; }
@@ -201,7 +201,7 @@ function renderCreate() {
     if (c && !own) startCrGallery(c.race,c.cls,'sel-stage');
   }
   function closeDel() { $('sel-delbox').hidden = true; $('del-in').value = ''; $('del-yes').disabled = true; }
-  function showSelect() { window.AzerothAudio.menu(); navOff(); $('create').hidden = true; $('battle').hidden = true; $('prep').hidden = true; $('select').hidden = false; closeDel(); renderSelect(); window.scrollTo(0, 0); }
+  function showSelect() { window.AzerothAudio.menu(); navOff(); $('create').hidden = true; $('battle').hidden = true; $('prep').hidden = true; $('select').hidden = false; screenIs('select'); closeDel(); renderSelect(); window.scrollTo(0, 0); }
   function enterWorld() {
     const c = curChar(); if (!c || window.AzerothAudio.isEntering()) return;
     window.AzerothAudio.enter(c.zone || 'elwynn', function () { enterWorldReady(c); });

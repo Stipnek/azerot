@@ -58,16 +58,28 @@
   function isMelee(u) { return u.side === 'enemy' ? u.ai !== 'mystic' : (u.role === 'tank' || isMeleeHero(u)); }
   function heroRank(h) { return h.role === 'tank' ? 0 : (isMeleeHero(h) ? 1 : (h.role === 'dd' ? 2 : 3)); }
   /* Замеры в бою: замер вперемешку с записью заставляет браузер заново считать всю страницу. Сцена меряется, когда меняется её размер (placesOff),
-     фигурка — один раз, пока стоит; пока идёт (goes: выпад, «Сближение», за спину) или сцена дрожит — раз в кадр. */
-  let stageAt = null;
+     фигурка — один раз, пока стоит; пока идёт (goes: выпад, «Сближение», за спину) или сцена дрожит — раз в кадр, в самом его начале, до записей (placesNow
+     из такта боя, 170): весь кадр пользуется этим местом. beat — время этого кадра, 0 — бой не идёт. */
+  let stageAt = null, beat = 0, beatWas = 0;
   function stageRect() { return stageAt || (stageAt = $('stage').getBoundingClientRect()); }
   function stageNow() { return (stageAt = $('stage').getBoundingClientRect()); } /* вместе с фигуркой: страница могла прокрутиться */
   function placesOff() { stageAt = null; Object.keys(toks).forEach(function (id) { toks[id].place = null; }); }
-  function goes(t, ms) { t.goes = Math.max(t.goes || 0, performance.now() + ms + 50); t.place = null; }
+  function goes(t, ms) {
+    t.place = ms && beat && (placeStill(t) || t.place && t.place.beat === beat) ? Object.assign({}, t.place, { still: false, beat: beat }) : null; /* движение только начинается: до следующего кадра фигурка там же */
+    t.goes = Math.max(t.goes || 0, performance.now() + ms + 50);
+  }
   function place(t) {
-    const now = performance.now(), p = t.place; if (p && (p.still && p.at >= (t.goes || 0) || now - p.at < 12)) return p;
-    const f = stageNow(), c = t.tc.getBoundingClientRect(), e = t.el.getBoundingClientRect();
-    return (t.place = { at: now, still: !$('tokens').style.translate, x: c.left - f.left + c.width / 2, y: c.top - f.top + c.height / 2, r: c.width / 2, topX: e.left - f.left + e.width / 2, top: e.top - f.top - 3 });
+    const p = t.place; t.asked = beat; return p && (placeStill(t) || (beat ? p.beat === beat : performance.now() - p.at < 12)) ? p : placeTake(t, stageNow());
+  }
+  function placeTake(t, f) {
+    const now = performance.now(), c = t.tc.getBoundingClientRect(), e = t.el.getBoundingClientRect();
+    return (t.place = { at: now, beat: beat, still: !$('tokens').style.translate, x: c.left - f.left + c.width / 2, y: c.top - f.top + c.height / 2, r: c.width / 2, topX: e.left - f.left + e.width / 2, top: e.top - f.top - 3 });
+  }
+  function placeStill(t) { return !!t.place && t.place.still && t.place.at >= (t.goes || 0); }
+  /* Идущая фигурка, чьё место спрашивали в прошлом кадре (над ней эффект или цифра): остальных мерить незачем. */
+  function placesNow(frame) {
+    if (beat === frame) return; beatWas = beat; beat = frame; let f = null;
+    Object.keys(toks).forEach(function (id) { const t = toks[id]; if (t.asked === beatWas && !placeStill(t)) placeTake(t, f || (f = stageNow())); });
   }
   function center(t) { const p = place(t); return { x: p.x, y: p.y }; }
   function topPoint(t) { const p = place(t); return { x: p.topX, y: p.top }; }
@@ -163,7 +175,7 @@ const SPR = {};
   }
   function buildTokens() {
     spreadPair();
-    toks = {}; stageAt = null; hpHeld = {}; aimId = seen = null; tokDirty = false; $('cast').hidden = true; fxClear(); soundClear(); soundWarm();
+    toks = {}; stageAt = null; beat = 0; hpHeld = {}; aimId = seen = null; tokDirty = false; $('cast').hidden = true; fxClear(); soundClear(); soundWarm();
     const hs = st.heroes.slice().sort(function (a, b) { return heroRank(a) - heroRank(b); });
     $('tokens').innerHTML = hs.map(function (h, i) { return tokHtml(h, heroPos(i)); }).join('') + st.pets.map(function (p) { return tokHtml(p, petPos(hs, p)); }).join('') + st.enemies.map(function (e, i) { return e.ghost ? '<div id="t-' + e.id + '" hidden><i class="tc"></i></div>' : tokHtml(e, foePos(foeSlotOf(e, i))); }).join('');
     st.heroes.concat(st.pets, st.enemies).forEach(bindTok);
@@ -252,7 +264,8 @@ const SPR = {};
       fill(t.hp, p / 100); if (t.hpAt !== p) { t.hpAt = p; t.hp.style.setProperty('--hp-color', hpColor(p / 100)); }
       t.el.classList.toggle('low', p > 0 && p <= 20);
       const sh = efsOf(u).find(function (f) { return f.kind === 'shield'; });
-      fill(t.sh, sh ? Math.min(100 - p, sh.amt / u.maxHp * 100) / 100 : 0, p);
+      const share = sh ? Math.min(100 - p, sh.amt / u.maxHp * 100) / 100 : 0, when = performance.now(); if (share) t.shOn = when; const none = !(when - t.shOn < 400); if (t.shNone !== none) { t.shNone = none; t.sh.style.transition = none ? 'none' : ''; } /* щита нет: край пустой полосы переставляется без движения */
+      fill(t.sh, share, p);
       if (t.mp) fill(t.mp, Math.max(0, u.mana / u.maxMana));
       if (t.rp) { const value = Math.max(0, Math.min(u.maxRage, Number.isFinite(u.rage) ? u.rage : 0)); meter(t.rp, value, u.maxRage, 'Ярость ' + Math.floor(value) + ' / ' + u.maxRage + ' — накапливается от ударов, расходуется умениями'); }
       if (t.ep) { const value = Math.max(0, Math.min(u.maxEnergy, Number.isFinite(u.energy) ? u.energy : 0)); meter(t.ep, value, u.maxEnergy, 'Энергия ' + Math.floor(value) + ' / ' + u.maxEnergy + ' — тратится на умения'); }

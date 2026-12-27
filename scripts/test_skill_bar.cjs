@@ -11,7 +11,7 @@ const a = src.indexOf('/* SLICE1_SKILL_BAR_BEGIN'), z = src.indexOf('/* SLICE1_S
 assert.ok(a > 0 && z > a, 'skill bar block present');
 const code = src.slice(a, z) + src.slice(z).split('\n').slice(1).join('\n').split('  function renderSkillBar()')[0];
 const ctx = vm.createContext({ B, S: { hero: null }, save() {}, st: null, console });
-vm.runInContext(code + '\nthis.api={barUpdate,barRank,cleanSkillBars,BAR_SIZE,BAR_HIST};', ctx);
+vm.runInContext(code + '\nthis.api={barUpdate,barRank,cleanSkillBars,barSimSteps,BAR_SIZE,BAR_HIST};', ctx);
 const { barUpdate, barRank, cleanSkillBars, BAR_SIZE, BAR_HIST } = ctx.api;
 assert.equal(BAR_SIZE, 6); assert.equal(BAR_HIST, 10);
 const ids = ['heroicstrike', 'rend', 'thunder', 'hamstring', 'sunder', 'overpower', 'cleave', 'execute'];
@@ -37,4 +37,14 @@ assert.ok(!r.bar.includes('rend') && r.bar.includes('cleave') && r.bar.length ==
 const clean = cleanSkillBars({ me: { arms: { sig: 's', bar: ['rend', 'rend', 'nope', 1, 'thunder'], hist: [{ rend: 2, nope: 3, thunder: -1, sunder: 1.5 }, 'x'] } }, bad: 5, g1: { prot: { sig: 1 } } });
 assert.deepEqual(JSON.parse(JSON.stringify(clean)), { me: { arms: { sig: 's', bar: ['rend', 'thunder'], hist: [{ rend: 2 }] } } });
 assert.deepEqual(JSON.parse(JSON.stringify(cleanSkillBars(null))), {});
+// The bars of the companions are reckoned while the first fight goes on (barCompanions): a trial battle between its steps changes nothing in either of them.
+const fighter = (cls, spec, more) => Object.assign({ cls, spec, level: 25, race: 'human' }, more || {});
+const real = (between) => { const s = B.createBattle({ party: [fighter('mage', 'fire', { main: true }), fighter('warrior', 'prot'), fighter('priest', 'holy')], main: 'mage', level: 25, encounter: 'stock_hall', seed: 777 }), out = []; let n = 0;
+  while (!s.over && n++ < 4000) { out.push(B.step(s)); between(); } return JSON.stringify([out, s.heroes.map(h => h.hp), s.log]); };
+const trial = arg => ctx.api.barSimSteps(arg), whole = arg => { const g = trial(arg); let r; do r = g.next(); while (!r.done); return JSON.stringify(r.value); };
+const alone = real(() => {}); assert.ok(alone.length > 20000, 'a fight of some length');
+for (const arg of [fighter('warrior', 'prot'), fighter('priest', 'holy'), fighter('hunter', 'bm', { pet: 'wolf' })]) {
+  const g = trial(arg); let r = { done: false }; assert.equal(real(() => { for (let i = 0; i < 9 && !r.done; i++) r = g.next(); }), alone, 'the fight is the same beside a trial of ' + arg.cls);
+  while (!r.done) r = g.next(); assert.equal(JSON.stringify(r.value), whole(arg), 'the trial is the same beside a fight: ' + arg.cls); assert.ok(Object.keys(r.value).length > 1);
+}
 console.log('Skill bar rules passed: 6 by use, +20% to replace in place, last 10 battles, unknown skills drop, save cleaning.');
