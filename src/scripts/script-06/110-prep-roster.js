@@ -64,13 +64,13 @@
       } else if (i < cap) sh += '<button type="button" class="slot ui-card empty" data-empty-slot="'+i+'" aria-label="Добавить спутника"><span class="si">+</span><span class="sl">Добавить</span></button>';
       else sh += '<div class="slot ui-card lock" aria-hidden="true"><span class="si">' + gameIcon('lock') + '</span><span class="sl">лимит</span></div>';
     }
-    $('slots').innerHTML = sh; if (typeof renderFightCharges === 'function') renderFightCharges();
-    $('pt-card').innerHTML = heroCard(S.ptSel); vitalsRefresh($('prep'));
+    MOTION.patch($('slots'), sh); if (typeof renderFightCharges === 'function') renderFightCharges();
+    MOTION.patch($('pt-card'), heroCard(S.ptSel)); vitalsRefresh($('prep'));
     /* фильтры */
     const F = S.ptF || (S.ptF = { role: 'all', cls: 'all', sort: 'rar' });
-    $('pt-flt').innerHTML = PT_ROLES.map(function (r) { return '<button class="ui-tab" data-flt="' + r[0] + '" aria-pressed="' + (F.role === r[0]) + '">' + r[1] + '</button>'; }).join('') +
+    MOTION.patch($('pt-flt'), PT_ROLES.map(function (r) { return '<button class="ui-tab" data-flt="' + r[0] + '" aria-pressed="' + (F.role === r[0]) + '">' + r[1] + '</button>'; }).join('') +
       '<select id="pt-cls" aria-label="Класс"><option value="all">Все классы</option>' + Object.keys(B.CLASSES).map(function (k) { return '<option value="' + k + '"' + (F.cls === k ? ' selected' : '') + '>' + esc(B.CLASSES[k].name) + '</option>'; }).join('') + '</select>' +
-      '<select id="pt-sort" aria-label="Сортировка">' + PT_SORT.map(function (o) { return '<option value="' + o[0] + '"' + (F.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
+      '<select id="pt-sort" aria-label="Сортировка">' + PT_SORT.map(function (o) { return '<option value="' + o[0] + '"' + (F.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>');
     /* сетка ростера */
     let ks = rosterKeys().filter(function (k) { if (!clsOf(k)) return false; if (F.cls !== 'all' && clsOf(k) !== F.cls) return false; if (F.role !== 'all' && B.specOf(clsOf(k), specKey(k)).role !== F.role) return false; return true; });
     const rr = function (k) { const g = tavRec(k); return g ? tavTier(g) : 0; };
@@ -81,7 +81,7 @@
     const pg = ks.slice(S.rosPage * per, S.rosPage * per + per);
     const total = rosterKeys().length;
     const mobileScroll=$('roster').scrollLeft,mobileFk=JSON.stringify(F);
-    $('roster').innerHTML = catalogHTML(F);
+    MOTION.patch($('roster'), catalogHTML(F));
     $('roster').scrollLeft=$('roster').dataset.filter===mobileFk?mobileScroll:0;$('roster').dataset.filter=mobileFk;
     $('ros-pager').innerHTML = '';
     /* состав по ролям */
