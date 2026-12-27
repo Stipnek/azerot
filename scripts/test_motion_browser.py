@@ -102,6 +102,9 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300); pg.locator('#map .qn:has(.cnt)').first.click(); pg.wait_for_timeout(300)
     r = pg.evaluate("() => { const t = () => document.querySelector('#qsheet .jd:not([style*=none]) h3, #qsheet [inert] h3').textContent, a = t(); document.getElementById('qclose').click(); return [a, t(), document.querySelectorAll('#qsheet [inert]').length]; }")
     assert r[0] == r[1] and r[2] == 1, r; pg.wait_for_timeout(300); assert pg.locator('#qsheet [inert]').count() == 0 and pg.evaluate("()=>document.getElementById('jd').style.display") == ''
+    # closed and opened again at once: the new page is there, not the fading old one
+    r = pg.evaluate("() => { const go = q => document.querySelector('#journal [data-q=\"' + q + '\"], #map [data-q=\"' + q + '\"]').click(), all = [...new Set([...document.querySelectorAll('#journal [data-q]')].map(e => e.dataset.q))]; go(all[0]); const a = document.querySelector('#jd h3').textContent; document.getElementById('qclose').click(); go(all[1]); return Promise.resolve().then(() => [a !== document.querySelector('#jd h3').textContent, document.getElementById('jd').style.display, document.querySelectorAll('#qsheet [inert]').length]); }")
+    assert r == [True, '', 0], r; pg.locator('#qclose').click(); pg.wait_for_timeout(300)
     # a touch is seen at once, however short
     for name, tab, sel in (('меню', 'map', '#bnav [data-tab="more"]'), ('кнопка', 'more', '#tav-give'), ('флажок', 'more', '#w-more label.chk'), ('вкладка', 'book', '#w-book [data-book-tab="passive"]'), ('карточка', 'book', '#w-book [data-book-skill] >> nth=0'), ('значок карты', 'map', '.wmb')):
         for hold in (0, 80):
