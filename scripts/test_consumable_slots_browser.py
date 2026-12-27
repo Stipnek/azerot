@@ -44,7 +44,7 @@ with sync_playwright() as p:
     enter(hero({})); party(); assert pg.locator('.pt-card:visible .az-con-slot.empty').count() == 6 # food and water after a fight first (186)
     slot(0).click(); assert 'Расходников нет' in bag.inner_text(); bag.locator('.ui-close').click()
     pg.locator('.pt-card:visible [data-prep="consumables"]').scroll_into_view_if_needed(); pg.screenshot(path=str(OUT / 'empty.png'))
-    enter(hero(BAG)); party(); slot(0).click()
+    enter(hero(BAG)); party(); slot(0).click(); settle(pg)
     ids = [int(x.get_attribute('data-con-item')) for x in bag.locator('.az-cb-slot').all()]; red = [int(x.get_attribute('data-con-item')) for x in bag.locator('.az-cb-slot.red').all()]
     assert set(red) == {1710, 4540, 6215, 2953} and ids[-4:] == red and len(ids) == 11, (ids, red) # level 21, bread, gear
     assert bag.locator('.az-cb-count').inner_text() == '11 / 80' and len({round(x.bounding_box()['y']) for x in bag.locator('.az-cb-slot').all()}) == 2, 'the bag of «Экипировка»: 8 cells in a row, only the taken ones'
