@@ -219,7 +219,14 @@
     return book;
   }
   /* power — сила заклинаний и лечения вещей { dmg, heal } (комплект спутника); без неё — голый ранг. */
+  /* Ответ помнится: он зависит только от аргументов, никто его не меняет, а окна торговца, отряда и сумки собирают одного и того же героя десятки раз. */
+  const spellsKnown = new Map();
   function classicSpells(cls, role, level, power) {
+    const key = JSON.stringify([cls, role, level, power]); let known = spellsKnown.get(key);
+    if (known === undefined) { if (spellsKnown.size >= 300) spellsKnown.clear(); known = classicSpellsAt(cls, role, level, power); spellsKnown.set(key, known); }
+    return known;
+  }
+  function classicSpellsAt(cls, role, level, power) {
     const a = CLASSIC_SPELL_ANCHORS[cls]; if (!a) return null;
     const dmg = anchorAt(cls, a.dmg, level, power), heal = a.heal ? anchorAt(cls, a.heal, level, power && power.heal) : null, cost = role === 'heal' && heal ? heal : dmg;
     const manaUnit = cost.gameMana / cost.mana;

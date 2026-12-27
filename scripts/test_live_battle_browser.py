@@ -63,17 +63,21 @@ def check(w, speed, tag):
             pairs.append((c, land, hero[k]))
     assert len(pairs) >= 3, (tag, 'casts with their bars', len(casts), len(hero), cuts)
     zero = statistics.median(b['t'] / 1000 - c['at'] / speed for c, _, b in pairs)  # the page second of the battle second 0
+    first = min(b['t'] / 1000 - c['at'] / speed for c, _, b in pairs)  # the same without lateness: the clock of the battle never runs ahead of the page, a busy page only shows things later
     for c, land, bar in pairs:
         want, got = (land['at'] - c['at']) / speed, (bar['end'] - bar['t']) / 1000
         # frames the machine did not draw (gaps over two frames): the bar may last longer by that time and stop short of full by it; a page that drew them all has 0.2 s and 90%
         stall = sum(max(0, min(z, bar['end'] + 50) - max(a, bar['t'] - 50)) for a, z in w['gaps']) / 1000
-        assert -0.2 < got - want < 0.2 + stall, (tag, 'the bar lasts the cast', c['skill'], round(got, 2), round(want, 2), 'the page stood', round(stall, 2))
+        # a page that stood at the second of the cast draws the bar late, so it is seen for less: forgiven is only the long frame this second fell in and the next one, which draws the bar
+        due = (first + c['at'] / speed) * 1000; stood = [z for a, z in w['gaps'] if a <= due < z or a - 34 <= due <= a]; shown = max(stood, default=due)
+        shown = max([z for a, z in w['gaps'] if abs(a - shown) < 1], default=shown) if stood else due; late = max(0, min(shown, bar['t']) - due) / 1000
+        assert -0.2 - late < got - want < 0.2 + stall, (tag, 'the bar lasts the cast', c['skill'], round(got, 2), round(want, 2), 'the page stood', round(stall, 2))
         assert bar['full'] >= 90 - 100 * stall / want, (tag, 'the bar is full when the spell lands', c['skill'], bar['full'], 'the page stood', round(stall, 2))
     # numbers of direct damage at their seconds
     hits = [e for e in ev if e['t'] == 'dmg' and not e.get('dot') and (e.get('amt') or 0) >= 1]; lost = []
     for e in hits:
         t = zero + e['at'] / speed; stood = sum(z - a for a, z in w['gaps'] if zero < z / 1000 < t + 1.1) / 1000
-        if not any(-0.15 < n['t'] / 1000 - t < 1.1 + stood and abs(n['v'] - e['amt']) <= 1 for n in w['nums']):
+        if not any(first - zero - 0.15 < n['t'] / 1000 - t < 1.1 + stood and abs(n['v'] - e['amt']) <= 1 for n in w['nums']):
             lost.append((e['src'], e['tgt'], e['amt'], e.get('absorbed'), e.get('fx') or e.get('skill'), e['at'], [(round((n['t'] / 1000 - zero) * speed, 2), n['v']) for n in w['nums'] if abs(n['v'] - e['amt']) <= 1]))
     assert hits and len(lost) <= 0.1 * len(hits), (tag, 'numbers at their second', len(hits), lost)
     # somebody else acts while the hero casts
@@ -125,9 +129,10 @@ try:
         assert not errors, errors
         print('ok pause holds the bar at %.0f%%' % v); pg.context.close()
         # The mage freezes the enemies with Frost Nova and runs (script-05/160); a long fight, so that they reach him
+        # The engine runs ahead of the screen: it ends the run and clears leftBy while the bar and the figures still move, so the ones left behind are remembered.
         for _try in range(4):  # a fight whose engine gave no retreat is fought again; a retreat that is not shown still fails below
             pg, errors = fight(b, {'width': 412, 'height': 915}, 1)
-            pg.wait_for_function('()=>__w.st'); pg.evaluate("()=>{const s=__w.st;s.enemies.forEach(e=>{e.maxHp*=6;e.hp*=6});s.heroes.forEach(h=>{h.maxHp*=5;h.hp*=5});window.__r=[];setInterval(()=>{const c=document.getElementById('cast'),on=c&&!c.hidden&&c.textContent.includes('Отход');if(on||__r.length&&__r[__r.length-1].on)__r.push({on,t:performance.now(),d:s.enemies.filter(e=>e.leftBy==='h0').map(e=>{const a=document.getElementById('t-'+e.id),v=getComputedStyle(a).translate.split(' ').map(parseFloat);return[e.id,Math.hypot(v[0]||0,v[1]||0)]})})},50)}")
+            pg.wait_for_function('()=>__w.st'); pg.evaluate("()=>{const s=__w.st;s.enemies.forEach(e=>{e.maxHp*=6;e.hp*=6});s.heroes.forEach(h=>{h.maxHp*=5;h.hp*=5});window.__r=[];const left=new Set();setInterval(()=>{const c=document.getElementById('cast'),on=c&&!c.hidden&&c.textContent.includes('Отход');s.enemies.forEach(e=>{if(e.leftBy==='h0')left.add(e)});if(on||__r.length&&__r[__r.length-1].on)__r.push({on,t:performance.now(),d:[...left].map(e=>{const a=document.getElementById('t-'+e.id),v=getComputedStyle(a).translate.split(' ').map(parseFloat);return[e.id,Math.hypot(v[0]||0,v[1]||0)]})})},50)}")
             pg.locator('[data-speed="2"]').click()
             pg.wait_for_function("()=>__r.length&&!__r[__r.length-1].on||!document.getElementById('result').hidden", timeout=90000)
             if pg.evaluate("()=>__r.length>0||__w.ev.some(e=>e.t==='eskill'&&e.id==='retreat')"):

@@ -95,7 +95,7 @@
     if(selected)state.sel=bagItemCount(h,selected)||selected.questItem?{id:selected.id}:{id:selected.id,key:gearWornKeys(h,selected)[0]}; /* открыть карточку вещи: в сумке или надетой */
     const rerender=()=>renderGearPanel(root,null,onChange);
     const commit=(fn,after)=>()=>{if(S.hero!==h)return;if(!fn())return;state.sel=after||null;const saved=save()===true;renderHero();if(onChange)onChange(saved);else rerender();};
-    const quest=worldQuestItems().filter(i=>inventoryCount(h.items,i.id)>0),bagGear=gearItems.filter(i=>bagItemCount(h,i)>0);
+    const quest=worldQuestItems().filter(i=>inventoryCount(h.items,i.id)>0),bagGear=gearItems.filter(i=>inventoryCount(h.items,i.id)>0&&bagItemCount(h,i)>0);
     let sel=state.sel,item=null;
     if(sel&&sel.id!=null){item=gearItems.find(i=>i.id===sel.id)||quest.find(i=>i.id===sel.id)||null;if(!item||!inventoryCount(h.items,item.id)||(sel.key&&h.gear?.[sel.key]!==item.id)||(!sel.key&&!item.questItem&&!bagItemCount(h,item)))sel=state.sel=null,item=null;}
     const fromBag=!!item&&!sel.key&&!item.questItem;

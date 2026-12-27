@@ -46,6 +46,7 @@
     return h + '</div>';
   }
   function renderPrep() {
+    const mobileScroll=$('roster').scrollLeft; /* пока ничего не переписано: иначе браузер посчитает раскладку лишний раз */
     $('lv-val').textContent = S.level;
     if (!S.hero) { $('roster').innerHTML = ''; return; }
     compFilter();
@@ -72,9 +73,9 @@
       '<select id="pt-cls" aria-label="Класс"><option value="all">Все классы</option>' + Object.keys(B.CLASSES).map(function (k) { return '<option value="' + k + '"' + (F.cls === k ? ' selected' : '') + '>' + esc(B.CLASSES[k].name) + '</option>'; }).join('') + '</select>' +
       '<select id="pt-sort" aria-label="Сортировка">' + PT_SORT.map(function (o) { return '<option value="' + o[0] + '"' + (F.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>');
     /* сетка ростера */
-    const mobileScroll=$('roster').scrollLeft,mobileFk=JSON.stringify(F);
+    const mobileFk=JSON.stringify(F),mobileTo=$('roster').dataset.filter===mobileFk?mobileScroll:0;
     MOTION.patch($('roster'), catalogHTML(F));
-    $('roster').scrollLeft=$('roster').dataset.filter===mobileFk?mobileScroll:0;$('roster').dataset.filter=mobileFk;
+    if(mobileTo!==mobileScroll)$('roster').scrollLeft=mobileTo;$('roster').dataset.filter=mobileFk;
     /* состав по ролям */
     const roles = { tank: 0, heal: 0, dd: 0 };
     S.party.forEach(function (k) { roles[B.specOf(clsOf(k), specKey(k)).role]++; });

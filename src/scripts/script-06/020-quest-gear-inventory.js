@@ -38,7 +38,10 @@
   }
   function gearEquipKeys(hero,item){return gearSlotKeysFor(item).filter(key=>gearKeyAllowed(hero,item,key));}
   function gearWornKeys(hero,item){return item&&hero?.gear?GEAR_SLOT_KEYS.filter(key=>hero.gear[key]===item.id):[];}
-  function gearItemIn(hero,key){const id=hero?.gear?.[key];return id==null?null:gearItems.find(item=>item.id===id&&inventoryCount(hero.items,item.id)>0)||null;}
+  /* Вещь по номеру без поиска по всему каталогу: о надетых спрашивают сотни раз за одно окно. Каталог только растёт (вещи со свойством, стартовый набор). */
+  const gearIndex={at:0,by:new Map()};
+  function gearById(id){for(;gearIndex.at<gearItems.length;gearIndex.at++){const i=gearItems[gearIndex.at];if(!gearIndex.by.has(i.id))gearIndex.by.set(i.id,i);}return gearIndex.by.get(id);}
+  function gearItemIn(hero,key){const id=hero?.gear?.[key],item=id==null?null:gearById(id);return item&&inventoryCount(hero.items,id)>0?item:null;}
   /* Ячейка, куда вещь ляжет по умолчанию: свободная, иначе первая (как правый клик в Classic). */
   function gearKeyFree(hero,key){return !gearItemIn(hero,key)&&!(key==='offhand'&&gearItemIn(hero,'mainhand')?.twoHand);}
   function gearDefaultKey(hero,item){const keys=gearEquipKeys(hero,item);return keys.find(key=>gearKeyFree(hero,key))||keys[0]||null;}
@@ -77,7 +80,7 @@
     return true;
   }
   function questLoot(key){const q=typeof QUEST_DATA!=='undefined'&&QUEST_DATA&&QUEST_DATA.quests&&QUEST_DATA.quests[key];return q?(q.loot||{choice:[],fixed:[]}):null;}
-  function questLootItem(id){return gearItems.find(item=>item.id===id)||null;}
+  function questLootItem(id){return gearById(id)||null;}
   function questFixedRewards(key){const loot=questLoot(key);return loot?loot.fixed.map(([id,count])=>({item:questLootItem(id),count})).filter(entry=>entry.item):[];}
   function questGearOptions(hero,key) {
     const loot=questLoot(key);if(loot)return loot.choice.map(questLootItem).filter(Boolean); /* LOOT-01: все варианты Classic, без фильтра по классу */
@@ -188,9 +191,9 @@
      сохранения прежний; запись появляется в gearItems, когда вещь выпала или нашлась в сохранении. Неизвестная вещь или свойство — null. */
   const SUFFIX_ID = 100000;
   function suffixItem(id) {
-    const old = gearItems.find(function (item) { return item.id === id; });
+    const old = gearById(id);
     if (old || !Number.isSafeInteger(id) || id < SUFFIX_ID) return old || null;
-    const property = Math.floor(id / SUFFIX_ID), baseId = id % SUFFIX_ID, loot = B.WORLD_LOOT, base = gearItems.find(function (item) { return item.id === baseId; });
+    const property = Math.floor(id / SUFFIX_ID), baseId = id % SUFFIX_ID, loot = B.WORLD_LOOT, base = gearById(baseId);
     const list = loot.lists[loot.random[baseId]], suffix = loot.suffixes[property];
     if (!base || !suffix || !list || !list.some(function (r) { return r[0] === property; })) return null;
     const item = Object.assign(B.itemBonuses.withSuffix(base, suffix), { id: id, baseId: baseId, name: base.name + ' ' + suffix.name });
@@ -326,6 +329,18 @@
     }
     gearTrials.by.set(id, out); return out;
   }
+  /* Сравнить вещи заранее, по нескольку мс между кадрами, пока игрок выбирает в меню «Город» (362): ответы помнит gearTrials, окно берёт готовые.
+     Герой изменился или не успели — окно досчитает само. */
+  let gearWalk = 0;
+  function gearAhead(goods) {
+    const turn = ++gearWalk, hero = S.hero; let list = null;
+    const slice = function () {
+      if (turn !== gearWalk || !hero || S.hero !== hero) return;
+      if (!list) list = goods(hero); else { const until = performance.now() + 4; do { if (!list.length) return; gearMark(hero, list.shift()); } while (performance.now() < until); }
+      setTimeout(slice, 10);
+    };
+    setTimeout(slice, 200); /* меню уже открылось */
+  }
   /* Ячейки, где вещь лучше надетой: кнопка «Надеть» у добычи; unsure — и те, где она хоть что-то прибавит: «Продать весь хлам» такое не продаёт. */
   function gearBetterKeys(hero, item, unsure) {
     if (!canEquipQuestGear(hero, item) || (item.requiredLevel || 0) > classicHeroLevel(hero)) return [];
@@ -385,7 +400,7 @@
   function wornGear(){return GEAR_SLOT_KEYS.map(key=>[key,gearItemIn(S.hero,key)]).filter(([key,i])=>i&&gearKeyAllowed(S.hero,i,key)&&canEquipQuestGear(S.hero,i));}
   function equipmentStats(k){return k!=='me'||!S.hero?{}:B.itemBonuses.sum(wornGear().map(x=>x[1]));} /* src/core/item-bonuses.js */
   /* Тип надетого оружия главного героя (шаг: типы оружия, 2026-12-04); у спутников снаряжения нет — движок берёт тип стартового оружия класса. */
-  function equippedWeapon(k){if(k!=='me'||!S.hero)return undefined;const i=gearItems.find(x=>x.slot==='mainhand'&&S.hero.gear?.mainhand===x.id&&S.hero.items?.[x.id]&&canEquipQuestGear(S.hero,x));return i&&i.weaponType||null;}
+  function equippedWeapon(k){if(k!=='me'||!S.hero)return undefined;const i=gearById(S.hero.gear?.mainhand);return i&&i.slot==='mainhand'&&S.hero.items?.[i.id]&&canEquipQuestGear(S.hero,i)&&i.weaponType||null;}
   /* STAT-01 Э2а: числа надетого оружия главного героя (урон, скорость, тип) — движок считает удары Classic (classicWeapon, script-05/060).
      У спутников вещей нет; у вещи без чисел (стартовый комплект, оружие торговца) — null, движок бьёт без оружия, как в Classic. */
   function equippedWeapons(k){return k!=='me'||!S.hero?undefined:B.itemBonuses.weapons(Object.fromEntries(wornGear()));}
