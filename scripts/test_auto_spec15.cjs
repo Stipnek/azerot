@@ -46,7 +46,7 @@ install(character(9,'prot'));S.hero.hxp.me=B.xpAt(10);call('syncLevel()');assert
  assert.deepEqual(plain(S.hero.specTalents),{prot:plain(R.line(30))},'new build kept after the reset');assert.deepEqual(plain(S.hero.armsTalents),plain(B.armsIntegrated.line(30)));}
 sandbox.ARMS_HERO_MODE=false;sandbox.SPEC_LEVEL=10;
 const legacy=character(9,'prot');legacy.autoSpec15={version:1,roll:0,chosen:null};install(legacy);
-assert.equal(S.hero.autoSpec15,undefined);assert.equal(S.hero.talentsV,undefined);S.hero.hxp.me=B.xpAt(15);call('syncLevel()');assert.equal(S.specs.me,'prot');
+assert.equal(S.hero.autoSpec15,undefined);assert.equal(S.hero.talentsV,undefined);S.hero.hxp.me=B.xpAt(15);call('syncLevel()');assert.equal(S.specs.me,'arms','the old mode too: no warrior starts as Protection (owner 2026-12-27)');
 assert.ok(source.includes('autoSpec15: { version: 1, roll: Math.random(), chosen: null }, talentsV: TALENTS_V'));
 console.log('Spec pick at 10 passed:',autoCases,'class/spec cases; actual character cleaner/save, 9/10 boundary, old heroes 10-14 and 15+, invalid markers, one-time talent reset and ordinary mode. Window clicks are covered by the browser test.');
 `;
