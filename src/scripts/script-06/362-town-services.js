@@ -15,6 +15,10 @@
   }
   document.addEventListener('click', function (ev) {
     if (!S.hero || !ev.target.closest('#az-services-toggle')) return;
+    gearAhead(function (h) {
+      const lots = townHere('Аукцион') && h.auction ? (auctionShop(), h.auction.lots.map(function (l) { return auctionItem(l.id); })) : [];
+      return vendorGoods(h).concat(gearItems.filter(function (i) { return i.slot && inventoryCount(h.items, i.id) > 0; }), lots);
+    });
     document.querySelectorAll('#az-services-menu .az-svc-action').forEach(function (b) {
       const name = b.querySelector('strong').textContent; if (!TOWN_SERVICES[name]) return;
       const here = townHere(name); b.classList.toggle('az-svc-far', !here); if (!here) b.querySelector('.az-svc-disabled').textContent = hearthName(townNear(name));
