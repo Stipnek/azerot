@@ -48,6 +48,7 @@
 const HERO_NAMES_LEG=[{"cls": "warrior", "sp": "prot", "n": "Магни Бронзобород"}, {"cls": "paladin", "sp": "holy", "n": "Утер Светоносный"}, {"cls": "druid", "sp": "balance", "n": "Фандрал Олений Шлем"}, {"cls": "priest", "sp": "holy", "n": "Тиранда Шелест Ветра"}, {"cls": "mage", "sp": "frost", "n": "Джайна Праудмур"}, {"cls": "hunter", "sp": "mm", "n": "Хеминг Эрнестуэй"}, {"cls": "rogue", "sp": "subt", "n": "Матиас Шоу"}, {"cls": "warlock", "sp": "destro", "n": "Гул'дан"}];
 function heroNameFor(cls,sp,br){const pl=HERO_NAMES_POOL[cls]&&HERO_NAMES_POOL[cls][sp];if(!pl)return null;if(br<4)return pl[Math.max(0,br)];const l=HERO_NAMES_LEG.find(function(x){return x.cls===cls&&x.sp===sp;});return l?l.n:pl[3];}
 const PULL_COST = 50;
+const SUMMON = __AZEROT_CORE_SUMMON__; /* src/core/summon.js: кто выпадает из призыва */
   /* Расы призванных героев: легенды по лору, остальные случайно из рас, которым класс доступен в Классике */
   const LEG_RACE = { warrior: 'dwarf', paladin: 'human', druid: 'nelf', priest: 'nelf', mage: 'human', hunter: 'human', rogue: 'human', warlock: 'orc' };
   function raceOk(r, cls) { return r === 'orc' ? cls === 'warlock' : !!(RACES[r] && RACES[r].classes.indexOf(cls) !== -1); }
@@ -79,7 +80,7 @@ const PULL_COST = 50;
       coll[id] = { cls: cls, n: nm, sp: B.CLASSES[cls].specs[c.sp] ? c.sp : B.CLASSES[cls].def, br: c.br !== undefined ? Math.min(4, Math.max(0, Math.round(+c.br))) : r, r: r, k: st, race: raceOk(c.race, cls) ? c.race : pickRace(cls, nm), t: +c.t || 0 };
     });
     Object.keys(coll).forEach(function(id){const g=coll[id],n=heroNameFor(g.cls,g.sp,g.br);if(n)g.n=n;});
-    return { st: o.st === undefined || o.st === null || !isFinite(+o.st) ? 0 : Math.max(0, Math.round(+o.st)), coll: coll, moved: moved };
+    return { st: o.st === undefined || o.st === null || !isFinite(+o.st) ? 0 : Math.max(0, Math.round(+o.st)), since: SUMMON.clean(o.since), coll: coll, moved: moved };
   }
   /* Старые сохранения: герои таверны лежали по ключу класса. Переносим их ключи в отряде, опыте, спеках и питомцах. */
   function migrateTav(ch) {

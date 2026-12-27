@@ -6,9 +6,10 @@ const begin=source.indexOf('  const stoneDropReceipts'),end=source.indexOf('  fu
 const cleanStart=source.indexOf('  function cleanTav('),cleanEnd=source.indexOf('  function migrateTav(',cleanStart);
 assert.ok(begin>=0&&end>begin&&cleanStart>=0&&cleanEnd>cleanStart);
 const helper=source.slice(cleanStart,cleanEnd)+source.slice(begin,end);
+const SUMMON=eval(require('node:fs').readFileSync(require('node:path').resolve(__dirname,'../src/core/summon.js'),'utf8'));
 function fixture(){
  const h={tav:{st:10,coll:{}}},env={roll:0,saved:[]},math=Object.create(Math);math.random=()=>env.roll;
- const c={h,env,Math:math,S:{hero:h},tavOf:()=>h.tav,
+ const c={h,env,Math:math,SUMMON,S:{hero:h},tavOf:()=>h.tav,
  B:{DUNGEON_LOOT:{boss:[{}]},ENCOUNTERS:{boss:{level:20,enemies:['ogre','bandit']},low:{level:2,enemies:['timberWolf']},pair:{level:2,enemies:['timberWolf','timberWolf']},room:{level:20,enemies:['bandit']},first:{level:1,enemies:['timberWolf']},dummy:{level:2,enemies:['trainingDummy']},tutorial_team:{level:2,enemies:['timberWolf']}}},
  save:()=>{env.saved.push(JSON.stringify(h));return true;}};
  vm.createContext(c);vm.runInContext(helper,c);return c;

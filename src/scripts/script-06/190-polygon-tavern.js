@@ -19,7 +19,8 @@
     $('tav-pull').disabled = !tavernCanFree()&&t.st<PULL_COST;
     $('tav-pull').innerHTML=pullLabel();
     if (!keep) $('tav-result').innerHTML = res || '<div class="tav-idle ui-panel"><div class="tv-shaker tav-ready-card" aria-label="Закрытая карта призыва Альянса"><div class="tv-card" role="button" tabindex="0" aria-label="Призвать героя"><div class="tv-face tv-back"><img class="alliance-crest" src="data:image/png;base64,__AZEROT_HTML_ASSET_fbdeb4e6c8e2dd3de8587c81a9248dfa42c6fae811dd0c3e27a9d12c057f7506__" alt="Золотой лев Альянса на синем щите" width="1149" height="1464" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(&quot;crest-unavailable&quot;)"><span class="faction-name">АЛЬЯНС</span></div></div></div></div>';
-    $('tav-coll').textContent = 'Героев в коллекции: ' + Object.keys(t.coll).length;
+    const sure = SUMMON.left(tavLines(), tavOwned(t), t.since || 0), ten = sure % 10, word = sure > 10 && sure < 15 || ten === 0 || ten > 4 ? 'призывов' : ten === 1 ? 'призыв' : 'призыва';
+    $('tav-coll').textContent = 'Героев в коллекции: ' + Object.keys(t.coll).length + (sure ? ' · Легенда — за ' + sure + ' ' + word : '');
   }
   /* ---- Анимация призыва: переворот карты, эффекты по редкости, итог, звук, уведомления ---- */
   const TV_SUSP = [800, 1000, 1350, 1950, 2700];
@@ -128,6 +129,10 @@
       },()=>{if(tavReversePending===pending)cancelTavReverse();});
     }catch(_){cancelTavReverse();if(S.hero===pending.hero&&stage.isConnected&&!$('tavsheet').hidden&&tavReady())tavPullResolved();}
   }
+  function tavLines() { return SUMMON.lines(B.CLASSES, HERO_NAMES_LEG); }
+  /* Герой той же линии: класс + спек + редкость выпадения. */
+  function tavLineId(t, l) { return Object.keys(t.coll).find(function (k) { const g = t.coll[k]; return g.cls === l.cls && g.sp === l.sp && g.br === l.br; }); }
+  function tavOwned(t) { return function (l) { const id = tavLineId(t, l); return id ? t.coll[id] : null; }; }
   function tavPullResolved() {
 
     if (tavBusy) { tavBusy.skip(); return; }
@@ -136,12 +141,9 @@
     const s0 = t.st;
     t.st -= PULL_COST;
     renderHead();
-    let roll = Math.random() * 100, rar = 0, acc = 0;
-    for (let i = 0; i < RAR.length; i++) { acc += RAR[i].w; if (roll < acc) { rar = i; break; } }
-    let cls,sp;if(rar===4){const L=HERO_NAMES_LEG[Math.floor(Math.random()*HERO_NAMES_LEG.length)];cls=L.cls;sp=L.sp;}else{const cs=Object.keys(B.CLASSES);cls=cs[Math.floor(Math.random()*cs.length)];const ss=Object.keys(B.CLASSES[cls].specs);sp=ss[Math.floor(Math.random()*ss.length)];}
-    const c=B.CLASSES[cls],sk=Object.keys(c.specs),nm=heroNameFor(cls,sp,rar);
-    /* та же линия: класс + спек + редкость выпадения */
-    const id0 = Object.keys(t.coll).find(function (k) { const g = t.coll[k]; return g.cls === cls && g.sp === sp && g.br === rar; });
+    const line = SUMMON.roll(RAR.map(function (r) { return r.w; }), tavLines(), tavOwned(t), t.since || 0, Math.random), rar = line.br, cls = line.cls, sp = line.sp;
+    t.since = rar === 4 ? 0 : SUMMON.clean((t.since || 0) + 1);
+    const nm = heroNameFor(cls, sp, rar), id0 = tavLineId(t, line);
     const cur = id0 ? t.coll[id0] : null;
     const o = { rar: rar, cls: cls, sp: sp, nm: cur ? cur.n : nm, kind: '', msg: '', k0: cur ? cur.k : 0, r0: cur ? cur.r : rar, k1: 0, r1: rar, gain: 0, id: id0 || null, joined: false };
     if (cur) {
