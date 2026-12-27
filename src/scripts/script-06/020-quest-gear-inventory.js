@@ -320,6 +320,10 @@
       if (own && own.mainhand && !trial.gear.mainhand) down += 1; /* вещь левой руки сняла двуручное: правая рука пуста */
       out.gain = up - down; out.keep = up > 0 || gearKeyFree(hero, key);
       out.is = up > GEAR_SURE * down ? 'better' : down > GEAR_SURE * up ? 'worse' : '';
+      /* Танк (кроме друида) дерётся со щитом: вещь, которая его снимет или закроет ему руку, не «лучше», как бы ни вырос урон (владелец 2026-12-27).
+         До SPEC_LEVEL специализация не выбрана: воин только числится «Защитой». */
+      const held = gearItemIn(hero, 'offhand'), main = gearItemIn(hero, 'mainhand'), unshields = held && held.shield && !item.shield && trial.gear.offhand !== own.offhand || item.twoHand && main && !main.twoHand;
+      if (out.is === 'better' && unshields && hero.cls !== 'druid' && classicHeroLevel(hero) >= SPEC_LEVEL && B.CLASSES[hero.cls].specs[specKey('me')].role === 'tank') out.is = '';
     }
     gearTrials.by.set(id, out); return out;
   }

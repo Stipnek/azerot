@@ -77,7 +77,7 @@ ok('the damage of a weapon goes with its speed: a skill hits with the whole weap
   for (const spec of ['arms', 'fury', 'prot']) { assert.equal(m({ mainhand: 41 }, 42, 'warrior', spec, 40), 'up', 'the same 20 damage a second, slow for quick: ' + spec); assert.equal(m({ mainhand: 42 }, 41, 'warrior', spec, 40), 'down', 'quick for slow: ' + spec); }
   assert.equal(m({ mainhand: 42 }, 41, 'mage', 'frost', 40), '', 'a mage does not swing it');
   const pike = fixture({ head: 7413, shoulder: 6597, wrist: 76514206, feet: 101915330, finger1: 135911968, finger2: 2039, mainhand: 2522, offhand: 2446, ranged: 15285 }, [3413], { hero: { level: 30 }, spec: 'prot' }), is = key => { pike.c.key = key; return vm.runInContext('gearVerdict(S.hero, item, key).is', pike.c); };
-  assert.equal(pike.mark(3413), 'up', 'the arrow is for the left hand'); assert.equal(is('mainhand'), 'worse', 'the dagger of 16.3 a second and speed 1.5 for the axe of 17.1 and 2.6: 13 points of wins less (600 fights)'); assert.equal(is('offhand'), 'better', 'the same dagger for the shield: 7 points more');
+  assert.equal(pike.mark(3413), ''); assert.equal(is('mainhand'), 'worse', 'the dagger of 16.3 a second and speed 1.5 for the axe of 17.1 and 2.6: 13 points of wins less (600 fights)'); assert.equal(is('offhand'), '', 'the same dagger for the shield: 7 points more alone, but a tank keeps it');
 });
 ok('the forecast is counted once: many questions, no new heroes', () => {
   const f = fixture({ finger1: 11, finger2: 12, chest: 7, mainhand: 1, offhand: 2 }, [13, 8, 3]); [13, 8, 3].forEach(f.key); const n = f.c.previews; for (let i = 0; i < 50; i++) [13, 8, 3].forEach(f.row);
@@ -85,7 +85,7 @@ ok('the forecast is counted once: many questions, no new heroes', () => {
 });
 ok('one touch never takes off a second thing', () => {
   assert.equal(fixture({ mainhand: 1, offhand: 6 }, [4]).key(4), null, 'a two-hander and the shield'); assert.equal(fixture({ mainhand: 1, offhand: 2 }, [4]).key(4), null);
-  assert.equal(fixture({ mainhand: 1 }, [4]).key(4), 'mainhand'); assert.equal(fixture({ mainhand: 4 }, [6]).key(6), null, 'a shield and the two-hander'); assert.equal(fixture({ mainhand: 4 }, [5]).key(5), null);
+  assert.equal(fixture({ mainhand: 1 }, [4], { spec: 'arms' }).key(4), 'mainhand'); assert.equal(fixture({ mainhand: 4 }, [6]).key(6), null, 'a shield and the two-hander'); assert.equal(fixture({ mainhand: 4 }, [5]).key(5), null);
   const f = fixture({ mainhand: 14 }, [6]); assert.equal(f.key(6), 'offhand');
 });
 ok('no button: another class or level, not better, not in the bag', () => {
@@ -100,6 +100,15 @@ ok('a row: what changes and the button, «Надето» after it, the old thing
 ok('saving: an unsaved trade first, a failure is told', () => {
   const f = fixture({ chest: 7 }, [8], { retryVendorSave: () => false }); assert.ok(f.wear(8).includes('Не удалось сохранить')); assert.equal(f.hero.gear.chest, 7); assert.deepEqual(f.log, []);
   const g = fixture({ chest: 7 }, [8], { save: () => false }); assert.ok(g.wear(8).includes('не сохранено')); assert.equal(g.hero.gear.chest, 8, 'as from the bag');
+});
+ok('a tank keeps the shield: nothing that puts it away is better, alone in a fight it may be (owner 2026-12-27)', () => {
+  const m = (worn, id, cls, spec) => fixture(worn, [id], { hero: { cls, level: 40 }, spec }).mark(id);
+  for (const cls of ['warrior', 'paladin']) {
+    assert.equal(m({ mainhand: 1, offhand: 6 }, 41, cls, 'prot'), '', 'a two-hander for the shield: ' + cls); assert.equal(m({ mainhand: 1 }, 41, cls, 'prot'), '', 'no shield yet: ' + cls);
+    assert.equal(fixture({ mainhand: 1, offhand: 6 }, [41], { hero: { cls, level: 40 }, spec: 'prot' }).key(41), null, 'no button'); assert.equal(m({ mainhand: 1 }, 6, cls, 'prot'), 'up', 'a shield for the empty hand');
+  }
+  assert.equal(fixture({ mainhand: 1 }, [4], { hero: { level: 9 }, spec: 'prot' }).mark(4), 'up', 'before the choice at level 10 a warrior is no tank yet');
+  assert.equal(m({ mainhand: 1 }, 41, 'warrior', 'arms'), 'up'); assert.equal(m({ mainhand: 1 }, 41, 'paladin', 'ret'), 'up', 'the others fight with it');
 });
 ok('closed in a fight and on the road, open on the map and in the results', () => {
   const f = fixture({}, []); assert.equal(f.closed(), false); f.c.S.walk = {}; assert.equal(f.closed(), true); f.c.S.walk = null; f.c.S.amb = {}; assert.equal(f.closed(), true);
