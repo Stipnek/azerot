@@ -279,7 +279,8 @@ li.az-card-cd .az-card-ei>:first-child{filter:grayscale(.8) brightness(.6)}
 #bossbar .wtf-hp,#bossbar .wtf-mp{left:12.11%;width:44.92%;background:#000a;z-index:1}
 #bossbar .wtf-hp{top:32.03%;height:8.59%;z-index:auto}
 #bossbar .wtf-mp{top:41.41%;height:7.81%}
-#bossbar .wtf-hp i,#bossbar .wtf-mp i{position:absolute;inset:0 auto 0 0;transition:width .3s}
+#bossbar .wtf-hp i,#bossbar .wtf-mp i{position:absolute;inset:0;transform-origin:0 50%;transition:transform .3s}
+@media (prefers-reduced-motion:reduce){#bossbar .wtf-hp i,#bossbar .wtf-mp i{transition:none}}
 /* текстура UI-StatusBar Classic, окрашенная чистым зелёным / синим (владелец 2026-12-05) */
 #bossbar .wtf-hp i{background:var(--az-sb) 0 0/100% 100%,var(--hp-color,#00ff00);background-blend-mode:multiply}
 #bossbar .wtf-mp i{background:var(--az-sb) 0 0/100% 100%,#0000ff;background-blend-mode:multiply}

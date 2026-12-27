@@ -227,6 +227,7 @@ function createSpellFx(unit) {
     }
     drawAll(g, layer, false);
   };
+  fx.any = layer => acts.some(a => a.layer === layer) || layer === 'over' && parts.length > 0; /* есть что рисовать на этом холсте */
   fx.clear = () => { parts = []; acts = []; timers = []; fx.shake = 0; fx.soft = false; };
   fx.load = () => parts.length + acts.length + timers.length;
 

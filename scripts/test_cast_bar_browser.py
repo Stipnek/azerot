@@ -23,7 +23,7 @@ hero = {'id': 'cast-1', 'name': 'Каст', 'race': 'human', 'cls': 'mage', 'lev
         'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
 WATCH = """()=>{const make=Battle.createBattle;Battle.createBattle=function(a){return make.call(this,Object.assign({seed:7},a))};/* the same fight every run */window.__cb=[];window.__others=0;const o=document.getElementById('fx-over');new MutationObserver(()=>{if(!/ h0 /.test(o.dataset.play)&&!document.getElementById('cast').hidden)__others++}).observe(o,{attributes:true,attributeFilter:['data-play']});
   setInterval(()=>{const c=document.getElementById('cast');if(c.hidden)return;const b=c.querySelector('.az-spec-bar'),n=b.querySelector('b span'),r=c.getBoundingClientRect(),s=document.getElementById('skillbar').getBoundingClientRect();
-  __cb.push({chan:c.classList.contains('chan'),w:parseFloat(b.querySelector('i').style.width),label:b.getAttribute('aria-label'),whole:n.scrollWidth<=n.clientWidth+1,frame:getComputedStyle(b,'::after').borderImageSource.startsWith('url('),
+  __cb.push({chan:c.classList.contains('chan'),w:100*parseFloat((/scaleX.(.+?).$/.exec(b.querySelector('i').style.transform)||[0,0])[1]),label:b.getAttribute('aria-label'),whole:n.scrollWidth<=n.clientWidth+1,frame:getComputedStyle(b,'::after').borderImageSource.startsWith('url('),
   fill:getComputedStyle(b.querySelector('i')).backgroundColor,icon:c.querySelector('.cb-ic').innerHTML.length>0,face:c.querySelector('.cb-on').dataset.on||'',over:r.bottom<=s.top+1,mates:document.querySelectorAll('.tok.hero .cb').length});},20);}"""
 try:
     with sync_playwright() as p:

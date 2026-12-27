@@ -28,7 +28,7 @@ WATCH = """()=>{const w=window.__w={ev:[],bars:[],nums:[],plays:[],late:[],st:nu
   Battle.step=function(s){const r=o.apply(this,arguments);if(!s.test&&!s.over|| s===w.st){w.st=s;w.steps++;r.forEach(e=>w.ev.push(Object.assign({cur:s.current},e)));}return r;};
   new MutationObserver(r=>r.forEach(m=>m.addedNodes.forEach(x=>{if(x.classList&&x.classList.contains('ffct')&&/[0-9]/.test(x.textContent)&&!x.classList.contains('tick'))w.nums.push({t:performance.now(),v:+x.textContent.match(/[0-9]+/)[0]})}))).observe(document.getElementById('fx'),{childList:true});
   new MutationObserver(()=>{const p=document.getElementById('fx-over').dataset.play;if(!p)return;const id=p.split(' ')[1],t=document.getElementById('t-'+id);w.plays.push({t:performance.now(),id});if(t&&t.classList.contains('dead'))w.late.push(p);}).observe(document.getElementById('fx-over'),{attributes:true,attributeFilter:['data-play']});
-  const open={};w.gaps=[];let seen=performance.now();requestAnimationFrame(function frame(){const now=performance.now();if(now-seen>34)w.gaps.push([seen,now]);seen=now;requestAnimationFrame(frame);});setInterval(()=>document.querySelectorAll('.tok').forEach(t=>{const id=t.dataset.id,c=id==='h0'?document.getElementById('cast'):t.querySelector('.cb');if(!c)return;const on=!c.hidden,b=open[id],i=c.querySelector('.az-spec-bar i'),full=parseFloat(i.style.width)||0,label=c.querySelector('.az-spec-bar b span')?.textContent||'';
+  const open={};w.gaps=[];let seen=performance.now();requestAnimationFrame(function frame(){const now=performance.now();if(now-seen>34)w.gaps.push([seen,now]);seen=now;requestAnimationFrame(frame);});setInterval(()=>document.querySelectorAll('.tok').forEach(t=>{const id=t.dataset.id,c=id==='h0'?document.getElementById('cast'):t.querySelector('.cb');if(!c)return;const on=!c.hidden,b=open[id],i=c.querySelector('.az-spec-bar i'),full=100*parseFloat((/scaleX.(.+?).$/.exec(i.style.transform)||[0,0])[1])||0,label=c.querySelector('.az-spec-bar b span')?.textContent||'';
     if(b&&(!on||b.label!==label||!b.chan&&full<b.full-60)){b.end=performance.now();w.bars.push(b);delete open[id];}
     if(on&&!open[id]){const a=c.getBoundingClientRect(),f=t.querySelector('.tc').getBoundingClientRect();open[id]={id,label,chan:c.classList.contains('chan'),t:performance.now(),above:a.bottom<=f.top+1,full};}
     if(open[id])open[id].full=full;}),8);}"""
@@ -115,8 +115,8 @@ try:
             assert not why, why
         # Pause in the middle of a cast
         pg, errors = fight(b, {'width': 412, 'height': 915}, 1)
-        BAR = "()=>{const c=document.getElementById('cast');return c&&!c.hidden?parseFloat(c.querySelector('.az-spec-bar i').style.width)||0:null}"
-        pg.wait_for_function("()=>{const c=document.getElementById('cast'),v=c&&!c.hidden?parseFloat(c.querySelector('.az-spec-bar i').style.width):0;if(v>20&&v<60){document.getElementById('pause').click();return true}return false}", timeout=60000, polling=16)
+        BAR = "()=>{const c=document.getElementById('cast');return c&&!c.hidden?100*parseFloat((/scaleX.(.+?).$/.exec(c.querySelector('.az-spec-bar i').style.transform)||[0,0])[1])||0:null}"
+        pg.wait_for_function("()=>{const c=document.getElementById('cast'),v=c&&!c.hidden?100*parseFloat((/scaleX.(.+?).$/.exec(c.querySelector('.az-spec-bar i').style.transform)||[0,0])[1]):0;if(v>20&&v<60){document.getElementById('pause').click();return true}return false}", timeout=60000, polling=16)
         pg.wait_for_timeout(1000)  # what was already flying lands
         a = pg.evaluate("()=>({n:__w.nums.length,s:__w.steps})"); v = pg.evaluate(BAR); pg.screenshot(path=str(out / 'paused.png')); pg.wait_for_timeout(1500)
         c = pg.evaluate("()=>({n:__w.nums.length,s:__w.steps})")

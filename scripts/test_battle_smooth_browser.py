@@ -1,0 +1,63 @@
+"""The battle moves without counting the page anew (owner 2026-12-26: «замеры размеров в бою, лишние перерисовки»). Combined build, phone 390x844, a room
+of the Stockade with five heroes, isolated synthetic save:
+- health, mana and cast bars change by transform only, never by width or left;
+- a figure that stands is measured once, not at every blow: few getBoundingClientRect calls for a frame;
+- numbers still come up over the figure they belong to, also after the page has been scrolled and the screen turned;
+- the skill bars of a new party are reckoned in small pieces while its window is open, not in one second-long piece at the start, and come out the same;
+- the icons of the skill bar are not made anew several times a second."""
+import functools, http.server, threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from browser_test_page import light_preview
+
+KEY = 'azeroth-arms-hero-v1'
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=light_preview('combined.html')))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+PARTY = ['me', 'warrior', 'priest', 'rogue', 'hunter']
+HERO = {'id': 'a', 'name': 'Аэлин', 'race': 'human', 'cls': 'mage', 'level': 25, 'xpCurve': 2, 'hxp': {}, 'party': PARTY, 'specs': {'me': 'fire', 'warrior': 'prot'}, 'talentsV': 2, 'items': {'159': 12}, 'gear': {}, 'money': 900, 'q': {},
+        'zone': 'westfall', 'at': 'sentinel', 'explored': {'sentinel': 1}, 'intro': {'elwynn': 1, 'westfall': 1}, 'starterKit': 1, 'starterMeals': 1, 'onboarding': False, 'tav': {'st': 1, 'coll': {}}}
+SEED = """({key, hero}) => { hero.party.forEach(k => hero.hxp[k] = Battle.xpAt(hero.level)); localStorage.setItem(key, JSON.stringify({chars: [hero], cur: 'a', sound: false, compAll: true, hardcoreTold: true, allQ: true, speed: 2})); }"""
+WATCH = """() => { const w = window.__w = {rects: 0, frames: 0, moved: {}, far: [], floats: 0, icons: 0}, own = Element.prototype.getBoundingClientRect;
+  Element.prototype.getBoundingClientRect = function () { w.rects++; return own.call(this); };
+  document.addEventListener('transitionrun', e => { if (e.target.closest('#battle')) w.moved[e.propertyName] = (w.moved[e.propertyName] || 0) + 1; }, true);
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.tagName === 'IMG' || n.querySelector && n.querySelector('img')) w.icons++; }))).observe(document.getElementById('skillbar'), {childList: true, subtree: true});
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1 || n.classList.contains('az-proc')) return; w.floats++; const s = own.call(document.getElementById('stage')), x = parseFloat(n.style.left), y = parseFloat(n.style.top) + 6;
+    const near = Math.min(...[...document.querySelectorAll('.tok .tc')].map(t => { const r = own.call(t); return Math.hypot(Math.max(0, Math.abs(r.left - s.left + r.width / 2 - x) - 15), r.top - s.top + r.height / 2 - y); })); if (near > 14) w.far.push([n.textContent, Math.round(near)]); }))).observe(document.getElementById('fx'), {childList: true});
+  const k = () => { w.frames++; requestAnimationFrame(k); }; requestAnimationFrame(k); }"""
+
+COUNT = "()=>{window.__s=0;const step=Battle.step;Battle.step=function(st){if(st.test)__s++;return step.apply(this,arguments)}}"
+BARS = "key=>JSON.stringify(JSON.parse(localStorage.getItem(key)).chars[0].skillBars)"
+
+with sync_playwright() as p:
+    b = p.chromium.launch(); pg = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True).new_page(); errors = []
+    pg.set_default_timeout(30000); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
+    pg.goto(f'http://127.0.0.1:{srv.server_port}/combined.html?ambush=0', wait_until='domcontentloaded', timeout=90000); pg.wait_for_function('!!window.Battle'); pg.evaluate(SEED, {'key': KEY, 'hero': HERO})
+    pg.reload(wait_until='domcontentloaded'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click()
+    pg.evaluate("()=>{const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=['stock_hall'];return r}}")
+    # reckoned at once at the start, as it was, and ahead: the same bars
+    pg.evaluate(COUNT); pg.locator('#dm-map-entry').click(); pg.wait_for_function('()=>{const n=__s,was=window.__was;window.__was=n;return n>0&&n===was}', polling=700, timeout=60000); ahead = pg.evaluate('()=>__s')
+    pg.locator('#dm-lobby [data-dm-start]').click(); pg.locator('#battle').wait_for(state='visible', timeout=60000); bars = pg.evaluate(BARS, KEY); assert pg.evaluate('()=>__s') == ahead > 1000, ('nothing is left for the start', ahead, pg.evaluate('()=>__s'))
+    q = b.new_context(viewport={'width': 390, 'height': 844}).new_page(); q.route('https://**/*', lambda r: r.abort()); q.goto(pg.url, wait_until='domcontentloaded', timeout=90000); q.wait_for_function('!!window.Battle'); q.evaluate(SEED, {'key': KEY, 'hero': HERO}); q.reload(wait_until='domcontentloaded')
+    q.locator('#pa-enter').click(); q.locator('#sel-enter').click(); q.locator('#bnav [data-tab="map"]').click(); q.evaluate(COUNT); q.evaluate("()=>{const t=window.setTimeout;window.setTimeout=function(f,ms){return ms===250&&/slice/.test(f.toString()+f.name)?0:t.apply(this,arguments)}}")
+    q.locator('#dm-map-entry').click(); q.wait_for_timeout(500); assert q.evaluate('()=>__s') == 0; q.locator('#dm-lobby [data-dm-start]').click(); q.locator('#battle').wait_for(state='visible', timeout=60000)
+    assert q.evaluate('()=>__s') == ahead and q.evaluate(BARS, KEY) == bars, 'the same bars'; q.context.close(); print('ok bars reckoned ahead', ahead); pg.wait_for_timeout(1500)
+    pg.evaluate(WATCH); pg.wait_for_function('()=>__w.floats>=6&&__w.frames>240', timeout=60000); r = pg.evaluate('()=>__w')
+    assert r['moved'].get('transform', 0) > 5 and not {'width', 'left', 'top', 'height'} & set(r['moved']), ('bars go by transform', r['moved'])
+    assert r['rects'] / r['frames'] < 9, ('few measures for a frame', r['rects'], r['frames']); assert not r['far'], ('numbers over their figures', r['far'])
+    assert r['icons'] <= 12, ('the icons of the skill bar stay', r['icons']); print('ok phone', {k: r[k] for k in ('rects', 'frames', 'floats', 'icons')})
+    # the page under the battle has been scrolled: the numbers go with the stage
+    pg.evaluate("()=>{const d=document.createElement('div');d.id='tall';d.style.height='900px';document.body.append(d);scrollTo(0,150);__w.floats=0;__w.far=[]}"); assert pg.evaluate('()=>scrollY') > 100
+    pg.wait_for_function("()=>__w.floats>=4||!document.getElementById('result').hidden", timeout=60000); r = pg.evaluate('()=>__w'); assert not r['far'], ('numbers over their figures on a scrolled page', r['far']); print('ok scrolled', r['floats'])
+    pg.evaluate("()=>{document.getElementById('tall').remove();scrollTo(0,0)}")
+    pg.set_viewport_size({'width': 844, 'height': 390}); pg.wait_for_timeout(700); pg.evaluate('()=>{__w.floats=0;__w.far=[]}')
+    if pg.locator('#result').is_hidden():
+        pg.wait_for_function("()=>__w.floats>=4||!document.getElementById('result').hidden", timeout=60000); r = pg.evaluate('()=>__w'); assert not r['far'], ('numbers over their figures after the turn', r['far']); print('ok turned', r['floats'])
+    assert not errors, errors; b.close()
+print('Smooth battle: bars by transform, figures measured once, numbers over their figures, icons stay')

@@ -241,7 +241,7 @@
       $('mapv').classList.remove('walking');
       end(last, stopFrac ? null : at); done(!!stopFrac);
     };
-    S.walk = { skip: function () { if (S.trip) S.trip.skip = true; fin(); } };
+    S.walk = { skip: function () { if (S.trip) S.trip.skip = true; fin(); } }; barAhead();
     if (hurry) { fin(); return; }
     if (me && me.animate && !tp.still) { an = me.animate(kf, { duration: ms, easing: 'linear', fill: 'forwards' }); an.onfinish = fin; requestAnimationFrame(mapFollowHero); }
     else setTimeout(fin, tp.still ? 1500 : 300);

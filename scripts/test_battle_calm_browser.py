@@ -28,7 +28,7 @@ WATCH = """()=>{const w=window.__c={ev:[],st:null,n:0,nums:[],bad:new Set(),low:
     toks.forEach(t=>{if(t.dataset.id!==me&&!ring.includes(t)&&t.querySelector('.bfs').children.length)w.bad.add('badges over '+t.dataset.id);
       if(t.classList.contains('pet')&&!t.classList.contains('dead')){const c=t.querySelector('.tc'),k=c.getBoundingClientRect().width/c.offsetWidth;if(k>.66)w.bad.add('pet size '+k.toFixed(2))}});
     const foes=w.st.enemies.filter(e=>e.hp>0).length;if(document.querySelectorAll('#aggro path[marker-end]').length>foes+1)w.bad.add('arrows');
-    if(w.ev.every(e=>e.t!=='dmg'||e.at>2)&&w.n)document.querySelectorAll('.tok.hero .hp i').forEach(i=>{w.low=Math.min(w.low,parseFloat(i.style.width)/100)});
+    if(w.ev.every(e=>e.t!=='dmg'||e.at>2)&&w.n)document.querySelectorAll('.tok.hero .hp i').forEach(i=>{w.low=Math.min(w.low,parseFloat((/scaleX.(.+?).$/.exec(i.style.transform)||[0,0])[1]))});
     if(innerWidth>innerHeight){const f=toks.filter(t=>!t.classList.contains('dead')&&t.classList.contains('foe')&&!t.getAnimations().length).map(t=>[t.dataset.id,t.querySelector('.tc').getBoundingClientRect()]);
       f.forEach((a,i)=>f.slice(i+1).forEach(b=>{const x=Math.min(a[1].right,b[1].right)-Math.max(a[1].left,b[1].left),y=Math.min(a[1].bottom,b[1].bottom)-Math.max(a[1].top,b[1].top);if(x>a[1].width*.12&&y>4)w.bad.add('enemy over enemy '+Math.round(x))}))}
   },30);w.mine=mine;}"""
