@@ -42,6 +42,12 @@ try:
         assert r['seen'] > 5000, r['seen']
         assert not r['out'], 'shown twice:\n' + '\n'.join('%s — %s' % (k, ', '.join(v)) for k, v in r['out'].items())
         assert 'к броне' in r['mark']['text'] and r['mark']['meta'].startswith('ранг') and r['mark']['when'], ('one card: the numbers, the rank and when', r['mark'])
+        # learned first, then the locked ones by their level (owner 2026-12-27)
+        pg.locator('nav button', has_text='Умения').first.click(); rows = pg.evaluate("()=>[...document.querySelectorAll('#w-book .az-book-tile')].map(e=>e.classList.contains('az-book-locked')?+(/с (\\d+) ур/.exec(e.textContent)||[0,99])[1]:0)")
+        assert rows == sorted(rows) and rows[0] == 0 and rows[-1] > 0, rows
+        # few skills: the tabs and the cards keep their height, the free place stays below (owner 2026-12-27)
+        pg.locator('nav button', has_text='Умения').first.click(); pg.locator('#w-book [data-book-tab="race"]').click()
+        tall = pg.evaluate("()=>[...document.querySelectorAll('#w-book .az-book-tile, #w-book [data-book-tab]')].map(e=>e.offsetHeight)"); assert tall and max(tall) < 90, tall
         b.close()
 finally:
     srv.shutdown()

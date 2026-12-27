@@ -44,4 +44,11 @@ ok('after a fight in the world nobody heals the living (owner 2026-12-27), betwe
   B.partyAid(team, c, true); assert.equal(c[0].hp, 100); assert.equal(c[0].mana, 40);
   c = [C(0, 0)]; B.partyAid([H('rogue', 'dps')], c); assert.deepEqual([c[0].hp, c[0].mana], [50, 50]);
 });
+ok('water begun before the battle goes on in it (owner 2026-12-27): the numbers of the item, only its own seconds, nothing for those without mana', () => {
+  const [amount, secs] = ITEMS[159].meal, ticks = secs / 2, drink = { id: 159, name: 'вода', left: ticks, per: amount / ticks };
+  const start = (cls, d) => B.createBattle({ party: [{ cls, level: 10 }], main: cls, encounter: 'hogger', level: 10, seed: 3, carry: [{ hp: 100, mana: 0, drink: d }] }), m = start('mage', drink).heroes[0], dry = start('mage').heroes[0], w = start('warrior', drink).heroes[0];
+  const f = m.effects.find(x => x.kind === 'drink'); assert.ok(f && f.sec === secs); assert.ok(Math.abs(B.manaRegenOf(m) - B.manaRegenOf(dry) - amount / ticks * m.manaUnit * B.classic.TURN_SECONDS / 2) < 1e-6, 'its share of a turn');
+  f.sec = 0; assert.equal(B.manaRegenOf(m), B.manaRegenOf(dry), 'drunk up'); assert.ok(!w.effects.some(x => x.kind === 'drink'));
+  const run = d => { const st = start('mage', d); let most = 0; for (let i = 0; i < 40 && !st.over; i++) { B.step(st); most = Math.max(most, st.heroes[0].mana); } return [most, st.heroes[0].effects.some(x => x.kind === 'drink')]; }; assert.ok(run(drink)[0] > run()[0], 'more mana in the battle');
+});
 console.log(n + ' recovery rules passed');

@@ -97,9 +97,9 @@
   "moonbrook": {"x": 42, "y": 66, "name": "Луноречье", "label": "Луноречье", "lx": 0, "ly": -5, "z": "westfall", "area": 20},
   "deadm": {"x": 42, "y": 72, "name": "Мёртвые копи", "label": "Мёртвые копи", "lx": 0, "ly": -5, "z": "westfall"},
   "dagger": {"x": 47, "y": 78, "name": "Кинжальные холмы", "label": "Кинжальные холмы", "lx": 0, "ly": -5, "z": "westfall", "area": 920},
-  "jansen": {"x": 58, "y": 17, "name": "Поля Янсена", "label": "Поля Янсена", "lx": 0, "ly": -5, "z": "westfall", "area": 916},
+  "jansen": {"x": 58, "y": 17, "name": "Поля Янсена", "label": "Поля Янсена", "lx": -4, "ly": -5, "z": "westfall", "area": 916},
   "gnollcamp": {"x": 67, "y": 72, "name": "Лагерь гноллов", "label": "Лагерь гноллов", "lx": 0, "ly": -5, "z": "westfall", "area": 922},
-  "wf_elwynn": {"x": 63.1, "y": 17.3, "name": "Мост в Элвиннский лес", "label": "Элвинн ›", "lx": 0, "ly": -5, "z": "westfall"},
+  "wf_elwynn": {"x": 63.1, "y": 17.3, "name": "Мост в Элвиннский лес", "label": "Элвинн ›", "lx": 3, "ly": -5, "z": "westfall"},
   "wf_duskwood": {"x": 67.5, "y": 62.5, "name": "Мост в Сумеречный лес", "label": "Сумеречный лес ›", "lx": 0, "ly": -5, "edge": "right", "z": "westfall"}
  },
  "roads": [

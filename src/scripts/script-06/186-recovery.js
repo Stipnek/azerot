@@ -70,14 +70,15 @@
     const done = vitalsPass(units, (now - v.at) / 1000); S.hero.vitals.at += done * 1000;
     return units;
   }
-  /* Начало боя: с чем каждый в него входит (carry боя, null — все полные). Еда обрывается. */
+  /* Начало боя: с чем каждый в него входит (carry боя, null — все полные). Еда обрывается, а начатую воду боец допивает в бою — баффом (владелец 2026-12-27:
+     «чтобы не ждать… а идти дальше, если есть вода»); новую в бою не начинает. */
   function vitalsFight() {
     if (S.hero.spirit) spiritBack();
     const units = vitalsNow(), who = {}; vitalsEntered = 1; if (!units.length) return null;
-    units.forEach(function (m) { m.meal = {}; who[m.key] = m; });
+    units.forEach(function (m) { const w = m.meal.mana; m.drink = w && w.left > 0 ? { id: w.id, name: w.id === 'mage' ? 'Вода мага' : mealItem(w.id).name, left: w.left, per: w.per } : undefined; m.meal = {}; who[m.key] = m; });
     const go = battleParty(); vitalsEntered = go.reduce(function (a, k) { return a + (who[k] ? who[k].hp / who[k].maxHp : 1); }, 0) / go.length;
     vitalsKeep(units); S.hero.vitals.at = Date.now(); save();
-    const carry = go.map(function (k) { const m = who[k]; return !m || B.recovery.full(m) ? null : { hp: Math.max(1, Math.round(m.hp)), mana: Math.round(m.mana) }; });
+    const carry = go.map(function (k) { const m = who[k]; return !m || B.recovery.full(m) ? null : { hp: Math.max(1, Math.round(m.hp)), mana: Math.round(m.mana), drink: m.drink }; });
     return carry.some(Boolean) ? carry : null;
   }
   /* Конец боя: list — [{ key, level, hp, maxHp, mana, maxMana }] его бойцов. Помощь отряду — воскрешения, как между комнатами, потом раненые берутся за еду.
@@ -88,7 +89,7 @@
     list.forEach(function (h) {
       const m = units.find(function (x) { return x.key === h.key; }); if (!m) return;
       const up = h.hp > 0 && hLevel(h.key) > h.level; /* новый уровень восстанавливает всё, как в Classic */
-      m.hp = up ? m.maxHp : Math.max(0, h.hp) / h.maxHp * m.maxHp; m.mana = up || !h.maxMana ? m.maxMana : Math.max(0, h.mana) / h.maxMana * m.maxMana; m.meal = {};
+      m.hp = up ? m.maxHp : Math.max(0, h.hp) / h.maxHp * m.maxHp; m.mana = up || !h.maxMana ? m.maxMana : Math.max(0, h.mana) / h.maxMana * m.maxMana; m.meal = h.drink && h.hp > 0 && !up ? { mana: { id: h.drink.meal, left: Math.ceil(h.drink.sec / B.recovery.TICK), per: h.drink.per } } : {}; /* недопитое — дальше */
     });
     const stone = dead && stoneAid(part, dead);
     const aid = B.partyAid(part.map(function (m) { return m.hero; }), part);
@@ -96,7 +97,7 @@
     if (S.hero.spirit) stoneUp = stone;
     vitalsAte = {}; v.at = Date.now(); if (S.hero.spirit) vitalsKeep(units); else vitalsPass(units, 0); S.hero.vitals.at = v.at; save();
   }
-  function vitalsAfterBattle(state) { if (state && !state.test) vitalsAfter(state.heroes.filter(function (h) { return h.pkey; }).map(function (h) { return { key: h.pkey, level: h.level, hp: h.hp, maxHp: h.maxHp, mana: h.mana, maxMana: h.maxMana }; }), state.result === 'lose' && state.heroes.every(function (h) { return h.hp <= 0 || h.dummy; }) && state.heroes); }
+  function vitalsAfterBattle(state) { if (state && !state.test) vitalsAfter(state.heroes.filter(function (h) { return h.pkey; }).map(function (h) { return { key: h.pkey, level: h.level, hp: h.hp, maxHp: h.maxHp, mana: h.mana, maxMana: h.maxMana, drink: h.effects.find(function (f) { return f.kind === 'drink' && f.sec > 0; }) }; }), state.result === 'lose' && state.heroes.every(function (h) { return h.hp <= 0 || h.dummy; }) && state.heroes); }
   /* Выход из подземелья между комнатами или пропущенный забег: здоровье последней комнаты. */
   function vitalsAfterRun() { if (run && run.carry) vitalsAfter(run.carry.map(function (c, n) { return Object.assign({ key: run.party[n].key, level: run.party[n].level }, c, run.state === 'wipe' ? { hp: 0 } : null); })); }
   function vitalsLevelUp(k) { if (S.hero.vitals) delete S.hero.vitals.who[k]; }

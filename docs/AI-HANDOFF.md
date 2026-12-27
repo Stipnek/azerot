@@ -24,6 +24,11 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
   - After a fight in the world a healer heals nobody any more (`partyAid(…, rooms)`, `script-05/180`); between the rooms of a dungeon as before.
   - Effect badges stand over every enemy, all of them, in rows upward (`paintTokens`, `130`); over allies only the own hero.
   - Battle bar: at least four rotation places (`BAR_SHOW`), a line, two situational cells. Skill book: a skill that works by itself is one card (`test_book_unique_browser.py`).
+  - Map names: the Ponomar font, no plate (`--ui-map`, `--ui-map-ink` in `styles.css`); a place with `rest: inn` has a mug at its name, a tap walks the hero there and opens «Город» (`innGo`, `script-06/362`). Alterac and Arathi have no innkeeper of the Alliance in Classic, so no mug. No name over another in any zone: `test_map_names_browser.py`.
+  - Supplies go into their slots from the bag card too: `slotActs` (`script-06/184`) gives the buttons, `SLOT_IN`/`SLOT_OUT` are the words of both windows.
+  - Water begun before a battle goes on in it: `carry[i].drink` (`vitalsFight`, `script-06/186`) → the effect `drink` → `drinkMana` (`script-05/225`); what is left goes on afterwards. A battle never starts a new one.
+  - What an item does is said by one function, `itemEffectLines` (`script-06/020`): food, water and consumables from the numbers of the battle, mana times `manaUnit`. The icon of a taken quest: `questWork` (`script-06/300`).
+  - Rare enemy window: type, nearest place, health, respawn, what its Classic skills do (`rareFact`, `script-06/307`).
 - **Health and mana outside battle** (owner 2026-12-25) is merged as #233. [Rules and numbers](evidence/recovery-2026-12-25/README.md). What a new session must know:
   - The rules are `src/core/recovery.js` (`B.recovery`), the game side is `script-06/186`: `hero.vitals` (shares of the maximum, nobody in `who` = full), `hero.meals` (food, water), `starterMeals`. Time is counted lazily up to `Date.now()`; it stands during a fight and between the rooms of a dungeon.
   - The screen reads maximums from a preview battle (`partyHeroes`, `encounter: 'test', preview: true`) once a second while somebody is hurt: a test that hooks `createBattle` must skip `preview`.

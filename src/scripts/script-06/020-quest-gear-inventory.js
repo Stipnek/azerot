@@ -107,8 +107,27 @@
     const rows=B.itemBonuses.diff(item,worn);
     const dps=[itemDps(item),itemDps(worn)].map(v=>Number(v.toFixed(1)));
     if(dps[0]&&(dps[1]||!worn.id))rows.unshift(['Урон в секунду',Math.round((dps[0]-dps[1])*10)/10]);
-    return rows.filter(row=>row[1]).map(([label,d,unit])=>({label,value:(d>0?'+':'')+String(d).replace('.',',')+(unit||''),up:d>0}));
+    return rows.filter(row=>row[1]).map(([label,d,unit])=>({label,value:label==='Мана за 5 с'?manaPer5Text(d):(d>0?'+':'')+String(d).replace('.',',')+(unit||''),up:d>0}));
   }
+  /* Что вещь делает у нас (владелец 2026-12-27: «чтобы тексты совпадали с тем, что реально делает айтем»): строки [текст, класс] для всех окон. Еда, вода и расходники — из
+     чисел, которые берёт бой (235, src/core/recovery.js), мана — в единицах маны героя, а не Classic; у остального — текст Classic, серым то, что в игре не действует. */
+  function heroManaUnit(){return S.hero?partyHeroes(['me'])[0].manaUnit||0:0;}
+  function itemUseText(item){
+    const u=item.consumable,n=x=>String(Math.round(x)),span=r=>n(r[0])+'–'+n(r[1]),every=s=>', раз в '+(s>60?n(s/60)+' мин':'минуту');
+    if(item.meal){const [amount,secs]=item.meal,unit=item.restores==='mana'?heroManaUnit():1;
+      return item.restores==='mana'?'Восстанавливает '+(unit?n(amount*unit)+' маны':'ману')+' за '+secs+' с. Начатая порция действует и в бою.':'Восстанавливает '+n(amount)+' здоровья за '+secs+' с вне боя.';}
+    if(!u)return '';
+    if(u.type==='potion'){const unit=u.mana?heroManaUnit():0;return 'Восстанавливает '+[u.health?span(u.health)+' здоровья':'',u.mana?unit?span(u.mana.map(x=>Math.max(1,x*unit)))+' маны':'ману':''].filter(Boolean).join(' и ')+every(B.CONSUMABLES.potionCd)+'.';}
+    if(u.type==='buff')return B.consumableStats(u)+' на '+battlesWord(B.CONSUMABLES.buffBattles)+'.';
+    return {bomb:()=>u.min+'–'+u.max+' урона огнём всем врагам и ещё '+u.dot+' за '+u.secs+' с',haste:()=>'Атака быстрее на '+u.pct+'% на '+u.secs+' с',acid:()=>'Броня врага −'+u.armor+' на '+u.secs+' с',blur:()=>'Враг промахивается на '+u.pct+'% чаще '+u.secs+' с'}[u.effect]()+every(u.cd)+'.';
+  }
+  function itemEffectLines(item){
+    const use=itemUseText(item);if(use)return [['Использование: '+use,'g']];
+    const all=item.effects||[],gear=item.kind==='gear'||!item.kind,idle=e=>!gear||e.idle,off=all.filter(idle).length; /* idle — эффекты, которым в бою нет места (scripts/build_item_bonuses.py) */
+    return all.map(e=>[(e.kind==='use'?'Использование: ':e.kind==='hit'?'При попадании: ':'Если на персонаже: ')+e.text.replace(/^\+(\d+) ед\. маны каждые 5 секунд$/,(_,x)=>manaPer5Text(+x)+' маны каждые 5 с'),idle(e)?'n':'g'])
+      .concat(off?[[!gear?'В игре пока не действует':off===all.length?'Особый эффект не действует':'Часть эффектов не действует','n']]:[]);
+  }
+  function manaPer5Text(x){const unit=heroManaUnit();return (x>0?'+':'')+String(Math.round(x*(unit||1)*10)/10).replace('.',',');}
   function questLootLines(hero,item){
     const out=[],material={cloth:'Ткань',leather:'Кожа',mail:'Кольчуга',plate:'Латы'}[item.armorType];
     const weapon=item.weaponType&&B.WEAPON_TYPES?B.WEAPON_TYPES[item.weaponType]:'';
@@ -119,14 +138,12 @@
     if(item.dmg&&item.speed)out.push(['('+itemDps(item).toFixed(1).replace('.',',')+' урона в секунду)','']); /* строка подсказки 1.12 */
     for(const [stat,label] of [['stamina','к выносливости'],['strength','к силе'],['agility','к ловкости'],['intellect','к интеллекту'],['spirit','к духу']])if(item[stat])out.push(['+'+item[stat]+' '+label,'']);
     for(const [school,value] of Object.entries(item.resist||{}))out.push(['+'+value+' к сопротивлению: '+({fire:'огонь',frost:'лёд',nature:'природа',shadow:'тьма',arcane:'тайная магия'}[school]||school),'']);
-    for(const effect of item.effects||[])out.push([(effect.kind==='use'?'Использование: ':effect.kind==='hit'?'При попадании: ':'Если на персонаже: ')+effect.text,'g']);
+    out.push(...itemEffectLines(item));
     if(item.requiredLevel)out.push(['Требуется уровень '+item.requiredLevel,item.requiredLevel>classicHeroLevel(hero)?'r':'']);
     if(item.kind==='gear'&&!canEquipQuestGear(hero,item))out.push(['Не для вашего класса','r']);
     else if(item.kind==='gear'&&!gearSlotReady(item))out.push(['Нельзя надеть','r']);
     else if(item.kind==='gear'&&item.weaponType&&!item.shield&&item.slot==='offhand'&&!canDualWield(hero))out.push(['Требуется «Бой двумя оружиями»','r']);
-    else if(item.consumable)out.push([consumableText(item),'n']);
-    const idle=item.kind==='gear'&&(item.effects||[]).filter(effect=>effect.idle).length; /* эффекты, которым в бою нет места (scripts/build_item_bonuses.py) */
-    if(idle)out.push([idle===item.effects.length?'Особый эффект не действует':'Часть эффектов не действует','n']);
+    else if(item.consumable&&item.consumable.type!=='buff')out.push([consumableText(item),'n']); /* когда герой его применит */
     return out;
   }
   function questLootRow(hero,item,count,radio){
@@ -312,9 +329,10 @@
      торговца) — считается, будто герой её взял. */
   function gearVerdict(hero, item, key) {
     const own = hero.gear, bag = hero.items, items = bagItemCount(hero, item) ? bag : Object.assign({}, bag, { [item.id]: inventoryCount(bag, item.id) + 1 });
-    const force = function (gear) { hero.gear = gear; hero.items = items; try { return heroForce(partyHeroes(['me'])[0]); } finally { hero.gear = own; hero.items = bag; } };
+    let beastForm = false;
+    const force = function (gear) { hero.gear = gear; hero.items = items; try { const u = partyHeroes(['me'])[0]; beastForm = /cat|bear/.test(u.classic.form || ''); return heroForce(u); } finally { hero.gear = own; hero.items = bag; } };
     const of = JSON.stringify([hero.id, own, classicHeroLevel(hero), specKey('me'), armsLoadout('me')]), id = item.id + ':' + key;
-    if (gearTrials.of !== of) gearTrials = { of: of, now: force(own), by: new Map() };
+    if (gearTrials.of !== of) gearTrials = { of: of, now: force(own), form: beastForm, by: new Map() };
     if (gearTrials.by.has(id)) return gearTrials.by.get(id);
     const trial = { items: items, gear: Object.assign({}, own), cls: hero.cls, level: classicHeroLevel(hero) }, out = { is: '', gain: 0, keep: false };
     if (equipGear(trial, item, key)) {
@@ -323,6 +341,8 @@
       if (own && own.mainhand && !trial.gear.mainhand) down += 1; /* вещь левой руки сняла двуручное: правая рука пуста */
       out.gain = up - down; out.keep = up > 0 || gearKeyFree(hero, key);
       out.is = up > GEAR_SURE * down ? 'better' : down > GEAR_SURE * up ? 'worse' : '';
+      /* Заклинателю урон оружия силы не даёт, но если больше ничего не меняется, оружие с большим уроном лучше (владелец 2026-12-27: «посох лучше, но нет стрелочки»). Облику зверя оно не даёт ничего. */
+      if (!up && !down && key === 'mainhand' && !gearTrials.form) { const d = itemDps(item) - itemDps(gearItemIn(hero, key) || {}); if (Math.abs(d) > .05) { out.is = d > 0 ? 'better' : 'worse'; out.keep = out.keep || d > 0; out.gain = d / 1e4; } }
       /* Танк (кроме друида) дерётся со щитом: вещь, которая его снимет или закроет ему руку, не «лучше», как бы ни вырос урон (владелец 2026-12-27). */
       const held = gearItemIn(hero, 'offhand'), main = gearItemIn(hero, 'mainhand'), unshields = held && held.shield && !item.shield && trial.gear.offhand !== own.offhand || item.twoHand && main && !main.twoHand;
       if (out.is === 'better' && unshields && hero.cls !== 'druid' && B.CLASSES[hero.cls].specs[specKey('me')].role === 'tank') out.is = '';

@@ -89,6 +89,7 @@
       if (c.evocUsed) h.evocUsed = true; /* Прилив сил — раз за заход (226) */
       if (c.longUsed && c.longUsed.length) { h.longUsed = {}; c.longUsed.forEach(function (s) { h.longUsed[s] = true; h.cd[s] = 99 * ROUND_TURNS; }); } /* перезарядки 5–10 мин разбойника и друида — раз за заход (224, 223) */
       if (h.maxMana) h.mana = Math.max(0, Math.min(h.maxMana, Number.isFinite(c.mana) ? c.mana : h.maxMana));
+      if (c.drink && h.maxMana && h.hp > 0) h.effects.push({ kind: 'drink', src: h.id, name: c.drink.name, icon: '💧', meal: c.drink.id, per: c.drink.per, sec: c.drink.left * CLASSIC.TICK_SECONDS, desc: '+' + Math.max(1, Math.round(c.drink.per * (h.manaUnit || 1))) + ' маны каждые ' + CLASSIC.TICK_SECONDS + ' с' }); /* начатая до боя вода допивается в бою (владелец 2026-12-27, 186) */
     });
     warlockStones(st); /* камни чернокнижника до боя — после здоровья из прошлой комнаты (229) */
     (opts.enemies || ENCOUNTERS[opts.encounter].enemies).forEach(function (key) { spawnEnemy(st, key).first = true; }); /* enemies — кто остался в комнате подземелья, где отряд уже погибал (180) */

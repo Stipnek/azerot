@@ -41,12 +41,32 @@
     return tableLootList([B.WORLD_LOOT.creatures[key] || {}], true).map(function (l) { return { item: questLootItem(l.id), chance: l.chance }; })
       .filter(function (l) { return l.item && l.item.slot && l.chance >= .1; }).sort(function (a, b) { return b.chance - a.chance; });
   }
+  /* Кто этот враг (владелец 2026-12-27: «странная инфа у редких… что-то интересное писать»): вид, здоровье, свита и умения Classic — из боя с ним, место — ближайшее
+     на карте, через сколько вернётся после победы — respawn. Текст умения — что делает, без «каждые N с»: точные числа — в карточке врага в бою. */
+  const rareFacts = {};
+  function rareFact(key) {
+    if (rareFacts[key]) return rareFacts[key];
+    const e = B.ENCOUNTERS[key], foes = B.createBattle({ party: [{ cls: 'warrior', level: e.level }], main: 'warrior', encounter: key, level: e.level, seed: 1 }).enemies, me = foes.find(function (x) { return x.key === key; });
+    return rareFacts[key] = { hp: me.maxHp, type: me.creature && me.creature !== 'none' ? B.creatureSchools.TYPES[me.creature] : '', with: foes.filter(function (x) { return x !== me; }).map(function (x) { return x.name; }),
+      skills: me.eskills.map(function (s) {
+        const low = /При здоровье не выше (\d+)%/.exec(s.text), what = s.text.split('. ')[0].replace(/^Вместо удара: /, '').replace(/; произнесение .*$/, '').replace(/[.\s]+$/, '');
+        return { name: s.name, icon: cardEffIcon(s), text: what && what[0].toUpperCase() + what.slice(1) + (low && what.indexOf('При здоровье') !== 0 ? ' — когда здоровья меньше ' + low[1] + '%' : '') };
+      }) };
+  }
+  function rarePlaceName(r) {
+    const p = rarePoint(r.key, r.n), near = Object.keys(PLACES).filter(function (k) { return PLACES[k].z === p.z && !PLACES[k].svc && !/›/.test(PLACES[k].label || ''); }).sort(function (a, b) { return pdist(PLACES[a], p) - pdist(PLACES[b], p); })[0];
+    return near ? PLACES[near].name : ZONES[p.z].name;
+  }
+  function rareBack(key) {
+    const t = B.rares[key].respawn.map(function (s) { return String(Math.round(s / 360) / 10).replace('.', ','); }); return t[0] === t[1] ? t[0] + ' ч' : t.join('–') + ' ч';
+  }
   function rareJournal() {
-    const key = S.rare.key, e = B.ENCOUNTERS[key], coins = B.WORLD_LOOT.coins[key], xp = B.xpFor(hLevel('me'), e), loot = rareLoot(key);
+    const key = S.rare.key, e = B.ENCOUNTERS[key], coins = B.WORLD_LOOT.coins[key], xp = B.xpFor(hLevel('me'), e), loot = rareLoot(key), f = rareFact(key);
     S.enc = key;
-    $('jd').innerHTML = '<h3>' + esc(e.name) + '</h3><p class="q-sub"><span>Уровень ' + lvBadge(e.level, e.elite) + ' · Редкий враг, ' + (e.size === 1 ? '1 герой' : 'до ' + e.size + ' героев') + '</span></p>'
-      + '<div class="q-body"><p class="qw"><i>' + gameIcon('fight') + '</i> Где: ' + esc(e.place) + '</p>' + (e.size === 1 ? '' : '<p class="qw" id="q-who"><i>' + gameIcon('group') + '</i> Пойдут: ' + fightersText(battleParty()) + '</p>')
+    $('jd').innerHTML = '<h3>' + esc(e.name) + '</h3><p class="q-sub"><span>Уровень ' + lvBadge(e.level, e.elite) + (f.type ? ' · ' + f.type : '') + ' · Редкий враг' + (e.size === 1 ? '' : ', до ' + e.size + ' героев') + '</span></p>'
+      + '<div class="q-body"><div class="rare-who"><span class="rare-face">' + unitBadge({ side: 'enemy', key: key }) + '</span><p>Рядом: <b>' + esc(rarePlaceName(S.rare)) + '</b><br>Здоровье: <b>' + f.hp + '</b>' + (f.with.length ? '<br>С ним: <b>' + esc(f.with.join(', ')) + '</b>' : '') + '<br>После победы вернётся через ' + rareBack(key) + '</p></div>' + (e.size === 1 ? '' : '<p class="qw" id="q-who"><i>' + gameIcon('group') + '</i> Пойдут: ' + fightersText(battleParty()) + '</p>')
       + undeadNote(e)
+      + (f.skills.length ? '<section aria-label="Чем опасен"><h4>Чем опасен</h4><ul class="rare-skills">' + f.skills.map(function (s) { return '<li><span class="ui-slot">' + s.icon + '</span><p><b>' + esc(s.name) + '</b>' + (s.text ? '<br>' + esc(s.text) : '') + '</p></li>'; }).join('') + '</ul></section>' : '')
       + '<section class="az-quest-rewards" aria-label="Что даст победа"><h4>За победу</h4><p>' + (xp ? xp + ' опыта' : 'опыта нет') + (coins ? ', от ' + moneyHtml(coins[0]) + ' до ' + moneyHtml(coins[1]) : '') + '</p>'
       + (loot.length ? '<p>Может выпасть:</p><div class="ui-items">' + loot.map(function (l) { return azItemReceiptHtml(l.item, 1, true); }).join('') + '</div>' : '') + '</section></div>'
       + '<div class="row">' + (e.size === 1 ? '' : '<button class="btn" id="rare-party">Сменить состав</button>') + '<button class="go" id="rare-fight">Напасть</button></div>';

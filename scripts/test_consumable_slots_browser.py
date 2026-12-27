@@ -1,6 +1,6 @@
 """STAT-01 Э9 (owner 2026-12-12, 2026-12-24): the hero's consumable slots (script-06/184-consumable-slots.js): one set of four, the first two work in any battle, all of them in a dungeon.
 Combined build, isolated synthetic saves, phone 412x915. «+» opens the bag over a dark page: consumables first, everything else red; a tap tells what the item
-does, «Вставить» puts it in. The choice survives a reload; a scroll starts with the battle, leaves the bag, shows its battles left, goes with the hero's death;
+does, «В расходники» puts it in. The choice survives a reload; a scroll starts with the battle, leaves the bag, shows its battles left, goes with the hero's death;
 a drunk potion leaves the bag at once; the dungeon takes all four. Frames: test-results/consumable-slots. Rules of the battle: test_consumables.cjs."""
 import functools, http.server, threading
 from pathlib import Path
@@ -49,13 +49,22 @@ with sync_playwright() as p:
     assert set(red) == {1710, 4540, 6215, 2953} and ids[-4:] == red and len(ids) == 11, (ids, red) # level 21, bread, gear
     assert bag.locator('.az-cb-count').inner_text() == '11 / 80' and len({round(x.bounding_box()['y']) for x in bag.locator('.az-cb-slot').all()}) == 2, 'the bag of «Экипировка»: 8 cells in a row, only the taken ones'
     cell(6215).click(); assert 'Не расходник' in bag.inner_text() and bag.locator('[data-con-put]').count() == 0; cell(4540).click(); assert 'Только «После боя»' in bag.inner_text() and bag.locator('[data-con-put]').count() == 0, 'ordinary food says where it goes'; cell(1710).click(); assert 'Нужен уровень 21' in bag.inner_text()
-    cell(954).click(); assert 'на 5 ед. в течение 30 мин' in bag.inner_text() and '10 боёв' in bag.inner_text(); pg.wait_for_timeout(300); pg.screenshot(path=str(OUT / 'bag.png'))
+    cell(954).click(); assert 'Использование: +5 к силе на 10 боёв.' in bag.inner_text(); pg.wait_for_timeout(300); pg.screenshot(path=str(OUT / 'bag.png'))
     assert pg.evaluate("()=>getComputedStyle(document.getElementById('az-con-bag'),'::backdrop').backgroundColor") == 'rgba(0, 0, 0, 0.733)'
     bag.locator('[data-con-put]').click(); put(1, 858); put(2, 3385); put(3, 1711)
     put(3, 858); assert saved()['slots'] == [954, 0, 3385, 858], saved()['slots'] # one item — one slot
     slot(3).click(); bag.locator('[data-con-put="0"]').click(); put(1, 858); put(3, 1711)
     enter(); party(); assert saved()['slots'] == [954, 858, 3385, 1711], 'kept after a reload'
     pg.locator('.pt-card:visible [data-prep="consumables"]').scroll_into_view_if_needed(); pg.screenshot(path=str(OUT / 'slots.png'))
+    # the same from the card of a thing in the bag of «Герой»: into the free slot, out of it; with every slot taken — instead of what; bread and water have their own places
+    enter(hero(BAG, slots=[954, 0, 3385, 0])); pg.locator('#bnav [data-tab="hero"]').click(); pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click(); tip = pg.locator('.az-cf-tip:visible')
+    acts = lambda n: (pg.locator('.az-cb-slot:visible[aria-label*="%s"]' % n).first.click(), settle(pg), tip.locator('[data-supply-slot]').all_inner_texts())[2]
+    assert acts('Слабое лечебное зелье') == ['В расходники'] and tip.inner_text().count('При здоровье') == 1, tip.inner_text(); pg.screenshot(path=str(OUT / 'card.png')); tip.locator('[data-supply-slot]').click(); settle(pg)
+    assert saved()['slots'] == [954, 118, 3385, 0] and tip.locator('[data-supply-slot]').all_inner_texts() == ['Убрать из расходников'], (saved()['slots'], tip.inner_text()); pg.screenshot(path=str(OUT / 'card-in.png'))
+    tip.locator('[data-supply-slot]').click(); settle(pg); assert saved()['slots'] == [954, 0, 3385, 0]
+    assert acts('краюха хлеба') == ['В расходники']; tip.locator('[data-supply-slot]').click(); settle(pg); assert saved()['meals'] == [4540, 0], saved()['meals']
+    enter(hero(BAG, slots=[954, 858, 3385, 1711])); pg.locator('#bnav [data-tab="hero"]').click(); pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click(); got = acts('Слабое лечебное зелье'); assert len(got) == 4 and all(t.startswith('Вместо «') for t in got), got
+    tip.locator('[data-supply-slot="1"]').click(); settle(pg); assert saved()['slots'] == [954, 118, 3385, 1711]; enter(hero(BAG, slots=[954, 858, 3385, 1711]))
     # the battle: the scroll starts and leaves the bag, the potion is drunk and leaves it too, the dungeon set stays
     a = fight(); assert [x['id'] for x in a['buffs']] == [954] and [(x['id'], x['count']) for x in a['items']] == [(858, 2)], a
     pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].items['858']===1", arg=KEY, timeout=30000); s = saved()

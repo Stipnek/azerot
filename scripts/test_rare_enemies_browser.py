@@ -52,7 +52,7 @@ def check(p, kind, w, h, scale):
     # the window
     mark(THUROS).evaluate("e=>e.scrollIntoView({block:'center',inline:'center'})"); mark(THUROS).click(); text = ' '.join(pg.locator('#jd').inner_text().split())
     xp = pg.evaluate("(k)=>Battle.xpFor(16,Battle.ENCOUNTERS[k])", THUROS)
-    assert 'Турос Ловкорук' in text and 'Уровень 11' in text and 'Редкий враг, 1 герой' in text and f'{xp} опыта' in text, text; assert mark(THUROS).get_attribute('aria-pressed') == 'true'; shot('window')
+    assert 'Турос Ловкорук' in text and 'Уровень 11' in text and 'Гуманоид · Редкий враг' in text and 'Чем опасен' in text and 'Удар в спину' in text and 'Каждые' not in text and 'вернётся через 1,5–2,5 ч' in text and 'Здоровье: 222' in text and f'{xp} опыта' in text, text; assert mark(THUROS).get_attribute('aria-pressed') == 'true'; shot('window')
     pg.locator('#qclose').click(); assert settle(pg).locator('#qsheet').is_hidden() and mark(THUROS).get_attribute('aria-pressed') == 'false'
     # a quest opened after it is a quest again
     q = pg.locator('#jl [data-q]').first; q.evaluate('e=>e.click()'); assert pg.locator('#rare-fight').count() == 0 and pg.locator('#jd h3').inner_text(); pg.locator('#qclose').click()

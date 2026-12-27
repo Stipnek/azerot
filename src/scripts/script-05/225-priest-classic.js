@@ -45,12 +45,14 @@
      доля, что продолжается при чтении заклинаний (castRegen: Медитация 5/10/15%; Захват духа Classic — 50%).
      Захват духа удваивает дух (×2); Божественный дух — в самом духе героя (heroAddStats, 223); Благословение мудрости — мана за 5 с,
      не зависит от духа и идёт и при чтении (palWisdom — маны за ход). */
+  /* Вода, начатая до боя (186): сколько маны даст за этот ход — тики по 2 с Classic, пока порция не кончилась. */
+  function drinkMana(u) { return (u.effects || []).reduce(function (a, f) { return f.kind === 'drink' ? a + f.per * (u.manaUnit || 1) * Math.min(CLASSIC.TURN_SECONDS, f.sec) / CLASSIC.TICK_SECONDS : a; }, 0); }
   function manaRegenOf(u) {
     let m = u.regenMul || 1, cast = u.castRegen || 0;
     if (u.effects && u.effects.some(function (f) { return f.kind === 'spirittap'; })) { m *= 2; cast = Math.max(cast, PRIEST_CLASSIC.spiritTapCast); }
     const inn = u.effects && u.effects.find(function (f) { return f.kind === 'innervate'; }); if (inn) { const k = Math.min(1, inn.sec / CLASSIC.TURN_SECONDS); m *= 1 + inn.pct * k; cast = Math.max(cast, k); } /* Озарение друида (223): +400% и при чтении */
     if (u.effects && u.effects.some(function (f) { return f.kind === 'soulregen'; })) { m *= 2; cast = Math.max(cast, 0.5); } /* Улучшенное похищение души (18371: +100%, при чтении — 50%; 229) */
-    const sac = u.cls === 'warlock' ? warlockSacrificeOf(u) : null, flat = (sac && sac.mana ? u.maxMana * sac.mana : 0) + (u.palWisdom || 0) + (u.itemMana || 0); /* Благословение мудрости паладина (227), мана за 5 с от вещей (110); */ /* Демоническое жертвоприношение охотника Скверны: % маны за ход (229) */
+    const sac = u.cls === 'warlock' ? warlockSacrificeOf(u) : null, flat = (sac && sac.mana ? u.maxMana * sac.mana : 0) + (u.palWisdom || 0) + (u.itemMana || 0) + drinkMana(u); /* Благословение мудрости паладина (227), мана за 5 с от вещей (110); */ /* Демоническое жертвоприношение охотника Скверны: % маны за ход (229) */
     if (u.spiritMana === undefined) return MANA_CFG.regen * m + flat;
     const full = u.manaAgo === undefined ? 1 : Math.min(1, Math.max(0, (u.manaAgo - 5) / CLASSIC.TURN_SECONDS)); /* доля прошлого хода после пяти секунд без трат (manaAgo — use, 130) */
     return u.spiritMana * m * (full + (1 - full) * cast) + flat;

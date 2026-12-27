@@ -105,6 +105,7 @@
     return out;
   }
   function cardEffIcon(f) {
+    if (f.kind === 'drink') return mealIcon(f.meal, 'mana'); /* вода (186) */
     const own = f.item && consumableItem(f.item); if (own) return '<img src="' + esc(azItemIconSrc(own.icon)) + '" alt="" decoding="async">'; /* вещь из ячейки (184) */
     const ck = creatureSpellKey(f); if (ck) return wowIcon({ name: f.name, icon: f.icon, azIconKey: ck });
     if (!cardEffIcons) {

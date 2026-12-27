@@ -1,7 +1,7 @@
 'use strict';
 const vm=require('node:vm'),assert=require('node:assert/strict');
 const source=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
-const begin=source.indexOf('  function moneyParts('),end=source.indexOf('  const Q_MARK',begin);
+const begin=source.indexOf('  function moneyParts('),end=source.indexOf('  function questWork(',begin);
 assert.ok(begin>=0&&end>begin);
 const c={};vm.createContext(c);vm.runInContext(source.slice(begin,end),c);
 function show(n){c.amount=n;return vm.runInContext('moneyHtml(amount)',c);}
