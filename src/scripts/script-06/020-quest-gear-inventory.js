@@ -180,8 +180,12 @@
     const rewards=$('jd').querySelector('.az-quest-rewards');
     if(rewards)rewards.append(section);else if(turn)turn.parentElement.before(section);else $('jd').append(section);
   }
+  /* Редкость видна, не открывая вещь (владелец 2026-12-28): рамка цвета названия поверх иконки (и поверх красного у недоступных) у необычных и выше, у серых и обычных её нет.
+     В Classic 1.12 рамок нет, цвета — его (item.color). Рисунок — .ui-q в styles.css. */
+  const PLAIN_COLORS=['#9d9d9d','#ffffff'];
+  function itemRareHtml(item){const c=String(item&&item.color||'').toLowerCase();return /^#[0-9a-f]{6}$/.test(c)&&PLAIN_COLORS.indexOf(c)===-1?'<i class="ui-q" style="--q:'+c+'" aria-hidden="true"></i>':'';}
   function azItemIconHtml(item){
-    if(item&&item.icon&&typeof azItemIconSrc==='function')return '<img class="az-item-icon" src="'+esc(azItemIconSrc(item.icon))+'" width="40" height="40" alt="" aria-hidden="true" decoding="async" style="display:block;width:100%;height:100%;object-fit:cover">';
+    if(item&&item.icon&&typeof azItemIconSrc==='function')return '<img class="az-item-icon" src="'+esc(azItemIconSrc(item.icon))+'" width="40" height="40" alt="" aria-hidden="true" decoding="async" style="display:block;width:100%;height:100%;object-fit:cover">'+itemRareHtml(item);
     const path=typeof azGearSlotIcon==='function'?azGearSlotIcon(item):'M5 5h22v22H5z';
     return '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+esc(path)+'" fill="currentColor" stroke="#c9ab79"/></svg>';
   }

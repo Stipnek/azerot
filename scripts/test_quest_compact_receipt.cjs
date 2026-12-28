@@ -6,7 +6,7 @@ const source=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt'
 new vm.Script(source);
 const start=source.indexOf('  function azItemReceiptHtml('),end=source.indexOf('  function turnIn(',start);
 assert.ok(start>=0&&end>start);
-const c={B:require('./lib_engine_load.cjs')(),S:{hero:{}},mark:'',gearMark:()=>c.mark,gearWearKey:()=>null,azGearRemoving:()=>false,azItemIconHtml:()=>'<svg></svg>',esc:s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))};
+const c={B:require('./lib_engine_load.cjs')(),S:{hero:{}},mark:'',gearMark:()=>c.mark,gearWearKey:()=>null,azGearRemoving:()=>false,azItemIconHtml:()=>'<svg></svg>',itemRareHtml:()=>'',esc:s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))};
 vm.createContext(c);const at=source.indexOf('  const GEAR_MARK ='),to=source.indexOf('  /* Ячейка для кнопки',at);assert.ok(at>=0&&to>at);
 vm.runInContext(source.slice(at,to)+source.slice(start,end),c);
 const item={id:1,name:'Жилет Североземья · кольчуга',slot:'chest',label:'Грудь',questProfile:'mail:strength',requiredLevel:1,armorFlat:32,stamina:1,strength:1,color:'#1eff00'};

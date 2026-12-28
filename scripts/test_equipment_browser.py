@@ -104,6 +104,10 @@ def run(browser, label, viewport):
         expect(dialog.locator('.az-cf-level')).to_contain_text('Уровень 20')
         geometry()
         page.screenshot(path=str(out / 'all-items.png'), full_page=False)
+        # the quality is seen without opening the thing (owner 2026-12-28): a frame of the colour of its name, none on grey and white ones
+        colors = {str(i['id']): i['color'].lower() for i in json.loads(Path('src/generated/quest-data.json').read_text(encoding='utf-8'))['items'].values()}
+        seen = page.evaluate('''() => [...document.querySelectorAll('.az-cf-slot[data-item-id] img, .az-cb-slot[data-item-id] img')].filter(e => e.getClientRects().length).map(e => [e.closest('[data-item-id]').dataset.itemId, !!e.parentElement.querySelector('.ui-q'), (e.parentElement.querySelector('.ui-q') || {style: {getPropertyValue: () => ''}}).style.getPropertyValue('--q')])''')
+        assert seen and all((q, c) == ((True, colors[i]) if colors[i] not in ('#ffffff', '#9d9d9d') else (False, '')) for i, q, c in seen), seen
         # an empty slot: its name and what fits from the bag
         slot('head').click()
         expect(tip).to_contain_text('Голова')

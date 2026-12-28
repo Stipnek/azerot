@@ -60,6 +60,7 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); ou
 .ui-slot::after { content: ''; position: absolute; left: -37.84%; top: -37.84%; width: 172.97%; height: 172.97%; background: var(--ui-slot) 0 0 / 100% 100% no-repeat; pointer-events: none; }
 .ui-slot.empty { isolation: isolate; background: none; color: var(--ui-gold); font-size: 26px; } .ui-slot.empty::after { z-index: -1; background-image: var(--ui-slot-empty); }
 .ui-slot :is(img, svg) { display: block; width: 100%; height: 100%; }
+.ui-q { position: absolute; inset: 1px; z-index: 1; border: 2px solid var(--q); pointer-events: none; } /* редкость вещи (azItemIconHtml, script-06/020) */
 .ui-slot > .az-skill-icon { width: 100%; height: 100%; min-width: 0; border-radius: 0; box-shadow: none; } /* умение в ячейке — во всю ячейку, как вещь */
 .ui-slot > small { position: absolute; right: 2px; bottom: 2px; z-index: 1; font: 700 13px/1 var(--ui-text); text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
 /* Стрелка на вещи: лучше надетой — зелёная вверх, хуже — красная вниз (gearMark, script-06/020). */
