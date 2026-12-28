@@ -207,10 +207,10 @@
     /* Emergencies. Глухая оборона (871): получаемый урон −75% на 10 с, Улучшенная +3/+5 с. */
     if (sk('laststand') && !h.lastStandUsed && pct(h) < WARRIOR_LAST_STAND.below) { use(st, h, 'laststand'); lastStandOn(h, secs('laststand')); emit(st, { t: 'buff', tgt: h.id }); return; } /* ИИ: на том же пороге, что Глухая оборона */
     if (tank && sk('wall') && pct(h) < 0.4) { use(st, h, 'wall'); addEffect(h, { kind: 'wall', mult: 0.25, sec: secs('wall') + (T.impwall ? WARRIOR_WALL_IMP[T.impwall - 1] : 0), src: h.id, name: SKILLS.wall.name, icon: SKILLS.wall.icon }); return; }
-    if (sk('retaliation') && pct(h) < 0.5 && attackers.length >= 2) { use(st, h, 'retaliation'); addEffect(h, { kind: 'retaliation', charges: WARRIOR_RETALIATION.charges, sec: secs('retaliation'), src: h.id, name: SKILLS.retaliation.name, icon: SKILLS.retaliation.icon }); emit(st, { t: 'buff', tgt: h.id }); return; }
+    if (sk('retaliation') && attackers.length >= (pct(h) < 0.5 ? 2 : 3)) { use(st, h, 'retaliation'); addEffect(h, { kind: 'retaliation', charges: WARRIOR_RETALIATION.charges, sec: secs('retaliation'), src: h.id, name: SKILLS.retaliation.name, icon: SKILLS.retaliation.icon }); emit(st, { t: 'buff', tgt: h.id }); return; }
     /* Устрашающий крик (5246): страх 8 с, до 5 врагов. */
     const scared = attackers.filter(function (e) { return !e.boss && !fearImmune(e); }); /* нежить не боится */
-    if (((pct(h) < (tank ? 0.25 : 0.5) && scared.length >= 2) || (!tank && scared.length >= 3)) && spare('intimshout')) { use(st, h, 'intimshout'); scared.slice(0, 5).forEach(function (e) { if (skillLands(st, h, e, 'magic', 'intimshout')) ui(e, 'stun', { sec: secs('intimshout'), fear: true }, 'intimshout'); }); return; }
+    if (((pct(h) < (tank ? 0.25 : 0.5) && scared.length >= 2) || (!tank && scared.length >= 3)) && !hasEff(h, 'retaliation') && spare('intimshout')) { use(st, h, 'intimshout'); scared.slice(0, 5).forEach(function (e) { if (skillLands(st, h, e, 'magic', 'intimshout')) ui(e, 'stun', { sec: secs('intimshout'), fear: true }, 'intimshout'); }); return; }
     if (!tank && sk('overpower')) { use(st, h, 'overpower'); h.overpowerReady = 0; w('overpower', t, 1, opX({ noDodge: true })); return; }
     /* Enemies on allies: the tank takes them back; a damage warrior pulls one off a healer or a weak ally. */
     const loose = foes.filter(function (e) { const a = on(e); return a && a !== h && !isTank(a); });
@@ -245,9 +245,10 @@
     /* Вихрь (Classic 36): урон оружием до 4 врагам, цель первой. */
     const ww = function (first, threat) { use(st, h, 'whirlwind'); [first].concat(foes.filter(function (e) { return e !== first; })).slice(0, 4).forEach(function (e) { if (e.hp > 0) w('whirlwind', e, 1.0, threat ? { threatBonus: threat } : {}); }); };
     if (!tank && sk('execute') && pct(t) < 0.2) { use(st, h, 'execute'); exec(t); return; }
-    /* Бегун: гуманоид, который вот-вот побежит за подмогой, — сначала подрезать (в Classic — в боевой стойке и стойке берсерка, танк в защитной не может). */
+    /* Бегун: гуманоид, который вот-вот побежит за подмогой, — сначала подрезать (в Classic — в боевой стойке и стойке берсерка; танк без отряда
+       на удар выходит из защитной: держать ему некого). */
     const runner = foes.find(function (e) { return e.foe && e.foe.cf.flee && !e.foe.flee && !e.boss && !heldByHeroes(e) && pct(e) * 100 <= e.foe.cf.flee.hp + WARRIOR_HAMSTRING.margin; });
-    if (!tank && runner && sk('hamstring')) { use(st, h, 'hamstring'); w('hamstring', runner, 1); if (hitOk && runner.hp > 0) ham(runner); return; }
+    if ((!tank || !party) && runner && sk('hamstring')) { use(st, h, 'hamstring'); w('hamstring', runner, 1); if (hitOk && runner.hp > 0) ham(runner); return; }
     if (tank) {
       const tt = tankTarget(st, h);
       /* Блок щитом (2565): без глобальной перезарядки (StartRecoveryTime 0), 10 ярости — танк, которого бьют, держит его всегда (один, без отряда, — только с запасом ярости WARRIOR_SOLO_BLOCK; здоровый — если хватит и на готовый Мощный удар щитом: сначала угроза); нажимает в

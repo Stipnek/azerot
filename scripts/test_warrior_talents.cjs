@@ -81,6 +81,7 @@ console.log('Toughness, Dual Wield Specialization and the main strike ok');
   B.ENCOUNTERS.__ph = { name: 'ph', place: 'ph', type: 'group', size: 3, level: 30, enemies: ['starvingDireWolf', 'starvingDireWolf', 'starvingDireWolf'] };
   let casts = 0; const F30 = plain(F.line(30)); assert.equal(F30.piercinghowl, 1);
   for (let s = 0; s < 100; s++) { const st = B.createBattle({ encounter: '__ph', level: 30, main: 'warrior', seed: s * 7919 + 13, party: [{ cls: 'warrior', spec: 'fury', level: 30, main: true, outfit: 1, talents: F30 }, { cls: 'mage', spec: 'frost', level: 30, outfit: 1 }] });
+    st.heroes[0].cd.retaliation = 999; /* three attackers: Retaliation comes first and takes the turn of the howl */
     let g = 0; while (!st.over && g++ < 800 / B.TURN_SEC) { B.step(st); if (st.events.some(e => e.t === 'skill' && e.skill === 'piercinghowl')) { casts++; assert.ok(st.enemies.filter(e => e.hp > 0).every(e => e.effects.some(f => f.kind === 'slow' && f.slowPct === 50) || st.events.some(x => x.t === 'dmg' && x.tgt === e.id && x.miss)), 'slowed, or the shout missed'); } st.events.length = 0; } }
   assert.ok(casts > 0, 'Piercing Howl used: ' + casts);
 }
