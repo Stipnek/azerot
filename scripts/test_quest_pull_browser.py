@@ -1,4 +1,4 @@
-"""Owner 2026-12-05 (pull): a solo kill quest starts with 1–3 enemies (since 2026-12-24 only in «Хардкор», which this save has on; the default 1–2 is in
+"""Owner 2026-12-05 (pull): a solo kill quest starts with 1–3 enemies (since 2026-12-24 only in «Хардкор», which this save has on; the default one is in
 test_hardcore_mode_browser.py); «Пулл» adds one enemy of the quest type while fewer than 5
 are alive and kills are still needed beyond the enemies on the field; every kill counts for the quest at once; the enrage timer
 starts over on a pull.

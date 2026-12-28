@@ -1,4 +1,4 @@
-"""Owner 2026-12-24 («Хардкор»): a solo quest starts with 1–2 enemies; a checkbox in «Ещё» with its explanation makes it 1–3, the
+"""Owner 2026-12-24 («Хардкор»): a solo quest starts with one enemy (owner 2026-12-28); a checkbox in «Ещё» with its explanation makes it 1–3, the
 choice is kept after a reload, «Пулл» still works; two enemies stand evenly, left and right on the phone, and the first pulled one takes the
 middle. Built game (preview/index.html), synthetic save, test-only hook."""
 import functools
@@ -48,7 +48,7 @@ try:
             assert box.is_visible() and not box.is_checked(), 'an old save plays the ordinary game'
             assert pg.locator('#hardcore-text').is_visible(), 'the explanation is on the screen'
             assert 'случайно' not in pg.locator('#hardcore-text').inner_text(), 'owner 2026-12-23: that sentence is removed'
-            assert pg.evaluate('()=>window.__cg.sizes()') == [1, 1, 2, 2, 2], 'ordinary: 1–2'
+            assert pg.evaluate('()=>window.__cg.sizes()') == [1, 1, 1, 1, 1], 'ordinary: always one'
             box.check()
             assert pg.evaluate('()=>window.__cg.sizes()') == [1, 2, 2, 3, 3], 'hardcore: 1–3'
             # owner 2026-12-23: «Классические образы» goes to the bottom of the menu, full width
@@ -62,8 +62,7 @@ try:
             enter(); pg.evaluate('()=>window.__cg.more()')
             box = pg.locator('#chk-hardcore')
             assert box.is_checked(), 'kept after a reload'
-            box.uncheck()
-            pg.evaluate('()=>{const r=Math.random;Math.random=()=>0.99;window.__cg.start();Math.random=r}')
+            pg.evaluate('()=>{const r=Math.random;Math.random=()=>0.5;window.__cg.start();Math.random=r}')
             pg.wait_for_selector('#skillbar #pull', timeout=60000); pg.wait_for_timeout(700)
             f = pg.evaluate('()=>window.__cg.foes()')
             assert [e['slot'] for e in f] == [1, 2] and f[0]['y'] == f[1]['y'], ('two enemies on one line', f)
@@ -78,4 +77,4 @@ try:
         b.close()
 finally:
     server.shutdown()
-print('Hardcore mode passed: 1–2 by default, 1–3 when on, kept in the save, two enemies stand evenly.')
+print('Hardcore mode passed: one by default, 1–3 when on, kept in the save, two enemies stand evenly.')

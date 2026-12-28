@@ -3,7 +3,7 @@
 // Run: node scripts/sim_zone_balance.cjs [N=12] [--cls warrior,mage] [--ahead 0] [--arrive] [--runs 3] [--route] [--rest 1 [--perkill 1] [--outside]] [--dungeon stockade [--levels 22,25]] [--json out.json]   (one process per class keeps it under a minute)
 // Hero: in the reference gear of the level (scripts/lib_reference_gear.cjs: quest rewards, the vendor within the purse; no enemy drops),
 //   the companion talent line, hunter with a wolf, warlock with an imp. Level: the quest's own (--ahead adds levels; --arrive takes the hero's real level when the quest opens on the route).
-// Solo goal quests start with 1-2 enemies, as the game does (soloPack), with --hardcore 1-3: the seeds take 1, 2 (, 3) in turn, `by` keeps them apart.
+// Solo goal quests start with one enemy, as the game does (soloPack), with --hardcore 1-3: the seeds take 1, 2, 3 in turn, `by` keeps them apart.
 //   «Пулл», ambushes and what is left of the hero after the previous fight are not modelled: every fight starts at full health.
 // Group quests: a party of the quest's size with a tank and a healer, common companions of the hero's level.
 // The route line: the hero's level on arrival in each quest (lowest quest first, Classic XP for kills and quests, no ambushes; extra kills only when no quest is open: `ground`).
@@ -14,7 +14,7 @@
 // Seeds: s*7919+13.
 const B = require('./lib_engine_load.cjs')(), lib = require('./lib_reference_gear.cjs'), G = require('./fixtures/quest-graph.json');
 const args = process.argv.slice(2), opt = (k, d) => args.includes(k) ? args[args.indexOf(k) + 1] : d;
-const N = +(args[0] && /^\d+$/.test(args[0]) ? args[0] : 12), AHEAD = +opt('--ahead', 0), GUARD = 20000, SOLO_PACK = args.includes('--hardcore') ? 3 : 2, RUNS = +opt('--runs', 3), S10 = B.specTalents.CONFIG.specLevel;
+const N = +(args[0] && /^\d+$/.test(args[0]) ? args[0] : 12), AHEAD = +opt('--ahead', 0), GUARD = 20000, SOLO_PACK = args.includes('--hardcore') ? 3 : 1, RUNS = +opt('--runs', 3), S10 = B.specTalents.CONFIG.specLevel;
 const GEAR = lib(B), DUNGEON_GEAR = lib(B, { dungeons: true });
 const RACE = { druid: 'nelf', hunter: 'dwarf' }, PET = { hunter: 'wolf', warlock: 'imp' };
 const CLS = opt('--cls', Object.keys(B.CLASSES).join()).split(',');
