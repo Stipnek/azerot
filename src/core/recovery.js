@@ -58,6 +58,7 @@
       clock.at += pass(secs) * 1000;
     };
     if (still === null) clock.casts = {};
+    Object.keys(clock.casts).forEach(function (k) { if (!who.some(function (m) { return m.key === k && m.mend; })) delete clock.casts[k]; }); /* лекарь ушёл из отряда посреди чтения */
     for (let left = 2000; left > 0 && still !== null && who.some(function (m) { return m.mend; }) && who.some(function (m) { return !m.away && lack(m, 'health') > 0; }); left--) {
       who.forEach(function (m) {
         const start = Math.max(clock.at, still, clock.free[m.key] || 0); if (clock.casts[m.key] || start > now || !able(m)) return;
