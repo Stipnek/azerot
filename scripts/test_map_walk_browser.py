@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(__file__).resolve().parents[1]
 KEY = 'azeroth-arms-hero-v1'
 ANCHOR = '  if (S.chars.length) showSelect(); else openCreate();'
-HOOK = "  window.__walkTest = { travel: travel, S: S, mePos: mePos, PLACES: PLACES, escort: Object.keys(ESCORT)[0], lost: ESCORT[Object.keys(ESCORT)[0]].msg.lost };\n"
+HOOK = "  window.__walkTest = { travel: travel, S: S, mePos: mePos, PLACES: PLACES, escort: Object.keys(ESCORT)[0], view: z => { const was = S.mapZ; S.view = z; renderMap(); return was; }, lost: ESCORT[Object.keys(ESCORT)[0]].msg.lost };\n"
 OUT = ROOT / 'test-results' / 'map-walk'
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -73,6 +73,13 @@ try:
         small = pg.evaluate("()=>{const r=document.getElementById('journal').getBoundingClientRect();return [r.width,r.height]}"); assert small[0] < full * .45 and small[1] < 48, (full, small)
         assert pg.evaluate("()=>Object.values(localStorage).some(v=>v.includes('\"logAway\":true'))"); pg.screenshot(path=str(OUT / 'journal-away.png'))
         pg.locator('#jhandle').click(); assert pg.locator('#jl .jq:visible').count() == 1 and abs(pg.evaluate("()=>document.getElementById('journal').getBoundingClientRect().width") - full) < 1
+        # In another zone the button «Отправиться» stands there: the journal goes away by itself, opens for a while by a touch, comes back at home (owner 2026-12-28).
+        LOOK = '''()=>{const r=e=>e&&e.getClientRects().length?e.getBoundingClientRect():null,g=r(document.querySelector('.zgo')),j=r(document.getElementById('journal'));
+          return {go:!!g,away:document.getElementById('journal').classList.contains('away'),over:!!g&&!!j&&g.left<j.right&&j.left<g.right&&g.top<j.bottom&&j.top<g.bottom,save:Object.values(localStorage).some(v=>v.includes('"logAway":true'))};}'''
+        other = pg.evaluate("()=>window.__walkTest.view('duskwood')"); assert pg.evaluate(LOOK) == {'go': True, 'away': True, 'over': False, 'save': False}, pg.evaluate(LOOK)
+        pg.screenshot(path=str(OUT / 'journal-other-zone.png')); pg.locator('#jhandle').click(); seen = pg.evaluate(LOOK); assert not seen['go'] and not seen['away'], seen
+        pg.locator('#jhide').click(); assert pg.evaluate(LOOK) == {'go': True, 'away': True, 'over': False, 'save': False}
+        pg.evaluate("z=>window.__walkTest.view(z)", other); back = pg.evaluate(LOOK); assert not back['go'] and not back['away'] and pg.locator('#jl .jq:visible').count() == 1, back
         # 1. A touch on the map during the walk does not skip it; the camera follows the hero.
         pg.evaluate("()=>{window.__arrived=0;window.__walkTest.travel('fargo',()=>{window.__arrived=1;});}")
         pg.wait_for_timeout(500)
