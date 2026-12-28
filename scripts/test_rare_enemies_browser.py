@@ -51,6 +51,8 @@ def check(p, kind, w, h, scale):
     assert pg.evaluate(OVERLAPS) == [], pg.evaluate(OVERLAPS); shot('map')
     # the window
     mark(THUROS).evaluate("e=>e.scrollIntoView({block:'center',inline:'center'})"); mark(THUROS).click(); text = ' '.join(pg.locator('#jd').inner_text().split())
+    assert pg.evaluate("()=>[...document.querySelectorAll('#jd .rare-skills .ui-slot')].every(e=>e.firstElementChild.getBoundingClientRect().width>.9*e.getBoundingClientRect().width)"), 'the picture of a skill fills its cell'
+    shot('window')
     xp = pg.evaluate("(k)=>Battle.xpFor(16,Battle.ENCOUNTERS[k])", THUROS)
     assert 'Турос Ловкорук' in text and 'Уровень 11' in text and 'Гуманоид · Редкий враг' in text and 'Чем опасен' in text and 'Удар в спину' in text and 'Каждые' not in text and 'вернётся через 1,5–2,5 ч' in text and 'Здоровье: 222' in text and f'{xp} опыта' in text, text; assert mark(THUROS).get_attribute('aria-pressed') == 'true'; shot('window')
     pg.locator('#qclose').click(); assert settle(pg).locator('#qsheet').is_hidden() and mark(THUROS).get_attribute('aria-pressed') == 'false'

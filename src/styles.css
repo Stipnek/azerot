@@ -60,6 +60,7 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); ou
 .ui-slot::after { content: ''; position: absolute; left: -37.84%; top: -37.84%; width: 172.97%; height: 172.97%; background: var(--ui-slot) 0 0 / 100% 100% no-repeat; pointer-events: none; }
 .ui-slot.empty { isolation: isolate; background: none; color: var(--ui-gold); font-size: 26px; } .ui-slot.empty::after { z-index: -1; background-image: var(--ui-slot-empty); }
 .ui-slot :is(img, svg) { display: block; width: 100%; height: 100%; }
+.ui-slot > .az-skill-icon { width: 100%; height: 100%; min-width: 0; border-radius: 0; box-shadow: none; } /* умение в ячейке — во всю ячейку, как вещь */
 .ui-slot > small { position: absolute; right: 2px; bottom: 2px; z-index: 1; font: 700 13px/1 var(--ui-text); text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
 /* Стрелка на вещи: лучше надетой — зелёная вверх, хуже — красная вниз (gearMark, script-06/020). */
 .ui-cmp { color: #1eff00; font: 700 13px/1 var(--ui-text); font-style: normal; text-shadow: 0 0 2px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; } .ui-cmp.down { color: #ff5a4a; }
@@ -330,7 +331,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .hud.tr .btn { min-width: 44px; padding: 0; } .hud.tr #pause { min-width: 94px; } .hud.tr #quit { min-width: 66px; }
 .hud.tr #quit { order: -1; margin-right: auto; } /* «Выйти» отдельно от скорости: не нажать случайно */
 @media (max-width: 350px) { .hud.tr { --ui-btn-side: 6px; } .hud.tr .btn { min-width: 40px; font-size: 13px; } .hud.tr #pause { min-width: 84px; } .hud.tr #quit { min-width: 40px; } }
-.hud.tc2 { left: 50%; transform: translateX(-50%); top: 8cqw; width: 34cqw; display: none; }
+.hud.tc2 { left: 50%; transform: translateX(-50%); top: calc(8 * var(--u)); width: calc(34 * var(--u)); display: none; }
 .hud.tc2.on { display: block; }
 
 .enr { font-size: max(11px, calc(1.4 * var(--u))); background: rgba(20,14,8,.62); border-radius: calc(.6 * var(--u)); padding: calc(.3 * var(--u)) calc(.9 * var(--u)); width: fit-content; max-width: max(30 * var(--u), 230px); }
@@ -346,7 +347,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .bossbar .bt { position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(1.3 * var(--u)); font-weight: 700; text-shadow: 0 1px 2px #000; }
 /* Полоса каста своего героя (castBarStart, script-06/130) над панелью умений: рамка CastingBarFrame 1.12 (полоса 13 точек, рамка вокруг 32,
    --h — высота полосы), слева значок заклинания, справа портрет цели. Без каста место остаётся: по нему встают ряды фигурок. */
-.castbar { --h: max(15px, 1.7cqw); position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); bottom: calc(8.3cqw + var(--pad, 0px)); width: 32cqw; display: flex; align-items: center; justify-content: center; gap: calc(.6 * var(--u)); pointer-events: none; }
+.castbar { --h: max(15px, calc(1.7 * var(--u))); position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); bottom: calc(8.3 * var(--u) + var(--pad, 0px)); width: calc(32 * var(--u)); display: flex; align-items: center; justify-content: center; gap: calc(.6 * var(--u)); pointer-events: none; }
 .castbar[hidden] { display: flex !important; visibility: hidden; }
 .castbar .cb-ic { flex: none; width: calc(var(--h) + 6px); height: calc(var(--h) + 6px); display: grid; place-items: center; margin-right: calc(var(--h) * .5); }
 .castbar .cb-ic > :is(img, .az-skill-icon) { width: 100%; height: 100%; min-width: 0; display: block; object-fit: cover; }
@@ -361,7 +362,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .castbar .cb-on.foe { border: 2px solid #ff2020; box-sizing: border-box; }
 #logbtn { position: absolute; z-index: 6; left: 1.4cqw; bottom: 1.4cqw; min-width: 84px; }
 /* Журнал боя: в бою (кнопка «Журнал») — над фигурками, бой виден и идёт; в итогах — весь, с секундами. */
-.logbox { display: none; position: absolute; z-index: 9; box-sizing: border-box; left: 1.4cqw; top: 10.5cqw; width: 31cqw; height: 16cqw; padding: 0 .7cqw 3px; font-size: max(12px, 1.2cqw); line-height: 1.3; cursor: pointer; }
+.logbox { display: none; position: absolute; z-index: 9; box-sizing: border-box; left: 1.4cqw; top: calc(10.5 * var(--u)); width: max(calc(31 * var(--u)), min(31cqw, 380px)); height: max(calc(16 * var(--u)), min(16cqw, 220px)); padding: 0 calc(.7 * var(--u)) 3px; font-size: max(12px, calc(1.2 * var(--u))); line-height: 1.3; cursor: pointer; }
 .logbox.open { display: block; }
 .fightlog { overflow-y: auto; overscroll-behavior: contain; }
 .res-log { max-height: 46vh; margin: 6px 0 2px; padding: 2px 6px; text-align: left; font-size: 14px; line-height: 1.35; user-select: text; -webkit-user-select: text; }
