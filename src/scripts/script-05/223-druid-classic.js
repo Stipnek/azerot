@@ -138,7 +138,7 @@
   function druidRoots(st, h, e, r) {
     const s = SKILLS.entangle, own = druidRank(h, 'entangle');
     addEffect(e, { kind: 'dot', mult: CLASSIC_SPELL_PARTS.entangle.o * CLASSIC.rankAmount(r.over, h.level) / CLASSIC.rankAmount(own.over, h.level), sec: r.dur, dur: r.dur, src: h.id, skill: 'entangle', name: s.name, icon: s.icon });
-    addEffect(e, { kind: 'root', brkHit: true, sec: r.dur, src: h.id, name: s.name, icon: s.icon });
+    addEffect(e, { kind: 'root', brkHit: true, leave: true, sec: r.dur, src: h.id, name: s.name, icon: s.icon });
     emit(st, { t: 'debuff', tgt: e.id });
   }
   /* Удар врага вплотную по друиду под Природным захватом (damage, 120): шанс 35% (Улучшенный — +15/30/45/65%) опутать его, 1 заряд. */

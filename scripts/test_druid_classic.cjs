@@ -103,10 +103,10 @@ ok('Hurricane is a channel by ticks: three foes, the whole rank over 10 s, attac
   const ticks = ev.filter(e => e.t === 'dmg' && e.src === h.id && !e.auto); assert.ok(ticks.length % 3 === 0 && ticks.length >= 9 && ticks.length <= 18, 'ticks in the turn: ' + ticks.length); near(eff(st.enemies[0], 'atkslow').amt, 0.25, 'slow');
 });
 
-ok('Entangling Roots on an enemy in melee: root and damage of the rank, the druid steps back; a direct hit frees it, ticks do not; a boss is not rooted', () => {
+ok('Entangling Roots on an enemy in melee: root and damage of the rank, the druid steps back; a direct hit may free it (damage / (25 x level - 150)), ticks do not; a boss is not rooted', () => {
   const st = battle([druid(20)]); tank(st); always(st); const h = st.heroes[0], e = st.enemies[0]; melee(st, h); st.events = []; h.clock = 0;
   const ev = turn(st, h); assert.ok(used(ev, h).includes('entangle')); assert.ok(ev.some(x => x.t === 'eskill' && x.id === 'retreat')); const dot = e.effects.find(f => f.kind === 'dot' && f.skill === 'entangle'); assert.equal(dot.dur, 15);
-  e.effects = e.effects.filter(f => f.kind !== 'root').concat({ kind: 'root', brkHit: true, sec: 15, src: h.id, name: 'Гнев деревьев' }); turn(st, e); assert.ok(eff(e, 'root'), 'its ticks do not free the enemy'); assert.ok(used(turn(st, h), h).some(k => k === 'wrath' || k === 'starfire' || k === 'moonfire') && !eff(e, 'root'), 'a direct hit does');
+  e.effects = e.effects.filter(f => f.kind !== 'root').concat({ kind: 'root', brkHit: true, sec: 15, src: h.id, name: 'Гнев деревьев' }); turn(st, e); assert.ok(eff(e, 'root'), 'its ticks do not free the enemy'); B.creatureSchools.damage(st, h, e, 1, { type: 'magic', flat: 30 * e.level, noMiss: true, pure: true }); assert.ok(!eff(e, 'root'), 'a heavy direct hit does');
 });
 
 ok('two enemies, one held by the roots (owner 2026-12-28): the druid steps out of its reach and it hits no more; the free one follows and hits on', () => {
@@ -114,6 +114,22 @@ ok('two enemies, one held by the roots (owner 2026-12-28): the druid steps out o
   h.cd.entangle = 99; h.cd.natgrasp = 99; h.effects = h.effects.filter(f => f.kind !== 'natgrasp'); a.effects.push({ kind: 'root', sec: 15, src: h.id, name: 'Гнев деревьев' }); let ran = null; const hits = { [a.id]: 0, [b.id]: 0 };
   for (let i = 0; i < 12 * 2 * 3 && !st.over; i++) { h.hp = h.maxHp; const gone = a.approach > 0, held = eff(a, 'root'); B.step(st); ran = ran || st.events.find(x => x.t === 'eskill' && x.id === 'retreat'); if (gone && held) st.events.forEach(x => { if (x.t === 'dmg' && x.tgt === h.id && x.src in hits) hits[x.src]++; }); }
   assert.ok(ran && ran.secs <= 1.5, 'a short step, not the whole range: ' + (ran && ran.secs)); assert.equal(hits[a.id], 0, 'the held one hits the druid from afar'); assert.ok(hits[b.id] > 0, 'the free one hits on');
+});
+
+ok('two enemies (owner 2026-12-28, the second time): the druid never beats the one he rooted while the other is free, leaves it every time, Thorns do not free it', () => {
+  B.ENCOUNTERS.__two = { name: 'two', place: 'z', type: 'solo', size: 1, level: 14, enemies: ['riverpawRunt', 'riverpawRunt'] }; let roots = 0, left = 0, blows = 0, most = 0, late = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const st = B.createBattle({ encounter: '__two', level: 14, seed, party: green([{ cls: 'druid', spec: 'balance', level: 14, main: true }]) }), h = st.heroes[0], R = {}; let g = 0;
+    while (!st.over && g++ < 4000) {
+      const was = st.enemies.filter(e => e.hp > 0 && eff(e, 'root')).map(e => e.id), free = st.enemies.filter(e => e.hp > 0 && !eff(e, 'root')).length; st.events.length = 0; B.step(st);
+      for (const e of st.enemies) {
+        const r = e.hp > 0 && eff(e, 'root'); if (!r) { delete R[e.id]; continue; } if (!R[e.id]) { R[e.id] = { hits: 0, sec: r.sec }; roots++; continue; }
+        const q = R[e.id]; if (st.events.some(x => x.t === 'dmg' && x.src === e.id && x.tgt === h.id)) { q.hits++; if (q.gone) late++; } most = Math.max(most, q.hits); if (e.approach > 0 && !q.gone) { q.gone = true; left++; }
+      }
+      if (free) blows += st.events.filter(x => x.t === 'dmg' && x.src === h.id && x.auto && was.includes(x.tgt)).length;
+    }
+  }
+  assert.ok(roots > 100 && left > roots * .95, 'left ' + left + ' of ' + roots); assert.equal(blows, 0, 'staff blows at the held one'); assert.equal(late, 0, 'blows of the held one from afar'); assert.ok(most <= 1, 'blows before the step: ' + most);
 });
 
 ok('Hibernate: two or three enemies, a beast that is not the target; damage wakes it', () => {

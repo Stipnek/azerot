@@ -366,7 +366,8 @@
   /* Враг Classic в бегстве (165) недосягаем для ближнего боя действующего героя: пока есть другие, герой берёт их. */
   function freeFoes(st) {
     const a = alive(st.enemies), cur = st.current ? byId(st, st.current) : null, near = cur ? a.filter(function (e) { return !foeOutOfReach(cur, e, {}, 'phys'); }) : a, f = near.length ? near : a;
-    const free = f.filter(function (e) { return !heldOff(e); }); return free.length ? free : f;
+    const free = f.filter(function (e) { return !heldOff(e); }), loose = free.filter(function (e) { return !e.effects.some(function (x) { return x.leave; }); });
+    return loose.length ? loose : free.length ? free : f; /* leave — Гнев деревьев (223): скованного не трогают, пока есть свободный (владелец 2026-12-28) */
   }
   /* Мультидот (владелец 2026-12-13, «как лекарь, всем дотерам»): дотер вешает свой дот на цель отряда, а если на ней дот уже есть — на
      другого врага без этого дота, который проживёт дольше половины дота: ХП врага / урон отряда за ход (по бою) ≥ ходов дота / 2.

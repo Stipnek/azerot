@@ -120,7 +120,9 @@ ok('Frost Nova roots break on direct damage only (Classic 122: «Damage caused m
   assert.ok(!st.enemies.some(e => e.effects.some(f => f.brk)), 'no brk: heldOff/shackleUp (130) keep the party hitting and area spells allowed');
   B.creatureSchools.damage(st, h, e1, 1, { type: 'magic', flat: 10, dot: true, noMiss: true, pure: true }); assert.ok(rooted(e1), 'a DoT tick keeps the root');
   B.creatureSchools.damage(st, h, e1, 1, { type: 'magic', flat: 10, periodic: true, noMiss: true, pure: true }); assert.ok(rooted(e1), 'a Blizzard tick keeps the root');
-  B.creatureSchools.damage(st, h, e1, 1, { type: 'magic', flat: 10, noMiss: true, pure: true }); assert.ok(!rooted(e1), 'a direct hit breaks the root');
+  B.creatureSchools.damage(st, h, e1, 1, { type: 'magic', flat: 10, refl: true, noMiss: true, pure: true }); assert.ok(rooted(e1), 'nor the damage of a shield (Thorns)');
+  { /* the chance of VMaNGOS: damage / (25 x level - 150) */ const max = 25 * e1.level - 150; let free = 0; for (let k = 0; k < 2000; k++) { e1.effects = [{ kind: 'root', brkHit: true, sec: 8, src: h.id, name: 'Кольцо льда' }]; B.creatureSchools.damage(st, h, e1, 1, { type: 'magic', flat: max * 0.3, noCrit: true, noMiss: true, pure: true }); free += !rooted(e1); } assert.ok(Math.abs(free / 2000 - .3) < .05, 'three tenths of the limit: ' + free / 2000);
+    e1.effects = [{ kind: 'root', brkHit: true, sec: 8, src: h.id, name: 'Кольцо льда' }]; B.creatureSchools.damage(st, h, e1, 1, { type: 'magic', flat: max * 1.2, noMiss: true, pure: true }); assert.ok(!rooted(e1), 'a hit over the limit always breaks the root'); }
   assert.ok(rooted(e2), 'the other enemy stays rooted');
   e2.effects = [{ kind: 'root', frozen: true, sec: 5, src: h.id, name: 'Обморожение' }];
   B.creatureSchools.damage(st, h, e2, 1, { type: 'magic', flat: 10, noMiss: true, pure: true }); assert.ok(e2.effects.some(f => f.kind === 'root'), 'Frostbite has no damage clause in Classic');

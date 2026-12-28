@@ -66,17 +66,19 @@
     };
     const on = foes.filter(function (e) { return (atCaster(e, u) || e.leftBy === u.id && e.approach > 0) && !e.effects.some(function (f) { return f.fear; }); });
     if (!on.length) return [];
-    if (on.some(function (e) { return !slower(e); })) return u.cls === 'hunter' ? [] : on.filter(function (e) {
-      return !e.boss && !(e.foe && foeKeepsRange(st, e)) && (e.approach || 0) * APPROACH.run < DISTANCE.step - 1e-9 && e.effects.some(function (f) { return f.kind === 'root' && mine(f) && (u.running || f.sec === undefined || f.sec >= DISTANCE.stepSecs); });
-    });
-    if (foes.some(function (e) { return on.indexOf(e) === -1 && !slower(e) && (e.approach > 0 ? e.approach < need * runRate(e) : !e.aggro); })) return [];
+    /* свободный рядом или вот-вот добежит: далеко не уйти, только шаг из-под удара скованного */
+    if (on.some(function (e) { return !slower(e); }) || foes.some(function (e) { return on.indexOf(e) === -1 && !slower(e) && (e.approach > 0 ? u.running && u.runStep || e.approach < need * runRate(e) : !e.aggro); })) {
+      const step = u.cls === 'hunter' ? [] : on.filter(function (e) {
+        return !e.boss && !(e.foe && foeKeepsRange(st, e)) && (e.approach || 0) * APPROACH.run < DISTANCE.step - 1e-9 && e.effects.some(function (f) { return f.kind === 'root' && mine(f) && (u.running || f.sec === undefined || f.sec >= DISTANCE.stepSecs); });
+      });
+      step.short = true; return step;
+    }
     return on.filter(function (e) { return !(e.foe && foeKeepsRange(st, e)) && (e.approach || 0) * APPROACH.run < (pinned(e) ? fullGap(u) : APPROACH.shotGap) - 1e-9; });
   }
   /* Ход бегущего героя (170). secs — сколько он пробежит, для полосы «Отход» на экране (script-06/170). */
   function runTurn(st, u) {
     if (!u.runNew) return; u.runNew = false;
-    const free = st.enemies.some(function (e) { return e.hp > 0 && e.aggro === u.id && atCaster(e, u) && e.leftBy !== u.id && !heldByHeroes(e); });
-    const secs = Math.max.apply(null, st.enemies.filter(function (e) { return e.leftBy === u.id; }).map(function (e) { return free ? DISTANCE.step / APPROACH.hero : pinned(e) ? fullGap(u) / APPROACH.hero : APPROACH.shotGap / (APPROACH.hero - runRate(e) * APPROACH.run); }));
+    const secs = Math.max.apply(null, st.enemies.filter(function (e) { return e.leftBy === u.id; }).map(function (e) { return u.runStep ? DISTANCE.step / APPROACH.hero : pinned(e) ? fullGap(u) / APPROACH.hero : APPROACH.shotGap / (APPROACH.hero - runRate(e) * APPROACH.run); }));
     emit(st, { t: 'eskill', src: u.id, id: 'retreat', name: 'Отход', icon: '↩️', secs: Math.ceil(secs / CLASSIC.TURN_SECONDS) * CLASSIC.TURN_SECONDS }); log(st, u.name + ' отходит', 'info');
   }
   function distanceTurn(st, u) {
@@ -87,10 +89,10 @@
     const from = runFrom(st, u);
     u.runNew = from.length > 0 && !u.running;
     if (!from.length && u.running) st.enemies.forEach(function (e) { if (e.leftBy === u.id) e.leftBy = null; });
-    u.running = from.length > 0;
+    u.running = from.length > 0; u.runStep = !!from.short;
     from.forEach(function (e) {
       if (e.leftBy !== u.id) { e.leftBy = u.id; e.near = u.id; e.walked = true; e.setOff = true; }
-      e.run = fullGap(u) / APPROACH.run;
+      e.run = (u.runStep ? DISTANCE.step : fullGap(u)) / APPROACH.run; /* по нему экран сдвигает фигурку: и короткий шаг виден целиком (script-06/170) */
       e.approach = Math.min(e.run, (e.approach || 0) + CLASSIC.TURN_SECONDS * APPROACH.hero / APPROACH.run);
     });
     if (u.running) u.swingAt = Math.max(u.swingAt || 0, CLASSIC.TURN_SECONDS); /* выстрел ждёт, пока герой остановится */
