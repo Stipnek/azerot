@@ -8,12 +8,12 @@ const KEYS = Object.keys(B.rares), HOUR = 3600000, T = 1.798e12;
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('ok ' + name); };
 ok('every enemy of the list: a zone of the game, places inside its map, a respawn time, a fight', () => {
   const zones = new Set(WORLD.zones.map(z => z.key)), listed = Object.values(MAP.zones).flatMap(z => Object.keys(z.enemies));
-  assert.deepEqual([...KEYS].sort(), listed.sort()); assert.equal(KEYS.length, 90); assert.ok(Object.keys(SNAP).length > 0);
+  assert.deepEqual([...KEYS].sort(), listed.sort()); assert.equal(KEYS.length, 99); assert.ok(Object.keys(SNAP).length > 0);
   for (const k of KEYS) {
     const r = B.rares[k], e = B.ENCOUNTERS[k], foe = B.ENEMIES[k];
     assert.ok(zones.has(r.zone), k); assert.ok(r.spots.length && r.spots.every(p => p.length === 2 && p.every(v => v > 0 && v < 100)), k);
     assert.ok(r.respawn[0] > 0 && r.respawn[1] >= r.respawn[0], k); assert.ok(B.ENEMIES[r.look] && !B.rares[r.look], k + ' look');
-    assert.ok(e.rare && !e.boss && !foe.boss && e.enemies.length === 1 && e.enemies[0] === k, k); assert.equal(e.size, r.elite ? 3 : 1, k); assert.match(foe.name, /[а-яё]/i, k);
+    assert.ok(e.rare && !e.boss && !foe.boss && e.enemies.length === 1 && e.enemies[0] === k, k); assert.equal(e.size, r.elite ? 3 : 1, k); assert.match(foe.name, k === 'rare_sevenxt' ? /^7:XT$/ /* так и в русском клиенте */ : /[а-яё]/i, k);
     assert.ok(!WORLD.quests[k], k + ' is not a quest');
   }
 });
@@ -25,7 +25,7 @@ ok('numbers of Classic: Thuros Lightfingers, Narillasanz', () => {
 });
 ok('a weapon in each hand, as in creature_equip_template', () => {
   const own = B.enemySkills.DATA.enemies, arms = read('src/generated/rare-enemies.json').weapons;
-  assert.equal(KEYS.filter(k => own[k].offhand).sort().join(), 'rare_battlemaster,rare_butcher,rare_galgosh,rare_gnawbone,rare_rohh,rare_singer,rare_thuros,rare_zalas');
+  assert.equal(KEYS.filter(k => own[k].offhand).sort().join(), 'rare_battlemaster,rare_butcher,rare_galgosh,rare_gnawbone,rare_rohh,rare_shovelphlange,rare_singer,rare_thuros,rare_zalas');
   for (const k of KEYS) if (own[k].weapon) assert.ok(arms[k].main, k); else assert.ok(!(arms[k] || {}).main, k);
 });
 ok('skills under their Russian client names, every one with its picture; what the engine cannot play is left out', () => {

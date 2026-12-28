@@ -47,7 +47,8 @@ for (const [k, v] of Object.entries(q)) {
     for (const id of f.enc.enemies.concat((v.quest.goals || []).flatMap(g => [g.enemy, ...(g.also || [])]))) assert.ok(known.has(id), k + ': enemy ' + id + ' exists');
   }
   if (v.gather) {
-    assert.ok(v.gather.count <= v.gather.originalCount && v.gather.nodes.length >= v.gather.count, k + ': gather counts and nodes');
+    /* bl_caps: 12 mushrooms, the database has 8 places (they grow again): when all are used, elwynnGatherNodes offers them anew */
+    assert.ok(v.gather.count <= v.gather.originalCount && (v.gather.nodes.length >= v.gather.count || k === 'bl_caps' && v.gather.nodes.length === 8), k + ': gather counts and nodes');
     assert.ok(fs.existsSync(path.join(ROOT, 'src/assets/icons', v.gather.icon + '.jpg')), k + ': gather icon ' + v.gather.icon + ' is vendored');
   }
 }

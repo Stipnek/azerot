@@ -25,7 +25,7 @@ from build_item_bonuses import item_bonuses
 
 ROOT = Path(__file__).resolve().parents[1]
 # Zone files in the game's zone order (the zone list, the world map, quest order): map (the zone), places, roads, quests.
-ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'tirisfal', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dun-morogh']
+ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'tirisfal', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dun-morogh', 'badlands']
 OUT_DATA = ROOT / 'src/generated/quest-data.json'
 OUT_XP = ROOT / 'src/generated/quest-xp.json'
 OUT_FIGHTS = ROOT / 'src/generated/quest-fights.json'
@@ -697,7 +697,7 @@ def main(argv):
     rewards = json.loads((ROOT / 'src/quests/classic/rewards.json').read_text(encoding='utf-8'))
     loot_path = ROOT / 'src/quests/loot.json'
     zones_loot = json.loads(loot_path.read_text(encoding='utf-8')) if loot_path.exists() else {}
-    loot_errors, per_quest, items, cut, coins = loot(game, zones_loot, rewards, {**auction_items(), **rare_items(), **vendor_items(), **world_items(), **dungeon_items()})
+    loot_errors, per_quest, items, cut, coins = loot(game, zones_loot, rewards, {**rare_items(), **auction_items(), **vendor_items(), **world_items(), **dungeon_items()})
     if loot_errors:
         raise SystemExit('Quest machine checks failed:\n' + '\n'.join(loot_errors))
     data, xp, fight_data = build(game, classic, enemies, places, roads, per_quest, items, world, links, coins, bag_prices(rewards))

@@ -67,15 +67,15 @@
 | Sunken Treasure (5) (670) | 40 | в игре | `st_elven5` |  |
 | Taste Testing (79678) | 40 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 | Wanted! Otto and Falconcrest (685) | 40 | в игре | `ar_falconcrest` |  |
-| The Lost Fragments (692) | 41 | позже | — | Бесплодные земли, ур. 40–50 |
+| The Lost Fragments (692) | 41 | в игре | `bl_fragments` |  |
 | Breaking the Keystone (652) | 42 | в игре | `ar_keystone` |  |
 | Arathor Standard Care Package (quest) (8261) | 44 | не нужен | — | поле боя Низина Арати (PvP) |
 | Death From Below (Classic) (667) | 44 | в игре | `ar_below` |  |
 | The Battle for Arathi Basin! (Alliance, 45) (8166) | 45 | не нужен | — | поле боя Низина Арати (PvP) |
-| Summoning the Princess (656) | 50 | позже | — | Бесплодные земли, ур. 40–50 |
+| Summoning the Princess (656) | 50 | в игре | `bl_summon` |  |
 | The Battle for Arathi Basin! (Alliance, 55) (8105) | 55 | не нужен | — | поле боя Низина Арати (PvP) |
 | Arathor Advanced Care Package (quest) (8262) | 60 | не нужен | — | поле боя Низина Арати (PvP) |
 | Control Five Bases (8115) | 60 | не нужен | — | поле боя Низина Арати (PvP) |
 | Control Four Bases (8114) | 60 | не нужен | — | поле боя Низина Арати (PvP) |
 
-Итого: не нужен 17, в игре 21, позже 2.
+Итого: не нужен 17, в игре 23.

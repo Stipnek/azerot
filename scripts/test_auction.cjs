@@ -19,7 +19,7 @@ ok('the list is what the generator writes: no quest reward, nothing with a profe
   execFileSync('python3', [__dirname + '/build_auction_goods.py', '--check']);
   const quests = require('../src/generated/quest-data.json').quests, rewards = new Set(Object.values(quests).flatMap(q => q.loot ? q.loot.choice.concat(q.loot.fixed.map(f => f[0])) : []));
   const snap = require('./data/vmangos-auction-items.json').items, { gear, use } = B.auctionGoods;
-  assert.equal(gear.length, 2556); assert.equal(use.length, 30); assert.equal(new Set(gear.concat(use)).size, 2586);
+  assert.equal(gear.length, 2852); assert.equal(use.length, 30); assert.equal(new Set(gear.concat(use)).size, 2882);
   for (const id of gear) { const i = items[id]; assert.ok(i.kind === 'gear' && i.slot && i.price > 0 && i.requiredLevel > 0 && !rewards.has(id) && A.quality(i) >= 2 && i.color !== '#ffffff', id); }
   for (const id of Object.keys(snap)) if (snap[id].server.skill || snap[id].server.notObtainable) assert.ok(!gear.includes(+id), id);
   for (const id of use) assert.ok(items[id].consumable && ['potion', 'buff'].includes(items[id].consumable.type), id);

@@ -561,6 +561,537 @@
    "tip": "Просто поговори: боя не будет.",
    "type": "talk"
   },
+  "bl_agmond1": {
+   "classicXp": 1450,
+   "enemies": [],
+   "level": 38,
+   "name": "Найти Эгмонда",
+   "place": "Удел Эгмонда",
+   "size": 1,
+   "text": "Геолог Эгмонд вел раскопки в Бесплодных землях, и вестей от него нет не одну неделю. Последний раз его видели на самом южном раскопе.",
+   "type": "talk"
+  },
+  "bl_amulet": {
+   "classicXp": 3150,
+   "elite": true,
+   "enemies": [
+    "bl_magregan",
+    "bl_surveyor",
+    "bl_digger"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 40,
+   "name": "Амулет тайн",
+   "place": "Раскопки Ульдамана",
+   "size": 3,
+   "text": "Тяжелоступ прикован и слабеет. Его амулет забрал Магреган Чернотень: он бродит по той же пещере. Верни амулет.",
+   "tip": "Групповой: дворфы и трогги в пещере — элита.",
+   "type": "group"
+  },
+  "bl_caps": {
+   "classicXp": 3450,
+   "elite": true,
+   "enemies": [],
+   "level": 42,
+   "name": "В Ульдаман за реагентами",
+   "place": "Раскопки Ульдамана",
+   "size": 3,
+   "text": "В глубине раскопок Ульдамана растут грибы-малиновики. Гхак хочет их изучить и просит принести дюжину.",
+   "tip": "Групповой: дворфы и трогги в пещере — элита.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "bl_doom": {
+   "classicXp": 3150,
+   "elite": true,
+   "enemies": [],
+   "level": 40,
+   "name": "Лекарство от судьбы",
+   "place": "Раскопки Ульдамана",
+   "size": 3,
+   "text": "Рок стучится в двери, твердит Тельдарин и боится назвать имена. Ответ — на табличке Рьюн'эха: она лежит в древнем сундуке в пещере перед Ульдаманом.",
+   "tip": "Групповой: дворфы и трогги в пещере — элита.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "bl_faith1": {
+   "classicXp": 2350,
+   "enemies": [],
+   "level": 40,
+   "name": "Клятва верности",
+   "place": "Лагерь Ржанеца",
+   "size": 1,
+   "text": "Тяжелоступ уже не встанет. Последние слова — о Рейдоле: он знает, что делать с амулетом. Отнеси амулет Ржанецу.",
+   "type": "talk"
+  },
+  "bl_faith2": {
+   "classicXp": 3150,
+   "enemies": [],
+   "level": 40,
+   "name": "Клятва верности",
+   "place": "Стальгорн",
+   "size": 1,
+   "text": "Историк Карник искал с Тяжелоступом пропавшие древности и поймет, что скрыто в амулете. Он в Стальгорне.",
+   "type": "talk"
+  },
+  "bl_fireheart": {
+   "classicXp": 3900,
+   "elite": true,
+   "enemies": [
+    "bl_guardian",
+    "bl_whelp",
+    "bl_whelp"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 45,
+   "name": "Чары яркого пламени",
+   "place": "Долина Летлор",
+   "size": 3,
+   "text": "Ферранор Железная Лапа научил Сигруна зачаровывать оружие огнем. Для этого нужно сердце черного дракона: драконы гнездятся в долине Летлор.",
+   "tip": "Групповой: опаленные стражи — элита. Сердце попадается редко: 2 из 100.",
+   "type": "group"
+  },
+  "bl_fragments": {
+   "classicXp": 3300,
+   "enemies": [
+    "bl_eelem"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 41,
+   "name": "Утраченные фрагменты",
+   "place": "Стоянка Тельдарина",
+   "size": 1,
+   "text": "Свиток Мизраэли порван, и его куски растащили разъяренные каменные элементали к югу от стоянки. Нужны рваный, мятый и обожженный.",
+   "type": "solo"
+  },
+  "bl_hard1": {
+   "classicXp": 0,
+   "enemies": [],
+   "level": 42,
+   "name": "Сложная задача",
+   "place": "Знойные Пески",
+   "size": 1,
+   "text": "Оковы почти готовы. Лотвиль, не отрывая глаз, посылает тебя к Люсьену: нужен зубец №5.",
+   "type": "talk"
+  },
+  "bl_hard2": {
+   "classicXp": 0,
+   "enemies": [],
+   "level": 42,
+   "name": "Сложная задача",
+   "place": "Знойные Пески",
+   "size": 1,
+   "text": "Люсьен отдает зубец и сразу ищет укрытие. Отнеси зубец Лотвилю.",
+   "type": "talk"
+  },
+  "bl_hard3": {
+   "classicXp": 4850,
+   "enemies": [
+    "bl_famretor"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 45,
+   "name": "Сложная задача",
+   "place": "Знойные Пески",
+   "size": 1,
+   "text": "Оковы готовы, Лотвиль призывает могучего элементаля. Оковы не удержали: одолей Стража Фам'ретора и верни их.",
+   "type": "solo"
+  },
+  "bl_hope1": {
+   "classicXp": 1350,
+   "enemies": [],
+   "level": 35,
+   "name": "Предвестник надежды",
+   "place": "Лагерь Ржанеца",
+   "size": 1,
+   "text": "На карте нацарапано мелом: «Рейдол, они уводят меня в Ульдаман. Пришли помощь! Тяжелоступ». Покажи карту Ржанецу.",
+   "type": "talk"
+  },
+  "bl_hope2": {
+   "classicXp": 2750,
+   "enemies": [],
+   "level": 35,
+   "name": "Предвестник надежды",
+   "place": "Раскопки Ульдамана",
+   "size": 1,
+   "text": "Тяжелоступ жив, но Кузня Теней выпытывает у него тайны раскопа титанов. Ржанец просит найти его в пещере перед Ульдаманом.",
+   "type": "talk"
+  },
+  "bl_infernus": {
+   "classicXp": 4650,
+   "elite": true,
+   "enemies": [
+    "bl_infernus",
+    "bl_warrior",
+    "bl_chanter"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 44,
+   "name": "Посланник зла",
+   "place": "Крепость Ангор",
+   "size": 3,
+   "text": "Рагнарос прислал в Крепость Ангор посла Инфернуса: тот следит за поисками Кузни Теней в Ульдамане. Убей посла и принеси доказательство Белграму.",
+   "tip": "Групповой: Инфернус — элита, крепость держат дворфы Кузни Теней.",
+   "type": "group"
+  },
+  "bl_ironband": {
+   "classicXp": 710,
+   "enemies": [],
+   "level": 37,
+   "name": "Вы нужны Сталекруту!",
+   "place": "Раскопки Сталекрута",
+   "size": 1,
+   "text": "Геологу Сталекруту в Лок Модане нужен человек, который присмотрит за другими раскопками. Отправляйся к нему.",
+   "type": "talk"
+  },
+  "bl_krom": {
+   "classicXp": 3600,
+   "elite": true,
+   "enemies": [],
+   "level": 43,
+   "name": "Возвращенное сокровище",
+   "place": "Раскопки Ульдамана",
+   "size": 3,
+   "text": "Кром копал в Ульдамане, пока не пришли трогги, и в суматохе бросил самое дорогое. Сундук стоит в северном зале раскопа.",
+   "tip": "Групповой: дворфы и трогги в пещере — элита.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "bl_lost": {
+   "classicXp": 1550,
+   "enemies": [],
+   "level": 40,
+   "name": "Тельдарин Заблудший",
+   "place": "Стоянка Тельдарина",
+   "size": 1,
+   "text": "Тельдарин бежал из Сумеречного Молота и украл свиток Мизраэли. Говорят, он сошел с ума и прячется на юге Бесплодных земель. Найди его.",
+   "type": "talk"
+  },
+  "bl_mirages": {
+   "classicXp": 2150,
+   "enemies": [],
+   "level": 38,
+   "name": "Миражи",
+   "place": "Лагерь Кош",
+   "size": 1,
+   "text": "Огры из лагеря Кош растащили обозы экспедиции, и лагерь остался без еды. Сигрун просит вернуть хотя бы один ящик с припасами.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "bl_murdaloc": {
+   "classicXp": 3450,
+   "enemies": [
+    "bl_bonesnapper",
+    "bl_murdaloc"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 42,
+   "name": "Мурдалок",
+   "place": "Удел Эгмонда",
+   "size": 1,
+   "text": "Под рукой мертвеца на песчанике нацарапано: «Мурдалок». Отомсти за Эгмонда: убей вожака троггов, перебей костегрызов и сообщи Сталекруту.",
+   "type": "solo"
+  },
+  "bl_necklace": {
+   "classicXp": 3300,
+   "elite": true,
+   "enemies": [
+    "bl_rockchewer",
+    "bl_cavehunter",
+    "bl_ruffian"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 41,
+   "name": "Порванное ожерелье",
+   "place": "Раскопки Ульдамана",
+   "size": 3,
+   "text": "Кто-то из обитателей пещеры носит с собой порванное ожерелье тонкой, почти волшебной работы. Добудь его и отыщи мастера: Талваш де Киссель живет в Стальгорне.",
+   "tip": "Групповой: дворфы и трогги в пещере — элита. Ожерелье попадается редко: 6–7 из 100.",
+   "type": "group"
+  },
+  "bl_pearls": {
+   "classicXp": 3550,
+   "enemies": [],
+   "level": 37,
+   "name": "В поисках жемчуга",
+   "place": "Коварный риф",
+   "size": 1,
+   "text": "Хищников Ригглфазз отпугивает световыми бомбами, а в них идет порошок синего жемчуга. Жемчуг лежит в раковинах на Коварном рифе — в Тернистой долине.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "bl_pick": {
+   "classicXp": 2750,
+   "enemies": [
+    "bl_tunneler",
+    "bl_darkweaver"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 35,
+   "name": "Дворф и его инструменты",
+   "place": "Карьер Тяжелоступа",
+   "size": 1,
+   "text": "Дворфы из Кузни Теней вырезали раскоп Тяжелоступа, Ржанец едва унес ноги. Он просит вернуть его счастливую кирку: ее стащил кто-то из них.",
+   "type": "solo"
+  },
+  "bl_reagents": {
+   "classicXp": 3000,
+   "enemies": [
+    "bl_gbuzzard",
+    "bl_ecoyote",
+    "bl_elem"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 39,
+   "name": "За реактивами в Бесплодные земли",
+   "place": "Маревые равнины",
+   "size": 1,
+   "text": "Алхимику Гхаку нужны реактивы, которых в Лок Модане не найти: желудки канюков, клыки скальных койотов и осколки каменных элементалей.",
+   "type": "solo"
+  },
+  "bl_rock1": {
+   "classicXp": 2850,
+   "enemies": [
+    "bl_lelem"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 37,
+   "name": "Изучение стихий: Камень",
+   "place": "Знойные Пески",
+   "size": 1,
+   "text": "Гном Лотвиль строит оковы Стихий, чтобы призывать элементалей и управлять ими. Для опытов нужны маленькие осколки камня с младших элементалей, что бродят западнее.",
+   "type": "solo"
+  },
+  "bl_rock2": {
+   "classicXp": 3000,
+   "enemies": [
+    "bl_elem"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 39,
+   "name": "Изучение стихий: Камень",
+   "place": "Маревые равнины",
+   "size": 1,
+   "text": "Осколки подошли. Теперь Лотвилю нужны большие куски камня с каменных элементалей: они крепче младших.",
+   "type": "solo"
+  },
+  "bl_rock3": {
+   "classicXp": 3450,
+   "enemies": [
+    "bl_gelem"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 42,
+   "name": "Изучение стихий: Камень",
+   "place": "Грот Гнилобрюхих",
+   "size": 1,
+   "text": "Прочность оков надо проверить на браслетах больших элементалей. Лотвиль видел их на юго-западе, у Грота Гнилобрюхих.",
+   "type": "solo"
+  },
+  "bl_scrounge": {
+   "classicXp": 3150,
+   "enemies": [
+    "bl_ogre",
+    "bl_brute"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 40,
+   "name": "Помогите кто чем может!",
+   "place": "Лагерь Бофф",
+   "size": 1,
+   "text": "Еда есть, но лагерь нечем укрепить. У огров Гнилобрюхов полно металлолома: Сигрун просит собрать с них куски железа.",
+   "type": "solo"
+  },
+  "bl_stones": {
+   "classicXp": 3500,
+   "elite": true,
+   "enemies": [
+    "bl_surveyor",
+    "bl_digger",
+    "bl_ruffian"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 36,
+   "name": "Камни Силы",
+   "place": "Раскопки Ульдамана",
+   "size": 3,
+   "text": "Кузня Теней наняла Ригглфазза изучить камни из раскопа, а потом выгнала. В камнях — чистая энергия, и гоблин хочет такие себе.",
+   "tip": "Групповой: дворфы и трогги в пещере — элита.",
+   "type": "group"
+  },
+  "bl_summon": {
+   "classicXp": 7100,
+   "elite": true,
+   "enemies": [
+    "bl_myzrael"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 50,
+   "name": "Призыв принцессы",
+   "place": "Кристаллы Мизраэли",
+   "size": 5,
+   "text": "Мизраэль надо одолеть, пока она не набрала полную силу. Призови ее свитком у кристаллов в Нагорье Арати, победи и присоедини ее оковы к кристаллам.",
+   "tip": "Групповой: Мизраэль — элита.",
+   "type": "group"
+  },
+  "bl_threat1": {
+   "classicXp": 1550,
+   "enemies": [],
+   "level": 40,
+   "name": "Слухи об угрозе",
+   "place": "Стальгорн",
+   "size": 1,
+   "text": "Карник записал все, что рассказал амулет. Отнеси записку советнику Белграму: короля надо предупредить.",
+   "type": "talk"
+  },
+  "bl_threat2": {
+   "classicXp": 2350,
+   "enemies": [],
+   "level": 40,
+   "name": "Слухи об угрозе",
+   "place": "Стальгорн",
+   "size": 1,
+   "text": "Белграм дочитал записку и побледнел. Вернись к Карнику: именем короля он должен действовать быстро.",
+   "type": "talk"
+  },
+  "bl_tremors1": {
+   "classicXp": 3600,
+   "enemies": [
+    "bl_thogrun"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 43,
+   "name": "Дрожь земли",
+   "place": "Лагерь Кэгг",
+   "size": 1,
+   "text": "Гарека прислал Красус из Кирин-Тора: в долине Летлор неспокойно. Знак Земли, ключ к древней печати, носит главарь огров То'грун. Он ходит между лагерями Кэгг и Бофф.",
+   "type": "solo"
+  },
+  "bl_tremors2": {
+   "classicXp": 5900,
+   "elite": true,
+   "enemies": [
+    "bl_blacklash",
+    "bl_hematus"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 50,
+   "name": "Дрожь земли",
+   "place": "Печать Земли",
+   "size": 5,
+   "text": "Печать Земли в Летлоре больше не удержит Чернохлыста и Гематуса. Открой ее знаком Земли, убей обоих драконов и принеси их оковы.",
+   "tip": "Групповой: оба дракона — элита 50 уровня и выходят вместе.",
+   "type": "group"
+  },
+  "bl_urns": {
+   "classicXp": 2850,
+   "elite": true,
+   "enemies": [],
+   "level": 38,
+   "name": "Судьба Эгмонда",
+   "place": "Раскопки Ульдамана",
+   "size": 3,
+   "text": "Перед смертью Эгмонд писал о древних погребальных урнах у Ульдамана: они и привлекли троггов. Сталекрут просит вынести урны для исследований.",
+   "tip": "Групповой: дворфы и трогги в пещере — элита.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "bl_wings": {
+   "classicXp": 2350,
+   "enemies": [
+    "bl_gbuzzard",
+    "bl_buzzard"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 40,
+   "name": "Жареные крылышки канюка",
+   "place": "Скелет Апокрифана",
+   "size": 1,
+   "text": "Гоблин Ригглфазз обожает жареные крылышки канюка и как раз собрался их готовить. Не хватает только крыльев.",
+   "type": "solo"
+  },
+  "bl_yagyin": {
+   "classicXp": 780,
+   "enemies": [],
+   "level": 40,
+   "name": "В Стальгорн за книгой Йагина",
+   "place": "Стальгорн",
+   "size": 1,
+   "text": "Таблички мало, нужна книга Йагина. Ее хранят те, от кого Тельдарин бежал: покажи печать Молота Геррику Костохвату в Стальгорне.",
+   "type": "talk"
+  },
   "cl_cakes": {
    "classicXp": 780,
    "enemies": [
@@ -5636,6 +6167,7 @@
  "intro": {
   "alterac": "Альтеракские горы. В руинах павшего королевства хозяйничают Синдикат и огры Раздробленного Хребта.",
   "arathi": "Нагорье Арати. Опорный пункт держится у развалин Стромгарда: город делят Синдикат и огры Тяжелого Кулака, в холмах ждут тролли Сухокожих.",
+  "badlands": "Бесплодные земли. Рыжая сухая земля к югу от Лок Модана: дворфы из Кузни Теней роют у Ульдамана, огры Гнилобрюхи грабят обозы, а в долине Летлор гнездятся черные драконы.",
   "dunmorogh": "Дун Морог, заснеженная земля дворфов и гномов. В Холодной долине из-под земли лезут трогги, а в южной пещере засели тролли Мерзлогривов.",
   "duskwood": "Над Сумеречным лесом не рассеивается мрак. Ночной Дозор охраняет дороги, на Вороньем Холме поднимаются мертвецы, а в южной лощине собираются воргены. Алтея Чернодрев ждёт помощи в Темнолесье.",
   "elwynn": "Армия короля ушла на войну, и лес у стен Штормграда остался почти без защиты. Гноллы грабят фермы, кобольды заняли шахты, а в тенях орудует банда Дефиас. Стража Златоземья просит помощи.",
@@ -5706,6 +6238,7 @@
   "lm_lodge",
   "lm_mogrosh",
   "lm_choksul",
+  "lm_badlands",
   "corners",
   "lakeshire",
   "rlake",
@@ -5862,7 +6395,25 @@
   "dun_northpost",
   "dun_wreck",
   "dun_southpost",
-  "dun_southgate"
+  "dun_southgate",
+  "bl_pass",
+  "bl_uldaman",
+  "bl_angor",
+  "bl_hammertoe",
+  "bl_ryedol",
+  "bl_kosh",
+  "bl_garek",
+  "bl_boff",
+  "bl_lethlor",
+  "bl_seal",
+  "bl_fangs",
+  "bl_agmond",
+  "bl_theldurin",
+  "bl_lotwil",
+  "bl_apocryphan",
+  "bl_mirage",
+  "bl_cagg",
+  "bl_grotto"
  ],
  "places": {
   "abbey": {
@@ -6175,6 +6726,166 @@
    "x": 30,
    "y": 47,
    "z": "westfall"
+  },
+  "bl_agmond": {
+   "explore": 39,
+   "lx": 0,
+   "ly": 6,
+   "name": "Удел Эгмонда",
+   "x": 50.9,
+   "y": 62.4,
+   "z": "badlands"
+  },
+  "bl_angor": {
+   "explore": 39,
+   "lx": 0,
+   "ly": -5,
+   "name": "Крепость Ангор",
+   "x": 41.5,
+   "y": 28.5,
+   "z": "badlands"
+  },
+  "bl_apocryphan": {
+   "explore": 36,
+   "lx": 0,
+   "ly": -5,
+   "name": "Скелет Апокрифана",
+   "x": 14.6,
+   "y": 60,
+   "z": "badlands"
+  },
+  "bl_boff": {
+   "explore": 39,
+   "lx": 0,
+   "ly": 6,
+   "name": "Лагерь Бофф",
+   "x": 62.5,
+   "y": 69,
+   "z": "badlands"
+  },
+  "bl_cagg": {
+   "explore": 43,
+   "lx": 0,
+   "ly": -5,
+   "name": "Лагерь Кэгг",
+   "x": 12.5,
+   "y": 76,
+   "z": "badlands"
+  },
+  "bl_fangs": {
+   "explore": 42,
+   "lx": 0,
+   "ly": -5,
+   "name": "Долина Клыков",
+   "x": 42.4,
+   "y": 52.8,
+   "z": "badlands"
+  },
+  "bl_garek": {
+   "explore": 39,
+   "lx": 0,
+   "ly": -5,
+   "name": "Лощина Суховея",
+   "x": 61.9,
+   "y": 54.3,
+   "z": "badlands"
+  },
+  "bl_grotto": {
+   "explore": 43,
+   "lx": 0,
+   "ly": -5,
+   "name": "Грот Гнилобрюхих",
+   "x": 8,
+   "y": 90,
+   "z": "badlands"
+  },
+  "bl_hammertoe": {
+   "explore": 36,
+   "lx": 0,
+   "ly": -5,
+   "name": "Карьер Тяжелоступа",
+   "x": 53,
+   "y": 32.5,
+   "z": "badlands"
+  },
+  "bl_kosh": {
+   "explore": 36,
+   "lx": 0,
+   "ly": -5,
+   "name": "Лагерь Кош",
+   "x": 66,
+   "y": 23,
+   "z": "badlands"
+  },
+  "bl_lethlor": {
+   "explore": 45,
+   "lx": 0,
+   "ly": -5,
+   "name": "Долина Летлор",
+   "x": 80.5,
+   "y": 37,
+   "z": "badlands"
+  },
+  "bl_lotwil": {
+   "explore": 39,
+   "lx": 0,
+   "ly": -5,
+   "name": "Знойные Пески",
+   "x": 25.8,
+   "y": 44.6,
+   "z": "badlands"
+  },
+  "bl_mirage": {
+   "explore": 40,
+   "lx": 0,
+   "ly": 6,
+   "name": "Маревые равнины",
+   "x": 29,
+   "y": 72,
+   "z": "badlands"
+  },
+  "bl_pass": {
+   "label": "Лок Модан ›",
+   "lx": 0,
+   "ly": -5,
+   "name": "Перевал в Лок Модан",
+   "x": 49.5,
+   "y": 8.8,
+   "z": "badlands"
+  },
+  "bl_ryedol": {
+   "lx": 0,
+   "ly": -5,
+   "name": "Лагерь Ржанеца",
+   "x": 53.6,
+   "y": 43.4,
+   "z": "badlands"
+  },
+  "bl_seal": {
+   "lx": 0,
+   "ly": 6,
+   "name": "Печать Земли",
+   "x": 81.5,
+   "y": 49.9,
+   "z": "badlands"
+  },
+  "bl_theldurin": {
+   "lx": 0,
+   "ly": 6,
+   "name": "Стоянка Тельдарина",
+   "x": 51.4,
+   "y": 76.9,
+   "z": "badlands"
+  },
+  "bl_uldaman": {
+   "explore": 36,
+   "label": "Ульдаман",
+   "lx": -2,
+   "ly": -5,
+   "name": "Раскопки Ульдамана",
+   "x": 42.9,
+   "y": 11.5,
+   "z": "badlands"
   },
   "bpatch": {
    "explore": 8,
@@ -7128,6 +7839,15 @@
    "name": "Место засады",
    "x": 52.2,
    "y": 70,
+   "z": "lochmodan"
+  },
+  "lm_badlands": {
+   "label": "Бесплодные земли ›",
+   "lx": 0,
+   "ly": 5,
+   "name": "Перевал в Бесплодные земли",
+   "x": 47.7,
+   "y": 84.8,
    "z": "lochmodan"
   },
   "lm_bingles": {
@@ -14882,6 +15602,750 @@
    ],
    "npc": "Горный пехотинец Ячменовар",
    "t": "dun_southpost"
+  },
+  {
+   "d": "bl_hammertoe",
+   "e": "bl_ryedol",
+   "englishName": "A Dwarf and His Tools",
+   "goals": [
+    {
+     "also": [
+      "bl_darkweaver",
+      "bl_chanter",
+      "bl_warrior"
+     ],
+     "count": 1,
+     "drops": {
+      "bl_chanter": 5,
+      "bl_darkweaver": 15,
+      "bl_tunneler": 15,
+      "bl_warrior": 5
+     },
+     "enemy": "bl_tunneler",
+     "kind": "collect",
+     "label": "Счастливая кирка Рейдола"
+    }
+   ],
+   "k": "bl_pick",
+   "minLevel": 35,
+   "need": [],
+   "npc": "Геолог Ржанец",
+   "t": "bl_ryedol"
+  },
+  {
+   "d": "bl_ryedol",
+   "e": "bl_ryedol",
+   "englishName": "A Sign of Hope",
+   "goals": [],
+   "k": "bl_hope1",
+   "minLevel": 35,
+   "need": [],
+   "npc": "Мятая карта",
+   "t": "bl_hammertoe"
+  },
+  {
+   "d": "bl_uldaman",
+   "e": "bl_uldaman",
+   "englishName": "A Sign of Hope",
+   "goals": [],
+   "k": "bl_hope2",
+   "minLevel": 35,
+   "need": [
+    "bl_hope1"
+   ],
+   "npc": "Геолог Ржанец",
+   "t": "bl_ryedol"
+  },
+  {
+   "d": "bl_uldaman",
+   "e": "bl_uldaman",
+   "englishName": "Amulet of Secrets",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "bl_magregan",
+     "kind": "collect",
+     "label": "Амулет Тяжелоступа"
+    }
+   ],
+   "k": "bl_amulet",
+   "minLevel": 35,
+   "need": [
+    "bl_hope2"
+   ],
+   "npc": "Тяжелоступ Грез",
+   "t": "bl_uldaman"
+  },
+  {
+   "d": "bl_ryedol",
+   "e": "bl_ryedol",
+   "englishName": "Prospect of Faith",
+   "goals": [],
+   "k": "bl_faith1",
+   "minLevel": 35,
+   "need": [
+    "bl_amulet"
+   ],
+   "npc": "Тяжелоступ Грез",
+   "t": "bl_uldaman"
+  },
+  {
+   "d": "dun_ironforge",
+   "e": "dun_ironforge",
+   "englishName": "Prospect of Faith",
+   "goals": [],
+   "k": "bl_faith2",
+   "minLevel": 35,
+   "need": [
+    "bl_faith1"
+   ],
+   "npc": "Геолог Ржанец",
+   "t": "bl_ryedol"
+  },
+  {
+   "d": "dun_ironforge",
+   "e": "dun_ironforge",
+   "englishName": "Passing Word of a Threat",
+   "goals": [],
+   "k": "bl_threat1",
+   "minLevel": 35,
+   "need": [
+    "bl_faith2"
+   ],
+   "npc": "Историк Карник",
+   "t": "dun_ironforge"
+  },
+  {
+   "d": "dun_ironforge",
+   "e": "dun_ironforge",
+   "englishName": "Passing Word of a Threat",
+   "goals": [],
+   "k": "bl_threat2",
+   "minLevel": 35,
+   "need": [
+    "bl_threat1"
+   ],
+   "npc": "Советник Белграм",
+   "t": "dun_ironforge"
+  },
+  {
+   "d": "bl_angor",
+   "e": "dun_ironforge",
+   "englishName": "An Ambassador of Evil",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "bl_infernus",
+     "kind": "collect",
+     "label": "Наруч посла Инфернуса"
+    }
+   ],
+   "k": "bl_infernus",
+   "minLevel": 35,
+   "need": [
+    "bl_threat2"
+   ],
+   "npc": "Историк Карник",
+   "t": "dun_ironforge"
+  },
+  {
+   "d": "bl_kosh",
+   "e": "bl_ryedol",
+   "englishName": "Mirages",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [],
+   "k": "bl_mirages",
+   "minLevel": 35,
+   "need": [],
+   "npc": "Сигрун Рудотес",
+   "t": "bl_ryedol"
+  },
+  {
+   "d": "bl_boff",
+   "e": "bl_ryedol",
+   "englishName": "Scrounging",
+   "goals": [
+    {
+     "also": [
+      "bl_brute",
+      "bl_owarrior",
+      "bl_mystic",
+      "bl_wyrmhunter",
+      "bl_mauler",
+      "bl_oshaman",
+      "bl_ogremage"
+     ],
+     "count": 7,
+     "drops": {
+      "bl_brute": 80,
+      "bl_mauler": 80,
+      "bl_mystic": 80,
+      "bl_ogre": 80,
+      "bl_ogremage": 80,
+      "bl_oshaman": 80,
+      "bl_owarrior": 80,
+      "bl_wyrmhunter": 80
+     },
+     "enemy": "bl_ogre",
+     "kind": "collect",
+     "label": "Металлолом"
+    }
+   ],
+   "k": "bl_scrounge",
+   "minLevel": 35,
+   "need": [
+    "bl_mirages"
+   ],
+   "npc": "Сигрун Рудотес",
+   "t": "bl_ryedol"
+  },
+  {
+   "d": "bl_lethlor",
+   "e": "bl_ryedol",
+   "englishName": "Fiery Blaze Enchantments",
+   "goals": [
+    {
+     "also": [
+      "bl_guardian"
+     ],
+     "count": 1,
+     "drops": {
+      "bl_guardian": 2,
+      "bl_whelp": 2
+     },
+     "enemy": "bl_whelp",
+     "kind": "collect",
+     "label": "Сердце черного дракона"
+    }
+   ],
+   "k": "bl_fireheart",
+   "minLevel": 40,
+   "need": [],
+   "npc": "Сигрун Рудотес",
+   "t": "bl_ryedol"
+  },
+  {
+   "d": "bl_cagg",
+   "e": "bl_garek",
+   "englishName": "Tremors of the Earth",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "bl_thogrun",
+     "kind": "collect",
+     "label": "Знак Земли"
+    }
+   ],
+   "k": "bl_tremors1",
+   "minLevel": 40,
+   "need": [
+    "bl_mirages"
+   ],
+   "npc": "Гарек",
+   "t": "bl_garek"
+  },
+  {
+   "d": "bl_seal",
+   "e": "bl_garek",
+   "englishName": "Tremors of the Earth",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "bl_blacklash",
+     "kind": "collect",
+     "label": "Наручники Чернохлыста"
+    },
+    {
+     "count": 1,
+     "enemy": "bl_hematus",
+     "kind": "collect",
+     "label": "Цепи Гематуса"
+    }
+   ],
+   "k": "bl_tremors2",
+   "minLevel": 40,
+   "need": [
+    "bl_tremors1"
+   ],
+   "npc": "Гарек",
+   "t": "bl_garek"
+  },
+  {
+   "d": "bl_apocryphan",
+   "e": "bl_fangs",
+   "englishName": "Barbecued Buzzard Wings",
+   "goals": [
+    {
+     "also": [
+      "bl_buzzard",
+      "bl_sbuzzard"
+     ],
+     "count": 4,
+     "drops": {
+      "bl_buzzard": 33.61,
+      "bl_gbuzzard": 34.61,
+      "bl_sbuzzard": 33.91
+     },
+     "enemy": "bl_gbuzzard",
+     "kind": "collect",
+     "label": "Крыло канюка"
+    }
+   ],
+   "k": "bl_wings",
+   "minLevel": 33,
+   "need": [],
+   "npc": "Ригглфазз",
+   "t": "bl_fangs"
+  },
+  {
+   "d": "st_vilereef",
+   "e": "bl_fangs",
+   "englishName": "Pearl Diving",
+   "gather": {
+    "count": 9,
+    "originalCount": 9
+   },
+   "goals": [],
+   "k": "bl_pearls",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Ригглфазз",
+   "t": "bl_fangs"
+  },
+  {
+   "d": "bl_uldaman",
+   "e": "bl_fangs",
+   "englishName": "Power Stones",
+   "goals": [
+    {
+     "also": [
+      "bl_digger",
+      "bl_ruffian"
+     ],
+     "count": 8,
+     "drops": {
+      "bl_digger": 80,
+      "bl_ruffian": 80,
+      "bl_surveyor": 80
+     },
+     "enemy": "bl_surveyor",
+     "kind": "collect",
+     "label": "Дентриевый камень Силы"
+    },
+    {
+     "also": [
+      "bl_digger",
+      "bl_ruffian"
+     ],
+     "count": 8,
+     "drops": {
+      "bl_digger": 55,
+      "bl_ruffian": 55,
+      "bl_surveyor": 55
+     },
+     "enemy": "bl_surveyor",
+     "kind": "collect",
+     "label": "Камень могущества Ан'Аллеума"
+    }
+   ],
+   "k": "bl_stones",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Ригглфазз",
+   "t": "bl_fangs"
+  },
+  {
+   "d": "bl_lotwil",
+   "e": "bl_lotwil",
+   "englishName": "Study of the Elements: Rock",
+   "goals": [
+    {
+     "count": 10,
+     "drop": 80,
+     "enemy": "bl_lelem",
+     "kind": "collect",
+     "label": "Маленький осколок камня"
+    }
+   ],
+   "k": "bl_rock1",
+   "minLevel": 35,
+   "need": [],
+   "npc": "Лотвиль Вериатус",
+   "t": "bl_lotwil"
+  },
+  {
+   "d": "bl_mirage",
+   "e": "bl_lotwil",
+   "englishName": "Study of the Elements: Rock",
+   "goals": [
+    {
+     "count": 3,
+     "drop": 80,
+     "enemy": "bl_elem",
+     "kind": "collect",
+     "label": "Большой кусок камня"
+    }
+   ],
+   "k": "bl_rock2",
+   "minLevel": 35,
+   "need": [
+    "bl_rock1"
+   ],
+   "npc": "Лотвиль Вериатус",
+   "t": "bl_lotwil"
+  },
+  {
+   "d": "bl_grotto",
+   "e": "bl_lotwil",
+   "englishName": "Study of the Elements: Rock",
+   "goals": [
+    {
+     "count": 5,
+     "drop": 80,
+     "enemy": "bl_gelem",
+     "kind": "collect",
+     "label": "Наручи Камня"
+    }
+   ],
+   "k": "bl_rock3",
+   "minLevel": 35,
+   "need": [
+    "bl_rock2"
+   ],
+   "npc": "Лотвиль Вериатус",
+   "t": "bl_lotwil"
+  },
+  {
+   "d": "bl_lotwil",
+   "e": "bl_lotwil",
+   "englishName": "This Is Going to Be Hard",
+   "goals": [],
+   "k": "bl_hard1",
+   "minLevel": 35,
+   "need": [
+    "bl_rock3"
+   ],
+   "npc": "Лотвиль Вериатус",
+   "t": "bl_lotwil"
+  },
+  {
+   "d": "bl_lotwil",
+   "e": "bl_lotwil",
+   "englishName": "This Is Going to Be Hard",
+   "goals": [],
+   "k": "bl_hard2",
+   "minLevel": 35,
+   "need": [
+    "bl_hard1"
+   ],
+   "npc": "Люсьен Подай-Ключ",
+   "t": "bl_lotwil"
+  },
+  {
+   "d": "bl_lotwil",
+   "e": "bl_lotwil",
+   "englishName": "This Is Going to Be Hard",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "bl_famretor",
+     "kind": "collect",
+     "label": "Оковы Стихий Лотвила"
+    }
+   ],
+   "k": "bl_hard3",
+   "minLevel": 35,
+   "need": [
+    "bl_hard2"
+   ],
+   "npc": "Лотвиль Вериатус",
+   "t": "bl_lotwil"
+  },
+  {
+   "d": "bl_theldurin",
+   "e": "bl_theldurin",
+   "englishName": "Theldurin the Lost",
+   "goals": [],
+   "k": "bl_lost",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Геррик Костохват",
+   "t": "dun_ironforge"
+  },
+  {
+   "d": "bl_theldurin",
+   "e": "bl_theldurin",
+   "englishName": "The Lost Fragments",
+   "goals": [
+    {
+     "count": 1,
+     "drop": 33,
+     "enemy": "bl_eelem",
+     "kind": "collect",
+     "label": "Рваный фрагмент свитка"
+    },
+    {
+     "count": 1,
+     "drop": 33,
+     "enemy": "bl_eelem",
+     "kind": "collect",
+     "label": "Мятый фрагмент свитка"
+    },
+    {
+     "count": 1,
+     "drop": 33,
+     "enemy": "bl_eelem",
+     "kind": "collect",
+     "label": "Обожженный фрагмент свитка"
+    }
+   ],
+   "k": "bl_fragments",
+   "minLevel": 30,
+   "need": [
+    "bl_lost"
+   ],
+   "npc": "Тельдарин Заблудший",
+   "t": "bl_theldurin"
+  },
+  {
+   "d": "ar_crystal",
+   "e": "ar_crystal",
+   "englishName": "Summoning the Princess",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "bl_myzrael",
+     "kind": "collect",
+     "label": "Мистические оковы"
+    }
+   ],
+   "k": "bl_summon",
+   "minLevel": 30,
+   "need": [
+    "bl_fragments"
+   ],
+   "npc": "Тельдарин Заблудший",
+   "t": "bl_theldurin"
+  },
+  {
+   "d": "bl_uldaman",
+   "e": "bl_theldurin",
+   "englishName": "Solution to Doom",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [],
+   "k": "bl_doom",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Тельдарин Заблудший",
+   "t": "bl_theldurin"
+  },
+  {
+   "d": "dun_ironforge",
+   "e": "dun_ironforge",
+   "englishName": "To Ironforge for Yagyin's Digest",
+   "goals": [],
+   "k": "bl_yagyin",
+   "minLevel": 30,
+   "need": [
+    "bl_doom"
+   ],
+   "npc": "Тельдарин Заблудший",
+   "t": "bl_theldurin"
+  },
+  {
+   "d": "lm_dig",
+   "e": "lm_dig",
+   "englishName": "Ironband Wants You!",
+   "goals": [],
+   "k": "bl_ironband",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Геолог Грозовая Вершина",
+   "t": "dun_ironforge"
+  },
+  {
+   "d": "bl_agmond",
+   "e": "bl_agmond",
+   "englishName": "Find Agmond",
+   "goals": [],
+   "k": "bl_agmond1",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Геолог Сталекрут",
+   "t": "lm_dig"
+  },
+  {
+   "d": "bl_agmond",
+   "e": "lm_dig",
+   "englishName": "Murdaloc",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "bl_murdaloc",
+     "kind": "kill",
+     "label": "Мурдалок"
+    },
+    {
+     "count": 12,
+     "enemy": "bl_bonesnapper",
+     "kind": "kill",
+     "label": "Костегрыз из племени Каменного Свода"
+    }
+   ],
+   "k": "bl_murdaloc",
+   "minLevel": 30,
+   "need": [
+    "bl_agmond1"
+   ],
+   "npc": "Рассыпающийся дворфийский скелет",
+   "t": "bl_agmond"
+  },
+  {
+   "d": "bl_uldaman",
+   "e": "lm_dig",
+   "englishName": "Agmond's Fate",
+   "gather": {
+    "count": 4,
+    "originalCount": 4
+   },
+   "goals": [],
+   "k": "bl_urns",
+   "minLevel": 30,
+   "need": [
+    "bl_murdaloc"
+   ],
+   "npc": "Геолог Сталекрут",
+   "t": "lm_dig"
+  },
+  {
+   "d": "bl_mirage",
+   "e": "lm_thelsamar",
+   "englishName": "Badlands Reagent Run",
+   "goals": [
+    {
+     "also": [
+      "bl_buzzard",
+      "bl_sbuzzard"
+     ],
+     "count": 5,
+     "drops": {
+      "bl_buzzard": 80,
+      "bl_gbuzzard": 80,
+      "bl_sbuzzard": 80
+     },
+     "enemy": "bl_gbuzzard",
+     "kind": "collect",
+     "label": "Второй желудок канюка"
+    },
+    {
+     "also": [
+      "bl_coyote",
+      "bl_fcoyote",
+      "bl_rcoyote"
+     ],
+     "count": 10,
+     "drops": {
+      "bl_coyote": 80,
+      "bl_ecoyote": 80,
+      "bl_fcoyote": 80,
+      "bl_rcoyote": 80
+     },
+     "enemy": "bl_ecoyote",
+     "kind": "collect",
+     "label": "Клык скального койота"
+    },
+    {
+     "also": [
+      "bl_lelem",
+      "bl_gelem",
+      "bl_eelem"
+     ],
+     "count": 5,
+     "drops": {
+      "bl_eelem": 80,
+      "bl_elem": 80,
+      "bl_gelem": 80,
+      "bl_lelem": 80
+     },
+     "enemy": "bl_elem",
+     "kind": "collect",
+     "label": "Осколок каменного элементаля"
+    }
+   ],
+   "k": "bl_reagents",
+   "minLevel": 36,
+   "need": [],
+   "npc": "Гхак Целитель",
+   "t": "lm_thelsamar"
+  },
+  {
+   "d": "bl_uldaman",
+   "e": "lm_thelsamar",
+   "englishName": "Uldaman Reagent Run",
+   "gather": {
+    "count": 12,
+    "originalCount": 12
+   },
+   "goals": [],
+   "k": "bl_caps",
+   "minLevel": 38,
+   "need": [
+    "bl_reagents"
+   ],
+   "npc": "Гхак Целитель",
+   "t": "lm_thelsamar"
+  },
+  {
+   "d": "bl_uldaman",
+   "e": "dun_ironforge",
+   "englishName": "Reclaimed Treasures",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [],
+   "k": "bl_krom",
+   "minLevel": 33,
+   "need": [],
+   "npc": "Кром Крепкорук",
+   "t": "dun_ironforge"
+  },
+  {
+   "d": "bl_uldaman",
+   "e": "dun_ironforge",
+   "englishName": "The Shattered Necklace",
+   "goals": [
+    {
+     "also": [
+      "bl_cavehunter",
+      "bl_surveyor",
+      "bl_digger",
+      "bl_ruffian"
+     ],
+     "count": 1,
+     "drops": {
+      "bl_cavehunter": 6,
+      "bl_digger": 6,
+      "bl_rockchewer": 7,
+      "bl_ruffian": 6,
+      "bl_surveyor": 6
+     },
+     "enemy": "bl_rockchewer",
+     "kind": "collect",
+     "label": "Поврежденное ожерелье"
+    }
+   ],
+   "k": "bl_necklace",
+   "minLevel": 37,
+   "need": [],
+   "npc": "Поврежденное ожерелье",
+   "t": "bl_uldaman"
   }
  ],
  "roads": [
@@ -15830,6 +17294,50 @@
     [
      40,
      74.8
+    ]
+   ]
+  ],
+  [
+   "lm_ambush",
+   "lm_badlands",
+   [
+    [
+     48.5,
+     70.5
+    ],
+    [
+     48,
+     73
+    ],
+    [
+     46.9,
+     76
+    ],
+    [
+     46.8,
+     80
+    ]
+   ]
+  ],
+  [
+   "lm_troggs",
+   "lm_badlands",
+   [
+    [
+     40,
+     74.8
+    ],
+    [
+     48,
+     73
+    ],
+    [
+     46.9,
+     76
+    ],
+    [
+     46.8,
+     80
     ]
    ]
   ],
@@ -18962,6 +20470,316 @@
      50.4
     ]
    ]
+  ],
+  [
+   "bl_pass",
+   "bl_uldaman",
+   [
+    [
+     46,
+     9
+    ]
+   ]
+  ],
+  [
+   "bl_pass",
+   "bl_hammertoe",
+   [
+    [
+     52,
+     14
+    ],
+    [
+     54,
+     18
+    ],
+    [
+     54.5,
+     25
+    ],
+    [
+     54,
+     29
+    ]
+   ]
+  ],
+  [
+   "bl_hammertoe",
+   "bl_angor",
+   [
+    [
+     50,
+     32.5
+    ],
+    [
+     46,
+     32
+    ]
+   ]
+  ],
+  [
+   "bl_hammertoe",
+   "bl_ryedol",
+   [
+    [
+     52.5,
+     37
+    ]
+   ]
+  ],
+  [
+   "bl_hammertoe",
+   "bl_kosh",
+   [
+    [
+     54,
+     29
+    ],
+    [
+     56.5,
+     27
+    ],
+    [
+     60,
+     26.5
+    ],
+    [
+     63,
+     25
+    ]
+   ]
+  ],
+  [
+   "bl_ryedol",
+   "bl_garek",
+   [
+    [
+     56,
+     48
+    ],
+    [
+     59,
+     52
+    ]
+   ]
+  ],
+  [
+   "bl_ryedol",
+   "bl_fangs",
+   [
+    [
+     50,
+     48
+    ],
+    [
+     47,
+     53
+    ]
+   ]
+  ],
+  [
+   "bl_ryedol",
+   "bl_agmond",
+   [
+    [
+     53,
+     50
+    ],
+    [
+     53.5,
+     57
+    ]
+   ]
+  ],
+  [
+   "bl_fangs",
+   "bl_lotwil",
+   [
+    [
+     37,
+     50
+    ],
+    [
+     31,
+     47
+    ]
+   ]
+  ],
+  [
+   "bl_fangs",
+   "bl_mirage",
+   [
+    [
+     38,
+     58
+    ],
+    [
+     33,
+     67
+    ]
+   ]
+  ],
+  [
+   "bl_agmond",
+   "bl_theldurin",
+   [
+    [
+     53,
+     68
+    ],
+    [
+     53,
+     73
+    ]
+   ]
+  ],
+  [
+   "bl_agmond",
+   "bl_boff",
+   [
+    [
+     57,
+     66
+    ]
+   ]
+  ],
+  [
+   "bl_garek",
+   "bl_boff",
+   [
+    [
+     61,
+     60
+    ],
+    [
+     61,
+     65
+    ]
+   ]
+  ],
+  [
+   "bl_kosh",
+   "bl_lethlor",
+   [
+    [
+     64,
+     28
+    ],
+    [
+     65,
+     32
+    ],
+    [
+     70,
+     34
+    ],
+    [
+     76,
+     34
+    ]
+   ]
+  ],
+  [
+   "bl_garek",
+   "bl_seal",
+   [
+    [
+     65,
+     51.5
+    ],
+    [
+     68,
+     52.5
+    ],
+    [
+     72,
+     53
+    ],
+    [
+     77,
+     52
+    ]
+   ]
+  ],
+  [
+   "bl_lethlor",
+   "bl_seal",
+   [
+    [
+     82,
+     43
+    ]
+   ]
+  ],
+  [
+   "bl_lotwil",
+   "bl_apocryphan",
+   [
+    [
+     22,
+     50
+    ],
+    [
+     17,
+     55
+    ]
+   ]
+  ],
+  [
+   "bl_apocryphan",
+   "bl_cagg",
+   [
+    [
+     13,
+     66
+    ],
+    [
+     12.5,
+     71
+    ]
+   ]
+  ],
+  [
+   "bl_mirage",
+   "bl_cagg",
+   [
+    [
+     24,
+     77
+    ],
+    [
+     18,
+     77
+    ]
+   ]
+  ],
+  [
+   "bl_mirage",
+   "bl_theldurin",
+   [
+    [
+     37,
+     75
+    ],
+    [
+     45,
+     78
+    ]
+   ]
+  ],
+  [
+   "bl_cagg",
+   "bl_grotto",
+   [
+    [
+     10.5,
+     81
+    ],
+    [
+     8.5,
+     86
+    ]
+   ]
   ]
  ],
  "zoneKeys": [
@@ -18976,7 +20794,8 @@
   "alterac",
   "arathi",
   "stranglethorn",
-  "dunmorogh"
+  "dunmorogh",
+  "badlands"
  ],
  "zoneOrder": [
   "elwynn",
@@ -18990,7 +20809,8 @@
   "alterac",
   "arathi",
   "stranglethorn",
-  "dunmorogh"
+  "dunmorogh",
+  "badlands"
  ],
  "zones": {
   "alterac": {
@@ -19025,6 +20845,23 @@
    "wm": [
     60,
     37.5
+   ]
+  },
+  "badlands": {
+   "box": [
+    54.98,
+    56.92,
+    21.2,
+    7.06
+   ],
+   "entry": "bl_pass",
+   "lv": "35–45",
+   "name": "Бесплодные земли",
+   "short": "Бесплодные земли",
+   "side": "contested",
+   "wm": [
+    65.6,
+    60.5
    ]
   },
   "dunmorogh": {

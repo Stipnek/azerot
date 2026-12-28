@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TIP = 'https://nether.wowhead.com/classic/tooltip/item/{id}?dataEnv=4&locale={loc}'
-ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dun-morogh']
+ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dun-morogh', 'badlands']
 OUT = ROOT / 'src/quests/classic/rewards.json'
 
 

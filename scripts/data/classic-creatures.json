@@ -1527,6 +1527,184 @@
    "entry": 3586,
    "basis": "named",
    "body": "vmangos"
+  },
+  "bl_coyote": {
+   "entry": 2727,
+   "basis": "name"
+  },
+  "bl_fcoyote": {
+   "entry": 2728,
+   "basis": "name"
+  },
+  "bl_ecoyote": {
+   "entry": 2729,
+   "basis": "name"
+  },
+  "bl_rcoyote": {
+   "entry": 2730,
+   "basis": "name"
+  },
+  "bl_sbuzzard": {
+   "entry": 2829,
+   "basis": "name"
+  },
+  "bl_buzzard": {
+   "entry": 2830,
+   "basis": "name"
+  },
+  "bl_gbuzzard": {
+   "entry": 2831,
+   "basis": "name"
+  },
+  "bl_lelem": {
+   "entry": 2735,
+   "basis": "name"
+  },
+  "bl_elem": {
+   "entry": 92,
+   "basis": "name"
+  },
+  "bl_gelem": {
+   "entry": 2736,
+   "basis": "name"
+  },
+  "bl_eelem": {
+   "entry": 2791,
+   "basis": "name"
+  },
+  "bl_famretor": {
+   "entry": 2919,
+   "basis": "name"
+  },
+  "bl_tunneler": {
+   "entry": 2739,
+   "basis": "name"
+  },
+  "bl_darkweaver": {
+   "entry": 2740,
+   "basis": "name"
+  },
+  "bl_chanter": {
+   "entry": 2742,
+   "basis": "name"
+  },
+  "bl_warrior": {
+   "entry": 2743,
+   "basis": "name"
+  },
+  "bl_infernus": {
+   "entry": 2745,
+   "basis": "named",
+   "body": "vmangos"
+  },
+  "bl_owarrior": {
+   "entry": 2906,
+   "basis": "name"
+  },
+  "bl_mystic": {
+   "entry": 2907,
+   "basis": "name"
+  },
+  "bl_ogre": {
+   "entry": 2701,
+   "basis": "name"
+  },
+  "bl_brute": {
+   "entry": 2715,
+   "basis": "name"
+  },
+  "bl_wyrmhunter": {
+   "entry": 2716,
+   "basis": "name"
+  },
+  "bl_mauler": {
+   "entry": 2717,
+   "basis": "name"
+  },
+  "bl_oshaman": {
+   "entry": 2718,
+   "basis": "name"
+  },
+  "bl_ogremage": {
+   "entry": 2720,
+   "basis": "name"
+  },
+  "bl_thogrun": {
+   "entry": 2944,
+   "basis": "named"
+  },
+  "bl_bonesnapper": {
+   "entry": 2893,
+   "basis": "name"
+  },
+  "bl_murdaloc": {
+   "entry": 2945,
+   "basis": "named"
+  },
+  "bl_surveyor": {
+   "entry": 4844,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "bl_digger": {
+   "entry": 4846,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "bl_ruffian": {
+   "entry": 4845,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "bl_rockchewer": {
+   "entry": 4851,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "bl_cavehunter": {
+   "entry": 4856,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "bl_magregan": {
+   "entry": 2932,
+   "basis": "named",
+   "body": "vmangos"
+  },
+  "bl_obsidian": {
+   "entry": 4872,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "bl_whelp": {
+   "entry": 2725,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "bl_guardian": {
+   "entry": 2726,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "bl_blacklash": {
+   "entry": 2757,
+   "basis": "named",
+   "body": "vmangos"
+  },
+  "bl_hematus": {
+   "entry": 2759,
+   "basis": "named",
+   "body": "vmangos"
+  },
+  "bl_myzrael": {
+   "entry": 2755,
+   "basis": "named",
+   "body": "vmangos"
+  },
+  "bl_exile": {
+   "entry": 2887,
+   "basis": "name",
+   "body": "vmangos"
   }
  },
  "unmapped": {
