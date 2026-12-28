@@ -87,8 +87,8 @@ def scenario(b, name, view, **ctx):
         # an ambush on the road: the body lies on the road, not in a place; the message comes when he stands up
         enter(hero(at='goldshire'), amb=True); pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); over(); s = saved(); assert s['spirit'] and s['spirit']['at'] is None, s['spirit']
         body = [s['spirit']['x'], s['spirit']['y']]; pg.locator('#back').click(); assert near(look()['body'], body); alive(); risen(None); assert near(look()['me'], body) and 'Засада не отбита' in pg.locator('#jmsg').inner_text()
-        # a solo task: the priest of the party did not fight and raises him; a win: no spirit
-        enter(hero(level=20, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}, q={ALONE: 1})); fight(ALONE); assert not saved()['spirit'], saved()['spirit']
+        # a solo task: the priest of the party was not there and does not raise him (owner 2026-12-28); a win: no spirit
+        enter(hero(level=20, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}, q={ALONE: 1})); fight(ALONE); assert saved()['spirit'] and saved()['vitals']['solo'] is True, saved()['vitals']
         enter(hero(), win=True); fight(); assert not saved()['spirit']
         # broken records open as a living hero; an unknown place is only a point
         for bad in ('x', 7, {'z': 'nowhere', 'x': 1, 'y': 1}, {'z': 'elwynn', 'x': None, 'y': 5}, {'z': 'elwynn', 'x': 500, 'y': 5}):
