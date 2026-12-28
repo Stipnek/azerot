@@ -81,7 +81,7 @@ def item_records(socket, cache, ids):
 
 def recipe(it):
     """A recipe without the item it makes: its tooltip shows both."""
-    return dict({k: it[k] for k in ('name', 'quality', 'icon', 'englishName', 'server') if k in it}, recipe=True, sellPrice=it['server'].get('sellPrice', 0))
+    return dict({k: it[k] for k in ('name', 'quality', 'icon', 'englishName', 'server') if k in it}, recipe=True, sellPrice=it['server'].get('sellPrice', it.get('sellPrice', 0)))
 
 
 def collect(socket, cache, enemies, known=()):

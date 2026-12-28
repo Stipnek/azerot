@@ -164,7 +164,7 @@ def strike_text(spell, rate):
     if 'swings' in what:
         out.append('ещё один удар этим оружием')
     text = ', '.join(out)
-    return text[0].upper() + text[1:] + (f' (примерно {rate["ppm"]:g} раза в минуту)'.replace('.', ',') if rate.get('ppm', 1) != 1 else ' (примерно раз в минуту)' if 'ppm' in rate else f' (шанс {rate["chance"]}%)')
+    return text[0].upper() + text[1:] + (f' (примерно {rate["ppm"]:g} {"раз" if rate["ppm"] >= 5 and rate["ppm"] % 1 == 0 else "раза"} в минуту)'.replace('.', ',') if rate.get('ppm', 1) != 1 else ' (примерно раз в минуту)' if 'ppm' in rate else f' (шанс {rate["chance"]}%)')
 
 
 def item_bonuses(iid, texts):

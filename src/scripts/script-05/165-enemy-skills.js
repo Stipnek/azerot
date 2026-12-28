@@ -446,7 +446,10 @@
         case 'heal': heal(st, e, t, pts(), { fx: name }); log(st, e.name + ': «' + name + '» на ' + t.name, charm ? 'good' : 'bad'); return;
         case 'maxHp': { const n = pts(); t.maxHp += n; t.hp += n; emit(st, { t: 'buff', tgt: t.id }); return; } /* запас здоровья до конца боя (Газбан: Водная форма) */
         case 'resist': addEffect(t, { kind: 'fresist', amt: pts(), schools: x.schools, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🛡️' }); return;
-        case 'takenFlat': addEffect(t, { kind: 'takenflat', school: x.school, amt: pts(), sec: x.secs, src: e.id, spell: spell, magic: magic, disease: sp.dispel === 'disease' || undefined, poison: sp.dispel === 'poison' || undefined, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🩸' }); emit(st, { t: 'debuff', tgt: t.id }); return;
+        case 'takenFlat': {
+          const old = t.effects.find(function (y) { return y.kind === 'takenflat' && y.spell === spell; }), n = old ? Math.min(x.stacks || 1, (old.stacks || 1) + 1) : 1; /* Удар пламенем: до 5 слоёв */
+          addEffect(t, { kind: 'takenflat', school: x.school, amt: pts(), stacks: n, sec: x.secs, src: e.id, spell: spell, magic: magic, disease: sp.dispel === 'disease' || undefined, poison: sp.dispel === 'poison' || undefined, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🩸' }); emit(st, { t: 'debuff', tgt: t.id }); return;
+        }
         case 'apFlat': addEffect(t, { kind: 'apflat', amt: pts(), sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '📯' }); emit(st, { t: 'debuff', tgt: t.id }); return;
         case 'summon': if (charm) return; for (let i = 0; i < (x.count || 1); i++) foeSummon(st, e, x, name); return; /* число существ — сумма очков эффекта (Стражи Элизы: 3) */
         case 'armorPct': addEffect(t, { kind: 'armorpct', amt: pts() / 100, sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'debuff', tgt: t.id }); return;
@@ -478,7 +481,7 @@
         case 'stance': { const ps = foeSpell(x.passive); const m = {}; (ps ? ps.effects : []).forEach(function (y) { m[y.type] = 1 + foeAmount(st, e, ps, y) / 100; }); addEffect(t, { kind: 'fstance', dealt: m.dealtPct || 1, taken: m.takenPct || 1, sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); return; }
         case 'takenPct': addEffect(t, { kind: 'fstance', dealt: 1, taken: 1 + pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Глухая оборона Часового */
         case 'openerPct': addEffect(t, { kind: 'fopener', amt: pts() / 100, sec: x.secs, src: e.id, spell: spell, name: name, icon: '🐾' }); return;
-        case 'proc': e.foe.procs = e.foe.procs.filter(function (p) { return p.left > 0; }); if (!e.foe.procs.some(function (p) { return p.spell === (x.spell || spell); })) e.foe.procs.push({ chance: x.chance, spell: x.spell || spell, own: x.spell ? null : x, on: x.on, left: x.charges || Infinity }); return;
+        case 'proc': e.foe.procs = e.foe.procs.filter(function (p) { return p.left > 0; }); if (!e.foe.procs.some(function (p) { return p.spell === (x.spell || spell); })) e.foe.procs.push(Object.assign({ chance: x.chance, spell: x.spell || spell, on: x.on, left: x.charges || Infinity }, x.spell ? {} : { own: x })); return;
         case 'absorb': addEffect(t, { kind: 'shield', school: x.all ? undefined : 'phys', amt: pts(), sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Моховая шкура: поглощает физический урон; Слово силы: Щит — любой */
         case 'pulse': addEffect(t, { kind: 'fpulse', pulse: x.spell, every: x.every, dur: x.secs, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🔥' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Огненный щит (foePulses) */
         case 'spellReflect': addEffect(t, { kind: 'spellreflect', chance: pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🪞' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Оберег от сглаза (damage, 120) */
@@ -607,7 +610,7 @@
      Unit::MeleeDamageBonusTaken), сила атаки цели −N (Деморализующий крик), +N к каждому физическому удару врага (Исступление). */
   function foeResistOf(u, school) { return (u.effects || []).reduce(function (a, x) { return x.kind === 'fresist' && x.schools.indexOf(school) !== -1 ? a + x.amt : a; }, 0); }
   /* school — урон этой школы (Усиление пламени Темнопряда), без неё — физический. */
-  function foeTakenFlat(u, school) { return (u.effects || []).reduce(function (a, x) { return x.kind === 'takenflat' && x.school === school ? a + x.amt : a; }, 0); }
+  function foeTakenFlat(u, school) { return (u.effects || []).reduce(function (a, x) { return x.kind === 'takenflat' && x.school === school ? a + x.amt * (x.stacks || 1) : a; }, 0); }
   function foeApFlat(u) { return (u.effects || []).reduce(function (a, x) { return x.kind === 'apflat' ? a + x.amt : a; }, 0); }
   function foeDmgUp(u) { return (u.effects || []).reduce(function (a, x) { return x.kind === 'dmgup' ? a + x.amt : a; }, 0); }
   function foeStanceMul(u, key) { return (u.effects || []).reduce(function (a, y) { return y.kind === 'fstance' ? a * y[key] : a; }, 1); }
@@ -662,7 +665,7 @@
       case 'manaBurn': return 'сжигает до ' + n + ' маны и наносит ' + Math.round(x.mult * 100) + '% сожжённого урона' + FOE_SCHOOL_RU[sp.school];
       case 'summon': { const d = ENEMIES[x.enemy]; return 'призывает: ' + (d ? d.name : x.enemy) + (x.count > 1 ? ' ×' + x.count : ''); }
       case 'resist': return 'сопротивление ' + x.schools.map(function (s) { return FOE_RESIST_RU[s]; }).join(', ') + ' +' + n + ' на ' + foeSecs(x.secs) + ' с';
-      case 'takenFlat': return 'цель получает +' + n + ' урона от каждого ' + (x.school ? 'заклинания' + FOE_SCHOOL_RU[x.school] : 'физического удара') + ', ' + foeSecs(x.secs) + ' с';
+      case 'takenFlat': return 'цель получает +' + n + ' урона от каждого ' + (x.school ? 'заклинания' + FOE_SCHOOL_RU[x.school] : 'физического удара') + (x.stacks > 1 ? ' за слой, до ' + x.stacks + ' слоёв' : '') + ', ' + foeSecs(x.secs) + ' с';
       case 'apFlat': return 'сила атаки ' + n + ' на ' + foeSecs(x.secs) + ' с';
       case 'immune': return '';
       case 'trigger': { const t = sp.effects.length === 1 && foeSpell(x.spell); return t ? t.effects.map(function (y) { return foeEffectText(e, t, y); }).filter(Boolean).join(', ') : ''; } /* скрипт заклинания (Проклятие ока) */

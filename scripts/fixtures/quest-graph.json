@@ -4580,6 +4580,443 @@
    ],
    "minLevel": 8,
    "goals": []
+  },
+  {
+   "k": "bl_pick",
+   "z": "badlands",
+   "need": [],
+   "minLevel": 35,
+   "goals": [
+    {
+     "enemy": "bl_tunneler",
+     "count": 1,
+     "foes": 10
+    }
+   ]
+  },
+  {
+   "k": "bl_hope1",
+   "z": "badlands",
+   "need": [],
+   "minLevel": 35,
+   "goals": []
+  },
+  {
+   "k": "bl_hope2",
+   "z": "badlands",
+   "need": [
+    "bl_hope1"
+   ],
+   "minLevel": 35,
+   "goals": []
+  },
+  {
+   "k": "bl_amulet",
+   "z": "badlands",
+   "need": [
+    "bl_hope2"
+   ],
+   "minLevel": 35,
+   "goals": [
+    {
+     "enemy": "bl_magregan",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "bl_faith1",
+   "z": "badlands",
+   "need": [
+    "bl_amulet"
+   ],
+   "minLevel": 35,
+   "goals": []
+  },
+  {
+   "k": "bl_faith2",
+   "z": "dunmorogh",
+   "need": [
+    "bl_faith1"
+   ],
+   "minLevel": 35,
+   "goals": []
+  },
+  {
+   "k": "bl_threat1",
+   "z": "dunmorogh",
+   "need": [
+    "bl_faith2"
+   ],
+   "minLevel": 35,
+   "goals": []
+  },
+  {
+   "k": "bl_threat2",
+   "z": "dunmorogh",
+   "need": [
+    "bl_threat1"
+   ],
+   "minLevel": 35,
+   "goals": []
+  },
+  {
+   "k": "bl_infernus",
+   "z": "badlands",
+   "need": [
+    "bl_threat2"
+   ],
+   "minLevel": 35,
+   "goals": [
+    {
+     "enemy": "bl_infernus",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "bl_mirages",
+   "z": "badlands",
+   "need": [],
+   "minLevel": 35,
+   "goals": []
+  },
+  {
+   "k": "bl_scrounge",
+   "z": "badlands",
+   "need": [
+    "bl_mirages"
+   ],
+   "minLevel": 35,
+   "goals": [
+    {
+     "enemy": "bl_ogre",
+     "count": 7,
+     "foes": 9
+    }
+   ]
+  },
+  {
+   "k": "bl_fireheart",
+   "z": "badlands",
+   "need": [],
+   "minLevel": 40,
+   "goals": [
+    {
+     "enemy": "bl_whelp",
+     "count": 1,
+     "foes": 50
+    }
+   ]
+  },
+  {
+   "k": "bl_tremors1",
+   "z": "badlands",
+   "need": [
+    "bl_mirages"
+   ],
+   "minLevel": 40,
+   "goals": [
+    {
+     "enemy": "bl_thogrun",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "bl_tremors2",
+   "z": "badlands",
+   "need": [
+    "bl_tremors1"
+   ],
+   "minLevel": 40,
+   "goals": [
+    {
+     "enemy": "bl_blacklash",
+     "count": 1,
+     "foes": 1
+    },
+    {
+     "enemy": "bl_hematus",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "bl_wings",
+   "z": "badlands",
+   "need": [],
+   "minLevel": 33,
+   "goals": [
+    {
+     "enemy": "bl_gbuzzard",
+     "count": 4,
+     "foes": 12
+    }
+   ]
+  },
+  {
+   "k": "bl_pearls",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "bl_stones",
+   "z": "badlands",
+   "need": [],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "bl_surveyor",
+     "count": 8,
+     "foes": 10
+    },
+    {
+     "enemy": "bl_surveyor",
+     "count": 8,
+     "foes": 15
+    }
+   ]
+  },
+  {
+   "k": "bl_rock1",
+   "z": "badlands",
+   "need": [],
+   "minLevel": 35,
+   "goals": [
+    {
+     "enemy": "bl_lelem",
+     "count": 10,
+     "foes": 13
+    }
+   ]
+  },
+  {
+   "k": "bl_rock2",
+   "z": "badlands",
+   "need": [
+    "bl_rock1"
+   ],
+   "minLevel": 35,
+   "goals": [
+    {
+     "enemy": "bl_elem",
+     "count": 3,
+     "foes": 4
+    }
+   ]
+  },
+  {
+   "k": "bl_rock3",
+   "z": "badlands",
+   "need": [
+    "bl_rock2"
+   ],
+   "minLevel": 35,
+   "goals": [
+    {
+     "enemy": "bl_gelem",
+     "count": 5,
+     "foes": 7
+    }
+   ]
+  },
+  {
+   "k": "bl_hard1",
+   "z": "badlands",
+   "need": [
+    "bl_rock3"
+   ],
+   "minLevel": 35,
+   "goals": []
+  },
+  {
+   "k": "bl_hard2",
+   "z": "badlands",
+   "need": [
+    "bl_hard1"
+   ],
+   "minLevel": 35,
+   "goals": []
+  },
+  {
+   "k": "bl_hard3",
+   "z": "badlands",
+   "need": [
+    "bl_hard2"
+   ],
+   "minLevel": 35,
+   "goals": [
+    {
+     "enemy": "bl_famretor",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "bl_lost",
+   "z": "badlands",
+   "need": [],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "bl_fragments",
+   "z": "badlands",
+   "need": [
+    "bl_lost"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "bl_eelem",
+     "count": 1,
+     "foes": 4
+    },
+    {
+     "enemy": "bl_eelem",
+     "count": 1,
+     "foes": 4
+    },
+    {
+     "enemy": "bl_eelem",
+     "count": 1,
+     "foes": 4
+    }
+   ]
+  },
+  {
+   "k": "bl_summon",
+   "z": "arathi",
+   "need": [
+    "bl_fragments"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "bl_myzrael",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "bl_doom",
+   "z": "badlands",
+   "need": [],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "bl_yagyin",
+   "z": "dunmorogh",
+   "need": [
+    "bl_doom"
+   ],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "bl_ironband",
+   "z": "lochmodan",
+   "need": [],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "bl_agmond1",
+   "z": "badlands",
+   "need": [],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "bl_murdaloc",
+   "z": "badlands",
+   "need": [
+    "bl_agmond1"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "bl_murdaloc",
+     "count": 1,
+     "foes": 1
+    },
+    {
+     "enemy": "bl_bonesnapper",
+     "count": 12,
+     "foes": 12
+    }
+   ]
+  },
+  {
+   "k": "bl_urns",
+   "z": "badlands",
+   "need": [
+    "bl_murdaloc"
+   ],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "bl_reagents",
+   "z": "badlands",
+   "need": [],
+   "minLevel": 36,
+   "goals": [
+    {
+     "enemy": "bl_gbuzzard",
+     "count": 5,
+     "foes": 7
+    },
+    {
+     "enemy": "bl_ecoyote",
+     "count": 10,
+     "foes": 13
+    },
+    {
+     "enemy": "bl_elem",
+     "count": 5,
+     "foes": 7
+    }
+   ]
+  },
+  {
+   "k": "bl_caps",
+   "z": "badlands",
+   "need": [
+    "bl_reagents"
+   ],
+   "minLevel": 38,
+   "goals": []
+  },
+  {
+   "k": "bl_krom",
+   "z": "badlands",
+   "need": [],
+   "minLevel": 33,
+   "goals": []
+  },
+  {
+   "k": "bl_necklace",
+   "z": "badlands",
+   "need": [],
+   "minLevel": 37,
+   "goals": [
+    {
+     "enemy": "bl_rockchewer",
+     "count": 1,
+     "foes": 17
+    }
+   ]
   }
  ]
 }

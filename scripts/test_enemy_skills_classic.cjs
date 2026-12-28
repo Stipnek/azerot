@@ -688,8 +688,8 @@ ok('Mr. Smite (boss_mr_smite of VMaNGOS): below 66% Stomp stuns everybody 10 s, 
   const s2 = room('dm_smite'), q = s2.enemies[0]; hurt(q, 20); assert.ok(turnsUntil(s2, q, x => !!ev0(x, 'cs6436'), 5), 'from 100% under 33%: the hammer at once'); assert.ok(!q.foe.offhand);
 });
 
-ok('A weapon in each hand (creature_equip_template of VMaNGOS): eighteen enemies strike with both, half damage 0.2 s later, +19% miss; the Argus Shadow Mage never gets his second sword', () => {
-  assert.deepEqual(Object.keys(DATA.enemies).filter(k => DATA.enemies[k].offhand && !B.rares[k] /* theirs: test_rare_enemies.cjs */).sort(), ['al_assassin', 'al_nagaz', 'ar_axe', 'ar_falconcrest', 'ar_mauler', 'ar_mercenary', 'bazilThredd', 'redridgeDrudger', 'sneed', 'st_firallon', 'st_kurzen_boss', 'st_raider', 'stalvan', 'stockConvict', 'targorr', 'vancleef', 'wf_highwayman', 'wt_dmraider']);
+ok('A weapon in each hand (creature_equip_template of VMaNGOS): twenty enemies strike with both, half damage 0.2 s later, +19% miss; the Argus Shadow Mage never gets his second sword', () => {
+  assert.deepEqual(Object.keys(DATA.enemies).filter(k => DATA.enemies[k].offhand && !B.rares[k] /* theirs: test_rare_enemies.cjs */).sort(), ['al_assassin', 'al_nagaz', 'ar_axe', 'ar_falconcrest', 'ar_mauler', 'ar_mercenary', 'bazilThredd', 'bl_mauler', 'bl_ruffian', 'redridgeDrudger', 'sneed', 'st_firallon', 'st_kurzen_boss', 'st_raider', 'stalvan', 'stockConvict', 'targorr', 'vancleef', 'wf_highwayman', 'wt_dmraider']);
   const st = arena(['redridgeDrudger'], 25); sturdy(st); const e = st.enemies[0]; assert.ok(e.foe.offhand && e.eskills.some(k => k.id === 'offhand'));
   let ev = []; for (let i = 0; i < 400; i++) ev = ev.concat(enemyTurn(st, e).filter(x => x.t === 'dmg' && x.src === e.id && x.auto));
   const main = ev.filter((x, i) => i % 2 === 0), off = ev.filter((x, i) => i % 2 === 1); assert.equal(main.length, off.length); off.forEach((x, i) => near(x.at - main[i].at, 0.2, 'delay', 1e-3));
@@ -762,6 +762,18 @@ ok('Damage wakes the hero from Sleep, Crash of Waves, Presence of Death and Inti
     ES.apply(st, e, DATA.spells[id], h, id); assert.ok(held(h), id + ': lands, its own damage does not wake'); assert.ok(h.dr[group || 'control'], id + ': group');
     B.creatureSchools.damage(st, e, h, 1, { flat: 50, type: 'magic', school: 'fire' }); assert.equal(held(h), !group, id + ': after a blow');
   }
+});
+
+ok('Badlands: Power Word: Shield takes any damage, Amplify Flames and Flame Buffet add to fire spells only, the shield of the exile strikes back, its element is random', () => {
+  const st = arena(['bl_chanter', 'bl_darkweaver'], 40); sturdy(st); st.rnd = () => 0.5; const [e, a] = st.enemies, h = st.heroes[0], hit = (t, src, o) => { const hp = t.hp; B.creatureSchools.damage(st, src, t, 1, Object.assign({ noCrit: true, noDodge: true }, o)); return hp - t.hp; };
+  ES.apply(st, e, DATA.spells[6066], e, 6066); const shield = e.effects.find(f => f.kind === 'shield'); assert.ok(shield.amt >= 381 && !shield.school); assert.equal(hit(e, h, { flat: 50, type: 'magic', school: 'fire' }), 0, 'a spell too');
+  const cold = hit(h, a, { flat: 100, type: 'magic', school: 'fire' }), ice = hit(h, a, { flat: 100, type: 'magic', school: 'frost' }), blow = hit(h, a, { flat: 100, type: 'phys' });
+  ES.apply(st, a, DATA.spells[9482], h, 9482); assert.equal(ES.takenFlat(h, 'fire'), 100); assert.equal(ES.takenFlat(h), 0); assert.ok(hit(h, a, { flat: 100, type: 'magic', school: 'fire' }) > cold * 1.5);
+  near(hit(h, a, { flat: 100, type: 'magic', school: 'frost' }), ice, 'frost', 1); near(hit(h, a, { flat: 100, type: 'phys' }), blow, 'a blow', 1);
+  h.effects = []; for (let i = 0; i < 7; i++) ES.apply(st, a, DATA.spells[9574], h, 9574); const buffet = h.effects.filter(f => f.spell === 9574 && f.kind === 'takenflat'); assert.equal(buffet.length, 1); assert.equal(buffet[0].stacks, 5); assert.equal(ES.takenFlat(h, 'fire'), buffet[0].amt * 5);
+  const s2 = arena(['bl_exile'], 40); sturdy(s2); const x = s2.enemies[0], hero = s2.heroes[0]; x.foe.noList = true; ES.apply(s2, x, DATA.spells[12550], x, 12550); assert.equal(x.foe.procs[0].left, 3);
+  let back = 0; for (let i = 0; i < 40; i++) back += heroTurn(s2, hero).filter(y => y.t === 'dmg' && y.src === x.id && y.tgt === hero.id && y.fx === DATA.spells[12550].nameRu).length; assert.equal(back, 3, 'three charges');
+  const seen = new Set(); for (let seed = 1; seed <= 24; seed++) { const s = arena(['bl_exile'], 40, null, seed); sturdy(s); for (let i = 0; i < 3; i++) enemyTurn(s, s.enemies[0]); seen.add(s.enemies[0].foe.phase); } assert.deepEqual([...seen].filter(p => p).sort(), [1, 2, 3, 4]);
 });
 
 /* A tutorial dummy is a target only (owner 2026-12-26, «манекены дерутся»): it never strikes nor comes closer, and the fight is won; the tank's dummy of the training ground still strikes. */
