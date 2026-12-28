@@ -412,6 +412,9 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 #fsb { position: fixed; right: max(6px, env(safe-area-inset-right)); bottom: max(6px, env(safe-area-inset-bottom)); z-index: 70; width: 44px; height: 44px; padding: 0; }
 body.navon .wrap { padding-bottom: 78px; }
 .cg { color: var(--coin-g); font-weight: 700; } .cs { color: var(--coin-s); font-weight: 700; } .cm { color: var(--coin-c); font-weight: 700; }
+/* Шестерёнка: на создании и выборе героя, слева от «На весь экран»; в игре те же настройки в «Ещё» (владелец 2026-12-27). */
+#settings-open { display: none; position: fixed; top: calc(env(safe-area-inset-top, 0px) + 6px); right: calc(max(6px, env(safe-area-inset-right)) + 48px); z-index: 70; width: 44px; height: 44px; padding: 0; } #settings-open .ui-sign { width: 24px; height: 24px; margin: 0 calc(50% - 12px); stroke-width: 1.7; }
+:is([data-screen="create"], [data-screen="select"]) #settings-open:not([hidden]) { display: block; }
 body.navon #fsb { bottom: calc(9px + env(safe-area-inset-bottom)); }
 body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; justify-content: center; gap: 8px; padding: 6px max(12px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); }

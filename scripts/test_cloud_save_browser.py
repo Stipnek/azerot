@@ -65,9 +65,15 @@ try:
         # The first device makes a secret Gist.
         pc.connect(); assert hub.gists['g1']['public'] is False and hub.money() == 11, hub.gists
         assert pc.pg.locator('#az-cloud-key').count() == 0 and 'В облаке' in pc.status(), pc.status()
-        # An empty device takes it without a question.
-        with phone.pg.expect_navigation(wait_until='domcontentloaded'): phone.pg.evaluate("t=>{document.getElementById('az-cloud-key').value=t;document.getElementById('az-cloud-on').click()}", TOKEN)
+        # An empty device takes it without a question, from «Настройки» of the first screen: no hero has to be made first.
+        assert phone.pg.locator('#pa-enter').is_visible() and phone.pg.evaluate('k=>!JSON.parse(localStorage.getItem(k)||"{}").chars?.length', KEY)
+        phone.pg.locator('#pa-settings-open').click(); phone.pg.locator('#pa-settings #az-cloud-key').scroll_into_view_if_needed(); phone.pg.wait_for_timeout(300); phone.pg.screenshot(path=str(OUT / 'entry-phone.png'))
+        assert phone.pg.evaluate("()=>{const d=document.getElementById('pa-settings');return d.scrollWidth<=d.clientWidth}") and phone.pg.locator('#pa-settings #az-save-import').is_visible()
+        phone.pg.locator('#pa-settings-close').click(); phone.pg.wait_for_timeout(600); assert phone.pg.evaluate("()=>!!document.querySelector('#w-more #az-save-backup')&&!!document.querySelector('#w-more #az-settings')"), 'back in «Ещё»'
+        phone.pg.locator('#pa-settings-open').click(); phone.pg.locator('#az-cloud-key').fill(TOKEN)
+        with phone.pg.expect_navigation(wait_until='domcontentloaded'): phone.pg.locator('#az-cloud-on').click()
         phone.ready(); assert phone.money() == 11
+        pc.pg.locator('#pa-settings-open').click(); pc.pg.locator('#pa-settings #az-cloud').scroll_into_view_if_needed(); pc.pg.wait_for_timeout(300); pc.pg.screenshot(path=str(OUT / 'entry-pc.png'))
         # Played on the phone, then the computer is opened: it has the phone's progress; no question.
         phone.play(22); phone.sync(); assert hub.money() == 22, hub.money()
         pc.load(); pc.pg.wait_for_timeout(1500); pc.ready(); assert pc.money() == 22 and pc.pg.locator('#az-cloud-ask').count() == 0, pc.money()
@@ -94,7 +100,13 @@ try:
             where = d.pg.evaluate('t=>Object.keys(localStorage).filter(k=>localStorage.getItem(k).includes(t))', TOKEN); assert where == [STATE], where
         assert not any(TOKEN in x for x in hub.bodies)
         # Off: the key is gone, the save stays; a public Gist is not used.
-        phone.more(); phone.pg.screenshot(path=str(OUT / 'on-phone.png')); phone.pg.once('dialog', lambda d: d.accept()); phone.pg.locator('#az-cloud-off').click()
+        # The gear after the first screen: the same settings on the choice and the creation of a hero, no gear in the world.
+        gear = phone.pg.locator('#settings-open'); assert not gear.is_visible(); phone.pg.locator('#pa-enter').click()
+        for screen in ('select', 'create'):
+            if screen == 'create': phone.pg.locator('#sel-new').click()
+            gear.click(); assert phone.pg.locator('#pa-settings #az-master').is_visible() and phone.pg.locator('#pa-settings #az-cloud-sync').is_visible(), screen
+            phone.pg.keyboard.press('Escape'); phone.pg.wait_for_timeout(600); assert not phone.pg.locator('#pa-settings').is_visible() and phone.pg.locator('#' + screen).is_visible()
+        phone.load(); phone.more(); assert not gear.is_visible(); phone.pg.screenshot(path=str(OUT / 'on-phone.png')); phone.pg.once('dialog', lambda d: d.accept()); phone.pg.locator('#az-cloud-off').click()
         assert phone.state() is None and phone.money() == 44; phone.pg.screenshot(path=str(OUT / 'off-phone.png'))
         assert phone.pg.evaluate("()=>document.getElementById('w-more').scrollWidth<=innerWidth")
         hub.gists['g1']['public'] = True; pc.sync(); assert 'открыт для всех' in pc.status(), pc.status()
