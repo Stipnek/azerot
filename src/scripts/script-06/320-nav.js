@@ -50,6 +50,24 @@
   $('fight-size').addEventListener('click', function () { S.fightFull = !S.fightFull; save(); fightPlace(); relayout(); /* фон и места бойцов — по новому размеру */ });
   /* Пока идёт бой, карту под окном можно смотреть: двигать и приближать; идти и брать задания — после боя. */
   $('world').addEventListener('click', function (ev) { if ($('battle').hidden || ev.target.closest('[data-mz]')) return; ev.stopPropagation(); ev.preventDefault(); }, true);
+  /* Нижние кнопки видны и работают и при открытом окне (владелец 2026-12-28: «чтобы нижние кнопки были и тут, как везде»; экипировка, почта, аукцион,
+     торговец). Окно лежит в верхнем слое, поэтому панель на это время живёт в нём; возвращается до закрытия, чтобы не гаснуть вместе с окном.
+     Кнопка открытой вкладки ведёт назад к ней. Звать перед showModal; содержимое окна перерисовывать не целиком, а в своём блоке. */
+  function navIn(d, tall, fit) { /* tall — окну нужна высота: на лежачем телефоне оно открывается по-старому, поверх кнопок; fit — подогнать окно после поворота */
+    if (!d.navBack) {
+      const close = d.close, back = function () { if (d.navBack.home) { d.navBack.home.replaceWith($('bnav')); d.navBack.home = null; } };
+      d.navBack = back; d.close = function () { back(); close.apply(d, arguments); }; d.addEventListener('cancel', back); d.addEventListener('close', back);
+      d.addEventListener('click', function (ev) {
+        const b = ev.target.closest('#bnav button'); if (!b) return;
+        const here = b.hasAttribute('aria-current'); d.close(); if (here) { ev.stopPropagation(); ev.preventDefault(); }
+      }, true);
+      if (tall) NAV_TALL.addEventListener('change', function () { if (!d.open) return; navIn(d, tall, fit); if (fit) fit(); }); /* телефон повернули при открытом окне */
+    }
+    d.navBack(); const nav = $('bnav'), on = !(tall && !NAV_TALL.matches) && !nav.hidden && !nav.inert && !nav.closest('dialog');
+    d.classList.toggle('az-with-nav', on); if (on) { nav.before(d.navBack.home = document.createComment('bnav')); d.append(nav); }
+  }
+  const NAV_TALL = matchMedia('(min-height:520px)');
+  window.AzerotNavIn = navIn;
   function showWorld(tab) {
     window.AzerothAudio.world(soundPlace()); window.AzerothAudio.battle(false);
     if (tab !== 'map') document.body.classList.remove('qlock');

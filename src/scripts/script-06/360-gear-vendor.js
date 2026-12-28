@@ -205,12 +205,12 @@
   let vendorDialog;
   function vendorOpen(){
     if(!S.hero)return;
-    if(!vendorDialog){vendorDialog=document.createElement('dialog');vendorDialog.className='az-mf-dialog';document.body.append(vendorDialog);
+    if(!vendorDialog){vendorDialog=document.createElement('dialog');vendorDialog.className='az-mf-dialog';vendorDialog.append(document.createElement('div'));document.body.append(vendorDialog);
       /* Владелец 2026-12-09: тап вне окошка товара (и вне ячейки товара) закрывает окошко. */
       vendorDialog.addEventListener('click',function(ev){if(vendorTip!==null&&!(ev.target.closest&&ev.target.closest('.az-mf-tip,.az-mf-item,.az-mf-filter'))){vendorTip=null;vendorRender(vendorDialog.querySelector('.az-mf-status')?.textContent||'');}});
       window.addEventListener('resize',function(){if(vendorDialog.open)vendorFit();});}
     const me=S.hero.vitals&&S.hero.vitals.who.me;if(me&&me.hp<LOW_HEALTH&&!mealSpare('health'))vendorTab='food'; /* мало здоровья и нечего есть (186, «К торговцу за едой») — сразу провизия */
-    if(!vendorDialog.open)vendorDialog.showModal();vendorRender('');
+    if(!vendorDialog.open){navIn(vendorDialog, true, function () { vendorFit(); });vendorDialog.showModal();}vendorRender('');
   }
   var vendorSavePending = false;
   let vendorTab = 'equipment', vendorPick = null;
@@ -266,7 +266,7 @@
   const MF_PER_PAGE = 10;
   function vendorFit(box) {
     const f = (box || vendorDialog) && (box || vendorDialog).querySelector('.az-mf-wrap'); if (!f) return;
-    const sc = Math.max(0.6, Math.min(1.5, (window.innerWidth - 8) / 352, (window.innerHeight - 24) / 488));
+    const sc = Math.max(0.6, Math.min(1.5, (window.innerWidth - 8) / 352, (window.innerHeight - 24 - (vendorDialog.classList.contains('az-with-nav') ? $('bnav').getBoundingClientRect().height : 0)) / 488));
     f.style.setProperty('--mf', sc);
   }
   /* Витрина под героя: на каждый вид брони и оружия две лучшие вещи по уровню и следующая, до которой он ещё не дорос. */
@@ -415,7 +415,7 @@
       const retry = gearButton('Повторить сохранение', function () { const ok = retryVendorSave(); vendorRender(ok ? 'Прогресс сохранён. Торговля доступна.' : 'Сохранение не удалось. Операция не повторялась.'); }); retry.className = 'btn az-mf-btn az-mf-retry'; frame.append(retry);
       frame.querySelectorAll('.az-mf-tip .az-mf-btn').forEach(function (b) { b.disabled = true; });
     }
-    vendorFit(fresh); MOTION.patch(vendorDialog, fresh);
+    vendorFit(fresh); MOTION.patch(vendorDialog.firstChild, fresh);
     /* Длинное название Classic: шрифт меньше, пока строки не влезут в поле. Размер помнится, чтобы не мерить каждую отрисовку. */
     const names = [...vendorDialog.querySelectorAll('.az-mf-name')].filter(function (nm) { return !(nm.textContent in vendorNames); }), fonts = document.fonts.status === 'loaded';
     let long = names; for (let px = 10; px >= 8 && long.length; px--) { long = long.filter(function (nm) { return nm.scrollHeight > nm.clientHeight; }); long.forEach(function (nm) { nm.style.fontSize = px + 'px'; }); }

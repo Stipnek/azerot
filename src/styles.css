@@ -107,6 +107,7 @@ dialog, dialog::backdrop { touch-action: pan-x pan-y; }
 @media (prefers-reduced-motion: no-preference) {
   dialog, .ui-over, .ui-pop { transition: opacity var(--ui-out) ease-in, translate var(--ui-out) ease-in, display var(--ui-out) allow-discrete, overlay var(--ui-out) allow-discrete; }
   dialog[open], .ui-pop:not([hidden]), .ui-over:not([hidden]) > :not(style) { animation: ui-rise var(--ui-in) var(--ui-ease); }
+  dialog.az-with-nav[open] { animation: none; } .az-with-nav[open] > :not(.bnav) { animation: ui-rise var(--ui-in) var(--ui-ease); } /* нижние кнопки в окне (navIn, script-06/320) стоят */
   .ui-over > :not(style) { transition: translate var(--ui-out) ease-in; }
   dialog[open]::backdrop, .ui-over:not([hidden]) { animation: ui-fade var(--ui-in) ease-out; }
   dialog::backdrop { transition: opacity var(--ui-out) ease-in, display var(--ui-out) allow-discrete, overlay var(--ui-out) allow-discrete; }
@@ -797,6 +798,9 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 #flightbody h3 { margin: 4px 44px 4px 0; } #flightbody p { margin: 4px 0; } .flight-list { display: grid; gap: 6px; margin: 8px 0; }
 .flight-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 52px; padding: 4px 8px; font: inherit; text-align: left; }
 .flight-row b, .flight-row small { display: block; } .flight-row small { color: var(--muted); font-size: 12.5px; } .flight-cost { white-space: nowrap; }
+/* Окно, при котором нижние кнопки остаются (navIn, script-06/320), стоит над ними. */
+dialog.az-mf-dialog.az-with-nav { inset: 0 0 var(--mobile-nav); }
+#auction.az-with-nav, #mail.az-with-nav { inset: 20px 0 calc(var(--mobile-nav) / var(--pc)); height: min(var(--win-h, 700px), (100dvh - 50px - var(--mobile-nav)) / var(--pc)); } :is(#auction, #mail) > .bnav { zoom: 1; font-size: 15px; line-height: 1.4; }
 /* Аукцион (script-06/365): список лотов, на широком экране подробности справа, на телефоне — под строкой. */
 #auction, #mail { zoom: var(--pc); box-sizing: border-box; width: min(378px, 100vw - 12px); max-width: none; height: min(700px, (100dvh - 44px) / var(--pc)); max-height: none; margin: auto; padding: 12px 4px 4px; overflow: visible; font: 400 14px/1.25 var(--ui-text); }
 :is(#auction, #mail) { inset: 20px 0 0; } :is(#auction, #mail) > .ui-close { top: -24px; right: -12px; }
@@ -817,7 +821,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .auction-ask { min-height: 44px; padding: 2px; font: inherit; }
 .auction-empty, .mail-empty { margin: 40px 0; text-align: center; color: var(--ui-gold); }
 @media (min-width: 700px) {
-  #auction { width: min(820px, 100vw - 32px); height: min(600px, (100dvh - 44px) / var(--pc)); }
+  #auction { width: min(820px, 100vw - 32px); height: min(600px, (100dvh - 44px) / var(--pc)); --win-h: 600px; }
   .sided .auction-in { grid-template-columns: minmax(0, 1fr) minmax(0, 320px); } .sided :is(.auction-tabs, .auction-filter, .auction-foot) { grid-column: 1 / -1; }
   .sided .auction-side { display: block; } .auction-side .auction-info { position: relative; box-sizing: border-box; max-height: 100%; display: flex; flex-direction: column; } .auction-side .auction-text { overflow-y: auto; min-height: 0; } .auction-side .auction-info > .ui-slot { position: absolute; left: 12px; top: 12px; }
   .auction-side .auction-text > b { display: flex; align-items: center; min-height: 48px; margin-left: 56px; font-size: 16px; line-height: 1.15; } .auction-side .auction-acts { flex: none; }
