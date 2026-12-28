@@ -135,7 +135,7 @@
       return '<span class="' + (f ? 'vit-buff' : 'vit-stock') + '" title="' + esc(i.name) + '" aria-label="' + esc(i.name + ', в сумке ' + left + (f ? ', действует ещё ' + s + ' с' : '')) + '">' + mealIcon(id, kind) + left + (f ? '<small>' + s + ' с</small>' : '') + '</span>';
     }).join('');
   }
-  /* Чтение лекаря полосой, как в WoW: заклинание и кого лечит. Поверх карты и любых окон (владелец 2026-12-28: «каст поверх окон»), нажатия проходят сквозь неё; в итогах боя — своей строкой, место под неё там есть всегда. */
+  /* Чтение лекаря полосой, как в WoW: заклинание и кого лечит. На месте полосы опыта в шапке, в итогах боя — своей строкой: место есть всегда: ничего не толкает и ничего не перекрывает (владелец 2026-12-28). */
   function mendBars(units) {
     return units.filter(function (m) { return mendClock && mendClock.casts[m.key]; }).map(function (m) {
       const c = mendClock.casts[m.key], sk = B.SKILLS[m.mend.skill], who = function (k) { return heroName(k) || B.CLASSES[clsOf(k)].name; }, whom = c.target === m.key ? '' : ' → ' + who(c.target);
@@ -144,10 +144,6 @@
   }
   function mendDraw(units) {
     const id = units.map(function (m) { const c = mendClock && mendClock.casts[m.key]; return c ? m.key + c.start : ''; }).join();
-    let over = $('mend'); if (!over) { over = document.createElement('div'); over.id = 'mend'; over.className = 'mend'; over.popover = 'manual'; document.body.append(over); }
-    if (over.showPopover && (over._id !== id || over._dialogs !== document.querySelectorAll('dialog[open]').length)) { /* верхний слой: заново — чтобы быть над окном, которое открыли позже */
-      over._dialogs = document.querySelectorAll('dialog[open]').length; if (over.matches(':popover-open')) over.hidePopover(); if (/[^,]/.test(id)) over.showPopover();
-    }
     document.querySelectorAll('.mend').forEach(function (el) { if (el._id !== id || !el.firstChild && /[^,]/.test(id)) { el._id = id; el.innerHTML = mendBars(units); } });
     clearTimeout(mendTimer); const next = mendClock ? Math.min.apply(null, Object.keys(mendClock.casts).map(function (k) { return mendClock.casts[k].until; })) : Infinity;
     if (Number.isFinite(next)) mendTimer = setTimeout(vitalsRefresh, Math.max(30, next - Date.now() + 10)); /* здоровье прибавляется, когда полоса дошла */

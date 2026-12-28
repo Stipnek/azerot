@@ -722,7 +722,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .qn.grp .mk { position: relative; } .qn.grp .grpb { position: absolute; right: -8px; bottom: -8px; width: 17px; height: 17px; box-sizing: border-box; overflow: hidden; border: 1px solid #ffd75e; border-radius: 50%; } .grpb .game-ic { display: block; width: 100%; height: 100%; }
 .mainspec { margin: 2px 0 6px; } .mainspec .specs { padding: 0; } .mainspec .sect { margin-bottom: 4px; }
 .jq .st { color: #d9780a; }
-.xpbar { flex: 1 1 100%; height: 20px; margin: 6px 4px 3px; }
+.xpbar { height: 20px; margin: 6px 4px 3px; }
 .xpbar i { position: absolute; inset: 0 auto 0 0; background: var(--az-sb) 0 0/100% 100%, #94008c; background-blend-mode: multiply; } /* цвет опыта 1.12 */
 /* Отдых (script-06/188): отдохнувший — синяя полоса 1.12, бледная — запас, метка — его конец */
 .xpbar.rested i { background-color: #0063e0; } .xpbar em { position: absolute; top: 0; bottom: 0; background: #0063e059; } .xpbar em.mark { box-shadow: inset -3px 0 var(--gold); } .xpbar[data-xpbar] { cursor: pointer; }
@@ -736,12 +736,12 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .vit-buff { position: relative; } .vit-buff img { outline: 1px solid var(--gold); } .vit-buff small { color: var(--gold); white-space: nowrap; font-size: 12px; }
 .vit-card { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 7px 4px; }
 .vit-mini { width: 84%; margin-top: 4px; } .vit-mini .vit-bar { height: 6px; } .vit-mini .vit-bar + .vit-bar { height: 4px; margin-top: 4px; } .vit-mini .ui-bar::after { inset: -2px; border-width: 3px; border-image-width: 4px 5px; }
-.mend { position: fixed; z-index: 290; inset: auto auto 23vh 50%; transform: translateX(-50%); width: min(80vw, 320px); margin: 0; padding: 0; border: 0; background: none; overflow: visible; pointer-events: none; }
-@media (max-height: 480px) { .mend { bottom: 76px; left: 35%; width: 280px; } } body:has(#result:not([hidden]) .mend-after) > .mend { visibility: hidden; }
-.mend-after { position: static; transform: none; width: auto; min-height: 26px; margin: 4px; }
-.mend-row { display: flex; align-items: center; gap: 4px; height: 26px; }
-.mend-row > img, .mend-row > span { flex: none; width: 24px; height: 24px; } .mend-row img { width: 24px; height: 24px; object-fit: cover; }
-.mend-row .ui-bar { flex: 1; height: 20px; min-width: 0; background: #000; } .mend-row .ui-bar i { position: absolute; inset: 0 auto 0 0; background: var(--az-sb) 0 0/100% 100%, #ffb200; background-blend-mode: multiply; animation: hearth-cast linear both; }
+.xp-row { position: relative; flex: 1 1 100%; } .mend { position: absolute; inset: 6px 4px 3px; display: flex; gap: 6px; pointer-events: none; }
+.xp-row:has(.mend-row) .xpbar { visibility: hidden; }
+.mend-after { position: static; min-height: 26px; margin: 4px; }
+.mend-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; }
+.mend-row > img, .mend-row > span { flex: none; width: 20px; height: 20px; } .mend-row img { width: 20px; height: 20px; object-fit: cover; }
+.mend-row .ui-bar { flex: 1; height: 100%; min-height: 14px; min-width: 0; } .mend-after .ui-bar { height: 20px; } .mend-row .ui-bar i { position: absolute; inset: 0 auto 0 0; background: var(--az-sb) 0 0/100% 100%, #ffb200; background-blend-mode: multiply; animation: hearth-cast linear both; }
 .mend-row .ui-bar > span { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vit-after { margin: 8px 0; } .vit-row { display: flex; align-items: center; gap: 10px; margin: 6px 4px; } .vit-row b { flex: 0 0 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .rxp { display: block; height: 4px; margin: 3px 0 1px; border-radius: 2px; background: rgba(0,0,0,.3); overflow: hidden; } .rxp i { display: block; height: 100%; background: #8a5ad8; }

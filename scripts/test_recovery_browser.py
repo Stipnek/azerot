@@ -59,15 +59,15 @@ with sync_playwright() as p:
     pg.locator('#result .mend-row').wait_for(); row = pg.locator('#result .mend-row').inner_text(); assert ': Малое исцеление' in row or ': Исцеление' in row, row; pg.locator('#result .mend-row', has_text='→ Проверка').wait_for(timeout=60000); assert 'Из сумки' not in text, text
     pg.wait_for_timeout(700); pg.screenshot(path=str(OUT / 'healer.png')); low = saved(); assert low['items']['4541'] == 6, low['items']
     pg.wait_for_function("()=>{const t=document.querySelector('#result .vit-row .vit-hp').textContent.split(' / ');return +t[0]>=+t[1]}", timeout=60000)
-    # a druid in the bear form heals himself on the map: the bar lies over everything and moves nothing; walking stops it
+    # a druid in the bear form heals himself on the map: the bar in place of the experience; walking stops it
     bear = hero(cls='druid', race='nelf', specs={'me': 'bear'}, talentsV=2, level=12, items={}, starterMeals=1); enter(bear, {'me': {'hp': 0.25, 'mana': 1}})
-    pg.locator('#mend .mend-row').wait_for(); assert 'Целительное прикосновение' in pg.locator('#mend').inner_text() and '→' not in pg.locator('#mend').inner_text(), pg.locator('#mend').inner_text()
+    pg.locator('#w-head .mend-row').wait_for(); assert 'Целительное прикосновение' in pg.locator('#w-head .mend').inner_text() and '→' not in pg.locator('#w-head .mend').inner_text(), pg.locator('#w-head .mend').inner_text()
     pg.wait_for_timeout(900); pg.screenshot(path=str(OUT / 'heal-map.png'))
     hpm = lambda: [int(x) for x in head().locator('.vit-hp').inner_text().split(' / ')]; mana = lambda: [int(x) for x in head().locator('.vit-mp').inner_text().split(' / ')]
     pg.wait_for_function("()=>{const t=document.querySelector('#w-head .vit-mp').textContent.split(' / ');return +t[0]<+t[1]}", timeout=15000); assert hpm()[0] > hpm()[1] * 0.3, (hpm(), mana())
-    # over every tab and over a modal window; taps go through; the page stays where it was
-    top = pg.locator('#w-map').bounding_box(); pg.locator('#bnav [data-tab="hero"]').click(); pg.locator('#mend .mend-row').wait_for(); pg.wait_for_timeout(300); pg.screenshot(path=str(OUT / 'heal-hero.png'))
-    assert pg.evaluate("()=>document.querySelector('#mend').matches(':popover-open')&&getComputedStyle(document.querySelector('#mend')).pointerEvents==='none'"); pg.locator('#bnav [data-tab="map"]').click(); assert pg.locator('#w-map').bounding_box() == top
+    # the bar moves nothing and covers nothing: the map stands where it stands without a cast, the experience gives its place
+    map_top = lambda: pg.evaluate("()=>document.querySelector('#w-map').getBoundingClientRect().top"); with_cast = map_top(); bare = pg.evaluate("()=>{const m=document.querySelector('#w-head .mend'),h=m.innerHTML;m.innerHTML='';const t=document.querySelector('#w-map').getBoundingClientRect().top;m.innerHTML=h;return t}"); assert with_cast == bare, (with_cast, bare)
+    x, y = pg.locator('#w-head .xpbar').bounding_box(), pg.locator('#w-head .mend').bounding_box(); assert abs(x['y'] - y['y']) < 1.5 and abs(x['height'] - y['height']) < 1.5 and abs(x['width'] - y['width']) < 1.5, (x, y)
     c2 = pg.viewport_size; pg.set_viewport_size({'width': 844, 'height': 390}); pg.wait_for_timeout(400); pg.screenshot(path=str(OUT / 'heal-land.png')); pg.set_viewport_size({'width': 1920, 'height': 1080}); pg.wait_for_timeout(600); pg.screenshot(path=str(OUT / 'heal-pc.png')); pg.set_viewport_size(c2)
     # the polygon: full, nothing eaten, the wounds stay as they were; the look inside the fight takes a slow speed
     pg.goto(URL.replace('=256', '=4'), wait_until='load')
