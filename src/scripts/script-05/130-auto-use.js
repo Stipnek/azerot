@@ -253,7 +253,8 @@
     for (let i = 0; i < 20 && (h.swingAt || 0) <= to && h.hp > 0 && !st.over && alive(st.enemies).length; i++) {
       if (heroHidden(h)) { h.swingAt = Math.max(h.swingAt || 0, h.clock || 0); return; }
       if (heroHeld(h)) { h.swingAt = h.holdSec; continue; }
-      const every = autoSwingSec(h), at = h.swingAt || 0, clock = h.clock, o = { target: h.swingOn, secs: every };
+      if (staffOnly(h) && !staffTarget(st, h)) { h.swingAt = Math.max(h.swingAt || 0, h.clock || 0); return; }
+      const every = autoSwingSec(h), at = h.swingAt || 0, clock = h.clock, o = { target: staffOnly(h) ? staffTarget(st, h) : h.swingOn, secs: every };
       h.clock = at;
       if (!comboFighter(h) && NEXT_SWING.some(function (s) { return h.skills.indexOf(s) !== -1 && !h.cd[s]; })) { /* вместо белого удара — удар «на следующий замах», если ИИ его выберет */
         const step = h.turnStep; h.turnStep = 1; h.swingNow = true; heroAct(st, h); h.swingNow = false; h.turnStep = step;
@@ -265,10 +266,22 @@
       if (hit === false) return;
     }
   }
-  /* Жезл или посох заклинателя в свободные секунды: копятся до целого выстрела или удара. */
+  /* Посохом (и охотник без лука — рукой) бьют только врага вплотную: кто ещё бежит к дальнику или скован в стороне (e.approach, 160), того не достать, как и ему
+     героя (владелец 2026-12-28: «друид бил в мили подходящего врага, который сам бить не мог»). Нынешняя цель, а если она далеко — тот, кто рядом. */
+  function staffFar(st, e) { return e.approach > 0 || e.approach === undefined && approachAtStart(st, e); }
+  function staffTarget(st, h) {
+    const t = focusEnemy(st); if (t && !staffFar(st, t)) return t;
+    return alive(st.enemies).find(function (e) { return e.aggro === h.id && !staffFar(st, e); }) || null;
+  }
+  function staffOnly(h) { return rangedHero(h) && (h.cls === 'hunter' ? !!h.classic && !h.classic.shoots : !heroAuto(h).ranged); }
+  /* Жезл или посох заклинателя в свободные секунды: копятся до целого выстрела или удара; пока посохом некого достать, готовый удар ждёт. */
   function freeShots(st, h, sec) {
     const every = autoSwingSec(h); h.shotSec = (h.shotSec || 0) + sec;
-    while (h.shotSec >= every - 1e-9 && alive(st.enemies).length && h.hp > 0) { h.shotSec -= every; if (autoAttack(st, h, { secs: every }) === false) break; }
+    const staff = staffOnly(h);
+    while (h.shotSec >= every - 1e-9 && alive(st.enemies).length && h.hp > 0) {
+      const t = staff ? staffTarget(st, h) : undefined; if (t === null) { h.shotSec = every; return; }
+      h.shotSec -= every; if (autoAttack(st, h, { secs: every, target: t }) === false) break;
+    }
   }
   /* Текст автоатаки для окна умений и карточки боя (один источник, правило 11). */
   function autoAttackText(cls, spec, a) {

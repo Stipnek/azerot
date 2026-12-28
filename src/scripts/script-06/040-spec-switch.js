@@ -32,12 +32,13 @@
   /* Спеки в порядке веток Classic. «Сила зверя» друида — одна специализация с двумя обликами (владелец 2026-12-27): в движке и сохранении облик — это спек bear или cat,
      на экране карточка одна, облик меняется кнопкой под ней сразу, без каста; таланты у обликов общие (050-arms-hero.js). */
   const FERAL_FORMS = { bear: 'Медведь', cat: 'Кошка' };
+  const CAT_FORM_LEVEL = 20; /* Облик кошки, spell 768: у учителя с 20 уровня (Classic); медведь — с 10. До 20 кнопка кошки не нажимается (владелец 2026-12-28) */
   function specCardKeys(keys, now) { const form = FERAL_FORMS[now] ? now : 'cat'; return keys.filter(function (k) { return !FERAL_FORMS[k] || k === form; }); }
   function specRoleText(key) { return FERAL_FORMS[key] ? 'Танк или урон' : RN[B.CLASSES[S.main].specs[key].role]; }
   function feralFormHtml(active, pick, busy) {
-    const now = pick || active; if (!FERAL_FORMS[now]) return '';
-    return '<div class="az-form-pick" role="group" aria-label="Облик">' + Object.keys(FERAL_FORMS).map(function (k) { return '<button type="button" class="btn" data-feral-form="' + k + '" aria-pressed="' + (k === now) + '"' + (busy ? ' disabled' : '') + '>' + esc(FERAL_FORMS[k] + ' · ' + RN[B.CLASSES.druid.specs[k].role]) + '</button>'; }).join('') + '</div>'
-      + (now === 'cat' && hLevel('me') < 20 ? '<p class="hint">Облик кошки — с 20 уровня, до него друид бьётся медведем.</p>' : '');
+    const now = pick || active, noCat = hLevel('me') < CAT_FORM_LEVEL; if (!FERAL_FORMS[now]) return '';
+    return '<div class="az-form-pick" role="group" aria-label="Облик">' + Object.keys(FERAL_FORMS).map(function (k) { return '<button type="button" class="btn" data-feral-form="' + k + '" aria-pressed="' + (k === (noCat ? 'bear' : now)) + '"' + (busy || noCat && k === 'cat' ? ' disabled' : '') + '>' + esc(FERAL_FORMS[k] + ' · ' + (noCat && k === 'cat' ? 'с ' + CAT_FORM_LEVEL + ' ур.' : RN[B.CLASSES.druid.specs[k].role])) + '</button>'; }).join('') + '</div>'
+      + (noCat ? '<p class="hint">Облик кошки — с ' + CAT_FORM_LEVEL + ' уровня, до него друид бьётся медведем.</p>' : '');
   }
   function feralFormSet(form) {
     if (specInCombat() || specCast) return;

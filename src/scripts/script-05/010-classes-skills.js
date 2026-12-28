@@ -74,7 +74,7 @@
         resto: { name: 'Исцеление', role: 'heal', hp: 900, atk: 40, armor: 0.15, spd: 103, crit: 0.08, threat: 1, type: 'magic', heal: 156, skills: DRUID_TRAINER.map(function (r) { return r[0]; }) },
         cat: { name: 'Сила зверя', role: 'dd', hp: 1000, atk: 105, armor: 0.22, spd: 108, crit: 0.12, threat: 1, type: 'phys', combo: 5,
           auto: { name: AUTO_NAME.melee, icon: '🐾', type: 'phys' }, skills: DRUID_TRAINER.map(function (r) { return r[0]; }) },
-        balance: { name: 'Баланс', role: 'dd', hp: 880, atk: 124, armor: 0.15, spd: 104, crit: 0.11, threat: 1, type: 'magic', auto: { name: AUTO_NAME.melee, icon: '🪵', type: 'phys', ranged: true }, skills: DRUID_TRAINER.map(function (r) { return r[0]; }) },
+        balance: { name: 'Баланс', role: 'dd', hp: 880, atk: 124, armor: 0.15, spd: 104, crit: 0.11, threat: 1, type: 'magic', auto: { name: AUTO_NAME.melee, icon: '🪵', type: 'phys' }, skills: DRUID_TRAINER.map(function (r) { return r[0]; }) },
       } },
     priest: { name: 'Жрец', icon: '✨', def: 'holy',
       specs: {

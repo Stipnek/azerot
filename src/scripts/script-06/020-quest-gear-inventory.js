@@ -346,7 +346,7 @@
     const own = hero.gear, bag = hero.items, items = bagItemCount(hero, item) ? bag : Object.assign({}, bag, { [item.id]: inventoryCount(bag, item.id) + 1 });
     let beastForm = false;
     const force = function (gear) { hero.gear = gear; hero.items = items; try { const u = partyHeroes(['me'])[0]; beastForm = /cat|bear/.test(u.classic.form || ''); return heroForce(u); } finally { hero.gear = own; hero.items = bag; } };
-    const of = JSON.stringify([hero.id, own, classicHeroLevel(hero), specKey('me'), armsLoadout('me')]), id = item.id + ':' + key;
+    const of = JSON.stringify([hero.id, own, classicHeroLevel(hero), specKey('me'), armsLoadout('me'), prepArg('me'), liveBuffs().map(function (b) { return b.id; })]) /* всё, от чего зависит прогноз (partyHeroes): без баффов «сейчас» и «если надеть» считались при разных, и такая же вещь выходила лучше */, id = item.id + ':' + key;
     if (gearTrials.of !== of) gearTrials = { of: of, now: force(own), form: beastForm, by: new Map() };
     if (gearTrials.by.has(id)) return gearTrials.by.get(id);
     const trial = { items: items, gear: Object.assign({}, own), cls: hero.cls, level: classicHeroLevel(hero) }, out = { is: '', gain: 0, keep: false };
