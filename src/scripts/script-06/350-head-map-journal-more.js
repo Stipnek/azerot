@@ -1,6 +1,13 @@
   /* Шторка журнала на телефоне: одна строка, весь список или спрятана целиком — в углу карты остаётся маленькая кнопка (владелец 2026-12-28: «закрывает кусок карты»). */
-  function journalShape(open) { const j = $('journal'); j.classList.toggle('away', !!S.logAway); j.classList.toggle('open', !!open && !S.logAway); $('jhandle').setAttribute('aria-expanded', !!open && !S.logAway); }
-  function journalAway(away) { S.logAway = away; save(); journalShape(false); $('jhandle').textContent = $('jhandle').textContent.replace(/^[^·]+/, away ? 'Журнал ' : 'Журнал заданий '); }
+  /* На телефоне в чужой зоне внизу стоит «Отправиться», поэтому журнал прячется сам (владелец 2026-12-28). Касание открывает его на время
+     (S.logPeek — зона, где его открыли, не сохраняется), выбор игрока S.logAway от этого не меняется. */
+  function journalForeign() { return PHONE_MAP.matches && !!S.mapZ && S.mapZ !== heroZone(); }
+  function journalHidden() { return journalForeign() ? S.logPeek !== S.mapZ : !!S.logAway; }
+  function journalShape(open) {
+    const j = $('journal'), away = journalHidden(); j.classList.toggle('away', away); j.classList.toggle('open', !!open && !away); $('jhandle').setAttribute('aria-expanded', !!open && !away);
+    $('jhandle').textContent = $('jhandle').textContent.replace(/^[^·]+/, away ? 'Журнал ' : 'Журнал заданий ');
+  }
+  function journalAway(away) { const f = journalForeign(); if (f) S.logPeek = away ? null : S.mapZ; else { S.logAway = away; save(); } journalShape(f && !away); }
   function renderHead() {
     const c = S.hero; if (!c) { $('w-head').innerHTML = ''; return; }
     MOTION.patch($('w-head'), '<b style="--cc: var(--c-' + c.cls + ')">' + esc(c.name) + '</b><span>' + S.level + ' ур. · ' + esc(RACES[c.race].name) + ', ' + esc(B.CLASSES[c.cls].name) + '</span><span>Деньги: ' + moneyHtml(S.money) + '</span>' + (c.res ? '<span>Ресурсы: ' + c.res + '</span>' : '') + (function () { const tv0 = tavOf(); return tv0 ? '<span>' + gameIcon('stone') + ' Камни призыва: ' + tv0.st + '</span>' : ''; })() + vitalsHtml('head') + xpBarHtml()); vitalsRefresh($('w-head'));
@@ -30,6 +37,7 @@
     const vis = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === Z; });
     const jvis = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === Z; });
     const jaway = QUESTS.filter(function (q, i) { return (qState(q.k) === 1 || qState(q.k) === 2) && qVisible(i) && qZone(q) !== Z; }); /* взятые, которые ведут в другую зону */
+    $('jhandle').textContent = 'Журнал · ' + (jvis.length + jaway.length); if (!journalForeign()) S.logPeek = null; journalShape($('journal').classList.contains('open'));
     /* Таверна или торговец — значок на самой точке места, как и герой, который туда приходит (владелец 2026-12-28); нажать можно и на название. Метка задания встаёт рядом (.by). */
     const towns = Object.keys(PLACES).filter(function (k) { return PLACES[k].z === Z; }).map(function (k) {
       const p = PLACES[k], inn = townSign(k), at = 'style="left: ' + p.x + '%; top: ' + p.y + '%"';
@@ -72,7 +80,6 @@
     const jsolo = jvis.filter(function (q) { return !q.tutorial && encOf(q.k).size === 1; }).sort(jsort);
     const jgrp = jvis.filter(function (q) { return !q.tutorial && encOf(q.k).size > 1; }).sort(jsort);
     const jkeep = $('jl').scrollTop;
-    $('jhandle').textContent = (S.logAway ? 'Журнал · ' : 'Журнал заданий · ') + jorder.length; journalShape($('journal').classList.contains('open'));
     MOTION.patch($('jl'), (jtrain.length ? '<div class="jgh">Обучение</div>' + jtrain.map(jrow).join('') : '') + jsolo.map(jrow).join('') + (jgrp.length ? '<div class="jgh">Групповые квесты</div>' + jgrp.map(jrow).join('') : '') + (jaway.length ? '<div class="jgh">В других зонах</div>' + jaway.map(jrow).join('') : ''), '.jq');
     $('jl').scrollTop = jkeep;
     const jsel = $('jl').querySelector('[aria-pressed="true"]');
@@ -154,7 +161,7 @@
     const mz = ev.target.closest('[data-mz]');
     if (mz) { mapZoomStep(Number(mz.dataset.mz)); return; }
     if (ev.target.closest('#jhide')) { journalAway(true); return; }
-    if (ev.target.closest('#jhandle')) { if (S.logAway) journalAway(false); else journalShape(!$('journal').classList.contains('open')); return; } /* шторка журнала на телефоне */
+    if (ev.target.closest('#jhandle')) { if (journalHidden()) journalAway(false); else if (journalForeign()) journalAway(true); else journalShape(!$('journal').classList.contains('open')); return; } /* шторка журнала на телефоне */
     if (S.walk) { if (S.walk.stop && ev.target.closest('[data-walkstop]')) S.walk.stop(); return; } /* касание карты путь не трогает */
     const zg = ev.target.closest('[data-zgo]');
     if (zg) { travelZone(zg.dataset.zgo); return; }
