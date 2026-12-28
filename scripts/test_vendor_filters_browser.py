@@ -135,7 +135,7 @@ def gear(browser, name, viewport):
     expect(pg.locator('.az-mf-tip')).to_contain_text('Лучше надетого')
     expect(pg.locator('.az-mf-tip')).to_contain_text(re.compile(r'Сейчас ячейка пуста:.*Броня \+\d'))
     pg.locator('.az-mf-tip .az-mf-btn').click()
-    expect(pg.locator('.az-mf-status')).to_contain_text('Куплено: ')
+    expect(pg.locator('.az-mf-status')).to_contain_text('Куплено: '); assert 'охран' not in pg.locator('.az-mf-status').inner_text(), 'nothing about saving when all is well (owner 2026-12-28)'
     assert flt(pg, 'slot').input_value() == 'legs' and flt(pg, 'wear').is_checked()
     # the hero's own things carry the same marks
     tab(pg, 'sale')

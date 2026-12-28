@@ -690,10 +690,12 @@ body.navon #w-hero:not([hidden]) { flex: 1 1 auto; min-height: 0; overflow-y: au
 .town.edge-right { transform: translate(-100%, -50%); }
 .town.edge-left { transform: translate(0, -50%); }
 /* Таверна: кружка у названия места; нажал — герой идёт туда и открывает «Город» (362). */
-button.town { appearance: none; margin: 0; border: 0; background: none; display: flex; align-items: center; gap: 4px; cursor: pointer; pointer-events: auto; } /* без z-index: метки заданий лежат выше, и нажатие на них главнее подписи */
-button.town::before { content: ""; position: absolute; inset: -9px -4px; }
-button.town .game-ic { width: 1.35em; height: 1.35em; border-radius: 50%; border: 1px solid #d0a85a; box-shadow: 0 1px 3px #000; box-sizing: border-box; }
-.map.walking button.town { pointer-events: none; }
+.inn { position: absolute; transform: translate(-50%, -50%); appearance: none; margin: 0; padding: 0; border: 0; background: none; font: 17px/1 var(--ui-map); cursor: pointer; } /* без z-index: метки заданий лежат выше, и нажатие на них главнее */
+.inn::before { content: ""; position: absolute; inset: -9px; }
+.inn .game-ic { display: block; width: 1.5em; height: 1.5em; border-radius: 50%; border: 1px solid #d0a85a; box-shadow: 0 1px 3px #000; box-sizing: border-box; }
+.town[data-inn-name] { pointer-events: auto; cursor: pointer; }
+.qn.by { transform: translate(45%, -50%); } .qn.by.rgt { transform: translate(-145%, -50%); } /* рядом со значком таверны или торговца */
+.map.walking :is(.inn, .town) { pointer-events: none; }
 .journal { padding: 8px 10px; display: grid; gap: 6px; }
 .jl { display: grid; gap: 4px; }
 .jq { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; padding: 3px 8px; cursor: pointer; font-size: 13.5px; }

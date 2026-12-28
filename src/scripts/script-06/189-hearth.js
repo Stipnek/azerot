@@ -15,7 +15,7 @@
     if (!hearthPlace(h.home)) { const inn = hearthInn(heroZone()); h.home = hearthPlace(c.at) ? c.at : inn && c.explored && c.explored[inn] ? inn : hearthInn(heroStart(c.race).zone); }
     return h.home;
   }
-  function hearthName(k) { const p = PLACES[k]; return p.svc === 'tavern' ? 'Штормград' : (p.label || p.name).replace(/\s*›$/, ''); }
+  function hearthName(k) { const p = PLACES[k]; return (p.label || p.name).replace(/\s*›$/, ''); }
   function hearthLeft() {
     const h = S.hero.hearth, used = h.used, left = B.hearth.left(h, Date.now());
     if (h.used !== used) save(); /* часы перевели назад: новый отсчёт сразу в сохранение, иначе он начинался бы с каждой загрузкой */

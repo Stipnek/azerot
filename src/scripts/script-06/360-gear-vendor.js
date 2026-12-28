@@ -228,7 +228,7 @@
     let persisted = false;
     try { persisted = save() === true; } catch (_) {}
     vendorSavePending = !persisted;
-    return { ok: true, saved: persisted, message: persisted ? 'Покупка сохранена.' : 'Покупка выполнена, но не сохранена. Повторите сохранение, не закрывая вкладку.' };
+    return { ok: true, saved: persisted, message: persisted ? '' : ' · Не удалось сохранить. Не закрывайте вкладку.' };
   }
   function buyVendorItem(hero, id) {
     if (!hero || S.hero !== hero) return vendorFailure('Активный персонаж изменился.');
@@ -345,8 +345,8 @@
   }
   function vendorAct(hero, row) {
     let result, done;
-    if (row.act === 'buy') { result = buyVendorItem(hero, row.item.id); done = 'Куплено: ' + row.name + '. '; }
-    else if (row.act === 'stones') { result = buyVendorStones(hero, row.stones); done = 'Куплено камней: ' + row.stones + '. '; }
+    if (row.act === 'buy') { result = buyVendorItem(hero, row.item.id); done = 'Куплено: ' + row.name; }
+    else if (row.act === 'stones') { result = buyVendorStones(hero, row.stones); done = 'Куплено камней: ' + row.stones; }
     else {
       const sell = row.act === 'sell';
       if (!(sell ? sellInventoryItem(hero, row.item.id, sellQty(row)) : buyBackItem(hero, row.sold))) return;

@@ -19,7 +19,7 @@ START = 1798000000000  # any moment: the test looks for the next one it needs
 # the first quarter of an hour after d.from when d.on stand on the map of their zones and d.off do not
 FIND = "(d)=>{for(let t=d.from;;t+=9e5)if(d.on.every(k=>Battle.rareSpawns.spot(k,Battle.rares[k],{},t)>=0)&&d.off.every(k=>Battle.rareSpawns.spot(k,Battle.rares[k],{},t)<0))return t}"
 SEEDED = "()=>{let n=7;Math.random=()=>{n=(n*16807)%2147483647;return n/2147483647};const o=Battle.createBattle;Battle.createBattle=(a)=>o(Object.assign({},a,{seed:11}))}"
-OVERLAPS = """()=>{const b=[...document.querySelectorAll('#map .qn, #map .az-gather')].map(e=>{const r=e.getBoundingClientRect();return {rare:e.classList.contains('rare'),x:r.x+r.width/2,y:r.y+r.height/2,r:Math.max(r.width,r.height)/2,name:e.getAttribute('aria-label')}});
+OVERLAPS = """()=>{const b=[...document.querySelectorAll('#map .qn, #map .az-gather, #map .inn')].map(e=>{const r=e.getBoundingClientRect();return {rare:e.classList.contains('rare'),x:r.x+r.width/2,y:r.y+r.height/2,r:Math.max(r.width,r.height)/2,name:e.getAttribute('aria-label')}});
  const bad=[];b.forEach((a,i)=>b.forEach((c,j)=>{if(a.rare&&(j<i||!c.rare)&&Math.hypot(a.x-c.x,a.y-c.y)<a.r+c.r-1.5)bad.push(a.name+' / '+c.name)}));return bad}"""
 def hero(**more):
     return dict({'id': 'rare-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 16, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {'me': 'arms'}, 'items': {}, 'gear': {}, 'money': 0,

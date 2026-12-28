@@ -173,8 +173,8 @@
   "stonefield": {"x": 33.5, "y": 84, "name": "Ферма Стоунфилд", "label": "Стоунфилд", "lx": 0, "ly": -5, "z": "elwynn", "area": 63},
   "maclure": {"x": 43, "y": 89, "name": "Виноградники Маклюр", "label": "Маклюр", "lx": 0, "ly": -5, "z": "elwynn", "area": 64},
   "fedge": {"x": 27, "y": 86, "name": "Лесная окраина", "lx": 0, "ly": 5, "z": "elwynn", "area": 60},
-  "westfall": {"x": 21, "y": 80.5, "name": "Западный край", "label": "Западный край ›", "lx": 0, "ly": -5, "z": "elwynn"},
-  "thomas": {"x": 74, "y": 72, "name": "Пост стража Томаса", "label": "Страж Томас", "lx": 0, "ly": -5, "z": "elwynn"},
+  "westfall": {"x": 21, "y": 80.5, "name": "Западный край", "label": "Западный край ›", "lx": 0, "ly": 5, "z": "elwynn"},
+  "thomas": {"x": 74, "y": 72, "name": "Пост стража Томаса", "label": "Страж Томас", "lx": 0, "ly": 5, "z": "elwynn"},
   "lake": {"x": 74, "y": 48, "name": "Озеро Стоун-Кэрн", "label": "Стоун-Кэрн", "lx": 0, "ly": -5, "edge": "right", "z": "elwynn", "area": 86},
   "village": {"x": 79, "y": 44, "name": "Деревня мурлоков", "label": "Мурлоки", "lx": 0, "ly": -5, "edge": "right", "z": "elwynn"},
   "bpatch": {"x": 69, "y": 79, "name": "Тыквенная грядка Браквелл", "label": "Грядка Браквелл", "lx": 0, "ly": -5, "z": "elwynn", "area": 62},
@@ -182,10 +182,9 @@
   "mirror": {"x": 24, "y": 59, "name": "Сад Зеркального озера", "label": "Зеркальное оз.", "lx": 0, "ly": -5, "z": "elwynn"},
   "crystal": {"x": 51, "y": 66, "name": "Озеро Хрустальное", "label": "Хрустальное оз.", "lx": 0, "ly": 6, "z": "elwynn", "area": 18},
   "eastvale": {"x": 79.5, "y": 67, "name": "Восточная лесопилка", "label": "Лесопилка", "lx": 0, "ly": -8.5, "edge": "right", "z": "elwynn", "area": 88, "sellers": {"gear": "Раллик Финн", "food": "Дрейк Линдгрен"}},
-  "tavern": {"x": 28.5, "y": 31, "name": "Таверна: призыв героев", "label": "Таверна", "lx": 0, "ly": -5, "z": "elwynn", "svc": "tavern", "rest": "city"},
-  "poly": {"x": 23, "y": 38, "name": "Полигон: тренировочные манекены", "label": "Полигон", "lx": 0, "ly": -5, "z": "elwynn", "svc": "poly"},
+  "poly": {"x": 28.5, "y": 31, "name": "Полигон: тренировочные манекены", "label": "Полигон", "lx": 0, "ly": -5, "z": "elwynn", "svc": "poly"},
   "ew_redridge": {"x": 93, "y": 72.7, "name": "Дорога в Красногорье", "label": "Красногорье ›", "lx": 0, "ly": -5, "edge": "right", "z": "elwynn"},
-  "ew_stormwind": {"x": 32, "y": 50, "name": "Ворота Штормграда", "label": "Штормград", "lx": 0, "ly": -5, "z": "elwynn", "rest": "city", "auctioneer": "Аукционер Чилтон", "sellers": {"gear": "Гунтер Веллер", "food": "Турман Милби"}},
+  "ew_stormwind": {"x": 24.8, "y": 40.1, "name": "Штормград", "lx": 0, "ly": -5, "z": "elwynn", "rest": "city", "auctioneer": "Аукционер Чилтон", "sellers": {"gear": "Гунтер Веллер", "food": "Турман Милби"}},
   "ew_stockade": {"x": 18.5, "y": 46, "name": "Тюрьма Штормграда", "label": "Тюрьма", "lx": 0, "ly": -5, "z": "elwynn", "rest": "city"}
  },
  "roads": [
@@ -216,9 +215,8 @@
   ["eastvale", "village", [[80.5, 56]]],
   ["goldshire", "crystal", [[45, 68.5], [49, 70]]],
   ["thomas", "ew_redridge", [[77.5, 70.5], [81, 73.5], [87, 74.5]]],
-  ["goldshire", "ew_stormwind", [[39.5, 60], [37, 56], [33.5, 52.5]]],
-  ["ew_stormwind", "ew_stockade"],
-  ["ew_stormwind", "tavern", [[29, 43], [30, 36]]]
+  ["goldshire", "ew_stormwind", [[39.5, 60], [37, 56], [33.5, 52.5], [32, 50], [29.5, 46]]],
+  ["ew_stormwind", "ew_stockade"]
  ],
  "enemies": {
   "ef_lurker": {"base": "murloc", "set": {"name": "Мурлок-скрытень"}},

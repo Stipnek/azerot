@@ -15,13 +15,13 @@
     const to = townNear(name); if (S.tab !== 'map') showWorld('map'); S.rare = null;
     travel(to, function () { if (townHere(name)) townOpen(name, show); }, hearthName(to));
   }
-  /* Таверна на карте — кружка у названия (владелец 2026-12-27: «добавить таверны везде и герой будет ходить к ближайшей, чтобы там почтой пользоваться»):
+  /* Таверна на карте — кружка на точке места (владелец 2026-12-27: «добавить таверны везде и герой будет ходить к ближайшей, чтобы там почтой пользоваться»):
      герой доходит туда и открывает «Город»: почта, торговец, призыв. Место — rest: inn в файле зоны, только где в Classic есть трактирщик, и сами города.
-     Торговец без таверны — сумка у названия: герой доходит и открывает лавку. */
+     Торговец без таверны — сумка на точке: герой доходит и открывает лавку. */
   function townSign(k) { const p = PLACES[k]; return p.svc ? '' : hearthPlace(k) ? 'tavern' : p.sellers && ZONES[p.z].side !== 'horde' ? 'shop' : ''; }
   function innGo(k) {
     if (!S.hero || S.trip || S.hero.spirit || !elwynnGatherFree()) return;
-    const open = function () { if (S.hero.at !== k) return; if (PLACES[k].svc) tavOpen(); else if (townSign(k) === 'shop') vendorOpen(); else $('az-services-toggle').click(); };
+    const open = function () { if (S.hero.at !== k) return; if (townSign(k) === 'shop') vendorOpen(); else $('az-services-toggle').click(); };
     if (S.hero.at === k) { open(); return; }
     S.rare = null; travel(k, function () { renderMap(); open(); }, hearthName(k));
   }

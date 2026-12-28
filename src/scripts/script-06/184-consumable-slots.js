@@ -35,7 +35,7 @@
   /* Почему вещь нельзя вставить; пусто — можно. */
   function consumableWhy(i, meal) {
     if (i.questItem) return 'Предмет задания';
-    if (meal) return i.restores !== meal || !i.meal ? meal === 'mana' ? 'Только вода' : 'Только еда' : (i.requiredLevel || 1) > hLevel('me') ? 'Нужен уровень ' + i.requiredLevel + '.' : '';
+    if (meal) return !mealItem(i.id) ? 'Только еда и вода' : (i.requiredLevel || 1) > hLevel('me') ? 'Нужен уровень ' + i.requiredLevel + '.' : '';
     if (i.meal) return 'Только «После боя»';
     if (!i.consumable) return 'Не расходник';
     if ((i.requiredLevel || 1) > hLevel('me')) return 'Нужен уровень ' + i.requiredLevel + '.';
@@ -62,12 +62,12 @@
         (i ? '<img src="' + esc(azItemIconSrc(i.icon)) + '" alt="" decoding="async"><small>' + left + '</small>' + (on ? '<i>' + battlesWord(on.left) + '</i>' : '') : '<span aria-hidden="true">+</span>') + '</button>';
     });
     const group = function (from, to, label) { return '<div class="az-con-group"><div>' + cells.slice(from, to).join('') + '</div><span aria-hidden="true">' + label + '</span></div>'; };
-    return (meals ? mealButtons() : '') + group(0, always, 'В любом бою') + group(always, cells.length, 'В подземелье');
+    return (meals ? mealButtons() : '') + group(0, always, 'В бою') + group(always, cells.length, 'В подземелье');
   }
   function mealButtons() {
     return '<div class="az-con-group"><div>' + mealSlots().map(function (id, n) {
       const i = mealItem(id), left = i ? inventoryCount(S.hero.items, id) : 0;
-      return '<button type="button" class="ui-slot az-con-slot' + (i ? left ? '' : ' spent' : ' empty') + '" data-con-slot="' + MEAL_KINDS[n] + '" aria-haspopup="dialog" aria-label="' + esc(i ? i.name + ', в сумке ' + left : 'Пустая ячейка: выбрать ' + (n ? 'воду' : 'еду')) + '">' +
+      return '<button type="button" class="ui-slot az-con-slot' + (i ? left ? '' : ' spent' : ' empty') + '" data-con-slot="' + MEAL_SLOTS[n] + '" aria-haspopup="dialog" aria-label="' + esc(i ? i.name + ', в сумке ' + left : 'Пустая ячейка: выбрать еду или воду') + '">' +
         (i ? '<img src="' + esc(azItemIconSrc(i.icon)) + '" alt="" decoding="async"><small>' + left + '</small>' : '<span aria-hidden="true">+</span>') + '</button>';
     }).join('') + '</div><span aria-hidden="true">После боя</span></div>';
   }
@@ -82,9 +82,9 @@
 
   /* Окно сумки для ячейки: сначала расходники, остальное — красное. */
   let slotBag = null, slotAt = null;
-  function slotItemAt(n) { const m = MEAL_KINDS.indexOf(n); return (m !== -1 ? mealSlots()[m] : heroSlots(true)[n]) || 0; }
+  function slotItemAt(n) { const m = MEAL_SLOTS.indexOf(n); return (m !== -1 ? mealSlots()[m] : heroSlots(true)[n]) || 0; }
   function openSlotBag(button) {
-    const at = button.dataset.conSlot, meal = MEAL_KINDS.indexOf(at) !== -1 ? at : '', n = meal || +at; slotAt = { n: n, meal: meal, sel: slotItemAt(n) };
+    const at = button.dataset.conSlot, meal = MEAL_SLOTS.indexOf(at) !== -1, n = meal ? at : +at; slotAt = { n: n, meal: meal, sel: slotItemAt(n) };
     if (run && run.state === 'between') { clearTimeout(autoTimer); run.dmAutoPaused = true; }
     if (!slotBag) {
       slotBag = document.createElement('dialog'); slotBag.id = 'az-con-bag'; slotBag.className = 'az-con-dlg'; slotBag.setAttribute('aria-label', 'Выбор расходника'); document.body.append(slotBag);
@@ -111,7 +111,7 @@
       const no = consumableWhy(c.item, meal); b.dataset.conItem = c.item.id; if (no) { b.classList.add('red'); b.setAttribute('aria-label', b.getAttribute('aria-label') + '. ' + no); }
       b.setAttribute('aria-pressed', String(!!sel && sel.id === c.item.id));
     }, 'Закрыть сумку'));
-    if (!sel) { if (any) tip.remove(); else line(meal === 'mana' ? 'Воды нет' : meal ? 'Еды нет' : 'Расходников нет', 'n'); }
+    if (!sel) { if (any) tip.remove(); else line(meal ? 'Еды и воды нет' : 'Расходников нет', 'n'); }
     else {
       const name = document.createElement('b'); name.textContent = sel.name; name.style.color = sel.color || '#fff'; tip.append(name);
       itemEffectLines(sel).forEach(function (l) { line(l[0], l[1]); });
@@ -125,15 +125,15 @@
      ячейки: стоит — убрать; есть пустая ячейка — в неё; все заняты — вместо чего, как у колец. Ничего, если это не расходник; why — почему нельзя. */
   const SLOT_IN = 'В расходники', SLOT_OUT = 'Убрать из расходников';
   function slotActs(i) {
-    const meal = i.meal && MEAL_KINDS.indexOf(i.restores) !== -1 ? i.restores : ''; if (!meal && !i.consumable) return null;
-    const at = meal ? [meal] : heroSlots(true).map(function (_, n) { return n; }), here = at.filter(function (n) { return slotItemAt(n) === i.id; })[0], why = consumableWhy(i, meal), free = at.filter(function (n) { return !slotItemAt(n); })[0];
+    const meal = !!mealItem(i.id); if (!meal && !i.consumable) return null;
+    const at = meal ? MEAL_SLOTS : heroSlots(true).map(function (_, n) { return n; }), here = at.filter(function (n) { return slotItemAt(n) === i.id; })[0], why = consumableWhy(i, meal), free = at.filter(function (n) { return !slotItemAt(n); })[0];
     return { why: why, acts: here !== undefined ? [{ text: SLOT_OUT, n: here, id: 0 }] : why ? [] : free !== undefined ? [{ text: SLOT_IN, n: free, id: i.id }]
       : at.map(function (n) { return { text: 'Вместо «' + (meal ? mealItem : consumableItem)(slotItemAt(n)).name + '»', n: n, id: i.id }; }) };
   }
   function putInSlot(n, id) {
-    if (S.hero && MEAL_KINDS.indexOf(n) !== -1) {
-      const i = mealItem(id); if (id && (!i || consumableWhy(i, n))) return;
-      S.hero.meals = cleanMeals(S.hero); S.hero.meals[MEAL_KINDS.indexOf(n)] = id; vitalsNow(); save(); slotRefresh(); vitalsRefresh(); return;
+    if (S.hero && MEAL_SLOTS.indexOf(n) !== -1) {
+      const i = mealItem(id); if (id && (!i || consumableWhy(i, true))) return;
+      S.hero.meals = cleanMeals(S.hero).map(function (x, m) { return MEAL_SLOTS[m] === n ? id : x === id ? 0 : x; }); /* одна вещь — в одной ячейке */ vitalsNow(); save(); slotRefresh(); vitalsRefresh(); return;
     }
     if (!S.hero || (id && (!consumableItem(id) || consumableWhy(consumableItem(id))))) return;
     S.hero.slots = cleanSlots(S.hero).map(function (x, m) { return m === n ? id : x === id ? 0 : x; }); /* одна вещь — в одной ячейке */
