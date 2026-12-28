@@ -21,10 +21,12 @@ def hero(**more):
                  'q': {}, 'zone': 'westfall', 'at': 'sentinel', 'explored': {k: 1 for k in WORLD['places']}, 'intro': {z['key']: 1 for z in WORLD['zones']}, 'onboarding': False, 'starterKit': 1, 'starterMeals': 1, 'tav': {'st': 0, 'coll': {}}}, **more)
 SOME = {'ew_stormwind': 1, 'sentinel': 1, 'lakeshire': 1, 'dun_ironforge': 1, 'lm_thelsamar': 1}
 
+# the flights are three times slower since 2026-12-28 (SLOW, src/core/flights.js); the test plays the ways at the old speed
+QUICK = "(()=>{const a=Element.prototype.animate;Element.prototype.animate=function(){const x=a.apply(this,arguments);x.playbackRate=3;return x}})()"
 with sync_playwright() as p:
     b = p.chromium.launch(); errors = []
     def page(**kw):
-        c = b.new_context(**kw); pg = c.new_page(); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000); pg.set_default_timeout(15000); return pg
+        c = b.new_context(**kw); c.add_init_script(QUICK); pg = c.new_page(); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000); pg.set_default_timeout(15000); return pg
     def run(pg, name):
         saved = lambda: pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0]", KEY)
         def login():
