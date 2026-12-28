@@ -2,9 +2,9 @@
 // continents overlap, so a creature or a graveyard of one must never land on a zone of the other.
 const assert = require('node:assert/strict'), path = require('node:path'), { execFileSync } = require('node:child_process');
 const out = JSON.parse(execFileSync('python3', ['-c', `
-import copy, json, sys
+import json, sys
 sys.path.insert(0, 'scripts')
-import build_classic_maps as maps, build_quest_data as q
+import build_quest_data as q
 classic = json.loads(q.REGIONS.read_text(encoding='utf-8'))
 def corners(z):
     n, w, t, l = classic['regions'][z]
@@ -20,11 +20,8 @@ class Moved:  # the same files, but Westfall lies on Kalimdor
     def read_text(self, encoding=None):
         d = json.loads(read); d['continents']['kalimdor']['zones'].append('westfall'); return json.dumps(d)
 q.REGIONS = Moved()
-print(json.dumps({'cut': q.CONTINENT_CUT, 'maps': {v[0][:-4]: v[1] for v in maps.CONTINENTS.values()}, 'width': [q.CONTINENT_SIZE, [maps.CONTINENT_WIDTH, maps.WIDTH]],
-  'map': {z: q.game_map(classic, z) for z in classic['sides']}, 'corners': {z: corners(z) for z in classic['sides']}, 'elwynn': boxes['elwynn'], 'mixed': fails(lambda: q.world_links(zones, places))}))
+print(json.dumps({'map': {z: q.game_map(classic, z) for z in classic['sides']}, 'corners': {z: corners(z) for z in classic['sides']}, 'elwynn': boxes['elwynn'], 'mixed': fails(lambda: q.world_links(zones, places))}))
 `], { cwd: path.join(__dirname, '..'), encoding: 'utf8', maxBuffer: 1 << 26 }));
-assert.deepEqual(out.cut, out.maps, 'one cut of the continent pictures in both scripts');
-assert.deepEqual(out.width[0], out.width[1]);
 const kalimdor = Object.keys(out.map).filter(z => out.map[z] === 1).sort();
 assert.deepEqual(kalimdor, ['darkshore', 'moonglade', 'teldrassil']);
 for (const [z, [a, b]] of Object.entries(out.corners)) assert.ok(a[0] >= 0 && a[1] >= 0 && b[0] <= 100 && b[1] <= 100 && a[0] < b[0] && a[1] < b[1], z + ' lies on the picture of its continent: ' + JSON.stringify([a, b]));

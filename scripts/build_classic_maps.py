@@ -20,6 +20,8 @@ import math
 from pathlib import Path
 from PIL import Image
 
+from build_quest_data import CONTINENT_CUT, CONTINENT_SIZE
+
 ROOT = Path(__file__).resolve().parents[1]
 OVERLAYS = ROOT / 'scripts' / 'data' / 'classic-worldmap-overlays.json'
 # Classic texture folder -> game asset (src/assets); the two last ones have no zone in the game yet.
@@ -29,9 +31,10 @@ TARGETS = {
     'LochModan': 'loch-modan.png', 'Arathi': 'arathi.png', 'Stranglethorn': 'stranglethorn.png', 'Silverpine': 'silverpine.png', 'DunMorogh': 'dun-morogh.png', 'Badlands': 'badlands.png',
 }
 # The continent maps (WorldMap/Azeroth and Kalimdor, no overlays), cut to the land: 334x668, a 1:2 strip for the phone window of the world map.
-# Classic folder -> game asset, left edge of the cut (CONTINENT_CUT of scripts/build_quest_data.py).
-CONTINENTS, CONTINENT_WIDTH = {'Azeroth': ('eastern-kingdoms.png', 331), 'Kalimdor': ('kalimdor.png', 355)}, 334
-WIDTH, HEIGHT, TILE = 1002, 668, 256
+# Classic folder -> continent; where its picture is cut: CONTINENT_CUT and CONTINENT_SIZE of scripts/build_quest_data.py.
+CONTINENTS = {'Azeroth': 'eastern-kingdoms', 'Kalimdor': 'kalimdor'}
+CONTINENT_WIDTH, WIDTH = CONTINENT_SIZE
+HEIGHT, TILE = 668, 256
 
 
 def build(textures, zone):
@@ -52,7 +55,7 @@ def build(textures, zone):
         for j in range(math.ceil(h / TILE)):
             for k in range(across):
                 canvas.alpha_composite(tile(f'{name}{j * across + k + 1}'), (x + k * TILE, y + j * TILE))
-    name, left = CONTINENTS.get(zone) or (TARGETS[zone], 0)
+    name, left = (CONTINENTS[zone] + '.png', CONTINENT_CUT[CONTINENTS[zone]]) if zone in CONTINENTS else (TARGETS[zone], 0)
     out = ROOT / 'src' / 'assets' / name
     box = (left, 0, left + CONTINENT_WIDTH, HEIGHT) if zone in CONTINENTS else (0, 0, WIDTH, HEIGHT)
     canvas.crop(box).convert('RGB').save(out, optimize=True)

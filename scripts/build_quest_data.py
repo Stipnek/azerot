@@ -304,7 +304,7 @@ def check_shape(g):
 
 
 REGIONS = ROOT / 'scripts/data/classic-map-regions.json'
-CONTINENT_CUT = {'eastern-kingdoms': 331, 'kalimdor': 355}  # the left edge of the continent picture (CONTINENTS of scripts/build_classic_maps.py)
+CONTINENT_CUT = {'eastern-kingdoms': 331, 'kalimdor': 355}  # the left edge of the continent picture, read by scripts/build_classic_maps.py
 CONTINENT_SIZE = (334, 1002)  # its width and the width of the whole Classic picture
 SAME_SPOT = 60  # yards: how far the two sides of one border crossing may lie apart
 
