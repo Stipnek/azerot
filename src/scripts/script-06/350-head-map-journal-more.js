@@ -10,7 +10,7 @@
   function journalAway(away) { const f = journalForeign(); if (f) S.logPeek = away ? null : S.mapZ; else { S.logAway = away; save(); } journalShape(f && !away); }
   function renderHead() {
     const c = S.hero; if (!c) { $('w-head').innerHTML = ''; return; }
-    MOTION.patch($('w-head'), '<b style="--cc: var(--c-' + c.cls + ')">' + esc(c.name) + '</b><span>' + S.level + ' ур. · ' + esc(RACES[c.race].name) + ', ' + esc(B.CLASSES[c.cls].name) + '</span><span>Деньги: ' + moneyHtml(S.money) + '</span>' + (c.res ? '<span>Ресурсы: ' + c.res + '</span>' : '') + (function () { const tv0 = tavOf(); return tv0 ? '<span>' + gameIcon('stone') + ' Камни призыва: ' + tv0.st + '</span>' : ''; })() + vitalsHtml('head') + xpBarHtml()); vitalsRefresh($('w-head'));
+    MOTION.patch($('w-head'), '<b style="--cc: var(--c-' + c.cls + ')">' + esc(c.name) + '</b><span>' + S.level + ' ур. · ' + esc(RACES[c.race].name) + ', ' + esc(B.CLASSES[c.cls].name) + '</span><span>Деньги: ' + moneyHtml(S.money) + '</span>' + (c.res ? '<span>Ресурсы: ' + c.res + '</span>' : '') + (function () { const tv0 = tavOf(); return tv0 ? '<span>' + gameIcon('stone') + ' Камни призыва: ' + tv0.st + '</span>' : ''; })() + vitalsHtml('head') + '<div class="xp-row">' + xpBarHtml() + '<div class="mend"></div></div>'); vitalsRefresh($('w-head'));
   }
   __AZEROT_CORE_WORLD_MAPS__
   const MAP_SVG = '';

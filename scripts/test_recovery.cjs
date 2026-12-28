@@ -38,7 +38,7 @@ ok('a new hero: 4 food, casters 2 water more, warriors and rogues food only; eve
   const kinds = (race, cls) => R.starter(race, cls).map(x => (assert.ok(ITEMS[x[0]] && ITEMS[x[0]].meal, race + ' ' + cls + ' ' + x[0]), ITEMS[x[0]].restores + x[1])).join();
   assert.equal(kinds('human', 'warrior'), 'health4'); assert.equal(kinds('human', 'rogue'), 'health4'); assert.equal(kinds('human', 'mage'), 'health4,mana2');
 });
-ok('after a fight in the world nobody heals the living (owner 2026-12-27), between the rooms of a dungeon a healer does; the dead get up with half', () => {
+ok('partyAid gives no free healing in the world, between the rooms of a dungeon a healer heals; the dead get up with half', () => {
   const H = (cls, role) => ({ cls, role, level: 20, manaUnit: 1 }), C = (hp, mana) => ({ hp, maxHp: 100, mana, maxMana: 100 });
   let c = [C(10, 40), C(30, 100)]; const team = [H('warrior', 'dps'), H('priest', 'healer')]; assert.equal(B.partyAid(team, c).length, 0); assert.deepEqual([c[0].hp, c[1].hp, c[1].mana], [10, 30, 100]);
   B.partyAid(team, c, true); assert.equal(c[0].hp, 100); assert.equal(c[0].mana, 40);
@@ -50,5 +50,35 @@ ok('water begun before the battle goes on in it (owner 2026-12-27): the numbers 
   const f = m.effects.find(x => x.kind === 'drink'); assert.ok(f && f.sec === secs); assert.ok(Math.abs(B.manaRegenOf(m) - B.manaRegenOf(dry) - amount / ticks * m.manaUnit * B.classic.TURN_SECONDS / 2) < 1e-6, 'its share of a turn');
   f.sec = 0; assert.equal(B.manaRegenOf(m), B.manaRegenOf(dry), 'drunk up'); assert.ok(!w.effects.some(x => x.kind === 'drink'));
   const run = d => { const st = start('mage', d); let most = 0; for (let i = 0; i < 40 && !st.over; i++) { B.step(st); most = Math.max(most, st.heroes[0].mana); } return [most, st.heroes[0].effects.some(x => x.kind === 'drink')]; }; assert.ok(run(drink)[0] > run()[0], 'more mana in the battle');
+});
+// Healing after a fight (owner 2026-12-28)
+const run = (who, secs, still = 0, eats = () => null) => { const clock = { at: 0, casts: {}, free: {}, spent: {} }, log = []; let last = '';
+  for (let now = 0; now <= secs * 1000; now += 500) { R.mend(who, clock, now, typeof still === 'function' ? still(now) : still, s => R.pass(who, s, eats, () => {})); const c = JSON.stringify(clock.casts); if (c !== last) log.push([now, JSON.parse(c)]); last = c; } return { clock, log }; };
+const unit = (key, o) => Object.assign(man({ hpTick: 0, manaGear: 0, manaRest: 0 }), { key }, o);
+ok('a healer heals himself first, then the most wounded; each cast takes its time and mana; the end — all full or no mana', () => {
+  const h = unit('me', { hp: 700, mana: 100, maxMana: 100, mend: { sec: 2, cost: 10, amount: 200 } }), a = unit('a', { hp: 500 }), b = unit('b', { hp: 900 }), r = run([h, a, b], 30);
+  assert.deepEqual([h.hp, a.hp, b.hp], [1000, 1000, 1000]); assert.equal(h.mana, 100 - 10 * (2 + 3 + 1)); assert.deepEqual(r.log.filter(x => x[1].me).map(x => x[1].me.target), ['me', 'me', 'a', 'a', 'a', 'b']);
+  assert.deepEqual(r.log.filter(x => x[1].me).map(x => x[1].me.start), [0, 2000, 4000, 6000, 8000, 10000]);
+  const dry = unit('me', { hp: 100, mana: 25, maxMana: 100, mend: { sec: 2, cost: 10, amount: 100 } }); run([dry], 60); assert.equal(dry.hp, 300); assert.equal(dry.mana, 5);
+});
+ok('no casting on the way; he starts when he stops; nobody outside the team is healed', () => {
+  const mk = () => unit('me', { hp: 800, mana: 100, maxMana: 100, mend: { sec: 2, cost: 10, amount: 200 } }), w = mk(); run([w], 60, null); assert.equal(w.hp, 800);
+  const s = mk(), r = run([s], 20, now => now < 5000 ? null : 5000); assert.equal(r.log.find(x => x[1].me)[1].me.start, 5000); assert.equal(s.hp, 1000);
+  const out = unit('x', { hp: 10, away: true }); run([unit('me', { hp: 1000, mana: 100, maxMana: 100, mend: { sec: 2, cost: 10, amount: 200 } }), out], 60); assert.equal(out.hp, 10);
+});
+ok('two healers do not heal the same wound twice; the spirit is silent for 5 s after a cast, the gear is not', () => {
+  const mk = k => unit(k, { mana: 100, maxMana: 100, hp: 1000, mend: { sec: 2, cost: 10, amount: 500 } }), a = mk('a'), b = mk('b'), w = unit('w', { hp: 600 }); run([a, b, w], 10); assert.equal(w.hp, 1000); assert.equal(a.mana + b.mana, 190);
+  const h = unit('me', { hp: 900, mana: 50, maxMana: 100, manaRest: 5, manaGear: 1, mend: { sec: 2, cost: 10, amount: 100 } }), other = unit('w', { hp: 1 }); run([h, unit('w', { hp: 999.5, hpTick: 0.01 })], 0); assert.equal(h.mana, 50);
+  const c = { at: 0, casts: {}, free: {}, spent: { me: 0 } }; const q = unit('me', { hp: 1000, mana: 50, maxMana: 100, manaRest: 5, manaGear: 1, mend: { sec: 2, cost: 200, amount: 100 } }); c.spent.me = 1; c.at = 2; R.mend([q, unit('w', { hp: 1 })], c, 10002, 0, s => R.pass([q], s, () => null, () => {})); assert.equal(q.mana, 50 + 1 * 3 + 5 * 2);
+});
+ok('a closed game with a healer: a year passes at once', () => { const t = Date.now(), h = unit('me', { hp: 1, hpTick: 0.001, mana: 5, maxMana: 100, manaRest: 0.001, mend: { sec: 2, cost: 10, amount: 1 } }), c = { at: 0, casts: {}, free: {}, spent: {} }; R.mend([h], c, 86400e3 * 365, 0, s => R.pass([h], s, () => null, () => {})); assert.ok(R.full(h) && Date.now() - t < 2000); });
+ok('the spell of the healer is his own rank of Classic: cost, seconds, amount', () => {
+  for (const [cls, spec, spell] of [['druid', 'bear', 'htouch'], ['paladin', 'ret', 'holylight'], ['priest', 'shadow', 'pheal']]) {
+
+    const h = B.createBattle({ party: [{ cls, spec, level: 20 }], main: cls, encounter: 'hogger', level: 20, seed: 1, preview: true }).heroes[0], m = B.mendSpell(h), r = B.classic.spellRank(B.CLASSIC_SPELLS[spell].ranks, 20);
+    assert.equal(m.skill, spell); assert.equal(m.sec, r.cast); assert.ok(Math.abs(m.cost / h.manaUnit - r.mana) < 1, cls + ' cost ' + m.cost / h.manaUnit + ' ' + r.mana);
+    const avg = (B.classic.rankAmount(r.direct.min, 20) + B.classic.rankAmount(r.direct.max, 20)) / 2; assert.ok(m.amount >= avg - 1 && m.amount < avg * 1.35, cls + ' ' + m.amount + ' ' + avg);
+  }
+  const w = B.createBattle({ party: [{ cls: 'mage', level: 20 }], main: 'mage', encounter: 'hogger', level: 20, seed: 1, preview: true }).heroes[0]; assert.equal(B.mendSpell(w), null);
 });
 console.log(n + ' recovery rules passed');

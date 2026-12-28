@@ -34,10 +34,50 @@
     }
     return ticks * TICK;
   }
+  /* Лечение после боя (владелец 2026-12-28: «чтобы все хилы, если есть мана, выхиливали себя на фул… показывать касты»). Лекарь — боец с mend { sec, cost, amount }:
+     время чтения, цена (мана игры) и лечение его ранга Classic. Сначала себя, потом самого раненого; рану, которую дух закроет быстрее чтения, не лечит.
+     После траты маны дух 5 секунд молчит (manaTick: manaRest — дух и вещи, manaGear — только вещи), вода идёт.
+     clock: { at — до какого мига (мс) посчитано, casts: { ключ: { target, start, until } }, free: { ключ: мс — когда освободился }, spent: { ключ: мс } }.
+     still — с какого мига отряд стоит (на ходу не читают), null — идёт. pass(секунд) — еда, вода и дух, возвращает посчитанные секунды. */
+  const QUIET = 5000;
+  function wound(m, sec) { const n = lack(m, 'health'); return n > 0 && n > m.hpTick * Math.ceil(sec / TICK) ? n : 0; }
+  function able(m) { return !!m.mend && m.mana >= m.mend.cost; }
+  function mendTarget(who, by, clock) {
+    const need = function (m) {
+      const coming = who.reduce(function (a, x) { const c = clock.casts[x.key]; return c && c.target === m.key ? a + x.mend.amount : a; }, 0);
+      return Math.max(0, wound(m, by.mend.sec) - coming);
+    };
+    if (need(by) > 0) return by;
+    return who.filter(function (m) { return !m.away && need(m) > 0; }).sort(function (a, b) { return a.hp / a.maxHp - b.hp / b.maxHp; })[0] || null;
+  }
+  /* Может ли кто-то лечить прямо сейчас: пока может, еду не тратят. */
+  function mending(who, clock) { return who.some(function (m) { return m.mend && (clock.casts[m.key] || able(m) && mendTarget(who, m, clock)); }); }
+  function mend(who, clock, now, still, pass) {
+    const step = function (secs) {
+      who.forEach(function (m) { if (m.mend) m.manaTick = clock.at < (clock.spent[m.key] || 0) + QUIET ? m.manaGear : m.manaRest; });
+      clock.at += pass(secs) * 1000;
+    };
+    if (still === null) clock.casts = {};
+    for (let left = 2000; left > 0 && still !== null && who.some(function (m) { return m.mend; }) && who.some(function (m) { return !m.away && lack(m, 'health') > 0; }); left--) {
+      who.forEach(function (m) {
+        const start = Math.max(clock.at, still, clock.free[m.key] || 0); if (clock.casts[m.key] || start > now || !able(m)) return;
+        const t = mendTarget(who, m, clock); if (t) clock.casts[m.key] = { target: t.key, start: start, until: start + m.mend.sec * 1000 };
+      });
+      const by = who.filter(function (m) { return clock.casts[m.key]; }).sort(function (a, b) { return clock.casts[a.key].until - clock.casts[b.key].until; })[0], c = by && clock.casts[by.key];
+      if (c && c.until <= Math.min(now, clock.at + TICK * 1000)) {
+        const t = who.find(function (m) { return m.key === c.target; });
+        by.mana = Math.max(0, by.mana - by.mend.cost); if (t) t.hp = Math.min(t.maxHp, t.hp + by.mend.amount);
+        clock.free[by.key] = clock.spent[by.key] = c.until; delete clock.casts[by.key]; continue;
+      }
+      if (clock.at + TICK * 1000 > now) break;
+      step(TICK);
+    }
+    step(Math.max(0, now - clock.at) / 1000);
+  }
   /* Что маг отряда сотворил для бойца уровня level: лучший ранг по уровню мага, который боец может есть; нет — null. */
   function conjured(mageLevel, kind, level) {
     return DATA.conjured[kind].filter(function (r) { return r.from <= mageLevel && r.level <= level; }).pop() || null;
   }
   function starter(race, cls) { return (DATA.start[race] && DATA.start[race][cls] || []).map(function (x) { return x.slice(); }); }
-  return Object.freeze({ TICK: TICK, KINDS: KINDS, PART: PART, pass: pass, full: full, conjured: conjured, starter: starter });
+  return Object.freeze({ TICK: TICK, KINDS: KINDS, PART: PART, pass: pass, full: full, mend: mend, mending: mending, conjured: conjured, starter: starter });
 })

@@ -1,6 +1,6 @@
 """Health and mana outside battle (owner 2026-12-25): script-06/186-recovery.js on the combined build, phone 390x844 and landscape 844x390, isolated synthetic saves.
 An old save is full and gets the starter food once; wounds go into the next fight and into the save; after a fight the wounded eat from the slot, the piece leaves
-the bag and ticks while the game stands; a new fight breaks the meal; a healer of the party heals nobody outside a dungeon; the polygon starts full and changes nothing. Frames: test-results/recovery."""
+the bag and ticks while the game stands; a new fight breaks the meal; after a fight a healer casts for mana, himself and the party (owner 2026-12-28); the polygon starts full and changes nothing. Frames: test-results/recovery."""
 import functools, http.server, threading
 from pathlib import Path
 from browser_test_page import open_tab
@@ -54,9 +54,19 @@ with sync_playwright() as p:
     # a closed game: an hour later everybody is full, without food too
     enter(hero(starterMeals=1), {'me': {'hp': 0.1, 'mana': 1}}); pg.evaluate("(k)=>{const d=JSON.parse(localStorage.getItem(k));d.chars[0].vitals={at:Date.now()-3600e3,who:{me:{hp:.1,mana:1}}};localStorage.clear();localStorage.setItem(k,JSON.stringify(d))}", KEY)
     enter(); now, full = head().locator('.vit-hp').inner_text().split(' / '); assert now == full, (now, full)
-    # a healer of the party heals nobody after the fight (owner 2026-12-27): the wounded hero eats from the bag
+    # healing after the fight (owner 2026-12-28): the priest of the party casts for mana while the food stays in the bag
     enter(hero(items={'4541': 6}, meals=[4541, 0], starterMeals=1, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}), hp=0.3); fight(); text = over()
-    assert 'Из сумки' in text, text; pg.screenshot(path=str(OUT / 'healer.png')); s = saved(); assert s['items']['4541'] < 6 and s['vitals']['who']['me']['hp'] < 1, s
+    pg.locator('#result .mend-row').wait_for(); row = pg.locator('#result .mend-row').inner_text(); assert ': Малое исцеление' in row or ': Исцеление' in row, row; pg.locator('#result .mend-row', has_text='→ Проверка').wait_for(timeout=60000); assert 'Из сумки' not in text, text
+    pg.wait_for_timeout(700); pg.screenshot(path=str(OUT / 'healer.png')); low = saved(); assert low['items']['4541'] == 6, low['items']
+    pg.wait_for_function("()=>{const t=document.querySelector('#result .vit-row .vit-hp').textContent.split(' / ');return +t[0]>=+t[1]}", timeout=60000)
+    # a druid in the bear form heals himself on the map: the bar in place of the experience; walking stops it
+    bear = hero(cls='druid', race='nelf', specs={'me': 'bear'}, talentsV=2, level=12, items={}, starterMeals=1); enter(bear, {'me': {'hp': 0.25, 'mana': 1}})
+    pg.locator('#w-head .mend-row').wait_for(); assert 'Целительное прикосновение' in pg.locator('#w-head .mend').inner_text() and '→' not in pg.locator('#w-head .mend').inner_text(), pg.locator('#w-head .mend').inner_text()
+    pg.wait_for_timeout(900); pg.screenshot(path=str(OUT / 'heal-map.png'))
+    hpm = lambda: [int(x) for x in head().locator('.vit-hp').inner_text().split(' / ')]; mana = lambda: [int(x) for x in head().locator('.vit-mp').inner_text().split(' / ')]
+    pg.wait_for_function("()=>{const t=document.querySelector('#w-head .vit-mp').textContent.split(' / ');return +t[0]<+t[1]}", timeout=15000); assert hpm()[0] > hpm()[1] * 0.3, (hpm(), mana())
+    x, y = pg.locator('#w-head .xpbar').bounding_box(), pg.locator('#w-head .mend').bounding_box(); assert abs(x['y'] - y['y']) < 1.5 and abs(x['height'] - y['height']) < 1.5 and abs(x['width'] - y['width']) < 1.5, (x, y)
+    c2 = pg.viewport_size; pg.set_viewport_size({'width': 844, 'height': 390}); pg.wait_for_timeout(400); pg.screenshot(path=str(OUT / 'heal-land.png')); pg.set_viewport_size({'width': 1920, 'height': 1080}); pg.wait_for_timeout(600); pg.screenshot(path=str(OUT / 'heal-pc.png')); pg.set_viewport_size(c2)
     # the polygon: full, nothing eaten, the wounds stay as they were; the look inside the fight takes a slow speed
     pg.goto(URL.replace('=256', '=4'), wait_until='load')
     enter(hero(starterMeals=1), {'me': {'hp': 0.2, 'mana': 1}}, hp=0.5); pg.evaluate("()=>{const o=Battle.createBattle;window.__poly=null;Battle.createBattle=function(a){const s=o.call(this,Object.assign({seed:7},a));if(a.test)window.__poly=[a.carry||null,s.heroes[0].hp/s.heroes[0].maxHp];return s}}")

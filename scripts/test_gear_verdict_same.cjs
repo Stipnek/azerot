@@ -36,5 +36,9 @@ assert.ok(n > 1000 && kinds.better && kinds.worse && kinds[''], 'things of every
     assert.equal(run('gearMark')(hero, belt), ''); c.liveBuffs = () => second; assert.equal(run('gearMark')(hero, belt), '', 'the same thing is not better when a buff ' + (second.length ? 'comes' : 'ends'));
     const other = run('gearItems').filter(i => i.slot === 'waist' && i.id !== belt.id && (i.requiredLevel || 0) <= 9 && run('canEquipQuestGear')(hero, i)); assert.ok(other.length);
     const got = other.map(i => run('gearMark')(hero, i)); hero.id += 'new'; assert.deepEqual(got, other.map(i => run('gearMark')(hero, i))); }
+  // His next report: a bear with an armor scroll, and the merchant marked everything as better — the same boots, an equal belt, weaker boots.
+  const armor = { id: 3013, name: 'Охранный свиток', left: 3, use: { type: 'buff', group: 'scroll:armor', stats: { armor: 60 } } }, by = id => run('gearItems').find(i => i.id === id);
+  c.spec = 'bear'; c.liveBuffs = () => []; const bear = c.S.hero = { id: 'bear', cls: 'druid', level: 10, items: { 796: 1, 6147: 1, 1840: 1 }, gear: { feet: 796, waist: 6147, wrists: 1840 } }, ask = () => [796, 1839, 2123].map(id => run('gearMark')(bear, by(id)));
+  run('gearMark')(bear, by(1840)); /* before the scroll another thing was asked about */ c.liveBuffs = () => [armor]; const marks = ask(); assert.deepEqual(marks, ['', '', 'down'], JSON.stringify(marks)); assert.equal(run('gearBetterKeys')(bear, by(796)).length, 0, 'the filter of the merchant: the worn boots are not better than themselves');
   c.liveBuffs = () => []; }
 console.log('Gear verdict: ' + n + ' comparisons, the same with and without what is remembered', JSON.stringify(kinds));

@@ -34,6 +34,8 @@
     if (T.impprayer && skill === 'prayer') m -= 0.10 * T.impprayer;
     return c * m;
   }
+  /* Лечение от талантов: одно в бою и после него (mendSpell, 180). */
+  function priestHealMul(T, s) { return (1 + 0.02 * (T.spiritualhealing || 0)) * (1 + 0.01 * (T.spiritualguidance || 0)) * (s === 'pheal' || s === 'greatheal' ? 1 + 0.02 * (T.divinefury || 0) : 1); }
   /* Внутреннее сосредоточение расходуется следующим платным заклинанием: оно бесплатно и критует на 25% чаще (ifNow до конца хода). */
   function priestSpend(h, skill) {
     if (h.cls !== 'priest' || skill === 'innerfocus' || !manaCostOf(h, skill)) return;
@@ -180,7 +182,7 @@
     const healSpell = function (s) { return ['lesserheal', 'pheal', 'greatheal', 'flashheal', 'prayer', 'renew', 'holynova'].indexOf(s) !== -1; };
     const go = function (s) { if (h.pushNow && T.healfocus && healSpell(s) && st.rnd() < 0.35 * T.healfocus) h.pushNow = 0; return !!use(st, h, s); }; /* Сосредоточенное исцеление: шанс, что удары не задержат лечение */ /* use(): цена с учётом Внутреннего сосредоточения, затем priestSpend снимает эффект */
     const crit = function (s) { return (T.holyspec && holySpell(s) ? 0.01 * T.holyspec : 0) + (T.forceofwill && s !== 'renew' && ['lesserheal', 'pheal', 'flashheal', 'prayer', 'greatheal'].indexOf(s) === -1 ? 0.01 * T.forceofwill : 0) + (h.ifNow ? 0.25 : 0); };
-    const healMul = function (s) { return (1 + 0.02 * (T.spiritualhealing || 0)) * (1 + 0.01 * (T.spiritualguidance || 0)) * (s === 'pheal' || s === 'greatheal' ? 1 + 0.02 * (T.divinefury || 0) : 1); };
+    const healMul = function (s) { return priestHealMul(T, s); };
     /* Заклинания лечения: Сосредоточенное исцеление с шансом спасает от сбитого каста. */
     const healCast = function (s, x, mult, opt) {
       const r = heal(st, h, x, h.healPow * mult * healMul(s), Object.assign({ critBonus: crit(s), insp: s === 'flashheal' || s === 'pheal' || s === 'prayer' || s === 'greatheal' }, opt || {}));
