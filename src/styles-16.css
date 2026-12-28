@@ -16,5 +16,6 @@
 .cr-gender button{width:48px;height:48px;padding:0;border:0;background:var(--ui-gender) 0 0/200% 100% no-repeat;filter:brightness(.6);cursor:pointer}.cr-gender button+button{background-position:100% 0}
 .cr-gender button[aria-pressed=true]{filter:none;outline:2px solid var(--ui-gold);box-shadow:0 0 10px var(--ui-gold)}
 @media(orientation:landscape){.cr-factions{flex:0 1 min(260px,40vw);margin-left:auto}.cr-faction{gap:6px;padding-inline:4px}.cr-faction img{width:28px;height:28px}:is([data-screen="create"],[data-screen="select"]) #fsb{top:calc(env(safe-area-inset-top) + 6px);bottom:auto}}
+@media(orientation:landscape) and (max-width:640px){.cr-faction img{display:none}}
 @media(max-height:700px){.cr-faction{min-height:44px}.cr-faction small,.az-look-n>span{display:none}#cr-stage .az-look-btn{top:auto;bottom:4px}}
 @media(prefers-reduced-motion:reduce){#create #cr-stage .faction-slide{transition:none}}

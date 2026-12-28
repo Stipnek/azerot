@@ -1,5 +1,5 @@
 html[data-pa-entry]{overflow:hidden!important}
-html[data-pa-entry] body>main,html[data-pa-entry] body>nav,html[data-pa-entry] body>#fsb,html[data-pa-entry] body>.rot{visibility:hidden!important}
+html[data-pa-entry] body>main,html[data-pa-entry] body>nav,html[data-pa-entry] body>#fsb,html[data-pa-entry] body>#settings-open,html[data-pa-entry] body>.rot{visibility:hidden!important}
 #pa-entry{position:fixed;inset:0;z-index:2147483000;isolation:isolate;overflow:hidden;background:#030914;color:#f5dfaa;font-family:Forum,Georgia,serif;text-align:center;box-sizing:border-box}
 #pa-entry[hidden],#pa-entry [hidden]{display:none!important}
 #pa-picture{position:absolute;inset:0;z-index:-1;pointer-events:none}
@@ -9,11 +9,11 @@ html[data-pa-entry] body>main,html[data-pa-entry] body>nav,html[data-pa-entry] b
 #pa-entry.pa-no-art .pa-logo{clip-path:none;width:auto;height:auto;left:16px;right:16px;top:6%;font-size:clamp(32px,7vw,64px);color:#e7c364;text-shadow:0 3px 6px #000}
 #pa-entry.pa-no-art #pa-picture{opacity:.2}
 #pa-entry .pa-bottom{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(340px,calc(100% - 40px));padding:14px 12px 0;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);background:radial-gradient(ellipse at center,#02050ed9,transparent 75%)}
-#pa-entry button{box-sizing:border-box;min-height:48px;touch-action:manipulation;font:22px Forum,Georgia,serif;color:#f4df9d;border:3px double #b89545;border-radius:3px;background:linear-gradient(#293b4d,#101b29 55%,#080e18);box-shadow:0 0 0 2px #271b10,0 5px 12px #000b,inset 0 0 10px #0009;text-shadow:0 2px 2px #000;cursor:pointer}
-#pa-entry button:hover{filter:brightness(1.15)}
-#pa-entry button:active{transform:translateY(1px)}
-#pa-entry button:focus-visible{outline:3px solid #82d9ff;outline-offset:4px}
-#pa-entry button:disabled{opacity:.5;cursor:wait}
+:is(#pa-entry,#pa-settings) :is(button,a.btn){box-sizing:border-box;min-height:48px;touch-action:manipulation;font:22px Forum,Georgia,serif;color:#f4df9d;border:3px double #b89545;border-radius:3px;background:linear-gradient(#293b4d,#101b29 55%,#080e18);box-shadow:0 0 0 2px #271b10,0 5px 12px #000b,inset 0 0 10px #0009;text-shadow:0 2px 2px #000;cursor:pointer}
+:is(#pa-entry,#pa-settings) button:hover{filter:brightness(1.15)}
+:is(#pa-entry,#pa-settings) button:active{transform:translateY(1px)}
+:is(#pa-entry,#pa-settings) button:focus-visible{outline:3px solid #82d9ff;outline-offset:4px}
+:is(#pa-entry,#pa-settings) button:disabled{opacity:.5;cursor:wait}
 #pa-loading,#pa-actions,#pa-failure{grid-area:1/1;align-self:end}
 #pa-feedback{grid-area:2/1}
 #pa-actions{display:grid;gap:10px;opacity:0;transform:translateY(6px);transition:opacity .22s ease,transform .22s ease}
@@ -30,9 +30,12 @@ html[data-pa-entry] body>main,html[data-pa-entry] body>nav,html[data-pa-entry] b
 #pa-settings::backdrop{background:#000c;backdrop-filter:blur(4px)}
 #pa-settings header{position:sticky;top:-16px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-16px -16px 12px;padding:12px 16px;background:#121c27;box-shadow:0 5px 10px #0005}
 #pa-settings h2{margin:0;color:#efd7a0;font:25px Forum,Georgia,serif}
-#pa-entry #pa-settings-close{min-width:92px;min-height:44px;font-size:18px}
-#pa-settings #az-settings{margin:0;padding:0;background:none;border:0}
-#pa-settings #az-settings>.sect{display:none}
+#pa-settings #pa-settings-close{min-width:92px;min-height:44px;font-size:18px}
+#pa-settings :is(#az-settings,#az-save-backup){margin:0;padding:0;background:none;border:0}
+#pa-settings .sect{color:#efd7a0;font:20px Forum,Georgia,serif}
+#pa-settings #az-save-backup{margin-top:14px}
+#pa-settings #az-save-backup :is(button,a.btn){min-height:44px;padding:3px 12px;font-size:18px}
+#pa-settings #az-save-backup .hint{margin:6px 0 8px}
 #pa-settings label{font-size:16px;line-height:1.5}
 #pa-settings .chk{display:flex;gap:10px;align-items:center;min-height:44px}
 #pa-settings input[type=checkbox]{width:22px;height:22px;accent-color:#c5a251}

@@ -67,7 +67,7 @@ body:has(#skillinfo-dialog[open]){overflow:hidden!important}
 @media(orientation:portrait) and (min-height:800px){#create .screen-shell>.cr{grid-template-rows:minmax(0,52fr) minmax(0,48fr)!important}}
 @media(orientation:portrait) and (max-height:700px){#select .screen-shell>.sel{grid-template-rows:minmax(0,46fr) minmax(0,54fr)!important}#create #screen-race-label{display:none!important}#create #screen-races button.screen-race{min-height:56px!important;--skillinfo-icon:24px}.skillinfo-hint{display:none}}
 @media(orientation:landscape){
- #create .screen-head,#select .screen-head{flex-wrap:nowrap!important;padding-right:50px!important;min-height:44px}
+ #create .screen-head,#select .screen-head{flex-wrap:nowrap!important;padding-right:98px!important;min-height:44px}
  #create .screen-head .cr-steps{flex:0 1 auto!important}
  #create #cr-stage{min-height:0!important}
 }

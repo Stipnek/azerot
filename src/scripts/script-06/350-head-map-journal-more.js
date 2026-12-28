@@ -248,4 +248,5 @@
     document.addEventListener('fullscreenchange', function () { if (!isFs()) unlock(); label(); });
     document.addEventListener('webkitfullscreenchange', function () { if (!isFs()) unlock(); label(); });
     label();
+    document.getElementById('settings-open').innerHTML = signIcon('gear'); /* окно открывает первый экран (src/entry/screen.js) */
   })();

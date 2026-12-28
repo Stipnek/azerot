@@ -12,7 +12,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.s
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = 'http://127.0.0.1:%d/index.html?testspeed=256' % srv.server_port
 LOOK = '''()=>{const bad=[],seen=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'};
-  for(const e of document.querySelectorAll('#create button,#create input,#select button,#fsb')){if(!seen(e))continue;
+  for(const e of document.querySelectorAll('#create button,#create input,#select button,#fsb,#settings-open')){if(!seen(e))continue;
     e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect(),name=(e.innerText||e.getAttribute('aria-label')||e.id).trim().replace(/\\s+/g,' ');
     if(r.left<-1||r.right>innerWidth+1||r.top<-1||r.bottom>innerHeight+1)bad.push('off the screen: '+name);
     if(Math.min(r.width,r.height)<43.5&&e.tagName==='BUTTON')bad.push('small: '+name+' '+Math.round(r.width)+'x'+Math.round(r.height));
@@ -37,7 +37,7 @@ try:
                 pg.wait_for_timeout(250)
                 assert not (bad := pg.evaluate(LOOK)), (w, h, where, bad)
             pg.goto(URL, wait_until='domcontentloaded'); pg.wait_for_function('!!window.Battle', timeout=120000)
-            pg.locator('#create').wait_for(); look('race')
+            pg.evaluate("()=>{document.getElementById('settings-open').hidden=false}"); pg.locator('#create').wait_for(); look('race')
             # the Horde: a grey card, a tap only opens the message
             horde = pg.locator('[data-faction=horde]'); assert horde.get_attribute('aria-disabled') == 'true'
             horde.tap(force=True); box = pg.locator('#cr-horde'); box.wait_for()
