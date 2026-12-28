@@ -1,0 +1,805 @@
+## Кто выдаёт и принимает: место у нас и в базе (все дальше 150 ярдов; внутри одного посёлка — не ошибка)
+
+alterac | al_letter | выдача al_strahnbrad «Странбрад»: ['объект Документы Синдиката', 'объект Документы Синдиката', 'объект Документы Синдиката'] в 467 ярдах, на (58.3, 67.9) alterac; ближе всего al_sofera «Возвышенность Соферы» 43 я. (511)
+alterac | al_plans | выдача al_strahnbrad «Странбрад»: ['объект Документы Синдиката', 'объект Документы Синдиката', 'объект Документы Синдиката'] в 467 ярдах, на (58.3, 67.9) alterac; ближе всего al_sofera «Возвышенность Соферы» 43 я. (510)
+badlands | bl_faith2 | сдача dun_ironforge «Врата Стальгорна»: ['Историк Карник'] в 636 ярдах, на (63.5, 23.0) dun-morogh; ближе всего dun_ironforge «Врата Стальгорна» 636 я. (724)
+badlands | bl_threat1 | выдача dun_ironforge «Врата Стальгорна»: ['Историк Карник'] в 636 ярдах, на (63.5, 23.0) dun-morogh; ближе всего dun_ironforge «Врата Стальгорна» 636 я. (725)
+badlands | bl_threat1 | сдача dun_ironforge «Врата Стальгорна»: ['Советник Белграм'] в 642 ярдах, на (63.5, 22.6) dun-morogh; ближе всего dun_ironforge «Врата Стальгорна» 642 я. (725)
+badlands | bl_threat2 | выдача dun_ironforge «Врата Стальгорна»: ['Советник Белграм'] в 642 ярдах, на (63.5, 22.6) dun-morogh; ближе всего dun_ironforge «Врата Стальгорна» 642 я. (726)
+badlands | bl_threat2 | сдача dun_ironforge «Врата Стальгорна»: ['Историк Карник'] в 636 ярдах, на (63.5, 23.0) dun-morogh; ближе всего dun_ironforge «Врата Стальгорна» 636 я. (726)
+badlands | bl_infernus | выдача dun_ironforge «Врата Стальгорна»: ['Историк Карник'] в 636 ярдах, на (63.5, 23.0) dun-morogh; ближе всего dun_ironforge «Врата Стальгорна» 636 я. (762)
+badlands | bl_infernus | сдача dun_ironforge «Врата Стальгорна»: ['Советник Белграм'] в 642 ярдах, на (63.5, 22.6) dun-morogh; ближе всего dun_ironforge «Врата Стальгорна» 642 я. (762)
+badlands | bl_lost | выдача dun_ironforge «Врата Стальгорна»: ['Геррик Костохват', 'Зарук'] в 515 ярдах, на (59.2, 22.0) dun-morogh; ближе всего dun_ironforge «Врата Стальгорна» 515 я. (687)
+badlands | bl_yagyin | сдача dun_ironforge «Врата Стальгорна»: ['Геррик Костохват'] в 515 ярдах, на (59.2, 22.0) dun-morogh; ближе всего dun_ironforge «Врата Стальгорна» 515 я. (727)
+badlands | bl_ironband | выдача dun_ironforge «Врата Стальгорна»: ['Геолог Грозовая Вершина'] в 618 ярдах, на (63.1, 23.0) dun-morogh; ближе всего dun_ironforge «Врата Стальгорна» 618 я. (707)
+badlands | bl_krom | выдача dun_ironforge «Врата Стальгорна»: ['Кром Крепкорук'] в 624 ярдах, на (63.0, 22.6) dun-morogh; ближе всего dun_ironforge «Врата Стальгорна» 624 я. (1360)
+badlands | bl_krom | сдача dun_ironforge «Врата Стальгорна»: ['Кром Крепкорук'] в 624 ярдах, на (63.0, 22.6) dun-morogh; ближе всего dun_ironforge «Врата Стальгорна» 624 я. (1360)
+badlands | bl_necklace | сдача dun_ironforge «Врата Стальгорна»: ['Талваш де Киссель'] в 471 ярдах, на (56.9, 21.7) dun-morogh; ближе всего dun_ironforge «Врата Стальгорна» 471 я. (2198)
+duskwood | cl_spiders | выдача dw_farm «Усадьба Йоргена»: ['Дозорный Додс'] в 223 ярдах, на (45.1, 67.0) duskwood; ближе всего dw_cross «Перекрёсток Ночного Дозора» 3 я. (245)
+duskwood | cl_spiders | сдача dw_farm «Усадьба Йоргена»: ['Дозорный Додс'] в 223 ярдах, на (45.1, 67.0) duskwood; ближе всего dw_cross «Перекрёсток Ночного Дозора» 3 я. (245)
+duskwood | cl_grave1 | выдача dw_cemetery «Кладбище Вороньего Холма»: ['объект Обветшавшая могила'] в 223 ярдах, на (17.7, 29.1) duskwood; ближе всего dw_forlorn «Дом Морбента» 86 я. (225)
+duskwood | cl_grave5 | сдача dw_cemetery «Кладбище Вороньего Холма»: ['объект Обветшавшая могила'] в 223 ярдах, на (17.7, 29.1) duskwood; ближе всего dw_forlorn «Дом Морбента» 86 я. (231)
+duskwood | cl_sven11 | сдача wt_wreck «Обломки «Летучей Скопы»»: ['объект Отсыревший сундук'] в 170 ярдах, на (12.1, 64.2) wetlands; ближе всего wt_wreck «Обломки «Летучей Скопы»» 170 я. (321)
+duskwood | cl_sven12 | выдача wt_wreck «Обломки «Летучей Скопы»»: ['объект Отсыревший сундук'] в 170 ярдах, на (12.1, 64.2) wetlands; ближе всего wt_wreck «Обломки «Летучей Скопы»» 170 я. (324)
+duskwood | cl_sven14 | выдача wt_inn «Гавань Менетилов»: ['Гриманд Элмор'] в 4886 ярдах, на (24.5, 19.3) elwynn; ближе всего poly «Полигон: тренировочные манекены» 304 я. (325)
+elwynn | ef_eagan | сдача valley «Северная долина»: ['Иган Меховщик'] в 155 ярдах, на (48.9, 40.2) elwynn; ближе всего abbey «Североземье» 45 я. (5261)
+elwynn | cl_stalvan7 | выдача goldshire «Златоземье»: ['объект Запечатанный ящик'] в 1083 ярдах, на (15.9, 38.5) elwynn; ближе всего ew_stockade «Тюрьма Штормграда» 197 я. (74)
+elwynn | cl_stalvan7 | сдача eastvale «Лесопилка Восточной долины»: ['Маршал Хаггард'] в 186 ярдах, на (84.6, 69.4) elwynn; ближе всего eastvale «Лесопилка Восточной долины» 186 я. (74)
+elwynn | cl_stalvan8 | выдача eastvale «Лесопилка Восточной долины»: ['Маршал Хаггард'] в 186 ярдах, на (84.6, 69.4) elwynn; ближе всего eastvale «Лесопилка Восточной долины» 186 я. (75)
+elwynn | cl_stalvan8 | сдача eastvale «Лесопилка Восточной долины»: ['Маршал Хаггард'] в 186 ярдах, на (84.6, 69.4) elwynn; ближе всего eastvale «Лесопилка Восточной долины» 186 я. (75)
+elwynn | cl_stalvan9 | выдача eastvale «Лесопилка Восточной долины»: ['Маршал Хаггард'] в 186 ярдах, на (84.6, 69.4) elwynn; ближе всего eastvale «Лесопилка Восточной долины» 186 я. (78)
+elwynn | ef_deed | сдача furlbrow «Тыквенная ферма Хмуроброва»: ['Фермер Хмуробров'] в 350 ярдах, на (60.0, 19.4) westfall; ближе всего jansen «Владение Янсена» 88 я. (184)
+elwynn | ef_milly1 | сдача nvine «Виноградники Североземья»: ['Милли Осворт'] в 231 ярдах, на (50.7, 39.3) elwynn; ближе всего abbey «Североземье» 98 я. (3903)
+elwynn | ef_milly2 | выдача nvine «Виноградники Североземья»: ['Милли Осворт'] в 231 ярдах, на (50.7, 39.3) elwynn; ближе всего abbey «Североземье» 98 я. (3904)
+elwynn | ef_milly2 | сдача nvine «Виноградники Североземья»: ['Милли Осворт'] в 231 ярдах, на (50.7, 39.3) elwynn; ближе всего abbey «Североземье» 98 я. (3904)
+elwynn | ef_milly3 | выдача nvine «Виноградники Североземья»: ['Милли Осворт'] в 231 ярдах, на (50.7, 39.3) elwynn; ближе всего abbey «Североземье» 98 я. (3905)
+elwynn | ef_rest | выдача valley «Северная долина»: ['Фальхан Изенброд'] в 249 ярдах, на (45.6, 47.7) elwynn; ближе всего abbey «Североземье» 167 я. (2158)
+elwynn | lost_guards | сдача lake «Озеро Каменных Столбов»: ['объект Обглоданный труп'] в 289 ярдах, на (72.7, 60.3) elwynn; ближе всего thomas «Пост стража Томаса» 274 я. (37)
+elwynn | report_thomas | выдача village «Деревня мурлоков»: ['объект Труп Рольфа'] в 268 ярдах, на (79.8, 55.5) elwynn; ближе всего lake «Озеро Каменных Столбов» 266 я. (71)
+elwynn | rolf | выдача lake «Озеро Каменных Столбов»: ['объект Обглоданный труп'] в 289 ярдах, на (72.7, 60.3) elwynn; ближе всего thomas «Пост стража Томаса» 274 я. (45)
+elwynn | rolf | сдача village «Деревня мурлоков»: ['объект Труп Рольфа'] в 268 ярдах, на (79.8, 55.5) elwynn; ближе всего lake «Озеро Каменных Столбов» 266 я. (45)
+elwynn | rr_shoes1 | выдача lakeshire «Приозерье»: ['Вернер Осгуд'] в 150 ярдах, на (31.0, 47.3) redridge; ближе всего bridge «Мост Безмолвия» 117 я. (118)
+elwynn | rr_shoes2 | сдача lakeshire «Приозерье»: ['Вернер Осгуд'] в 150 ярдах, на (31.0, 47.3) redridge; ближе всего bridge «Мост Безмолвия» 117 я. (119)
+elwynn | ew_uprising | выдача ew_stormwind «Штормград»: ['Тюремщик Телвотер'] в 168 ярдах, на (20.4, 37.2) elwynn; ближе всего ew_stormwind «Штормград» 168 я. (387)
+elwynn | ew_uprising | сдача ew_stormwind «Штормград»: ['Тюремщик Телвотер'] в 168 ярдах, на (20.4, 37.2) elwynn; ближе всего ew_stormwind «Штормград» 168 я. (387)
+elwynn | ew_bandanas | выдача ew_stormwind «Штормград»: ['Никова Раскол'] в 311 ярдах, на (32.9, 34.3) elwynn; ближе всего poly «Полигон: тренировочные манекены» 170 я. (388)
+elwynn | ew_bandanas | сдача ew_stormwind «Штормград»: ['Никова Раскол'] в 311 ярдах, на (32.9, 34.3) elwynn; ближе всего poly «Полигон: тренировочные манекены» 170 я. (388)
+elwynn | ew_riots | выдача ew_stormwind «Штормград»: ['Тюремщик Телвотер'] в 168 ярдах, на (20.4, 37.2) elwynn; ближе всего ew_stormwind «Штормград» 168 я. (391)
+elwynn | ew_riots | сдача ew_stormwind «Штормград»: ['Тюремщик Телвотер'] в 168 ярдах, на (20.4, 37.2) elwynn; ближе всего ew_stormwind «Штормград» 168 я. (391)
+redridge | rr_gnolls | сдача lakeshire «Приозерье»: ['Заместитель судьи Фелдон'] в 289 ярдах, на (30.7, 60.0) redridge; ближе всего bridge «Мост Безмолвия» 82 я. (244)
+redridge | rr_tools | выдача lakeshire «Приозерье»: ['Штейгер Ослоу'] в 182 ярдах, на (32.1, 48.6) redridge; ближе всего bridge «Мост Безмолвия» 92 я. (125)
+redridge | rr_tools | сдача lakeshire «Приозерье»: ['Штейгер Ослоу'] в 182 ярдах, на (32.1, 48.6) redridge; ближе всего bridge «Мост Безмолвия» 92 я. (125)
+redridge | rr_assess | выдача lakeshire «Приозерье»: ['Заместитель судьи Фелдон'] в 289 ярдах, на (30.7, 60.0) redridge; ближе всего bridge «Мост Безмолвия» 82 я. (246)
+redridge | rr_assess | сдача lakeshire «Приозерье»: ['Заместитель судьи Фелдон'] в 289 ярдах, на (30.7, 60.0) redridge; ближе всего bridge «Мост Безмолвия» 82 я. (246)
+redridge | rr_menace | выдача lakeshire «Приозерье»: ['Маршал Маррис'] в 210 ярдах, на (33.5, 49.0) redridge; ближе всего bridge «Мост Безмолвия» 90 я. (20)
+redridge | rr_menace | сдача lakeshire «Приозерье»: ['Маршал Маррис'] в 210 ярдах, на (33.5, 49.0) redridge; ближе всего bridge «Мост Безмолвия» 90 я. (20)
+redridge | rr_whelps | выдача lakeshire «Приозерье»: ['Вернер Осгуд'] в 150 ярдах, на (31.0, 47.3) redridge; ближе всего bridge «Мост Безмолвия» 117 я. (122)
+redridge | rr_whelps | сдача lakeshire «Приозерье»: ['Вернер Осгуд'] в 150 ярдах, на (31.0, 47.3) redridge; ближе всего bridge «Мост Безмолвия» 117 я. (122)
+redridge | rr_tharil | выдача lakeshire «Приозерье»: ['Маршал Маррис'] в 210 ярдах, на (33.5, 49.0) redridge; ближе всего bridge «Мост Безмолвия» 90 я. (19)
+redridge | rr_tharil | сдача lakeshire «Приозерье»: ['Маршал Маррис'] в 210 ярдах, на (33.5, 49.0) redridge; ближе всего bridge «Мост Безмолвия» 90 я. (19)
+redridge | rr_baying | выдача lakeshire «Приозерье»: ['Вернер Осгуд'] в 150 ярдах, на (31.0, 47.3) redridge; ближе всего bridge «Мост Безмолвия» 117 я. (124)
+redridge | rr_baying | сдача lakeshire «Приозерье»: ['Вернер Осгуд'] в 150 ярдах, на (31.0, 47.3) redridge; ближе всего bridge «Мост Безмолвия» 117 я. (124)
+redridge | rr_howler | выдача lakeshire «Приозерье»: ['Вернер Осгуд'] в 150 ярдах, на (31.0, 47.3) redridge; ближе всего bridge «Мост Безмолвия» 117 я. (126)
+redridge | rr_howler | сдача lakeshire «Приозерье»: ['Вернер Осгуд'] в 150 ярдах, на (31.0, 47.3) redridge; ближе всего bridge «Мост Безмолвия» 117 я. (126)
+redridge | rr_bridge | выдача lakeshire «Приозерье»: ['Штейгер Ослоу'] в 182 ярдах, на (32.1, 48.6) redridge; ближе всего bridge «Мост Безмолвия» 92 я. (89)
+redridge | rr_bridge | сдача lakeshire «Приозерье»: ['Штейгер Ослоу'] в 182 ярдах, на (32.1, 48.6) redridge; ближе всего bridge «Мост Безмолвия» 92 я. (89)
+redridge | rr_shadow | выдача lakeshire «Приозерье»: ['Маршал Маррис'] в 210 ярдах, на (33.5, 49.0) redridge; ближе всего bridge «Мост Безмолвия» 90 я. (115)
+redridge | rr_shadow | сдача lakeshire «Приозерье»: ['Маршал Маррис'] в 210 ярдах, на (33.5, 49.0) redridge; ближе всего bridge «Мост Безмолвия» 90 я. (115)
+redridge | rr_bellygrub | выдача herb «Лес травницы»: ['Марти Джанроз'] в 183 ярдах, на (21.9, 46.3) redridge; ближе всего lakeshire «Приозерье» 93 я. (34)
+redridge | rr_bellygrub | сдача herb «Лес травницы»: ['Марти Джанроз'] в 183 ярдах, на (21.9, 46.3) redridge; ближе всего lakeshire «Приозерье» 93 я. (34)
+redridge | rr_bounty | выдача lakeshire «Приозерье»: ['Стражник Хоув'] в 270 ярдах, на (31.5, 57.9) redridge; ближе всего bridge «Мост Безмолвия» 46 я. (128)
+redridge | rr_bounty | сдача lakeshire «Приозерье»: ['Стражник Хоув'] в 270 ярдах, на (31.5, 57.9) redridge; ближе всего bridge «Мост Безмолвия» 46 я. (128)
+redridge | rr_eye3 | сдача tower «Башня Илгалара»: ['объект Пустой кувшин'] в 343 ярдах, на (63.2, 49.8) redridge; ближе всего keep «Крепость Каменной Стражи» 96 я. (248)
+redridge | rr_hilary | выдача lakeshire «Приозерье»: ['Шоун'] в 193 ярдах, на (29.3, 53.6) redridge; ближе всего bridge «Мост Безмолвия» 72 я. (3741)
+redridge | rr_hilary | сдача lakeshire «Приозерье»: ['Хилари'] в 192 ярдах, на (29.2, 53.6) redridge; ближе всего bridge «Мост Безмолвия» 74 я. (3741)
+redridge | rr_keeshan | выдача orcs «Долина Ренда»: ['Капрал Кеешан'] в 1315 ярдах, на (28.4, 12.6) redridge; ближе всего cave «Пещеры Ретбана» 267 я. (219)
+redridge | rr_keeshan | сдача lakeshire «Приозерье»: ['Маршал Маррис'] в 210 ярдах, на (33.5, 49.0) redridge; ближе всего bridge «Мост Безмолвия» 90 я. (219)
+redridge | rr_lunch2 | сдача herb «Лес травницы»: ['Марти Джанроз'] в 183 ярдах, на (21.9, 46.3) redridge; ближе всего lakeshire «Приозерье» 93 я. (130)
+redridge | rr_lunch3 | выдача herb «Лес травницы»: ['Марти Джанроз'] в 183 ярдах, на (21.9, 46.3) redridge; ближе всего lakeshire «Приозерье» 93 я. (131)
+stranglethorn | st_analysis | сдача al_dalaran «Даларан»: ['Верховный маг Ансарем Руноплет'] в 309 ярдах, на (18.8, 78.5) alterac; ближе всего al_dalaran «Даларан» 309 я. (602)
+stranglethorn | st_anskey | выдача al_dalaran «Даларан»: ['Верховный маг Ансарем Руноплет'] в 309 ярдах, на (18.8, 78.5) alterac; ближе всего al_dalaran «Даларан» 309 я. (603)
+westfall | dungeon:deadmines | выдача deadm «Мёртвые копи»: ['Гриан Камнегрив'] в 760 ярдах, на (56.3, 47.5) westfall; ближе всего sentinel «Сторожевой холм» 16 я. (166)
+westfall | dungeon:deadmines | сдача deadm «Мёртвые копи»: ['Гриан Камнегрив'] в 760 ярдах, на (56.3, 47.5) westfall; ближе всего sentinel «Сторожевой холм» 16 я. (166)
+westfall | wf_pie | выдача furlbrow «Тыквенная ферма Хмуроброва»: ['Сальма Сальден'] в 316 ярдах, на (56.4, 30.5) westfall; ближе всего saldean «Ферма Сальдена» 175 я. (22)
+westfall | wf_pie | сдача furlbrow «Тыквенная ферма Хмуроброва»: ['Сальма Сальден'] в 316 ярдах, на (56.4, 30.5) westfall; ближе всего saldean «Ферма Сальдена» 175 я. (22)
+westfall | wf_heirloom | выдача furlbrow «Тыквенная ферма Хмуроброва»: ['Фермер Хмуробров'] в 350 ярдах, на (60.0, 19.4) westfall; ближе всего jansen «Владение Янсена» 88 я. (64)
+westfall | wf_heirloom | сдача furlbrow «Тыквенная ферма Хмуроброва»: ['Фермер Хмуробров'] в 350 ярдах, на (60.0, 19.4) westfall; ближе всего jansen «Владение Янсена» 88 я. (64)
+westfall | wf_killing | выдача saldean «Ферма Сальдена»: ['Фермер Сальден'] в 156 ярдах, на (56.0, 31.2) westfall; ближе всего saldean «Ферма Сальдена» 156 я. (9)
+westfall | wf_killing | сдача saldean «Ферма Сальдена»: ['Фермер Сальден'] в 156 ярдах, на (56.0, 31.2) westfall; ближе всего saldean «Ферма Сальдена» 156 я. (9)
+westfall | wf_stew2 | выдача saldean «Ферма Сальдена»: ['Сальма Сальден'] в 175 ярдах, на (56.4, 30.5) westfall; ближе всего saldean «Ферма Сальдена» 175 я. (38)
+westfall | wf_stew2 | сдача saldean «Ферма Сальдена»: ['Сальма Сальден'] в 175 ярдах, на (56.4, 30.5) westfall; ближе всего saldean «Ферма Сальдена» 175 я. (38)
+westfall | wf_sander4 | выдача furlbrow «Тыквенная ферма Хмуроброва»: ['объект Старый кувшин'] в 341 ярдах, на (40.6, 17.0) westfall; ближе всего jangolode «Рудник Янго» 225 я. (140)
+westfall | wf_sander4 | сдача furlbrow «Тыквенная ферма Хмуроброва»: ['объект Запертый сундук'] в 846 ярдах, на (26.0, 16.9) westfall; ближе всего jangolode «Рудник Янго» 633 я. (140)
+westfall | wf_memories | выдача moonbrook «Луноречье»: ['Чертополохх Дикий'] в 2683 ярдах, на (29.8, 22.9) elwynn; ближе всего poly «Полигон: тренировочные манекены» 194 я. (168)
+westfall | wf_memories | сдача moonbrook «Луноречье»: ['Чертополохх Дикий'] в 2683 ярдах, на (29.8, 22.9) elwynn; ближе всего poly «Полигон: тренировочные манекены» 194 я. (168)
+westfall | wf_brother | выдача moonbrook «Луноречье»: ['Чертополохх Дикий'] в 2683 ярдах, на (29.8, 22.9) elwynn; ближе всего poly «Полигон: тренировочные манекены» 194 я. (167)
+westfall | wf_brother | сдача moonbrook «Луноречье»: ['Чертополохх Дикий'] в 2683 ярдах, на (29.8, 22.9) elwynn; ближе всего poly «Полигон: тренировочные манекены» 194 я. (167)
+westfall | wf_shredder | выдача moonbrook «Луноречье»: ['Шони Молшунья'] в 2707 ярдах, на (25.9, 19.5) elwynn; ближе всего poly «Полигон: тренировочные манекены» 280 я. (2040)
+westfall | wf_shredder | сдача moonbrook «Луноречье»: ['Шони Молшунья'] в 2707 ярдах, на (25.9, 19.5) elwynn; ближе всего poly «Полигон: тренировочные манекены» 280 я. (2040)
+westfall | wf_blanchy | выдача furlbrow «Тыквенная ферма Хмуроброва»: ['Верна Хмуробров'] в 349 ярдах, на (59.9, 19.4) westfall; ближе всего jansen «Владение Янсена» 88 я. (151)
+westfall | wf_blanchy | сдача furlbrow «Тыквенная ферма Хмуроброва»: ['Верна Хмуробров'] в 349 ярдах, на (59.9, 19.4) westfall; ближе всего jansen «Владение Янсена» 88 я. (151)
+westfall | wf_sander2 | сдача jansen «Владение Янсена»: ['объект Разбитая бочка'] в 944 ярдах, на (40.5, 47.8) westfall; ближе всего beach «Золотое побережье» 369 я. (138)
+westfall | wf_sander3 | выдача jansen «Владение Янсена»: ['объект Разбитая бочка'] в 944 ярдах, на (40.5, 47.8) westfall; ближе всего beach «Золотое побережье» 369 я. (139)
+westfall | wf_sander3 | сдача furlbrow «Тыквенная ферма Хмуроброва»: ['объект Старый кувшин'] в 341 ярдах, на (40.6, 17.0) westfall; ближе всего jangolode «Рудник Янго» 225 я. (139)
+westfall | wf_stew1 | выдача furlbrow «Тыквенная ферма Хмуроброва»: ['Верна Хмуробров'] в 349 ярдах, на (59.9, 19.4) westfall; ближе всего jansen «Владение Янсена» 88 я. (36)
+westfall | wf_stew1 | сдача saldean «Ферма Сальдена»: ['Сальма Сальден'] в 175 ярдах, на (56.4, 30.5) westfall; ближе всего saldean «Ферма Сальдена» 175 я. (36)
+wetlands | wt_banners | выдача wt_dig «Раскопки Вельгара»: ['Капитан Крепкий Кулак'] в 1193 ярдах, на (9.9, 57.5) wetlands; ближе всего wt_inn «Гавань Менетилов» 49 я. (464)
+wetlands | wt_banners | сдача wt_dig «Раскопки Вельгара»: ['Капитан Крепкий Кулак'] в 1193 ярдах, на (9.9, 57.5) wetlands; ближе всего wt_inn «Гавань Менетилов» 49 я. (464)
+wetlands | wt_delivery | выдача wt_green «Зелёный Пояс»: ['Эйнар Камнехват'] в 300 ярдах, на (49.9, 39.4) wetlands; ближе всего wt_angerfang «Лагерь Злого Клыка» 244 я. (469)
+wetlands | wt_gambit | выдача wt_dig «Раскопки Вельгара»: ['Капитан Крепкий Кулак'] в 1193 ярдах, на (9.9, 57.5) wetlands; ближе всего wt_inn «Гавань Менетилов» 49 я. (465)
+wetlands | wt_gambit | сдача wt_dig «Раскопки Вельгара»: ['объект Катапульта Драконьей Пасти'] в 392 ярдах, на (47.5, 47.0) wetlands; ближе всего wt_angerfang «Лагерь Злого Клыка» 66 я. (465)
+wetlands | wt_gauntlet | сдача wt_algaz «Дун Альгаз»: ['Валстаг Сталезуб'] в 1782 ярдах, на (10.1, 56.9) wetlands; ближе всего wt_inn «Гавань Менетилов» 48 я. (455)
+wetlands | wt_goods1 | сдача wt_shore «Болота Синежабрых»: ['объект Поврежденный ящик'] в 320 ярдах, на (13.5, 41.4) wetlands; ближе всего wt_shore «Болота Синежабрых» 320 я. (281)
+wetlands | wt_goods2 | выдача wt_shore «Болота Синежабрых»: ['объект Поврежденный ящик'] в 320 ярдах, на (13.5, 41.4) wetlands; ближе всего wt_shore «Болота Синежабрых» 320 я. (284)
+wetlands | wt_goods2 | сдача wt_shore «Болота Синежабрых»: ['объект Запечатанная бочка'] в 279 ярдах, на (13.6, 38.2) wetlands; ближе всего wt_shore «Болота Синежабрых» 279 я. (284)
+wetlands | wt_goods3 | выдача wt_shore «Болота Синежабрых»: ['объект Запечатанная бочка'] в 279 ярдах, на (13.6, 38.2) wetlands; ближе всего wt_shore «Болота Синежабрых» 279 я. (285)
+wetlands | wt_goods3 | сдача wt_shore «Болота Синежабрых»: ['объект Полузакопанная бочка'] в 251 ярдах, на (13.9, 34.8) wetlands; ближе всего wt_shore «Болота Синежабрых» 251 я. (285)
+wetlands | wt_goods4 | выдача wt_shore «Болота Синежабрых»: ['объект Полузакопанная бочка'] в 251 ярдах, на (13.9, 34.8) wetlands; ближе всего wt_shore «Болота Синежабрых» 251 я. (286)
+wetlands | wt_nekrosh | выдача wt_nekrosh «Врата Драконьей Пасти»: ['объект Катапульта Драконьей Пасти'] в 1260 ярдах, на (47.5, 47.0) wetlands; ближе всего wt_angerfang «Лагерь Злого Клыка» 66 я. (474)
+wetlands | wt_nekrosh | сдача wt_dig «Раскопки Вельгара»: ['Капитан Крепкий Кулак'] в 1193 ярдах, на (9.9, 57.5) wetlands; ближе всего wt_inn «Гавань Менетилов» 49 я. (474)
+wetlands | wt_report | выдача wt_algaz «Дун Альгаз»: ['Валстаг Сталезуб'] в 1782 ярдах, на (10.1, 56.9) wetlands; ближе всего wt_inn «Гавань Менетилов» 48 я. (473)
+wetlands | wt_report | сдача wt_dig «Раскопки Вельгара»: ['Капитан Крепкий Кулак'] в 1193 ярдах, на (9.9, 57.5) wetlands; ближе всего wt_inn «Гавань Менетилов» 49 я. (473)
+wetlands | wt_team1 | выдача wt_inn «Гавань Менетилов»: ['Таррел Камнепряд'] в 162 ярдах, на (11.5, 52.2) wetlands; ближе всего wt_inn «Гавань Менетилов» 162 я. (305)
+wetlands | wt_team2 | сдача wt_inn «Гавань Менетилов»: ['Таррел Камнепряд'] в 162 ярдах, на (11.5, 52.2) wetlands; ближе всего wt_inn «Гавань Менетилов» 162 я. (306)
+
+## Место боя: дальше 400 ярдов от ближайшего существа с нужной целью
+
+alterac | al_baron | (523) Голова барона Вардуса: до al_ruins «Руины Альтерака» 674 ярдов; ближний (60.3, 43.1), рядом al_strahnbrad «Странбрад» 48 я.
+alterac | al_council | (537) Темный маг Недремлющего Аргуса: до al_ruins «Руины Альтерака» 581 ярдов; ближний (57.4, 46.2), рядом al_strahnbrad «Странбрад» 138 я.
+alterac | al_council | (537) Голова Нагаза: до al_ruins «Руины Альтерака» 706 ярдов; ближний (39.2, 14.3), рядом al_dandred «Овчарня Дандреда» 93 я.
+duskwood | cl_watch1 | (56) Скелет-воин: до dw_cemetery «Кладбище Вороньего Холма» 1625 ярдов; ближний (77.0, 70.1), рядом dw_tranquil «Безмятежное кладбище» 82 я.
+duskwood | cl_watch1 | (56) Маг-скелет: до dw_cemetery «Кладбище Вороньего Холма» 1617 ярдов; ближний (77.1, 68.0), рядом dw_tranquil «Безмятежное кладбище» 86 я.
+duskwood | cl_worgen1 | (173) Тенеткач Ночной Погибели: до dw_hollow «Лощина Ночной Погибели» 523 ярдов; ближний (66.0, 48.1), рядом dw_town «Темнолесье» 243 я.
+duskwood | cl_worgen2 | (221) Вестник Тьмы из стаи Ночной Погибели: до dw_hollow «Лощина Ночной Погибели» 486 ярдов; ближний (67.2, 49.7), рядом dw_town «Темнолесье» 215 я.
+duskwood | cl_worgen3 | (222) Ярый Клык Ночной Погибели: до dw_hollow «Лощина Ночной Погибели» 412 ярдов; ближний (73.4, 68.9), рядом dw_tranquil «Безмятежное кладбище» 180 я.
+duskwood | cl_worgen3 | (222) Нечистый ворген из стаи Ночной Погибели: до dw_hollow «Лощина Ночной Погибели» 504 ярдов; ближний (73.1, 75.6), рядом dw_orchard «Гниющий сад» 197 я.
+duskwood | cl_sven12 | (324) Слиток светостали: до wt_shore «Болота Синежабрых» 428 ярдов; ближний (19.2, 19.5), рядом wt_ships «Погибший Флот» 262 я.
+hillsbrad | hb_coast | (536) Волнолов из племени Порванного Плавника: до hb_estrand «Восточное побережье» 404 ярдов; ближний (49.4, 67.6), рядом hb_southshore «Южнобережье» 295 я.
+hillsbrad | hb_coast | (536) Оракул из племени Рваного Плавника: до hb_estrand «Восточное побережье» 438 ярдов; ближний (48.4, 66.5), рядом hb_southshore «Южнобережье» 279 я.
+hillsbrad | hb_ho | (562) Береговой охотник из клана Пронзающего Гребня: до hb_wstrand «Западное побережье» 535 ярдов; ближний (51.7, 66.1), рядом hb_southshore «Южнобережье» 260 я.
+hillsbrad | hb_ho | (562) Сирена из клана Пронзающего Гребня: до hb_wstrand «Западное побережье» 585 ярдов; ближний (53.2, 64.2), рядом hb_southshore «Южнобережье» 228 я.
+redridge | rr_assess | (246) Полукровка из стаи Красногорья: до rgnolls «Долина Галарделл» 890 ярдов; ближний (43.6, 71.1), рядом rlake «Озеро Безмолвия» 235 я.
+redridge | rr_assess | (246) Браконьер из стаи Красногорья: до rgnolls «Долина Галарделл» 879 ярдов; ближний (44.2, 71.1), рядом rlake «Озеро Безмолвия» 238 я.
+redridge | rr_baying | (124) Клык гнолла: до rgnolls «Долина Галарделл» 840 ярдов; ближний (40.7, 32.0), рядом sawmill «Лесопилка Альтера» 310 я.
+redridge | rr_baying | (124) Клык гнолла: до rgnolls «Долина Галарделл» 812 ярдов; ближний (41.8, 34.0), рядом sawmill «Лесопилка Альтера» 273 я.
+redridge | rr_howler | (126) Изувой: до rgnolls «Долина Галарделл» 1147 ярдов; ближний (27.7, 21.4), рядом cave «Пещеры Ретбана» 179 я.
+redridge | rr_bridge | (89) Железная заклёпка: до rgnolls «Долина Галарделл» 840 ярдов; ближний (40.7, 32.0), рядом sawmill «Лесопилка Альтера» 310 я.
+redridge | rr_bridge | (89) Железный шип: до rgnolls «Долина Галарделл» 1262 ярдов; ближний (22.4, 20.5), рядом cave «Пещеры Ретбана» 94 я.
+redridge | rr_fish | (127) Пятнистая рыба-луна: до rlake «Озеро Безмолвия» 844 ярдов; ближний (80.8, 58.5), рядом tower «Башня Илгалара» 158 я.
+redridge | rr_bounty | (128) Воитель из клана Черной горы: до orcs «Долина Ренда» 1252 ярдов; ближний (30.6, 15.5), рядом cave «Пещеры Ретбана» 276 я.
+stranglethorn | st_voodoo | (609) Огромное кольцо Чаки: до st_jubuwal «Руины Жубуваля» 402 ярдов; ближний (40.0, 58.2), рядом st_aboraz «Руины Абораза» 16 я.
+westfall | wf_patrol | (102) Лапа гнолла: до gnollcamp «Пыльные равнины» 1391 ярдов; ближний (57.2, 14.2), рядом jansen «Владение Янсена» 71 я.
+westfall | wf_patrol | (102) Лапа гнолла: до gnollcamp «Пыльные равнины» 1385 ярдов; ближний (30.3, 49.7), рядом beach «Золотое побережье» 65 я.
+westfall | wf_stew2 | (38) Глаз мурлока: до beach «Золотое побережье» 720 ярдов; ближний (33.9, 16.7), рядом jangolode «Рудник Янго» 386 я.
+westfall | wf_coast1 | (152) Мурлок-береговик: до beach «Золотое побережье» 720 ярдов; ближний (33.9, 16.7), рядом jangolode «Рудник Янго» 386 я.
+westfall | wf_brother | (167) Амулет Чертополоха: до moonbrook «Луноречье» 387 ярдов; ближний (42.2, 82.6), рядом dagger «Холмы Разбойничьих Кинжалов» 198 я.
+wetlands | wt_giant | (471) Шкура гигантского кроколиска: до wt_croc «Чёрная трясина» 557 ярдов; ближний (17.6, 29.1), рядом wt_ships «Погибший Флот» 187 я.
+wetlands | wt_grim | (304) Ухо Балгараса: до wt_dunmodr «Дун Модр» 640 ярдов; ближний (62.5, 28.4), рядом wt_green «Зелёный Пояс» 328 я.
+wetlands | wt_nekrosh | (474) Голова Некроша: до wt_nekrosh «Врата Драконьей Пасти» 960 ярдов; ближний (53.5, 54.7), рядом wt_angerfang «Лагерь Злого Клыка» 390 я.
+
+## Цели, отличающиеся от базы
+
+alterac | al_contract | (522) у нас [('collect', 'al_shadowy', 1, 'Контракт убийцы')] / база [] | Bring the Assassin's Contract to Magistrate Maleb in Southshore.
+alterac | al_letter | (511) у нас [('collect', 'al_spy', 1, 'Хитро зашифрованное письмо')] / база [] | Bring the Encrypted Letter to Loremaster Dibbs in Southshore.
+alterac | al_plans | (510) у нас [('collect', 'al_sentry', 1, 'Зловещие планы')] / база [] | Bring the Foreboding Plans to Magistrate Maleb in Southshore.
+arathi | ar_attack | (696) у нас [('gather', None, 3, 'Вещи Трелана')] / база [('item', 4530, 1, "Trelane's Phylactery"), ('item', 4531, 1, "Trelane's Orb"), ('item', 4532, 1, "Trelane's Ember Agate")] | Find Trelane's Phylactery, Trelane's Orb, and Trelane's Ember Agate, and return them to Skuerto at Refuge Pointe.
+arathi | ar_stones | (651) у нас [('gather', None, 3, 'Ключ связывающего камня')] / база [('item', 4483, 1, 'Burning Key'), ('item', 4484, 1, 'Cresting Key'), ('item', 4485, 1, 'Thundering Key')] | Gather the Burning Key, the Cresting Key and the Thundering Key from the Stone of West Binding, the Stone of East Binding and the Stone of Outer Binding.$B$BBring them to
+arathi | ar_salvage | (662) у нас [('gather', None, 4, 'Бумаги затонувших кораблей')] / база [('item', 4487, 1, "Maiden's Folly Charts"), ('item', 4489, 1, "Maiden's Folly Log"), ('item', 4488, 1, 'Spirit of Silverpine Charts'), ('item', 4490, 1, 'Spirit of Silverpine Log')] | First Mate Nilzlix wants you to retrieve the Charts and Logs from the Maiden's Folly and the Spirit of Silverpine.
+badlands | bl_necklace | (2198) у нас [('collect', 'bl_rockchewer', 1, 'Поврежденное ожерелье')] / база [] | Search for the original creator of the shattered necklace to learn of its potential value.
+dun-morogh | dun_refugee | (3361) у нас [('gather', None, 3, 'Вещи Феликса')] / база [('item', 10438, 1, "Felix's Box"), ('item', 16313, 1, "Felix's Chest"), ('item', 16314, 1, "Felix's Bucket of Bolts")] | Bring Felix's Box, Felix's Chest and Felix's Bucket of Bolts to Felix Whindlebolt in Anvilmar.
+dun-morogh | dun_ribs | (384) у нас [('collect', 'dun_crag', 6, 'Ребро скального вепря')] / база [('item', 2886, 6, 'Crag Boar Rib'), ('item', 2894, 1, 'Rhapsody Malt')] | Ragnar Thunderbrew in Kharanos wants 6 Crag Boar Ribs and a mug of Rhapsody Malt.
+dun-morogh | dun_hold | (287) у нас [('kill', 'dun_hunter', 5, 'Охотник за головами из племени Мерзлогривов'), ('gather', None, 1, 'Разведка форта Мерзлогривов')] / база [('kill', 1123, 5, 'Охотник за головами из племени Мерзлогривов')] | Explore Frostmane Hold, and kill 5 Frostmane Headhunters for Senir Whitebeard in Kharanos.
+duskwood | cl_kabobs | (90) у нас [('collect', 'blackRavager', 10, 'Постное волчье мясо')] / база [('item', 1015, 10, 'Lean Wolf Flank'), ('item', 2665, 1, 'Stormwind Seasoning Herbs')] | Gather 10 Lean Wolf Flanks and Stormwind Seasoning Herbs and return to Chef Grual in Darkshire.
+duskwood | cl_stars1 | (174) у нас [] / база [('item', 4371, 1, 'Bronze Tube')] | Viktori Prism'Antras of Darkshire wants you to bring him a bronze tube.
+elwynn | garrick | (6) у нас [] / база [('item', 182, 1, "Garrick's Head")] | Kill Garrick Padfoot and bring his head to Deputy Willem at Northshire Abbey.
+elwynn | goldtooth | (87) у нас [] / база [('item', 981, 1, "Bernice's Necklace")] | Bring Bernice's Necklace to "Auntie" Bernice Stonefield at the Stonefield Farm.
+elwynn | fargo | (62) у нас [('gather', None, 1, 'Разведка рудника')] / база [] | Explore the Fargodeep Mine, then return to Marshal Dughan in Goldshire.
+elwynn | gold_dust | (47) у нас [('collect', 'koboldTunneler', 5, 'Золотая пыль'), ('collect', 'koboldMiner', 5, 'Золотая пыль')] / база [('item', 773, 10, 'Gold Dust')] | Bring 10 Gold Dust to Remy "Two Times" in Goldshire.  Gold Dust is gathered from Kobolds in Elwynn Forest.
+elwynn | jasper | (76) у нас [('gather', None, 1, 'Разведка шахты')] / база [] | Explore the Jasperlode Mine, then report back to Marshal Dughan in Goldshire.
+elwynn | princess | (88) у нас [] / база [('item', 1006, 1, 'Brass Collar')] | Kill Princess, grab her collar, then bring it back to Ma Stonefield at the Stonefield Farm.
+elwynn | gnolls | (11) у нас [('collect', 'riverpawRunt', 4, 'Раскрашенные поручи гнолла'), ('collect', 'riverpawOutrunner', 4, 'Раскрашенные поручи гнолла')] / база [('item', 782, 8, 'Painted Gnoll Armband')] | Bring 8 Painted Gnoll Armbands to Deputy Rainer at the Barracks.
+elwynn | manhunt | (147) у нас [] / база [('item', 2239, 1, "The Collector's Ring")] | Find and kill "the Collector"  then return to Marshal Dughan with The Collector's Ring.
+elwynn | hogger | (176) у нас [] / база [('item', 1931, 1, 'Huge Gnoll Claw')] | Slay the gnoll Hogger and bring his Huge Gnoll Claw to Marshal Dughan.
+elwynn | ef_bundle | (5545) у нас [] / база [('item', 13872, 8, 'Bundle of Wood')] | Bring 8 Bundles of Wood to Raelen at the Eastvale Logging Camp.
+elwynn | cl_stalvan8 | (75) у нас [] / база [('item', 921, 1, 'A Faded Journal Page')] | Marshal Haggard wants you to check the chest upstairs for the Faded Journal Page.
+elwynn | ef_milly2 | (3904) у нас [('gather', None, 4, 'Ящик винограда')] / база [('item', 11119, 8, "Milly's Harvest")] | Bring 8 crates of Milly's Harvest to Milly Osworth at Northshire Abbey.
+elwynn | lost_guards | (37) у нас [('gather', None, 1, 'Следы стражников')] / база [] | Guard Thomas wants you to travel north up the river and search for the two lost guards, Rolf and Malakai.
+elwynn | rolf | (45) у нас [('gather', None, 1, 'Медальоны Рольфа и Малакаи')] / база [] | Search the murloc village for Rolf, or signs of his death.
+hillsbrad | hb_turtle | (555) у нас [('collect', 'hb_snapjaw', 10, 'Черепашье мясо')] / база [('item', 3712, 10, 'Turtle Meat'), ('item', 3713, 1, 'Soothing Spices')] | Bring 10 pieces of Turtle Meat and some Soothing Spices to Chef Jessen in Southshore.
+loch-modan | lm_bingles | (2038) у нас [('gather', None, 4, 'Инструмент Бинглза')] / база [('item', 7343, 1, "Bingles' Wrench"), ('item', 7345, 1, "Bingles' Screwdriver"), ('item', 7346, 1, "Bingles' Hammer"), ('item', 7376, 1, "Bingles' Blastencapper")] | Find and return Bingles' supplies:$B$BBingles' Wrench, Bingles' Screwdriver, Bingles' Hammer, and Bingles' Blastencapper.
+redridge | rr_poach | (150) у нас [('collect', 'murlocFlesheater', 4, 'Плавник мурлока'), ('collect', 'murlocTidecaller', 4, 'Плавник мурлока')] / база [('item', 1468, 8, 'Murloc Fin')] | Bring 8 Murloc Fins to Dockmaster Baren in Lakeshire.
+redridge | rr_fangore | (180) у нас [] / база [('item', 3632, 1, "Fangore's Paw")] | Kill Lieutenant Fangore and return to Magistrate Solomon in Lakeshire with his paw.
+redridge | rr_tharil | (19) у нас [] / база [('item', 1260, 1, "Tharil'zun's Head")] | Bring Tharil'zun's Head to Marshal Marris in Redridge.
+redridge | rr_morganth | (249) у нас [] / база [('item', 3617, 1, 'Pendant of Shadow')] | Defeat Morganth.$B$BBring his Pendant of Shadow to Theocritus at the Tower of Azora in Elwynn Forest.
+redridge | rr_hilary | (3741) у нас [] / база [('item', 10958, 1, "Hilary's Necklace")] | Find Hilary's Necklace, and return it to Hilary in Lakeshire.
+stranglethorn | st_tablets | (207) у нас [('gather', None, 4, 'Предание троллей')] / база [('item', 2005, 1, 'The First Troll Legend'), ('item', 2006, 1, 'The Second Troll Legend'), ('item', 2007, 1, 'The Third Troll Legend'), ('item', 2008, 1, 'The Fourth Troll Legend')] | Find the 4 tablets and bring their legends back to Brother Nimetz.
+stranglethorn | st_buccaneers4 | (604) у нас [('kill', 'st_swash', 10, 'Висельник из шайки Кровавого Паруса'), ('gather', None, 2, 'Бумаги Кровавого Паруса')] / база [('kill', 1563, 10, 'Висельник из шайки Кровавого Паруса'), ('item', 3920, 1, 'Bloodsail Charts'), ('item', 3921, 1, 'Bloodsail Orders')] | Fleet Master Seahorn in Booty Bay wants you to kill 10 Bloodsail Swashbucklers and bring back the Bloodsail Charts and the Bloodsail Orders.
+stranglethorn | st_fever2 | (348) у нас [] / база [('item', 2797, 1, 'Heart of Mokk')] | Seek out Witch Doctor Unbagwa and have him summon Mokk the Savage.  Bring the Heart of Mokk to Fin Fizracket.
+westfall | dungeon:deadmines | (166) у нас [] / база [('item', 3637, 1, 'Head of VanCleef')] | Kill Edwin VanCleef and bring his head to Gryan Stoutmantle.
+westfall | wf_patrol | (102) у нас [('collect', 'riverpawGnoll', 4, 'Лапа гнолла'), ('collect', 'riverpawMiner', 4, 'Лапа гнолла')] / база [('item', 725, 8, 'Gnoll Paw')] | Bring 8 Gnoll Paws to Captain Danuvin on Sentinel Hill.
+westfall | wf_sander4 | (140) у нас [('gather', None, 1, 'Сундук капитана Сандерса')] / база [] | Locate Captain Sanders' chest and open it for your reward.
+westfall | wf_coast2 | (104) у нас [] / база [('item', 3636, 1, 'Scale of Old Murk-Eye')] | Bring a scale of Old Murk-Eye to Captain Grayson at the Westfall Lighthouse.
+westfall | wf_blanchy | (151) у нас [('gather', None, 4, 'Горсть овса')] / база [('item', 1528, 8, 'Handful of Oats')] | Verna Furlbrow in Westfall wants you to bring her 8 Handfuls of Oats.
+wetlands | wt_gambit | (465) у нас [('gather', None, 3, 'Подожжённая катапульта')] / база [] | Destroy the Dragonmaw catapults.
+wetlands | wt_ironwar | (303) у нас [('kill', 'wt_diron', 15, 'Дворф из клана Черного Железа'), ('kill', 'wt_tunneler', 5, 'Проходчик из клана Черного Железа'), ('kill', 'wt_saboteur', 5, 'Саботажник из клана Черного Железа')] / база [('kill', 1051, 15, 'Дворф из клана Черного Железа'), ('kill', 1053, 5, 'Проходчик из клана Черного Железа'), ('kill', 1052, 5, 'Саботажник из клана Черного Железа'), ('kill', 1054, 5, 'Подрывник из клана Черного Железа')] | Motley Garmason at Dun Modr wants you to kill 15 Dark Iron Dwarves,  5 Dark Iron Tunnelers, 5 Dark Iron Saboteurs and 5 Dark Iron Demolitionists.
+wetlands | wt_past | (299) у нас [('gather', None, 4, 'Обломок скрижали')] / база [('item', 2658, 1, 'Ados Fragment'), ('item', 2659, 1, 'Modr Fragment'), ('item', 2660, 1, 'Golm Fragment'), ('item', 2661, 1, 'Neru Fragment')] | Prospector Whelgar wants you to scour the excavation site in search of the 4 missing tablet fragments: Ados, Modr, Golm and Neru.
+
+## Убить / собрать
+
+redridge | rr_whelps | (122) у нас [('kill', 'whelp', 6, 'Детеныш черного дракона')] / база [('item', 1221, 6, 'Underbelly Whelp Scale')]
+redridge | rr_baying | (124) у нас [('collect', 'redridgeBrute', 10, 'Клык гнолла'), ('collect', 'redridgeMystic', 8, 'Клык гнолла')] / база [('kill', 426, 10, 'Громила из стаи Красногорья'), ('kill', 430, 8, 'Мистик из стаи Красногорья')]
+redridge | rr_howler | (126) у нас [('kill', 'yowler', 1, 'Изувой')] / база [('item', 3614, 1, "Yowler's Paw")]
+redridge | rr_gath | (169) у нас [('kill', 'gathIlzogg', 1, 'Гат’Илзогг')] / база [('item', 3633, 1, "Head of Gath'Ilzogg")]
+wetlands | wt_ironwar | (303) у нас [('kill', 'wt_diron', 15, 'Дворф из клана Черного Железа'), ('kill', 'wt_tunneler', 5, 'Проходчик из клана Черного Железа'), ('kill', 'wt_saboteur', 5, 'Саботажник из клана Черного Железа')] / база [('kill', 1051, 15, 'Дворф из клана Черного Железа'), ('kill', 1053, 5, 'Проходчик из клана Черного Железа'), ('kill', 1052, 5, 'Саботажник из клана Черного Железа'), ('kill', 1054, 5, 'Подрывник из клана Черного Железа')]
+
+## Цепочки
+
+alterac | al_council | (537) нужно в базе [525] ['нет в игре'] / у нас ['511']
+duskwood | cl_sven11 | (321) нужно в базе [270] ['нет в игре'] / у нас ['323']
+duskwood | cl_sven14 | (325) нужно в базе [322] ['нет в игре'] / у нас ['324']
+elwynn | cl_stalvan7 | (74) нужно в базе [72] ['нет в игре'] / у нас ['69']
+loch-modan | lm_resupply | (273) нужно в базе [302] ['нет в игре'] / у нас ['298']
+stranglethorn | st_fever1 | (349) нужно в базе [348] ['st_fever2'] / у нас []
+stranglethorn | st_fever2 | (348) нужно в базе [] [] / у нас ['349']
+westfall | db3 | (142) нужно в базе [141] ['нет в игре'] / у нас ['132']
+wetlands | wt_paws | (276) нужно в базе [] [] / у нас ['463']
+
+## Групповые и одиночные
+
+arathi | ar_enchant | (695) size 1 / Type 1 «Чары ученика»
+badlands | bl_hope2 | (721) size 1 / Type 81 «Предвестник надежды»
+badlands | bl_pearls | (705) size 1 / Type 1 «В поисках жемчуга»
+dun-morogh | dun_stash | (312) size 3 / Type 0 «Ограбление тайника Тундры Макгранна»
+duskwood | cl_watch1 | (56) size 3 / Type 0 «Ночной Дозор · 1»
+duskwood | cl_watch2 | (57) size 3 / Type 0 «Ночной Дозор · 2»
+duskwood | cl_watch3 | (58) size 3 / Type 0 «Ночной Дозор · 3»
+duskwood | cl_totem | (101) size 3 / Type 0 «Тотем наказания»
+duskwood | cl_emb7 | (156) size 3 / Type 0 «Сбор цветков гнили»
+duskwood | cl_emb9 | (133) size 3 / Type 0 «Фигурка вурдалака»
+duskwood | cl_stalvan13 | (98) size 5 / Type 0 «Легенда о Сталване · 13»
+duskwood | cl_worgen1 | (173) size 3 / Type 0 «Воргены в лесу · 1»
+duskwood | cl_worgen2 | (221) size 3 / Type 0 «Воргены в лесу · 2»
+duskwood | cl_worgen3 | (222) size 3 / Type 0 «Воргены в лесу · 3»
+duskwood | cl_sven8 | (323) size 3 / Type 0 «Доказательство силы»
+duskwood | cl_stars3 | (177) size 3 / Type 0 «Взгляни на звёзды · 3»
+duskwood | cl_stars4 | (181) size 3 / Type 0 «Взгляни на звёзды · 4»
+duskwood | cl_sven12 | (324) size 3 / Type 0 «Утерянные слитки»
+elwynn | garrick | (6) size 3 / Type 0 «Награда за голову Гаррика Тихокрада»
+elwynn | goldtooth | (87) size 3 / Type 0 «Фикс»
+elwynn | princess | (88) size 3 / Type 0 «Принцесса должна умереть!»
+elwynn | manhunt | (147) size 3 / Type 0 «Охота на человека»
+loch-modan | lm_sooty2 | (531) size 1 / Type 1 «Месть Вайрины»
+redridge | rr_fangore | (180) size 3 / Type 0 «Разыскивается: лейтенант Фангор»
+redridge | rr_howler | (126) size 3 / Type 0 «Вой в холмах»
+redridge | rr_eye3 | (248) size 1 / Type 1 «Пронизывающий взор»
+stranglethorn | st_tides | (611) size 1 / Type 1 «Проклятье приливов»
+stranglethorn | st_fever2 | (348) size 3 / Type 0 «Лихорадка Тернистой долины»
+westfall | dungeon:deadmines | (166) size None / Type 81 «None»
+westfall | wf_coast2 | (104) size 3 / Type 0 «Опасность на побережье»
+westfall | db4 | (155) size 3 / Type 0 «Братство Справедливости · 4»
+wetlands | wt_thandol1 | (631) size 1 / Type 1 «Мост Тандола»
+
+## Имена выдающих
+
+dun-morogh | dun_rivals2 | npc «Бочка в подвале Громоварни» / выдает ['объект Неохраняемая бочка Громового эля'] (311)
+duskwood | cl_emb1 | npc «мадам Ева» / выдает ['Илана Карвин'] (165)
+duskwood | cl_sven14 | npc «Глорин Стальной Лоб» / выдает ['Гриманд Элмор'] (325)
+elwynn | wolves | npc «Иган Шкуродер» / выдает ['Иган Меховщик'] (33)
+elwynn | necklace | npc «тётушка Бернис» / выдает ['"Тетушка" Бернис Стоунфилд'] (85)
+elwynn | hogger | npc «объявление о розыске» / выдает ['объект Плакат "Разыскивается"', 'объект Плакат "Разыскивается"'] (176)
+elwynn | back_billy | npc «тётушка Бернис» / выдает ['"Тетушка" Бернис Стоунфилд'] (84)
+elwynn | cl_stalvan7 | npc «трактирщик Фарли» / выдает ['объект Запечатанный ящик'] (74)
+elwynn | ef_rest | npc «Фальхан Изенстрайдер» / выдает ['Фальхан Изенброд'] (2158)
+elwynn | rolf | npc «объеденное тело стража» / выдает ['объект Обглоданный труп'] (45)
+redridge | rr_fangore | npc «маршал Маррис» / выдает ['объект Разыскивается: лейтенант Фангор'] (180)
+redridge | rr_morganth | npc «судья Соломон» / выдает ['Теокрит', 'объект Статуя старого льва'] (249)
+redridge | rr_gath | npc «объявление о розыске» / выдает ["объект Разыскивается: Гат'Илзогг"] (169)
+redridge | rr_bellygrub | npc «Марти Джейнроуз» / выдает ['Марти Джанроз'] (34)
+redridge | rr_bounty | npc «стражник Хоу» / выдает ['Стражник Хоув'] (128)
+redridge | rr_hilary | npc «Шон» / выдает ['Шоун'] (3741)
+redridge | rr_keeshan | npc «капрал Кишан» / выдает ['Капрал Кеешан'] (219)
+stranglethorn | st_key | npc «Записи букмекера Герода» / выдает ['объект Записи букмекера Ирода'] (328)
+westfall | wf_pie | npc «Верна Хмуробров» / выдает ['Сальма Сальден'] (22)
+westfall | wf_sander4 | npc «карта Сандера» / выдает ['объект Старый кувшин'] (140)
+westfall | db4 | npc «Гриан Камнегрив» / выдает ['Предатель Братства Справедливости'] (155)
+westfall | wf_silk | npc «разведчица Риэль» / выдает ['Разведчица Риэла'] (214)
+westfall | wf_sander2 | npc «обломки «Морской девы»» / выдает ['объект Сундучок капитана'] (138)
+westfall | wf_sander3 | npc «Верна Хмуробров» / выдает ['объект Разбитая бочка'] (139)
+wetlands | wt_paleth | npc «сейф на «Отважном»» / выдает ['объект Запертый сейф храбреца'] (292)
+wetlands | wt_thandol2 | npc «останки Эбенезера Ржавозамка» / выдает ['объект Труп Эбенезера Ржавый Засов'] (632)
+
+## Названия заданий
+
+duskwood | cl_watch1 | «Ночной Дозор · 1» / база «Ночной Дозор» (56)
+duskwood | cl_watch2 | «Ночной Дозор · 2» / база «Ночной Дозор» (57)
+duskwood | cl_watch3 | «Ночной Дозор · 3» / база «Ночной Дозор» (58)
+duskwood | cl_stalvan13 | «Легенда о Сталване · 13» / база «Легенда о Сталване» (98)
+duskwood | cl_worgen1 | «Воргены в лесу · 1» / база «Воргены в лесу» (173)
+duskwood | cl_worgen2 | «Воргены в лесу · 2» / база «Воргены в лесу» (221)
+duskwood | cl_worgen3 | «Воргены в лесу · 3» / база «Воргены в лесу» (222)
+duskwood | cl_stars3 | «Взгляни на звёзды · 3» / база «Взгляни на звезды» (177)
+duskwood | cl_stars4 | «Взгляни на звёзды · 4» / база «Взгляни на звезды» (181)
+duskwood | cl_stalvan1 | «Легенда о Сталване · 1» / база «Легенда о Сталване» (66)
+duskwood | cl_stalvan10 | «Легенда о Сталване · 10» / база «Легенда о Сталване» (79)
+duskwood | cl_stalvan11 | «Легенда о Сталване · 11» / база «Легенда о Сталване» (80)
+duskwood | cl_stalvan12 | «Легенда о Сталване · 12» / база «Легенда о Сталване» (97)
+duskwood | cl_stars1 | «Взгляни на звёзды · 1» / база «Взгляни на звезды» (174)
+duskwood | cl_stars2 | «Взгляни на звёзды · 2» / база «Взгляни на звезды» (175)
+duskwood | cl_worgen4 | «Воргены в лесу · 4» / база «Воргены в лесу» (223)
+elwynn | ef_eagan | «Иган Шкуродер» / база «Иган Меховщик» (5261)
+elwynn | cl_stalvan4 | «Легенда о Сталване · 4» / база «Легенда о Сталване» (69)
+elwynn | cl_stalvan7 | «Легенда о Сталване · 7» / база «Легенда о Сталване» (74)
+elwynn | cl_stalvan8 | «Легенда о Сталване · 8» / база «Легенда о Сталване» (75)
+elwynn | cl_stalvan9 | «Легенда о Сталване · 9» / база «Легенда о Сталване» (78)
+loch-modan | lm_sausages | «Телсамарские кровяные колбаски» / база «Телcамарские кровяные колбаски» (418)
+redridge | rr_messenger5 | «Гонец в Темнолесье · 1» / база «Гонец в Темнолесье» (145)
+redridge | rr_messenger6 | «Гонец в Темнолесье · 2» / база «Гонец в Темнолесье» (146)
+westfall | dungeon:deadmines | «None» / база «Братство Справедливости» (166)
+westfall | wf_militia1 | «Народное ополчение · 1» / база «Народное ополчение» (12)
+westfall | wf_stew2 | «Похлебка Западного Края · 2» / база «Похлебка Западного Края» (38)
+westfall | wf_militia2 | «Народное ополчение · 2» / база «Народное ополчение» (13)
+westfall | wf_sander4 | «Спрятанное сокровище капитана Сандерса · 4» / база «Спрятанное сокровище капитана Сандерса» (140)
+westfall | db3 | «Братство Справедливости · 3» / база «Братство Справедливости» (142)
+westfall | db4 | «Братство Справедливости · 4» / база «Братство Справедливости» (155)
+westfall | wf_militia3 | «Народное ополчение · 3» / база «Народное ополчение» (14)
+westfall | cl_stalvan2 | «Легенда о Сталване · 2» / база «Легенда о Сталване» (67)
+westfall | cl_stalvan3 | «Легенда о Сталване · 3» / база «Легенда о Сталване» (68)
+westfall | db1 | «Братство Справедливости · 1» / база «Братство Справедливости» (65)
+westfall | db2 | «Братство Справедливости · 2» / база «Братство Справедливости» (132)
+westfall | rr_messenger3 | «Гонец в Западный край · 1» / база «Гонец в Западный Край» (143)
+westfall | rr_messenger4 | «Гонец в Западный Край · 2» / база «Гонец в Западный Край» (144)
+westfall | wf_sander1 | «Спрятанное сокровище капитана Сандерса · 1» / база «Спрятанное сокровище капитана Сандерса» (136)
+westfall | wf_sander2 | «Спрятанное сокровище капитана Сандерса · 2» / база «Спрятанное сокровище капитана Сандерса» (138)
+westfall | wf_sander3 | «Спрятанное сокровище капитана Сандерса · 3» / база «Спрятанное сокровище капитана Сандерса» (139)
+westfall | wf_stew1 | «Похлёбка Западного края · 1» / база «Похлебка Западного Края» (36)
+
+## Имена мест
+
+badlands | bl_uldaman | «Раскопки Ульдамана» / клиент «Терраса Творца» (The Maker's Terrace, 1897)
+dun-morogh | dun_icebeard | «Пещера Ледоборода» / клиент «Долина Промозглого Ветра» (Chill Breeze Valley, 801)
+dun-morogh | dun_northpost | «Застава у Северных врат» / клиент «Форт у северных ворот» (North Gate Outpost, 808)
+dun-morogh | dun_southpost | «Застава у Южных врат» / клиент «Форт у Южных ворот» (South Gate Outpost, 806)
+elwynn | maclure | «Виноградники Маклюра» / клиент «Виноградники Маклура» (The Maclure Vineyards, 64)
+loch-modan | lm_thelsamar | «Телсамар» / клиент «Телcамар» (Thelsamar, 144)
+loch-modan | lm_tower | «Южная сторожевая башня» / клиент «Долина Королей» (Valley of Kings, 924)
+loch-modan | lm_troggs | «Долина Камнедробов» / клиент «Долина Каменных Обломков» (Stonesplinter Valley, 923)
+loch-modan | lm_sooty | «Берлога Черношкура» / клиент «Хребет Седых Лап» (Grizzlepaw Ridge, 936)
+loch-modan | lm_eshore | «Восточный берег озера» / клиент «Озеро Лок» (The Loch, 556)
+redridge | keep | «Крепость Каменной Стражи» / клиент «Водопад Каменной Стражи» (Stonewatch, 70)
+wetlands | wt_inn | «Гавань Менетилов» / клиент «Гавань Менетил» (Menethil Harbor, 150)
+
+## Координаты мест против game_tele (слабый источник)
+
+arathi | ar_witherbark | «Деревня Сухокожих» (64.5,71.6) от game_tele (72.1, 64.3) 325 ярдов
+badlands | bl_lethlor | «Долина Летлор» (80.5,37) от game_tele (80.9, 51.4) 240 ярдов
+dun-morogh | dun_icebeard | «Пещера Ледоборода» (38.5,54.0) от game_tele (34.7, 51.5) 205 ярдов
+dun-morogh | dun_shimmer | «Мерцающий хребет» (41.6,36.0) от game_tele (41.0, 43.8) 259 ярдов
+dun-morogh | dun_gnomeregan | «Гномреган» (25.6,40.2) от game_tele (17.8, 39.2) 386 ярдов
+elwynn | fedge | «Лесная опушка» (27,86) от game_tele (20.8, 76.1) 314 ярдов
+hillsbrad | hb_wstrand | «Западное побережье» (35,67) от game_tele (24.7, 69.1) 333 ярдов
+loch-modan | lm_eshore | «Восточный берег озера» (59.8,27) от game_tele (54.0, 43.6) 345 ярдов
+redridge | rlake | «Озеро Безмолвия» (42,55) от game_tele (32.7, 53.9) 202 ярдов
+stranglethorn | st_vilereef | «Коварный риф» (21.4,23) от game_tele (26.2, 23.4) 304 ярдов
+stranglethorn | st_baliamah | «Руины Балиа'ма» (42.8,34.4) от game_tele (46.0, 32.5) 220 ярдов
+stranglethorn | st_arena | «Арена Гурубаши» (30.6,45.4) от game_tele (32.8, 49.6) 226 ярдов
+stranglethorn | st_bloodsail | «Лагерь Кровавого Паруса» (27.4,69.4) от game_tele (24.2, 54.1) 682 ярдов
+wetlands | wt_green | «Зелёный Пояс» (57,37) от game_tele (65.1, 44.4) 393 ярдов
+wetlands | wt_nekrosh | «Врата Драконьей Пасти» (76,63) от game_tele (79.0, 47.4) 448 ярдов
+
+## Места без поля area
+
+alterac | al_foothills | «Альтеракские предгорья» область с тем же именем: []; ближайшая точка клиента Мельница Таррен 286 я.
+alterac | al_hillsbrad | «Дорога в Предгорья Хилсбрада» область с тем же именем: []; ближайшая точка клиента Мельница Таррен 245 я.
+arathi | ar_tower | «Башня Аратора» область с тем же именем: [('325', '0')]; ближайшая точка клиента Башня Аратора 63 я.
+arathi | ar_crystal | «Кристаллы Мизраэли» область с тем же именем: []; ближайшая точка клиента Павший Молот 444 я.
+arathi | ar_quae | «Лагерь Кви и Кинелори» область с тем же именем: []; ближайшая точка клиента Опорный пункт 530 я.
+arathi | ar_cave | «Пещера у бухты Фальдира» область с тем же именем: []; ближайшая точка клиента Дун Модр 618 я.
+arathi | ar_reef | «Подводный риф» область с тем же именем: [('328', '0')]; ближайшая точка клиента Башня Аратора 489 я.
+badlands | bl_pass | «Перевал в Лок Модан» область с тем же именем: []; ближайшая точка клиента Ульдаман 143 я.
+badlands | bl_ryedol | «Лагерь Ржанеца» область с тем же именем: []; ближайшая точка клиента Крепость Ангор 334 я.
+badlands | bl_seal | «Печать Земли» область с тем же именем: []; ближайшая точка клиента Крепость Ангор 1002 я.
+badlands | bl_theldurin | «Стоянка Тельдарина» область с тем же именем: []; ближайшая точка клиента Скользкая скала 587 я.
+dun-morogh | dun_coldridge | «Холодная долина» область с тем же именем: [('132', '0')]; ближайшая точка клиента Старая Наковальня 105 я.
+dun-morogh | dun_anvilmar | «Старая Наковальня» область с тем же именем: [('77', '0')]; ближайшая точка клиента Старая Наковальня 44 я.
+dun-morogh | dun_valleywest | «Стоянка Талина» область с тем же именем: []; ближайшая точка клиента Старая Наковальня 317 я.
+dun-morogh | dun_grelin | «Стоянка Грелина» область с тем же именем: []; ближайшая точка клиента Старая Наковальня 295 я.
+dun-morogh | dun_wolves | «Южный склон долины» область с тем же именем: []; ближайшая точка клиента Старая Наковальня 201 я.
+dun-morogh | dun_trollcave | «Пещера троллей» область с тем же именем: []; ближайшая точка клиента Старая Наковальня 368 я.
+dun-morogh | dun_rumbleshot | «Пост Громострела» область с тем же именем: []; ближайшая точка клиента Каранос 509 я.
+dun-morogh | dun_boars | «Склоны у Караноса» область с тем же именем: []; ближайшая точка клиента Каранос 277 я.
+dun-morogh | dun_tundra | «Стоянка Макгранна» область с тем же именем: []; ближайшая точка клиента Каранос 580 я.
+dun-morogh | dun_vagash | «Логово Вагаша» область с тем же именем: []; ближайшая точка клиента Стальгорн 582 я.
+dun-morogh | dun_quarrymine | «Забои Гол'Болара» область с тем же именем: []; ближайшая точка клиента Мастерская Сталекрута 381 я.
+dun-morogh | dun_wreck | «Обломки машины Хилдельва» область с тем же именем: []; ближайшая точка клиента Станция Альгаз 631 я.
+dun-morogh | dun_southgate | «Южные врата» область с тем же именем: [('805', '0'), ('839', '0')]; ближайшая точка клиента Телcамар 491 я.
+duskwood | dw_cross | «Перекрёсток Ночного Дозора» область с тем же именем: []; ближайшая точка клиента Вороний Холм 713 я.
+duskwood | dw_road | «Дорога Ночного Дозора» область с тем же именем: []; ближайшая точка клиента Погибель Роланда 385 я.
+duskwood | dw_hermit | «Лагерь отшельника» область с тем же именем: []; ближайшая точка клиента Виноградники Маклура 326 я.
+duskwood | dw_mine | «Заброшенная шахта» область с тем же именем: []; ближайшая точка клиента Темнолесье 514 я.
+duskwood | dw_hollow | «Лощина Ночной Погибели» область с тем же именем: []; ближайшая точка клиента Темнолесье 316 я.
+duskwood | dw_sven | «Лагерь Свена» область с тем же именем: []; ближайшая точка клиента Сторожевой холм 434 я.
+duskwood | dw_mary | «Дом Слепой Мэри» область с тем же именем: []; ближайшая точка клиента Погибель Роланда 324 я.
+duskwood | dw_forlorn | «Дом Морбента» область с тем же именем: []; ближайшая точка клиента Ферма Стоунфилдов 419 я.
+duskwood | dw_camp | «Лагерь Каллахана» область с тем же именем: []; ближайшая точка клиента Приют Бродяги 322 я.
+duskwood | dw_redridge | «Дорога в Красногорье» область с тем же именем: []; ближайшая точка клиента Приют Бродяги 562 я.
+duskwood | dw_westfall | «Мост в Западный край» область с тем же именем: []; ближайшая точка клиента Вороний Холм 360 я.
+duskwood | dw_stranglethorn | «Дорога в Тернистую долину» область с тем же именем: []; ближайшая точка клиента Погибель Роланда 796 я.
+elwynn | echo | «Эхо-хребет» область с тем же именем: []; ближайшая точка клиента Рудник Горного Эха 7 я.
+elwynn | valley | «Северная долина» область с тем же именем: []; ближайшая точка клиента Рудник Горного Эха 151 я.
+elwynn | abbey | «Североземье» область с тем же именем: []; ближайшая точка клиента Аббатство Североземья 35 я.
+elwynn | nvine | «Виноградники Североземья» область с тем же именем: [('59', '0')]; ближайшая точка клиента Виноградники Североземья 17 я.
+elwynn | westfall | «Западный край» область с тем же именем: [('40', '0'), ('206', '0')]; ближайшая точка клиента Гарнизон у Западного ручья 233 я.
+elwynn | thomas | «Пост стража Томаса» область с тем же именем: []; ближайшая точка клиента Яшмовая шахта 600 я.
+elwynn | village | «Деревня мурлоков» область с тем же именем: []; ближайшая точка клиента Яшмовая шахта 642 я.
+elwynn | mirror | «Сад Зеркального озера» область с тем же именем: []; ближайшая точка клиента Зеркальное озеро 258 я.
+elwynn | poly | «Полигон: тренировочные манекены» область с тем же именем: []; ближайшая точка клиента Штормград 529 я.
+elwynn | ew_redridge | «Дорога в Красногорье» область с тем же именем: []; ближайшая точка клиента Приозерье 644 я.
+elwynn | ew_stormwind | «Штормград» область с тем же именем: [('1519', '10')]; ближайшая точка клиента Штормград 422 я.
+elwynn | ew_stockade | «Тюрьма Штормграда» область с тем же именем: []; ближайшая точка клиента Штормград 550 я.
+hillsbrad | hb_river | «Река у Южнобережья» область с тем же именем: []; ближайшая точка клиента Южнобережье 400 я.
+hillsbrad | hb_alterac | «Дорога в Альтеракские горы» область с тем же именем: []; ближайшая точка клиента Мельница Таррен 244 я.
+hillsbrad | hb_arathi | «Стена Торадина» область с тем же именем: [('293', '30'), ('1057', '0'), ('1857', '32'), ('2377', '0')]; ближайшая точка клиента Аванпост Тяжелого Кулака 632 я.
+hillsbrad | hb_silverpine | «Дорога в Серебряный бор» область с тем же именем: []; ближайшая точка клиента Гробница 1303 я.
+loch-modan | lm_southgate | «Южные врата» область с тем же именем: [('805', '0'), ('839', '0')]; ближайшая точка клиента Телcамар 508 я.
+loch-modan | lm_ratcave | «Пещера туннельщиков» область с тем же именем: []; ближайшая точка клиента Станция Альгаз 242 я.
+loch-modan | lm_woods | «Леса у Телсамара» область с тем же именем: []; ближайшая точка клиента Телcамар 238 я.
+loch-modan | lm_dameast | «Восточный край плотины» область с тем же именем: []; ближайшая точка клиента Грим Батол 686 я.
+loch-modan | lm_troggcave | «Пещеры Камнедробов» область с тем же именем: []; ближайшая точка клиента Ульдаман 207 я.
+loch-modan | lm_ambush | «Место засады» область с тем же именем: []; ближайшая точка клиента Ульдаман 406 я.
+loch-modan | lm_crocs | «Отмель кроколисков» область с тем же именем: []; ближайшая точка клиента Телcамар 725 я.
+loch-modan | lm_bingles | «Лагерь Бинглза» область с тем же именем: []; ближайшая точка клиента Телcамар 788 я.
+loch-modan | lm_choksul | «Пещера Чок'сула» область с тем же именем: []; ближайшая точка клиента Грим Батол 1019 я.
+loch-modan | lm_badlands | «Перевал в Бесплодные земли» область с тем же именем: []; ближайшая точка клиента Ульдаман 138 я.
+redridge | bridge | «Мост Безмолвия» область с тем же именем: []; ближайшая точка клиента Приозерье 162 я.
+redridge | herb | «Лес травницы» область с тем же именем: []; ближайшая точка клиента Приозерье 253 я.
+redridge | rr_elwynn | «Дорога в Элвиннский лес» область с тем же именем: []; ближайшая точка клиента Приозерье 644 я.
+redridge | rr_duskwood | «Дорога в Сумеречный лес» область с тем же именем: []; ближайшая точка клиента Приют Бродяги 563 я.
+stranglethorn | st_duskwood | «Дорога в Сумеречный лес» область с тем же именем: []; ближайшая точка клиента Погибель Роланда 772 я.
+stranglethorn | st_stockpile | «Схрон» область с тем же именем: [('106', '0')]; ближайшая точка клиента Погибель Роланда 441 я.
+stranglethorn | st_river | «Берег реки» область с тем же именем: []; ближайшая точка клиента Вороний Холм 781 я.
+stranglethorn | st_tkashi | «Руины Ткаши» область с тем же именем: [('126', '0')]; ближайшая точка клиента Лагерь Гром'гол 504 я.
+stranglethorn | st_hills | «Холмы у руин Зул'Кунды» область с тем же именем: []; ближайшая точка клиента Лагерь Гром'гол 659 я.
+stranglethorn | st_coast | «Гибельный берег» область с тем же именем: [('301', '0')]; ближайшая точка клиента Лагерь Гром'гол 651 я.
+stranglethorn | st_jungle | «Южный берег реки» область с тем же именем: []; ближайшая точка клиента Лагерь Гром'гол 524 я.
+stranglethorn | st_mine | «Рудник Торговой компании» область с тем же именем: [('360', '7')]; ближайшая точка клиента Пещера Духов 831 я.
+stranglethorn | st_unbagwa | «Пещера Унбагвы» область с тем же именем: []; ближайшая точка клиента Пещера Духов 19 я.
+stranglethorn | st_crystal | «Хрустальное взморье» область с тем же именем: [('302', '0')]; ближайшая точка клиента Пещера Духов 387 я.
+stranglethorn | st_ships | «Корабли Кровавого Паруса» область с тем же именем: []; ближайшая точка клиента Пиратская бухта 617 я.
+westfall | beach | «Золотое побережье» область с тем же именем: []; ближайшая точка клиента Луноречье 692 я.
+westfall | deadm | «Мёртвые копи» область с тем же именем: [('1581', '0')]; ближайшая точка клиента Луноречье 73 я.
+westfall | wf_elwynn | «Мост в Элвиннский лес» область с тем же именем: []; ближайшая точка клиента Гарнизон у Западного ручья 235 я.
+westfall | wf_duskwood | «Мост в Сумеречный лес» область с тем же именем: []; ближайшая точка клиента Вороний Холм 360 я.
+wetlands | wt_wreck | «Обломки «Летучей Скопы»» область с тем же именем: []; ближайшая точка клиента Гавань Менетил 262 я.
+wetlands | wt_thandol | «Мост Тандол» область с тем же именем: []; ближайшая точка клиента Дун Модр 284 я.
+
+## Области Classic без нашего места
+
+alterac | 278 | Лордамерские выселки (Lordamere Internment Camp) ур.32
+alterac | 283 | Кровавая низина (Slaughter Hollow) ур.35
+alterac | 284 | Высокогорье (The Uplands) ур.27
+alterac | 1677 | Возвышенность Гэвина (Gavin's Naze) ур.33
+alterac | 1679 | Уступ Коррана (Corrahn's Dagger) ур.33
+alterac | 1680 | Высокий отрог (The Headland) ур.34
+alterac | 1681 | Мглистый берег (Misty Shore) ур.31
+alterac | 1684 | Берег Промозглого Ветра (Chillwind Point) ур.30
+alterac | 3486 | Поместье Черного Ворона (Ravenholdt Manor) ур.30
+arathi | 315 | Усадьба Дабири (Dabyrie's Farmstead) ур.31
+arathi | 321 | Павший Молот (Hammerfall) ур.30
+arathi | 1858 | Камен'гор (Boulder'gor) ур.32
+badlands | 340 | Каргат (Kargath) ур.38
+duskwood | 242 | Светлая роща (Brightwood Grove) ур.28
+duskwood | 576 | Приют Бродяги (Beggar's Haunt) ур.25
+duskwood | 856 | Мглистая роща (Twilight Grove) ур.19
+duskwood | 1097 | Затихший берег (The Hushed Bank) ур.19
+elwynn | 80 | Горы Штормграда (Stormwind Mountains) ур.10
+elwynn | 797 | Лагерь Джерода (Jerod's Landing) ур.8
+elwynn | 798 | Дозорная башня (Ridgepoint Tower) ур.8
+hillsbrad | 896 | Остров Очищения (Purgation Isle) ур.30
+redridge | 71 | Водопад Каменной Стражи (Stonewatch Falls) ур.20
+redridge | 95 | Каньоны Красных хребтов (Redridge Canyons) ур.20
+redridge | 996 | Лагерь Ренда (Render's Camp) ур.22
+redridge | 998 | Скала Ренда (Render's Rock) ур.25
+redridge | 1001 | Озерный тракт (Lakeridge Highway) ур.16
+stranglethorn | 19 | Зул'Гуруб (Zul'Gurub) ур.40
+stranglethorn | 117 | Лагерь Гром'гол (Grom'gol Base Camp) ур.35
+stranglethorn | 122 | Руины Зуулдая (Zuuldaia Ruins) ур.37
+stranglethorn | 128 | Руины Зиата'джаи (Ziata'jai Ruins) ур.36
+stranglethorn | 297 | Остров Жагуаро (Jaguero Isle) ур.50
+stranglethorn | 310 |  Хрустальная шахта (Crystalvein Mine) ур.41
+tirisfal | 209 | Крепость Темного Клыка (Shadowfang Keep) ур.16
+tirisfal | 269 | Дун Альгаз (Dun Algaz) ур.18
+tirisfal | 293 | Стена Торадина (Thoradin's Wall) ур.30
+tirisfal | 377 | Река Строптивая (Southfury River) ур.9
+tirisfal | 1497 | Подгород (Undercity) ур.10
+tirisfal | 1519 | Штормград (Stormwind City) ур.10
+tirisfal | 1537 | Стальгорн (Ironforge) ур.10
+tirisfal | 1637 | Оргриммар (Orgrimmar) ур.10
+tirisfal | 1638 | Громовой Утес (Thunder Bluff) ур.10
+tirisfal | 1657 | Дарнасс (Darnassus) ур.10
+westfall | 113 | Прииск на Золотом Берегу (Gold Coast Quarry) ур.15
+westfall | 219 | Поместье Алекстона (Alexston Farmstead) ур.15
+westfall | 917 | Мертвая пашня (The Dead Acre) ур.18
+westfall | 918 | Ферма Мольсена (The Molsen Farm) ур.14
+westfall | 919 | Пруд Стенделя (Stendel's Pond) ур.14
+westfall | 921 | Участок Демонта (Demont's Place) ур.16
+wetlands | 1016 | Зловещий холм (Direforge Hill) ур.28
+wetlands | 1017 | Гряда Ящеров (Raptor Ridge) ур.30
+wetlands | 1021 | Пещера Тельгена (Thelgen Rock) ур.22
+wetlands | 1023 | Долина Солевого Тумана (Saltspray Glen) ур.25
+wetlands | 1024 | Закатное болото (Sundown Marsh) ур.20
+wetlands | 1037 | Грим Батол (Grim Batol) ур.25
+
+## Имена врагов
+
+westfall | fleshripper | «Потрошитель плоти» / база «Шкуродер» Fleshripper (1109)
+elwynn | koboldLaborer | «Кобольд-рудокоп» / база «Кобольд-работник» Kobold Laborer (80)
+elwynn | porcineEntourage | «Кабан из свиты» / база «Кабаний эскорт» Porcine Entourage (390)
+duskwood | rabidDireWolf | «Бешеный волк» / база «Бешеный лютый волк» Rabid Dire Wolf (565)
+wetlands | wt_gcroc | «Гигантский болотный кроколиск» / база «Огромный болотный кроколиск» Giant Wetlands Crocolisk (2089)
+westfall | youngGoretusk | «Молодой кровоклык» / база «Молодой жутевепрь» Young Goretusk (454)
+
+## Уровни врагов
+
+badlands | bl_chanter | Тенегорнский певчий 37-39 / база 38-39 (2742)
+badlands | bl_ecoyote | Старый скальный койот 38-40 / база 39-40 (2729)
+badlands | bl_owarrior | Воин из клана Гнилобрюхов 36-37 / база 35-37 (2906)
+westfall | murloc | Мурлок-береговик 11-13 / база 12-13 (126)
+westfall | murlocOracle | Мурлок-оракул 16-18 / база 17-18 (517)
+stranglethorn | st_commando | Коммандо Курцена 33-35 / база 34-35 (938)
+stranglethorn | st_geologist | Геолог Торговой компании 34-36 / база 35-36 (1096)
+stranglethorn | st_raider | Налетчик из шайки Кровавого Паруса 39-41 / база 40-41 (1561)
+stranglethorn | st_swash | Висельник из шайки Кровавого Паруса 41-43 / база 42-43 (1563)
+westfall | wf_knuckle | Кастетник из Братства Справедливости 15-17 / база 16-17 (449)
+wetlands | wt_balgarasVoid | Прислужник-демон Бездны 34-34 / база 47-47 (8996)
+
+## Отложенные задания
+
+badlands | 1106 | Мартек Изгой ур.35 later: начинается в Тысяче Игл (Калимдор)
+badlands | 1137 | Новости для Пшикса ур.38 later: сдается в Тысяче Игл (Калимдор)
+badlands | 1108 | Индарилий ур.39 later: ветвь из Тысячи Игл (Калимдор); индарилий — в Ульдамане
+badlands | 737 | Запретное знание ур.40 later: продолжение 735: Рука Дагуна — в Пылевых топях (Калимдор)
+badlands | 708 | Черный ящик ур.40 later: начинается с ящика, который падает с редкого Зарикотля (элита 55 ур.)
+badlands | 735 | Звезда, Длань и Сердце ур.44 later: Рука Дагуна добывается только в Пылевых топях (Калимдор)
+dun-morogh | 466 | Поиски огневита ур.22 later: 20+ уровень, вместе с правкой Болотины
+dun-morogh | 2926 | Новая формула ур.27 later: Гномреган
+dun-morogh | 2927 | На другой день ур.27 later: Гномреган
+dun-morogh | 2962 | Сильное зеленое свечение ур.30 later: Гномреган
+dun-morogh | 4126 | Харли Пьянодых ур.55 later: Глубины Черной горы
+dun-morogh | 4128 | Рагнар Громовар ур.55 later: Глубины Черной горы
+duskwood | 1243 | Пропавший дипломат ур.28 later: цепочка 1–3 в Штормграде
+duskwood | 1044 | Полученные ответы ур.30 later: Дарнас
+duskwood | 1041 | Путь каравана ур.30 later: цепочка начинается в Калимдоре (1040 — Кабестан)
+duskwood | 1042 | Семья Карвин ур.30 later: цепочка начинается в Калимдоре (1040 — Кабестан)
+duskwood | 1043 | Коса Элуны ур.30 later: Ясеневый лес
+duskwood | 1395 | Поставки для Стражей Пустоты ур.45 later: то же
+duskwood | 1477 | Важные поставки ур.45 later: Выжженные земли, ур. 45
+duskwood | 8446 | Под покровом кошмара ур.60 later: рейд, ур. 60
+duskwood | 8735 | Проклятие Кошмара ур.60 later: рейд, ур. 60
+elwynn | 1097 | Просьба Элмора ур.15 later: продолжение в Лок Модане/Стальгорне
+hillsbrad | 1052 | По пути Алых ур.40 later: цепочка Монастыря Алого ордена
+hillsbrad | 1053 | Во имя Света! ур.40 later: подземелье (Монастырь Алого ордена)
+hillsbrad | 7645 | Сытный манный лошадиный корм ур.60 later: 60 уровень, Серебряный Рассвет
+loch-modan | 467 | Найдите Камнекожца ур.23 later: цепочка Дун Морога
+loch-modan | 3201 | Наконец-то! ур.43 later: начинается с рога Маргола: он в Тлеющем ущелье (48 ур.)
+loch-modan | 3182 | Доказательство собственности ур.43 later: начинается с рога Маргола: он в Тлеющем ущелье (48 ур.)
+loch-modan | 3181 | Рог чудовища ур.43 later: начинается с рога Маргола: он в Тлеющем ущелье (48 ур.)
+redridge | 4183 | Подлинные хозяева ур.54 later: Пылающие степи, ур. 54
+redridge | 4184 | Подлинные хозяева ур.54 later: то же
+redridge | 4186 | Подлинные хозяева ур.54 later: то же
+redridge | 4223 | Подлинные хозяева ур.54 later: то же
+stranglethorn | 2904 | Катавасия ур.30 later: подземелье (Гномреган)
+stranglethorn | 1040 | Дорога до Пиратской бухты ур.30 later: начинается или сдается в Калимдоре
+stranglethorn | 5762 | Хеминг Эрнестуэй ур.31 later: начинается или сдается в Калимдоре
+stranglethorn | 5763 | Охота в Тернистой долине ур.31 later: начинается или сдается в Калимдоре
+stranglethorn | 1116 | Сонная пыль в болоте ур.36 later: начинается или сдается в Калимдоре
+stranglethorn | 1117 | Сплетни для Крейвела ур.36 later: начинается или сдается в Калимдоре
+stranglethorn | 1115 | Сплетник ур.36 later: начинается или сдается в Калимдоре
+stranglethorn | 1180 | Гоблинская поддержка ур.37 later: начинается или сдается в Калимдоре
+stranglethorn | 1181 | Гоблинская поддержка ур.37 later: начинается или сдается в Калимдоре
+stranglethorn | 1182 | Гоблинская поддержка ур.37 later: начинается или сдается в Калимдоре
+stranglethorn | 1183 | Гоблинская поддержка ур.37 later: начинается или сдается в Калимдоре
+stranglethorn | 339 | Глава I ур.40 later: страницы книги — мировая добыча: заданий на нее нет
+stranglethorn | 340 | Глава II ур.40 later: страницы книги — мировая добыча: заданий на нее нет
+stranglethorn | 341 | Глава III ур.40 later: страницы книги — мировая добыча: заданий на нее нет
+stranglethorn | 342 | Глава IV ур.40 later: страницы книги — мировая добыча: заданий на нее нет
+stranglethorn | 338 | Зеленые холмы Тернистой долины ур.40 later: страницы книги — мировая добыча: заданий на нее нет
+stranglethorn | 619 | Приманка для Неголаша ур.42 later: цепочка начинается с кушака, который падает с великана Мок'раша (50 ур.): заданий с предмета из добычи нет
+stranglethorn | 618 | Бой с Неголашем ур.42 later: цепочка начинается с кушака, который падает с великана Мок'раша (50 ур.): заданий с предмета из добычи нет
+stranglethorn | 8553 | Капитанская сабля ур.42 later: цепочка начинается с кушака, который падает с великана Мок'раша (50 ур.): заданий с предмета из добычи нет
+stranglethorn | 623 | Кипы акириса ур.43 later: начинается или сдается в Калимдоре
+stranglethorn | 1118 | Назад в Пиратскую бухту ур.43 later: начинается или сдается в Калимдоре
+stranglethorn | 625 | Загадка Кортелло ур.43 later: начинается с предмета из бутылки или сундука, ур. 43–51
+stranglethorn | 624 | Загадка Кортелло ур.43 later: начинается с предмета из бутылки или сундука, ур. 43–51
+stranglethorn | 1122 | Возвращение к Пуззыриксу ур.44 later: начинается или сдается в Калимдоре
+stranglethorn | 1119 | Смесь Занзила и "Дурацкое Крепкое" ур.44 later: на время (2 часа) и сдается в Калимдоре: таймера в квестовой машине нет
+stranglethorn | 2874 | Ром для Маккинли ур.45 later: начинается или сдается в Калимдоре
+stranglethorn | 594 | Послание в бутылке ур.45 later: начинается с предмета из бутылки или сундука, ур. 43–51
+stranglethorn | 2767 | Спасти ККX-22/FE! ур.45 later: роботы ККХ: Танарис, Фералас, Внутренние земли, ур. 45–50
+stranglethorn | 2872 | Долг Столи ур.45 later: начинается или сдается в Калимдоре
+stranglethorn | 2873 | Посылка Столи ур.45 later: начинается или сдается в Калимдоре
+stranglethorn | 2864 | Тран'рек ур.45 later: начинается или сдается в Калимдоре
+stranglethorn | 836 | Спасти КПХ-9/HL! ур.48 later: роботы ККХ: Танарис, Фералас, Внутренние земли, ур. 45–50
+stranglethorn | 648 | Спасти КПХ-17/TN! ур.48 later: роботы ККХ: Танарис, Фералас, Внутренние земли, ур. 45–50
+stranglethorn | 3721 | Собственный ККХ ур.50 later: роботы ККХ: Танарис, Фералас, Внутренние земли, ур. 45–50
+stranglethorn | 8552 | Кушак с монограммой ур.50 later: цепочка начинается с кушака, который падает с великана Мок'раша (50 ур.): заданий с предмета из добычи нет
+stranglethorn | 580 | Потерянный грог Алкача Виски ур.50 later: Выжженные земли, ур. 50
+stranglethorn | 626 | Загадка Кортелло ур.51 later: начинается с предмета из бутылки или сундука, ур. 43–51
+stranglethorn | 630 | Послание в бутылке ур.51 later: начинается с предмета из бутылки или сундука, ур. 43–51
+stranglethorn | 8182 | Длань Растахана ур.58 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8240 | Драгоценности для Занзы ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8201 | Коллекция голов ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8110 | Зачарованные водоросли Южных морей ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8111 | Зачарованные водоросли Южных морей ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8112 | Зачарованные водоросли Южных морей ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8196 | Экстракт манго ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8238 | Монеты племен: Гурубаши, Порочная Ветвь и Сухокожие ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8106 | Ожерелье Кезанского порока ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8107 | Ожерелье Кезанского порока ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8108 | Ожерелье Кезанского порока ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8109 | Ожерелье вечного Кезанского порока ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8148 | Ярость Водоворота ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8074 | Знаки Силы: пояс авгура ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8056 | Знаки Силы: наручи авгура ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8075 | Знаки Силы: хауберк авгура ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8070 | Знаки Силы: пояс исповедника ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8071 | Знаки Силы: оплечье исповедника ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8061 | Знаки Силы: напульсники исповедника ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8076 | Знаки Силы: оплечье бесноватого ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8077 | Знаки Силы: одеяние бесноватого ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8059 | Знаки Силы: напульсники бесноватого ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8053 | Знаки Силы: боевые наручи вольнодумца ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8054 | Знаки силы: пояс вольнодумца ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8055 | Знаки Силы: кираса вольнодумца ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8064 | Знаки Силы: пояс гаруспика ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8057 | Знаки Силы: наручи гаруспика ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8065 | Знаки Силы: мундир гаруспика ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8068 | Знаки Силы: оплечье мастера иллюзий ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8069 | Знаки Силы: одеяние мастера иллюзий ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8060 | Знаки Силы: напульсники мастера иллюзий ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8063 | Знаки Силы: наручи безумца ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8072 | Знаки Силы: оплечье безумца ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8073 | Знаки Силы: мундир безумца ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8066 | Знаки Силы: пояс хищника ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8062 | Знаки Силы: наручи хищника ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8067 | Знаки Силы: оплечье хищника ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8058 | Знаки Силы: боевые наручи воздаятеля ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8078 | Знаки Силы: пояс воздаятеля ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8079 | Знаки Силы: кираса воздаятеля ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8113 | Безупречные зачарованные водоросли Южных морей ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8239 | Монеты племен: Песчаная Буря, Дробители Черепов и Кровавый Скальп ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8246 | Перстни Зандалара ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8041 | Сила горы Мугамба ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8042 | Сила горы Мугамба ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8043 | Сила горы Мугамба ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8052 | Всевидящее Око Зулдазара ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8049 | Око Зулдазара ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8050 | Око Зулдазара ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8051 | Око Зулдазара ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8183 | Сердце Хаккара ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8045 | Клеймо язычника ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8046 | Клеймо Язычника ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8047 | Клеймо Язычника ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8048 | Печать героя ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8104 | Самоцвет Каджаро ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8145 | Нить Водоворота ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8146 | Нить Водоворота ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8147 | Нить Водоворота ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8101 | Камешек Каджаро ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8102 | Камешек Каджаро ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8103 | Камешек Каджаро ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8044 | Ярость Мугамбы ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8119 | Незамутненное ожерелье видений Вудресса ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8117 | Ожерелье видений Вудресса ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8118 | Ожерелье видений Вудресса ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8116 | Ожерелье видений Вудресса ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8144 | Зандаларский талисман Власти над Тенями ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8141 | Зандаларский талисман Тени ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8142 | Зандаларский талисман Тени ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8143 | Зандаларский талисман Тени ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8243 | Напиток могущества Занзы ур.60 later: рейд Зул'Гуруб, ур. 58–60
+stranglethorn | 8195 | Монеты племен: Зулиан, Раззаши и Хаккари ур.60 later: рейд Зул'Гуруб, ур. 58–60
+westfall | 48 | Янтарное сладкое ур.44 later: нужны Тернистая долина, Танарис, Фералас, Тлеющее ущелье; ур. 44
+westfall | 49 | Янтарное сладкое ур.44 later: то же
+westfall | 50 | Янтарное сладкое ур.44 later: то же + горное дело
+westfall | 51 | Янтарное сладкое ур.44 later: то же
+westfall | 53 | Янтарное сладкое ур.44 later: то же
+wetlands | 1132 | Фиора Длинноушка ур.20 later: Темные берега
+wetlands | 942 | Рассеянный геолог ур.20 later: цепочка Темных берегов
+wetlands | 943 | Рассеянный геолог ур.24 later: цепочка Темных берегов
+wetlands | 1248 | Пропавший дипломат ур.33 later: выдаётся в Штормграде («Пропавший дипломат»)
+wetlands | 1249 | Пропавший дипломат ур.33 later: Тапок убегает к воротам и сдаётся при 20% здоровья: побега на время и сдачи в машине нет
+wetlands | 1250 | Пропавший дипломат ур.33 later: открывается после 1249
+wetlands | 1264 | Пропавший дипломат ур.33 later: Пылевые топи
+wetlands | 1302 | Джеймс Хьяль ур.35 later: Пылевые топи
+wetlands | 1301 | Джеймс Хьяль ур.35 later: Пылевые топи
+
+## Задания базы без записи о решении
+
+elwynn | 7677 | Белый жеребец ур.1 выдает ['Кати Охотница'] классы 0 навык 0 расы 77 событие False
+elwynn | 7678 | Игреневый конь ур.1 выдает ['Кати Охотница'] классы 0 навык 0 расы 77 событие False
+duskwood | 526 | Слитки светлостали ур.29 выдает ['Глорин Стальной Лоб'] классы 0 навык 0 расы 0 событие False
+dun-morogh | 403 | Охраняемый бочонок громопойла ур.1 выдает ['объект Охраняемая бочка Громового эля'] классы 0 навык 0 расы 0 событие False
+dun-morogh | 7673 | Замена снежного барана ур.1 выдает ['Верон Янтарлен'] классы 0 навык 0 расы 77 событие False
+dun-morogh | 7674 | Замена черного барана ур.1 выдает ['Верон Янтарлен'] классы 0 навык 0 расы 77 событие False
+dun-morogh | 7675 | Замена синего механодолгонога ур.1 выдает ['Милли Перосвист'] классы 0 навык 0 расы 77 событие False
+dun-morogh | 7676 | Замена белого механодолгонога ур.1 выдает ['Милли Перосвист'] классы 0 навык 0 расы 77 событие False
+loch-modan | 912 | Stonesplinter Trogg Disguise ур.12 выдает [] классы 0 навык 0 расы 0 событие False
+wetlands | 462 | <UNUSED> ур.1 выдает [] классы 0 навык 0 расы 0 событие False
+arathi | 635 | Горный кристалл ур.35 выдает [4614] классы 0 навык 0 расы 0 событие False
+arathi | 636 | Легенды Земли ур.35 выдает [] классы 0 навык 0 расы 0 событие False
+arathi | 8384 | Завоевание Низины Арати ур.29 выдает ['Бригадный генерал Альянса'] классы 0 навык 0 расы 0 событие False
+hillsbrad | 508 | Подарок Тареты ур.40 выдает ['Элиза'] классы 0 навык 0 расы 0 событие False
+hillsbrad | 549 | РАЗЫСКИВАЮТСЯ: сторонники Синдиката ур.22 выдает ['объект РАЗЫСКИВАЕТСЯ'] классы 0 навык 0 расы 0 событие False
+hillsbrad | 566 | РАЗЫСКИВАЕТСЯ: Барон Вардус ур.40 выдает ['объект РАЗЫСКИВАЕТСЯ'] классы 0 навык 0 расы 0 событие False
+hillsbrad | 567 | Вооружены и очень опасны! ур.28 выдает ['объект ОПАСНО!'] классы 0 навык 0 расы 0 событие False
+stranglethorn | 585 | Разговор с Неззилоком ур.40 выдает ['объект Бурлящий котел'] классы 0 навык 0 расы 0 событие False
+stranglethorn | 586 | Разговор с Ган'зулахом ур.46 выдает ['объект Бурлящий котел'] классы 0 навык 0 расы 0 событие False
+stranglethorn | 588 | Судьба Йеннику ур.45 выдает ['объект Бурлящий котел'] классы 0 навык 0 расы 0 событие False
+stranglethorn | 593 | Наполнение самоцвета Души ур.46 выдает ['Йеннику'] классы 0 навык 0 расы 0 событие False
+stranglethorn | 614 | Сундук капитана ур.47 выдает [] классы 0 навык 0 расы 0 событие False
+stranglethorn | 8554 | Бой с Неголашем ур.50 выдает ['Салага'] классы 0 навык 0 расы 0 событие False
+stranglethorn | 620 | The Monogrammed Sash ур.45 выдает [] классы 0 навык 0 расы 0 событие False
+stranglethorn | 615 | Капитанская сабля ур.45 выдает [] классы 0 навык 0 расы 0 событие False
+stranglethorn | 9259 | Предатель Кровавого Паруса ур.60 выдает ['Предатель шайки Кровавого Паруса'] классы 0 навык 0 расы 0 событие False
+stranglethorn | 9266 | Восстановление добрых отношений ур.60 выдает ['Бронн Выкрутас'] классы 0 навык 0 расы 0 событие False
+stranglethorn | 796 | <UNUSED> ур.1 выдает [] классы 0 навык 0 расы 0 событие False
+stranglethorn | 797 | <UNUSED> ур.1 выдает [] классы 0 навык 0 расы 0 событие False
+stranglethorn | 798 | <UNUSED> ур.1 выдает [] классы 0 навык 0 расы 0 событие False
+stranglethorn | 799 | <UNUSED> ур.1 выдает [] классы 0 навык 0 расы 0 событие False
+stranglethorn | 7908 | Arena Master ур.55 выдает [] классы 0 навык 0 расы 0 событие False
+badlands | 779 | Печать земли ур.50 выдает ['объект Печать Земли'] классы 0 навык 0 расы 0 событие False
+badlands | 795 | Печать Земли ур.50 выдает ['объект Печать Земли'] классы 0 навык 0 расы 0 событие False
+
+## Здоровье и урон врагов: отклонение от VMaNGOS, % (больше 10% здоровья или урона)
+
+al_argus | Темный маг Недремлющего Аргуса | здоровье -26 | урон 65
+al_brute | Громила из клана Раздробленного Хребта | здоровье 4 | урон -22
+al_sentry | Караульный Синдиката | здоровье 14 | урон -2
+al_shadowy | Мрачный убийца | здоровье -26 | урон 95
+al_vardus | Барон Вардус | здоровье -23 | урон 15
+ar_bodyguard | Отрекшийся-телохранитель | здоровье -3 | урон -50
+ar_dicaster | Темный чародей из клана Черного Железа | здоровье -24 | урон -4
+ar_doctor | Знахарь из племени Сухокожих | здоровье -12 | урон -2
+ar_grunt | Рубака Павшего Молота | здоровье -7 | урон 23
+ar_korgresh | Кор'греш Холодная Ярость | здоровье -20 | урон 0
+ar_mercenary | Наемник Синдиката | здоровье 18 | урон -4
+ar_peon | Батрак Павшего Молота | здоровье -1 | урон 26
+ar_shadow | Темный охотник из племени Сухокожих | здоровье -32 | урон -3
+ar_sorceress | Колдунья из клана Пронзающего Гребня | здоровье -28 | урон 0
+ar_surge | Мстительный волноплеск | здоровье -2 | урон 92
+bl_chanter | Тенегорнский певчий | здоровье -16 | урон -5
+bl_darkweaver | Тенегорнский темнопряд | здоровье -28 | урон -1
+bl_famretor | Страж Фам'ретор | здоровье -1 | урон 73
+bl_mystic | Мистик из клана Гнилобрюхов | здоровье -18 | урон -3
+bl_ogremage | Огр-маг из клана Гнилобрюхов | здоровье -30 | урон 0
+bl_oshaman | Шаман из клана Гнилобрюхов | здоровье -20 | урон -6
+bl_wyrmhunter | Охотник на драконов из клана Гнилобрюхов | здоровье 14 | урон -3
+defiasBandit | Бандит из Братства Справедливости | здоровье -23 | урон -6
+defiasThug | Лиходей из Братства Справедливости | здоровье 3 | урон -11
+dun_bone | Костегрыз из племени Каменной Челюсти | здоровье 11 | урон 3
+dun_burly | Сильный трогг из племени Каменной Челюсти | здоровье -5 | урон -13
+dun_griknir | Грик'нир Холодный | здоровье -3 | урон -18
+dun_lcrag | Большой скальный вепрь | здоровье 15 | урон -18
+dun_leper | Лепрогном | здоровье -3 | урон -14
+dun_wendigo | Вендиго | здоровье 15 | урон -14
+dun_wolf | Косматый лесной волк | здоровье 11 | урон -13
+dun_ywolf | Косматый молодой волк | здоровье 5 | урон 27
+ef_murloc | Мурлок | здоровье 1 | урон -18
+ef_wolf | Молодой волк | здоровье 0 | урон 27
+hb_oracle | Оракул из племени Рваного Плавника | здоровье -15 | урон -2
+hb_siren | Сирена из клана Пронзающего Гребня | здоровье -12 | урон -5
+hb_snapjaw | Хрустогрыз | здоровье 7 | урон -23
+hb_thief | Вор Синдиката | здоровье -1 | урон 26
+hb_tidehunter | Волнолов из племени Порванного Плавника | здоровье -16 | урон -5
+koboldLaborer | Кобольд-рудокоп | здоровье -2 | урон -11
+koboldMiner | Кобольд-шахтер | здоровье 4 | урон -18
+lm_brawler | Буян | здоровье -5 | урон 12
+lm_geomancer | Геомант из племени Камнедробов | здоровье -15 | урон 28
+lm_gnasher | Скрежетун | здоровье -1 | урон 12
+lm_raider | Налетчик из клана Черного Железа | здоровье -1 | урон 104
+lm_vermin | Вредитель-туннельщик | здоровье 0 | урон -51
+looter | Мошенник из Братства Справедливости | здоровье -1 | урон -17
+murlocTidecaller | Мурлок-волномут | здоровье -12 | урон -4
+redridgeMongrel | Полукровка из стаи Красногорья | здоровье -1 | урон -12
+redridgeMystic | Мистик из стаи Красногорья | здоровье -17 | урон -8
+st_ape | Разъяренная седоспиная горилла | здоровье 0 | урон 47
+st_duncan | "Красавчик" Дункан | здоровье 0 | урон 12
+st_firallon | Командир флота Фираллон | здоровье 1 | урон 36
+st_gazban | Газбан | здоровье 73 | урон 24
+st_geologist | Геолог Торговой компании | здоровье -14 | урон -3
+st_headshrinker | Охотник за головами Курцена | здоровье -17 | урон -4
+st_keelhaul | Капитан Кильватель | здоровье -12 | урон -22
+st_konda | Конда | здоровье 0 | урон 22
+st_mokk | Мокк Дикарь | здоровье 0 | урон 28
+st_mystic | Мистик из племени Дробителей Черепов | здоровье -18 | урон -3
+st_naga | Нага-исследователь | здоровье 1 | урон 16
+st_sindall | Син'Далл | здоровье 5 | урон 15
+st_stillwater | Капитан Штиллец | здоровье -18 | урон -22
+st_swash | Висельник из шайки Кровавого Паруса | здоровье 0 | урон -14
+st_zombie | Зомби Занзила | здоровье -1 | урон 16
+timberWolf | Лесной волк | здоровье 0 | урон -14
+wf_highwayman | Проходимец из Братства Справедливости | здоровье 35 | урон 0
+whelp | Детеныш черного дракона | здоровье -15 | урон -1
+wt_dmcenturion | Центурион из клана Драконьей Пасти | здоровье -15 | урон -23
+wt_dmraider | Налетчик из клана Драконьей Пасти | здоровье 0 | урон -14
+wt_dmswamp | Болотный бегун из клана Драконьей Пасти | здоровье 0 | урон -16
