@@ -258,7 +258,8 @@
       const pick = list.find(function (s) { return h.healPow * s[1] * healMul(s[0]) >= need; }) || list[list.length - 1];
       go(pick[0]); healCast(pick[0], x, pick[1]); return true;
     };
-    if (attackers.length && pct(h) < 0.6 && shieldOn(h)) return finish();
+    /* Один против 1–2 врагов щит — сразу (Classic: щит до боя); против трёх его пробивают раньше, чем он окупится, — ниже 60% ХП. */
+    if (attackers.length && (pct(h) < 0.6 || (!others.length && foes.length < 3)) && shieldOn(h)) return finish();
     /* Снятие недугов (владелец 2026-12-10): болезнь — Излечение (14), с 32 — Устранение (ещё 3 хода болезни не ложатся); магия — Рассеивание (18). */
     const dirtyOf = function (x) { return x.effects.find(function (f) { return String(f.src || '').charAt(0) !== 'h' && ((f.disease && (has('curedisease') || has('abolishdisease'))) || (f.magic && !f.disease && worthDispel(f) && has('dispelmagic'))); }); };
     const cleanse = function () {
