@@ -65,6 +65,11 @@ with sync_playwright() as p:
     assert s['vitals']['solo'] is True and 'Тиранда' not in text and pg.locator('#result .vit-row').count() == 1 and pg.locator('#result .mend').count() == 0, (text, s['vitals'])
     assert s['items']['4541'] == 5, s['items']; pg.wait_for_timeout(700); pg.screenshot(path=str(OUT / 'alone.png')); pg.locator('#back').click(); pg.wait_for_timeout(2500); assert pg.locator('#w-head .mend-row').count() == 0
     enter(); pg.wait_for_timeout(2500); assert saved()['vitals']['solo'] is True and pg.locator('#w-head .mend-row').count() == 0
+    # the mage of the party feeds after a group task only: alone the hero eats his own bread (owner 2026-12-28)
+    MAGE = {'g2': dict(MATE['g1'], cls='mage', n='Ианта', sp='frost', race='human')}
+    for quest, own in ((ALONE, 5), ('hogger', 6)):
+        enter(hero(items={'4541': 6}, meals=[4541, 0], starterMeals=1, party=['me', 'g2'], tav={'st': 0, 'coll': MAGE}, q={ALONE: 1, 'hogger': 1}), hp=0.3); fight(quest); over(); f = saved()['vitals']['who']['me']['food'][0]
+        assert saved()['items']['4541'] == own and f == (4541 if quest == ALONE else 'mage'), (quest, f, saved()['items'])
     # a group task after it: the whole party helps again
     enter(hero(items={'4541': 6}, meals=[4541, 0], starterMeals=1, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}, vitals={'at': 1, 'solo': True, 'who': {}}), hp=0.3); fight(); over(); pg.locator('#result .mend-row').wait_for(); assert 'solo' not in saved()['vitals']
     # a druid in the bear form heals himself on the map: the bar in place of the experience; walking stops it

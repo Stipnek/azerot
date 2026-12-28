@@ -2,7 +2,7 @@
      («ставить еду в слот»), еда тикает в реальном времени, пока идёшь или ждёшь («как бафом на тебя вешается»); новый бой её обрывает, начатая
      штука пропадает, как в Classic. Павших поднимают сразу после боя (B.partyAid), потом друид, жрец и паладин лечат себя и отряд
      настоящими чтениями за ману (владелец 2026-12-28; отменяет «никого не лечит» от 2026-12-27): стоя, на ходу и в бою чтения нет; пока есть чем лечить, еду не тратят.
-     Маг кормит бесплатно, без всего растёт от духа — и при закрытой игре. Расчёт — src/core/recovery.js (B.recovery).
+     Маг, который рядом, кормит бесплатно, без всего растёт от духа — и при закрытой игре. Расчёт — src/core/recovery.js (B.recovery).
      hero.meals = [id, id] — в любой ячейке еда или вода (владелец 2026-12-28), 0 — пусто. hero.vitals = { at: мс, до которых посчитано, who: { ключ: { hp, mana — доли; food, water — что ест и пьёт:
      [id, осталось тиков, за тик] } } }; vitals.solo — последний бой был одиночным (soloFight, 070); кого нет в who — полный, старое сохранение тоже. Полигон ничего не тратит и не меняет. */
   let vitalsLive = false, vitalsAte = {}, vitalsEntered = 1; /* vitalsEntered — с какой долей здоровья отряд начал бой, в среднем (совет после поражения, 210) */
@@ -40,10 +40,11 @@
   }
   /* Что из ячеек съесть или выпить: первая с запасом. */
   function mealOf(kind) { const ids = mealSlots().filter(function (id) { return id && mealItem(id).restores === kind; }); return ids.find(function (id) { return inventoryCount(S.hero.items, id) > 0; }) || ids[0] || 0; }
-  function mageLevel() { return S.party.reduce(function (a, k) { return clsOf(k) === 'mage' ? Math.max(a, hLevel(k)) : a; }, 0); }
+  /* Маг, который рядом (vitalsNear): маг отряда по миру с героем не ходит и в одиночку его не кормит (владелец 2026-12-28); герой-маг кормит себя сам. */
+  function mageLevel() { const near = vitalsNear(); return S.party.reduce(function (a, k) { return clsOf(k) === 'mage' && near.indexOf(k) !== -1 ? Math.max(a, hLevel(k)) : a; }, 0); }
   function vitalsFighting() { return !!(st && !st.over && !st.test); }
   function vitalsBusy() { return vitalsFighting() || !!(run && run.state === 'between') || !!S.hero.spirit || !!S.hero.dungeon; } /* между комнатами подземелья — свои отдыхи; дух не ест */
-  /* Кто сейчас рядом с героем: после одиночного боя — никого: отряд не лечит, не воскрешает, не ест из сумки и в итогах не
+  /* Кто сейчас рядом с героем: после одиночного боя — никого: отряд не лечит, не воскрешает, не кормит, не ест из сумки и в итогах не
      стоит (владелец 2026-12-28: «если соло квест, то соло я себя и отхиливаю»); после группового — весь отряд, «друг другу помогает». */
   function vitalsNear() { return S.hero.vitals && S.hero.vitals.solo ? ['me'] : partyTeam(); }
   /* Отряд и все, кто ещё не восстановился, на сохранённый миг. */
