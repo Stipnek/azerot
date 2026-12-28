@@ -10,7 +10,7 @@ Points and prices are by hand in scripts/data/classic-flight-paths.json (the sou
 the client, the database has neither the flights nor their prices.
 
 Snapshot scripts/data/vmangos-flight-paths.json: the VMaNGOS database (how to load it: docs/source-map.md, «Умения врагов»):
-  nodes    taxi_nodes: name and place in the world (yards)
+  nodes    taxi_nodes: name and place in the world (yards), map 1 — Kalimdor
   masters  the flight master at the node: creature_template.npc_flags & 8, creature, locales_creature
   proven   taxi_path_transitions: two flights in a row name both by «A -> B -> C», so these direct flights exist: [TaxiPath id, from, to]
   through  the rows of that table that stay between the points of the game: [from, through, to, in_node, out_node]
@@ -47,13 +47,13 @@ def load(path):
 def export(socket, mapping):
     ids = sorted(p['node'] for p in mapping['points'].values())
     newest = f'n.build = (select max(build) from taxi_nodes x where x.id = n.id and x.build <= {BUILD})'
-    nodes = {int(i): {'name': name, 'x': round(float(x), 2), 'y': round(float(y), 2)} for i, name, x, y in sql(socket, f'select n.id, n.name, n.x, n.y from taxi_nodes n where n.map_id = 0 and n.id in ({",".join(map(str, ids))}) and n.mount_creature_id2 > 0 and {newest} order by n.id')}
+    nodes = {int(i): {'name': name, 'x': round(float(x), 2), 'y': round(float(y), 2), **({'map': int(m)} if m != '0' else {})} for i, name, x, y, m in sql(socket, f'select n.id, n.name, n.x, n.y, n.map_id from taxi_nodes n where n.map_id in (0, 1) and n.id in ({",".join(map(str, ids))}) and n.mount_creature_id2 > 0 and {newest} order by n.id')}
     if missing := [i for i in ids if i not in nodes]:
         raise SystemExit(f'no Alliance flight point {missing} in taxi_nodes')
     masters = {}
-    for entry, name, ru, x, y in sql(socket, f'select distinct t.entry, t.name, l.name_loc8, c.position_x, c.position_y from creature_template t join creature c on c.id = t.entry join locales_creature l on l.entry = t.entry '
-                                             f'where t.npc_flags & {FLIGHT_MASTER} and c.map = 0 and c.patch_min <= {PATCH} and c.patch_max >= {PATCH} order by t.entry'):
-        near = [i for i, n in nodes.items() if math.dist((float(x), float(y)), (n['x'], n['y'])) <= NEAR]
+    for entry, name, ru, x, y, m in sql(socket, f'select distinct t.entry, t.name, l.name_loc8, c.position_x, c.position_y, c.map from creature_template t join creature c on c.id = t.entry join locales_creature l on l.entry = t.entry '
+                                             f'where t.npc_flags & {FLIGHT_MASTER} and c.map in (0, 1) and c.patch_min <= {PATCH} and c.patch_max >= {PATCH} order by t.entry'):
+        near = [i for i, n in nodes.items() if n.get('map', 0) == int(m) and math.dist((float(x), float(y)), (n['x'], n['y'])) <= NEAR]
         for i in near:
             if i in masters:
                 raise SystemExit(f'two flight masters at {nodes[i]["name"]}')

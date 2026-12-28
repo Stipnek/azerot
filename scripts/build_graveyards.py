@@ -1,13 +1,13 @@
 """Graveyards of the game's zones and the speed of a spirit as in Classic 1.12 (death outside a dungeon, src/core/spirit.js).
 
 Snapshot scripts/data/classic-graveyards.json — the VMaNGOS database (dump and migrations of scripts/build_creature_spells.py):
-  links    game_graveyard_zone: graveyard, ghost_zone (a zone or an area of it), faction; patch 1.12, Eastern Kingdoms, for the Alliance
+  links    game_graveyard_zone: graveyard, ghost_zone (a zone or an area of it), faction; patch 1.12, both continents, for the Alliance
   facing   world_safe_locs_facing: where a spirit looks when it comes to the graveyard — at the Spirit Healer (patch 1.8)
-  healers  creature 6491 Spirit Healer: x, y, where it looks
+  healers  creature 6491 Spirit Healer: x, y, where it looks, game map (0 the Eastern Kingdoms, 1 Kalimdor)
   speed    spell_template, effect «speed» (aura 31): 8326 Ghost, 20584 the wisp of a night elf; the greater of the two works (Unit.cpp)
 The points themselves are the client table WorldSafeLocs, which is not in the database (wago.tools was closed, 2026-12-26). So the point here is
 the Spirit Healer of the graveyard, a few steps from it. HEALER says which one, and the build checks it: the two look at each other. When the table is
-at hand, put its rows into "points" of the snapshot (id -> [x, y]): they come before the healer.
+at hand, put its rows into "points" of the snapshot (id -> [x, y, game map]): they come before the healer.
 
 Output: src/generated/graveyards.json
   speed   {race or all: per cent}      yards  {id: {z: zone, x, y: per cent of its map}}
@@ -44,10 +44,10 @@ SPEED = {'8326': 'all', '20584': 'nelf'}
 
 def snapshot(socket):
     links = [[int(v) for v in r] for r in sql(socket, 'select g.id, g.ghost_zone, g.faction from game_graveyard_zone g join area_template a on a.entry = g.ghost_zone '
-                                              'where a.map_id = 0 and g.faction in (0, 469) and g.patch_min <= 10 and g.patch_max >= 10 order by g.ghost_zone, g.id')]
+                                              'where a.map_id in (0, 1) and g.faction in (0, 469) and g.patch_min <= 10 and g.patch_max >= 10 order by g.ghost_zone, g.id')]
     ids = ','.join(sorted({str(l[0]) for l in links}))
     facing = {i: float(o) for i, o in sql(socket, f'select id, orientation from world_safe_locs_facing where id in ({ids}) order by id')}
-    healers = {g: [float(x), float(y), float(o)] for g, x, y, o in sql(socket, 'select guid, position_x, position_y, orientation from creature where id = 6491 and map = 0 and patch_max >= 10 order by guid')}
+    healers = {g: [float(x), float(y), float(o), int(m)] for g, x, y, o, m in sql(socket, 'select guid, position_x, position_y, orientation, map from creature where id = 6491 and map in (0, 1) and patch_max >= 10 order by guid')}
     speed = {e: int(b) for e, b in sql(socket, f'select entry, effectBasePoints1 + effectBaseDice1 from spell_template where entry in ({",".join(SPEED)}) and effectApplyAuraName1 = 31 '
                                        'union select entry, effectBasePoints2 + 1 from spell_template where entry in (8326) and effectApplyAuraName2 = 31')}
     source = {'dump': VMANGOS_DUMP, 'core': VMANGOS_CORE, 'tables': 'game_graveyard_zone, world_safe_locs_facing, creature 6491, spell_template', 'retrieved': time.strftime('%Y-%m-%d')}
@@ -59,26 +59,28 @@ def snapshot(socket):
 
 def build():
     data = json.loads(SNAPSHOT.read_text(encoding='utf-8'))
-    regions = json.loads(REGIONS.read_text(encoding='utf-8'))['regions']
+    classic = json.loads(REGIONS.read_text(encoding='utf-8'))
+    regions = classic['regions']
     zones, _ = build_quest_data.load()
     region = {z['map']['key']: regions[name] for name, z in zones.items()}
+    maps = {z['map']['key']: build_quest_data.game_map(classic, name) for name, z in zones.items()}
     places = {k: dict(p, z=z['map']['key']) for z in zones.values() for k, p in z['places'].items()}
     errors = []
 
     def point(i):
         if str(i) in data['points']:
             return data['points'][str(i)]
-        x, y, look = data['healers'][str(HEALER[i])]
+        x, y, look, land = data['healers'][str(HEALER[i])]
         if i not in NO_FACING and abs(math.remainder(data['facing'][str(i)] + math.pi - look, 2 * math.pi)) > FACE:
             errors.append(f'graveyard {i}: healer {HEALER[i]} does not face it')
-        return [x, y]
+        return [x, y, land]
 
     def on_map(z, p):
         n0, w0, n1, w1 = region[z]
         return round((w1 - p[1]) / (w1 - w0) * 100, 1), round((n1 - p[0]) / (n1 - n0) * 100, 1)
 
     def inside(z, p):
-        return all(0 <= v <= 100 for v in on_map(z, p))
+        return maps[z] == p[2] and all(0 <= v <= 100 for v in on_map(z, p))
 
     def ids_of(area):
         return [i for i, ghost, _ in data['links'] if ghost == area]
