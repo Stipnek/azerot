@@ -78,6 +78,14 @@
   const RECOVERY_WORLD = __AZEROT_CORE_RECOVERY__(CLASSIC, __AZEROT_DATA_RECOVERY__); /* src/core/recovery.js: здоровье и мана вне боя */
   const RETURN = Object.freeze({ hp: 0.5, mana: 0.5 });
   const RESURRECT = Object.freeze({ priest: 'resurrection', paladin: 'redemption' });
+  /* Лечение бойца вне боя (186): главное прямое лечение класса, ранг, цена и время — Classic, с силой лечения вещей и талантами. Крит не считается. */
+  function mendSpell(h) {
+    const a = AID_HEALERS.indexOf(h.cls) !== -1 && CLASSIC_SPELL_ANCHORS[h.cls]; if (!a || !h.spellBook) return null;
+    const T = h.wt || {}, s = a.heal.map(function (x) { return x[0]; }).filter(function (k) { const r = classicRankOf(h, k); return r && r.level <= h.level; }).pop(); if (!s) return null;
+    const mul = h.cls === 'priest' ? priestHealMul(T, s) : h.cls === 'paladin' ? paladinHealMul(T, s) : 1 + 0.02 * (T.giftnature || 0);
+    const cost = h.cls === 'priest' ? priestManaCost(h, s) : h.cls === 'paladin' ? paladinManaCost(h, s) : druidManaCost(h, s);
+    return { skill: s, sec: castSeconds(h, s), cost: cost, amount: Math.round(h.spellBook[s].h.ref * CLASSIC_SPELL_PARTS[s].h * mul) };
+  }
   function partyAid(heroes, carry, rooms) {
     const did = [], up = function (i) { return carry[i].hp > 0; }, order = ['priest', 'paladin'];
     const rezOf = function (h) {
@@ -98,7 +106,7 @@
       did.push({ act: 'raise', spell: r.name, by: by, target: i });
     });
     const healer = all.filter(function (i) { return up(i) && AID_HEALERS.indexOf(heroes[i].cls) !== -1; }).sort(function (a, b) { return (heroes[b].role === 'heal') - (heroes[a].role === 'heal') || AID_HEALERS.indexOf(heroes[a].cls) - AID_HEALERS.indexOf(heroes[b].cls); })[0];
-    /* Лечат только между комнатами (rooms): вне подземелья здоровье растёт, как мана, — от духа и еды (владелец 2026-12-27). */
+    /* Лечат только между комнатами (rooms): вне подземелья лекарь читает заклинания за ману (mendSpell, 186; владелец 2026-12-28). */
     if (rooms && healer !== undefined && carry.some(function (c) { return c.hp > 0 && c.hp < c.maxHp; })) {
       carry.forEach(function (c) { if (c.hp > 0) c.hp = c.maxHp; });
       did.push({ act: 'heal', by: healer });

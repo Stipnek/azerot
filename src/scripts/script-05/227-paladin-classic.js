@@ -230,6 +230,7 @@
     if (T.benediction && (skill === 'judgement' || PALADIN_SEAL_IDS.indexOf(skill) !== -1)) return c * (1 - 0.03 * T.benediction);
     return c;
   }
+  function paladinHealMul(T, s) { return s === 'holylight' || s === 'flash' ? 1 + 0.04 * (T.healinglight || 0) : 1; } /* одно в бою и после него (mendSpell, 180) */
   function sealOf(h) { return h.effects.find(function (f) { return f.kind === 'pseal'; }); }
   function paladinUndead(e) { return PALADIN_CLASSIC.undead.indexOf(creatureOf(e)) !== -1; }
   function forbearance(x) { return x.effects.some(function (f) { return f.kind === 'forbear'; }); }
@@ -368,7 +369,7 @@
     const attackers = foes.filter(function (e) { return e.aggro === h.id; });
     const t = tank ? tankTarget(st, h) : focusEnemy(st);
     const holyCrit = 0.01 * (T.holypower || 0);
-    const healMul = function (s) { return (s === 'holylight' || s === 'flash' ? 1 + 0.04 * (T.healinglight || 0) : 1); };
+    const healMul = function (s) { return paladinHealMul(T, s); };
     const healCast = function (s, x, mult) {
       const ev = st.events.length;
       heal(st, h, x, h.healPow * mult * healMul(s), { critBonus: holyCrit, palLight: s });
