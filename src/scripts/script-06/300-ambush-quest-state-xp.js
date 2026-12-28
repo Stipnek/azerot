@@ -12,17 +12,16 @@
     });
     return (AMBUSH_ZONE_POOL[hz] = Object.keys(seen));
   }
-  /* Засада — 1–3 врага, как начало одиночного задания (владелец 2026-12-12: «в квестах 3 бьёшь… одеваться надо лучше»). Три врага
-     уровня героя часто сильнее героя без снаряжения (симуляция 2026-12-12), но проигрыш засады ничего не стоит (toPrep, 220). */
+  /* Засада начинается как одиночное задание (soloPack, 030; правило 13): один враг, в «Хардкоре» 2–3. Проигрыш засады ничего не стоит (toPrep, 220).
+     AMBUSH_MAX — предел точного списка: волны сопровождения и охрана, его же проверяет build_quest_data.py. */
   const AMBUSH_MAX = 3;
-  /* Случайные враги дороги: 1–AMBUSH_MAX (1–2, в «Хардкоре» 1–3: soloPack 030) одного вида из пула зоны. Их же видит незаметный разбойник (305). */
+  /* Случайные враги дороги: soloPack (030) одного вида из пула зоны. Их же видит незаметный разбойник (305). */
   function ambushFoes() {
     const p = mePos(), hz = heroZone();
     const own = ['elwynn', 'duskwood', 'westfall', 'redridge'].indexOf(hz) === -1 && ambushZonePool(hz).length ? ambushZonePool(hz) : null;
     const pools = own || (hz === 'duskwood' ? ['starvingDireWolf', 'pygmyVenomSpider', 'skeletalHorror'] : hz === 'westfall' ? ['youngGoretusk', 'fleshripper', 'looter'] : hz === 'redridge' ? ['redridgeMongrel', 'tarantula', 'murlocShorestriker'] : p.y < 56 ? ['timberWolf', 'koboldVermin', 'defiasThug'] : p.x > 60 ? ['murloc', 'prowler', 'defiasBandit'] : p.x < 32 ? ['defiasThug', 'stonetuskBoar', 'riverpawRunt'] : ['stonetuskBoar', 'koboldTunneler', 'defiasThug']);
     const sp = pools[Math.floor(Math.random() * pools.length)];
-    const n = 1 + Math.floor(Math.random() * Math.min(AMBUSH_MAX, soloPack()));
-    return Array(n).fill(sp);
+    return Array(soloPack()).fill(sp);
   }
   /* opts (optional): enemies (exact list), level, name, text, fail (called when the fight is lost) — escort waves and guarded gather nodes;
      banner, sneak, seen — the hidden rogue's own fight (305); group — the group quest whose guards the whole party fights (its level, size, elite).

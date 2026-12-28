@@ -6,7 +6,7 @@
 //   Duskwood enemies scaled by level as stand-ins); owner targets 2026-11-26, extended to every level by BAL-05 (2026-11-27):
 //   1 enemy dies in 3-5 hits; 2 enemies cost about half HP (45-60%) and stay winnable; 3 enemies need gear or level (win <=60%, +2 levels >=75%).
 // Section 2 (campaign): quest graph scripts/fixtures/quest-graph.json (runtime QUESTS dump), greedy lowest-level-first, every fight won,
-//   own XP via the engine's xpShares, goal quests as repeated fights of the remaining goal enemies, at most 2 at once (solo goal fights start with 1-2, soloPack),
+//   own XP via the engine's xpShares, goal quests as repeated fights of the remaining goal enemies, one at a time (solo goal fights start with one, soloPack),
 //   group quests with main + free companion (warrior main: holy priest, otherwise prot warrior) at the companion's own level;
 //   goal fights spawn at most 3 enemies in solo quests, in group quests what B.questFoes says (prepareQuestEnemies).
 // Section 4 (Deadmines): full runs with a party of five at levels 18-30, without gear, with the main's best gear, with rare companions.
@@ -24,7 +24,7 @@ const G = require(path.join(__dirname, 'fixtures/quest-graph.json'));
 const args = process.argv.slice(2);
 const N = +args.find(a => /^\d+$/.test(a)) || 60;
 const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : null;
-const SOLO_CAP = 2; // owner 2026-12-24: a solo goal fight starts with 1-2 random enemies; the report takes the largest
+const SOLO_CAP = 1; // owner 2026-12-28: a solo goal fight starts with one enemy
 // The fights of a group goal quest, one after another, as the game starts them (B.questFoes, src/core/quest-foes.js; the neighbours of the goal stand in each).
 const groupFights = q => { const e = B.ENCOUNTERS[q.k], left = q.goals.map(g => g.foes), out = [];
   while (left.some(n => n > 0)) { const en = B.questFoes.group(e, e.enemies, q.goals.map(g => [g.enemy]), left, kinds => kinds[0]), field = en.slice(); q.goals.forEach((g, i) => { for (let j; left[i] > 0 && (j = field.indexOf(g.enemy)) >= 0; left[i]--) field.splice(j, 1); }); out.push(en); }

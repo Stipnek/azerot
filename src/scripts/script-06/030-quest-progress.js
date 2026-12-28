@@ -13,19 +13,17 @@
   /* Задание с боем и сбором вместе (204, 604; владелец 2026-12-24) выполнено, когда готово и то, и другое: questKillsDone — только бой, questGoalsDone — всё. */
   function questKillsDone(q){const p=questProgress(q);return (q.goals||[]).every(function(g,i){return (p[i]||0)>=g.count;});}
   function questGoalsDone(q){return questKillsDone(q)&&(!GATHER[q.k]||elwynnGatherHave(q.k)>=GATHER[q.k].count);}
-  /* Владелец 2026-12-11 («как в классике»): в «Угрозе Чёрной горы» (Classic: 10 боевых топоров с обычных орков Чёрной горы) орки идут по одному,
-     как их тянули в Classic; второго можно подтянуть «Пуллом». Два «Воина Чёрной горы» сразу были вне цели BAL-05 и до SLOT-01 PR 2. */
-  const QUEST_ONE_AT_A_TIME={rr_menace:1};
-  /* Одиночное задание и засада на дороге начинаются с 1–2 случайных врагов, в режиме «Хардкор» (галочка в «Ещё», владелец 2026-12-24) — с 1–3.
-     Кого подтянуть ещё, решает игрок «Пуллом». Волны сопровождения и охрана — точный список, их не касается. */
-  const SOLO_PACK=2,SOLO_PACK_HARDCORE=3;
-  function soloPack(){return S.hardcore?SOLO_PACK_HARDCORE:SOLO_PACK;}
-  /* Кто стоит в начале боя за целями задания. Одиночное: случайное число врагов (soloPack, владелец 2026-12-05), виды по очереди, чтобы на старте были разные
+  /* Сколько врагов в начале одиночного задания и засады на дороге (владелец 2026-12-28: «хардкор и хардкорные засады от двух врагов, а классик 1»): один,
+     как их тянули в Classic (классы без лечения умирали от второго), в режиме «Хардкор» (галочка в «Ещё») — 2–3. Кого подтянуть ещё, решает игрок «Пуллом».
+     Волны сопровождения и охрана — точный список, их не касается. */
+  const HARDCORE_PACK=[2,3];
+  function soloPack(){return S.hardcore?HARDCORE_PACK[Math.floor(Math.random()*HARDCORE_PACK.length)]:1;}
+  /* Кто стоит в начале боя за целями задания. Одиночное: soloPack(), виды по очереди, чтобы на старте были разные
      цели, дальше кнопка «Пулл». Групповое: B.questFoes (src/core/quest-foes.js) — враги целей и соседи из списка файла зоны (e0.list: enemies боя каждый раз свои). */
   function prepareQuestEnemies(q){
     if(!q||!q.goals||!q.goals.length)return;
     const p=questProgress(q),e0=B.ENCOUNTERS[q.k],left=q.goals.map(function(g,i){return questFoesLeft(g,p[i]);});let a=[];
-    if(questSoloEnc(e0)){const cap=QUEST_ONE_AT_A_TIME[q.k]?1:1+Math.floor(Math.random()*soloPack());for(let r=0;a.length<cap&&left.some(function(n){return n>0;});r++){const i=r%q.goals.length;if(left[i]>0){a.push(questGoalFoe(q.goals[i]));left[i]--;}}}
+    if(questSoloEnc(e0)){const cap=soloPack();for(let r=0;a.length<cap&&left.some(function(n){return n>0;});r++){const i=r%q.goals.length;if(left[i]>0){a.push(questGoalFoe(q.goals[i]));left[i]--;}}}
     else{e0.list=e0.list||e0.enemies;a=B.questFoes.group(e0,e0.list,q.goals.map(questGoalFoes),left,function(kinds){return kinds[Math.floor(Math.random()*kinds.length)];});}
     if(a.length)e0.enemies=a;
   }

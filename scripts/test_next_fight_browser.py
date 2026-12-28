@@ -37,7 +37,7 @@ try:
         ctx = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2); pg = ctx.new_page(); errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.route('https://**/*', lambda r: r.abort())
-        pg.add_init_script('Math.random=()=>0.5;')  # no ambush on the road, every kobold drops its candle (Classic: 66%), a fight starts with two
+        pg.add_init_script('Math.random=()=>0.5;')  # no ambush on the road, every kobold drops its candle (Classic: 66%), a fight starts with one
         pg.goto('http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256&testwalk=8', wait_until='load', timeout=90000)
         pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
 
@@ -67,11 +67,11 @@ try:
         pg.evaluate('()=>window.__nf.start()')
         got, foes, text, buttons = fight(True)
         assert got > 0 and f'Опыт за бой: {got}' in text, ('the experience of this fight', got, text[:200])
-        assert buttons == ['Следующий бой', 'На карту'] and pg.evaluate('()=>window.__nf.prog()') == foes == 2, (buttons, foes)
+        assert buttons == ['Следующий бой', 'На карту'] and pg.evaluate('()=>window.__nf.prog()') == foes == 1, (buttons, foes)
         pg.screenshot(path='test-results/next-fight/summary.png')
         pg.locator('#nextfight').click()
         got, foes, text, buttons = fight(True)
-        assert pg.evaluate('()=>window.__nf.prog()') == 4 and buttons[0] == 'Следующий бой', 'the goals go on in the next fight'
+        assert pg.evaluate('()=>window.__nf.prog()') == 2 and buttons[0] == 'Следующий бой', 'the goals go on in the next fight'
         pg.locator('#nextfight').click()
         got, foes, text, buttons = fight(False)
         assert buttons == ['На карту'] and got == 0 and 'Опыт за бой' not in text, (buttons, got)
