@@ -64,9 +64,9 @@ try:
             pg.screenshot(path=str(out / (name + '-A-spec-window.png')))
             pg.locator('#az-specpick [data-spec-first="fury"]').click()
             win.wait_for(state='hidden', timeout=3000)
-            # owner 2026-12-24: after 10 the player is told once about «Хардкор» (1–3 enemies instead of 1–2)
+            # owner 2026-12-24: after 10 the player is told once about «Хардкор» (2–3 enemies instead of one)
             tip = pg.locator('#az-hardcore .az-ns-in'); tip.wait_for(state='visible', timeout=3000); pg.wait_for_timeout(450)
-            assert '1–2' in tip.inner_text() and '1–3' in tip.inner_text() and pg.evaluate(MODE, KEY) == [False, False]
+            assert '2–3 врага вместо одного' in tip.inner_text() and pg.evaluate(MODE, KEY) == [False, False]
             bx = tip.bounding_box(); assert bx['x'] >= 0 and bx['x'] + bx['width'] <= vp['width'] and bx['y'] >= 0 and bx['y'] + bx['height'] <= vp['height'], bx
             assert pg.evaluate("()=>[...document.querySelectorAll('#az-hardcore button')].map(b=>getComputedStyle(b).color)") == ['rgb(255, 209, 0)'] * 2, 'the gold of the shared button (src/styles.css, --ui-gold)'
             pg.screenshot(path=str(out / (name + '-A-hardcore-hint.png')))

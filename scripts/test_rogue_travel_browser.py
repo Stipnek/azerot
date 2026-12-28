@@ -53,8 +53,8 @@ try:
         # leave: no fight, the way goes on to its end
         pg.locator('[data-sneak="leave"]').click(); pg.wait_for_function("()=>!document.querySelector('.az-sneak')&&!document.querySelector('#mapv.walking')", timeout=60000)
         assert pg.locator('#battle').is_hidden() or pg.locator('.ambx').count() == 0; print('ok leave')
-        # robbing: 0.95 picks the looters (last of the pool, humanoid, three of them), then a lucky and an unlucky hand
-        pg = page(); enter(pg, hero(sneak=True), ambTest=True); pg.evaluate('()=>{window.__r=0.95}'); walk(pg); box = pg.locator('.az-sneak'); box.wait_for(timeout=60000)
+        # robbing: 0.95 picks the looters (last of the pool, humanoid, three of them in «Хардкор»), then a lucky and an unlucky hand
+        pg = page(); enter(pg, hero(sneak=True), ambTest=True, hardcore=True); pg.evaluate('()=>{window.__r=0.95}'); walk(pg); box = pg.locator('.az-sneak'); box.wait_for(timeout=60000)
         pg.evaluate('()=>{window.__r=0.45}'); before = pg.evaluate(SAVED)['money']; pg.locator('[data-sneak="rob"]').click()
         assert 'Украдено' in box.inner_text(), box.inner_text(); assert pg.evaluate(SAVED)['money'] == before + 100; assert 'Деньги: 1' in pg.locator('#w-head').inner_text(); pg.screenshot(path=str(out / 'robbed.png'))  # 10 x (5 + 5)
         pg.evaluate('()=>{window.__r=0.95}'); pg.locator('[data-sneak="rob"]').click(); assert 'заметили' in pg.locator('.ambx').inner_text()

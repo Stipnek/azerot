@@ -216,7 +216,7 @@ def flow(c, cls, folder):
     for qid in (('dun_mail', 'dun_mail2', 'dun_outfitters') if cold else ('threat', 'ef_eagan', 'wolves', 'kobold_camp')):
         STEP['now'] = 'quest ' + qid
         done = False
-        for n in range(16):  # a Classic goal of 10 met one enemy at a time is 10 fights, plus take, walk and turn in
+        for n in range(30):  # a fight starts with one enemy (owner 2026-12-28): 8 pieces of meat at 80% or a goal of 10, plus take, walks and turn in
             skip_travel(pg, cls, qid)  # a road ambush hides the map: without this the quest looked turned in and the path went on in the middle of the fight
             if n and not pg.locator('[data-q="%s"]' % qid).count():
                 done = True; break  # a talk quest at its own place is turned in on arrival and leaves the journal
