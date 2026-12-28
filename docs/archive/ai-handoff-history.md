@@ -1,5 +1,11 @@
 # AI handoff history (2026-11-25 … 2026-12-04)
 
+## 2026-12-28 (before the Badlands zone)
+
+### Next
+
+**The Badlands are started** (branch `claude/badlands-zone`): only the facts of the database are gathered, [badlands-2026-12-28](../evidence/badlands-2026-12-28/README.md); no game file is changed. The zone needs wago.tools, wow.zamimg.com, Wowhead and warcraft.wiki.gg: open the session in the environment «azerot», in «Default» they are closed.
+
 ## 2026-12-26 (before the night work)
 
 ### State (2026-12-25)

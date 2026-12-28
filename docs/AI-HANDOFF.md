@@ -2,7 +2,7 @@
 
 Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-27)
+## State (2026-12-28)
 
 - **Night of 2026-12-26: the fixes after the playthrough.** #235 to #248 are merged. Rare enemies, death (the spirit's run) and gryphons go in as one PR, #253, approved by the owner on the morning of 2026-12-26; #249–#251 are closed in its favour. Missing client files (death music, flight prices, icons, Russian spell names): [client-files-wanted.md](client-files-wanted.md), for a chat with access. What each does: [PLAN.md](PLAN.md), «Сейчас»; tasks and rules: [next-work.md](evidence/playthrough-2026-12-25/next-work.md).
   - The owner's measure for every choice: content and numbers as in Classic, convenience as in the best phone game of 2026.
@@ -70,7 +70,11 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Next
 
-**The Badlands are started** (branch `claude/badlands-zone`): only the facts of the database are gathered, [badlands-2026-12-28](evidence/badlands-2026-12-28/README.md); no game file is changed. The zone needs wago.tools, wow.zamimg.com, Wowhead and warcraft.wiki.gg: open the session in the environment «azerot», in «Default» they are closed.
+**The Badlands, PR 1 of 2** (branch `claude/badlands-zone`, 2026-12-28; the owner's look at the screens and his «yes» to the PR come first): the zone, the cave before Uldaman and 36 quests. What is in, what is not and why: [badlands-2026-12-28](evidence/badlands-2026-12-28/README.md). PR 2 is Uldaman with the quests inside (1139, 2200, 2201, 2278, 2398 → 2240; facts in [11-uldaman.md](evidence/dungeons-2026-12-24/11-uldaman.md)), a new branch after PR 1 is merged. What a new session must know:
+- The order of the generators for a new zone: `quest_extract` → zone file → `classic-creatures.json` → `explore_areas`, `quest_numbers`, `build_classic_data --db`, `build_creature_spells`, `build_creature_weapons`, `build_rare_enemies`, `loot_extract`, `build_world_loot`, `build_vendor_goods`, `build_item_classes`, `build_item_bonuses` (reads the sources of the items itself, so it runs before `quest-data.json`), `build_quest_data`, `build_auction_goods`, `build_item_binds`, `build_graveyards`, the two sound scripts. Without icons `build_quest_data` names what to fetch.
+- `build_world_loot` and `loot_extract` ask Wowhead for one item at a time (about 15 minutes for a new zone): fill the `--cache` folder first with several requests at once.
+- New in the engine of enemy skills (`script-05/165`): a shield against any damage, damage taken of one school with layers, a shield that strikes back by itself, healing of an ally who lacks N health, a random phase (`phaseMode: 'pick'`).
+- The zone needs wago.tools, wow.zamimg.com, Wowhead and warcraft.wiki.gg: the environment «azerot», in «Default» they are closed.
 
 **Now (owner 2026-12-27): finish all zones of the Eastern Kingdoms**, after bugs and gaps of the core game; the order is the first table of PLAN «Сейчас», next: the Badlands (Бесплодные земли, PLAN rule 12), the Scarlet Monastery, the Swamp of Sorrows, Gnomeregan; between them durability, the mount, the companions' relic. The bugs from play of 2026-12-27 are merged (#287); #289 (one feral spec, Classic taverns and merchants, icons without background) goes right after it, approved by the owner. Food breaks off when a battle starts, water goes on (owner 2026-12-27).
 
