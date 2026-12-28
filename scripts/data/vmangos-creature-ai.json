@@ -16970,6 +16970,42 @@
    "list": [],
    "events": []
   },
+  "2421": {
+   "name": "Muckrake",
+   "unitClass": 1,
+   "spellListId": 24210,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 8379,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 7,
+     "delayInitialMax": 13,
+     "delayRepeatMin": 11,
+     "delayRepeatMax": 26,
+     "scriptId": 0
+    },
+    {
+     "spellId": 12555,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 1,
+     "delayInitialMin": 13,
+     "delayInitialMax": 16,
+     "delayRepeatMin": 6,
+     "delayRepeatMax": 15,
+     "scriptId": 0
+    }
+   ],
+   "events": [],
+   "weapon": true
+  },
   "2434": {
    "name": "Shadowy Assassin",
    "unitClass": 1,

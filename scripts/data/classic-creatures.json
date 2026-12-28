@@ -40,6 +40,11 @@
    "entry": 2434,
    "basis": "name"
   },
+  "al_muckrake": {
+   "entry": 2421,
+   "basis": "named",
+   "body": "vmangos"
+  },
   "al_spy": {
    "entry": 2242,
    "basis": "name"

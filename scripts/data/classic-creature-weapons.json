@@ -5,6 +5,7 @@
   "al_assassin": {"main": "dagger", "off": "sword"},
   "al_brute": {"main": "mace2h"},
   "al_mage": {"main": "staff"},
+  "al_muckrake": {"main": "polearm"},
   "al_nagaz": {"main": "axe", "off": "axe"},
   "al_ogre": {"main": "mace"},
   "al_saboteur": {"main": "axe", "ranged": "bow"},
