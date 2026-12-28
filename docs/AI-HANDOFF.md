@@ -6,8 +6,9 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 - **Repair of the finished zones by the Classic database, 2026-12-28** (the owner: «можешь приступать»; branch `claude/beautiful-edison-tmjong`, not merged). [Report, lists, order of PRs](evidence/zone-audit-2026-12-28/README.md); decisions are in the PLAN journal. One zone is one PR.
   - PR 1, Westfall: quest givers and fights stand where the database has them; new places `alexston` (area 219) and `wf_nshore`; the place `beach` is «Прииск на Золотом Берегу» (area 113); roads traced along the Classic road; `wf_blanchy` takes 8.
-  - PR 2, Redridge: fights and people as in the database; new places `rr_highway` (area 1001) and `rr_canyons` (area 95); `rr_falls` (area 71, its merchant is Bernard Brubaker); `rlake` stands on the north shore; 122, 126, 169 collect, 124 kills; 150 is one goal with `also`.
-  - Next: Wetlands, then the list of the report.
+  - PR 2, Redridge: (#301) fights and people as in the database; new places `rr_highway` (area 1001) and `rr_canyons` (area 95); `rr_falls` (area 71, its merchant is Bernard Brubaker); `rlake` stands on the north shore; 122, 126, 169 collect, 124 kills; 150 is one goal with `also`.
+  - PR 3, Wetlands: Stoutfist and Valstag are in Menethil Harbor, Nek'rosh and the catapults in the Angerfang camp, Balgaras on Direforge Hill (`wt_direforge`, area 1016); places moved to the Classic coordinates; the new enemy `wt_demolitionist` (1054) for 303; roads traced along the drawn road. A new enemy needs a full `build_classic_data.py`, `--db` of `build_world_loot.py`, `build_creature_weapons.py`, `build_creature_spells.py --db --spell-csv` and `--icons`.
+  - Next: Alterac, then the list of the report.
   - `audit.py` beside the report compares every zone file with the database; it needs the VMaNGOS dump and client tables (the head of the file and the report).
   - A gather node may lie far from its place (`dx`, `dy`): Sanders' chest is on the island, 20% west of `wf_nshore`.
   - One rule for group quests in all zones: [quests/README.md](quests/README.md). It is written down, not yet applied: its own PR.
@@ -56,6 +57,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
   - The display (`playBattle`, `script-06/170`) steps the engine a little ahead and shows the parts of all fighters on one clock `now`; the pause stops the clock; the dead are cut off (`down`). There is no turn queue, `battlePace`, `playTurn` or dimmed skill bar any more: the bar is always the main hero's.
   - A cast runs over the turns of the others: `castHold`, `castRun`, `castReady`, `castElse`, `castCut` (`script-05/130`). Every new class branch that casts goes through `use`.
   - The run to a ranged hero is in yards (`APPROACH`, `setOff`, `runRate`, `script-05/160`): `e.approach` is the seconds of running left; slows stretch it, roots and stuns stop it, Blink gives 20 yards (`e.gap`), range talents add `h.reach`.
+  - Roots (owner 2026-12-28): a direct hit frees with the chance `rootBreak` (`script-05/120`), Thorns and ticks never; `leave: true` on the druid's roots keeps him off the held enemy while another is free (`freeFoes`, 130); with a free enemy near he makes the short step (`u.runStep`, 160).
   - A ranged hero's retreat (`runFrom`, `distanceTurn`, `runTurn`, `script-05/160`): he runs 7 yards a second and does nothing meanwhile (`u.running`); from rooted, stunned or sleeping enemies the whole 25 yards, from slowed ones only the hunter (12 yards); a feared enemy runs away by itself. `pinned` is «cannot move», `heldByHeroes` also counts slows.
   - In turns: hero and pet cooldowns, enemy `atk`. In rounds of 6 s: hero `atk` and `healPow`, enemy cooldowns, effects with `turns`, the enrage. Texts and tests count seconds, never turns (`N * 2 / B.TURN_SEC`).
   - `?testspeed=256` is now really 256 times: a test that looks at the screen takes 8-32.

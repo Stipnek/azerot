@@ -82,7 +82,7 @@ try:
             T(page, 't.prepare(%s,0,"wetlands_route","wt_dig",330000);' % J)
             T(page, 't.go(%s);' % J); settle(page, k); assert I()['state'] == 1, T(page, 'return t.why(%s);' % J)
             T(page, 't.go(%s);' % J); settle(page, k)
-            i1 = I(); assert i1['count'] == 3 and len(i1['nodes']) == 3 and i1['at'] == 'wt_nekrosh', i1
+            i1 = I(); assert i1['count'] == 3 and len(i1['nodes']) == 3 and i1['at'] == 'wt_angerfang', i1
             assert page.locator('#map [data-az-gk="wt_gambit"]').count() == 3
             page.locator('#map').screenshot(path=str(OUT / 'gambit-nodes.png'))
             n0, n1 = i1['nodes'][0], i1['nodes'][1]
@@ -102,8 +102,8 @@ try:
                 T(page, 't.click(%d,%s);' % (n, J)); settle(page, k)
             assert I()['have'] == 3 and I()['state'] == 2, I()
             T(page, 't.turn(%s);' % J); page.wait_for_function('(k)=>window.__qg.info(k).state===3', arg=k, timeout=20000)
-            assert I()['at'] == 'wt_dig'
-            checks.append({'quest': k, 'passed': ['3 guarded catapults', 'first click fights two Dragonmaw centurions', 'lost fight keeps the guard and blocks other nodes', 'cleared catapult burns without a fight', 'hand-in at Captain Stoutfist (wt_dig)']})
+            assert I()['at'] == 'wt_angerfang'
+            checks.append({'quest': k, 'passed': ['3 guarded catapults', 'first click fights two Dragonmaw centurions', 'lost fight keeps the guard and blocks other nodes', 'cleared catapult burns without a fight', 'hand-in at the catapult (wt_angerfang)']})
             # Missing In Action: escort with two waves
             k = 'rr_keeshan'; J = json.dumps(k)
             T(page, 't.prepare(%s,1,"redridge","rr_canyons",330000);' % J)

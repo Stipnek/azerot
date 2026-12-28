@@ -176,7 +176,7 @@
     const t = toks[actor.id]; if (!t || !t.el) return;
     const foes = st.heroes.filter(function (h) { return h.hp > 0 && toks[h.id]; }); if (!foes.length) return;
     const prev = t.el.dataset.approach ? t.el.dataset.approach.split(',').map(Number) : [0, 0];
-    if (!t.walk && back) t.walk = { from: [0, 0], by: prev }; /* the hero runs from him (170): he is left behind by the same way */
+    if (!t.walk && back) { const far = leaveRoom(actor, prev[0]); t.walk = { from: [far, 0], by: [prev[0] - far, prev[1]] }; } /* the hero runs from him (170): he is left behind by the same way */
     if (!t.walk) {
       const a = center(t); let bx = 0, by = 0;
       foes.forEach(function (h) { const c = center(toks[h.id]); bx += c.x; by += c.y; });
@@ -201,14 +201,26 @@
     });
     return room;
   }
+  /* Широкий экран: в тесном ряду второй стоит на своём месте, и отстать ему неоткуда — он отходит за место вправо, до 48 px от того, где
+     стоял, но не на соседа и не за край (владелец 2026-12-28: «кустует одного и он не отодвигается»). */
+  function leaveRoom(actor, from) {
+    if (PORTRAIT_MQ.matches || actor.side !== 'enemy') return 0;
+    const t = toks[actor.id], x = t.el.offsetLeft, box = t.el.offsetParent; let room = box ? box.clientWidth - x - t.el.offsetWidth : 0;
+    st.enemies.forEach(function (o) {
+      const n = toks[o.id]; if (o === actor || o.ghost || hpOf(o) <= 0 || !n || !n.tc || n.el.offsetLeft <= x) return;
+      room = Math.min(room, n.el.offsetLeft + Math.min(0, stepOf(n)[0]) - x - (t.tc.offsetWidth + n.tc.offsetWidth) / 2 - FOE_GAP);
+    });
+    return Math.max(0, Math.min(room, 48 + from));
+  }
   function stepOf(t) { return t.el.dataset.approach ? t.el.dataset.approach.split(',').map(Number) : [0, 0]; }
   /* Сосед слева вернулся на место (страх, танк) или появился: кто подошёл поверх него, отступает ровно настолько, чтобы встать рядом. */
   function giveRoom() {
     if (PORTRAIT_MQ.matches) return;
     let edge = -Infinity;
-    st.enemies.filter(function (e) { return !e.ghost && hpOf(e) > 0 && toks[e.id] && toks[e.id].tc; }).map(function (e) { return toks[e.id]; }).sort(function (a, b) { return a.el.offsetLeft - b.el.offsetLeft; }).forEach(function (t) {
+    st.enemies.filter(function (e) { return !e.ghost && hpOf(e) > 0 && toks[e.id] && toks[e.id].tc; }).map(function (e) { return toks[e.id]; }).sort(function (a, b) { return a.el.offsetLeft - b.el.offsetLeft; }).forEach(function (t, i, row) {
+      const next = row[i + 1], most = next ? Math.max(0, next.el.offsetLeft + Math.min(0, stepOf(next)[0]) - t.el.offsetLeft - (t.tc.offsetWidth + next.tc.offsetWidth) / 2 - FOE_GAP) : Infinity; /* отставший за своё место (leaveRoom) уступает появившемуся справа */
       const half = t.tc.offsetWidth / 2, home = t.el.offsetLeft, now = stepOf(t), least = Math.min(0, edge + half - home), css = function (p) { return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; };
-      const fit = function (p) { return p[0] < least ? [least, p[1] * least / p[0]] : p; }, to = fit(now);
+      const fit = function (p) { return p[0] < least ? [least, p[1] * least / p[0]] : p[0] > most ? [most, p[1]] : p; }, to = fit(now);
       if (t.walk) { const end = fit([t.walk.from[0] + t.walk.by[0], t.walk.from[1] + t.walk.by[1]]), from = fit(t.walk.from); t.walk = { from: from, by: [end[0] - from[0], end[1] - from[1]] }; }
       if (to !== now) {
         const ms = reduced ? 0 : Math.min(700, 600 / speed);

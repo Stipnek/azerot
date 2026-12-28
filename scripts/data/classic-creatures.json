@@ -1149,6 +1149,12 @@
    "basis": "quest",
    "quest": 279
   },
+  "wt_demolitionist": {
+   "entry": 1054,
+   "basis": "quest",
+   "quest": 303,
+   "body": "vmangos"
+  },
   "wt_diron": {
    "entry": 1051,
    "basis": "quest",

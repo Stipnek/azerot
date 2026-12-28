@@ -133,6 +133,7 @@
   "1000": {"name": "Galardell Valley", "nameRu": "Долина Галарделл", "zone": 44, "level": 22},
   "1001": {"name": "Lakeridge Highway", "nameRu": "Озерный тракт", "zone": 44, "level": 16},
   "1002": {"name": "Three Corners", "nameRu": "Три Угла", "zone": 44, "level": 16},
+  "1016": {"name": "Direforge Hill", "nameRu": "Зловещий холм", "zone": 11, "level": 28},
   "1018": {"name": "Black Channel Marsh", "nameRu": "Черная трясина", "zone": 11, "level": 25},
   "1020": {"name": "Mosshide Fen", "nameRu": "Болото Мохошкуров", "zone": 11, "level": 22},
   "1022": {"name": "Bluegill Marsh", "nameRu": "Болота Синежабрых", "zone": 11, "level": 24},
