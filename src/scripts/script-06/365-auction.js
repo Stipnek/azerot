@@ -147,6 +147,6 @@
   function auctionOpen() { townOpen('Аукцион', auctionShow); }
   function auctionShow() {
     const news = auctionSettle(); auctionDialog = auctionDialog || auctionWindow(); auctionDialog.setAttribute('aria-label', 'Аукцион: ' + PLACES[S.hero.at].auctioneer);
-    auctionPick = ''; auctionGot = null; if (!auctionDialog.open) auctionDialog.showModal();
+    auctionPick = ''; auctionGot = null; if (!auctionDialog.open) { navIn(auctionDialog, true); auctionDialog.showModal(); }
     auctionDraw(news.map(auctionLine).pop());
   }

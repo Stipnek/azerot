@@ -61,6 +61,33 @@ with sync_playwright() as p:
         pg.screenshot(path=str(OUT / ('legend-%s.png' % name)))
         assert pg.evaluate("document.querySelector('#tavsheet .tav-in').scrollWidth<=document.querySelector('#tavsheet .tav-in').clientWidth"), 'fits the width'
         c.close()
+    # Every rarity opens with its own Classic sound (owner 2026-12-28); a skipped card is heard at once, with the sound off nothing is.
+    table = json.loads(Path('scripts/data/classic-spell-sounds.json').read_text(encoding='utf-8'))['summon']
+    page = Path('preview/combined.html').read_text(encoding='utf-8'); files = json.JSONDecoder().raw_decode(page, page.index('SPELL_SOUND = ') + 14)[0]['files']
+    url = {files[str(f)]: e for e, v in table.items() for f in v}
+    c = b.new_context(viewport={'width': 390, 'height': 844}); pg = c.new_page(); pg.set_default_timeout(8000); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
+    pg.add_init_script("window.__asked=[];const F=window.fetch;window.fetch=function(u){if(String(u).endsWith('.ogg'))window.__asked.push(String(u));return F.apply(this,arguments)}")
+
+    def heard(since, dice, sound=True, skip=False):
+        pg.goto(URL, wait_until='load', timeout=180000)
+        pg.evaluate("(d)=>{d.h.hxp.me=Battle.xpAt(20);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],hardcoreTold:true,sound:d.s}))}", {'k': KEY, 's': sound, 'h': hero({'st': 10000, 'since': since, 'coll': {'g1': MATE}})})
+        pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav').wait_for(state='visible')
+        pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').click(); pg.locator('#tavsheet').wait_for(state='visible')
+        pg.evaluate("(x)=>{Math.random=()=>x;window.__asked=[]}", dice); pg.locator('#tav-pull').click()
+        if skip: pg.wait_for_timeout(200); pg.locator('#tav-pull').click()
+        pg.wait_for_function("()=>document.querySelector('#tv-stage.done')"); pg.wait_for_timeout(300)
+        return int(pg.locator('#tv-stage').get_attribute('data-r')), [url[u] for u in pg.evaluate('()=>window.__asked') if u in url]
+
+    met = {}
+    for since, dice in ((0, 0), (0, .6), (0, .8), (0, .93), (0, .97), (49, 0)):
+        if len(met) < 5:
+            rar, got = heard(since, dice); met[rar] = got
+            want = {'paper' if rar < 2 else 'queue', 'reveal%d' % rar} | ({'bell'} if rar == 4 else set())
+            assert set(got) - {'star'} == want, (rar, got)
+    assert set(met) == {0, 1, 2, 3, 4}, sorted(met)
+    rar, got = heard(49, 0, skip=True); assert rar == 4 and 'reveal4' in got and 'bell' not in got, got
+    assert heard(0, 0, sound=False)[1] == [], 'the sound is off'
+    c.close()
     assert not errors, errors
     b.close()
-print('Summon in the tavern passed: the count, the reload, the fiftieth summon, the hero at the limit; phone and desktop')
+print('Summon in the tavern passed: the count, the reload, the fiftieth summon, the hero at the limit; phone and desktop; the sounds of every rarity')

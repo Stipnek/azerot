@@ -88,9 +88,9 @@ def fits(pg, name):
     bad = settle(pg).evaluate("""() => { const d = document.querySelector('#mail'), w = d.getBoundingClientRect(), out = [];
       if (w.left < 0 || w.right > innerWidth || w.top < 0 || w.bottom > innerHeight) out.push(['window', w.left, w.top, w.right, w.bottom]);
       if (d.querySelector('.ui-title').getBoundingClientRect().top < 0 || d.querySelector('.ui-close').getBoundingClientRect().right > innerWidth) out.push(['title or cross']);
-      for (const e of d.querySelectorAll('button, select, input')) { const b = e.getBoundingClientRect(); if (!b.width) continue;
+      for (const e of d.querySelectorAll('button, select, input')) { const b = e.getBoundingClientRect(); if (!b.width || e.closest('#bnav')) continue;
         if (b.width < 44 || b.height < 43.5 || b.left < w.left - 14 || b.right > w.right + 14) out.push([e.className || e.tagName, e.textContent.slice(0, 30), b.width, b.height, b.left, b.right]); }
-      for (const e of d.querySelectorAll('button, .mail-text, .mail-foot, .mail-purse, .mail-line, .mail-body, .mail-form, .mail-bag, .mail-item > b')) if (e.getBoundingClientRect().width && e.scrollWidth > e.clientWidth + 1 && !e.matches('.ui-close')) out.push(['cut', e.className, e.textContent.slice(0, 40), e.scrollWidth, e.clientWidth]);
+      for (const e of d.querySelectorAll('button, .mail-text, .mail-foot, .mail-purse, .mail-line, .mail-body, .mail-form, .mail-bag, .mail-item > b')) if (e.getBoundingClientRect().width && e.scrollWidth > e.clientWidth + 1 && !e.matches('.ui-close') && !e.closest('#bnav')) out.push(['cut', e.className, e.textContent.slice(0, 40), e.scrollWidth, e.clientWidth]);
       const pen = document.createElement('canvas').getContext('2d');
       for (const e of d.querySelectorAll('select, input')) { const c = getComputedStyle(e); pen.font = c.font; if (e.offsetWidth) for (const t of e.options ? [...e.options].map(o => o.text) : [e.value]) if (pen.measureText(t).width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1) out.push(['cut', t]); }
       if (d.querySelector('.mail-body').clientHeight < 150) out.push(['too low', d.querySelector('.mail-body').clientHeight]);
