@@ -48,7 +48,7 @@
   const auctionFilter = { wear: false, better: false, kind: '', sort: 'cheap' };
   const AUCTION_SORT = { cheap: ['Сначала дешёвые', function (a, b) { return a.buy - b.buy; }], dear: ['Сначала дорогие', function (a, b) { return b.buy - a.buy; }], soon: ['Скоро конец', function (a, b) { return a.end - b.end; }],
     level: ['По уровню', function (a, b) { return (auctionItem(a.id).requiredLevel || 1) - (auctionItem(b.id).requiredLevel || 1); }] };
-  const AUCTION_TIME = ['Мало', 'Средне', 'Долго', 'Очень долго']; /* слова Classic: до 30 минут, 2 и 8 часов, дольше */
+  const AUCTION_TIME = ['Мало', 'Средне', 'Долго', 'Очень долго']; /* слова Classic; сколько это на часах игрока — time в src/core/auction.js */
   const AUCTION_ASK = ['Дешевле', 'Обычная', 'Дороже'];
   function auctionWeapon(i) { return !!i.weaponType && !i.shield; }
   function auctionShown(hero, item) {

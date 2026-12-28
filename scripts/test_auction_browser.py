@@ -226,14 +226,14 @@ def trade(browser):
 
 
 def outbid(browser):
-    # rivals outbid some of the eight bids in three hours; every bid lost comes back whole
+    # rivals outbid some of the eight bids in an hour; every bid lost comes back whole
     pg = enter(browser, {'width': 390, 'height': 844}, lots=[dict(AXE, no=n, end=140) for n in range(1, 9)], money=200000)
     open_auction(pg)
     for n in range(1, 9):
         pg.locator(f'[data-auction-row="lot:{n}"]').click()
         pg.locator('[data-auction-act="bid"]').click()
     assert hero(pg)['money'] == 200000 - 8 * 8800
-    again(pg, 3 * HOUR)
+    again(pg, 1 * HOUR)
     expect(pg.locator('#gtoast')).to_contain_text('Перебили')
     pg.wait_for_timeout(500)
     pg.screenshot(path=str(OUT / 'outbid.png'))
@@ -244,7 +244,7 @@ def outbid(browser):
     tab(pg, 'bids')
     expect(pg.locator('.auction-list')).to_contain_text('Перебили')
     pg.screenshot(path=str(OUT / 'bids.png'))
-    again(pg, 12 * HOUR)
+    again(pg, 4 * HOUR)
     h = hero(pg)
     won = h['items'].get('1455', 0)
     assert won <= len(mine) and h['money'] == 200000 - 8800 * won, (won, h['money'])
@@ -312,7 +312,7 @@ def filters(browser):
     again(pg)
     money, old = hero(pg)['money'], hero(pg)['auction']['tick']
     pg.locator('#az-services-toggle').click()
-    pg.evaluate("ms => { const now = Date.now; Date.now = () => now() + ms; }", 9 * HOUR)
+    pg.evaluate("ms => { const now = Date.now; Date.now = () => now() + ms; }", 3 * HOUR)
     pg.evaluate('() => window.__auctionTimer()')
     assert (hero(pg)['money'], hero(pg)['auction']['tick']) == (money, old), 'nothing moves under an open window'
     pg.evaluate("() => document.getElementById('az-services-menu').close()")
