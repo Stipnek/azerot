@@ -14,7 +14,8 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
   - In the same PR, from play (owner 2026-12-28): on a phone the journal goes away by itself while the map shows another zone, where «Отправиться» stands; a touch opens it for a while (`S.logPeek`, not saved), at home the player's own choice (`S.logAway`) holds. `journalForeign`, `journalHidden` (`script-06/350`).
   - Items a quest wants bought (90, 174, 555) are still inside the talk: the game has no purchase goal.
   - PR 6, Hillsbrad: the murlocs of 536 on the Western Strand, the naga of 562 on the Eastern one; Thoradin's Wall gives discovery experience on both maps (one `area` under one name in two zones is allowed by `explore_levels`); the bridge (`hb_river`) is the junction of the roads.
-  - Next: Elwynn (roads, 8 instead of 4 in 5545 and 3904, `area` 1519), then the list of the report.
+  - PR 7, Elwynn: eight items again in 5545 (its nodes live in script-06/290) and 3904; the murloc village, the logging camp and the lake stand where the database has the fights and the bodies; Milly and Falkhaan give their quests at the abbey; Stormwind has `area` 1519; names of the client.
+  - Next: Stranglethorn (Chucky, `area` 360), then Teldrassil with Darnassus as one point (no city map), Darkshore and the ships, Moonglade and the druid's bear chain (owner 2026-12-28; the bear buttons are locked only when the chain is in the game), then the common PRs of the report.
   - `audit.py` beside the report compares every zone file with the database; it needs the VMaNGOS dump and client tables (the head of the file and the report).
   - A gather node may lie far from its place (`dx`, `dy`): Sanders' chest is on the island, 20% west of `wf_nshore`.
   - One rule for group quests in all zones: [quests/README.md](quests/README.md). It is written down, not yet applied: its own PR.
