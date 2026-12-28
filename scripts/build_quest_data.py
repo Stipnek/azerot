@@ -697,7 +697,7 @@ def main(argv):
     rewards = json.loads((ROOT / 'src/quests/classic/rewards.json').read_text(encoding='utf-8'))
     loot_path = ROOT / 'src/quests/loot.json'
     zones_loot = json.loads(loot_path.read_text(encoding='utf-8')) if loot_path.exists() else {}
-    loot_errors, per_quest, items, cut, coins = loot(game, zones_loot, rewards, {**auction_items(), **rare_items(), **vendor_items(), **world_items(), **dungeon_items()})
+    loot_errors, per_quest, items, cut, coins = loot(game, zones_loot, rewards, {**rare_items(), **auction_items(), **vendor_items(), **world_items(), **dungeon_items()})
     if loot_errors:
         raise SystemExit('Quest machine checks failed:\n' + '\n'.join(loot_errors))
     data, xp, fight_data = build(game, classic, enemies, places, roads, per_quest, items, world, links, coins, bag_prices(rewards))

@@ -1,6 +1,6 @@
 {
  "source": "quest_template of VMaNGOS 1.12 (scripts/data/classic-quest-numbers.json); nether.wowhead.com Classic tooltips (ruRU, enUS)",
- "retrieved": "2026-12-25",
+ "retrieved": "2026-12-28",
  "quests": {
   "5": {
    "title": "Jitters' Growling Gut"
@@ -46,6 +46,15 @@
   },
   "15": {
    "title": "Investigate Echo Ridge"
+  },
+  "17": {
+   "title": "Uldaman Reagent Run (Alliance)",
+   "fixed": [
+    [
+     9030,
+     5
+    ]
+   ]
   },
   "18": {
    "title": "Brotherhood of Thieves",
@@ -1842,6 +1851,15 @@
   "652": {
    "title": "Breaking the Keystone"
   },
+  "656": {
+   "title": "Summoning the Princess",
+   "fixed": [
+    [
+     4743,
+     1
+    ]
+   ]
+  },
   "657": {
    "title": "Hints of a New Plague? (3)"
   },
@@ -1936,8 +1954,14 @@
     4745
    ]
   },
+  "687": {
+   "title": "Theldurin the Lost (quest)"
+  },
   "691": {
    "title": "Worth Its Weight in Gold (Classic)"
+  },
+  "692": {
+   "title": "The Lost Fragments"
   },
   "693": {
    "title": "Wand over Fist (Classic)"
@@ -1951,6 +1975,176 @@
   "696": {
    "title": "Attack on the Tower (Classic)"
   },
+  "703": {
+   "title": "Barbecued Buzzard Wings",
+   "fixed": [
+    [
+     4457,
+     2
+    ],
+    [
+     4609,
+     1
+    ]
+   ]
+  },
+  "704": {
+   "title": "Agmond's Fate",
+   "fixed": [
+    [
+     4980,
+     1
+    ]
+   ]
+  },
+  "705": {
+   "title": "Pearl Diving",
+   "choice": [
+    4086,
+    5248
+   ],
+   "fixed": [
+    [
+     4852,
+     1
+    ]
+   ]
+  },
+  "706": {
+   "title": "Fiery Blaze Enchantments",
+   "fixed": [
+    [
+     5421,
+     1
+    ]
+   ]
+  },
+  "707": {
+   "title": "Ironband Wants You!"
+  },
+  "709": {
+   "title": "Solution to Doom",
+   "fixed": [
+    [
+     4746,
+     1
+    ]
+   ]
+  },
+  "710": {
+   "title": "Study of the Elements: Rock"
+  },
+  "711": {
+   "title": "Study of the Elements: Rock (2)"
+  },
+  "712": {
+   "title": "Study of the Elements: Rock (3)"
+  },
+  "717": {
+   "title": "Tremors of the Earth (2)",
+   "choice": [
+    11193,
+    11194,
+    11195,
+    11196
+   ]
+  },
+  "718": {
+   "title": "Mirages"
+  },
+  "719": {
+   "title": "A Dwarf and His Tools",
+   "fixed": [
+    [
+     4978,
+     1
+    ]
+   ]
+  },
+  "720": {
+   "title": "A Sign of Hope"
+  },
+  "721": {
+   "title": "A Sign of Hope (2)"
+  },
+  "722": {
+   "title": "Amulet of Secrets"
+  },
+  "723": {
+   "title": "Prospect of Faith"
+  },
+  "724": {
+   "title": "Prospect of Faith (2)"
+  },
+  "725": {
+   "title": "Passing Word of a Threat"
+  },
+  "726": {
+   "title": "Passing Word of a Threat (2)"
+  },
+  "727": {
+   "title": "To Ironforge for Yagyin's Digest"
+  },
+  "732": {
+   "title": "Tremors of the Earth"
+  },
+  "733": {
+   "title": "Scrounging",
+   "choice": [
+    4652,
+    4653
+   ]
+  },
+  "734": {
+   "title": "This Is Going to Be Hard"
+  },
+  "738": {
+   "title": "Find Agmond",
+   "fixed": [
+    [
+     4982,
+     1
+    ],
+    [
+     1529,
+     1
+    ],
+    [
+     2776,
+     2
+    ]
+   ]
+  },
+  "739": {
+   "title": "Murdaloc (quest)",
+   "fixed": [
+    [
+     4983,
+     1
+    ]
+   ]
+  },
+  "762": {
+   "title": "An Ambassador of Evil",
+   "fixed": [
+    [
+     4987,
+     1
+    ]
+   ]
+  },
+  "777": {
+   "title": "This Is Going to Be Hard (2)"
+  },
+  "778": {
+   "title": "This Is Going to Be Hard (3)",
+   "fixed": [
+    [
+     2820,
+     1
+    ]
+   ]
+  },
   "783": {
    "title": "A Threat Within"
   },
@@ -1959,6 +2153,9 @@
   },
   "1339": {
    "title": "Mountaineer Stormpike's Task"
+  },
+  "1360": {
+   "title": "Reclaimed Treasures (Alliance)"
   },
   "2038": {
    "title": "Bingles' Missing Supplies",
@@ -1989,6 +2186,20 @@
     117,
     159
    ]
+  },
+  "2198": {
+   "title": "The Shattered Necklace"
+  },
+  "2418": {
+   "title": "Power Stones",
+   "choice": [
+    9522,
+    10358,
+    10359
+   ]
+  },
+  "2500": {
+   "title": "Badlands Reagent Run (Alliance)"
   },
   "3361": {
    "title": "A Refugee's Quandary (Classic)"
@@ -2907,6 +3118,14 @@
    "sellPrice": 954,
    "englishName": "Fist of the People's Militia"
   },
+  "1529": {
+   "name": "Нефрит",
+   "quality": 2,
+   "icon": "inv_misc_gem_stone_01",
+   "stack": 20,
+   "sellPrice": 700,
+   "englishName": "Jade"
+  },
   "1537": {
    "name": "Мешок с едой старой Савраски",
    "quality": 1,
@@ -3566,6 +3785,14 @@
    "stack": 20,
    "englishName": "Lightforge Ingot"
   },
+  "2776": {
+   "name": "Золотая руда",
+   "quality": 2,
+   "icon": "inv_ore_copper_01",
+   "stack": 10,
+   "sellPrice": 500,
+   "englishName": "Gold Ore"
+  },
   "2817": {
    "name": "Мягкий кожаный мундир",
    "quality": 2,
@@ -3578,6 +3805,23 @@
    "bind": "pickup",
    "sellPrice": 201,
    "englishName": "Soft Leather Tunic"
+  },
+  "2820": {
+   "name": "Изящный секундомер",
+   "quality": 2,
+   "icon": "inv_misc_pocketwatch_01",
+   "invType": "trinket",
+   "itemClass": "armor",
+   "subtype": "misc",
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Увеличение скорости бега на 40% на 10 сек. (30 Мин Восстановление)"
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 4662,
+   "englishName": "Nifty Stopwatch"
   },
   "2842": {
    "name": "Серебряный слиток",
@@ -4666,6 +4910,22 @@
    "sellPrice": 6761,
    "englishName": "Lunar Buckler"
   },
+  "4086": {
+   "name": "Световая винтовка",
+   "quality": 2,
+   "icon": "inv_weapon_rifle_07",
+   "invType": "ranged",
+   "itemClass": "weapon",
+   "subtype": "gun",
+   "dmg": [
+    19,
+    36
+   ],
+   "speed": 1.8,
+   "bind": "pickup",
+   "sellPrice": 6386,
+   "englishName": "Flash Rifle"
+  },
   "4107": {
    "name": "Перчатки охотника на тигров",
    "quality": 2,
@@ -4962,6 +5222,21 @@
    "sellPrice": 1875,
    "englishName": "Palm Frond Mantle"
   },
+  "4457": {
+   "name": "Жареное крыло канюка",
+   "quality": 1,
+   "icon": "inv_misc_food_18",
+   "requiredLevel": 25,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполняет 874.8 ед. здоровья за 27 сек. Действие прерывается, если встать с места. По истечении 10 сек. персонаж насыщается и его выносливость и дух повышаются на 8 на 15 мин."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 300,
+   "englishName": "Barbecued Buzzard Wing"
+  },
   "4504": {
    "name": "Плащ дворфийского стражника",
    "quality": 2,
@@ -5129,6 +5404,53 @@
    "sellPrice": 25,
    "englishName": "Spongy Morel"
   },
+  "4609": {
+   "name": "Рецепт: жареное крыло канюка",
+   "quality": 1,
+   "icon": "inv_scroll_03",
+   "requiredLevel": 25,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Обучение приготовлению жареного крыла канюка."
+    },
+    {
+     "kind": "use",
+     "text": "Восполняет 874.8 ед. здоровья за 27 сек. Действие прерывается, если встать с места. По истечении 10 сек. персонаж насыщается и его выносливость и дух повышаются на 8 на 15 мин."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 250,
+   "englishName": "Recipe: Barbecued Buzzard Wing"
+  },
+  "4652": {
+   "name": "Щит Салбака",
+   "quality": 2,
+   "icon": "inv_shield_11",
+   "invType": "shield",
+   "itemClass": "armor",
+   "subtype": "shield",
+   "armor": 1408,
+   "strength": 9,
+   "spirit": 3,
+   "bind": "pickup",
+   "sellPrice": 10126,
+   "englishName": "Salbac Shield"
+  },
+  "4653": {
+   "name": "Подкованные сапоги",
+   "quality": 2,
+   "icon": "inv_boots_01",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 171,
+   "strength": 10,
+   "stamina": 9,
+   "bind": "pickup",
+   "sellPrice": 7178,
+   "englishName": "Ironheel Boots"
+  },
   "4656": {
    "name": "Маленькая тыква",
    "quality": 1,
@@ -5158,6 +5480,19 @@
    "sellPrice": 5438,
    "englishName": "Stromgarde Cavalry Leggings"
   },
+  "4743": {
+   "name": "Пульсирующий хрустальный осколок",
+   "quality": 2,
+   "icon": "inv_misc_gem_sapphire_02",
+   "invType": "neck",
+   "itemClass": "armor",
+   "subtype": "misc",
+   "spirit": 8,
+   "stamina": 8,
+   "bind": "pickup",
+   "sellPrice": 5430,
+   "englishName": "Pulsating Crystalline Shard"
+  },
   "4744": {
    "name": "Чародейские рунические наручи",
    "quality": 2,
@@ -5186,6 +5521,20 @@
    "sellPrice": 3230,
    "englishName": "War Rider Bracers"
   },
+  "4746": {
+   "name": "Одеяние Вестника рока",
+   "quality": 2,
+   "icon": "inv_chest_cloth_19",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 53,
+   "spirit": 20,
+   "stamina": -10,
+   "bind": "pickup",
+   "sellPrice": 4324,
+   "englishName": "Doomsayer's Robe"
+  },
   "4840": {
    "name": "Длинный штык",
    "quality": 1,
@@ -5201,6 +5550,103 @@
    "bind": "pickup",
    "sellPrice": 142,
    "englishName": "Long Bayonet"
+  },
+  "4852": {
+   "name": "Световая бомба",
+   "quality": 1,
+   "icon": "inv_misc_ammo_bullet_01",
+   "requiredLevel": 27,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Заставляет всех зверей в радиусе 5 метров бежать прочь в течение 10 сек. (1 Мин Восстановление)"
+    }
+   ],
+   "stack": 5,
+   "sellPrice": 300,
+   "englishName": "Flash Bomb"
+  },
+  "4978": {
+   "name": "Молот Рейдола",
+   "quality": 2,
+   "icon": "inv_hammer_04",
+   "invType": "mainhand",
+   "itemClass": "weapon",
+   "subtype": "mace",
+   "strength": 6,
+   "dmg": [
+    33,
+    62
+   ],
+   "speed": 2.5,
+   "bind": "pickup",
+   "sellPrice": 7976,
+   "englishName": "Ryedol's Hammer"
+  },
+  "4980": {
+   "name": "Перчатки геолога",
+   "quality": 2,
+   "icon": "inv_gauntlets_04",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 65,
+   "agility": 8,
+   "intellect": 7,
+   "bind": "pickup",
+   "sellPrice": 2209,
+   "englishName": "Prospector Gloves"
+  },
+  "4982": {
+   "name": "Драный пояс геолога",
+   "quality": 0,
+   "icon": "inv_belt_06",
+   "invType": "waist",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 54,
+   "bind": "pickup",
+   "sellPrice": 961,
+   "englishName": "Ripped Prospector Belt"
+  },
+  "4983": {
+   "name": "Каменный распылитель",
+   "quality": 2,
+   "icon": "inv_hammer_17",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "mace2h",
+   "dmg": [
+    92,
+    139
+   ],
+   "speed": 3.7,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Увеличивает силу атаки на 34."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 16837,
+   "englishName": "Rock Pulverizer"
+  },
+  "4987": {
+   "name": "Меч дворфийского капитана",
+   "quality": 2,
+   "icon": "inv_sword_25",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "sword",
+   "stamina": 9,
+   "dmg": [
+    46,
+    87
+   ],
+   "speed": 2.5,
+   "bind": "pickup",
+   "sellPrice": 15584,
+   "englishName": "Dwarf Captain's Sword"
   },
   "5057": {
    "name": "Спелый арбуз",
@@ -5296,6 +5742,22 @@
    "sellPrice": 7961,
    "englishName": "Rod of Sorrow"
   },
+  "5248": {
+   "name": "Световой жезл",
+   "quality": 2,
+   "icon": "inv_wand_02",
+   "invType": "ranged",
+   "itemClass": "weapon",
+   "subtype": "wand",
+   "dmg": [
+    27,
+    52
+   ],
+   "speed": 1.3,
+   "bind": "pickup",
+   "sellPrice": 6849,
+   "englishName": "Flash Wand"
+  },
   "5249": {
    "name": "Горящая щепка",
    "quality": 2,
@@ -5341,6 +5803,20 @@
    "bind": "pickup",
    "sellPrice": 1003,
    "englishName": "Rose Mantle"
+  },
+  "5421": {
+   "name": "Чары яркого пламени",
+   "quality": 1,
+   "icon": "inv_jewelry_talisman_01",
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Наложение на оружие чар, увеличивающих до 15% вероятность нанесения 9 в 13 ед. урона от огня противникам в радиусе 3 м."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 650,
+   "englishName": "Fiery Blaze Enchantment"
   },
   "5579": {
    "name": "Боевой молот ополчения",
@@ -5795,6 +6271,62 @@
    "sellPrice": 1399,
    "englishName": "Sable Wand"
   },
+  "9030": {
+   "name": "Приводящее в сознание зелье",
+   "quality": 1,
+   "icon": "inv_potion_01",
+   "requiredLevel": 32,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Снятие 1 эффекта от магии, проклятия, отравления или болезни раз в 5сек. в течение 30 сек. (2 Мин Восстановление)"
+    }
+   ],
+   "stack": 5,
+   "sellPrice": 200,
+   "englishName": "Restorative Potion"
+  },
+  "9522": {
+   "name": "Заряженный круглый камень",
+   "quality": 2,
+   "icon": "inv_shield_10",
+   "invType": "shield",
+   "itemClass": "armor",
+   "subtype": "shield",
+   "armor": 678,
+   "spirit": 7,
+   "stamina": 2,
+   "bind": "pickup",
+   "sellPrice": 4938,
+   "englishName": "Energized Stone Circle"
+  },
+  "10358": {
+   "name": "Дюрациновые наручи",
+   "quality": 2,
+   "icon": "inv_bracer_04",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 95,
+   "agility": 7,
+   "stamina": 3,
+   "bind": "pickup",
+   "sellPrice": 2421,
+   "englishName": "Duracin Bracers"
+  },
+  "10359": {
+   "name": "Долговечные сапоги",
+   "quality": 2,
+   "icon": "inv_boots_07",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 33,
+   "spirit": 11,
+   "bind": "pickup",
+   "sellPrice": 2430,
+   "englishName": "Everlast Boots"
+  },
   "10547": {
    "name": "Лагерный нож",
    "quality": 1,
@@ -5860,6 +6392,64 @@
    "bind": "pickup",
    "sellPrice": 4,
    "englishName": "Outfitter Gloves"
+  },
+  "11193": {
+   "name": "Кираса Порыва ветра",
+   "quality": 2,
+   "icon": "inv_chest_leather_02",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 148,
+   "agility": 23,
+   "strength": 3,
+   "stamina": 5,
+   "bind": "pickup",
+   "sellPrice": 16938,
+   "englishName": "Blazewind Breastplate"
+  },
+  "11194": {
+   "name": "Хауберк с призматической чешуей",
+   "quality": 2,
+   "icon": "inv_chest_chain_07",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 307,
+   "intellect": 4,
+   "spirit": 23,
+   "stamina": 3,
+   "bind": "pickup",
+   "sellPrice": 20404,
+   "englishName": "Prismscale Hauberk"
+  },
+  "11195": {
+   "name": "Закаленная в битве бригантина",
+   "quality": 2,
+   "icon": "inv_chest_chain_16",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "plate",
+   "armor": 543,
+   "strength": 24,
+   "stamina": 2,
+   "bind": "pickup",
+   "sellPrice": 13655,
+   "englishName": "Warforged Chestplate"
+  },
+  "11196": {
+   "name": "Медальон Пламени Разума",
+   "quality": 2,
+   "icon": "inv_jewelry_necklace_07",
+   "invType": "neck",
+   "itemClass": "armor",
+   "subtype": "misc",
+   "intellect": 6,
+   "spirit": 5,
+   "stamina": 5,
+   "bind": "pickup",
+   "sellPrice": 16875,
+   "englishName": "Mindburst Medallion"
   },
   "11469": {
    "name": "Наручи Кровавой повязки",
