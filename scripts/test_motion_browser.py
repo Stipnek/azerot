@@ -7,7 +7,7 @@ Combined build, phone 390x844, isolated synthetic save:
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, open_tab
 
 KEY = 'azeroth-arms-hero-v1'
 
@@ -111,14 +111,14 @@ with sync_playwright() as p:
     # a touch is seen at once, however short
     for name, tab, sel in (('меню', 'map', '#bnav [data-tab="more"]'), ('кнопка', 'more', '#tav-give'), ('флажок', 'more', '#w-more label.chk'), ('вкладка', 'book', '#w-book [data-book-tab="passive"]'), ('карточка', 'book', '#w-book [data-book-skill] >> nth=0'), ('значок карты', 'map', '.wmb')):
         for hold in (0, 80):
-            pg.locator(f'#bnav [data-tab="{tab}"]').click(); pg.wait_for_timeout(300); loc = pg.locator(sel).first
+            open_tab(pg, tab); pg.wait_for_timeout(300); loc = pg.locator(sel).first
             if name == 'вкладка':
                 pg.locator('#w-book [data-book-tab="all"]').click(); pg.wait_for_timeout(200)
             loc.scroll_into_view_if_needed(); ms = touch(pg, loc, hold); assert 0 < ms < 100, (name, hold, ms)
             pg.evaluate("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(!document.getElementById('wmsheet').hidden)document.getElementById('wmclose').click()}"); pg.wait_for_timeout(200)
     assert pg.locator('.ui-press, .ui-let').count() == 0, 'после касания ничего не осталось сжатым'
     # quick touches are not lost: ten in a row, 40 ms apart
-    pg.locator('#bnav [data-tab="more"]').click(); pg.wait_for_timeout(300); give = pg.locator('#tav-give'); give.scroll_into_view_if_needed(); pg.evaluate("()=>{window.__n=0;document.getElementById('tav-give').addEventListener('click',()=>__n++)}")
+    open_tab(pg, 'more'); pg.wait_for_timeout(300); give = pg.locator('#tav-give'); give.scroll_into_view_if_needed(); pg.evaluate("()=>{window.__n=0;document.getElementById('tav-give').addEventListener('click',()=>__n++)}")
     q = give.bounding_box(); cdp = pg.context.new_cdp_session(pg)
     for _ in range(10):
         cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': q['x'] + 40, 'y': q['y'] + 20}]}); cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); pg.wait_for_timeout(40)

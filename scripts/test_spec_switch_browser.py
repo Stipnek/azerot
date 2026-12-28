@@ -5,7 +5,7 @@ Synthetic isolated save; Chromium only, not physical-device acceptance. Screensh
 import functools, http.server, json, threading, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import page_dir, open_tab  # instrumented page served from disk, not through page.route (12 s a load)
 
 html = Path('preview/index.html').read_text(encoding='utf-8')
 out = Path('test-results/spec-switch'); out.mkdir(parents=True, exist_ok=True)
@@ -21,7 +21,7 @@ def stored(pg):
     vals = pg.evaluate("Object.keys(localStorage).map(k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}).filter(v=>v&&Array.isArray(v.chars))")
     return [c for v in vals for c in v['chars'] if c['id'] == 'ss-hero']
 def tab(pg, name):
-    pg.locator('#bnav [data-tab="%s"]' % name).click(); pg.wait_for_timeout(400)
+    open_tab(pg, name); pg.wait_for_timeout(400)
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()

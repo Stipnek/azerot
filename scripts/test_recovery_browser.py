@@ -3,6 +3,7 @@ An old save is full and gets the starter food once; wounds go into the next figh
 the bag and ticks while the game stands; a new fight breaks the meal; a healer of the party heals nobody outside a dungeon; the polygon starts full and changes nothing. Frames: test-results/recovery."""
 import functools, http.server, threading
 from pathlib import Path
+from browser_test_page import open_tab
 from playwright.sync_api import sync_playwright
 from lib_journal import pick_quest
 
@@ -83,7 +84,7 @@ with sync_playwright() as p:
     for w, h in ((320, 568), (430, 932), (844, 390)):
         pg.set_viewport_size({'width': w, 'height': h})
         for tab, box in (('party', '.pt-card:visible [data-vitals="card"]'), ('map', '#w-head [data-vitals="head"]')):
-            pg.locator('#bnav [data-tab="%s"]' % tab).click(); pg.wait_for_timeout(250); pg.screenshot(path=str(OUT / ('%s-%d.png' % (tab, w))))
+            open_tab(pg, tab); pg.wait_for_timeout(250); pg.screenshot(path=str(OUT / ('%s-%d.png' % (tab, w))))
             r = pg.locator(box).first.evaluate("(e)=>{const p=e.getBoundingClientRect(),k=[...e.querySelectorAll('.vit-bar,.vit-stock,.vit-buff')].map(x=>x.getBoundingClientRect());return [k.length,k.every(a=>a.right<=Math.min(p.right,innerWidth)+1&&a.width>0),[...e.querySelectorAll('.vit-bar>span')].every(x=>x.scrollWidth<=x.clientWidth+1)]}")
             assert r[0] >= 2 and r[1] and r[2], (w, h, tab, r)
     assert not errors, errors
