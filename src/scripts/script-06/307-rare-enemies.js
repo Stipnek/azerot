@@ -96,7 +96,7 @@
   }
   /* Враг пришёл или ушёл, пока карта открыта. */
   setInterval(function () {
-    if (document.hidden || S.tab !== 'map' || $('world').hidden || S.qopen || !elwynnGatherFree()) return;
+    if (document.hidden || !mapShown() || S.qopen || !elwynnGatherFree()) return;
     const shown = Array.from($('map').querySelectorAll('.qn.rare'), function (el) { return el.dataset.rare; }).join();
     if (shown !== raresHere(S.mapZ).join()) renderMap();
   }, 30000);

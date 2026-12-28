@@ -435,7 +435,7 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .map.zoomed .map-sc { overflow: auto; overscroll-behavior: contain; scrollbar-width: none; cursor: grab; }
 .map-sc::-webkit-scrollbar { display: none; }
 .map-ly { position: relative; width: calc(var(--mz, 1) * 100%); aspect-ratio: var(--map-ratio, 3 / 2); background: center / 100% 100% no-repeat; }
-.jhandle { display: none; }
+.jhandle, .jhide { display: none; }
 /* Телефон (владелец 2026-12-11, вариант А): карта на всё место между шапкой и навигацией и закрывает его целиком (её можно
    двигать пальцем), журнал — шторка снизу поверх карты: свёрнута — выбранный квест, «Журнал» раскрывает весь список. */
 @media (max-width: 720px), (orientation: landscape) and (max-height: 599px) {
@@ -450,6 +450,9 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
   .jhandle { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 30px; padding: 0; font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; cursor: pointer; }
   .jhandle::before { content: ''; width: 36px; height: 4px; border-radius: 2px; background: var(--line); order: -1; position: absolute; top: 4px; left: calc(50% - 18px); }
   .jhandle::after { content: '▲'; font-size: 10px; } .journal.open .jhandle::after { content: '▼'; }
+  .jhide { display: block; position: absolute; top: 0; right: 0; z-index: 1; width: 52px; height: 36px; padding: 0; font: inherit; font-size: 13px; color: var(--gold); background: none; border: 0; cursor: pointer; }
+  body.navon #w-map .journal.away { left: auto; width: auto; padding: 0 10px; } body.navon #w-map .journal.away > :not(.jhandle) { display: none; }
+  .journal.away .jhandle { min-height: 36px; color: var(--gold); } .journal.away .jhandle::before { display: none; }
 }
 @media (orientation: landscape) and (max-height: 599px) {
   body.navon #w-map .journal { left: auto; width: min(380px, 46%); max-height: calc(100% - 64px); } /* ниже кнопки «Карта мира» */

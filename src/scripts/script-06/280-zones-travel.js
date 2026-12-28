@@ -246,6 +246,7 @@
     return { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k };
   }
   function walkTo(pl, done, stopFrac) {
+    mapOnly();
     const c = S.hero, own = typeof pl === 'object', tp = own ? pl : PLACES[pl], at = own ? null : pl, pts = own ? pl.way || [Object.assign({}, mePos()), { x: pl.x, y: pl.y }] : routeTo(pl), seg = [];
     let total = 0;
     for (let i = 1; i < pts.length; i++) { const d = pdist(pts[i - 1], pts[i]); seg.push(d); total += d; }
@@ -273,7 +274,7 @@
     const stand = function (p) {
       if (an) { an.onfinish = null; an.cancel(); }
       if (me) { me.style.left = p.x + '%'; me.style.top = p.y + '%'; me.classList.remove('mw'); }
-      $('mapv').classList.remove('walking');
+      $('mapv').classList.remove('walking'); document.querySelectorAll('#mapui .wcap, #map .route, #map .dest').forEach(function (e) { e.remove(); }); /* дорога кончилась: у торговца, почты и таверны карта после прихода не перерисовывается */
     };
     const fin = function () {
       if (!S.walk) return;
@@ -315,7 +316,7 @@
   }
   /* Любое перемещение героя (взять квест, выполнить, сдать, поговорить): шанс засады 5% на каждую зону пути.
      Место в другой зоне — дорогой до перехода и дальше; идёт до конца или до «Остановиться». */
-  function travel(pl, done, goal) { S.trip = { goal: goal || (PLACES[pl].z === heroZone() ? '' : ZONES[PLACES[pl].z].name) }; tripStep(pl, function () { S.trip = null; done(); }); }
+  function travel(pl, done, goal) { mapOnly(); S.trip = { goal: goal || (PLACES[pl].z === heroZone() ? '' : ZONES[PLACES[pl].z].name) }; tripStep(pl, function () { S.trip = null; done(); }); }
   function tripStep(pl, done) {
     const leg = PLACES[pl].z === heroZone() ? null : (worldRoute(pl) || [])[0], stop = leg ? leg.from : pl;
     S.view = heroZone();

@@ -4,6 +4,7 @@ a companion's set changes), the druid's backup, the paladin's aura; the choices 
 quest card says when the enemies are undead. Frames: test-results/class-choices. The engine rules: scripts/test_battle_prep.cjs."""
 import functools, http.server, threading
 from pathlib import Path
+from browser_test_page import open_tab
 from playwright.sync_api import sync_playwright
 from lib_journal import pick_quest
 
@@ -32,7 +33,7 @@ with sync_playwright() as p:
     def party(k): # the main hero — in «Состав», a companion — in his window from «Каталог» (as pets, traps and poisons)
         shut = pg.locator('dialog[open] button', has_text='Закрыть')
         if shut.count(): shut.first.click()
-        pg.locator('#bnav [data-tab="party"]').click(); pg.locator('.az-modes button', has_text='Состав' if k == 'me' else 'Каталог').first.click(); pg.wait_for_timeout(200)
+        open_tab(pg, 'party'); pg.locator('.az-modes button', has_text='Состав' if k == 'me' else 'Каталог').first.click(); pg.wait_for_timeout(200)
         if k != 'me': pg.locator('#roster [data-catalog="%s"]' % {'g1': 'priest:holy:0', 'g2': 'druid:cat:0', 'g3': 'warrior:arms:0', 'g4': 'paladin:holy:0'}[k]).click(); pg.wait_for_timeout(200)
     card = lambda k, i, v: pg.locator('.pt-card:visible [data-cprep="%s"][data-v="%s"][data-pk="%s"]' % (i, v, k)).first
     on = lambda k, i, v: card(k, i, v).get_attribute('aria-checked') == 'true'

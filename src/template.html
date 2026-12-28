@@ -48,6 +48,7 @@
         <div class="map" id="mapv"><div class="map-sc" id="mapsc"><div class="map-ly" id="map" role="group" aria-label="Карта Элвиннского леса"></div></div><div class="map-ui" id="mapui"></div></div>
         <div class="journal ui-panel" id="journal">
           <button type="button" class="jhandle" id="jhandle" aria-expanded="false" aria-controls="jl">Журнал заданий</button>
+          <button type="button" class="jhide" id="jhide" aria-label="Спрятать журнал" title="Спрятать журнал">▼</button>
           <p class="msg" id="jmsg" role="status"></p>
           <div class="jl" id="jl" role="group" aria-label="Журнал квестов"></div>
         </div>
@@ -134,7 +135,9 @@
     </div>
   </section>
 
+  <div id="tabwin" class="ui-win tabwin" role="dialog" aria-labelledby="tabwin-t" hidden><h2 class="ui-title" id="tabwin-t"></h2><button type="button" class="ui-close" id="tabwin-x" aria-label="Закрыть">✕</button><div id="tabwin-in"></div></div>
   <section id="battle" class="ui-screen" hidden>
+    <h2 class="ui-title" id="fightbar" hidden></h2>
     <div id="stage">
       <div class="scene" id="scene"></div>
       <svg class="aggro" id="aggro" aria-hidden="true"></svg>
@@ -151,6 +154,7 @@
         <button class="btn hb" data-speed="4" aria-pressed="false">x4</button>
         <button class="btn hb" data-speed="8" aria-pressed="false">x8</button>
         <button class="btn hb" id="quit">Выйти</button>
+        <button class="btn hb" id="fight-size" hidden></button>
       </div>
       <div class="castbar" id="cast" hidden><span class="cb-ic" aria-hidden="true"></span><div class="az-spec-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i><b></b></div><span class="cb-on" aria-hidden="true"></span></div>
       <button class="btn" id="logbtn" aria-controls="log" aria-expanded="false">Журнал</button>
