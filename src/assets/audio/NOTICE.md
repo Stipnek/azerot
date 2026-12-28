@@ -12,6 +12,8 @@ World of Warcraft sounds are copyright Blizzard Entertainment, Inc. No licence i
 
 `spells/568224.ogg` (the hearthstone's arrival) and `spells/564171.ogg`, `564172.ogg`, `564175.ogg`, `564176.ogg` (the wings of the gryphon) were downloaded on 2026-12-26 from the same place, bytes unchanged.
 
+`spells/567406`, `568587`, `566564`, `567472`, `567502`, `567457`, `567451`, `568016`, `569543`, `569678`, `567568` and `567413` (`.ogg`, the summon of a hero in the tavern, `SUMMON` in `scripts/build_classic_spell_sounds.py`) were downloaded on 2026-12-28 from the same place, bytes unchanged.
+
 `music/53519.mp3` (GhostMusic03, the spirit's run) was downloaded on 2026-12-26 from the same place, bytes unchanged.
 
 `weapons/<FileDataID>.ogg` (141), `ambience/<FileDataID>.ogg` (11) and `music/<FileDataID>.mp3` (29, of them 21 downloaded on 2026-12-24) are World of Warcraft client sounds downloaded on 2026-12-23 from wow.zamimg.com/sound-ids, bytes unchanged (the site names the music `.ogg`, the bytes are MP3): blows by weapon kind and target material, day and night ambience of the zones, every track of the zone moods the game had no music for. On 2026-12-24 Hillsbrad Foothills, Alterac Mountains and Tirisfal Glades were added: the client gives them files already here (ambience 539047, 538994, 539098, 538996; music of Duskwood and the game's own forest tracks), so there are no new files. Which file belongs where: `scripts/build_classic_battle_sounds.py`, `scripts/data/classic-battle-sounds.json`. Played by `script-06/175-skill-sound.js` (blows) and `script-03` (ambience, music), inlined by `scripts/core_sources.py`.

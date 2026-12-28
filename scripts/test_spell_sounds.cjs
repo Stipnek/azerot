@@ -6,10 +6,10 @@ const path = require('node:path');
 const B = require('./lib_engine_load.cjs')();
 const D = require('./data/classic-spell-sounds.json'), dir = path.join(__dirname, '../src/assets/audio/spells');
 Object.keys(B.SKILLS).forEach(k => assert.ok(D.skills[k] || D.silent.includes(k), k + ': no sound and not listed as silent (run scripts/build_classic_spell_sounds.py)'));
-const EV = ['precast', 'cast', 'missile', 'impact', 'aura', 'channel', 'area', 'flap', 'glide'], used = new Set();
+const EV = ['precast', 'cast', 'missile', 'impact', 'aura', 'channel', 'area', 'flap', 'glide', 'paper', 'queue', 'bell', 'reveal0', 'reveal1', 'reveal2', 'reveal3', 'reveal4', 'star', 'coin'], used = new Set();
 // every item used up in a battle (consumable slots, STAT-01 Э9)
 Object.values(JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/generated/quest-data.json'), 'utf8')).items).filter(i => i.consumable && i.consumable.type !== 'buff').forEach(i => assert.ok(D.items[i.id] && Object.keys(D.items[i.id].sounds).length, i.name + ': no sound'));
-[...Object.values(D.skills).map(x => x.sounds), ...Object.values(D.items).map(x => x.sounds), ...Object.values(D.creatures), ...Object.values(D.mounts).map(x => x.sounds)].forEach(s => Object.entries(s).forEach(([e, v]) => { assert.ok(EV.includes(e), e); assert.ok(v.length); v.forEach(f => used.add(String(f))); }));
+[...Object.values(D.skills).map(x => x.sounds), ...Object.values(D.items).map(x => x.sounds), ...Object.values(D.creatures), ...Object.values(D.mounts).map(x => x.sounds), D.summon].forEach(s => Object.entries(s).forEach(([e, v]) => { assert.ok(EV.includes(e), e); assert.ok(v.length); v.forEach(f => used.add(String(f))); }));
 const disk = fs.readdirSync(dir).map(f => f.replace('.ogg', '')).sort();
 assert.deepEqual(disk, [...used].sort(), 'files on disk are exactly the used ones'); assert.deepEqual(Object.keys(D.files).sort(), disk);
 disk.forEach(f => { assert.equal(fs.readFileSync(path.join(dir, f + '.ogg')).subarray(0, 4).toString(), 'OggS', f); assert.ok(D.files[f] > 0, f); });
@@ -17,4 +17,6 @@ assert.deepEqual(D.skills.holylight.sounds.impact, [569383], 'Holy Light: the fi
 // the map: the hearthstone sounds from the reading to the arrival; every sound event of the gryphon's flight has files and lies inside its animation
 assert.deepEqual(Object.keys(D.items[6948].sounds).sort(), ['cast', 'impact', 'precast']); assert.equal(D.items[6948].spell, 8690);
 D.mounts.gryphon.fly.forEach(x => ['flap', 'glide'].forEach(e => (x[e] || []).forEach(ms => { assert.ok(ms < x.ms); assert.ok(D.mounts.gryphon.sounds[e].length, e); })));
+// the summon in the tavern: a sound of its own for every moment and rarity, used by nothing else in the game
+assert.equal(Object.keys(D.summon).length, 10); const other = JSON.stringify([D.skills, D.items, D.mounts, D.creatures]); Object.values(D.summon).flat().forEach(f => assert.ok(!other.includes(String(f)), f + ': also a spell'));
 console.log('Spell sounds: ' + Object.keys(D.skills).length + ' abilities, ' + D.silent.length + ' silent, ' + Object.keys(D.creatures).length + ' creature spells, ' + disk.length + ' files.');

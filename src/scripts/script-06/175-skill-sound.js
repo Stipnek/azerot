@@ -4,13 +4,14 @@
      земля и дождь, aura — если у попадания своего звука нет. Идут на шину эффектов (громкость эффектов, музыку не трогают).
      Владелец 2026-12-09: на x4 и x8 звуков нет — у 3–5 героев и мобов будет «галдёж». Разом — не больше SOUND_MAX. */
   const SPELL_SOUND = __AZEROT_DATA_SPELL_SOUND__;
-  const SOUND_GAIN = { precast: 0.3, cast: 0.45, missile: 0.25, impact: 0.5, channel: 0.35, area: 0.35, aura: 0.3, flap: 0.3, glide: 0.6 }, SOUND_MAX = 5, SOUND_SEC = 3.5, SOUND_LATE = 400;
+  const SOUND_GAIN = { precast: 0.3, cast: 0.45, missile: 0.25, impact: 0.5, channel: 0.35, area: 0.35, aura: 0.3, flap: 0.3, glide: 0.6,
+    paper: 0.5, queue: 0.4, bell: 0.45, reveal0: 2.4, reveal1: 0.6, reveal2: 0.5, reveal3: 0.6, reveal4: 0.5, star: 0.8, coin: 0.7 /* призыв в таверне (190); страница в клиенте записана тихо */ }, SOUND_MAX = 5, SOUND_SEC = 3.5, SOUND_LATE = 400;
   /* Удары без умения (владелец 2026-12-23: «найди звуки автоатак… они зависят от оружия»): scripts/data/classic-battle-sounds.json — взмах, попадание
      по материалу цели и крит, блок щитом, парирование — и оружие врагов, classic-creature-weapons.json. Ключ звука: 'blow:<оружие>' вблизи,
      'shot:bow', 'shot:gun', 'shot:wand:<школа>' издали. Своего звука у арбалета и метательного в клиенте нет — лук. */
   const BATTLE_SOUND = __AZEROT_DATA_BATTLE_SOUND__;
   const BLOW_GAIN = { swing: 0.32, fire: 0.36, load: 0.18, impact: 0.36, block: 0.36, parry: 0.36 };
-  const MAP_SOUND = /^(mount:|item:6948$)/; /* грифон (308) и камень возвращения (189): звучат на карте, скорость боя их не глушит */
+  const MAP_SOUND = /^(mount:|item:6948$|summon$)/; /* грифон (308), камень возвращения (189) и призыв (190): звучат вне боя, скорость боя их не глушит */
   const blowHand = {};
   const soundBufs = {}, soundHeld = {};
   let soundVoices = [];
@@ -39,7 +40,7 @@
     if (!u || u.side !== 'hero' || u.pet || (u.classic && u.classic.form)) return 'flesh';
     return u.cls === 'warrior' || u.cls === 'paladin' ? (u.level >= 40 ? 'plate' : 'chain') : u.cls === 'hunter' && u.level >= 40 ? 'chain' : 'flesh';
   }
-  function soundEvents(key) { if (isBlow(key)) return blowTable(key); if (/^mount:/.test(key || '')) return SPELL_SOUND.mounts[key.slice(6)].sounds; const n = /^foe:(\d+)$/.exec(key || ''); return n ? SPELL_SOUND.creatures[n[1]] : /^item:/.test(key) ? (SPELL_SOUND.items[key.slice(5)] || {}).sounds : (SPELL_SOUND.skills[key] || {}).sounds; }
+  function soundEvents(key) { if (key === 'summon') return SPELL_SOUND.summon; if (isBlow(key)) return blowTable(key); if (/^mount:/.test(key || '')) return SPELL_SOUND.mounts[key.slice(6)].sounds; const n = /^foe:(\d+)$/.exec(key || ''); return n ? SPELL_SOUND.creatures[n[1]] : /^item:/.test(key) ? (SPELL_SOUND.items[key.slice(5)] || {}).sounds : (SPELL_SOUND.skills[key] || {}).sounds; }
   function soundFile(id) { return SPELL_SOUND.files[id] || BATTLE_SOUND.files[id]; }
   function soundBuf(ctx, id) {
     if (!soundBufs[id]) {

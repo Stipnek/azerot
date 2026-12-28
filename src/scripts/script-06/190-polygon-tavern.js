@@ -12,7 +12,7 @@
   function tavBonus(g) { return g ? TAV_STEP * Math.max(0, g.k - 1) : 0; }
   function starsTxt(k) { return '★★★★★'.slice(0, k) + '☆☆☆☆☆'.slice(0, 5 - k); }
   function tavOpen() { if (!S.hero) return; $('tavsheet').hidden = false; document.body.classList.add('qlock'); tavRender(); }
-  function tavClose() { cancelTavReverse(); if (tavBusy) tavBusy.skip(true); $('tavsheet').hidden = true; document.body.classList.remove('qlock'); renderHead(); }
+  function tavClose() { cancelTavReverse(); if (tavBusy) tavBusy.skip(true); tvHush(); $('tavsheet').hidden = true; document.body.classList.remove('qlock'); renderHead(); }
   function tavRender(res, hl, keep) {
     if (tavBusy) return;
     const t = tavOf(); if (!t) return;
@@ -67,42 +67,11 @@
     })(t0);
   }
   function tvBuzz(p) { if (!p || S.sound === false) return; try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
-  function tvSfx(kind, v) {
-    if (S.sound === false) return;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      if (!actx) actx = new AC();
-      if (actx.state === 'suspended') actx.resume();
-      const t0 = actx.currentTime + 0.02, m = actx.createGain();
-      m.gain.value = 0.2; m.connect(window.AzerothAudio.effectsOutput(actx));
-      const note = function (f, at, len, type, vol) {
-        const o = actx.createOscillator(), g = actx.createGain();
-        o.type = type; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, t0 + at);
-        g.gain.exponentialRampToValueAtTime(vol, t0 + at + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + len);
-        o.connect(g); g.connect(m); o.start(t0 + at); o.stop(t0 + at + len + 0.05);
-      };
-      if (kind === 'wind') {
-        const o = actx.createOscillator(), g = actx.createGain();
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(110, t0); o.frequency.exponentialRampToValueAtTime(440, t0 + v);
-        g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.16, t0 + v * 0.9); g.gain.exponentialRampToValueAtTime(0.0001, t0 + v + 0.05);
-        o.connect(g); g.connect(m); o.start(t0); o.stop(t0 + v + 0.1);
-      } else if (kind === 'tell') { note(1318.5, 0, 0.12, 'sine', 0.6); }
-      else if (kind === 'reveal') {
-        const seq = [
-          [[392, 0, 0.3]],
-          [[392, 0, 0.18], [523.25, 0.12, 0.3]],
-          [[392, 0, 0.16], [493.88, 0.1, 0.16], [587.33, 0.2, 0.4]],
-          [[392, 0, 0.14], [493.88, 0.09, 0.14], [587.33, 0.18, 0.14], [783.99, 0.27, 0.6]],
-          [[392, 0, 0.14], [523.25, 0.1, 0.14], [659.25, 0.2, 0.14], [783.99, 0.3, 0.14], [1046.5, 0.42, 1.1]]
-        ][v];
-        seq.forEach(function (n) { note(n[0], n[1], n[2], 'triangle', 0.8); note(n[0] * 2, n[1], n[2], 'sine', 0.22); });
-        if (v >= 3) [523.25, 659.25, 783.99].forEach(function (f) { note(f, 0.3, 1.0, 'triangle', 0.3); });
-      } else if (kind === 'star') { note(880, 0, 0.12, 'triangle', 0.7); note(1318.5, 0.08, 0.2, 'sine', 0.5); }
-      else if (kind === 'coin') { note(1046.5, 0, 0.1, 'square', 0.25); note(1568, 0.07, 0.22, 'square', 0.25); }
-    } catch (e) {}
-  }
+  /* Призыв звучит звуками клиента Classic (владелец 2026-12-28, набор А): таблица summon в scripts/data/classic-spell-sounds.json. */
+  let tvVoices = [];
+  function tvHush() { tvVoices.forEach(function (v) { soundStop(v, 0.25); }); tvVoices = []; }
+  function tvSfx(event, sec) { const v = spellSound('summon', event, sec); if (v) tvVoices.push(v); }
+  function tvReveal(rar) { tvSfx('reveal' + rar, rar === 4 ? 6.5 : 4); }
   function newGid() { return 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
   let tavReversePending = null;
   function cancelTavReverse() {
@@ -204,6 +173,7 @@
     }
     function skip(early) {
       timers.forEach(clearTimeout); timers.length = 0;
+      if (early) tvHush(); else if (!st.classList.contains('flip')) { tvHush(); tvReveal(o.rar); } /* пропустили — карта всё равно открылась */
       st.classList.remove('shake', 'tell'); st.classList.add('skip', 'flip', 'done');
       showOut(true, early);
       finish(!!early);
@@ -212,13 +182,15 @@
     $('tav-pull').textContent = 'Пропустить'; $('tav-pull').disabled = false;
 
     if(o.free)tvFloat(o.replay?'Просмотр':'Бесплатно','up');else tvFloat('−' + PULL_COST, 'dn');
-    if (reduced) { tvCount(s0, s1, 0); tvSfx('reveal', o.rar); skip(false); return; }
+    if (reduced) { tvCount(s0, s1, 0); skip(false); return; }
     const T = TV_SUSP[o.rar];
     tvCount(s0, s1, 350);
-    tvSfx('wind', T / 1000);
+    tvHush(); tvSfx(o.rar < 2 ? 'paper' : 'queue', T / 1000);
+    if (soundOn('summon') && actx) soundBuf(actx, SPELL_SOUND.summon['reveal' + o.rar][0]).catch(function () {}); /* самый длинный — победа, 10 с: разобрать заранее */
+    if (o.rar === 4) later(function () { tvSfx('bell'); }, T - 900);
     later(function () { st.classList.add('shake'); }, 30);
-    later(function () { st.classList.add('tell'); tvSfx('tell'); }, T - 450);
-    later(function () { st.classList.add('flip'); tvSfx('reveal', o.rar); tvBuzz(TV_BUZZ[o.rar]); }, T);
+    later(function () { st.classList.add('tell'); }, T - 450);
+    later(function () { st.classList.add('flip'); tvReveal(o.rar); tvBuzz(TV_BUZZ[o.rar]); }, T);
     later(function () { st.classList.add('done'); if (o.kind === 'merge' || o.up) tvSfx('star'); }, T + 650);
     later(function () { showOut(false); }, T + 900);
     later(function () { finish(false); }, T + (o.up ? 2500 : 1900));

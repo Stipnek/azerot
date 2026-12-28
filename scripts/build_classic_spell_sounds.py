@@ -8,6 +8,7 @@ Output: scripts/data/classic-spell-sounds.json
   skills:    ability id -> {spell, sounds: {event: [FileDataID, ...]}} (several files of one event are variants: play one at random)
   items:     item id of a consumable slot -> {spell, sounds}
   mounts:    mount of a flight -> {display, fly: the flight animation, sounds: {flap, glide}}
+  summon:    moment of a summon in the tavern -> [FileDataID, ...]
   creatures: Classic spell id -> {event: [...]}
   silent:    abilities without a sound in Classic;  files: FileDataID -> seconds
   events: precast (while casting, looped), cast (release), missile (in flight, looped), impact, aura (while it lasts), channel, area
@@ -47,6 +48,19 @@ ITEMS[6948] = 8690  # the hearthstone, used on the map (script-06/189)
 # length, frequency of 32767, how many times in a row, and the ms of its sound events — $WNG (wing flap) and $WGG (wing glide). Read from the file by hand.
 MOUNTS = {'gryphon': {'display': 1147, 'fly': [{'ms': 1500, 'frequency': 26214, 'repeat': [1, 5], 'flap': [600, 1334]}, {'ms': 3000, 'frequency': 6553, 'repeat': [1, 3], 'glide': [0]}]}}
 
+
+# The summon of a hero in the tavern (script-06/190; the owner chose them by ear 2026-12-28): client sounds the game uses nowhere else, by their names in the client.
+# paper, queue: while the card is closed; bell: before a legendary; reveal0-4: the card opens, by rarity; star: a repeat; coin: stones back
+SUMMON = dict(paper=[567406],  # UnwrapGift
+    queue=[568587],  # PVPEnterQueue
+    bell=[566564],  # BellTollAlliance
+    reveal0=[567472, 567502, 567457],  # iAbilitiesTurnPageA-C
+    reveal1=[567451],  # iPlayerInviteA
+    reveal2=[568016],  # ReputationLevelUp
+    reveal3=[569543],  # PVPFlagCaptured
+    reveal4=[569678],  # PVPVictoryAlliance
+    star=[567568],  # PickUpGems
+    coin=[567413])  # LootCoinLarge
 
 def main(folder, build):
     rd = lambda t: list(csv.DictReader(open(Path(folder) / (t + '.csv'), encoding='utf-8')))
@@ -88,14 +102,14 @@ def main(folder, build):
         d = display[str(m['display'])]
         own = voice[d['SoundID'] if d['SoundID'] != '0' else model[d['ModelID']]['SoundID']]
         mounts[k] = dict(m, sounds={e: [int(f['FileDataID']) for f in entry[own[c]]] for e, c in (('flap', 'SoundWingFlapID'), ('glide', 'SoundWingGlideID'))})
-    ids = sorted({f for s in [x['sounds'] for x in list(skills.values()) + list(items.values()) + list(mounts.values())] + list(creatures.values()) for v in s.values() for f in v})
+    ids = sorted({f for s in [x['sounds'] for x in list(skills.values()) + list(items.values()) + list(mounts.values())] + list(creatures.values()) + [SUMMON] for v in s.values() for f in v})
     AUDIO.mkdir(parents=True, exist_ok=True); files = {}
     for f in ids:
         path = AUDIO / (str(f) + '.ogg')
         if not path.is_file() and not any(subprocess.run(['curl', '-sf', '-m', '60', '-o', str(path), 'https://wow.zamimg.com/sound-ids/%s/enus/%d/%d/%d.ogg' % (src, f % 256, f, f)]).returncode == 0 for src in ('live', 'classic')):
             raise SystemExit('%d: not on wow.zamimg.com' % f)
         files[str(f)] = round(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(path)], capture_output=True, text=True, check=True).stdout), 2)
-    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-23', 'skills': skills, 'silent': silent, 'items': items, 'mounts': mounts, 'creatures': creatures, 'files': files}
+    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-23', 'skills': skills, 'silent': silent, 'items': items, 'mounts': mounts, 'summon': SUMMON, 'creatures': creatures, 'files': files}
     rows = lambda d: '{\n' + ',\n'.join('  %s: %s' % (json.dumps(k), json.dumps(v, separators=(',', ':'))) for k, v in d.items()) + '\n }'
     OUT.write_text('{\n' + ',\n'.join(' %s: %s' % (json.dumps(k), rows(v) if isinstance(v, dict) else json.dumps(v)) for k, v in data.items()) + '\n}\n', encoding='utf-8')
     print({i: x['sounds'] for i, x in items.items()})
