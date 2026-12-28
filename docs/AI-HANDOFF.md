@@ -8,7 +8,9 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
   - PR 1, Westfall: quest givers and fights stand where the database has them; new places `alexston` (area 219) and `wf_nshore`; the place `beach` is «Прииск на Золотом Берегу» (area 113); roads traced along the Classic road; `wf_blanchy` takes 8.
   - PR 2, Redridge: (#301) fights and people as in the database; new places `rr_highway` (area 1001) and `rr_canyons` (area 95); `rr_falls` (area 71, its merchant is Bernard Brubaker); `rlake` stands on the north shore; 122, 126, 169 collect, 124 kills; 150 is one goal with `also`.
   - PR 3, Wetlands: Stoutfist and Valstag are in Menethil Harbor, Nek'rosh and the catapults in the Angerfang camp, Balgaras on Direforge Hill (`wt_direforge`, area 1016); places moved to the Classic coordinates; the new enemy `wt_demolitionist` (1054) for 303; roads traced along the drawn road. A new enemy needs a full `build_classic_data.py`, `--db` of `build_world_loot.py`, `build_creature_weapons.py`, `build_creature_spells.py --db --spell-csv` and `--icons`.
-  - Next: Alterac, then the list of the report.
+  - PR 4, Alterac: Baron Vardus in the Uplands (`al_uplands`, area 284), Nagaz in Dandred's Fold, the mercenaries of 504 in the ruins; the documents of 510 and 511 lie in the camp on Sofera's Naze and need no fight, as in the database; the rings of 512 drop from the spies in Strahnbrad; `al_foothills` is «Уступ Коррана» (area 1679); roads traced.
+  - Common PR still to do: enemies in the fight of a quest whose drop is in the database but not in the goal (`also`): 102, 189, 267, 297, 416, 464, 559, 613, 642, 682.
+  - Next: Duskwood, then the list of the report.
   - `audit.py` beside the report compares every zone file with the database; it needs the VMaNGOS dump and client tables (the head of the file and the report).
   - A gather node may lie far from its place (`dx`, `dy`): Sanders' chest is on the island, 20% west of `wf_nshore`.
   - One rule for group quests in all zones: [quests/README.md](quests/README.md). It is written down, not yet applied: its own PR.
