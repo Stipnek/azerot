@@ -1462,6 +1462,10 @@
    "bytes": 1770,
    "sha256": "5f858e1f2a031bdc068f9b98da399dcfd80c576530a3f2b464996a0ca5a69873"
   },
+  "inv_crate_06": {
+   "bytes": 1584,
+   "sha256": "75bd187e731d69d3b395dc223b3aa81cac0e8141139be4f8403a979d65ad2db9"
+  },
   "inv_crown_01": {
    "bytes": 1925,
    "sha256": "5f8c3a3aa5b0540dcc842eab796bc5135cd97b3997b6e435bd99989830671a3d"
@@ -2345,6 +2349,10 @@
   "inv_misc_book_03": {
    "bytes": 1864,
    "sha256": "2970cecfaa9b23c8c50e2d849f1a1ebf0f1427c0aaf9234ca06e7142d556dcf2"
+  },
+  "inv_misc_book_07": {
+   "bytes": 2143,
+   "sha256": "d8dd2c671f361457e93e530804285f8a90fc02e6c4b781c8309d3a62b019db46"
   },
   "inv_misc_book_09": {
    "bytes": 1807,
