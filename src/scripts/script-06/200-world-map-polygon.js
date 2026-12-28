@@ -115,12 +115,12 @@
     let h = '<h3>Полигон Штормграда</h3>';
     h += '<p class="sect">Манекен</p><div class="prow">' + Object.keys(POLY_MODE).map(function (k) { return chip('data-pmode', k, gameIcon(POLY_MODE[k][0]) + ' ' + POLY_MODE[k][1], c.mode === k); }).join('') + '</div>';
     h += '<p class="sect">Уровень манекена</p><div class="prow">' + POLY_LV.map(function (l) { return chip('data-plevel', l, l, c.level === l); }).join('') + '</div>';
-    if (c.mode === 'dps') h += '<p class="sect">Цели</p><div class="prow">' + chip('data-pcount', 1, 'Одна цель', c.count === 1) + chip('data-pcount', 3, 'Три цели', c.count === 3) + '</div>';
+    if (c.mode === 'dps') h += '<p class="sect">Цели</p><div class="prow">' + Object.keys(POLY_COUNT).map(function (n) { return chip('data-pcount', n, POLY_COUNT[n], c.count === Number(n)); }).join('') + '</div>';
     if (c.mode === 'heal') h += '<p class="sect">Урон по манекену</p><div class="prow">' + Object.keys(POLY_PAT).map(function (k) { return chip('data-ppat', k, POLY_PAT[k], c.pattern === k); }).join('') + '</div>';
     h += '<p class="sect">Длительность</p><div class="prow">' + chip('data-plimit', 30, '3 мин', c.limit === 30) + chip('data-plimit', 60, '6 мин', c.limit === 60) + chip('data-plimit', 0, 'Без ограничения', c.limit === 0) + '</div>';
     h += '<div class="prow"><button class="btn" id="poly-go">Начать</button></div>'; 
     const hist = ((S.hero && S.hero.tests) || []).slice(-5).reverse();
-    if (hist.length) h += '<p class="sect">Последние запуски</p><ul class="phist">' + hist.map(function (r) { return '<li><b>' + esc(POLY_MODE[r.mode][1]) + ', ' + r.level + ' ур., ' + secTxt((r.limit || r.turns) * B.ROUND_SEC) + '</b>' + (r.mode === 'dps' ? ', ' + (r.count === 3 ? '3 цели' : '1 цель') : '') + '<br>' + r.rows.map(function (x) { return esc(x.name) + ' (' + esc(x.specName) + '): ' + (r.mode === 'dps' ? perSec(x.avg) + '/с' : r.mode === 'heal' ? perSec(x.healAvg) + '/с' : 'урона принято ' + Math.round(x.taken)); }).join('; ') + '</li>'; }).join('') + '</ul>';
+    if (hist.length) h += '<p class="sect">Последние запуски</p><ul class="phist">' + hist.map(function (r) { return '<li><b>' + esc(POLY_MODE[r.mode][1]) + ', ' + r.level + ' ур., ' + secTxt((r.limit || r.turns) * B.ROUND_SEC) + '</b>' + (r.mode === 'dps' ? ', ' + polyCount(r.count) : '') + '<br>' + r.rows.map(function (x) { return esc(x.name) + ' (' + esc(x.specName) + '): ' + (r.mode === 'dps' ? perSec(x.avg) + '/с' : r.mode === 'heal' ? perSec(x.healAvg) + '/с' : 'урона принято ' + Math.round(x.taken)); }).join('; ') + '</li>'; }).join('') + '</ul>';
     $('polybody').innerHTML = h;
   }
   $('polysheet').addEventListener('click', function (ev) {
@@ -169,7 +169,7 @@
     else body = '<div class="pscroll"><table class="ptab"><tr><th>Герой</th><th>Принято урона</th><th>В секунду</th><th>Состояние</th></tr>' + rows.map(function (r) { return '<tr><td>' + classBadge(r.cls,r.spec || (r.key ? r.key.split('.')[1] : null)) + ' ' + esc(r.name) + '<br><small>' + esc(r.specName) + '</small></td><td>' + f0(r.taken) + '</td><td>' + perSec(r.taken / r.turns) + '</td><td>' + (r.dead ? 'погиб' : 'жив') + '</td></tr>'; }).join('') + '</table></div>';
     const crow = rows.filter(function (r) { return r.total > 0; });
     const chart = T.mode === 'dps' ? polyChart(crow) + '<div class="pleg">' + crow.map(function (r) { return '<span><i style="background: var(--c-' + r.cls + ')"></i>' + esc(r.name) + '</span>'; }).join('') + '</div>' : '';
-    resultShow('Полигон: итоги', '<p class="pnote">' + esc(POLY_MODE[T.mode][1]) + ', манекен ' + T.level + ' ур.' + (T.mode === 'dps' ? (T.count === 3 ? ', три цели' : ', одна цель') : '') + (T.mode === 'heal' ? ', урон: ' + POLY_PAT[T.pattern] : '') + '. ' + end + '.</p>' + body + chart, '<button class="btn" id="tagain">Ещё раз</button><button class="btn" id="tset">К настройкам</button><button class="btn" id="tback">На карту</button>');
+    resultShow('Полигон: итоги', '<p class="pnote">' + esc(POLY_MODE[T.mode][1]) + ', манекен ' + T.level + ' ур.' + (T.mode === 'dps' ? ', ' + polyCount(T.count) : '') + (T.mode === 'heal' ? ', урон: ' + POLY_PAT[T.pattern] : '') + '. ' + end + '.</p>' + body + chart, '<button class="btn" id="tagain">Ещё раз</button><button class="btn" id="tset">К настройкам</button><button class="btn" id="tback">На карту</button>');
     logOpen(false);
     $('tagain').onclick = function () { beginBattle('test', null, Object.assign({}, T)); };
     $('tset').onclick = function () { toPrep(); polyOpen(); };

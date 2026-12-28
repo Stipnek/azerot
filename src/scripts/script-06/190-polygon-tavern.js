@@ -2,6 +2,7 @@
   const POLY_LV = [10, 20, 30, 40, 50, 60];
   const POLY_MODE = { dps: ['target', 'Урон'], heal: ['heal', 'Лечение'], tank: ['tank', 'Танк'] };
   const POLY_PAT = { steady: 'ровный', pulse: 'импульсы', burst: 'всплески' };
+  const POLY_COUNT = { 1: 'Одна цель', 3: 'Три цели', 5: 'Пять целей' }, polyCount = function (n) { return (POLY_COUNT[n] || POLY_COUNT[1]).toLowerCase(); };
   function polyOpen() { S.polyCfg = S.polyCfg || { mode: 'dps', level: 20, count: 1, pattern: 'steady', limit: 30 }; $('polysheet').hidden = false; document.body.classList.add('qlock'); polyRender(); }
   /* ---------- Таверна Штормграда: гача-наём героев (построено 15 ноября) ---------- */
   function tavOf() { if (!S.hero) return null; if (!S.hero.tav) S.hero.tav = cleanTav(null); return S.hero.tav; }

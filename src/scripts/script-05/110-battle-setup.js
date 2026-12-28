@@ -5,9 +5,11 @@
   /* Бюджет хода 6 с (владелец 2026-12-13, «активность по Classic»): ход любого героя — те же 6 с Classic, поэтому скорость хода у всех героев
      одна; быстрее героя делают правила Classic (ГКД 1 с у энергии, скорость оружия, таланты) и эффекты ускорения и замедления. */
   const HERO_SPEED = 100;
+  /* Целей на полигоне: одна, три или пять, как группа в подземелье (владелец 2026-12-27). */
+  function testTargets(T) { return T.count >= 5 ? 5 : T.count >= 3 ? 3 : 1; }
   function createBattle(opts) {
     opts.party.forEach(isNeutralTraining);
-    if (opts.test) { ENCOUNTERS.test.level = opts.test.level; ENCOUNTERS.test.size = opts.test.mode === 'dps' && opts.test.count >= 3 ? 3 : 1; }
+    if (opts.test) { ENCOUNTERS.test.level = opts.test.level; ENCOUNTERS.test.size = opts.test.mode === 'dps' ? testTargets(opts.test) : 1; }
     const rnd = makeRng(opts.seed || ((Date.now() ^ (Math.random() * 1e9)) >>> 0));
     const mainCls = opts.main && CLASSES[opts.main] ? opts.main : null;
     const lvl = opts.level || ENCOUNTERS[opts.encounter].level;
@@ -129,7 +131,7 @@
     st.test = T; st.mainTurns = 0; st.series = []; st.hlog = []; st.dummyDeaths = 0; st.enrage = null;
     const lv = T.level, armor = Math.min(0.75, 0.05 + 0.0075 * lv);
     const mk = function (key, name) { const e = spawnEnemy(st, key); e.name = name; e.armor = armor; e.dummyInf = true; e.crit = 0; return e; };
-    if (T.mode === 'dps') { for (let i = 0; i < (T.count >= 3 ? 3 : 1); i++) mk('dummy_dps', T.count >= 3 ? 'Манекен ' + (i + 1) : 'Манекен'); }
+    if (T.mode === 'dps') { const n = testTargets(T); for (let i = 0; i < n; i++) mk('dummy_dps', n > 1 ? 'Манекен ' + (i + 1) : 'Манекен'); }
     else if (T.mode === 'tank') {
       const tk = st.heroes.find(function (h) { return h.role === 'tank'; }) || st.heroes[0], tl = tk.level;
       const e = mk('dummy_tank', 'Боевой манекен'); e.atk = ENEMIES.dummy_tank.atk * lvlFactor(tl) * Math.max(0.05, Math.min(200, Math.pow(18, (lv - tl) / 10)));
