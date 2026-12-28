@@ -71,4 +71,4 @@ finally:
     server.shutdown()
     server.server_close()
     (OUT / 'result.json').write_text(json.dumps({'cases': results, 'pageErrors': errors, 'scope': 'Chromium desktop; ordinary production build; UI-created character and injected saved locations. No physical-device or live acceptance. Does not verify that the lighthouse marker sits on the artwork.'}, ensure_ascii=False, indent=2), encoding='utf-8')
-assert len(results) == 9, results
+assert len(results) == 10, results
