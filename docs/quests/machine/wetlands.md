@@ -9,7 +9,7 @@
 | `wt_delivery` | Daily Delivery | 21 | 18 | — | None |
 | `wt_gauntlet` | The Algaz Gauntlet | 21 | 19 | — | None |
 | `wt_greenwarden` | The Greenwarden | 21 | 20 | — | None |
-| `wt_paws` | Tramping Paws | 21 | 20 | wt_greenwarden | None |
+| `wt_paws` | Tramping Paws | 21 | 20 | — | None |
 | `wt_claws` | Claws from the Deep | 22 | 20 | — | None |
 | `wt_young` | Young Crocolisk Skins | 22 | 18 | — | None |
 | `wt_flint` | Fire Taboo | 23 | 20 | wt_paws | None |

@@ -179,6 +179,8 @@
      Classic, без силы атаки; магия, крит — дальний (ловкость), ×1,5; Специализация на жезлах — autoMul. */
   function hasWand(h) { return !!(h && !h.pet && h.classic && h.classic.ranged && h.classic.ranged.kind === 'wand'); }
   function wandShot(st, h, secs) { const w = h.classic.ranged; return (w.min + st.rnd() * (w.max - w.min)) * (h.autoMul || 1) * (secs === undefined ? CLASSIC.TURN_SECONDS : secs) / w.speed; }
+  /* Шанс, что прямой урон снимет корни (VMaNGOS, Unit::HandleRemoveByDamageChanceProc): урон / (25 × уровень скованного − 150), до 8 уровня — / 50. */
+  function rootBreak(u, amount) { return amount / (u.level > 8 ? 25 * u.level - 150 : 50); }
   function damage(st, src, tgt, mult, opt) {
     if (src.side === 'hero' && tgt.side === 'enemy' && tgt.effects.some(function (f) { return f.kind === 'mc'; })) return 0; /* Контроль над разумом: подконтрольный враг сейчас на стороне отряда */
     opt = opt || {};
@@ -327,10 +329,11 @@
     const dealt = Math.min(tgt.hp, amt);
     tgt.hp -= dealt;
     /* Контроль, который снимает урон (Сковывание нежити, как в Classic): любой урон освобождает цель. brkHit (корни Кольца льда, «Damage
-       caused may interrupt the effect») — только прямой урон: тики DoT и периодическая Снежная буря (opt.periodic) не снимают; это не
-       контроль, который отряд обходит (heldOff/shackleUp, 130, смотрят только brk). */
-    const brkNow = function (f) { return f.brk || (f.brkHit && !opt.dot && !opt.periodic); };
-    if (dealt > 0 && tgt.hp > 0 && tgt.effects.some(brkNow)) { const br = tgt.effects.filter(brkNow); tgt.effects = tgt.effects.filter(function (f) { return !brkNow(f); }); log(st, tgt.name + ': урон снимает контроль', 'info'); br.forEach(function (f) { hunterWake(st, tgt, f); }); }
+       caused may interrupt the effect») — прямой урон с шансом rootBreak: тики DoT, периодическая Снежная буря (opt.periodic) и ответный урон
+       (Шипы — opt.refl, в VMaNGOS TriggerDamageShields) не снимают; это не контроль, который отряд обходит (heldOff/shackleUp, 130, смотрят только brk). */
+    const brkNow = function (f) { return f.brk || (f.brkHit && !opt.dot && !opt.periodic && !opt.refl && st.rnd() < rootBreak(tgt, dealt)); };
+    const br = dealt > 0 && tgt.hp > 0 ? tgt.effects.filter(brkNow) : [];
+    if (br.length) { tgt.effects = tgt.effects.filter(function (f) { return br.indexOf(f) === -1; }); log(st, tgt.name + ': урон снимает контроль', 'info'); br.forEach(function (f) { hunterWake(st, tgt, f); }); }
     if (dealt > 0 && !opt.dot && !opt.refl) {
       if (src.side === 'hero' && tgt.side === 'enemy' && opt.auto && !opt.seal && type === 'phys') gainRage(src, dealt * RAGE_CFG.autoFactor / rageConversion(src.level), 'auto');
       if (src.side === 'enemy' && tgt.side === 'hero') gainRage(tgt, dealt * RAGE_CFG.takenFactor / rageConversion(tgt.level), 'taken');

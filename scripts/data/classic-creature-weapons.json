@@ -213,6 +213,7 @@
   "wf_undeadMiner": {"main": "axe"},
   "wt_balgaras": {"main": "staff"},
   "wt_bluegill": {"main": "sword"},
+  "wt_demolitionist": {"main": "mace"},
   "wt_diron": {"main": "mace"},
   "wt_dmcenturion": {"main": "sword", "off": "shield"},
   "wt_dmgrunt": {"main": "mace", "off": "shield"},
