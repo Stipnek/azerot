@@ -34,7 +34,8 @@ collection the owner found; chosen by the owner on 2026-12-05. Each file is used
   - `look-prev.png`, `look-next.png` — `Glues/Common/Glue-LeftArrow-Button-Up`, `-RightArrow-`, the arrows of the 1.12 character creation: change the look of the hero;
   - `gender-buttons.png` — `Glues/CharacterCreate/UI-CharacterCreate-Gender`, the ♂ and ♀ buttons of the 1.12 character creation (`CharacterCreate.xml`);
   - `backpack-button.png` — `Buttons/Button-Backpack-Up`, the bag portrait;
-  - `item-button-border.png` — `Buttons/UI-Quickslot2`, the frame of an item button.
+  - `item-button-border.png` — `Buttons/UI-Quickslot2`, the frame of an item button;
+  - `item-quality-border.png` — `Common/WhiteIconFrame` (branch `classic`), the white frame the client tints with the colour of the quality (owner 2026-12-28).
 
 - Shared interface parts (owner 2026-12-24, one look of buttons, tabs, crosses and bars in the whole game). Cut to the area the 1.12
   XML shows (`TexCoords`), pixels unchanged:
