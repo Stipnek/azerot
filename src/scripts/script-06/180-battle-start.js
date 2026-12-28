@@ -207,7 +207,7 @@
     $('pause').textContent = 'Пауза'; $('quit').textContent = test ? 'Стоп' : 'Выйти';
     $('result').hidden = true; $('card').hidden = true; fightOver(); $('result').innerHTML = '';
     logClear();
-    battleShow();
+    $('fightbar').textContent = enc.name; battleShow();
     buildTokens(); renderPull();
     addLine(enc.name + ', ' + enc.place + '. Ваш герой ' + S.level + ' ур.', 'skill');
     if (enc.text) addLine(enc.text, 'info');

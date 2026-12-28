@@ -68,6 +68,11 @@ try:
         pg.locator('#jhandle').click()
         expect(pg.locator('#journal')).to_have_class(__import__('re').compile(r'\bopen\b'))
         pg.locator('#jhandle').click()
+        # The journal can be put away whole (owner 2026-12-28): a small button in the corner is left, the choice is kept, one touch brings it back.
+        full = pg.evaluate("()=>document.getElementById('journal').getBoundingClientRect().width"); pg.locator('#jhide').click(); assert pg.locator('#jl .jq:visible').count() == 0
+        small = pg.evaluate("()=>{const r=document.getElementById('journal').getBoundingClientRect();return [r.width,r.height]}"); assert small[0] < full * .45 and small[1] < 48, (full, small)
+        assert pg.evaluate("()=>Object.values(localStorage).some(v=>v.includes('\"logAway\":true'))"); pg.screenshot(path=str(OUT / 'journal-away.png'))
+        pg.locator('#jhandle').click(); assert pg.locator('#jl .jq:visible').count() == 1 and abs(pg.evaluate("()=>document.getElementById('journal').getBoundingClientRect().width") - full) < 1
         # 1. A touch on the map during the walk does not skip it; the camera follows the hero.
         pg.evaluate("()=>{window.__arrived=0;window.__walkTest.travel('fargo',()=>{window.__arrived=1;});}")
         pg.wait_for_timeout(500)
@@ -75,6 +80,7 @@ try:
         mid = pg.evaluate(CENTER)
         assert mid['walking'] and pg.evaluate('window.__arrived') == 0, ('a tap skipped the walk', mid)
         pg.wait_for_function('window.__arrived===1', timeout=8000)
+        assert pg.locator('.wcap, #map .route, #map .dest').count() == 0, 'on arrival nothing of the walk is left, though nobody drew the map again (owner 2026-12-28)'
         assert pg.evaluate(CENTER)['at'] == 'fargo'
         # The hero stands on the place itself, not a map-percent offset away from it (owner 2026-12-12: on the zoomed map the old
         # offset put him ~100 px off the quest spot, and the whole walk ran beside the road instead of on it).

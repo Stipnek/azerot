@@ -168,7 +168,8 @@ ok('the hero runs from held enemies for real seconds and neither casts nor shoot
   r = runAway('hunter', 'mm', 'slow', { amt: 0, move: true, slowPct: 50 }); within(r.ran, 12 / (7 - 4), 'a slowed enemy runs after the hunter: 3 yards a second are won'); assert.equal(r.acts, 0);
   assert.equal(runAway('mage', 'fire', 'slow', { amt: 0, move: true, slowPct: 50 }).ran, 0, 'a caster does not run from a slowed enemy');
   assert.equal(runAway('mage', 'fire', 'stun', { fear: true }).ran, 0, 'a feared enemy runs away by itself');
-  assert.equal(runAway('warlock', 'destro', 'root', {}, true).ran, 0, 'no run while a free enemy stands near');
+  r = runAway('warlock', 'destro', 'root', {}, true); within(r.ran, 8 / 7, 'a free enemy stands near (owner 2026-12-28): only a step out of the reach of the rooted one'); assert.ok(r.yards >= 7.9 && r.yards < 12, 'yards ' + r.yards);
+  assert.equal(runAway('warlock', 'destro', 'stun', {}, true).ran, 0, 'a stunned one does not hit: no step from it while a free enemy stands near');
 });
 ok('an enemy that reached a lone caster stays at him (no «возвращается»), and the log says «скован» once per roots, not every half a second', () => {
   const { st, h } = solo('mage', 'fire', 20); h.maxHp = h.hp = 1e7; h.skills = []; let back = 0, told = 0, hit = 0;

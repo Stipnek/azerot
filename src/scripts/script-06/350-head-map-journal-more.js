@@ -1,3 +1,6 @@
+  /* Шторка журнала на телефоне: одна строка, весь список или спрятана целиком — в углу карты остаётся маленькая кнопка (владелец 2026-12-28: «закрывает кусок карты»). */
+  function journalShape(open) { const j = $('journal'); j.classList.toggle('away', !!S.logAway); j.classList.toggle('open', !!open && !S.logAway); $('jhandle').setAttribute('aria-expanded', !!open && !S.logAway); }
+  function journalAway(away) { S.logAway = away; save(); journalShape(false); $('jhandle').textContent = $('jhandle').textContent.replace(/^[^·]+/, away ? 'Журнал ' : 'Журнал заданий '); }
   function renderHead() {
     const c = S.hero; if (!c) { $('w-head').innerHTML = ''; return; }
     MOTION.patch($('w-head'), '<b style="--cc: var(--c-' + c.cls + ')">' + esc(c.name) + '</b><span>' + S.level + ' ур. · ' + esc(RACES[c.race].name) + ', ' + esc(B.CLASSES[c.cls].name) + '</span><span>Деньги: ' + moneyHtml(S.money) + '</span>' + (c.res ? '<span>Ресурсы: ' + c.res + '</span>' : '') + (function () { const tv0 = tavOf(); return tv0 ? '<span>' + gameIcon('stone') + ' Камни призыва: ' + tv0.st + '</span>' : ''; })() + vitalsHtml('head') + xpBarHtml()); vitalsRefresh($('w-head'));
@@ -69,7 +72,7 @@
     const jsolo = jvis.filter(function (q) { return !q.tutorial && encOf(q.k).size === 1; }).sort(jsort);
     const jgrp = jvis.filter(function (q) { return !q.tutorial && encOf(q.k).size > 1; }).sort(jsort);
     const jkeep = $('jl').scrollTop;
-    $('jhandle').textContent = 'Журнал заданий · ' + jorder.length;
+    $('jhandle').textContent = (S.logAway ? 'Журнал · ' : 'Журнал заданий · ') + jorder.length; journalShape($('journal').classList.contains('open'));
     MOTION.patch($('jl'), (jtrain.length ? '<div class="jgh">Обучение</div>' + jtrain.map(jrow).join('') : '') + jsolo.map(jrow).join('') + (jgrp.length ? '<div class="jgh">Групповые квесты</div>' + jgrp.map(jrow).join('') : '') + (jaway.length ? '<div class="jgh">В других зонах</div>' + jaway.map(jrow).join('') : ''), '.jq');
     $('jl').scrollTop = jkeep;
     const jsel = $('jl').querySelector('[aria-pressed="true"]');
@@ -145,12 +148,13 @@
     const c = S.hero;
     renderHead();
   }
-  $('bnav').addEventListener('click', function (ev) { if (S.walk || S.amb) return; const b = ev.target.closest('[data-tab]'); if (b) showWorld(b.dataset.tab); });
+  $('bnav').addEventListener('click', function (ev) { if (S.walk || S.amb) return; const b = ev.target.closest('[data-tab]'); if (b) showWorld(b.dataset.tab === S.tab ? 'map' : b.dataset.tab); /* второе нажатие закрывает (владелец 2026-12-28) */ });
   $('world').addEventListener('click', function (ev) {
     if (S.amb) return;
     const mz = ev.target.closest('[data-mz]');
     if (mz) { mapZoomStep(Number(mz.dataset.mz)); return; }
-    if (ev.target.closest('#jhandle')) { const open = $('journal').classList.toggle('open'); $('jhandle').setAttribute('aria-expanded', open); return; } /* шторка журнала на телефоне */
+    if (ev.target.closest('#jhide')) { journalAway(true); return; }
+    if (ev.target.closest('#jhandle')) { if (S.logAway) journalAway(false); else journalShape(!$('journal').classList.contains('open')); return; } /* шторка журнала на телефоне */
     if (S.walk) { if (S.walk.stop && ev.target.closest('[data-walkstop]')) S.walk.stop(); return; } /* касание карты путь не трогает */
     const zg = ev.target.closest('[data-zgo]');
     if (zg) { travelZone(zg.dataset.zgo); return; }

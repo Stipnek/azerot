@@ -151,7 +151,7 @@
   function lowSupplies() {
     const me = S.hero.vitals.who.me, lv = hLevel('me');
     if (!me || me.hp >= LOW_HEALTH) { lowTold = ''; return; }
-    if (lowTold === S.hero.id || S.tab !== 'map' || $('world').hidden || !$('battle').hidden || S.walk || S.amb || S.trip || S.gatherBusy || tavBusy
+    if (lowTold === S.hero.id || !mapShown() || !$('battle').hidden || S.walk || S.amb || S.trip || S.gatherBusy || tavBusy
       || document.querySelector('dialog[open], .qsheet:not([hidden]):not(#qsheet), #pop:not([hidden]), #gtoast.on, #lvup.on, #az-newskill:not([hidden]), #az-hardcore:not([hidden]), #az-specpick:not([hidden])')) return;
     const has = function (id) { return !!id && inventoryCount(S.hero.items, id) > 0; }, heals = function (i) { return !!(i && i.consumable && i.consumable.health); };
     const bag = function (slot) { return function () { openSlotBag({ dataset: { conSlot: String(slot) } }); }; }, acts = [];
