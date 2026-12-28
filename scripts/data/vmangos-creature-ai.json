@@ -9629,6 +9629,105 @@
    ],
    "weapon": true
   },
+  "1054": {
+   "name": "Dark Iron Demolitionist",
+   "unitClass": 1,
+   "spellListId": 10540,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 7891,
+     "probability": 100,
+     "castTarget": 4,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 2,
+     "delayInitialMin": 1,
+     "delayInitialMax": 10,
+     "delayRepeatMin": 8,
+     "delayRepeatMax": 20,
+     "scriptId": 0
+    },
+    {
+     "spellId": 8858,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 4,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 105401,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 105402,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 15,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1936,
+        "dataint2": 1935,
+        "dataint3": 1934,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
   "1083": {
    "name": "Murloc Shorestriker",
    "unitClass": 1,

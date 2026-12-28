@@ -6,8 +6,9 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 - **Repair of the finished zones by the Classic database, 2026-12-28** (the owner: «можешь приступать»; branch `claude/beautiful-edison-tmjong`, not merged). [Report, lists, order of PRs](evidence/zone-audit-2026-12-28/README.md); decisions are in the PLAN journal. One zone is one PR.
   - PR 1, Westfall: quest givers and fights stand where the database has them; new places `alexston` (area 219) and `wf_nshore`; the place `beach` is «Прииск на Золотом Берегу» (area 113); roads traced along the Classic road; `wf_blanchy` takes 8.
-  - PR 2, Redridge: fights and people as in the database; new places `rr_highway` (area 1001) and `rr_canyons` (area 95); `rr_falls` (area 71, its merchant is Bernard Brubaker); `rlake` stands on the north shore; 122, 126, 169 collect, 124 kills; 150 is one goal with `also`.
-  - Next: Wetlands, then the list of the report.
+  - PR 2, Redridge: (#301) fights and people as in the database; new places `rr_highway` (area 1001) and `rr_canyons` (area 95); `rr_falls` (area 71, its merchant is Bernard Brubaker); `rlake` stands on the north shore; 122, 126, 169 collect, 124 kills; 150 is one goal with `also`.
+  - PR 3, Wetlands: Stoutfist and Valstag are in Menethil Harbor, Nek'rosh and the catapults in the Angerfang camp, Balgaras on Direforge Hill (`wt_direforge`, area 1016); places moved to the Classic coordinates; the new enemy `wt_demolitionist` (1054) for 303; roads traced along the drawn road. A new enemy needs a full `build_classic_data.py`, `--db` of `build_world_loot.py`, `build_creature_weapons.py`, `build_creature_spells.py --db --spell-csv` and `--icons`.
+  - Next: Alterac, then the list of the report.
   - `audit.py` beside the report compares every zone file with the database; it needs the VMaNGOS dump and client tables (the head of the file and the report).
   - A gather node may lie far from its place (`dx`, `dy`): Sanders' chest is on the island, 20% west of `wf_nshore`.
   - One rule for group quests in all zones: [quests/README.md](quests/README.md). It is written down, not yet applied: its own PR.
