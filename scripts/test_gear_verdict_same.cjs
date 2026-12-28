@@ -29,4 +29,12 @@ assert.ok(n > 1000 && kinds.better && kinds.worse && kinds[''], 'things of every
   const mark = (cls, spec, level, worn, item) => { c.spec = spec; const hero = c.S.hero = { id: cls + spec + 'staff', cls, level, items: { [old.id]: 1, [fresh.id]: 1 }, gear: { mainhand: worn.id } }; return run('gearMark')(hero, item); };
   for (const [cls, spec, level] of [['druid', 'balance', 4], ['druid', 'balance', 45], ['mage', 'frost', 4], ['priest', 'holy', 20]]) assert.deepEqual([mark(cls, spec, level, old, fresh), mark(cls, spec, level, fresh, old)], ['up', 'down'], cls + ' ' + level);
   assert.equal(mark('druid', 'bear', 20, old, fresh), ''); }
+// The forecast sees the buffs, so what is remembered lives only while they are the same (owner 2026-12-28: a second belt, the same as the worn one, had a green arrow after a scroll).
+{ const { c, run } = now, belt = run('gearItems').find(i => i.id === 6147), scroll = { id: 1180, name: 'Свиток выносливости', left: 3, use: { type: 'buff', group: 'scroll:sta', stats: { sta: 4 } } };
+  for (const [first, second] of [[[], [scroll]], [[scroll], []]]) {
+    c.spec = 'balance'; c.liveBuffs = () => first; const hero = c.S.hero = { id: 'belts' + first.length, cls: 'druid', level: 9, items: { [belt.id]: 2 }, gear: { waist: belt.id } };
+    assert.equal(run('gearMark')(hero, belt), ''); c.liveBuffs = () => second; assert.equal(run('gearMark')(hero, belt), '', 'the same thing is not better when a buff ' + (second.length ? 'comes' : 'ends'));
+    const other = run('gearItems').filter(i => i.slot === 'waist' && i.id !== belt.id && (i.requiredLevel || 0) <= 9 && run('canEquipQuestGear')(hero, i)); assert.ok(other.length);
+    const got = other.map(i => run('gearMark')(hero, i)); hero.id += 'new'; assert.deepEqual(got, other.map(i => run('gearMark')(hero, i))); }
+  c.liveBuffs = () => []; }
 console.log('Gear verdict: ' + n + ' comparisons, the same with and without what is remembered', JSON.stringify(kinds));

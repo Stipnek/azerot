@@ -100,6 +100,11 @@ ok('a broken field keeps the save, a broken part keeps the rest of the letter', 
   assert.deepEqual(plain(M.clean([good, { ...good, money: -5 }, { ...good, money: 1e300, stones: 2 }, { ...good, id: 1, n: 1 }, { from: 7, id: AXE, n: 1, x: 1 }, { ...good, id: AXE, n: 1.5 }], known)),
     [{ ...good, no: 1 }, { ...good, no: 2, money: 0, stones: 2 }, { ...good, no: 3 }, { no: 4, from: '', money: 0, stones: 0, id: AXE, n: 1 }, { ...good, no: 5 }]);
 });
+ok('a letter of the auction keeps what it is about; an unknown kind or item is a plain letter', () => {
+  const known = id => !!data.items[id], l = { no: 1, from: 'Аукцион', money: 50, stones: 0, id: 0, n: 0 };
+  assert.deepEqual(plain(M.clean([{ ...l, kind: 'outbid', lot: AXE }, { ...l, kind: 'gift', lot: AXE }, { ...l, kind: 'sold', lot: 1 }, { ...l, money: 0, id: AXE, n: 1, kind: 'won', lot: AXE }], known)),
+    [{ ...l, kind: 'outbid', lot: AXE }, { ...l, no: 2 }, { ...l, no: 3 }, { ...l, no: 4, money: 0, id: AXE, n: 1, kind: 'won', lot: AXE }]);
+});
 ok('a mailbox stands at every inn and city of the Alliance, none on the land of the Horde', () => {
   const zones = Object.fromEntries(data.zones.map(z => [z.key, z])), c = { PLACES: data.places, ZONES: zones }; vm.createContext(c); vm.runInContext(section('  function mailTowns()', '  function mailOthers()'), c);
   const towns = plain(c.mailTowns()); assert.ok(towns.includes('goldshire') && towns.includes('ew_stormwind') && towns.includes('st_booty') && !towns.includes('tg_brill'), towns.join()); console.log('  ' + towns.join(' '));

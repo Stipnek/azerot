@@ -109,6 +109,21 @@ ok('Entangling Roots on an enemy in melee: root and damage of the rank, the drui
   e.effects = e.effects.filter(f => f.kind !== 'root').concat({ kind: 'root', brkHit: true, sec: 15, src: h.id, name: 'Гнев деревьев' }); turn(st, e); assert.ok(eff(e, 'root'), 'its ticks do not free the enemy'); B.creatureSchools.damage(st, h, e, 1, { type: 'magic', flat: 30 * e.level, noMiss: true, pure: true }); assert.ok(!eff(e, 'root'), 'a heavy direct hit does');
 });
 
+ok('the staff reaches only an enemy who stands close (owner 2026-12-28): nobody is beaten on his way to the druid or held aside, the blow is ready when he comes', () => {
+  let blows = 0;
+  for (const [cls, spec] of [['druid', 'balance'], ['mage', 'frost'], ['priest', 'holy']]) for (let seed = 1; seed <= 12; seed++) {
+    const st = battle([{ cls, spec, level: 9, main: true }], seed, ['riverpawRunt', 'riverpawRunt']), h = st.heroes[0]; let far = 0, came = false;
+    for (let i = 0; i < 160 && !st.over; i++) {
+      h.mana = 0; h.hp = h.maxHp; st.enemies.forEach(e => { e.hp = e.maxHp; }); st.events.length = 0;
+      const away = st.enemies.filter(e => e.approach === undefined || e.approach > 0).map(e => e.id); B.step(st);
+      const hit = st.events.filter(x => x.t === 'dmg' && x.src === h.id && x.auto); blows += hit.length;
+      hit.forEach(x => { const e = st.enemies.find(y => y.id === x.tgt); if (away.includes(e.id) && e.approach !== 0) far++; });
+      if (!came && st.enemies.some(e => e.approach === 0)) came = i;
+    }
+    assert.equal(far, 0, cls + ': blows from afar'); assert.ok(came > 0, cls + ': the enemies came');
+  }
+  assert.ok(blows > 100, 'close enemies are beaten: ' + blows);
+});
 ok('two enemies, one held by the roots (owner 2026-12-28): the druid steps out of its reach and it hits no more; the free one follows and hits on', () => {
   const st = battle([druid(20)], 7, ['riverpawRunt', 'riverpawRunt']); tank(st); always(st); const h = st.heroes[0], [a, b] = st.enemies; st.enemies.forEach(e => { e.near = h.id; e.approach = 0; e.walked = true; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = []; });
   h.cd.entangle = 99; h.cd.natgrasp = 99; h.effects = h.effects.filter(f => f.kind !== 'natgrasp'); a.effects.push({ kind: 'root', sec: 15, src: h.id, name: 'Гнев деревьев' }); let ran = null; const hits = { [a.id]: 0, [b.id]: 0 };

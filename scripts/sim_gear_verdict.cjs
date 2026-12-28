@@ -13,7 +13,7 @@ const args = process.argv.slice(2), opt = (k, d) => args.includes('--' + k) ? ar
 
 function game() {
   const B = L(), source = L.source('src/scripts/script-06.txt'), cut = (a, b) => { const i = source.indexOf(a), j = source.indexOf(b, i); if (i < 0 || j <= i) throw new Error('anchor ' + a); return source.slice(i, j); };
-  const c = { B, S: { hero: null, money: 0 }, esc: String, vendorSavePending: false, me: null, specKey: () => c.me.spec, armsLoadout: () => ({}) };
+  const c = { B, S: { hero: null, money: 0 }, esc: String, vendorSavePending: false, me: null, specKey: () => c.me.spec, armsLoadout: () => ({}), prepArg: () => undefined, liveBuffs: () => [] };
   const RACE = { druid: 'nelf', hunter: 'dwarf' }, PET = { hunter: 'wolf', warlock: 'imp' };
   /* the hero as the game builds him (partyHeroes, script-06/110; talents of the level) */
   c.unit = function () {

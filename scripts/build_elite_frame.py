@@ -40,11 +40,11 @@ FILES = {'frame': 'target-elite.png', 'frameRare': 'target-rare.png', 'bar': 'st
          # character window and bag (SLOT-01, owner 2026-12-11: «как в WoW»), 1.12 PaperDollFrame.xml and ContainerFrame.xml
          'cfTL': 'character-topleft.png', 'cfTR': 'character-topright.png', 'cfBL': 'character-botleft.png', 'cfBR': 'character-botright.png',
          'bagHead': 'bag-head.png', 'bagRow': 'bag-row.png', 'bagFoot': 'bag-foot.png',  # scripts/build_character_parts.py
-         'bagIcon': 'backpack-button.png', 'itemBorder': 'item-button-border.png', 'statBox': 'stat-box.png', 'lookPrev': 'look-prev.png', 'lookNext': 'look-next.png', 'gender': 'gender-buttons.png',
+         'bagIcon': 'backpack-button.png', 'itemBorder': 'item-button-border.png', 'itemQuality': 'item-quality-border.png', 'statBox': 'stat-box.png', 'lookPrev': 'look-prev.png', 'lookNext': 'look-next.png', 'gender': 'gender-buttons.png',
          **{'ps' + s: 'paperdoll-slot-' + s.lower() + '.png' for s in ('Head', 'Neck', 'Shoulder', 'Chest', 'Shirt', 'Tabard', 'Wrists', 'Hands', 'Waist', 'Legs',
                                                                     'Feet', 'Finger', 'RFinger', 'Trinket', 'MainHand', 'SecondaryHand', 'Ranged')}}
 # Shown as they are: smooth fills and the stone, which the owner approved in its own tone.
-KEEP = {'status-bar.png', 'name-background.png', 'window-stone.webp'}
+KEEP = {'status-bar.png', 'name-background.png', 'window-stone.webp', 'item-quality-border.png'}  # and the plain white line of the quality
 OUT = ROOT / 'src/generated/elite-frame.json'
 
 

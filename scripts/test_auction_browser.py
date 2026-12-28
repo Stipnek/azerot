@@ -52,6 +52,22 @@ def enter(browser, viewport, lots=None, **o):
     return pg
 
 
+def post(pg):
+    """What lies in the letters of the auction: the money, the items, the letters themselves."""
+    box = [l for l in hero(pg).get('mail') or [] if l.get('kind')]
+    assert all(l['from'] == 'Аукцион' and l['lot'] for l in box), box
+    return sum(l['money'] for l in box), {str(l['id']): sum(x['n'] for x in box if x['id'] == l['id']) for l in box if l['n']}, box
+
+
+def take_all(pg):
+    """The mailbox of the city: every letter is taken."""
+    pg.locator('#az-services-toggle').click()
+    pg.locator('#az-services-menu .az-svc-action', has_text='Почта').click()
+    pg.locator('#mail[open]').wait_for()
+    pg.locator('[data-mail-act="in"]').click() if len(hero(pg)['mail']) > 1 else pg.locator('[data-mail-take]').click()
+    pg.locator('[data-mail-close]').click()
+
+
 def again(pg, shift=0):
     """A closed and opened game, shift ms later (or earlier)."""
     pg.evaluate('ms => { localStorage.testShift = (+localStorage.testShift || 0) + ms; }', shift)
@@ -210,13 +226,17 @@ def trade(browser):
     pg.screenshot(path=str(OUT / 'news.png'))
     h = hero(pg)
     sold = h['auction']['log'][0]['kind'] == 'sold'
-    assert not h['auction']['sales'] and (h['items']['858'], h['money']) == ((2, money + pay + dep) if sold else (7, money)), h
-    # the same moment again: nothing is paid twice
+    sums, things, box = post(pg)  # in the mail, not in the purse and the bag
+    assert not h['auction']['sales'] and (h['items']['858'], h['money']) == (2, money) and len(box) == 1 and (sums, things) == ((pay + dep, {}) if sold else (0, {'858': 5})), h
+    # the same moment again: no second letter
     again(pg)
-    assert (hero(pg)['items']['858'], hero(pg)['money']) == (h['items']['858'], h['money'])
+    assert post(pg)[2] == box
+    take_all(pg)
+    h = hero(pg)
+    assert not h.get('mail') and (h['items']['858'], h['money']) == ((2, money + pay + dep) if sold else (7, money)), h
     # the clock turned back: no gifts, the auction goes on
     again(pg, -72 * HOUR)
-    assert (hero(pg)['items']['858'], hero(pg)['money']) == (h['items']['858'], h['money'])
+    assert (hero(pg)['items']['858'], hero(pg)['money'], hero(pg).get('mail')) == (h['items']['858'], h['money'], None)
     open_auction(pg)
     flt(pg, 'wear').uncheck()
     assert 70 <= pg.locator('.auction-row').count() <= 80
@@ -239,15 +259,29 @@ def outbid(browser):
     pg.screenshot(path=str(OUT / 'outbid.png'))
     h = hero(pg)
     mine = [l for l in h['auction']['lots'] if l['who'] == 2]
-    assert 0 < len(mine) < 8 and h['money'] == 200000 - 8800 * len(mine), (len(mine), h['money'])
+    assert 0 < len(mine) < 8 and h['money'] == 200000 - 8 * 8800, (len(mine), h['money'])
+    sums, things, box = post(pg)  # a letter for every lost bid, with the whole bid in it
+    assert len(box) == 8 - len(mine) and all((l['kind'], l['money'], l['lot'], l['n']) == ('outbid', 8800, 1455, 0) for l in box), box
+    expect(pg.locator('#gtoast')).to_contain_text('Письма на почте' if len(box) > 1 else 'Письмо на почте')
+    expect(pg.locator('#az-services-toggle .cnt')).to_have_text(str(len(box)))
     open_auction(pg)
     tab(pg, 'bids')
     expect(pg.locator('.auction-list')).to_contain_text('Перебили')
     pg.screenshot(path=str(OUT / 'bids.png'))
     again(pg, 4 * HOUR)
+    sums, things, box = post(pg)
+    won = things.get('1455', 0)
+    assert won <= len(mine) and len(box) == 8 and sums == 8800 * (8 - won) and hero(pg)['money'] == 200000 - 8 * 8800, (won, sums)
+    pg.locator('#az-services-toggle').click()
+    pg.locator('#az-services-menu .az-svc-action', has_text='Почта').click()
+    expect(pg.locator('.mail-letter', has_text='Ваша ставка перебита')).to_have_count(8 - won)
+    expect(pg.locator('.mail-letter', has_text='Вы выиграли торги')).to_have_count(won)
+    pg.wait_for_timeout(300)
+    pg.screenshot(path=str(OUT / 'letters.png'))
+    pg.locator('[data-mail-close]').click()
+    take_all(pg)
     h = hero(pg)
-    won = h['items'].get('1455', 0)
-    assert won <= len(mine) and h['money'] == 200000 - 8800 * won, (won, h['money'])
+    assert h['items'].get('1455', 0) == won and h['money'] == 200000 - 8800 * won and not h.get('mail'), (won, h['money'])
     # the price on the button is the price paid: a rival came while the window stood open
     open_auction(pg)
     pg.locator('.auction-row').first.click()
@@ -305,7 +339,7 @@ def filters(browser):
     assert hero(pg)['at'] == 'ew_stormwind', hero(pg)['at']
     assert not pg.errors, pg.errors
     pg.context.close()
-    # another window is open: the sales wait for it to close, then the purse and the news come together
+    # another window is open: the sales wait for it to close, then the letters and the news come together
     sales = [{'no': 100 + k, 'id': 1455, 'n': 1, 'pay': 500, 'dep': 10, 'ask': 0, 'end': 0} for k in range(12)]
     pg = enter(browser, {'width': 390, 'height': 844}, lots=[AXE])
     pg.evaluate("([key, sales]) => { const d = JSON.parse(localStorage.getItem(key)), a = d.chars[0].auction; a.sales = sales.map(s => Object.assign(s, { end: a.tick + 96 })); localStorage.setItem(key, JSON.stringify(d)); }", [KEY, sales])
@@ -319,8 +353,9 @@ def filters(browser):
     pg.evaluate('() => window.__auctionTimer()')
     expect(pg.locator('#gtoast')).to_contain_text('Ещё 9')
     news = hero(pg)
-    sold = (news['money'] - money) // 510
-    assert news['auction']['tick'] > old and news['money'] == money + sold * 510 and sold + news['items'].get('1455', 0) == 12, (money, news['money'], news['items'])
+    sums, things, box = post(pg)
+    sold = sums // 510
+    assert news['auction']['tick'] > old and news['money'] == money and sums == sold * 510 and sold + things.get('1455', 0) == 12 == len(box), (money, news['money'], box)
     assert sold > 3, sold
     expect(pg.locator('#gtoast')).to_contain_text('Продано на')
     pg.wait_for_timeout(600)

@@ -50,6 +50,7 @@ try:
             enter(hero(10, 'cat', specTalents={}, autoSpec15={'version': 1, 'roll': .3, 'chosen': None})); win = pg.locator('#az-specpick'); win.locator('[data-spec-first]').first.wait_for(timeout=9000)
             assert win.locator('[data-spec-first]').count() == 3; pg.screenshot(path=str(out / (name + '-level10.png'))); win.locator('[data-spec-first="cat"]').click()
             pg.locator('#bnav [data-tab="book"]').click(); pg.wait_for_timeout(300); assert 'с 20 уровня' in box.inner_text(), box.inner_text()
+            assert form('cat').is_disabled() and form('cat').get_attribute('aria-pressed') == 'false' and form('bear').get_attribute('aria-pressed') == 'true', 'no cat before 20 (owner 2026-12-28)'; box.screenshot(path=str(out / (name + '-level10-forms.png')))
             assert not errors, errors; print('ok', name); pg.close()
         b.close()
 finally:
