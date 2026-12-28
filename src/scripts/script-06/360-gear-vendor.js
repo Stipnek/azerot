@@ -70,7 +70,7 @@
     cells.forEach((c,k)=>{
       const i=c.item,b=document.createElement('button');b.type='button';b.className='az-cb-slot';
       b.style.setProperty('--x',k%BAG_COLS);b.style.setProperty('--y',Math.floor(k/BAG_COLS));b.dataset.itemId=String(i.id);
-      b.innerHTML=i.questItem?'<span class="az-cb-quest">'+esc(i.short||'')+'</span>':azItemIconHtml(i);
+      b.innerHTML=i.questItem&&!i.icon?'<span class="az-cb-quest">'+esc(i.short||'')+'</span>':azItemIconHtml(i);
       if(c.count>1)b.insertAdjacentHTML('beforeend','<i class="az-cb-cnt">'+c.count+'</i>');
       b.setAttribute('aria-label',i.name+(c.count>1?', количество '+c.count:'')+(i.questItem?', предмет задания':''));
       each(b,c);grid.append(b);
@@ -95,9 +95,9 @@
     if(selected)state.sel=bagItemCount(h,selected)||selected.questItem?{id:selected.id}:{id:selected.id,key:gearWornKeys(h,selected)[0]}; /* открыть карточку вещи: в сумке или надетой */
     const rerender=()=>renderGearPanel(root,null,onChange);
     const commit=(fn,after)=>()=>{if(S.hero!==h)return;if(!fn())return;state.sel=after||null;const saved=save()===true;renderHero();if(onChange)onChange(saved);else rerender();};
-    const quest=worldQuestItems().filter(i=>inventoryCount(h.items,i.id)>0),bagGear=gearItems.filter(i=>inventoryCount(h.items,i.id)>0&&bagItemCount(h,i)>0);
+    const questCells=questBag(h),quest=questCells.map(c=>c.item),bagGear=gearItems.filter(i=>inventoryCount(h.items,i.id)>0&&bagItemCount(h,i)>0);
     let sel=state.sel,item=null;
-    if(sel&&sel.id!=null){item=gearItems.find(i=>i.id===sel.id)||quest.find(i=>i.id===sel.id)||null;if(!item||!inventoryCount(h.items,item.id)||(sel.key&&h.gear?.[sel.key]!==item.id)||(!sel.key&&!item.questItem&&!bagItemCount(h,item)))sel=state.sel=null,item=null;}
+    if(sel&&sel.id!=null){item=gearItems.find(i=>i.id===sel.id)||quest.find(i=>i.id===sel.id)||null;if(!item||!item.questItem&&!inventoryCount(h.items,item.id)||(sel.key&&h.gear?.[sel.key]!==item.id)||(!sel.key&&!item.questItem&&!bagItemCount(h,item)))sel=state.sel=null,item=null;}
     const fromBag=!!item&&!sel.key&&!item.questItem;
     const fitKeys=fromBag&&canEquipQuestGear(h,item)&&(item.requiredLevel||0)<=classicHeroLevel(h)?gearEquipKeys(h,item):[];
     const oldBag=root.querySelector('.az-cb-scroll'),scroll=oldBag?oldBag.scrollTop:0;
@@ -124,7 +124,7 @@
       cf.append(b);
     }
     /* сумка */
-    const cells=bagGear.map(i=>({item:i,count:bagItemCount(h,i)})).concat(quest.map(i=>({item:i,count:inventoryCount(h.items,i.id)})));
+    const cells=bagGear.map(i=>({item:i,count:bagItemCount(h,i)})).concat(questCells);
     gv.dataset.rows=Math.ceil(cells.length/BAG_COLS);gv.append(bagFrame(cells,(b,c)=>{
       const i=c.item;b.dataset.gearSlot=i.questItem?'':gearSlotKeysFor(i).join(' ');
       if(itemRed(h,i))b.classList.add('red');
@@ -139,7 +139,7 @@
       if(!item){const s=CF_SLOTS.find(x=>x.key===sel.slot);tip.setAttribute('aria-label',s.label);line(s.label,'').style.fontSize='16px';const fits=bagGear.filter(i=>gearEquipKeys(h,i).includes(sel.slot)&&canEquipQuestGear(h,i));line(fits.length?'В сумке: '+fits.map(i=>i.name).join(', '):'В сумке нет подходящих вещей','n');gv.append(tip);}
       else{
         tip.setAttribute('aria-label',item.name);const nm=document.createElement('b');nm.textContent=item.name;nm.style.color=item.color||'#fff';tip.append(nm);
-        if(item.questItem){line('Предмет задания','');}
+        if(item.questItem){line('Предмет задания','');line('«'+(B.ENCOUNTERS[item.questKey]?.name||'')+'»','n');}
         else{
           for(const [text,cls] of azGearTipLines(h,item))line(text,cls==='r'?'r':cls==='g'?'g':cls==='n'?'n':'');
           const wornKeys=gearWornKeys(h,item),buttons=[],acts=document.createElement('div');acts.className='az-cf-acts';

@@ -177,7 +177,8 @@
     const plan = function () {
       const sim = {}, fix = {}, maxHp = {}; units().forEach(function (u) { sim[u.id] = u.hp; maxHp[u.id] = u.maxHp; });
       const evs = B.step(st); if (!evs.length) return;
-      questSyncKills(st).concat(questDungeonSync(st)).forEach(function (t) { addLine('Задание: ' + t, 'info'); });
+      const got = questSyncKills(st).concat(questDungeonSync(st));
+      if (got.length) { const rows = questFightGoals(st); put(evs[evs.length - 1].at, function () { showFightGoals(rows, got); got.forEach(function (t) { addLine('Задание: ' + t, 'info'); }); }); } /* в ту секунду, когда враг падает на экране */
       barCount(evs); payConsumables(evs);
       units().forEach(function (u) { if (maxHp[u.id] !== undefined && maxHp[u.id] !== u.maxHp && hp[u.id] !== undefined && !down[u.id]) { let d = u.hp - sim[u.id]; evs.forEach(function (e) { if (e.tgt === u.id) d += e.t === 'dmg' ? e.amt || 0 : e.t === 'heal' ? -(e.amt || 0) : 0; }); hp[u.id] = Math.max(0, Math.min(u.maxHp, hp[u.id] + d)); sim[u.id] += d; } }); /* запас здоровья вырос или упал (Стойкость, Камень здоровья): полоса — сразу с ним, иначе она просела бы */
       const t0 = evs[0].at, ai = evs.findIndex(function (e) { return e.t === 'act'; }), actEv = ai === -1 ? null : evs[ai], actor = B.byId(st, (actEv || evs[0]).id), rest = evs.slice(ai + 1), hero = actor.side === 'hero' && !actor.pet;

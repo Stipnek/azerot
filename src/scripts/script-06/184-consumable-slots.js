@@ -101,8 +101,8 @@
   }
   /* Та же сумка, что в «Экипировке» (bagFrame, 360), и та же подсказка; владелец 2026-12-24: «просто копировать сумку, которая уже есть… ток слотов больше». */
   function slotBagRender() {
-    const h = S.hero, meal = slotAt.meal, bagHas = function (i) { return i.questItem ? inventoryCount(h.items, i.id) : bagItemCount(h, i); }; /* надетое — не в сумке, как в «Экипировке» */
-    const own = gearItems.concat(worldQuestItems()).filter(function (i, n, all) { return bagHas(i) > 0 && all.indexOf(i) === n; }), inSlot = slotItemAt(slotAt.n);
+    const h = S.hero, meal = slotAt.meal, quest = questBag(h), bagHas = function (i) { return i.questItem ? quest.find(function (c) { return c.item === i; }).count : bagItemCount(h, i); }; /* надетое — не в сумке, как в «Экипировке» */
+    const own = gearItems.concat(quest.map(function (c) { return c.item; })).filter(function (i, n, all) { return bagHas(i) > 0 && all.indexOf(i) === n; }), inSlot = slotItemAt(slotAt.n);
     const list = own.filter(function (i) { return !consumableWhy(i, meal); }).concat(own.filter(function (i) { return consumableWhy(i, meal); })), any = list.some(function (i) { return !consumableWhy(i, meal); });
     const sel = list.find(function (i) { return i.id === slotAt.sel; }) || (meal ? mealItem : consumableItem)(slotAt.sel), why = sel ? consumableWhy(sel, meal) : '', old = slotBag.querySelector('.az-cb-scroll'), scroll = old ? old.scrollTop : 0;
     const next = document.createElement('div'), was = slotBag.firstElementChild; next.innerHTML = '<div class="az-gv" data-only="bag"><div class="az-cf-tip" role="status"></div></div>';

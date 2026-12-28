@@ -8733,6 +8733,7 @@
      "count": 8,
      "drop": 80,
      "enemy": "ef_wolf",
+     "icon": "inv_misc_food_16",
      "kind": "collect",
      "label": "Жесткое волчье мясо"
     }
@@ -8752,6 +8753,7 @@
      "count": 12,
      "drop": 80,
      "enemy": "defiasThug",
+     "icon": "inv_misc_bandana_03",
      "kind": "collect",
      "label": "Красная холщовая бандана"
     }
@@ -8828,6 +8830,7 @@
      "count": 4,
      "drop": 75.79,
      "enemy": "stonetuskBoar",
+     "icon": "inv_misc_food_14",
      "kind": "collect",
      "label": "Кусок кабанины"
     }
@@ -8871,6 +8874,7 @@
      "count": 5,
      "drop": 50,
      "enemy": "koboldTunneler",
+     "icon": "inv_misc_dust_01",
      "kind": "collect",
      "label": "Золотая пыль"
     },
@@ -8878,6 +8882,7 @@
      "count": 5,
      "drop": 50,
      "enemy": "koboldMiner",
+     "icon": "inv_misc_dust_01",
      "kind": "collect",
      "label": "Золотая пыль"
     }
@@ -8918,6 +8923,7 @@
      "count": 4,
      "drop": 40,
      "enemy": "riverpawRunt",
+     "icon": "inv_misc_bandana_01",
      "kind": "collect",
      "label": "Раскрашенные поручи гнолла"
     },
@@ -8925,6 +8931,7 @@
      "count": 4,
      "drop": 40,
      "enemy": "riverpawOutrunner",
+     "icon": "inv_misc_bandana_01",
      "kind": "collect",
      "label": "Раскрашенные поручи гнолла"
     }
@@ -8966,6 +8973,7 @@
      "count": 8,
      "drop": 66,
      "enemy": "koboldMiner",
+     "icon": "inv_misc_candle_01",
      "kind": "collect",
      "label": "Большая свеча"
     }
@@ -8988,6 +8996,7 @@
      "count": 4,
      "drop": 33,
      "enemy": "ef_murloc",
+     "icon": "inv_misc_herb_04",
      "kind": "collect",
      "label": "Ветка хрустального фукуса"
     }
@@ -9012,6 +9021,7 @@
      "count": 6,
      "drop": 66,
      "enemy": "defiasBandit",
+     "icon": "inv_misc_bandana_03",
      "kind": "collect",
      "label": "Красная льняная бандана"
     }
@@ -9061,6 +9071,7 @@
      "count": 8,
      "drop": 50,
      "enemy": "ef_lurker",
+     "icon": "inv_misc_monsterscales_02",
      "kind": "collect",
      "label": "Рваный плавник мурлока"
     }
@@ -9634,6 +9645,7 @@
       "stockPrisoner": 80
      },
      "enemy": "stockPrisoner",
+     "icon": "inv_misc_bandana_03",
      "kind": "collect",
      "label": "Красная шерстяная бандана"
     }
@@ -9653,6 +9665,7 @@
     {
      "count": 1,
      "enemy": "bazilThredd",
+     "icon": "inv_misc_head_human_01",
      "kind": "collect",
      "label": "Голова Базиля Тредда"
     }
@@ -9679,6 +9692,7 @@
      "count": 8,
      "drop": 32.44,
      "enemy": "youngGoretusk",
+     "icon": "inv_misc_organ_04",
      "kind": "collect",
      "label": "Печень жутеклыка"
     }
@@ -9748,6 +9762,7 @@
      "count": 4,
      "drop": 80,
      "enemy": "riverpawGnoll",
+     "icon": "inv_misc_monsterclaw_04",
      "kind": "collect",
      "label": "Лапа гнолла"
     },
@@ -9755,6 +9770,7 @@
      "count": 4,
      "drop": 80,
      "enemy": "riverpawMiner",
+     "icon": "inv_misc_monsterclaw_04",
      "kind": "collect",
      "label": "Лапа гнолла"
     }
@@ -9772,6 +9788,7 @@
      "count": 3,
      "drop": 35.17,
      "enemy": "fleshripper",
+     "icon": "inv_misc_food_16",
      "kind": "collect",
      "label": "Жилистое мясо стервятника"
     },
@@ -9779,6 +9796,7 @@
      "count": 3,
      "drop": 37.03,
      "enemy": "youngGoretusk",
+     "icon": "spell_magic_polymorphpig",
      "kind": "collect",
      "label": "Рыло жутеклыка"
     },
@@ -9786,6 +9804,7 @@
      "count": 3,
      "drop": 30.65,
      "enemy": "murloc",
+     "icon": "inv_misc_eye_01",
      "kind": "collect",
      "label": "Глаз мурлока"
     },
@@ -9793,6 +9812,7 @@
      "count": 3,
      "drop": 33.22,
      "enemy": "harvester",
+     "icon": "inv_misc_herb_05",
      "kind": "collect",
      "label": "Окра"
     }
@@ -9812,6 +9832,7 @@
      "count": 15,
      "drop": 80,
      "enemy": "looter",
+     "icon": "inv_misc_bandana_03",
      "kind": "collect",
      "label": "Красная кожаная бандана"
     }
@@ -9909,6 +9930,7 @@
     {
      "count": 1,
      "enemy": "courier",
+     "icon": "inv_letter_12",
      "kind": "collect",
      "label": "Таинственное послание"
     }
@@ -9988,6 +10010,7 @@
       "watchman": 80
      },
      "enemy": "defiasHenchman",
+     "icon": "inv_misc_bandana_03",
      "inside": [
       "watchman",
       "dmMiner",
@@ -10024,6 +10047,7 @@
      ],
      "count": 4,
      "enemy": "wf_undeadMiner",
+     "icon": "inv_letter_13",
      "kind": "collect",
      "label": "Карточка Союза шахтеров"
     }
@@ -10042,6 +10066,7 @@
     {
      "count": 1,
      "enemy": "wf_foreman",
+     "icon": "inv_jewelry_amulet_03",
      "kind": "collect",
      "label": "Амулет Чертополоха"
     }
@@ -10061,6 +10086,7 @@
     {
      "count": 1,
      "enemy": "shredder",
+     "icon": "inv_gizmo_01",
      "kind": "collect",
      "label": "Зубчатый спрек-механизм гномов"
     }
@@ -10178,6 +10204,7 @@
      "count": 5,
      "drop": 34.77,
      "enemy": "harvester",
+     "icon": "inv_drink_07",
      "kind": "collect",
      "label": "Бурдюк с маслом"
     }
@@ -10257,6 +10284,7 @@
      "count": 8,
      "drop": 80,
      "enemy": "lm_trogg",
+     "icon": "inv_misc_bone_08",
      "kind": "collect",
      "label": "Каменный зуб трогга"
     }
@@ -10360,6 +10388,7 @@
      "count": 12,
      "drop": 80,
      "enemy": "lm_vermin",
+     "icon": "inv_misc_ear_human_01",
      "kind": "collect",
      "label": "Ухо подземной крысы"
     }
@@ -10379,6 +10408,7 @@
      "count": 3,
      "drop": 41.87,
      "enemy": "lm_bear",
+     "icon": "inv_misc_food_71",
      "kind": "collect",
      "label": "Медвежатина"
     },
@@ -10386,6 +10416,7 @@
      "count": 3,
      "drop": 31.59,
      "enemy": "lm_boar",
+     "icon": "inv_misc_organ_05",
      "kind": "collect",
      "label": "Кишки вепря"
     },
@@ -10393,6 +10424,7 @@
      "count": 3,
      "drop": 35.59,
      "enemy": "lm_spider",
+     "icon": "inv_misc_slime_01",
      "kind": "collect",
      "label": "Паучья лимфа"
     }
@@ -10488,6 +10520,7 @@
      "count": 5,
      "drop": 43.64,
      "enemy": "lm_croc",
+     "icon": "inv_misc_food_14",
      "kind": "collect",
      "label": "Мясо кроколиска"
     },
@@ -10495,6 +10528,7 @@
      "count": 6,
      "drop": 80,
      "enemy": "lm_croc",
+     "icon": "inv_misc_monsterscales_02",
      "kind": "collect",
      "label": "Шкура кроколиска"
     }
@@ -10551,6 +10585,7 @@
     {
      "count": 1,
      "enemy": "lm_sooty",
+     "icon": "ability_hunter_pet_bear",
      "kind": "collect",
      "label": "Голова Старины Черношкура"
     }
@@ -10635,6 +10670,7 @@
      "count": 1,
      "drop": 25,
      "enemy": "lm_woodspider",
+     "icon": "inv_potion_19",
      "kind": "collect",
      "label": "Паучий яд"
     },
@@ -10642,6 +10678,7 @@
      "count": 1,
      "drop": 19,
      "enemy": "lm_ogre",
+     "icon": "inv_misc_gem_diamond_02",
      "kind": "collect",
      "label": "Мо'грошский кристалл"
     },
@@ -10649,6 +10686,7 @@
      "count": 1,
      "drop": 25,
      "enemy": "lm_croc",
+     "icon": "inv_misc_eye_01",
      "kind": "collect",
      "label": "Слеза кроколиска"
     }
@@ -10707,6 +10745,7 @@
      "count": 8,
      "drop": 80,
      "enemy": "lm_digger",
+     "icon": "inv_misc_idol_01",
      "kind": "collect",
      "label": "Резной каменный идол"
     }
@@ -10755,6 +10794,7 @@
     {
      "count": 1,
      "enemy": "lm_choksul",
+     "icon": "inv_misc_head_orc_01",
      "kind": "collect",
      "label": "Голова Чок'сула"
     }
@@ -10845,6 +10885,7 @@
      "count": 5,
      "drop": 38.43,
      "enemy": "tarantula",
+     "icon": "inv_misc_monsterspidercarapace_01",
      "kind": "collect",
      "label": "Хрустящее паучье мясо"
     },
@@ -10852,6 +10893,7 @@
      "count": 5,
      "drop": 35.13,
      "enemy": "rr_condor",
+     "icon": "inv_misc_food_72",
      "kind": "collect",
      "label": "Жесткое мясо кондора"
     },
@@ -10859,6 +10901,7 @@
      "count": 5,
      "drop": 36.43,
      "enemy": "rr_goretusk",
+     "icon": "inv_misc_head_quillboar_01",
      "kind": "collect",
      "label": "Рыло большого жутевепря"
     }
@@ -10876,6 +10919,7 @@
      "count": 4,
      "drop": 30.98,
      "enemy": "murlocFlesheater",
+     "icon": "inv_misc_monsterscales_02",
      "kind": "collect",
      "label": "Плавник мурлока"
     },
@@ -10883,6 +10927,7 @@
      "count": 4,
      "drop": 31.13,
      "enemy": "murlocTidecaller",
+     "icon": "inv_misc_monsterscales_02",
      "kind": "collect",
      "label": "Плавник мурлока"
     }
@@ -10900,6 +10945,7 @@
      "count": 10,
      "drop": 45,
      "enemy": "blackrockGrunt",
+     "icon": "inv_axe_01",
      "kind": "collect",
      "label": "Затупившийся в бою топор"
     }
@@ -11020,6 +11066,7 @@
      "count": 5,
      "drop": 80,
      "enemy": "redridgeBrute",
+     "icon": "inv_spear_05",
      "kind": "collect",
      "label": "Железная заклёпка"
     },
@@ -11027,6 +11074,7 @@
      "count": 5,
      "drop": 80,
      "enemy": "redridgeDrudger",
+     "icon": "inv_misc_gear_06",
      "kind": "collect",
      "label": "Железный шип"
     }
@@ -11051,6 +11099,7 @@
      "count": 10,
      "drop": 45,
      "enemy": "murlocNightcrawler",
+     "icon": "inv_misc_fish_02",
      "kind": "collect",
      "label": "Пятнистая рыба-луна"
     }
@@ -11073,6 +11122,7 @@
      "count": 3,
      "drop": 80,
      "enemy": "blackrockShadowcaster",
+     "icon": "inv_misc_orb_04",
      "kind": "collect",
      "label": "Полуночная сфера"
     }
@@ -11097,6 +11147,7 @@
      "count": 10,
      "drop": 80,
      "enemy": "shadowhideGnoll",
+     "icon": "inv_jewelry_talisman_04",
      "kind": "collect",
      "label": "Подвеска Темношкурых"
     }
@@ -11137,6 +11188,7 @@
     {
      "count": 1,
      "enemy": "rr_bellygrub",
+     "icon": "inv_misc_bone_04",
      "kind": "collect",
      "label": "Клык Грубобрюха"
     }
@@ -11293,6 +11345,7 @@
     {
      "count": 1,
      "enemy": "targorr",
+     "icon": "inv_misc_head_orc_01",
      "kind": "collect",
      "label": "Голова Таргорра"
     }
@@ -11397,6 +11450,7 @@
      "count": 6,
      "drop": 31.14,
      "enemy": "pygmyVenomSpider",
+     "icon": "inv_misc_monsterspidercarapace_01",
      "kind": "collect",
      "label": "Липкая паучья лапка"
     }
@@ -11472,6 +11526,7 @@
      "count": 10,
      "drop": 80,
      "enemy": "fleshEater",
+     "icon": "inv_misc_monsterfang_01",
      "kind": "collect",
      "label": "Клык вурдалака"
     },
@@ -11479,6 +11534,7 @@
      "count": 10,
      "drop": 80,
      "enemy": "skeletalHorror",
+     "icon": "inv_misc_bone_01",
      "kind": "collect",
      "label": "Палец скелета"
     },
@@ -11486,6 +11542,7 @@
      "count": 5,
      "drop": 80,
      "enemy": "carrionRecluse",
+     "icon": "inv_potion_19",
      "kind": "collect",
      "label": "Паучий яд"
     }
@@ -11509,6 +11566,7 @@
      "count": 10,
      "drop": 57.24,
      "enemy": "blackRavager",
+     "icon": "inv_misc_food_14",
      "kind": "collect",
      "label": "Постное волчье мясо"
     }
@@ -11531,6 +11589,7 @@
      "count": 8,
      "drop": 80,
      "enemy": "skeletalHorror",
+     "icon": "inv_misc_herb_07",
      "kind": "collect",
      "label": "Цветок гнили"
     }
@@ -11555,6 +11614,7 @@
      "count": 7,
      "drop": 80,
      "enemy": "fleshEater",
+     "icon": "inv_misc_idol_03",
      "kind": "collect",
      "label": "Ребро вурдалака"
     }
@@ -11598,6 +11658,7 @@
     {
      "count": 1,
      "enemy": "eliza",
+     "icon": "inv_misc_organ_01",
      "kind": "collect",
      "label": "Сердце Бальзамировщика"
     }
@@ -11621,6 +11682,7 @@
     {
      "count": 1,
      "enemy": "stalvan",
+     "icon": "inv_jewelry_ring_01",
      "kind": "collect",
      "label": "Кольцо Мистмантла"
     }
@@ -11644,6 +11706,7 @@
     {
      "count": 1,
      "enemy": "dw_morladim",
+     "icon": "inv_misc_bone_humanskull_01",
      "kind": "collect",
      "label": "Череп Мор’Ладима"
     }
@@ -11802,6 +11865,7 @@
     {
      "count": 1,
      "enemy": "insaneGhoul",
+     "icon": "inv_ore_mithril_02",
      "kind": "collect",
      "label": "Зеркало Мэри"
     }
@@ -11826,6 +11890,7 @@
     {
      "count": 1,
      "enemy": "zzarcVul",
+     "icon": "inv_misc_orb_04",
      "kind": "collect",
      "label": "Монокль огра"
     }
@@ -12251,6 +12316,7 @@
      "count": 5,
      "drop": 80,
      "enemy": "bluegillRaider",
+     "icon": "inv_ingot_04",
      "kind": "collect",
      "label": "Слиток светостали"
     }
@@ -12442,6 +12508,7 @@
     {
      "count": 1,
      "enemy": "dextrenWard",
+     "icon": "inv_gauntlets_09",
      "kind": "collect",
      "label": "Рука Декстрена Варда"
     }
@@ -12461,6 +12528,7 @@
      "count": 8,
      "drop": 80,
      "enemy": "wt_dmraider",
+     "icon": "inv_banner_03",
      "kind": "collect",
      "label": "Боевое знамя клана Драконьей Пасти"
     }
@@ -12507,6 +12575,7 @@
     {
      "count": 1,
      "enemy": "wt_gobbler",
+     "icon": "inv_misc_monsterhead_01",
      "kind": "collect",
      "label": "Голова Жруна"
     }
@@ -12537,6 +12606,7 @@
     {
      "count": 1,
      "enemy": "wt_snellig",
+     "icon": "inv_misc_ornatebox",
      "kind": "collect",
      "label": "Табакерка Снеллига"
     }
@@ -12555,6 +12625,7 @@
     {
      "count": 1,
      "enemy": "wt_halyndor",
+     "icon": "inv_misc_key_04",
      "kind": "collect",
      "label": "Ключ от сейфа на «Отважном»"
     }
@@ -12659,6 +12730,7 @@
      "count": 6,
      "drop": 80,
      "enemy": "wt_gcroc",
+     "icon": "inv_misc_monsterscales_03",
      "kind": "collect",
      "label": "Шкура гигантского кроколиска"
     }
@@ -12742,6 +12814,7 @@
     {
      "count": 1,
      "enemy": "wt_balgaras",
+     "icon": "inv_misc_ear_human_01",
      "kind": "collect",
      "label": "Ухо Балгараса"
     }
@@ -12790,6 +12863,7 @@
     {
      "count": 1,
      "enemy": "wt_nekrosh",
+     "icon": "inv_misc_head_orc_01",
      "kind": "collect",
      "label": "Голова Некроша"
     }
@@ -12819,6 +12893,7 @@
       "wt_ooze_monstrous": 5
      },
      "enemy": "wt_ooze",
+     "icon": "inv_misc_bag_03",
      "kind": "collect",
      "label": "Сумка Сиды"
     }
@@ -12887,6 +12962,7 @@
     {
      "count": 1,
      "enemy": "wt_sarltooth",
+     "icon": "inv_misc_bone_06",
      "kind": "collect",
      "label": "Коготь Зарлозуба"
     }
@@ -13021,6 +13097,7 @@
      "count": 4,
      "drop": 30,
      "enemy": "wt_ycroc",
+     "icon": "inv_misc_monsterscales_02",
      "kind": "collect",
      "label": "Шкура молодого кроколиска"
     }
@@ -13040,6 +13117,7 @@
     {
      "count": 1,
      "enemy": "kamDeepfury",
+     "icon": "inv_misc_head_dwarf_01",
      "kind": "collect",
      "label": "Голова Гневливого"
     }
@@ -13146,6 +13224,7 @@
      "count": 10,
      "drop": 20,
      "enemy": "hb_muckdweller",
+     "icon": "inv_misc_head_murloc_01",
      "kind": "collect",
      "label": "Голова мурлока"
     }
@@ -13217,6 +13296,7 @@
      "count": 10,
      "drop": 30,
      "enemy": "hb_snapjaw",
+     "icon": "inv_misc_food_70",
      "kind": "collect",
      "label": "Черепашье мясо"
     }
@@ -13235,6 +13315,7 @@
     {
      "count": 1,
      "enemy": "al_vardus",
+     "icon": "inv_misc_head_human_01",
      "kind": "collect",
      "label": "Голова барона Вардуса"
     }
@@ -13256,6 +13337,7 @@
      "count": 9,
      "drop": 80,
      "enemy": "al_ogre",
+     "icon": "inv_misc_bone_10",
      "kind": "collect",
      "label": "Грязные бабки"
     }
@@ -13274,6 +13356,7 @@
     {
      "count": 1,
      "enemy": "al_shadowy",
+     "icon": "inv_scroll_03",
      "kind": "collect",
      "label": "Контракт убийцы"
     }
@@ -13298,6 +13381,7 @@
     {
      "count": 1,
      "enemy": "al_nagaz",
+     "icon": "inv_misc_head_orc_01",
      "kind": "collect",
      "label": "Голова Нагаза"
     }
@@ -13366,6 +13450,7 @@
      "count": 7,
      "drop": 80,
      "enemy": "al_saboteur",
+     "icon": "inv_jewelry_ring_02",
      "kind": "collect",
      "label": "Альтеракский перстень-печатка"
     }
@@ -13391,6 +13476,7 @@
      "count": 5,
      "drop": 80,
      "enemy": "al_mage",
+     "icon": "inv_misc_book_11",
      "kind": "collect",
      "label": "Найденный фолиант"
     }
@@ -13484,6 +13570,7 @@
      "count": 15,
      "drop": 80,
      "enemy": "ar_prowler",
+     "icon": "inv_jewelry_amulet_06",
      "kind": "collect",
      "label": "Знак Стромгарда"
     }
@@ -13504,6 +13591,7 @@
     {
      "count": 1,
      "enemy": "ar_marez",
+     "icon": "inv_misc_head_orc_01",
      "kind": "collect",
      "label": "Голова Марец"
     }
@@ -13522,12 +13610,14 @@
     {
      "count": 1,
      "enemy": "ar_falconcrest",
+     "icon": "inv_misc_head_human_01",
      "kind": "collect",
      "label": "Голова лорда Соколиного Шлема"
     },
     {
      "count": 1,
      "enemy": "ar_otto",
+     "icon": "inv_misc_head_human_01",
      "kind": "collect",
      "label": "Голова Отто"
     }
@@ -13547,6 +13637,7 @@
      "count": 10,
      "drop": 80,
      "enemy": "ar_axe",
+     "icon": "inv_misc_bone_05",
      "kind": "collect",
      "label": "Клык тролля из клана Сухокожих"
     },
@@ -13554,6 +13645,7 @@
      "count": 4,
      "drop": 80,
      "enemy": "ar_doctor",
+     "icon": "inv_misc_bag_08",
      "kind": "collect",
      "label": "Лекарская сумка клана Сухокожих"
     },
@@ -13561,6 +13653,7 @@
      "count": 1,
      "drop": 23,
      "enemy": "ar_shadow",
+     "icon": "inv_weapon_shortblade_11",
      "kind": "collect",
      "label": "Нож Темного охотника"
     }
@@ -13579,6 +13672,7 @@
     {
      "count": 1,
      "enemy": "ar_korgresh",
+     "icon": "inv_wand_02",
      "kind": "collect",
      "label": "Заклинательный жезл Трелана"
     }
@@ -13600,6 +13694,7 @@
      "count": 1,
      "drop": 12,
      "enemy": "ar_shaman",
+     "icon": "inv_misc_gem_sapphire_02",
      "kind": "collect",
      "label": "Лазурный агат"
     }
@@ -13661,6 +13756,7 @@
     {
      "count": 1,
      "enemy": "ar_courier",
+     "icon": "inv_letter_14",
      "kind": "collect",
      "label": "Запечатанная папка"
     }
@@ -13721,6 +13817,7 @@
      "count": 12,
      "drop": 50,
      "enemy": "ar_kobold",
+     "icon": "inv_misc_gem_sapphire_03",
      "kind": "collect",
      "label": "Мощь Мизраэли"
     }
@@ -13756,6 +13853,7 @@
     {
      "count": 1,
      "enemy": "ar_fozruk",
+     "icon": "inv_wand_01",
      "kind": "collect",
      "label": "Жезл Порядка"
     }
@@ -13964,6 +14062,7 @@
     {
      "count": 1,
      "enemy": "st_sindall",
+     "icon": "ability_hunter_mendpet",
      "kind": "collect",
      "label": "Лапа Син'Далла"
     }
@@ -14044,6 +14143,7 @@
     {
      "count": 1,
      "enemy": "st_bhagthera",
+     "icon": "inv_misc_monsterfang_01",
      "kind": "collect",
      "label": "Клык Баг'тиры"
     }
@@ -14124,6 +14224,7 @@
     {
      "count": 1,
      "enemy": "st_tethis",
+     "icon": "spell_nature_natureswrath",
      "kind": "collect",
      "label": "Коготь Тетиса"
     }
@@ -14144,6 +14245,7 @@
     {
      "count": 1,
      "enemy": "st_bangalash",
+     "icon": "inv_misc_head_tiger_01",
      "kind": "collect",
      "label": "Голова Бангалаша"
     }
@@ -14211,6 +14313,7 @@
      "count": 7,
      "drop": 33.35,
      "enemy": "st_headshrinker",
+     "icon": "inv_potion_12",
      "kind": "collect",
      "label": "Зелье из джунглей"
     }
@@ -14256,6 +14359,7 @@
     {
      "count": 1,
      "enemy": "st_kurzen_boss",
+     "icon": "inv_misc_head_human_01",
      "kind": "collect",
      "label": "Голова Курцена"
     },
@@ -14369,6 +14473,7 @@
      "count": 4,
      "drop": 80,
      "enemy": "st_mystic",
+     "icon": "inv_misc_idol_03",
      "kind": "collect",
      "label": "Фетиш Дробителей Черепов"
     }
@@ -14389,6 +14494,7 @@
     {
      "count": 1,
      "enemy": "st_maizoth",
+     "icon": "inv_misc_gem_diamond_02",
      "kind": "collect",
      "label": "Око разума"
     }
@@ -14421,6 +14527,7 @@
      "count": 15,
      "drop": 80,
      "enemy": "st_scout",
+     "icon": "inv_misc_organ_06",
      "kind": "collect",
      "label": "Ухо тролля из клана Кровавого Скальпа"
     }
@@ -14440,6 +14547,7 @@
      "count": 18,
      "drop": 80,
      "enemy": "st_skullhunter",
+     "icon": "inv_misc_monsterfang_01",
      "kind": "collect",
      "label": "Клык тролля из клана Дробителей Черепов"
     }
@@ -14461,6 +14569,7 @@
      "count": 8,
      "drop": 80,
      "enemy": "st_geologist",
+     "icon": "inv_misc_gem_sapphire_02",
      "kind": "collect",
      "label": "Упавший кристалл"
     }
@@ -14480,6 +14589,7 @@
      "count": 2,
      "drop": 80,
      "enemy": "st_croc",
+     "icon": "inv_misc_monsterscales_02",
      "kind": "collect",
      "label": "Большая шкура речного кроколиска"
     }
@@ -14499,6 +14609,7 @@
      "count": 5,
      "drop": 30,
      "enemy": "st_snapjaw",
+     "icon": "inv_misc_monsterscales_03",
      "kind": "collect",
      "label": "Шкура кроколиска-хрустогрыза"
     }
@@ -14520,6 +14631,7 @@
      "count": 1,
      "drop": 80,
      "enemy": "st_oldcroc",
+     "icon": "inv_misc_monsterscales_01",
      "kind": "collect",
      "label": "Шкура старого кроколиска"
     }
@@ -14541,6 +14653,7 @@
      "count": 10,
      "drop": 80,
      "enemy": "st_basilisk",
+     "icon": "inv_misc_gem_sapphire_03",
      "kind": "collect",
      "label": "Осколок Поющего кристалла"
     }
@@ -14560,6 +14673,7 @@
      "count": 10,
      "drop": 80,
      "enemy": "st_miner",
+     "icon": "inv_misc_gem_sapphire_02",
      "kind": "collect",
      "label": "Синий Поющий кристалл"
     }
@@ -14605,6 +14719,7 @@
      "count": 6,
      "drop": 80,
      "enemy": "st_water",
+     "icon": "inv_bracer_09",
      "kind": "collect",
      "label": "Браслеты элементаля воды"
     }
@@ -14651,6 +14766,7 @@
     {
      "count": 1,
      "enemy": "st_duncan",
+     "icon": "inv_weapon_shortblade_01",
      "kind": "collect",
      "label": "Меч Кателины"
     }
@@ -14671,6 +14787,7 @@
     {
      "count": 1,
      "enemy": "st_gazban",
+     "icon": "inv_misc_orb_01",
      "kind": "collect",
      "label": "Камень Приливов"
     }
@@ -14785,6 +14902,7 @@
      "count": 15,
      "drop": 80,
      "enemy": "st_raider",
+     "icon": "inv_misc_dust_02",
      "kind": "collect",
      "label": "Понюшка"
     }
@@ -14806,6 +14924,7 @@
      "count": 1,
      "drop": 10,
      "enemy": "st_swash",
+     "icon": "inv_misc_eye_01",
      "kind": "collect",
      "label": "Глаз Диззи"
     }
@@ -14827,6 +14946,7 @@
      "count": 5,
      "drop": 20,
      "enemy": "st_gorilla",
+     "icon": "inv_misc_organ_04",
      "kind": "collect",
      "label": "Потроха гориллы из Мглистой долины"
     }
@@ -14859,6 +14979,7 @@
      "count": 10,
      "drop": 30,
      "enemy": "st_gorilla",
+     "icon": "inv_misc_monsterfang_01",
      "kind": "collect",
      "label": "Клык гориллы"
     }
@@ -14890,18 +15011,21 @@
     {
      "count": 1,
      "enemy": "st_maury",
+     "icon": "inv_mace_01",
      "kind": "collect",
      "label": "Деревянная нога Моури"
     },
     {
      "count": 1,
      "enemy": "st_jonjon",
+     "icon": "inv_misc_spyglass_02",
      "kind": "collect",
      "label": "Золотая подзорная труба Джон-Джона"
     },
     {
      "count": 1,
      "enemy": "st_chucky",
+     "icon": "inv_jewelry_ring_02",
      "kind": "collect",
      "label": "Огромное кольцо Чаки"
     }
@@ -14923,6 +15047,7 @@
      "count": 1,
      "drop": 40,
      "enemy": "st_lord",
+     "icon": "inv_misc_key_03",
      "kind": "collect",
      "label": "Ключ Моури"
     }
@@ -14944,6 +15069,7 @@
      "count": 12,
      "drop": 33,
      "enemy": "st_zombie",
+     "icon": "inv_potion_19",
      "kind": "collect",
      "label": "Смесь Занзила"
     }
@@ -14963,6 +15089,7 @@
      "count": 10,
      "drop": 30,
      "enemy": "st_naga",
+     "icon": "inv_misc_herb_06",
      "kind": "collect",
      "label": "Стебли акириса"
     }
@@ -14981,6 +15108,7 @@
     {
      "count": 1,
      "enemy": "st_gorlash",
+     "icon": "inv_box_01",
      "kind": "collect",
      "label": "Сундук Шмотта"
     }
@@ -15032,6 +15160,7 @@
       "dun_ywolf": 80
      },
      "enemy": "dun_ywolf",
+     "icon": "inv_misc_food_16",
      "kind": "collect",
      "label": "Жесткое волчье мясо"
     }
@@ -15151,6 +15280,7 @@
     {
      "count": 1,
      "enemy": "dun_griknir",
+     "icon": "inv_misc_book_09",
      "kind": "collect",
      "label": "Записи Грелина Белоборода"
     }
@@ -15265,6 +15395,7 @@
       "dun_lcrag": 45.22
      },
      "enemy": "dun_crag",
+     "icon": "inv_misc_food_14",
      "kind": "collect",
      "label": "Кусок кабанины"
     },
@@ -15272,6 +15403,7 @@
      "count": 2,
      "drop": 80,
      "enemy": "dun_ybear",
+     "icon": "inv_misc_pelt_bear_01",
      "kind": "collect",
      "label": "Толстая медвежья шкура"
     }
@@ -15355,6 +15487,7 @@
       "dun_ywendigo": 80
      },
      "enemy": "dun_ywendigo",
+     "icon": "inv_misc_pelt_wolf_02",
      "kind": "collect",
      "label": "Грива вендиго"
     }
@@ -15380,6 +15513,7 @@
       "dun_lcrag": 52.81
      },
      "enemy": "dun_crag",
+     "icon": "inv_misc_food_16",
      "kind": "collect",
      "label": "Ребро скального вепря"
     }
@@ -15438,6 +15572,7 @@
      "count": 8,
      "drop": 80,
      "enemy": "dun_leper",
+     "icon": "inv_misc_gear_02",
      "kind": "collect",
      "label": "Зубец рестабилизации"
     },
@@ -15445,6 +15580,7 @@
      "count": 8,
      "drop": 80,
      "enemy": "dun_leper",
+     "icon": "inv_misc_gear_01",
      "kind": "collect",
      "label": "Гиромеханическая шестерня"
     }
@@ -15538,6 +15674,7 @@
     {
      "count": 1,
      "enemy": "dun_vagashbeast",
+     "icon": "inv_misc_bone_06",
      "kind": "collect",
      "label": "Клык Вагаша"
     }
@@ -15567,6 +15704,7 @@
     {
      "count": 1,
      "enemy": "dun_mangeclaw",
+     "icon": "inv_misc_monsterclaw_04",
      "kind": "collect",
      "label": "Грязный коготь"
     }
@@ -15624,6 +15762,7 @@
       "bl_warrior": 5
      },
      "enemy": "bl_tunneler",
+     "icon": "inv_pick_03",
      "kind": "collect",
      "label": "Счастливая кирка Рейдола"
     }
@@ -15666,6 +15805,7 @@
     {
      "count": 1,
      "enemy": "bl_magregan",
+     "icon": "inv_jewelry_amulet_03",
      "kind": "collect",
      "label": "Амулет Тяжелоступа"
     }
@@ -15738,6 +15878,7 @@
     {
      "count": 1,
      "enemy": "bl_infernus",
+     "icon": "inv_bracer_09",
      "kind": "collect",
      "label": "Наруч посла Инфернуса"
     }
@@ -15792,6 +15933,7 @@
       "bl_wyrmhunter": 80
      },
      "enemy": "bl_ogre",
+     "icon": "inv_misc_gear_08",
      "kind": "collect",
      "label": "Металлолом"
     }
@@ -15819,6 +15961,7 @@
       "bl_whelp": 2
      },
      "enemy": "bl_whelp",
+     "icon": "inv_misc_organ_01",
      "kind": "collect",
      "label": "Сердце черного дракона"
     }
@@ -15837,6 +15980,7 @@
     {
      "count": 1,
      "enemy": "bl_thogrun",
+     "icon": "inv_ore_copper_01",
      "kind": "collect",
      "label": "Знак Земли"
     }
@@ -15857,12 +16001,14 @@
     {
      "count": 1,
      "enemy": "bl_blacklash",
+     "icon": "inv_bracer_09",
      "kind": "collect",
      "label": "Наручники Чернохлыста"
     },
     {
      "count": 1,
      "enemy": "bl_hematus",
+     "icon": "inv_bracer_09",
      "kind": "collect",
      "label": "Цепи Гематуса"
     }
@@ -15892,6 +16038,7 @@
       "bl_sbuzzard": 33.91
      },
      "enemy": "bl_gbuzzard",
+     "icon": "inv_misc_monsterscales_02",
      "kind": "collect",
      "label": "Крыло канюка"
     }
@@ -15934,6 +16081,7 @@
       "bl_surveyor": 80
      },
      "enemy": "bl_surveyor",
+     "icon": "inv_battery_02",
      "kind": "collect",
      "label": "Дентриевый камень Силы"
     },
@@ -15949,6 +16097,7 @@
       "bl_surveyor": 55
      },
      "enemy": "bl_surveyor",
+     "icon": "inv_battery_01",
      "kind": "collect",
      "label": "Камень могущества Ан'Аллеума"
     }
@@ -15968,6 +16117,7 @@
      "count": 10,
      "drop": 80,
      "enemy": "bl_lelem",
+     "icon": "inv_stone_07",
      "kind": "collect",
      "label": "Маленький осколок камня"
     }
@@ -15987,6 +16137,7 @@
      "count": 3,
      "drop": 80,
      "enemy": "bl_elem",
+     "icon": "inv_stone_08",
      "kind": "collect",
      "label": "Большой кусок камня"
     }
@@ -16008,6 +16159,7 @@
      "count": 5,
      "drop": 80,
      "enemy": "bl_gelem",
+     "icon": "inv_bracer_02",
      "kind": "collect",
      "label": "Наручи Камня"
     }
@@ -16054,6 +16206,7 @@
     {
      "count": 1,
      "enemy": "bl_famretor",
+     "icon": "inv_bracer_09",
      "kind": "collect",
      "label": "Оковы Стихий Лотвила"
     }
@@ -16086,6 +16239,7 @@
      "count": 1,
      "drop": 33,
      "enemy": "bl_eelem",
+     "icon": "inv_scroll_01",
      "kind": "collect",
      "label": "Рваный фрагмент свитка"
     },
@@ -16093,6 +16247,7 @@
      "count": 1,
      "drop": 33,
      "enemy": "bl_eelem",
+     "icon": "inv_scroll_01",
      "kind": "collect",
      "label": "Мятый фрагмент свитка"
     },
@@ -16100,6 +16255,7 @@
      "count": 1,
      "drop": 33,
      "enemy": "bl_eelem",
+     "icon": "inv_scroll_01",
      "kind": "collect",
      "label": "Обожженный фрагмент свитка"
     }
@@ -16120,6 +16276,7 @@
     {
      "count": 1,
      "enemy": "bl_myzrael",
+     "icon": "inv_bracer_13",
      "kind": "collect",
      "label": "Мистические оковы"
     }
@@ -16242,6 +16399,7 @@
       "bl_sbuzzard": 80
      },
      "enemy": "bl_gbuzzard",
+     "icon": "inv_misc_organ_06",
      "kind": "collect",
      "label": "Второй желудок канюка"
     },
@@ -16259,6 +16417,7 @@
       "bl_rcoyote": 80
      },
      "enemy": "bl_ecoyote",
+     "icon": "inv_misc_monsterfang_01",
      "kind": "collect",
      "label": "Клык скального койота"
     },
@@ -16276,6 +16435,7 @@
       "bl_lelem": 80
      },
      "enemy": "bl_elem",
+     "icon": "inv_misc_stonetablet_01",
      "kind": "collect",
      "label": "Осколок каменного элементаля"
     }
@@ -16339,6 +16499,7 @@
       "bl_surveyor": 6
      },
      "enemy": "bl_rockchewer",
+     "icon": "inv_jewelry_necklace_02",
      "kind": "collect",
      "label": "Поврежденное ожерелье"
     }

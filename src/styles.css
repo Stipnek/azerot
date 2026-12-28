@@ -338,7 +338,10 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .enr:empty { display: none; }
 .enr.hot { color: #ffb23d; font-weight: 700; } .enr.bad { color: #ff6b5a; font-weight: 700; }
 .room { font-size: max(11px, calc(1.5 * var(--u))); background: rgba(20,14,8,.62); border-radius: calc(.6 * var(--u)); padding: calc(.3 * var(--u)) calc(.9 * var(--u)); width: fit-content; max-width: calc(40 * var(--u)); color: #f3e9d0; }
-.room:empty { display: none; }
+.room:empty, .fgoals:empty { display: none; }
+.fgoals { display: grid; gap: 1px; width: fit-content; max-width: min(calc(40 * var(--u)), 46cqw); padding: calc(.3 * var(--u)) calc(.9 * var(--u)); border-radius: calc(.6 * var(--u)); background: rgba(20,14,8,.62); font-size: max(12px, calc(1.5 * var(--u))); line-height: 1.25; color: #f3e9d0; }
+.fgoals .done { color: #40c040; } .fgoals .got { color: #ffd100; animation: fgoal 1.6s ease-out; }
+@keyframes fgoal { 0%, 35% { transform: scale(1.18); text-shadow: 0 0 8px #ffd100; } 100% { transform: none; text-shadow: none; } } .fgoals .got { transform-origin: 0 50%; }
 .bossbar { background: rgba(20,14,8,.78); border: 1px solid rgba(217,71,58,.8); border-radius: calc(.8 * var(--u)); padding: calc(.5 * var(--u)) calc(1 * var(--u)) calc(.8 * var(--u)); }
 .bossbar .bn { display: flex; justify-content: space-between; font-size: calc(1.6 * var(--u)); font-weight: 700; }
 .bossbar .bb { position: relative; height: calc(1.9 * var(--u)); background: rgba(0,0,0,.65); border-radius: calc(.5 * var(--u)); overflow: hidden; margin-top: calc(.3 * var(--u)); }

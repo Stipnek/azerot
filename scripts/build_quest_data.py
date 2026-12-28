@@ -32,6 +32,7 @@ OUT_FIGHTS = ROOT / 'src/generated/quest-fights.json'
 DUNGEON_LOOT = ROOT / 'src/generated/dungeon-loot.json'  # LOOT-03: the tables of the dungeon bosses (scripts/build_dungeon_loot.py)
 VENDOR_FOOD = ROOT / 'src' / 'quests' / 'vendor-food.json'  # what the merchant sells to eat and drink
 AREAS = ROOT / 'scripts/data/classic-areas.json'  # scripts/explore_areas.py: Classic area id -> name, zone, level (the experience for discovering a place)
+QUEST_ITEM_ICONS = ROOT / 'scripts/data/quest-item-icons.json'  # scripts/build_quest_item_icons.py: item of a goal -> its icon, for the bag
 QUEST_NUMBERS = ROOT / 'scripts/data/classic-quest-numbers.json'  # scripts/quest_numbers.py: Classic quest id -> money, xp, level, minLevel (1.12)
 DUNGEON_ITEMS = ROOT / 'scripts/data/classic-dungeon-loot.json'
 REPORT = ROOT / 'docs/quests/machine'
@@ -382,7 +383,7 @@ def world_links(zones, places):
 def build(game, classic, enemies, places=None, roads=None, per_quest=None, items=None, zones=None, links=None, coins=None, bags=None):
     quests, xp, fights = {}, {}, {}
     numbers = classic_numbers()
-    entries = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures']
+    entries, item_icons = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures'], json.loads(QUEST_ITEM_ICONS.read_text(encoding='utf-8'))
     for k, g in sorted(game.items()):
         value = numbers[str(g['classic'])]['xp'] if g.get('classic') else None
         d = {'need': g['need'], 'minLevel': g['minLevel']}
@@ -398,6 +399,9 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
                 own_drops = [own['needs'][i]['drops'] if i is not None and 'drops' in own['needs'][i] else {} for i in goal_needs(g, own, entries)]
                 d['quest'] = dict(g['quest'], goals=[dict(x, drops={e: c[str(entries[e]['entry'])] for e in [x['enemy'], *x.get('also', []), *x.get('inside', [])]}) if 'also' in x or 'inside' in x else x for x, c in zip(g['quest']['goals'], own_drops)])
                 d['quest'] = dict(d['quest'], goals=[dict(x, drop=c) if c is not None and c < 100 and 'also' not in x and 'inside' not in x else x for x, c in zip(d['quest']['goals'], drops)])
+            of = [own['needs'][i].get('item') if i is not None else None for i in goal_needs(g, own, entries)]  # the bag shows what a collect goal gathers
+            if any(of):
+                d['quest'] = dict(d['quest'], goals=[dict(x, icon=item_icons[str(n)]) if n and x['kind'] == 'collect' else x for x, n in zip(d['quest']['goals'], of)])
         if g.get('enc'):
             fights[k] = {'new': True, 'enc': g['enc']} if g.get('new') else {'enc': g['enc']}
         if g.get('gather'):
