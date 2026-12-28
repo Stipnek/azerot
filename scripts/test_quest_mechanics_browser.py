@@ -106,11 +106,11 @@ try:
             checks.append({'quest': k, 'passed': ['3 guarded catapults', 'first click fights two Dragonmaw centurions', 'lost fight keeps the guard and blocks other nodes', 'cleared catapult burns without a fight', 'hand-in at Captain Stoutfist (wt_dig)']})
             # Missing In Action: escort with two waves
             k = 'rr_keeshan'; J = json.dumps(k)
-            T(page, 't.prepare(%s,1,"redridge","orcs",330000);' % J)
+            T(page, 't.prepare(%s,1,"redridge","rr_canyons",330000);' % J)
             T(page, 't.go(%s);' % J); battle(page, k)
             assert T(page, 'return t.amb();')['enemies'] == ['blackrockTracker', 'blackrockTracker']
             T(page, 't.endBattle(false);')
-            assert I()['state'] == 1 and 'Кишан потерян' in T(page, 'return t.note();'), 'a lost wave loses Keeshan, quest stays taken'
+            assert I()['state'] == 1 and 'Кеешан потерян' in T(page, 'return t.note();'), 'a lost wave loses Keeshan, quest stays taken'
             T(page, 't.go(%s);' % J); battle(page, k); T(page, 't.endBattle(true);')
             battle(page, k)
             assert T(page, 'return t.amb();')['enemies'] == ['blackrockTracker', 'rr_bchampion'], 'second wave on the road'
