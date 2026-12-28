@@ -247,4 +247,17 @@ ok('the form is held all battle: it leaves to heal only when nobody else heals a
   }
 });
 
+ok('alone against a crowd every druid turns into a bear: the cat at two after its opener, casters at three; the numbers are those of the form', () => {
+  const beasts = (party, foes, s) => { const st = battle(party, s || 7, Array(foes).fill('riverpawRunt')), h = st.heroes[0]; h.hp = h.maxHp *= 20; tank(st); const seen = [], human = { ap: h.classic.ap, hp: h.maxHp, armor: h.armorValue, form: h.form }; let g = 0;
+    while (g++ < 6 * ROUND) { h.mana = h.maxMana; for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id) { seen.push(x.skill); if (x.skill === 'bearform' && !h.gained) h.gained = { ap: h.classic.ap - human.ap, hp: h.maxHp - human.hp, armor: h.armorValue - human.armor }; } } return { h, seen, human }; };
+  for (const [spec, from] of [['cat', 2], ['balance', 3], ['resto', 3]]) {
+    const less = beasts([druid(30, spec)], from - 1); assert.ok(!less.seen.includes('bearform'), spec + ' x' + (from - 1) + ': ' + less.seen);
+    const r = beasts([druid(30, spec)], from); assert.equal(r.seen.filter(x => x === 'bearform').length, 1, spec + ': ' + r.seen); assert.equal(r.h.beast, 'bear', spec);
+    if (spec === 'cat') assert.ok(r.seen.indexOf('bearform') > 0, 'the opener comes first: ' + r.seen);
+    else { near(r.h.gained.armor, Math.round(r.h.classic.itemArmor * 1.8), 'armor of the items +180%', 1); const b = SP.bearform.ranks[0]; near(r.h.gained.ap, C.rankAmount(b.ap, 30), 'attack power', 1); near(r.h.gained.hp, C.rankAmount(b.health, 30), 'health', 1); }
+  }
+  assert.ok(!beasts([druid(30, 'balance'), mate('warrior', 'prot', 30)], 3).seen.includes('bearform'), 'in a party the roles stay');
+  assert.ok(!beasts([druid(9, 'balance')], 3).seen.includes('bearform'), 'the form comes at 10');
+});
+
 console.log(n + ' tests passed');
