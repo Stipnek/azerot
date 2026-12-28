@@ -443,10 +443,11 @@
       if (x && sk('hshock') && after < 0.35) { go('hshock'); healCast('hshock', x, C.hshockHeal); return done(); }
       if (x && bestHeal(x, after < 0.35)) return done();
       if (sk('pconsecrate') && foes.length >= 2 && !shackleUp(st) && h.maxMana && h.mana >= h.maxMana * 0.5 && !paladinNoAttack(h)) { go('pconsecrate'); consecrate(); return done(); }
-    } else if (!h.offHealAt || h.offHealAt <= h.paTurn - C.offHealGap) {
+    } else if (hasEff(h, 'divine') || !h.offHealAt || h.offHealAt <= h.paTurn - C.offHealGap) {
       const x = people.filter(function (a) { return a !== h; }).sort(function (a, b) { return pct(a) - pct(b); })[0];
       if (x && pct(x) < OFF_HEAL.pct && bestHeal(x, true)) { h.offHealAt = h.paTurn; return done(); }
-      if (pct(h) < 0.35 && !(h.selfHealAt > h.paTurn - 3 * ROUND_TURNS) && bestHeal(h, true)) { h.selfHealAt = h.paTurn; h.offHealAt = h.paTurn; return done(); }
+      /* Под Божественным щитом бить нельзя — лечится, пока щит держит. */
+      if ((hasEff(h, 'divine') ? pct(h) < 0.8 : pct(h) < 0.35 && !(h.selfHealAt > h.paTurn - 3 * ROUND_TURNS)) && bestHeal(h, true)) { h.selfHealAt = h.paTurn; h.offHealAt = h.paTurn; return done(); }
     }
     /* Благословение истекло (50 ходов) — паладин обновляет его за ману в свой ход, одно за ход. */
     const rebless = people.map(function (x) { return x.effects.some(function (f) { return f.kind === 'bless' && f.src === h.id; }) ? null : [x, paladinBlessFor(st, h, x)]; }).find(function (r) { return r && r[1] && sk(r[1]); });
@@ -462,7 +463,9 @@
     const ctl = loose[0] || (healer ? (low && pct(low) < 0.9 ? strongest : null) : strongest);
     if (sk('turnundead')) { const u = loose.concat(foes.filter(free)).find(function (e) { return creatureOf(e) === 'undead' && e !== t; }); if (u && foes.length >= 2) { go('turnundead'); addEffect(u, { kind: 'stun', fear: true, turn: true, sec: rankAt(C.secs.turnundead, h.level), src: h.id, name: SKILLS.turnundead.name, icon: SKILLS.turnundead.icon }); emit(st, { t: 'debuff', tgt: u.id }); log(st, h.name + ': «Изгнание нежити» — ' + u.name + ' бежит', 'skill'); return done(); } }
     if (sk('repentance')) { const r = loose.concat(foes.filter(free)).find(function (e) { return creatureOf(e) === 'humanoid' && e !== t; }); if (r && foes.length >= 2) { go('repentance'); addEffect(r, { kind: 'stun', wake: true, sec: C.secs.repentance, src: h.id, name: SKILLS.repentance.name, icon: SKILLS.repentance.icon }); emit(st, { t: 'debuff', tgt: r.id }); return done(); } }
-    if (sk('hoj') && ctl) { go('hoj'); if (T.imphoj) cdCut(h, 'hoj', 5 * T.imphoj); addEffect(ctl, { kind: 'stun', sec: stunSecs(ctl, rankAt(C.secs.hoj, h.level), 'control'), src: h.id, name: SKILLS.hoj.name, icon: SKILLS.hoj.icon }); emit(st, { t: 'debuff', tgt: ctl.id }); return done(); }
+    /* Молот: один — бегуну (не приведёт подмогу) или чтобы пережить раны ниже 50% ХП, а не первым ударом боя. */
+    const hammer = others.length ? ctl : foes.find(function (e) { return foeFleeing(e) && free(e); }) || (pct(h) < 0.5 ? ctl : null);
+    if (sk('hoj') && hammer) { go('hoj'); if (T.imphoj) cdCut(h, 'hoj', 5 * T.imphoj); addEffect(hammer, { kind: 'stun', sec: stunSecs(hammer, rankAt(C.secs.hoj, h.level), 'control'), src: h.id, name: SKILLS.hoj.name, icon: SKILLS.hoj.icon }); emit(st, { t: 'debuff', tgt: hammer.id }); return done(); }
     /* Благословение жертвенности: союзник ниже 50% ХП под ударами, паладин здоров. */
     if (sk('bsacrifice') && pct(h) > 0.7) { const x = others.filter(function (a) { return pct(a) < 0.5 && !hasEff(a, 'bsac') && foes.some(function (e) { return e.aggro === a.id; }); })[0]; if (x) { go('bsacrifice'); const br = classicRankOf(h, 'bsacrifice'); addEffect(x, { kind: 'bsac', amt: br.share, sec: br.secs, src: h.id, name: SKILLS.bsacrifice.name, icon: SKILLS.bsacrifice.icon }); emit(st, { t: 'buff', tgt: x.id }); return done(); } }
     if (healer && h.maxMana && h.mana < h.maxMana * HEAL_AI.dpsMana && others.length) return done(); /* владелец 2026-12-10: бьёт, когда лечить не нужно (прогноз выше); маны меньше трети в отряде — бережёт */
