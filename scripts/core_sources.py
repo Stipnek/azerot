@@ -19,6 +19,7 @@ MAP_ASSETS = {
     'ARATHI': 'arathi.png',
     'STRANGLETHORN': 'stranglethorn.png',
     'DUNMOROGH': 'dun-morogh.png',
+    'BADLANDS': 'badlands.png',
 }
 # Generated data literals (scripts/build_talent_window.py, build_spec_sound.py, build_level_sound.py, build_quest_sound.py, build_elite_frame.py write these files).
 DATA_PREFIX = b'__AZEROT_DATA_'
@@ -69,7 +70,7 @@ def sound_files(root, folder, ids):
     files = {}
     for name in sorted(ids):
         raw = (Path(root) / 'src/assets/audio' / folder / ('%d.%s' % (name, ext))).read_bytes()
-        if not raw.startswith(heads):
+        if not raw.lstrip(b'\0').startswith(heads):  # 53301: the client's own file begins with silence
             raise ValueError('Not a sound: %s/%d.%s' % (folder, name, ext))
         files[name] = 'data:' + mime + ';base64,' + base64.b64encode(raw).decode('ascii')
     return files

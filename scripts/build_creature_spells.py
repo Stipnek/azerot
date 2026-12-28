@@ -55,7 +55,7 @@ AMBUSH = ROOT / 'src/scripts/script-06/300-ambush-quest-state-xp.js'
 DUNGEON_FIGHTS = ROOT / 'src' / 'scripts' / 'script-05' / '030-enemies-encounters.js'  # the rooms of the dungeons (no quest place): ENCOUNTERS of type dungeon
 OUT = ROOT / 'src' / 'generated' / 'classic-creature-spells.json'
 # Zones whose enemies use their Classic skills (one PR per zone, owner 2026-12-19): every quest zone; the dungeon rooms go with them.
-ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dunmorogh']
+ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dunmorogh', 'badlands']
 NOT_CREATURES = {'trainingDummy'}  # the training enemy of the tutorial (scripts/data/classic-creatures.json unmapped)
 
 # creature_spells castTarget and script target_type (ScriptCommands.h ScriptTarget).
@@ -64,7 +64,8 @@ TARGETS = {0: 'self', 1: 'victim', 2: 'second', 3: 'last', 4: 'random', 5: 'rand
 CAST_FLAGS = {0x001: 'interrupt', 0x002: 'triggered', 0x004: 'force', 0x008: 'ranged', 0x010: 'unreachable', 0x020: 'auraNotPresent',
               0x040: 'onlyMelee', 0x080: 'notMelee', 0x100: 'targetCasting'}
 # EventAI events the game runs (CreatureEventAI.h EventAI_Type) and their params (ms, %, yards, spell); event flags EFLAG_*.
-EVENTS = {0: 'timer', 1: 'timerOoc', 2: 'hp', 4: 'aggro', 6: 'death', 8: 'spellHit', 9: 'range', 11: 'spawn', 12: 'targetHp', 16: 'timer', 24: 'targetAura', 27: 'ownMissingAura', 28: 'targetMissingAura'}
+EVENTS = {0: 'timer', 1: 'timerOoc', 2: 'hp', 4: 'aggro', 6: 'death', 8: 'spellHit', 9: 'range', 11: 'spawn', 12: 'targetHp', 14: 'timer', 16: 'timer', 24: 'targetAura', 27: 'ownMissingAura', 28: 'targetMissingAura'}
+EVENT_FRIEND_HP = 14  # EVENT_T_FRIENDLY_HP: a timer that waits until a friend within the range lacks so much health
 EVENT_FRIEND_MISSING = 16  # EVENT_T_FRIENDLY_MISSING_BUFF: a timer that waits until a friend within the range lacks the aura
 SKIP_EVENTS = {7: 'evade (back home)', 33: 'victim rooted: movement only (no positions in the game)'}
 SKIP_OWN_AURA = {636: 'Defias Blackguard goes back into Stealth'}
@@ -73,6 +74,7 @@ EVENT_FLAGS = {0x01: 'repeatable', 0x02: 'randomAction', 0x04: 'notCasting', 0x0
 CMD_CAST, CMD_FLEE, CMD_PHASE = 15, 47, 44
 CMD_GENERIC, CMD_SPELL_LIST = 39, 55  # start a generic script; replace the creature_spells list (no list: the creature stops casting it)
 GENERIC_SKIP = {0, 1, 3, 20}  # words, emotes and moves of a generic script
+FORM_LOOKS = {4933, 4934, 4935, 4936}  # Prismatic Form: Fire, Earth, Water, Thunder — a transform aura (56): only the model changes, the phase set with it changes the fight
 GENERIC_ON = {42, 43}  # melee attack and combat movement switched on (datalong 1): what a creature without a ranged spell does in the game anyway
 CMD_REMOVE_AURA = 14  # removes the aura of a spell from the creature (with a spell of ADAPTED: skipped, its aura is never on the creature)
 SKIP_COMMANDS = {0: 'talk', 1: 'emote', 3: 'move to a point', 19: 'set equipment (looks only)', 20: 'movement', 22: 'set faction (every enemy of the fight is hostile already)', 39: 'start a generic script (generic_ok)',
@@ -109,7 +111,7 @@ AREA_AURA_PARTY = 35
 # deals mana burned x it (Spell::EffectPowerBurn).
 MULTIPLE_VALUE = {9, 62}
 AURA_TYPES = {53: 'dot', 3: 'dot', 7: 'fear', 8: 'hot', 9: 'atkSpeed', 12: 'stun', 13: 'dmgDone', 14: 'takenFlat', 22: 'armorFlat', 23: 'dot', 26: 'root', 28: 'spellReflect', 29: 'stat',
-              34: 'maxHp', 36: 'stance', 39: 'immune', 42: 'proc', 51: 'blockPct', 52: 'critPct', 65: 'castSpeed', 67: 'disarm', 69: 'absorb', 79: 'dealtPct', 87: 'takenPct',
+              34: 'maxHp', 36: 'stance', 39: 'immune', 42: 'proc', 43: 'proc', 51: 'blockPct', 52: 'critPct', 65: 'castSpeed', 67: 'disarm', 69: 'absorb', 79: 'dealtPct', 87: 'takenPct',
               27: 'silence', 6: 'charm', 47: 'parryPct', 60: 'stun', 118: 'healTaken', 137: 'statPct', 99: 'apFlat', 101: 'armorPct', 138: 'atkSpeed'}
 AURA_STEALTH = 16
 # SPELL_EFFECT_PERSISTENT_AREA_AURA: a burning spot on the ground (Flame Spike). Nobody walks in the fight, so its periodic damage stays on
@@ -307,6 +309,13 @@ def generic_ok(c):
     return all(g['command'] in GENERIC_SKIP or (g['command'] in GENERIC_ON and g['datalong'] == 1) for s in c.get('generic', []) for g in s)
 
 
+def generic_phases(c):
+    """The phases of the generic scripts a command starts at random (each: one form of FORM_LOOKS and its phase), or None."""
+    out = [[g['datalong'] for g in s if g['command'] == CMD_PHASE and not g['datalong2']] for s in c.get('generic', [])]
+    looks = all(len(s) == 2 and any(g['command'] == CMD_CAST and g['datalong'] in FORM_LOOKS for g in s) for s in c.get('generic', []))
+    return [x[0] for x in out] if out and looks and all(len(x) == 1 for x in out) and len({c[f'dataint{n}'] for n in ('', 2, 3, 4)[:len(out)]}) == 1 else None
+
+
 def event_skills(events, entry):
     """The creature's EventAI events as the game runs them: every event keeps its type, params, chance, flags and inverse phase mask
     (CreatureEventAI: an event is off while the creature's phase bit is set in it; every creature starts in phase 0), and its fight
@@ -316,9 +325,9 @@ def event_skills(events, entry):
         typ, p = ev['type'], ev['params']
         cmds = [c for act in ev['actions'] for c in act]
         for c in cmds:
-            if c['command'] == CMD_GENERIC and not generic_ok(c):
+            if c['command'] == CMD_GENERIC and not generic_ok(c) and not generic_phases(c):
                 raise SystemExit(f'creature {entry}: event {ev["id"]} starts a generic script that changes the fight (not run by the game yet)')
-        real = [c for c in cmds if c['command'] not in SKIP_COMMANDS and not (c['command'] in (CMD_CAST, CMD_REMOVE_AURA)
+        real = [c for c in cmds if (c['command'] not in SKIP_COMMANDS or generic_phases(c)) and not (c['command'] in (CMD_CAST, CMD_REMOVE_AURA)
                                                                               and ((int(entry), c['datalong']) in DATA_ERRORS or (int(entry), c['datalong']) in ADAPTED))]
         if not real or typ in SKIP_EVENTS or (typ == 27 and int(entry) in SKIP_OWN_AURA):
             continue
@@ -333,6 +342,11 @@ def event_skills(events, entry):
             if any(c['command'] != CMD_CAST or c['datalong'] != p[0] or c['target_type'] or c['data_flags'] for c in real):
                 raise SystemExit(f'creature {entry}: event {ev["id"]} does something else than cast the missing buff on the friend it found')
             out += [dict(base, init=[0, 0], repeat=[p[2] / 1000, p[3] / 1000], eventFlags=base['eventFlags'] + ['checkResult'], spell=c['datalong'], via='event', target='friendMissingBuff', flags=flags_of(c['datalong2'], CAST_FLAGS)) for c in real]
+            continue
+        if typ == EVENT_FRIEND_HP:  # tried until a friend lacks p[0] health (p[1] is the search radius), then every p[2]..p[3] ms
+            if any(c['command'] != CMD_CAST or c['target_type'] or c['data_flags'] for c in real):
+                raise SystemExit(f'creature {entry}: event {ev["id"]} does something else than cast on the injured friend it found')
+            out += [dict(base, init=[0, 0], repeat=[p[2] / 1000, p[3] / 1000], eventFlags=base['eventFlags'] + ['checkResult'], spell=c['datalong'], via='event', target='friendInjured', hpLost=p[0], flags=flags_of(c['datalong2'], CAST_FLAGS)) for c in real]
             continue
         if typ in (0, 1):
             base.update(init=[p[0] / 1000, p[1] / 1000], repeat=[p[2] / 1000, p[3] / 1000])
@@ -350,7 +364,9 @@ def event_skills(events, entry):
         for c in real:
             if c['delay']:
                 raise SystemExit(f'creature {entry}: event {ev["id"]} has a delayed command (not run by the game yet)')
-            if c['command'] == CMD_CAST:
+            if c['command'] == CMD_GENERIC:
+                out.append(dict(base, via='event', flags=[], phase=generic_phases(c), phaseMode='pick'))
+            elif c['command'] == CMD_CAST:
                 target = 'self' if c['data_flags'] & 0x04 else TARGETS[c['target_type']]  # SF_GENERAL_TARGET_SELF
                 out.append(dict(base, spell=c['datalong'], via='event', target=target, flags=flags_of(c['datalong2'], CAST_FLAGS)))
             elif c['command'] == CMD_FLEE:
@@ -551,15 +567,19 @@ def typed_effects(sid, d, snap):
                     raise SystemExit(f'spell {sid}: stat {e["misc"]}')
                 x.update(pts, stat=STATS[e['misc']])
             elif kind in ('takenFlat', 'apFlat'):
-                if kind == 'takenFlat' and e['misc'] != 1:
-                    raise SystemExit(f'spell {sid}: damage taken of school mask {e["misc"]} (only physical is handled)')
+                if kind == 'takenFlat' and e['misc'] not in SCHOOLS:
+                    raise SystemExit(f'spell {sid}: damage taken of school mask {e["misc"]} (only one school is handled)')
                 x.update(pts)
+                if kind == 'takenFlat' and e['misc'] != 1:  # Amplify Flames: fire
+                    x['school'] = SCHOOLS[e['misc']]
                 if d['stack'] > 1:
                     x['stacks'] = d['stack']
-            elif kind == 'absorb':  # SPELL_AURA_SCHOOL_ABSORB: absorbs damage of the school mask up to the amount (Moss Hide: physical)
-                if e['misc'] != 1:
-                    raise SystemExit(f'spell {sid}: absorb of school mask {e["misc"]} (only physical is handled)')
+            elif kind == 'absorb':  # SPELL_AURA_SCHOOL_ABSORB: absorbs damage of the school mask up to the amount (Moss Hide: physical; Power Word: Shield: all of them)
+                if e['misc'] not in (1, ALL_SCHOOLS):
+                    raise SystemExit(f'spell {sid}: absorb of school mask {e["misc"]} (only physical or every school is handled)')
                 x.update(pts)
+                if e['misc'] == ALL_SCHOOLS:
+                    x['all'] = True
             elif kind == 'spellReflect':  # SPELL_AURA_REFLECT_SPELLS: chance (amount %) to reflect a spell cast at the bearer (Ward of the Eye)
                 x.update(pts)
             elif kind in ('dmgDone', 'atkSpeed', 'dealtPct', 'takenPct', 'blockPct', 'critPct', 'castSpeed', 'maxHp', 'charm', 'parryPct', 'healTaken'):  # charm: the highest level of the target
@@ -569,13 +589,13 @@ def typed_effects(sid, d, snap):
                 if kind == 'dmgDone':
                     x['charges'] = d['procCharges']
             elif kind == 'proc':
-                tr = snap.get(str(e['trigger']))
+                tr = snap.get(str(e['trigger'])) if e['aura'] == 42 else None  # 43, SPELL_AURA_PROC_TRIGGER_DAMAGE: the damage is its own (Lightning Shield)
                 if tr and tr['name'] == d['name'] and e['targets'][0] != TARGET_SELF:
                     continue  # it jumps to a friend of its bearer (Wandering Plague): only on the infected, like Volatile Infection (owner 2026-12-22)
                 on = 'hit' if d['procMask'] & PROC_HIT else 'struck' if d['procMask'] & PROC_STRUCK else None
                 if not on:
                     raise SystemExit(f'spell {sid}: proc on {d["procMask"]} (only melee hits done or taken are handled)')
-                x.update(chance=d['procChance'], spell=e['trigger'], on=on, **({'charges': d['procCharges']} if d['procCharges'] else {}))
+                x.update({'spell': e['trigger']} if e['aura'] == 42 else pts, chance=d['procChance'], on=on, **({'charges': d['procCharges']} if d['procCharges'] else {}))
             elif kind == 'stance':
                 if e['misc'] not in FORM_PASSIVE:
                     raise SystemExit(f'spell {sid}: shapeshift form {e["misc"]} is not handled')
@@ -731,7 +751,7 @@ def build(db, snap, db_melee):
     return {
         'about': 'Classic 1.12 skills of the enemies of ' + ', '.join(ZONES) + ' and the dungeons as VMaNGOS runs them (scripts/build_creature_spells.py; review '
                  'docs/enemy-skills-2026-12-19.md). skills: via list = creature_spells (seconds; checked every 1.2 s), via event = EventAI (checked every '
-                 '0.5 s; phaseMask = phases it is off in, phase = the phase it sets), via script = a server script of a boss (SCRIPTED of the generator); flee = EventAI flee at hp %; offhand = fights with a weapon in each hand; weapon = a weapon in the main hand (Disarm). Effect amounts: points for '
+                 '0.5 s; phaseMask = phases it is off in, phase = the phase it sets, one of them at random with phaseMode pick), via script = a server script of a boss (SCRIPTED of the generator); flee = EventAI flee at hp %; offhand = fights with a weapon in each hand; weapon = a weapon in the main hand (Disarm). Effect amounts: points for '
                  'creatureSpellPoints (src/core/classic-stats.js).',
         'source': {'world': VMANGOS_DUMP, 'core': VMANGOS_CORE, 'snapshot': str(DB_SNAPSHOT.relative_to(ROOT)),
                    'spells': str(SNAPSHOT.relative_to(ROOT)) + ' (Classic Era client ' + SPELL_BUILD + ', ' + SPELL_TABLES + ')'},

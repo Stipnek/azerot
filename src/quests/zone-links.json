@@ -9,6 +9,7 @@
   {"places": ["ew_stormwind", "dun_ironforge"], "name": "Подземный поезд", "way": [["elwynn", 29.4, 17.6], ["dun-morogh", 63.6, 29.3]]},
   {"places": ["dun_southgate", "lm_southgate"]},
   {"places": ["lm_gate", "wt_algaz"], "name": "Дун Альгаз", "way": [["wetlands", 55.7, 91.4], ["wetlands", 55.7, 84.8], ["wetlands", 52.6, 83], ["wetlands", 49.3, 82], ["wetlands", 49.3, 79.5], ["wetlands", 50.2, 77], ["wetlands", 49.9, 69.6]]},
+  {"places": ["lm_badlands", "bl_pass"]},
   {"places": ["wt_thandol", "ar_span"]},
   {"places": ["ar_wall", "hb_arathi"]},
   {"places": ["dw_stranglethorn", "st_duskwood"]},

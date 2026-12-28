@@ -25,7 +25,7 @@ from build_item_bonuses import item_bonuses
 
 ROOT = Path(__file__).resolve().parents[1]
 # Zone files in the game's zone order (the zone list, the world map, quest order): map (the zone), places, roads, quests.
-ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'tirisfal', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dun-morogh']
+ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'tirisfal', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dun-morogh', 'badlands']
 OUT_DATA = ROOT / 'src/generated/quest-data.json'
 OUT_XP = ROOT / 'src/generated/quest-xp.json'
 OUT_FIGHTS = ROOT / 'src/generated/quest-fights.json'
@@ -77,7 +77,7 @@ QUEST_KEYS = {'t', 'd', 'e', 'npc', 'goals', 'englishName', 'classicId', 'drop',
               'action', 'dungeon'}
 QUEST_ACTIONS = {'tavern', 'party'}
 ENC_KEYS = {'name', 'place', 'level', 'size', 'type', 'elite', 'enemies', 'text', 'tip', 'verb', 'enrage'}
-PLACE_KEYS = {'x', 'y', 'name', 'lx', 'ly', 'z'}  # a map pin: percent of the zone art, label offset, game zone key; label (default: the name), edge (a CSS class edge-<value> on the label, e.g. 'right') and svc (a service opened by the place marker: tavern or poly) are optional
+PLACE_KEYS = {'x', 'y', 'name', 'lx', 'ly', 'z'}  # a map pin: percent of the zone art, label offset, game zone key; label (default: the name), edge (a CSS class edge-<value> on the label, e.g. 'right') and svc (a service opened by the place marker: poly) are optional
 TRAINING_KEYS = {'at', 'npc', 'quests'}  # map.training (optional): the training quests (quest.tutorial) are met at this place too; quests: quest -> name, text, verb as they read there; races (optional): new heroes of these races begin here
 MAP_KEYS = ['key', 'name', 'short', 'entry', 'lv', 'side', 'wm', 'intro']  # a zone: game key, names, entry place, level range, whose land it is in Classic (alliance, horde, contested), world-map pin, text on first entry
 GATHER_KEYS = {'item', 'name', 'short', 'icon', 'count', 'originalCount', 'nodes'}
@@ -192,8 +192,8 @@ def check(zones, snaps, new=False):
         for k, p in zones[z]['places'].items():
             if isinstance(m, dict) and p.get('z') != m.get('key'):
                 errors.append(f'{z}: place {k}: z must be the zone key {m.get("key")}')
-            if not PLACE_KEYS <= set(p) <= PLACE_KEYS | {'label', 'edge', 'svc', 'area', 'rest', 'sellers', 'auctioneer'} or p.get('svc', 'tavern') not in ('tavern', 'poly') or p.get('rest', 'inn') not in ('inn', 'city') or not {'gear'} <= set(p.get('sellers', {'gear': 'x'})) <= {'gear', 'food'} or not all(isinstance(p[f], (int, float)) for f in ('x', 'y', 'lx', 'ly')) or not 0 <= p['x'] <= 100 or not 0 <= p['y'] <= 100:
-                errors.append(f'{z}: place {k}: needs {sorted(PLACE_KEYS)} (and optional label, edge, svc: tavern|poly, area: the Classic area, rest: inn|city, sellers: gear and optional food, auctioneer), x and y in 0..100')
+            if not PLACE_KEYS <= set(p) <= PLACE_KEYS | {'label', 'edge', 'svc', 'area', 'rest', 'sellers', 'auctioneer'} or p.get('svc', 'poly') != 'poly' or p.get('rest', 'inn') not in ('inn', 'city') or not {'gear'} <= set(p.get('sellers', {'gear': 'x'})) <= {'gear', 'food'} or not all(isinstance(p[f], (int, float)) for f in ('x', 'y', 'lx', 'ly')) or not 0 <= p['x'] <= 100 or not 0 <= p['y'] <= 100:
+                errors.append(f'{z}: place {k}: needs {sorted(PLACE_KEYS)} (and optional label, edge, svc: poly, area: the Classic area, rest: inn|city, sellers: gear and optional food, auctioneer), x and y in 0..100')
         for r in zones[z]['roads']:
             way = r[2] if isinstance(r, list) and len(r) == 3 else []
             if not (isinstance(r, list) and len(r) in (2, 3) and all(isinstance(x, str) for x in r[:2])) or not (
@@ -697,7 +697,7 @@ def main(argv):
     rewards = json.loads((ROOT / 'src/quests/classic/rewards.json').read_text(encoding='utf-8'))
     loot_path = ROOT / 'src/quests/loot.json'
     zones_loot = json.loads(loot_path.read_text(encoding='utf-8')) if loot_path.exists() else {}
-    loot_errors, per_quest, items, cut, coins = loot(game, zones_loot, rewards, {**auction_items(), **rare_items(), **vendor_items(), **world_items(), **dungeon_items()})
+    loot_errors, per_quest, items, cut, coins = loot(game, zones_loot, rewards, {**rare_items(), **auction_items(), **vendor_items(), **world_items(), **dungeon_items()})
     if loot_errors:
         raise SystemExit('Quest machine checks failed:\n' + '\n'.join(loot_errors))
     data, xp, fight_data = build(game, classic, enemies, places, roads, per_quest, items, world, links, coins, bag_prices(rewards))

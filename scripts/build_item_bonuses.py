@@ -10,7 +10,8 @@ Used by scripts/build_quest_data.py (items) and scripts/build_world_loot.py (ran
   procs    [{on: 'hit' | 'struck', name, ppm | chance, …what it does}] — on 'hit' it belongs to the weapon.
 An effect the battle has no place for stays in its text only, marked idle there.
 
-  python3 scripts/build_item_bonuses.py --db SOCKET   writes the snapshot; the items come from src/generated/quest-data.json and scripts/build_auction_items.py
+  python3 scripts/build_item_bonuses.py --db SOCKET   writes the snapshot; the items come from the rewards, the loot, the shop and the auction
+  (the sources of scripts/build_quest_data.py), so a new zone needs it only once, before quest-data.json
 """
 from pathlib import Path
 import argparse
@@ -20,7 +21,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / 'scripts/data/classic-item-spells.json'
-QUEST_DATA = ROOT / 'src/generated/quest-data.json'
+REWARDS = ROOT / 'src/quests/classic/rewards.json'
 SCHOOLS = ['phys', 'holy', 'fire', 'nature', 'frost', 'shadow', 'arcane']
 MAGIC = 126  # every school but the physical one
 CREATURE = {1: 'beast', 32: 'undead'}  # creature type masks met on the items
@@ -35,8 +36,10 @@ PLAIN = {54: 'hit', 52: 'crit', 49: 'dodge', 51: 'blockChance', 99: 'attackPower
 def export(socket):
     from build_creature_spells import VMANGOS_CORE, VMANGOS_DUMP, sql
     from build_dungeon_loot import PATCH
-    from build_auction_items import auction_items
-    ids = sorted({i['id'] for i in json.loads(QUEST_DATA.read_text(encoding='utf-8'))['items'].values() if i.get('slot')} | set(auction_items()))
+    import build_quest_data as game  # that module reads this one
+    rewards = json.loads(REWARDS.read_text(encoding='utf-8'))['items']
+    sources = [rewards, game.dungeon_items(), game.world_items(), game.rare_items(), game.vendor_items(), game.auction_items()]
+    ids = sorted({int(i) for items in sources for i, d in items.items() if game.loot_kind(d) == 'gear'})
     res = [f'{s}_res' for s in SCHOOLS[1:]]
     cols = res + [f'{c}_{n}' for n in range(1, 6) for c in ('spellid', 'spelltrigger', 'spellppmRate')]
     items = {}
@@ -82,7 +85,7 @@ def add(bonus, key, n, part=None):
 def passive(spell, bonus):
     """Adds the constant effects of an equip spell; False — the battle has no place for one of them (then nothing is added)."""
     out = {}
-    for effect, aura, base, die, _, misc, _ in spell['effects']:
+    for effect, aura, base, die, period, misc, _ in spell['effects']:
         n = base + 1 if die else base
         if effect != 6 or spell.get('weaponOnly'):
             return False
@@ -98,6 +101,8 @@ def passive(spell, bonus):
         elif aura == 13:
             for s in ['all'] if misc == MAGIC else [SCHOOLS[b] for b in range(1, 7) if misc >> b & 1]:
                 add(out, 'spellDamage', n, s)
+        elif aura == 8:  # periodic heal without an end (Lifestone)
+            add(out, 'healthPer5', n * 5000 // period)
         elif aura != 4:  # 4 — dummy: a second line of the tooltip
             return False
     for k, v in out.items():
@@ -139,9 +144,10 @@ def strike_text(spell, rate):
     """Line «При попадании» of a weapon: the Russian tooltips of our source have none, so the numbers of the spell are said in our words."""
     what, out, school = strike(spell), [], DAMAGE_RU[SCHOOLS[spell['school']]]
     if what is None:  # the battle has no place for these
-        for effect, aura, base, die, _, misc, _ in spell['effects']:
+        for effect, aura, base, die, period, misc, _ in spell['effects']:
             n, secs = base + 1, f'{spell["durationMs"] // 1000} с'
-            out.append({13: f'урон врага −{abs(n)} на {secs}', 29: f'{"сила" if misc == 0 else "характеристики"} врага −{abs(n)} на {secs}',
+            out.append({13: f'урон врага −{abs(n)} на {secs}', 29: f'{"сила" if misc == 0 else "характеристики"} {"врага −" if n < 0 else "+"}{abs(n)} на {secs}',
+                        8: f'{n} здоровья каждые {period // 1000} с, {secs}',
                         99: f'сила атаки {"врага −" if n < 0 else "+"}{abs(n)} на {secs}', 138: f'скорость атаки +{n}% на {secs}', 30: f'защита +{n} на {secs}',
                         103: f'угроза −{abs(n)} на {secs}', 12: f'оглушает врага на {secs}', 67: f'обезоруживает врага на {secs}'}[aura if aura != 30 or misc == 95 else None])  # 95 — defense
         what = {}
@@ -158,7 +164,7 @@ def strike_text(spell, rate):
     if 'swings' in what:
         out.append('ещё один удар этим оружием')
     text = ', '.join(out)
-    return text[0].upper() + text[1:] + (f' (примерно {rate["ppm"]:g} раза в минуту)'.replace('.', ',') if rate.get('ppm', 1) != 1 else ' (примерно раз в минуту)' if 'ppm' in rate else f' (шанс {rate["chance"]}%)')
+    return text[0].upper() + text[1:] + (f' (примерно {rate["ppm"]:g} {"раз" if rate["ppm"] >= 5 and rate["ppm"] % 1 == 0 else "раза"} в минуту)'.replace('.', ',') if rate.get('ppm', 1) != 1 else ' (примерно раз в минуту)' if 'ppm' in rate else f' (шанс {rate["chance"]}%)')
 
 
 def item_bonuses(iid, texts):

@@ -61,7 +61,7 @@
       case 'fstance': return [[f.dealt, 'наносит'], [f.taken, 'получает']].filter(function (x) { return x[0] !== 1; }).map(function (x) { return x[1] + ' на ' + pc(Math.abs(x[0] - 1)) + (x[0] > 1 ? ' больше' : ' меньше') + ' урона'; }).join(', ');
       case 'fopener': return 'первый удар сильнее на ' + pc(f.amt || 0);
       case 'dmgup': return 'каждый удар сильнее на ' + Math.round(f.amt || 0); /* умения врагов Classic (script-05/165) */
-      case 'takenflat': return 'каждый физический удар по цели сильнее на ' + Math.round(f.amt || 0);
+      case 'takenflat': return (f.school ? 'каждое заклинание по цели (' + B.creatureSchools.SCHOOLS[f.school].toLowerCase() + ')' : 'каждый физический удар по цели') + ' сильнее на ' + Math.round((f.amt || 0) * (f.stacks || 1));
       case 'apflat': return 'сила атаки ' + Math.round(f.amt || 0);
       case 'fresist': return 'сопротивление +' + Math.round(f.amt || 0);
       case 'statloss': return ({ str: 'сила', agi: 'ловкость', sta: 'выносливость', int: 'интеллект', spi: 'дух', all: 'все характеристики' })[f.stat] + ' −' + (f.pct ? pc(f.pct) : Math.round(f.amt || 0));
@@ -105,8 +105,9 @@
     return out;
   }
   function cardEffIcon(f) {
-    if (f.kind === 'drink') return mealIcon(f.meal, 'mana'); /* вода (186) */
-    const own = f.item && consumableItem(f.item); if (own) return '<img src="' + esc(azItemIconSrc(own.icon)) + '" alt="" decoding="async">'; /* вещь из ячейки (184) */
+    const framed = function (img) { return '<span class="az-skill-icon az-skill-loaded" title="' + esc(f.name || '') + '">' + img + '</span>'; }; /* в той же рамке, что и умения: значки одного размера */
+    if (f.kind === 'drink') return framed(mealIcon(f.meal, 'mana')); /* вода (186) */
+    const own = f.item && consumableItem(f.item); if (own) return framed('<img src="' + esc(azItemIconSrc(own.icon)) + '" alt="" decoding="async">'); /* вещь из ячейки (184) */
     const ck = creatureSpellKey(f); if (ck) return wowIcon({ name: f.name, icon: f.icon, azIconKey: ck });
     if (!cardEffIcons) {
       cardEffIcons = {};

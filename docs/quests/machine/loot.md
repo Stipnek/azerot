@@ -2,7 +2,7 @@
 
 Сгенерировано `scripts/build_quest_data.py --report` из снимка `src/quests/classic/rewards.json` (вики + Wowhead Classic) и правок `src/quests/loot.json`. Не править руками.
 
-Квестов с наградой: 139; предметов: 261.
+Квестов с наградой: 154; предметов: 287.
 
 ## Награды по квестам
 
@@ -18,6 +18,21 @@
 | `ar_plague5` | Hints of a New Plague? (5) (661) | Пыльные одеяния, Поножи легкой походки | — |
 | `ar_salvage` | Deep Sea Salvage (662) | — | Боевой молот Черной Воды |
 | `ar_treasure2` | Sunken Treasure (2) (666) | Гномский шокер, Сервомеханический кузнечный молот | — |
+| `bl_agmond1` | Find Agmond (738) | — | Драный пояс геолога, Нефрит, Золотая руда ×2 |
+| `bl_caps` | Uldaman Reagent Run (Alliance) (17) | — | Приводящее в сознание зелье ×5 |
+| `bl_doom` | Solution to Doom (709) | — | Одеяние Вестника рока |
+| `bl_fireheart` | Fiery Blaze Enchantments (706) | — | Чары яркого пламени |
+| `bl_hard3` | This Is Going to Be Hard (3) (778) | — | Изящный секундомер |
+| `bl_infernus` | An Ambassador of Evil (762) | — | Меч дворфийского капитана |
+| `bl_murdaloc` | Murdaloc (quest) (739) | — | Каменный распылитель |
+| `bl_pearls` | Pearl Diving (705) | Световая винтовка, Световой жезл | Световая бомба |
+| `bl_pick` | A Dwarf and His Tools (719) | — | Молот Рейдола |
+| `bl_scrounge` | Scrounging (733) | Щит Салбака, Подкованные сапоги | — |
+| `bl_stones` | Power Stones (2418) | Заряженный круглый камень, Дюрациновые наручи, Долговечные сапоги | — |
+| `bl_summon` | Summoning the Princess (656) | — | Пульсирующий хрустальный осколок |
+| `bl_tremors2` | Tremors of the Earth (2) (717) | Кираса Порыва ветра, Хауберк с призматической чешуей, Закаленная в битве бригантина, Медальон Пламени Разума | — |
+| `bl_urns` | Agmond's Fate (704) | — | Перчатки геолога |
+| `bl_wings` | Barbecued Buzzard Wings (703) | — | Жареное крыло канюка ×2, Рецепт: жареное крыло канюка |
 | `dun_boarhunt` | The Boar Hunter (183) | Дворфийские матерчатые брюки, Дворфийские кожаные штаны | — |
 | `dun_evershine2` | Return to Bellowfiz (320) | Острый топор, Корявый короткий посох, Лагерный нож | — |
 | `dun_herd` | Protecting the Herd (314) | Брюки фермера, Мягкий кожаный мундир, Молот Холодной долины | — |
@@ -167,4 +182,4 @@
 | `wf_sander4` | Мешок для добычи капитана Сандерса (3343) | сумка в игре одна: вместо вещи — монеты, её цена продажи Classic (владелец 2026-12-26) |
 | `wt_ooze` | Сумка, покрытая грязью (3352) | сумка в игре одна: вместо вещи — монеты, её цена продажи Classic (владелец 2026-12-26) |
 
-Виды предметов: buff 4, food 20, gear 212, misc 8, potion 4, recipe 13.
+Виды предметов: buff 4, food 21, gear 231, misc 13, potion 4, recipe 14.

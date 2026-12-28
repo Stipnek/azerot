@@ -27,7 +27,12 @@
     const vis = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === Z; });
     const jvis = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === Z; });
     const jaway = QUESTS.filter(function (q, i) { return (qState(q.k) === 1 || qState(q.k) === 2) && qVisible(i) && qZone(q) !== Z; }); /* взятые, которые ведут в другую зону */
-    const towns = Object.keys(PLACES).filter(function (k) { return PLACES[k].z === Z; }).map(function (k) { const p = PLACES[k], inn = townSign(k), tag = inn ? 'button' : 'span'; return '<i class="pin" style="left: ' + p.x + '%; top: ' + p.y + '%"></i><' + tag + (inn ? ' type="button" data-inn="' + k + '" aria-label="' + (inn === 'shop' ? 'Торговец: ' : 'Таверна: ') + esc(p.name) + '"' : '') + ' class="town' + (p.edge ? ' edge-' + p.edge : '') + '" style="left: ' + (p.x + p.lx) + '%; top: ' + (p.y + p.ly) + '%">' + (inn ? gameIcon(inn) : '') + '<span>' + esc(p.label || p.name) + '</span></' + tag + '>'; }).join('');
+    /* Таверна или торговец — значок на самой точке места, как и герой, который туда приходит (владелец 2026-12-28); нажать можно и на название. Метка задания встаёт рядом (.by). */
+    const towns = Object.keys(PLACES).filter(function (k) { return PLACES[k].z === Z; }).map(function (k) {
+      const p = PLACES[k], inn = townSign(k), at = 'style="left: ' + p.x + '%; top: ' + p.y + '%"';
+      return (inn ? '<button type="button" class="inn" data-inn="' + k + '" aria-label="' + (inn === 'shop' ? 'Торговец: ' : 'Таверна: ') + esc(p.name) + '" ' + at + '>' + gameIcon(inn) + '</button>' : '<i class="pin" ' + at + '></i>')
+        + '<span class="town' + (p.edge ? ' edge-' + p.edge : '') + '"' + (inn ? ' data-inn-name="' + k + '"' : '') + ' style="left: ' + (p.x + p.lx) + '%; top: ' + (p.y + p.ly) + '%">' + esc(p.label || p.name) + '</span>';
+    }).join('');
     if (!jvis.length && !jaway.length) {
       $('map').innerHTML = MAP_SVG + towns + polyBtn() + rareMarks() + meHtml();
       $('jl').innerHTML = '';
@@ -47,7 +52,7 @@
     MOTION.patch($('map'), MAP_SVG + towns + Object.keys(byPl).map(function (pl) {
       const L = byPl[pl], p = PLACES[pl], sts = L.map(function (q) { return qState(q.k); });
       const s = sts.indexOf(2) !== -1 ? 2 : sts.indexOf(0) !== -1 ? 0 : sts.indexOf(1) !== -1 ? 1 : 3;
-      const cls = ['avail', 'taken', 'done', 'turned'][s] + (L.some(function (q) { return encOf(q.k).size > 1; }) ? ' grp' : '') + (p.x < 22 ? ' lft' : p.x > 78 ? ' rgt' : '');
+      const cls = ['avail', 'taken', 'done', 'turned'][s] + (L.some(function (q) { return encOf(q.k).size > 1; }) ? ' grp' : '') + (p.x < 22 ? ' lft' : p.x > 78 ? ' rgt' : '') + (townSign(pl) ? ' by' : '');
       const nm = L.length === 1 ? encOf(L[0].k).name : p.name + ': ' + qCount(L.length);
       return '<button class="qn ' + cls + '" style="left: ' + p.x + '%; top: ' + p.y + '%" data-pl="' + pl + '"' + (L.length === 1 ? ' data-q="' + L[0].k + '"' : '') + ' aria-pressed="' + (selPl === pl) + '" aria-label="' + esc(p.name + '. ' + (L.length === 1 ? encOf(L[0].k).name + ': ' + Q_WORD[sts[0]] : qCount(L.length))) + '"><span class="mk" aria-hidden="true">' + questMark(L[sts.indexOf(s)].k, s) + (cls.indexOf(' grp') !== -1 ? '<span class="grpb">' + gameIcon('group') + '</span>' : '') + '</span>' + (L.length > 1 ? '<span class="cnt" aria-hidden="true">' + L.length + '</span>' : '') + '<span class="nmx">' + esc(nm) + '</span></button>';
     }).join('') + polyBtn() + rareMarks() + meHtml());
@@ -163,8 +168,7 @@
     const qb = ev.target.closest('[data-q]');
     if (qb) { S.rare = null; S.qsel = qb.dataset.q; S.hub = null; S.qopen = true; renderMap(); return; }
     if (ev.target.closest('[data-poly]')) { polyOpen(); return; }
-    const tav = ev.target.closest('[data-tav]'); if (tav) { innGo(tav.dataset.tav); return; }
-    const inn = ev.target.closest('[data-inn]'); if (inn) { innGo(inn.dataset.inn); return; }
+    const inn = ev.target.closest('[data-inn], [data-inn-name]'); if (inn) { innGo(inn.dataset.inn || inn.dataset.innName); return; }
     const pb = ev.target.closest('[data-pl]');
     if (pb) { S.rare = null; S.hub = pb.dataset.pl; S.qopen = true; renderMap(); return; }
     if (ev.target.closest('#qclose') || ev.target.id === 'qsheet') { MOTION.still($('jd')); S.qopen = false; S.hub = null; renderMap(); return; }

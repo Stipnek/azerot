@@ -84,6 +84,12 @@
    -4160.42,
    -11168.75,
    2220.83
+  ],
+  "badlands": [
+   -7547.92,
+   -4566.67,
+   -5889.58,
+   -2079.17
   ]
  },
  "sides": {
@@ -99,6 +105,7 @@
   "silverpine": "horde",
   "tirisfal": "horde",
   "dun-morogh": "alliance",
-  "stranglethorn": "contested"
+  "stranglethorn": "contested",
+  "badlands": "contested"
  }
 }

@@ -66,7 +66,9 @@ with sync_playwright() as p:
     enter(hero(BAG, slots=[954, 858, 3385, 1711])); pg.locator('#bnav [data-tab="hero"]').click(); pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click(); got = acts('Слабое лечебное зелье'); assert len(got) == 4 and all(t.startswith('Вместо «') for t in got), got
     tip.locator('[data-supply-slot="1"]').click(); settle(pg); assert saved()['slots'] == [954, 118, 3385, 1711]; enter(hero(BAG, slots=[954, 858, 3385, 1711]))
     # the battle: the scroll starts and leaves the bag, the potion is drunk and leaves it too, the dungeon set stays
-    a = fight(); assert [x['id'] for x in a['buffs']] == [954] and [(x['id'], x['count']) for x in a['items']] == [(858, 2)], a
+    a = fight(); pg.locator('.tok .bfs .bf img').first.wait_for(timeout=20000); look = pg.evaluate("()=>[...document.querySelectorAll('.tok .bfs .bf')].filter(x=>!/^\\+/.test(x.textContent)).map(x=>[Math.round(x.firstElementChild.getBoundingClientRect().width),x.firstElementChild.className])"); pg.screenshot(path=str(OUT / 'fight.png'))
+    assert len({w for w, _ in look}) == 1 and all('az-skill-icon' in c for _, c in look), ('the badges of effects are of one size', look)
+    assert [x['id'] for x in a['buffs']] == [954] and [(x['id'], x['count']) for x in a['items']] == [(858, 2)], a
     pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].items['858']===1", arg=KEY, timeout=30000); s = saved()
     assert s['items']['954'] == 1 and s['items']['118'] == 4 and s['items']['1711'] == 1 and s['buffs'] == [{'id': 954, 'left': 9}], s
     # a running buff: the line in «Герой», the slot shows the battles left; the next battle counts one down and starts nothing new

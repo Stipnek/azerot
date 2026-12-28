@@ -20,7 +20,7 @@ FULL = {'cls': 'warrior', 'n': 'Торбин', 'sp': 'prot', 'br': 0, 'r': 4, 'k
 
 def hero(tav):
     return {'id': 'summon-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 20, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'g1'], 'specs': {'me': 'arms'}, 'items': {}, 'money': 0, 'q': {},
-            'zone': 'elwynn', 'at': 'tavern', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'starterMeals': 1, 'tav': tav}
+            'zone': 'elwynn', 'at': 'ew_stormwind', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'starterMeals': 1, 'tav': tav}
 
 
 with sync_playwright() as p:
@@ -35,7 +35,7 @@ with sync_playwright() as p:
             if t is not None:
                 pg.evaluate("(d)=>{d.h.hxp.me=Battle.xpAt(20);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],hardcoreTold:true}))}", {'k': KEY, 'h': hero(t)})
             pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav').wait_for(state='visible')
-            pg.locator('[data-tav]').first.click(); pg.locator('#tavsheet').wait_for(state='visible')
+            pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').click(); pg.locator('#tavsheet').wait_for(state='visible')
 
         # An old save has no count: fifty summons are left. The next one never is the hero at the limit.
         enter({'st': 10000, 'coll': {'g1': MATE, 'g2': FULL}})

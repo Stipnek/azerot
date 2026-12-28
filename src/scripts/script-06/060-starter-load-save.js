@@ -31,7 +31,7 @@
     });
     hero.starterKit = 1; return hero;
   }
-  const MEAL_KINDS = ['health', 'mana'], MEAL_FIELD = { health: 'food', mana: 'water' }; /* еда и вода после боя (186); нужны до загрузки сохранений */
+  const MEAL_KINDS = ['health', 'mana'], MEAL_SLOTS = ['meal0', 'meal1'], MEAL_FIELD = { health: 'food', mana: 'water' }; /* еда и вода после боя (186); нужны до загрузки сохранений */
   const TALENTS_V = 2; /* шаг 3б: правила талантов Classic (с 10, 5 очков на ряд); старые раскладки сбрасываются один раз. Объявлено до загрузки сохранений (cleanChar). */
   const MAIL = __AZEROT_CORE_MAIL__; /* src/core/mail.js: письма между героями; нужен до загрузки сохранений (cleanMail) */
   function cleanMail(box) { return MAIL.clean(box, function (id) { return !!suffixItem(id); }); }

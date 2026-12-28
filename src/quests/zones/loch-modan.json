@@ -79,17 +79,17 @@
   {"id": 1655, "title": "Bailor's Ore Shipment", "level": 22, "status": "class", "why": "паладин"},
   {"id": 256, "title": "WANTED: Chok'sul", "level": 22, "status": "game", "key": "lm_choksul"},
   {"id": 467, "title": "Stonegear's Search", "level": 23, "status": "later", "why": "цепочка Дун Морога"},
-  {"id": 707, "title": "Ironband Wants You!", "level": 37, "status": "later", "why": "Бесплодные земли и Ульдаман, ур. 37–42"},
-  {"id": 704, "title": "Agmond's Fate", "level": 38, "status": "later", "why": "Бесплодные земли и Ульдаман, ур. 37–42"},
-  {"id": 738, "title": "Find Agmond", "level": 38, "status": "later", "why": "Бесплодные земли и Ульдаман, ур. 37–42"},
-  {"id": 2500, "title": "Badlands Reagent Run (Alliance)", "level": 39, "status": "later", "why": "Бесплодные земли, ур. 39–48"},
+  {"id": 707, "title": "Ironband Wants You!", "level": 37, "status": "game", "key": "bl_ironband"},
+  {"id": 704, "title": "Agmond's Fate", "level": 38, "status": "game", "key": "bl_urns"},
+  {"id": 738, "title": "Find Agmond", "level": 38, "status": "game", "key": "bl_agmond1"},
+  {"id": 2500, "title": "Badlands Reagent Run (Alliance)", "level": 39, "status": "game", "key": "bl_reagents"},
   {"id": 79974, "title": "Wet Job", "level": 40, "status": "cut", "why": "Season of Discovery (1.15), не Classic 1.12"},
-  {"id": 739, "title": "Murdaloc (quest)", "level": 42, "status": "later", "why": "Бесплодные земли и Ульдаман, ур. 37–42"},
-  {"id": 17, "title": "Uldaman Reagent Run (Alliance)", "level": 42, "status": "later", "why": "Бесплодные земли и Ульдаман, ур. 37–42"},
-  {"id": 3201, "title": "At Last!", "level": 43, "status": "later", "why": "Бесплодные земли, ур. 39–48"},
-  {"id": 3182, "title": "Proof of Deed (quest)", "level": 43, "status": "later", "why": "Бесплодные земли, ур. 39–48"},
-  {"id": 3181, "title": "The Horn of the Beast", "level": 43, "status": "later", "why": "Бесплодные земли, ур. 39–48"},
-  {"id": 2501, "title": "Badlands Reagent Run II (Alliance)", "level": 44, "status": "later", "why": "Бесплодные земли, ур. 39–48"}
+  {"id": 739, "title": "Murdaloc (quest)", "level": 42, "status": "game", "key": "bl_murdaloc"},
+  {"id": 17, "title": "Uldaman Reagent Run (Alliance)", "level": 42, "status": "game", "key": "bl_caps"},
+  {"id": 3201, "title": "At Last!", "level": 43, "status": "later", "why": "начинается с рога Маргола: он в Тлеющем ущелье (48 ур.)"},
+  {"id": 3182, "title": "Proof of Deed (quest)", "level": 43, "status": "later", "why": "начинается с рога Маргола: он в Тлеющем ущелье (48 ур.)"},
+  {"id": 3181, "title": "The Horn of the Beast", "level": 43, "status": "later", "why": "начинается с рога Маргола: он в Тлеющем ущелье (48 ур.)"},
+  {"id": 2501, "title": "Badlands Reagent Run II (Alliance)", "level": 44, "status": "cut", "why": "профессия (требует алхимии)"}
  ],
  "places": {
   "lm_thelsamar": {"x": 34.8, "y": 47.4, "name": "Телсамар", "lx": 0, "ly": -5, "z": "lochmodan", "area": 144, "rest": "inn", "sellers": {"gear": "Моран Медношпунт", "food": "Трактирщик Жаркий Очаг"}},
@@ -112,7 +112,8 @@
   "lm_dig": {"x": 65.5, "y": 66, "name": "Раскопки Сталекрута", "lx": 0, "ly": -5, "z": "lochmodan", "area": 142, "sellers": {"gear": "Альдрен Кордон"}},
   "lm_lodge": {"x": 82, "y": 63.3, "name": "Приют Странников", "lx": 0, "ly": -5, "z": "lochmodan", "area": 147, "sellers": {"gear": "Кэт Сэмпсон", "food": "Ксаварик"}},
   "lm_mogrosh": {"x": 68.5, "y": 22, "name": "Оплот Мо'грош", "lx": 0, "ly": -5, "z": "lochmodan", "area": 143},
-  "lm_choksul": {"x": 75.2, "y": 20.5, "name": "Пещера Чок'сула", "lx": 0, "ly": 6, "z": "lochmodan"}
+  "lm_choksul": {"x": 75.2, "y": 20.5, "name": "Пещера Чок'сула", "lx": 0, "ly": 6, "z": "lochmodan"},
+  "lm_badlands": {"x": 47.7, "y": 84.8, "name": "Перевал в Бесплодные земли", "label": "Бесплодные земли ›", "lx": 0, "ly": 5, "z": "lochmodan"}
  },
  "roads": [
   ["lm_gate", "lm_algaz", [[25.6, 15], [26, 17.5]]],
@@ -134,6 +135,8 @@
   ["lm_dig", "lm_ambush", [[63, 66.5], [58.5, 66], [55, 68.8]]],
   ["lm_ambush", "lm_sooty", [[48.5, 70.5], [45, 67]]],
   ["lm_ambush", "lm_troggs", [[48, 73], [40, 74.8]]],
+  ["lm_ambush", "lm_badlands", [[48.5, 70.5], [48, 73], [46.9, 76], [46.8, 80]]],
+  ["lm_troggs", "lm_badlands", [[40, 74.8], [48, 73], [46.9, 76], [46.8, 80]]],
   ["lm_thelsamar", "lm_sooty", [[37.5, 50.5], [40, 53.5], [42, 59]]],
   ["lm_troggs", "lm_troggcave", [[34.3, 78], [35.8, 83]]],
   ["lm_thelsamar", "lm_southgate", [[33.4, 48.8], [32.4, 49.2], [31.9, 55.9], [29.3, 59.9], [28, 64.9], [23, 70.4], [21.6, 67.5]]],

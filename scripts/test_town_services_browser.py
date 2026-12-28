@@ -43,13 +43,16 @@ try:
                 s = saved(pg); assert s['at'] == to, (zone, at, what, s['at'])
                 if who: assert win.get_attribute('aria-label') == who, (at, win.get_attribute('aria-label'))
                 assert not errors, errors
+            # a save from the separate «Таверна» of Stormwind (until 2026-12-28) stands in Stormwind
+            enter(pg, hero('elwynn', 'tavern')); pg.wait_for_timeout(300); pg.locator('#az-services-toggle').click(); assert 'az-svc-far' not in pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').get_attribute('class'); pg.keyboard.press('Escape')
             # the signs on the map
             enter(pg, hero('elwynn', 'goldshire')); pg.wait_for_timeout(500); pg.screenshot(path=str(OUT / (name + '-map.png')))
             signs = pg.evaluate("()=>[...document.querySelectorAll('#map [data-inn]')].map(e=>e.dataset.inn+':'+e.getAttribute('aria-label').split(':')[0]).sort()")
             assert signs == ['abbey:Торговец', 'azora:Торговец', 'eastvale:Торговец', 'ew_stormwind:Таверна', 'goldshire:Таверна', 'westbrook:Торговец'], signs
             pg.locator('[data-inn="abbey"]').click(); pg.locator(WINDOW['Торговец']).wait_for(); assert saved(pg)['at'] == 'abbey'; pg.locator('.az-mf-close').click()
-            pg.locator('[data-tav]').click(); pg.locator('#tavsheet').wait_for(state='visible'); assert saved(pg)['at'] == 'tavern'
-            pg.locator('#tavclose').click(); pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Почта').click(); pg.locator('#mail[open]').wait_for(); assert saved(pg)['at'] == 'tavern', 'a mailbox stands in Stormwind too'
+            pg.locator('[data-inn="ew_stormwind"]').click(); pg.locator('#az-services-menu[open]').wait_for(timeout=60000); assert saved(pg)['at'] == 'ew_stormwind'
+            pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').click(); pg.locator('#tavsheet').wait_for(state='visible')
+            pg.locator('#tavclose').click(); pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Почта').click(); pg.locator('#mail[open]').wait_for(); assert saved(pg)['at'] == 'ew_stormwind', 'a mailbox stands in Stormwind too'
             assert not errors, errors; print('ok', name); pg.close()
         b.close()
 finally:

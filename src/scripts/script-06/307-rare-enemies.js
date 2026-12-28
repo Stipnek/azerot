@@ -23,8 +23,8 @@
   function rarePlace() {
     const map = $('map'), marks = Array.from(map.querySelectorAll('.qn.rare')); if (!marks.length || !map.clientWidth) return;
     const zoom = MAP_ZOOMS[mapZoomLv] || 1, w = map.clientWidth / zoom, h = map.clientHeight / zoom;
-    const at = function (el) { return { x: parseFloat(el.style.left) / 100 * w, y: parseFloat(el.style.top) / 100 * h, r: Math.max(el.offsetWidth, el.offsetHeight) / 2 }; };
-    const taken = Array.from(map.querySelectorAll('.qn:not(.rare), .az-gather')).map(at);
+    const at = function (el) { const by = el.classList.contains('by') ? el.offsetWidth * (el.classList.contains('rgt') ? -.95 : .95) : 0; /* .by — рядом со значком таверны */ return { x: parseFloat(el.style.left) / 100 * w + by, y: parseFloat(el.style.top) / 100 * h, r: Math.max(el.offsetWidth, el.offsetHeight) / 2 }; };
+    const taken = Array.from(map.querySelectorAll('.qn:not(.rare), .az-gather, .inn')).map(at);
     marks.forEach(function (el) {
       const p = at(el), free = function (x, y) { return x >= p.r && y >= p.r && x <= w - p.r && y <= h - p.r && taken.every(function (t) { return Math.hypot(t.x - x, t.y - y) >= t.r + p.r; }); };
       for (let d = 0; d <= 160; d += 4) {
