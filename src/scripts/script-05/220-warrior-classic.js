@@ -207,7 +207,9 @@
     /* Emergencies. Глухая оборона (871): получаемый урон −75% на 10 с, Улучшенная +3/+5 с. */
     if (sk('laststand') && !h.lastStandUsed && pct(h) < WARRIOR_LAST_STAND.below) { use(st, h, 'laststand'); lastStandOn(h, secs('laststand')); emit(st, { t: 'buff', tgt: h.id }); return; } /* ИИ: на том же пороге, что Глухая оборона */
     if (tank && sk('wall') && pct(h) < 0.4) { use(st, h, 'wall'); addEffect(h, { kind: 'wall', mult: 0.25, sec: secs('wall') + (T.impwall ? WARRIOR_WALL_IMP[T.impwall - 1] : 0), src: h.id, name: SKILLS.wall.name, icon: SKILLS.wall.icon }); return; }
-    if (sk('retaliation') && attackers.length >= (pct(h) < 0.5 ? 2 : 3)) { use(st, h, 'retaliation'); addEffect(h, { kind: 'retaliation', charges: WARRIOR_RETALIATION.charges, sec: secs('retaliation'), src: h.id, name: SKILLS.retaliation.name, icon: SKILLS.retaliation.icon }); emit(st, { t: 'buff', tgt: h.id }); return; }
+    const party = alive(st.heroes).some(function (x) { return x !== h && !x.pet && !x.dummy; });
+    /* Возмездие (20230): один против троих — сразу; в отряде — на крайний случай: раннее отнимает у танка удары, которыми он держит врагов. */
+    if (sk('retaliation') && attackers.length >= (pct(h) < 0.5 ? 2 : party ? Infinity : 3)) { use(st, h, 'retaliation'); addEffect(h, { kind: 'retaliation', charges: WARRIOR_RETALIATION.charges, sec: secs('retaliation'), src: h.id, name: SKILLS.retaliation.name, icon: SKILLS.retaliation.icon }); emit(st, { t: 'buff', tgt: h.id }); return; }
     /* Устрашающий крик (5246): страх 8 с, до 5 врагов. */
     const scared = attackers.filter(function (e) { return !e.boss && !fearImmune(e); }); /* нежить не боится */
     if (((pct(h) < (tank ? 0.25 : 0.5) && scared.length >= 2) || (!tank && scared.length >= 3)) && !hasEff(h, 'retaliation') && spare('intimshout')) { use(st, h, 'intimshout'); scared.slice(0, 5).forEach(function (e) { if (skillLands(st, h, e, 'magic', 'intimshout')) ui(e, 'stun', { sec: secs('intimshout'), fear: true }, 'intimshout'); }); return; }
@@ -240,7 +242,6 @@
     if (caster && spare('pummel', tank ? 0 : 10)) { use(st, h, 'pummel'); w('pummel', caster, 1, { threatBonus: 1.5 }); if (hitOk && caster.hp > 0) ui(caster, 'silence', { sec: secs('pummel') }, 'pummel'); return; }
     /* Безрассудство (Classic 50, раз за бой): все удары критические 3 хода, получаемый урон +20%. Боец — на боссе или против 3+ врагов при ХП от 60%;
        танк — только один (без отряда) против босса: в отряде лишний урон по танку опаснее. */
-    const party = alive(st.heroes).some(function (x) { return x !== h && !x.pet && !x.dummy; });
     if (sk('recklessness') && pct(h) >= 0.6 && (tank ? !party && t.boss : t.boss || foes.length >= 3)) { use(st, h, 'recklessness'); addEffect(h, { kind: 'reckless', sec: secs('recklessness'), src: h.id, name: SKILLS.recklessness.name, icon: SKILLS.recklessness.icon }); emit(st, { t: 'buff', tgt: h.id }); return; }
     /* Вихрь (Classic 36): урон оружием до 4 врагам, цель первой. */
     const ww = function (first, threat) { use(st, h, 'whirlwind'); [first].concat(foes.filter(function (e) { return e !== first; })).slice(0, 4).forEach(function (e) { if (e.hp > 0) w('whirlwind', e, 1.0, threat ? { threatBonus: threat } : {}); }); };
@@ -279,7 +280,8 @@
       if (spare('overpower')) { use(st, h, 'overpower'); h.overpowerReady = 0; w('overpower', tt, 1, opX({ noDodge: true, threatBonus: 1.2 })); return; }
       if (h.rage >= 35 && spare('heroicstrike')) { use(st, h, 'heroicstrike'); w('heroicstrike', tt, PROT_CFG.heroicMultiplier, { threatBonus: 1.5 }); return; }
     } else {
-      if (sk('deathwish') && h.rage >= RAGE_COST.deathwish + (has('bloodthirst') ? RAGE_COST.bloodthirst : 0) && !hasEff(h, 'deathwish') && pct(h) >= 0.4) { use(st, h, 'deathwish'); addEffect(h, { kind: 'deathwish', sec: secs('deathwish'), src: h.id, name: 'Жажда смерти', icon: '🔥' }); emit(st, { t: 'buff', tgt: h.id }); return; }
+      /* Жажда смерти (+20% урона) — раньше Кровожадности: запас ярости на неё не ждёт, иначе талант не срабатывает почти ни в одном бою. */
+      if (sk('deathwish') && !hasEff(h, 'deathwish') && pct(h) >= 0.4) { use(st, h, 'deathwish'); addEffect(h, { kind: 'deathwish', sec: secs('deathwish'), src: h.id, name: 'Жажда смерти', icon: '🔥' }); emit(st, { t: 'buff', tgt: h.id }); return; }
       if ((h.integratedArms || h.proto === 'arms') && has('sweeping') && multi && !h.sweepCharges && !h.cd.sweeping && !h.swingNow && h.rage >= ARMS_PROTO.sweeping.rage) { const S = ARMS_PROTO.sweeping; h.rage -= S.rage; h.lastRageSpent = S.rage; h.totalRageSpent = (h.totalRageSpent || 0) + S.rage; h.cd.sweeping = S.cd * ROUND_TURNS; h.sweepCharges = S.charges; h.sweepSec = S.secs + (h.inTurn ? h.clock || 0 : 0); spendGcd(h); emit(st, { t: 'skill', src: h.id, skill: 'sweeping', name: 'Размашистые удары', icon: '🌀' }); return; }
       const nwd = foes.filter(demoOff);
       if (nwd.length >= 2 && attackers.length >= 2 && pct(h) < 0.8 && spare('demoshout')) { use(st, h, 'demoshout'); nwd.forEach(demo); return; }

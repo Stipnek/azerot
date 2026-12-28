@@ -77,6 +77,13 @@ console.log('Last Stand once per dungeon run ok');
   B.setTestCap(0);
 }
 console.log('Toughness, Dual Wield Specialization and the main strike ok');
+{ // Death Wish does not wait for the rage of Bloodthirst
+  B.ENCOUNTERS.__dw = { name: 'dw', place: 'dw', type: 'solo', size: 1, level: 44, enemies: ['al_sentry', 'al_sentry'] };
+  const st = B.createBattle({ encounter: '__dw', level: 44, main: 'warrior', seed: 5, party: [{ cls: 'warrior', spec: 'fury', level: 44, main: true, outfit: 1, talents: plain(F.line(44)) }] }), h = st.heroes[0]; st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; e.atk = 0.01; });
+  let wish = false; for (let i = 0; i < 20 / B.TURN_SEC && !wish; i++) { h.hp = h.maxHp; h.rage = 15; h.cd.bloodrage = 99; wish = B.step(st).some(e => e.t === 'skill' && e.skill === 'deathwish'); }
+  assert.ok(h.skills.includes('bloodthirst') && wish, 'Death Wish at 15 rage');
+}
+console.log('Death Wish ok');
 { // Piercing Howl: an enemy running to a ranged ally comes a turn later
   B.ENCOUNTERS.__ph = { name: 'ph', place: 'ph', type: 'group', size: 3, level: 30, enemies: ['starvingDireWolf', 'starvingDireWolf', 'starvingDireWolf'] };
   let casts = 0; const F30 = plain(F.line(30)); assert.equal(F30.piercinghowl, 1);

@@ -59,9 +59,10 @@ ok('levelling (sim_tank.cjs pass): Protection alone in the green set of its leve
 });
 const crowd = (spec, foes, f, party) => { B.ENCOUNTERS.__tank.level = 24; B.ENCOUNTERS.__tank.enemies = Array(foes).fill('looter'); const st = B.createBattle({ encounter: '__tank', level: 24, main: 'warrior', seed: 5, party: green([{ cls: 'warrior', spec, level: 24, race: 'human' }].concat(party || [])) }), h = st.heroes[0], out = [];
   st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; e.atk = 0.01; }); for (let i = 0; i < 12 / B.TURN_SEC; i++) { h.rage = 100; if (f) f(st, h); for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id) out.push(x.skill); } B.ENCOUNTERS.__tank.enemies = ['looter', 'looter']; return out; };
-ok('Retaliation at once when three hit the warrior, no Intimidating Shout while it lasts; two attackers — below half health', () => {
+ok('Retaliation at once when three hit the lone warrior, no Intimidating Shout while it lasts; two attackers — below half health', () => {
   for (const spec of ['arms', 'fury', 'prot']) { const s = crowd(spec, 3, (st, h) => { h.hp = h.maxHp; }); assert.ok(s.includes('retaliation'), spec + ': ' + s); assert.ok(!s.includes('intimshout'), spec + ': ' + s);
     assert.ok(!crowd(spec, 2, (st, h) => { h.hp = h.maxHp; }).includes('retaliation'), spec + ' two, healthy'); assert.ok(crowd(spec, 2, (st, h) => { h.hp = Math.round(h.maxHp * 0.45); }).includes('retaliation'), spec + ' two, hurt'); }
+  assert.ok(!crowd('prot', 3, (st, h) => { h.hp = h.maxHp; }, [{ cls: 'priest', spec: 'holy', level: 24 }]).includes('retaliation'), 'a healthy tank in a party keeps it: the opening goes to threat');
 });
 ok('Protection alone hamstrings an enemy about to run for help; in a party it does not', () => {
   const near = (st, h) => { h.hp = h.maxHp; const e = st.enemies[0]; e.maxHp = 1e6; e.hp = Math.round(e.maxHp * (e.foe.cf.flee.hp + 2) / 100); };
