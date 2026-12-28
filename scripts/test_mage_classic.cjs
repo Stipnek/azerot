@@ -346,4 +346,13 @@ ok('a polymorphed enemy does not forbid Frost Nova: it freezes the attacker and 
   let nova = false; for (let i = 0; i < 6 * ROUND && !nova; i++) nova = B.step(st).some(x => x.t === 'skill' && x.skill === 'frostnova');
   assert.ok(nova, 'cast'); assert.ok(a.effects.some(f => f.kind === 'root'), 'the attacker is frozen'); assert.ok(b.effects.some(f => f.poly) && !b.effects.some(f => f.kind === 'root'), 'the sheep stays');
 });
+ok('in a party the tank takes three enemies first and only then comes Blizzard; four enemies or Improved Blizzard: at once', () => {
+  const run = (size, held, talent) => { const st = battle([mage(30, { spec: 'frost' }), { cls: 'warrior', spec: 'prot', level: 30, race: 'human' }], 3, Array(size).fill('riverpawRunt')), [h, tank] = st.heroes, seen = {};
+    st.heroes.concat(st.enemies).forEach(x => { x.hp = x.maxHp = 1e6; }); h.wt = Object.assign({}, h.wt, { impblizzard: talent || 0 });
+    for (let i = 0; (st.sec || 0) < 30 && i < 5000; i++) { h.mana = h.maxMana; st.enemies.forEach(e => { e.threat = { [h.id]: held ? 0 : 6e5, [tank.id]: 1e6 }; e.aggro = tank.id; });
+      B.step(st).forEach(x => { if (x.t === 'skill' && x.src === h.id) seen[x.skill] = (seen[x.skill] || 0) + 1; }); } return seen; };
+  const loose = run(3), held = run(3, true), four = run(4), slow = run(3, false, 3);
+  assert.ok(!loose.blizzard, 'the tank does not lead by half: ' + JSON.stringify(loose)); assert.ok(held.blizzard > 0, 'held: ' + JSON.stringify(held));
+  assert.ok(four.blizzard > 0, 'four: ' + JSON.stringify(four)); assert.ok(slow.blizzard > 0, 'Improved Blizzard: ' + JSON.stringify(slow));
+});
 console.log('mage classic passed: ' + n);

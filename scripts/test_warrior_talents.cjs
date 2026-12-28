@@ -84,6 +84,14 @@ console.log('Toughness, Dual Wield Specialization and the main strike ok');
   assert.ok(h.skills.includes('bloodthirst') && wish, 'Death Wish at 15 rage');
 }
 console.log('Death Wish ok');
+{ // Classic party rotation of Fury: Bloodthirst and Whirlwind on one target, no Rend; alone Rend stays and Whirlwind waits for a second enemy
+  B.ENCOUNTERS.__fp = { name: 'fp', place: 'fp', type: 'solo', size: 1, level: 44, enemies: ['al_sentry'] };
+  const run = mates => { const st = B.createBattle({ encounter: '__fp', level: 44, main: 'warrior', seed: 5, party: [{ cls: 'warrior', spec: 'fury', level: 44, main: true, outfit: 1, talents: plain(F.line(44)) }].concat(mates) }), h = st.heroes[0], seen = {}; st.heroes.concat(st.enemies).forEach(x => { x.hp = x.maxHp = 1e6; });
+    for (let i = 0; (st.sec || 0) < 60 && i < 5000; i++) { h.rage = 60; B.step(st).forEach(e => { if (e.t === 'skill' && e.src === h.id) seen[e.skill] = (seen[e.skill] || 0) + 1; }); } return seen; };
+  const party = run([{ cls: 'warrior', spec: 'prot', level: 44, outfit: 1 }]), alone = run([]);
+  assert.ok(party.whirlwind > 2 && party.bloodthirst > 2 && !party.rend, JSON.stringify(party)); assert.ok(!alone.whirlwind && alone.rend > 0, JSON.stringify(alone));
+}
+console.log('Fury party rotation ok');
 { // Piercing Howl: an enemy running to a ranged ally comes a turn later
   B.ENCOUNTERS.__ph = { name: 'ph', place: 'ph', type: 'group', size: 3, level: 30, enemies: ['starvingDireWolf', 'starvingDireWolf', 'starvingDireWolf'] };
   let casts = 0; const F30 = plain(F.line(30)); assert.equal(F30.piercinghowl, 1);

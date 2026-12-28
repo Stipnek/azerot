@@ -208,6 +208,7 @@
     if (sk('laststand') && !h.lastStandUsed && pct(h) < WARRIOR_LAST_STAND.below) { use(st, h, 'laststand'); lastStandOn(h, secs('laststand')); emit(st, { t: 'buff', tgt: h.id }); return; } /* ИИ: на том же пороге, что Глухая оборона */
     if (tank && sk('wall') && pct(h) < 0.4) { use(st, h, 'wall'); addEffect(h, { kind: 'wall', mult: 0.25, sec: secs('wall') + (T.impwall ? WARRIOR_WALL_IMP[T.impwall - 1] : 0), src: h.id, name: SKILLS.wall.name, icon: SKILLS.wall.icon }); return; }
     const party = alive(st.heroes).some(function (x) { return x !== h && !x.pet && !x.dummy; });
+    const furyParty = party && !tank && has('bloodthirst') && has('whirlwind'); /* ротация Classic в отряде: Кровожадность, Вихрь и по одной цели, без Кровопускания */
     /* Возмездие (20230): один против троих — сразу; в отряде — на крайний случай: раннее отнимает у танка удары, которыми он держит врагов. */
     if (sk('retaliation') && attackers.length >= (pct(h) < 0.5 ? 2 : party ? Infinity : 3)) { use(st, h, 'retaliation'); addEffect(h, { kind: 'retaliation', charges: WARRIOR_RETALIATION.charges, sec: secs('retaliation'), src: h.id, name: SKILLS.retaliation.name, icon: SKILLS.retaliation.icon }); emit(st, { t: 'buff', tgt: h.id }); return; }
     /* Устрашающий крик (5246): страх 8 с, до 5 врагов. */
@@ -290,7 +291,7 @@
       /* Смертельный удар (12294): лечение цели −50% на 10 с. Кровожадность (23881): следующие 5 ударов лечат по числу ранга, 8 с. */
       if (sk('mortal')) { use(st, h, 'mortal'); w('mortal', t, 1); if (hitOk && t.hp > 0) addEffect(t, { kind: 'healred', amt: WARRIOR_MORTAL_HEALRED, stacks: 1, sec: secs('mortal'), src: h.id, name: 'Смертельный удар', icon: '💀' }); return; }
       if (sk('bloodthirst')) { use(st, h, 'bloodthirst'); w('bloodthirst', t, 1); const bh = resourceRank('bloodthirst', h.level).heals; addEffect(h, { kind: 'btheal', charges: bh.hits, amt: CLASSIC.rankAmount(bh.amount, h.level), sec: secs('bloodthirst'), src: h.id, name: 'Кровожадность', icon: '🩸' }); return; }
-      if (multi && sk('whirlwind')) { ww(t, 0); return; }
+      if ((multi || furyParty) && sk('whirlwind')) { ww(t, 0); return; }
       if (pair && spare('cleave')) { cleave(t); return; } /* двое: второй удар оружием сильнее Удара грома; троих и больше Удар грома бьёт раньше */
       if (sk('thunder') && multi && h.rage >= rageCost(h, 'thunder') + bigRage) { thunder(t, 1); return; }
       if (sk('revenge')) { use(st, h, 'revenge'); w('revenge', t, 1); return; }
@@ -300,7 +301,7 @@
     if (notWeak.length >= 2 && (attackers.length || tank || foes.some(function (e) { const a = on(e); return a && !isTank(a); })) && spare('demoshout', tank ? 0 : 15)) { use(st, h, 'demoshout'); notWeak.forEach(demo); return; }
     if (multi && spare('cleave', 10)) { cleave(tank ? tankTarget(st, h) : t); return; }
     const rendOn = t.effects.some(function (f) { return f.bleed && f.name === 'Кровопускание'; });
-    if (!rendOn && !bleedImmune(t) && pct(t) > 0.5 && spare('rend', tank ? 10 : 0)) { use(st, h, 'rend'); rend(t); return; }
+    if (!rendOn && !furyParty && !bleedImmune(t) && pct(t) > 0.5 && spare('rend', tank ? 10 : 0)) { use(st, h, 'rend'); rend(t); return; }
     const sT = tank ? tankTarget(st, h) : t;
     if (sunderStacks(sT) < (tank ? 5 : 3) && (tank ? alive(st.heroes).some(function (x) { return x !== h && !x.pet && !x.dummy; }) : pct(sT) > 0.6) && spare('sunder', tank ? 0 : 25)) {
       sunder(sT); return;
