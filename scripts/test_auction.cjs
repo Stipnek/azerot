@@ -32,7 +32,7 @@ ok('prices: five, ten and twenty times the merchant, the first bid 60%, the hero
   assert.equal(A.buyPrice(items[858], 5), 630); assert.equal(at('#1eff00', 14), 70);
   for (const id of B.auctionGoods.gear) { const i = items[id], b = A.buyPrice(i, 1), x = { 2: 5, 3: 10, 4: 20 }[A.quality(i)] * i.price; assert.ok(Math.abs(b / x - 1) <= .05, i.name + ' ' + b + ' ' + x); assert.ok(A.pay(i, 1, 0) > i.price, 'more than the merchant pays'); }
 });
-ok('thousands of lots: 85, 14 and 1 per cent, every level at once (owner 2026-12-27) and a third of them near the hero, 70-80 at once, one to twelve hours', () => {
+ok('thousands of lots: 85, 14 and 1 per cent, every level at once (owner 2026-12-27) and a third of them near the hero, 70-80 at once, twenty minutes to four hours', () => {
   for (const level of [1, 16, 40, 60]) {
     const shop = S.at(level), s = A.start(level, NOW, shop), seen = new Map(), c = { 2: 0, 3: 0, 4: 0, use: 0 }, decades = new Set(); let near = 0;
     for (let k = 1; k <= 288 * (level === 40 ? 60 : 15); k++) { A.pass(s, NOW + k * A.STEP, shop); assert.ok(s.lots.length >= 70 && s.lots.length <= 80, s.lots.length); s.lots.forEach(l => { if (!seen.has(l.no)) seen.set(l.no, { l, left: l.end - s.tick }); }); }
@@ -54,8 +54,12 @@ ok('half of the gear near the hero is what the class can wear', () => {
   for (let k = 1; k <= 288 * 20; k++) { A.pass(s, NOW + k * A.STEP, plate); s.lots.forEach(l => { if (l.no > last && S.find(l.id).kind === 'gear') { all++; fit += S.find(l.id).armorType === 'mail'; } }); last = s.no; }
   const base = plate.pool.fit2.length / plate.pool[2].length; assert.ok(Math.abs(fit / all - (.5 + .5 * base)) < .05, fit / all);
 });
-ok('the words of Classic: 30 minutes, 2 and 8 hours', () => {
-  const left = m => A.time(NOW / A.STEP + m / 5, NOW); assert.deepEqual([0, 25, 30, 115, 120, 475, 480, 720].map(left), [0, 0, 1, 1, 2, 2, 3, 3]);
+ok('the words of Classic at three times its pace (owner 2026-12-28): 10 minutes, 40 minutes, 2 h 40 min; the longest lot is four hours', () => {
+  const left = m => A.time((NOW + m * 60000) / A.STEP, NOW); assert.deepEqual([0, 9, 10, 39, 40, 159, 160, 240].map(left), [0, 0, 1, 1, 2, 2, 3, 3]); assert.equal(144 * A.STEP, 4 * HOUR);
+  const h = hero(20, 5000); h.add(1455, 1); assert.equal((h.sell(1455, 1).end - h.a.tick) * A.STEP, 160 * 60000, 'the own item: 2 h 40 min');
+  // a save of the time when a tick was five minutes: every bid is settled once, the money adds up
+  const o = hero(20, 1e6, 9), mine = o.a.lots.slice(0, 5).filter(l => o.bid(l.no)), paid = 1e6 - o.money, now = o.a.tick; o.a.tick = now / 3; o.a.lots.forEach(l => { l.end += now / 3 - now; });
+  o.a = A.clean(copy(o.a), known); const news = o.pass(NOW); assert.equal(news.length, mine.length); assert.equal(A.held(o.a), 0); assert.equal(o.money, 1e6 - paid + news.filter(e => e.kind === 'outbid').reduce((s, e) => s + e.money, 0));
 });
 ok('a bid: the money goes at once, the step is 5%, the own bid is not raised, a bid as high as the buyout is a buyout', () => {
   const h = hero(20, 100000), l = h.a.lots.find(x => !x.bid && x.buy < 50000); assert.equal(A.next(l), l.first);
@@ -74,7 +78,7 @@ ok('rivals: the lower the bid and the better the item, the sooner; a lost bid co
   const low = rate(1455, .6), high = rate(1455, .9), b = rate(blue, .6), p = rate(purple, .6); console.log('  an hour as the highest bidder, outbid: green', low, 'at 90%', high, 'blue', b, 'purple', p);
   assert.ok(low > high * 2 && b > low * 1.5 && p > b, [low, high, b, p].join());
 });
-ok('the own item: sold for its price or given back in eight hours; blue sells better than green', () => {
+ok('the own item: sold for its price or given back in eight hours of the auction; blue sells better than green', () => {
   const shop = S.at(20), blue = B.auctionGoods.gear.find(id => A.quality(items[id]) === 3), share = (id, ask = 1) => { let sold = 0; for (let k = 0; k < 600; k++) { const s = { seed: k, tick: 1000, no: 0, lots: [], sales: [], log: [] }, l = A.sell(s, id, 1, shop, ask); assert.equal(l.pay, A.pay(items[id], 1, ask));
     const news = A.pass(s, 1096 * A.STEP, shop); assert.equal(news.length, 1); assert.equal(s.sales.length, 0); if (news[0].kind === 'sold') { sold++; assert.equal(news[0].money, l.pay + l.dep); } else { assert.equal(news[0].kind, 'back'); assert.equal(news[0].money, 0); } } return sold / 600; };
   const g = share(1455), b = share(blue); const low = share(1455, 0), high = share(1455, 2); console.log('  a cheaper green', low, 'a dearer one', high); assert.ok(low > .88 && low < .96 && high > .27 && high < .39);
