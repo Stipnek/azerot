@@ -147,6 +147,7 @@
   "1097": {"name": "The Hushed Bank", "nameRu": "Затихший берег", "zone": 10, "level": 19},
   "1098": {"name": "Manor Mistmantle", "nameRu": "Поместье Мистмантла", "zone": 10, "level": 30},
   "1357": {"name": "Gallows' Corner", "nameRu": "Перекресток Висельников", "zone": 36, "level": 36},
+  "1519": {"name": "Stormwind City", "nameRu": "Штормград", "zone": 0, "level": 10},
   "1678": {"name": "Sofera's Naze", "nameRu": "Возвышенность Соферы", "zone": 36, "level": 33},
   "1679": {"name": "Corrahn's Dagger", "nameRu": "Уступ Коррана", "zone": 36, "level": 33},
   "1682": {"name": "Dandred's Fold", "nameRu": "Овчарня Дандреда", "zone": 36, "level": 39},

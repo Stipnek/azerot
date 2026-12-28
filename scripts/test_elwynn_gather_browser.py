@@ -72,14 +72,14 @@ try:
                     page.reload(wait_until='load'); enter(page)
                     # 1. registry and blocking before acceptance
                     T(page, 't.prepare(0,0);')
-                    i0 = info(page); assert i0['count'] == 1 and i0['nodes'] == [] and '4 связки' in i0['text'], i0
+                    i0 = info(page); assert i0['count'] == 1 and i0['nodes'] == [] and '8 связок' in i0['text'], i0
                     T(page, 't.click(0);'); assert info(page)['have'] == 0 and not info(page)['busy']
                     # 2. accept through the quest action (travel to Eastvale), nodes appear
                     T(page, 't.go();'); settle(page)
                     i1 = info(page); assert i1['state'] == 1 and i1['at'] == 'goldshire' or i1['state'] == 1, i1
                     if info(page)['at'] != 'eastvale': T(page, 't.go();'); settle(page)  # on the spot the button already gathers
-                    i1 = info(page); assert i1['at'] == 'eastvale' and len(i1['nodes']) == 4, i1
-                    assert page.locator('#map [data-az-gather]').count() == 4
+                    i1 = info(page); assert i1['at'] == 'eastvale' and len(i1['nodes']) == 8, i1
+                    assert page.locator('#map [data-az-gather]').count() == 8
                     page.locator('#map').screenshot(path=str(OUT / (name + '-nodes.png')))
                     box = page.locator('#map').bounding_box()
                     for b in page.locator('#map [data-az-gather]').all():
@@ -91,7 +91,7 @@ try:
                     page.locator('.az-gather-bar').wait_for(state='attached')
                     page.wait_for_timeout(900); page.locator('#map').screenshot(path=str(OUT / (name + '-gathering.png')))
                     settle(page)
-                    i2 = info(page); assert i2['have'] == 1 and first not in i2['nodes'] and len(i2['nodes']) == 3, i2
+                    i2 = info(page); assert i2['have'] == 1 and first not in i2['nodes'] and len(i2['nodes']) == 7, i2
                     assert T(page, 'return t.saved();')['items'].get('quest:ef_bundle:wood') == 1
                     # 4. cancel gives nothing and keeps the node
                     n = i2['nodes'][0]
@@ -120,15 +120,15 @@ try:
                     T(page, 't.breakSave(true); t.click(%d);' % n); settle(page)
                     T(page, 't.breakSave(false);')
                     assert info(page)['have'] == 1, 'failed save must not count'
-                    # 7. 3/4 cannot be handed in; 4/4 can, once, taking 4 bundles
-                    gather(page, info(page)['nodes'][0]); gather(page, info(page)['nodes'][0])
-                    i8 = info(page); assert i8['have'] == 3 and i8['state'] == 1, i8
+                    # 7. 7/8 cannot be handed in; 8/8 can, once, taking 8 bundles
+                    for _ in range(6): gather(page, info(page)['nodes'][0])
+                    i8 = info(page); assert i8['have'] == 7 and i8['state'] == 1, i8
                     before = T(page, 'return t.rewards();')
                     T(page, 't.turnNow();'); assert info(page)['state'] == 1 and T(page, 'return t.rewards();') == before
                     gather(page, info(page)['nodes'][0])
-                    i9 = info(page); assert i9['have'] == 4 and i9['state'] == 2 and i9['nodes'] == [], i9
+                    i9 = info(page); assert i9['have'] == 8 and i9['state'] == 2 and i9['nodes'] == [], i9
                     page.reload(wait_until='load'); enter(page)
-                    assert info(page)['have'] == 4 and info(page)['state'] == 2, 'progress survives reload'
+                    assert info(page)['have'] == 8 and info(page)['state'] == 2, 'progress survives reload'
                     page.screenshot(path=str(OUT / (name + '-ready.png')))
                     T(page, 't.turn();'); settle(page)
                     page.wait_for_function('()=>window.__gatherTest.info().state===3', timeout=20000)
@@ -139,7 +139,7 @@ try:
                     page.reload(wait_until='load'); enter(page)
                     assert info(page)['state'] == 3 and T(page, 'return t.saved();')['items'].get('quest:ef_bundle:wood') is None
                     assert not errors, errors
-                    checks.append({'viewport': name, 'passed': ['single registry entry, 4 of 8', 'blocked before acceptance', 'travel then markers', 'one item per completed bar', 'parallel tap ignored', 'cancel gives nothing', 'attack interrupts without item', 'pending attack survives reload without reroll', 'loss keeps fight, win frees node without item', 'save failure counts nothing', '3/4 hand-in refused', '4/4 survives reload', 'hand-in takes 4 once', 'no duplicate reward']})
+                    checks.append({'viewport': name, 'passed': ['single registry entry, all 8 of Classic', 'blocked before acceptance', 'travel then markers', 'one item per completed bar', 'parallel tap ignored', 'cancel gives nothing', 'attack interrupts without item', 'pending attack survives reload without reroll', 'loss keeps fight, win frees node without item', 'save failure counts nothing', '7/8 hand-in refused', '8/8 survives reload', 'hand-in takes 8 once', 'no duplicate reward']})
                 finally:
                     context.close()
         finally:
