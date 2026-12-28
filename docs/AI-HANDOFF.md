@@ -4,6 +4,12 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## State (2026-12-28)
 
+- **Repair of the finished zones by the Classic database, 2026-12-28** (the owner: «можешь приступать»; branch `claude/beautiful-edison-tmjong`, not merged). [Report, lists, order of PRs](evidence/zone-audit-2026-12-28/README.md); decisions are in the PLAN journal. One zone is one PR.
+  - PR 1, Westfall: quest givers and fights stand where the database has them; new places `alexston` (area 219) and `wf_nshore`; the place `beach` is «Прииск на Золотом Берегу» (area 113); roads traced along the Classic road; `wf_blanchy` takes 8.
+  - Next: Redridge (Classic places of the fights, Keeshan, Martie, collect or kill in 122, 124, 126, 169, roads), then the list of the report.
+  - `audit.py` beside the report compares every zone file with the database; it needs the VMaNGOS dump and client tables (the head of the file and the report).
+  - A gather node may lie far from its place (`dx`, `dy`): Sanders' chest is on the island, 20% west of `wf_nshore`.
+  - One rule for group quests in all zones: [quests/README.md](quests/README.md). It is written down, not yet applied: its own PR.
 - **Night of 2026-12-26: the fixes after the playthrough.** #235 to #248 are merged. Rare enemies, death (the spirit's run) and gryphons go in as one PR, #253, approved by the owner on the morning of 2026-12-26; #249–#251 are closed in its favour. Missing client files (death music, flight prices, icons, Russian spell names): [client-files-wanted.md](client-files-wanted.md), for a chat with access. What each does: [PLAN.md](PLAN.md), «Сейчас»; tasks and rules: [next-work.md](evidence/playthrough-2026-12-25/next-work.md).
   - The owner's measure for every choice: content and numbers as in Classic, convenience as in the best phone game of 2026.
   - That night the owner allowed merging own green PRs, new look included («Я тебе доверяю, все вливай»). It is not a standing permission: ask again.

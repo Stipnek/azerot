@@ -45,8 +45,8 @@ saved = {'chars':[hero],'cur':hero['id'],'hardcoreTold':True,'compAll':False,'al
 server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=page_dir(html, pictures_inline=True)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256&ambush=1'  # заставка входа в мир и бои на тестовой скорости (script-06/230)
-CASES = [('ef_milly2', 'elwynn', 'abbey', 'винограда', 0), ('wf_blanchy', 'westfall', 'sentinel', 'овса', 0),
-         ('wt_past', 'wetlands_route', 'wt_dig', 'обломк', 330000)]  # Wetlands 299: level 25+
+CASES = [('ef_milly2', 'elwynn', 'abbey', 'винограда', 0, 4), ('wf_blanchy', 'westfall', 'sentinel', 'овса', 0, 8),
+         ('wt_past', 'wetlands_route', 'wt_dig', 'обломк', 330000, 4)]  # Wetlands 299: level 25+
 checks = []
 def T(page, expr):
     return page.evaluate('()=>{const t=window.__qg;'+expr+'}')
@@ -66,17 +66,17 @@ try:
             page.goto(url, wait_until='load', timeout=90000)
             page.evaluate('(d)=>localStorage.setItem(d.key,d.value)', {'key':KEY,'value':json.dumps(saved,ensure_ascii=False)})
             page.reload(wait_until='load'); enter(page)
-            for k, zone, at, word, xp in CASES:
+            for k, zone, at, word, xp, need in CASES:
                 I = lambda: T(page, 'return t.info(%s);' % json.dumps(k))
                 T(page, 't.prepare(%s,0,%s,%s,%d);' % (json.dumps(k), json.dumps(zone), json.dumps(at), xp))
-                i0 = I(); assert i0['nodes'] == [] and i0['count'] == 4 and '4' in i0['text'] and word in i0['text'], i0
+                i0 = I(); assert i0['nodes'] == [] and i0['count'] == need and str(need) in i0['text'] and word in i0['text'], i0
                 assert i0['item'] in i0['bag'], ('quest item known to the save cleaner', i0)
                 T(page, 't.go(%s);' % json.dumps(k)); settle(page, k)
                 assert I()['state'] == 1, T(page, 'return t.why(%s);' % json.dumps(k))
                 if I()['at'] not in I()['places']: T(page, 't.go(%s);' % json.dumps(k)); settle(page, k)  # on the spot the button already gathers
-                i1 = I(); assert len(i1['nodes']) == 4 and i1['at'] in i1['places'], i1
+                i1 = I(); assert len(i1['nodes']) == need and i1['at'] in i1['places'], i1
                 btn = page.locator('#map [data-az-gk="%s"]' % k)
-                assert btn.count() == 4, btn.count()
+                assert btn.count() == need, btn.count()
                 assert 'data:image/jpeg;base64,' in (btn.first.get_attribute('style') or ''), 'item icon is embedded'
                 page.locator('#map').screenshot(path=str(OUT / (k + '-nodes.png')))
                 # attack on the first node: no item, fight, win frees the node
@@ -86,20 +86,20 @@ try:
                 assert I()['have'] == 0 and I()['pending'] == n
                 T(page, 't.endBattle(true); t.roll(0.99);')
                 assert I()['pending'] == -1 and I()['have'] == 0
-                # gather four, travelling between places when the node is elsewhere
-                for _ in range(12):
-                    if I()['have'] >= 4:
+                # gather all, travelling between places when the node is elsewhere
+                for _ in range(3 * need):
+                    if I()['have'] >= need:
                         break
                     T(page, 't.click(%d,%s);' % (I()['nodes'][0], json.dumps(k))); settle(page, k)
-                i2 = I(); assert i2['have'] == 4 and i2['state'] == 2 and i2['nodes'] == [], i2
+                i2 = I(); assert i2['have'] == need and i2['state'] == 2 and i2['nodes'] == [], i2
                 page.reload(wait_until='load'); enter(page)
-                assert I()['have'] == 4 and I()['state'] == 2, ('items survive the save cleaner on reload', I())
+                assert I()['have'] == need and I()['state'] == 2, ('items survive the save cleaner on reload', I())
                 xp0 = T(page, 'return t.xp();')
                 T(page, 't.turn(%s);' % json.dumps(k)); settle(page, k)
                 page.wait_for_function('(k)=>window.__qg.info(k).state===3', arg=k, timeout=20000)
                 assert I()['have'] == 0 and T(page, 'return t.xp();') > xp0
                 assert T(page, 'return t.saved(%s);' % json.dumps(k))['items'].get(i0['item']) is None
-                checks.append({'quest': k, 'passed': ['4 of 8, item known to save cleaner', 'accept then travel then markers', 'item icon embedded', 'attack interrupts without item, win frees node', 'four gathered across places', 'items survive reload', 'hand-in takes items, gives XP']})
+                checks.append({'quest': k, 'passed': ['%d items, known to save cleaner' % need, 'accept then travel then markers', 'item icon embedded', 'attack interrupts without item, win frees node', 'all gathered across places', 'items survive reload', 'hand-in takes items, gives XP']})
             assert not errors, errors
             context.close()
         finally:

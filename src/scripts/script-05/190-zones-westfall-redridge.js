@@ -1,7 +1,7 @@
   /* ---------- Западный край и Красногорье: враги и квесты уровней 9–17 ---------- */
   Object.assign(ENEMIES, {
-    youngGoretusk: { name: 'Молодой кровоклык', icon: '🐗', hp: 370, atk: 50, armor: 0.12 },
-    fleshripper: { name: 'Потрошитель плоти', icon: '🦅', hp: 290, atk: 56, armor: 0.0 },
+    youngGoretusk: { name: 'Молодой жутевепрь', icon: '🐗', hp: 370, atk: 50, armor: 0.12 },
+    fleshripper: { name: 'Шкуродер', icon: '🦅', hp: 290, atk: 56, armor: 0.0 },
     harvester: { name: 'Дозорный полей', icon: '🤖', hp: 480, atk: 46, armor: 0.30 },
     looter: { name: 'Мошенник из Братства Справедливости', icon: '🥷', hp: 350, atk: 56, armor: 0.12 },
     pillager: { name: 'Погромщик из Братства Справедливости', icon: '🗡️', hp: 480, atk: 66, armor: 0.18 },
