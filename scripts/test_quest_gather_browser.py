@@ -73,14 +73,14 @@ try:
                 assert i0['item'] in i0['bag'], ('quest item known to the save cleaner', i0)
                 T(page, 't.go(%s);' % json.dumps(k)); settle(page, k)
                 assert I()['state'] == 1, T(page, 'return t.why(%s);' % json.dumps(k))
-                T(page, 't.go(%s);' % json.dumps(k)); settle(page, k)
+                if I()['at'] not in I()['places']: T(page, 't.go(%s);' % json.dumps(k)); settle(page, k)  # on the spot the button already gathers
                 i1 = I(); assert len(i1['nodes']) == 4 and i1['at'] in i1['places'], i1
                 btn = page.locator('#map [data-az-gk="%s"]' % k)
                 assert btn.count() == 4, btn.count()
                 assert 'data:image/jpeg;base64,' in (btn.first.get_attribute('style') or ''), 'item icon is embedded'
                 page.locator('#map').screenshot(path=str(OUT / (k + '-nodes.png')))
                 # attack on the first node: no item, fight, win frees the node
-                n = i1['nodes'][0]
+                n = next(x for x in i1['nodes'] if i1['places'][x] == i1['at'])
                 T(page, 't.roll(0); t.click(%d,%s);' % (n, json.dumps(k)))
                 page.wait_for_function('(k)=>window.__qg.info(k).battle', arg=k, timeout=20000)
                 assert I()['have'] == 0 and I()['pending'] == n

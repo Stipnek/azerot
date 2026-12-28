@@ -77,7 +77,7 @@ try:
                     # 2. accept through the quest action (travel to Eastvale), nodes appear
                     T(page, 't.go();'); settle(page)
                     i1 = info(page); assert i1['state'] == 1 and i1['at'] == 'goldshire' or i1['state'] == 1, i1
-                    T(page, 't.go();'); settle(page)
+                    if info(page)['at'] != 'eastvale': T(page, 't.go();'); settle(page)  # on the spot the button already gathers
                     i1 = info(page); assert i1['at'] == 'eastvale' and len(i1['nodes']) == 4, i1
                     assert page.locator('#map [data-az-gather]').count() == 4
                     page.locator('#map').screenshot(path=str(OUT / (name + '-nodes.png')))
