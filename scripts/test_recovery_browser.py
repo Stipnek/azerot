@@ -18,6 +18,7 @@ SEED = "(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);Object.keys(h.tav.coll).
 # Real fights remember what they started with; the hero ends the fight at the given share of health. The same fight every run: a wounded hero may lose by chance; the test is about the meals, so Hogger stands alone (his gnolls flee and bring help).
 OBS = "(hp)=>{const o=Battle.createBattle;window.__starts=[];Battle.createBattle=function(a){const s=o.call(this,Object.assign({seed:7},a));if(a.encounter!=='test'){window.__starts.push({carry:a.carry||null,hp:s.heroes[0].hp/s.heroes[0].maxHp});s.enemies.splice(1);s.enemies[0].hp=1;if(hp)s.heroes.forEach(h=>{h.hp=Math.min(h.hp,h.maxHp*hp)})}return s}}"
 MATE = {'g1': {'cls': 'priest', 'n': 'Тиранда', 'sp': 'holy', 'br': 2, 'r': 2, 'k': 1, 'race': 'nightelf', 't': 1}}
+ALONE = 'ef_bounty'
 def hero(**more):
     return dict({'id': 'rec-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 12, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {'me': 'arms'}, 'items': {}, 'gear': {}, 'money': 0,
                  'q': {'hogger': 1}, 'zone': 'elwynn', 'at': 'fedge', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}, **more)
@@ -29,8 +30,8 @@ with sync_playwright() as p:
     def enter(h=None, who=None, hp=None):
         if h: pg.evaluate(SEED, {'h': h, 'k': KEY, 'who': who})
         pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav').wait_for(state='visible'); pg.evaluate(OBS, hp)
-    def fight():
-        pick_quest(pg, 'hogger'); pg.locator('#q-fight').click()
+    def fight(quest='hogger'):
+        pick_quest(pg, quest); pg.locator('#q-fight').click()
         pg.wait_for_function("()=>window.__starts.length", timeout=30000)
     def over():
         pg.locator('#result').wait_for(state='visible', timeout=60000); return pg.locator('#result').inner_text()
@@ -59,6 +60,13 @@ with sync_playwright() as p:
     pg.locator('#result .mend-row').wait_for(); row = pg.locator('#result .mend-row').inner_text(); assert ': Малое исцеление' in row or ': Исцеление' in row, row; pg.locator('#result .mend-row', has_text='→ Проверка').wait_for(timeout=60000); assert 'Из сумки' not in text, text
     pg.wait_for_timeout(700); pg.screenshot(path=str(OUT / 'healer.png')); low = saved(); assert low['items']['4541'] == 6, low['items']
     pg.wait_for_function("()=>{const t=document.querySelector('#result .vit-row .vit-hp').textContent.split(' / ');return +t[0]>=+t[1]}", timeout=60000)
+    # a solo task: the priest of the party was not there — not in the results, no cast from him, also on the map and after a reload (owner 2026-12-28)
+    enter(hero(items={'4541': 6}, meals=[4541, 0], starterMeals=1, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}, q={ALONE: 1}), {'me': {'hp': 1, 'mana': 1}, 'g1': {'hp': 1, 'mana': 0.5}}, hp=0.3); fight(ALONE); text = over(); s = saved()
+    assert s['vitals']['solo'] is True and 'Тиранда' not in text and pg.locator('#result .vit-row').count() == 1 and pg.locator('#result .mend').count() == 0, (text, s['vitals'])
+    assert s['items']['4541'] == 5, s['items']; pg.wait_for_timeout(700); pg.screenshot(path=str(OUT / 'alone.png')); pg.locator('#back').click(); pg.wait_for_timeout(2500); assert pg.locator('#w-head .mend-row').count() == 0
+    enter(); pg.wait_for_timeout(2500); assert saved()['vitals']['solo'] is True and pg.locator('#w-head .mend-row').count() == 0
+    # a group task after it: the whole party helps again
+    enter(hero(items={'4541': 6}, meals=[4541, 0], starterMeals=1, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}, vitals={'at': 1, 'solo': True, 'who': {}}), hp=0.3); fight(); over(); pg.locator('#result .mend-row').wait_for(); assert 'solo' not in saved()['vitals']
     # a druid in the bear form heals himself on the map: the bar in place of the experience; walking stops it
     bear = hero(cls='druid', race='nelf', specs={'me': 'bear'}, talentsV=2, level=12, items={}, starterMeals=1); enter(bear, {'me': {'hp': 0.25, 'mana': 1}})
     pg.locator('#w-head .mend-row').wait_for(); assert 'Целительное прикосновение' in pg.locator('#w-head .mend').inner_text() and '→' not in pg.locator('#w-head .mend').inner_text(), pg.locator('#w-head .mend').inner_text()
