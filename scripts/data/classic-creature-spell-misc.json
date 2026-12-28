@@ -1,6 +1,6 @@
 {
  "source": "VMaNGOS spell_template (https://github.com/vmangos/core 6ac8a74, world dump and migrations as in scripts/data/vmangos-creature-ai.json), the row of the highest build up to 5875; cast time, duration and range by their index and Russian names from the Classic Era client 1.15.9.71313 tables (https://wago.tools/db2/<table>/csv?build=1.15.9.71313: SpellCastTimes, SpellDuration, SpellRange, SpellRadius, SpellName ruRU)",
- "retrieved": "2026-12-26",
+ "retrieved": "2026-12-28",
  "spells": {
   "53": {
    "name": "Backstab",
@@ -344,6 +344,50 @@
      "misc": 0,
      "targets": [
       1,
+      0
+     ]
+    }
+   ]
+  },
+  "700": {
+   "name": "Sleep",
+   "nameRu": "Сон",
+   "castMs": 1500,
+   "durationMs": 20000,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 32,
+   "attributes0": 1074855936,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 10,
+   "defense": 1,
+   "mana": 60,
+   "powerType": 0,
+   "levels": [
+    8,
+    8,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "wakes": true,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 12,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
       0
      ]
     }
@@ -781,6 +825,63 @@
     }
    ]
   },
+  "1767": {
+   "name": "Kick",
+   "nameRu": "Пинок",
+   "castMs": 0,
+   "durationMs": 5000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 327696,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 2,
+   "mana": 25,
+   "powerType": 3,
+   "levels": [
+    26,
+    26,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 29,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 68,
+     "aura": 0,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
   "1768": {
    "name": "Kick",
    "nameRu": "Пинок",
@@ -1138,6 +1239,49 @@
     }
    ]
   },
+  "2602": {
+   "name": "Fire Shield IV",
+   "nameRu": "Огненный щит IV",
+   "castMs": 1000,
+   "durationMs": 15000,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 4,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    40,
+    40,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 23,
+     "bp": 19,
+     "die": 1,
+     "perLevel": 0.6,
+     "period": 3000,
+     "trigger": 3055,
+     "misc": 0,
+     "targets": [
+      21,
+      0
+     ]
+    }
+   ]
+  },
   "2941": {
    "name": "Immolate",
    "nameRu": "Жертвенный огонь",
@@ -1285,6 +1429,50 @@
      "bp": 14,
      "die": 1,
      "perLevel": 0.1,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      15
+     ],
+     "radius": 5.0
+    }
+   ]
+  },
+  "3055": {
+   "name": "Fire Shield Effect IV",
+   "nameRu": "Эффект Огненного щита IV",
+   "castMs": 0,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 4,
+   "attributes0": 262144,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    24,
+    24,
+    37
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 49,
+     "die": 1,
+     "perLevel": 0.5,
      "period": 0,
      "trigger": 0,
      "misc": 0,
@@ -3399,6 +3587,93 @@
     }
    ]
   },
+  "4937": {
+   "name": "Summon Prismatic Exiles",
+   "nameRu": "Призыв радужных изгнанников",
+   "castMs": 0,
+   "durationMs": 300000,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    0,
+    0,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 42,
+     "aura": 0,
+     "bp": 4,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 2887,
+     "targets": [
+      32,
+      0
+     ]
+    }
+   ]
+  },
+  "4938": {
+   "name": "Myzrael Earthquake",
+   "nameRu": "Землетрясение Мизраэли",
+   "castMs": 0,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 262160,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    45,
+    45,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 58,
+     "aura": 0,
+     "bp": 92,
+     "die": 15,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      15
+     ],
+     "radius": 8.0
+    }
+   ]
+  },
   "4955": {
    "name": "Fist of Stone",
    "nameRu": "Каменный кулак",
@@ -4728,6 +5003,49 @@
     }
    ]
   },
+  "6066": {
+   "name": "Power Word: Shield",
+   "nameRu": "Слово силы: Щит",
+   "castMs": 0,
+   "durationMs": 30000,
+   "range": [
+    0.0,
+    40.0
+   ],
+   "schoolMask": 2,
+   "attributes0": 327680,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 19,
+   "defense": 1,
+   "mana": 250,
+   "powerType": 0,
+   "levels": [
+    36,
+    36,
+    41
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 69,
+     "bp": 380,
+     "die": 1,
+     "perLevel": 2.6,
+     "period": 0,
+     "trigger": 0,
+     "misc": 127,
+     "targets": [
+      57,
+      0
+     ]
+    }
+   ]
+  },
   "6074": {
    "name": "Renew",
    "nameRu": "Обновление",
@@ -4759,6 +5077,49 @@
      "effect": 6,
      "aura": 8,
      "bp": 19,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 3000,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      21,
+      0
+     ]
+    }
+   ]
+  },
+  "6077": {
+   "name": "Renew",
+   "nameRu": "Обновление",
+   "castMs": 0,
+   "durationMs": 15000,
+   "range": [
+    0.0,
+    40.0
+   ],
+   "schoolMask": 2,
+   "attributes0": 65536,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 170,
+   "powerType": 0,
+   "levels": [
+    32,
+    32,
+    37
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 8,
+     "bp": 62,
      "die": 1,
      "perLevel": 0.0,
      "period": 3000,
@@ -7581,6 +7942,49 @@
     }
    ]
   },
+  "8005": {
+   "name": "Healing Wave",
+   "nameRu": "Волна исцеления",
+   "castMs": 3000,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    40.0
+   ],
+   "schoolMask": 8,
+   "attributes0": 65536,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 340,
+   "powerType": 0,
+   "levels": [
+    40,
+    40,
+    45
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 10,
+     "aura": 0,
+     "bp": 739,
+     "die": 115,
+     "perLevel": 3.9,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      45,
+      0
+     ]
+    }
+   ]
+  },
   "8014": {
    "name": "Tetanus",
    "nameRu": "Столбняк",
@@ -8862,6 +9266,50 @@
     }
    ]
   },
+  "8873": {
+   "name": "Flame Breath",
+   "nameRu": "Пламенное дыхание",
+   "castMs": 1700,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 4,
+   "attributes0": 65536,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    1,
+    1,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 4,
+     "die": 1,
+     "perLevel": 5.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      24,
+      0
+     ],
+     "radius": 8.0
+    }
+   ]
+  },
   "8909": {
    "name": "Unholy Shield",
    "nameRu": "Щит нечестивости",
@@ -9222,6 +9670,92 @@
     }
    ]
   },
+  "9482": {
+   "name": "Amplify Flames",
+   "nameRu": "Усиленное пламя",
+   "castMs": 1000,
+   "durationMs": 30000,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 4,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    35,
+    35,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 14,
+     "bp": 99,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 4,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
+  "9483": {
+   "name": "Boulder",
+   "nameRu": "Валун",
+   "castMs": 2000,
+   "durationMs": 0,
+   "range": [
+    5.0,
+    30.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 4784144,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 3,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    20,
+    20,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 42,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
   "9532": {
    "name": "Lightning Bolt",
    "nameRu": "Молния",
@@ -9258,6 +9792,178 @@
      "period": 0,
      "trigger": 0,
      "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
+  "9552": {
+   "name": "Searing Flames",
+   "nameRu": "Жгучее пламя",
+   "castMs": 2000,
+   "durationMs": 9000,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 4,
+   "attributes0": 65536,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 9,
+   "defense": 1,
+   "mana": 185,
+   "powerType": 0,
+   "levels": [
+    34,
+    34,
+    39
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 3,
+     "bp": 9,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 3000,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 115,
+     "die": 1,
+     "perLevel": 2.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 6,
+     "aura": 27,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
+  "9573": {
+   "name": "Flame Breath",
+   "nameRu": "Пламенное дыхание",
+   "castMs": 2000,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 4,
+   "attributes0": 65536,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    1,
+    1,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 9,
+     "die": 1,
+     "perLevel": 10.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      24,
+      0
+     ],
+     "radius": 8.0
+    }
+   ]
+  },
+  "9574": {
+   "name": "Flame Buffet",
+   "nameRu": "Удар пламенем",
+   "castMs": 2200,
+   "durationMs": 45000,
+   "range": [
+    0.0,
+    20.0
+   ],
+   "schoolMask": 4,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    19,
+    19,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 5,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 27,
+     "die": 5,
+     "perLevel": 1.5,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 6,
+     "aura": 14,
+     "bp": 29,
+     "die": 1,
+     "perLevel": 1.5,
+     "period": 0,
+     "trigger": 0,
+     "misc": 4,
      "targets": [
       6,
       0
@@ -9446,6 +10152,49 @@
      "misc": 0,
      "targets": [
       6,
+      0
+     ]
+    }
+   ]
+  },
+  "10388": {
+   "name": "Summon Prismatic Exile",
+   "nameRu": "Призыв радужного изгнанника",
+   "castMs": 0,
+   "durationMs": 60000,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    0,
+    0,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 42,
+     "aura": 0,
+     "bp": 0,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 2887,
+     "targets": [
+      32,
       0
      ]
     }
@@ -9865,6 +10614,50 @@
       6,
       0
      ]
+    }
+   ]
+  },
+  "11970": {
+   "name": "Fire Nova",
+   "nameRu": "Кольцо огня",
+   "castMs": 0,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 4,
+   "attributes0": 589824,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    20,
+    20,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 99,
+     "die": 13,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      15
+     ],
+     "radius": 10.0
     }
    ]
   },
@@ -10326,6 +11119,49 @@
     }
    ]
   },
+  "12550": {
+   "name": "Lightning Shield",
+   "nameRu": "Щит молний",
+   "castMs": 0,
+   "durationMs": 600000,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 8,
+   "attributes0": 33882112,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 5,
+   "powerType": 0,
+   "levels": [
+    1,
+    1,
+    0
+   ],
+   "procChance": 50,
+   "procCharges": 3,
+   "procMask": 139944,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 43,
+     "bp": 1,
+     "die": 1,
+     "perLevel": 2.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
   "12555": {
    "name": "Pummel",
    "nameRu": "Зуботычина",
@@ -10421,6 +11257,63 @@
      "misc": 8996,
      "targets": [
       32,
+      0
+     ]
+    }
+   ]
+  },
+  "13281": {
+   "name": "Earth Shock",
+   "nameRu": "Земной шок",
+   "castMs": 0,
+   "durationMs": 2000,
+   "range": [
+    0.0,
+    20.0
+   ],
+   "schoolMask": 8,
+   "attributes0": 851968,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 130,
+   "powerType": 0,
+   "levels": [
+    20,
+    20,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 109,
+     "die": 11,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 68,
+     "aura": 0,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
       0
      ]
     }
@@ -11473,6 +12366,49 @@
     40.0
    ],
    "schoolMask": 8,
+   "attributes0": 589824,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 90,
+   "powerType": 0,
+   "levels": [
+    20,
+    20,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 89,
+     "die": 31,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
+  "20825": {
+   "name": "Shadow Bolt",
+   "nameRu": "Стрела Тьмы",
+   "castMs": 3000,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    40.0
+   ],
+   "schoolMask": 32,
    "attributes0": 589824,
    "behind": false,
    "dispel": 0,

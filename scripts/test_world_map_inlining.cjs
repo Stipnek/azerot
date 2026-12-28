@@ -24,6 +24,7 @@ const files = [
   'arathi.png',
   'stranglethorn.png',
   'dun-morogh.png',
+  'badlands.png',
   'eastern-kingdoms.png'
 ];
 for (let i = 0; i < files.length; i++) {

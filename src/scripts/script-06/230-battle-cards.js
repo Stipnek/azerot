@@ -61,7 +61,7 @@
       case 'fstance': return [[f.dealt, 'наносит'], [f.taken, 'получает']].filter(function (x) { return x[0] !== 1; }).map(function (x) { return x[1] + ' на ' + pc(Math.abs(x[0] - 1)) + (x[0] > 1 ? ' больше' : ' меньше') + ' урона'; }).join(', ');
       case 'fopener': return 'первый удар сильнее на ' + pc(f.amt || 0);
       case 'dmgup': return 'каждый удар сильнее на ' + Math.round(f.amt || 0); /* умения врагов Classic (script-05/165) */
-      case 'takenflat': return 'каждый физический удар по цели сильнее на ' + Math.round(f.amt || 0);
+      case 'takenflat': return (f.school ? 'каждое заклинание по цели (' + B.creatureSchools.SCHOOLS[f.school].toLowerCase() + ')' : 'каждый физический удар по цели') + ' сильнее на ' + Math.round(f.amt || 0);
       case 'apflat': return 'сила атаки ' + Math.round(f.amt || 0);
       case 'fresist': return 'сопротивление +' + Math.round(f.amt || 0);
       case 'statloss': return ({ str: 'сила', agi: 'ловкость', sta: 'выносливость', int: 'интеллект', spi: 'дух', all: 'все характеристики' })[f.stat] + ' −' + (f.pct ? pc(f.pct) : Math.round(f.amt || 0));

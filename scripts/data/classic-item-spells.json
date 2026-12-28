@@ -5,7 +5,7 @@
   "dump": {"repo":"https://github.com/brotalnia/database","commit":"fc4af48","file":"world_full_14_june_2021.7z","sha256":"56040a3edecd9a9dabe328ba368f609933a2501a3ecabe68080892266f8c4212"},
   "effects": ["effect","aura","base points","die sides","amplitude, ms","misc value","triggered spell"],
   "patch": 10,
-  "retrieved": "2026-12-26",
+  "retrieved": "2026-12-28",
   "spells of an item": ["spell","trigger: 0 use, 1 equip, 2 hit","procs per minute"]
  },
  "plain": {

@@ -2,7 +2,7 @@
  "about": "Редкие враги зон игры (creature_template.rank 2 «rare elite» и 4 «rare»): какое существо — какой враг. region — карта в classic-map-regions.json, look — враг игры того же вида: от него портрет, значок и запасные числа; остальное берёт scripts/build_rare_enemies.py из базы. Новое редкое существо на карте зоны без строки здесь останавливает генератор.",
  "names": {"573": ["Врагорез-4000", "в базе «Врагорез-4»: по-английски Foe Reaper 4000, число обрезано"]},
  "left": {
-  "в другой зоне: прямоугольник карты захватывает соседнюю землю": {"763": "Lost One Chieftain", "1106": "Lost One Cook", "1837": "Scarlet Judge", "1848": "Lord Maldazzar", "1850": "Putridius", "1885": "Scarlet Smith", "1920": "Dalaran Spellscribe", "1944": "Rot Hide Bruiser", "1948": "Snarlmane", "2283": "Ravenclaw Regent", "2744": "Shadowforge Commander", "2749": "Siege Golem", "2751": "War Golem", "2850": "Broken Tooth", "3581": "Sewer Beast", "7057": "Digmaster Shovelphlange", "8211": "Old Cliff Jumper", "8216": "Retherokk the Berserker", "8217": "Mith'rethis the Enchanter", "8218": "Witherheart the Stalker", "8278": "Smoldar", "8279": "Faulty War Golem", "8280": "Shleipnarr", "8281": "Scald", "8282": "Highlord Mastrogonde", "8283": "Slave Master Blackheart", "8297": "Magronos the Unyielding", "8298": "Akubar the Seer", "8299": "Spiteflayer", "8300": "Ravage", "8301": "Clack the Reaver", "8303": "Grunter", "8304": "Dreadscorn", "8976": "Hematos", "12431": "Gorefang", "12432": "Old Vicejaw", "12433": "Krethis Shadowspinner"},
+  "в другой зоне: прямоугольник карты захватывает соседнюю землю": {"763": "Lost One Chieftain", "1106": "Lost One Cook", "1837": "Scarlet Judge", "1848": "Lord Maldazzar", "1850": "Putridius", "1885": "Scarlet Smith", "1920": "Dalaran Spellscribe", "1944": "Rot Hide Bruiser", "1948": "Snarlmane", "2283": "Ravenclaw Regent", "3581": "Sewer Beast", "8211": "Old Cliff Jumper", "8216": "Retherokk the Berserker", "8217": "Mith'rethis the Enchanter", "8218": "Witherheart the Stalker", "8278": "Smoldar", "8279": "Faulty War Golem", "8280": "Shleipnarr", "8281": "Scald", "8282": "Highlord Mastrogonde", "8283": "Slave Master Blackheart", "8297": "Magronos the Unyielding", "8298": "Akubar the Seer", "8299": "Spiteflayer", "8300": "Ravage", "8301": "Clack the Reaver", "8303": "Grunter", "8304": "Dreadscorn", "8976": "Hematos", "12431": "Gorefang", "12432": "Old Vicejaw", "12433": "Krethis Shadowspinner"},
   "друг Альянса (фракция 88, Штормпайки)": {"14275": "Tamra Stormpike"}
  },
  "minions": {
@@ -123,6 +123,17 @@
    "rare_ressan": {"entry": 10357, "name": "Ressan the Needler", "look": "fleshripper", "note": "летучая мышь: чёткого портрета нет, взят летающий зверь"},
    "rare_fellicent": {"entry": 10358, "name": "Fellicent's Shade", "look": "stalvan"},
    "rare_sriskulk": {"entry": 10359, "name": "Sri'skulk", "look": "tarantula"}
+  }},
+  "badlands": {"region": "badlands", "enemies": {
+   "rare_shovelphlange": {"entry": 7057, "name": "Digmaster Shovelphlange", "look": "st_geologist"},
+   "rare_wargolem": {"entry": 2751, "name": "War Golem", "look": "bl_obsidian"},
+   "rare_brokentooth": {"entry": 2850, "name": "Broken Tooth", "look": "hb_lion"},
+   "rare_siegegolem": {"entry": 2749, "name": "Siege Golem", "look": "bl_obsidian"},
+   "rare_commander": {"entry": 2744, "name": "Shadowforge Commander", "look": "bl_warrior"},
+   "rare_anathemus": {"entry": 2754, "name": "Anathemus", "look": "ar_fozruk"},
+   "rare_rumbler": {"entry": 2752, "name": "Rumbler", "look": "bl_eelem"},
+   "rare_zaricotl": {"entry": 2931, "name": "Zaricotl", "look": "bl_gbuzzard"},
+   "rare_sevenxt": {"entry": 14224, "name": "7:XT", "look": "harvester"}
   }}
  }
 }

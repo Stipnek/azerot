@@ -214,7 +214,7 @@
     if (k.removeAura) { e.effects = (e.effects || []).filter(function (x) { return x.spell !== k.removeAura; }); return true; }
     if (k.clearList) { e.foe.noList = true; e.foe.ranged = false; return true; } /* список заклинаний снят (SCRIPT_COMMAND_CREATURE_SPELLS без списка) */
     if (k.phase === undefined) return foeTry(st, e, k, now, s);
-    const f = e.foe; f.phase = k.phaseMode === 'set' ? k.phase : Math.max(0, f.phase + (k.phaseMode === 'add' ? k.phase : -k.phase));
+    const f = e.foe; f.phase = k.phaseMode === 'pick' ? k.phase[Math.floor(st.rnd() * k.phase.length)] /* случайная стихия (Радужный изгнанник) */ : k.phaseMode === 'set' ? k.phase : Math.max(0, f.phase + (k.phaseMode === 'add' ? k.phase : -k.phase));
     return k.spell === undefined || foeTry(st, e, k, now, s);
   }
   function foeList(st, e, now, s) {
@@ -234,12 +234,12 @@
   /* Кого враг может задеть умением: герои и питомцы, а с ними подконтрольный, который его задел; сам подконтрольный — остальных врагов (225). */
   function foeVictims(st, e) { if (charmOf(e)) return charmFoes(st, e); const m = charmRival(st, e); return m ? targetsOf(st).concat([m]) : targetsOf(st); }
   function foeAllies(st, e) { return charmOf(e) ? alive(st.heroes).concat(alive(st.pets || [])) : alive(st.enemies).filter(function (x) { return !charmOf(x); }); }
-  /* Цель умения: сам враг, союзник, которому не хватает больше hpMissing % здоровья (меньше всех здоровья), или у которого нет этого эффекта
+  /* Цель умения: сам враг, союзник, которому не хватает больше hpMissing % здоровья или hpLost единиц (меньше всех здоровья), или у которого нет этого эффекта
      (friendMissingBuff), случайный герой или питомец (random; randomNotTop — кроме цели врага, нет второго — не применяет: VMaNGOS ATTACKING_TARGET_RANDOM_NOT_TOP), или цель врага. */
   function foeTarget(st, e, k, sp) {
     if (sp.lands === 'pet') return alive(st.enemies).find(function (x) { return x.summoner === e.id; }) || null; /* питомец врага (Атака пирата) */
     if (k.target === 'self' || sp.lands === 'self' || sp.lands === 'area') return e;
-    if (k.target === 'friendInjured') return foeAllies(st, e).filter(function (x) { return 100 - pct(x) * 100 > k.hpMissing; }).sort(function (a, b) { return pct(a) - pct(b); })[0] || null;
+    if (k.target === 'friendInjured') return foeAllies(st, e).filter(function (x) { return k.hpLost ? x.maxHp - x.hp >= k.hpLost : 100 - pct(x) * 100 > k.hpMissing; }).sort(function (a, b) { return pct(a) - pct(b); })[0] || null;
     if (k.target === 'friendMissingBuff') return foeAllies(st, e).find(function (x) { return !foeHasAura(x, k.spell); }) || null; /* и сам тоже (FindFriendlyUnitMissingBuff) */
     if (k.target === 'random' || k.target === 'randomNotTop') {
       const top = enemyTarget(st, e), a = foeVictims(st, e).filter(function (x) { return k.target === 'random' || x !== top; });
@@ -325,7 +325,7 @@
      врагу попали в ближнем бою (Морозный доспех: Окоченение на атакующем). Срабатывание не срабатывает снова (дополнительные удары). */
   function foeProcs(st, e, t, on) {
     if (e.hp <= 0 || t.hp <= 0) return;
-    e.foe.procs.forEach(function (p) { if (p.on === on && p.left > 0 && t.hp > 0 && st.rnd() * 100 < p.chance) { p.left--; /* заряды (Щит молний: 3) */ const sp = foeSpell(p.spell); if (sp) foeApply(st, e, sp, sp.lands === 'self' ? e : t, p.spell); } });
+    e.foe.procs.forEach(function (p) { if (p.on === on && p.left > 0 && t.hp > 0 && st.rnd() * 100 < p.chance) { p.left--; /* заряды (Щит молний: 3) */ const sp = foeSpell(p.spell); if (p.own) { const d = foePoints(e, sp, p.own); damage(st, e, t, 1, { flat: foeRoll(st, [d.min, d.max]), type: 'magic', school: sp.school, blow: true, noCrit: true, fx: sp.nameRu || sp.name }); return; } /* урон самого щита */ if (sp) foeApply(st, e, sp, sp.lands === 'self' ? e : t, p.spell); } });
   }
   /* Удар героя или питомца вплотную по врагу Classic (damage, 120): блок Улучшенного блокирования, срабатывания «struck». */
   function foeMeleeFrom(src, type, opt) { return src.side === 'hero' && type !== 'magic' && !opt.dot && !opt.refl && (!!src.pet || meleeDodge(src, type)); }
@@ -446,7 +446,7 @@
         case 'heal': heal(st, e, t, pts(), { fx: name }); log(st, e.name + ': «' + name + '» на ' + t.name, charm ? 'good' : 'bad'); return;
         case 'maxHp': { const n = pts(); t.maxHp += n; t.hp += n; emit(st, { t: 'buff', tgt: t.id }); return; } /* запас здоровья до конца боя (Газбан: Водная форма) */
         case 'resist': addEffect(t, { kind: 'fresist', amt: pts(), schools: x.schools, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🛡️' }); return;
-        case 'takenFlat': addEffect(t, { kind: 'takenflat', amt: pts(), sec: x.secs, src: e.id, spell: spell, magic: magic, disease: sp.dispel === 'disease' || undefined, poison: sp.dispel === 'poison' || undefined, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🩸' }); emit(st, { t: 'debuff', tgt: t.id }); return;
+        case 'takenFlat': addEffect(t, { kind: 'takenflat', school: x.school, amt: pts(), sec: x.secs, src: e.id, spell: spell, magic: magic, disease: sp.dispel === 'disease' || undefined, poison: sp.dispel === 'poison' || undefined, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🩸' }); emit(st, { t: 'debuff', tgt: t.id }); return;
         case 'apFlat': addEffect(t, { kind: 'apflat', amt: pts(), sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '📯' }); emit(st, { t: 'debuff', tgt: t.id }); return;
         case 'summon': if (charm) return; for (let i = 0; i < (x.count || 1); i++) foeSummon(st, e, x, name); return; /* число существ — сумма очков эффекта (Стражи Элизы: 3) */
         case 'armorPct': addEffect(t, { kind: 'armorpct', amt: pts() / 100, sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'debuff', tgt: t.id }); return;
@@ -478,8 +478,8 @@
         case 'stance': { const ps = foeSpell(x.passive); const m = {}; (ps ? ps.effects : []).forEach(function (y) { m[y.type] = 1 + foeAmount(st, e, ps, y) / 100; }); addEffect(t, { kind: 'fstance', dealt: m.dealtPct || 1, taken: m.takenPct || 1, sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); return; }
         case 'takenPct': addEffect(t, { kind: 'fstance', dealt: 1, taken: 1 + pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Глухая оборона Часового */
         case 'openerPct': addEffect(t, { kind: 'fopener', amt: pts() / 100, sec: x.secs, src: e.id, spell: spell, name: name, icon: '🐾' }); return;
-        case 'proc': e.foe.procs = e.foe.procs.filter(function (p) { return p.left > 0; }); if (!e.foe.procs.some(function (p) { return p.spell === x.spell; })) e.foe.procs.push({ chance: x.chance, spell: x.spell, on: x.on, left: x.charges || Infinity }); return;
-        case 'absorb': addEffect(t, { kind: 'shield', school: 'phys', amt: pts(), sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Моховая шкура: поглощает физический урон */
+        case 'proc': e.foe.procs = e.foe.procs.filter(function (p) { return p.left > 0; }); if (!e.foe.procs.some(function (p) { return p.spell === (x.spell || spell); })) e.foe.procs.push({ chance: x.chance, spell: x.spell || spell, own: x.spell ? null : x, on: x.on, left: x.charges || Infinity }); return;
+        case 'absorb': addEffect(t, { kind: 'shield', school: x.all ? undefined : 'phys', amt: pts(), sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Моховая шкура: поглощает физический урон; Слово силы: Щит — любой */
         case 'pulse': addEffect(t, { kind: 'fpulse', pulse: x.spell, every: x.every, dur: x.secs, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🔥' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Огненный щит (foePulses) */
         case 'spellReflect': addEffect(t, { kind: 'spellreflect', chance: pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🪞' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Оберег от сглаза (damage, 120) */
         case 'castSpeed': addEffect(t, { kind: 'castslow', amt: -pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🐢' }); emit(st, { t: 'debuff', tgt: t.id }); return; /* каст дольше (castSeconds, 130) */
@@ -606,7 +606,8 @@
   /* Сопротивление от умения врага (Демонический доспех: Тьма), урон по цели +N (Зараженная рана: каждый физический удар по ней,
      Unit::MeleeDamageBonusTaken), сила атаки цели −N (Деморализующий крик), +N к каждому физическому удару врага (Исступление). */
   function foeResistOf(u, school) { return (u.effects || []).reduce(function (a, x) { return x.kind === 'fresist' && x.schools.indexOf(school) !== -1 ? a + x.amt : a; }, 0); }
-  function foeTakenFlat(u) { return (u.effects || []).reduce(function (a, x) { return x.kind === 'takenflat' ? a + x.amt : a; }, 0); }
+  /* school — урон этой школы (Усиление пламени Темнопряда), без неё — физический. */
+  function foeTakenFlat(u, school) { return (u.effects || []).reduce(function (a, x) { return x.kind === 'takenflat' && x.school === school ? a + x.amt : a; }, 0); }
   function foeApFlat(u) { return (u.effects || []).reduce(function (a, x) { return x.kind === 'apflat' ? a + x.amt : a; }, 0); }
   function foeDmgUp(u) { return (u.effects || []).reduce(function (a, x) { return x.kind === 'dmgup' ? a + x.amt : a; }, 0); }
   function foeStanceMul(u, key) { return (u.effects || []).reduce(function (a, y) { return y.kind === 'fstance' ? a * y[key] : a; }, 1); }
@@ -629,7 +630,7 @@
       case 'dmgDone': return p.min < 0 ? 'физический урон цели ' + n + ', ' + foeSecs(x.secs) + ' с' : x.charges ? 'следующий удар +' + n + ' урона' : 'каждый удар +' + n + ' урона' + foeForSecs(x);
       case 'takenPct': return 'получает на ' + (-p.min) + '% меньше урона' + foeForSecs(x);
       case 'openerPct': return 'первый удар из скрытности +' + n + '% урона';
-      case 'absorb': return 'поглощает ' + n + ' физического урона, ' + foeSecs(x.secs) + ' с';
+      case 'absorb': return 'поглощает ' + n + (x.all ? '' : ' физического') + ' урона, ' + foeSecs(x.secs) + ' с';
       case 'spellReflect': return 'отражает заклинания (' + n + '%), ' + foeSecs(x.secs) + ' с';
       case 'castSpeed': return 'заклинания цели читаются на ' + (-p.min) + '% дольше, ' + foeSecs(x.secs) + ' с';
       case 'silence': return 'цель не может читать заклинания ' + foeSecs(x.secs) + ' с';
@@ -638,7 +639,7 @@
       case 'interrupt': return 'прерывает заклинание цели';
       case 'suicide': return 'заклинатель погибает';
       case 'stance': { const ps = foeSpell(x.passive), y = ps && ps.effects[0]; return y ? 'наносит и получает на ' + (-CLASSIC.creatureSpellPoints(y, ps.levels, e.level).min) + '% меньше урона' : ''; }
-      case 'proc': { const t = foeSpell(x.spell); return x.chance + (x.on === 'struck' ? '% когда его бьют вплотную' + (x.charges ? ' (зарядов: ' + x.charges + ')' : '') + ': ' : '% за удар: ') + (t ? (t.nameRu || t.name) + ' — ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).join(', ') : ''); }
+      case 'proc': { const t = foeSpell(x.spell); return x.chance + (x.on === 'struck' ? '% когда его бьют вплотную' + (x.charges ? ' (зарядов: ' + x.charges + ')' : '') + ': ' : '% за удар: ') + (!t ? n + ' урона' + FOE_SCHOOL_RU[sp.school] : t ? (t.nameRu || t.name) + ' — ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).join(', ') : ''); }
       case 'extraAttack': return n + ' дополнительных удара';
       case 'weapon': return 'удар оружием +' + n + (x.chain ? ' по ' + x.chain + ' целям вплотную' : '');
       case 'weaponPct': return n + '% урона оружием';
@@ -661,7 +662,7 @@
       case 'manaBurn': return 'сжигает до ' + n + ' маны и наносит ' + Math.round(x.mult * 100) + '% сожжённого урона' + FOE_SCHOOL_RU[sp.school];
       case 'summon': { const d = ENEMIES[x.enemy]; return 'призывает: ' + (d ? d.name : x.enemy) + (x.count > 1 ? ' ×' + x.count : ''); }
       case 'resist': return 'сопротивление ' + x.schools.map(function (s) { return FOE_RESIST_RU[s]; }).join(', ') + ' +' + n + ' на ' + foeSecs(x.secs) + ' с';
-      case 'takenFlat': return 'цель получает +' + n + ' урона от каждого физического удара, ' + foeSecs(x.secs) + ' с';
+      case 'takenFlat': return 'цель получает +' + n + ' урона от каждого ' + (x.school ? 'заклинания' + FOE_SCHOOL_RU[x.school] : 'физического удара') + ', ' + foeSecs(x.secs) + ' с';
       case 'apFlat': return 'сила атаки ' + n + ' на ' + foeSecs(x.secs) + ' с';
       case 'immune': return '';
       case 'trigger': { const t = sp.effects.length === 1 && foeSpell(x.spell); return t ? t.effects.map(function (y) { return foeEffectText(e, t, y); }).filter(Boolean).join(', ') : ''; } /* скрипт заклинания (Проклятие ока) */
