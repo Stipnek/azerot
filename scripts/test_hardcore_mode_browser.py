@@ -1,4 +1,4 @@
-"""Owner 2026-12-24 («Хардкор»): a solo quest starts with one enemy (owner 2026-12-28); a checkbox in «Ещё» with its explanation makes it 1–3, the
+"""Owner 2026-12-24 («Хардкор»): a solo quest starts with one enemy (owner 2026-12-28); a checkbox in «Ещё» with its explanation makes it 2–3, the
 choice is kept after a reload, «Пулл» still works; two enemies stand evenly, left and right on the phone, and the first pulled one takes the
 middle. Built game (preview/index.html), synthetic save, test-only hook."""
 import functools
@@ -50,7 +50,7 @@ try:
             assert 'случайно' not in pg.locator('#hardcore-text').inner_text(), 'owner 2026-12-23: that sentence is removed'
             assert pg.evaluate('()=>window.__cg.sizes()') == [1, 1, 1, 1, 1], 'ordinary: always one'
             box.check()
-            assert pg.evaluate('()=>window.__cg.sizes()') == [1, 2, 2, 3, 3], 'hardcore: 1–3'
+            assert pg.evaluate('()=>window.__cg.sizes()') == [2, 2, 3, 3, 3], 'hardcore: 2–3'
             # owner 2026-12-23: «Классические образы» goes to the bottom of the menu, full width
             # The row moves below a box added later (build info) 0.18 s later (mount of script-09): wait for the move, not for luck
             pg.wait_for_function("()=>{const b=[...document.querySelectorAll('#w-more>.box')].pop(),r=document.getElementById('looks-menu-row');return !!document.getElementById('az-build-info')&&!!r&&!!(b.compareDocumentPosition(r)&4)}", timeout=10000)
@@ -62,7 +62,7 @@ try:
             enter(); pg.evaluate('()=>window.__cg.more()')
             box = pg.locator('#chk-hardcore')
             assert box.is_checked(), 'kept after a reload'
-            pg.evaluate('()=>{const r=Math.random;Math.random=()=>0.5;window.__cg.start();Math.random=r}')
+            pg.evaluate('()=>{const r=Math.random;Math.random=()=>0.3;window.__cg.start();Math.random=r}')
             pg.wait_for_selector('#skillbar #pull', timeout=60000); pg.wait_for_timeout(700)
             f = pg.evaluate('()=>window.__cg.foes()')
             assert [e['slot'] for e in f] == [1, 2] and f[0]['y'] == f[1]['y'], ('two enemies on one line', f)
@@ -77,4 +77,4 @@ try:
         b.close()
 finally:
     server.shutdown()
-print('Hardcore mode passed: one by default, 1–3 when on, kept in the save, two enemies stand evenly.')
+print('Hardcore mode passed: one by default, 2–3 when on, kept in the save, two enemies stand evenly.')

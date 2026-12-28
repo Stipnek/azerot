@@ -3,7 +3,7 @@
 // Run: node scripts/sim_player_path.cjs [N=20] [--only accept,path] [--allspecs] [--json out.json]
 // Route: Elwynn + Westfall quests of scripts/fixtures/quest-graph.json, greedy lowest encounter level first, every fight won,
 //   own XP via the engine's xpShares (as sim_campaign.cjs); goal fights at the most enemies at once (solo 1, with --hardcore 3; group 5): the worst case,
-//   the game starts a solo goal fight with one, in «Хардкор» with 1-3 (soloPack), so HARD there is an upper bound.
+//   the game starts a solo goal fight with one, in «Хардкор» with 2-3 (soloPack), so HARD there is an upper bound.
 // Hero: as the game builds the main hero, in the reference gear of its level (scripts/lib_reference_gear.cjs: quest rewards, the vendor,
 //   the Classic starting outfit; weapons with Classic damage), hunter with a wolf, warlock with an imp; neutral training below 10, talents from 10.
 //   Group quests add one free companion of the tavern (warrior main: holy priest, otherwise prot warrior) in its common outfit at its own level.
