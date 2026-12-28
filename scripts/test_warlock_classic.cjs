@@ -353,4 +353,14 @@ ok('Destruction at 60: Shadow Bolt is the main spell with Improved Searing Pain 
   try { const a = run(false), b = run(true); assert.ok(a.shadowbolt >= a.searing && a.shadowbolt > 10, JSON.stringify(a)); assert.ok(b.searing > 0 && !b.shadowbolt, JSON.stringify(b)); } finally { B.setTestCap(0); }
 });
 
+ok('three enemies alone: no Rain of Fire under blows, Agony on each of them; in a party rain when nobody hits the warlock; Seduction is not broken', () => {
+  const three = Array(3).fill('riverpawRunt'), cast = (party, tune) => { const st = battle(party, 5, three), h = st.heroes[0], k = {}, agony = new Set(); st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; e.atk = 0.01; }); let hitHeld = 0;
+    for (let i = 0; i < 10 * ROUND; i++) { h.hp = h.maxHp; h.mana = h.maxMana; if (tune) tune(st, h); for (const x of B.step(st)) { if (x.t === 'skill' && x.src === h.id) k[x.skill] = (k[x.skill] || 0) + 1; if (x.t === 'dmg' && x.src === h.id && x.tgt === st.enemies[2].id && x.amt > 0) hitHeld++; } st.enemies.forEach(e => { if (e.effects.some(f => f.curse && f.src === h.id)) agony.add(e.id); }); } return { k, agony, hitHeld }; };
+  for (const spec of ['aff', 'demo', 'destro']) { const r = cast([warlock(24, { spec })]); assert.ok(!r.k.rainfire, spec + ' ' + JSON.stringify(r.k)); assert.equal(r.agony.size, 3, spec + ' curses ' + r.agony.size); }
+  const party = [warlock(24), { cls: 'warrior', spec: 'prot', level: 24, race: 'human' }], onTank = (st, h) => st.enemies.forEach(e => { e.threat = { [st.heroes[1].id]: 1e9 }; e.aggro = st.heroes[1].id; });
+  assert.ok(cast(party, onTank).k.rainfire > 0, 'party');
+  const held = cast([warlock(24, { pet: 'succubus' })], (st, h) => { const e = st.enemies[2]; if (!e.effects.some(f => f.brk)) e.effects.push({ kind: 'stun', brk: true, sec: 999, src: h.id, name: 'x', icon: 'x' }); h.hp = Math.round(h.maxHp * 0.45); h.cd.fear = 999; });
+  assert.ok(held.k.drainlife > 0, JSON.stringify(held.k)); assert.equal(held.hitHeld, 0, 'the seduced enemy takes no damage');
+});
+
 console.log('warlock Classic passed:', n);
