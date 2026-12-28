@@ -2,9 +2,9 @@
      («ставить еду в слот»), еда тикает в реальном времени, пока идёшь или ждёшь («как бафом на тебя вешается»); новый бой её обрывает, начатая
      штука пропадает, как в Classic. Павших поднимают сразу после боя (B.partyAid), потом друид, жрец и паладин лечат себя и отряд
      настоящими чтениями за ману (владелец 2026-12-28; отменяет «никого не лечит» от 2026-12-27): стоя, на ходу и в бою чтения нет; пока есть чем лечить, еду не тратят.
-     Маг кормит бесплатно, без всего растёт от духа — и при закрытой игре. Расчёт — src/core/recovery.js (B.recovery).
+     Маг, который рядом, кормит бесплатно, без всего растёт от духа — и при закрытой игре. Расчёт — src/core/recovery.js (B.recovery).
      hero.meals = [id, id] — в любой ячейке еда или вода (владелец 2026-12-28), 0 — пусто. hero.vitals = { at: мс, до которых посчитано, who: { ключ: { hp, mana — доли; food, water — что ест и пьёт:
-     [id, осталось тиков, за тик] } } }; кого нет в who — полный, старое сохранение тоже. Полигон ничего не тратит и не меняет. */
+     [id, осталось тиков, за тик] } } }; vitals.solo — последний бой был одиночным (soloFight, 070); кого нет в who — полный, старое сохранение тоже. Полигон ничего не тратит и не меняет. */
   let vitalsLive = false, vitalsAte = {}, vitalsEntered = 1; /* vitalsEntered — с какой долей здоровья отряд начал бой, в среднем (совет после поражения, 210) */
   let mendClock = null, mendStill = 0, mendTimer = 0; /* чтения лекарей (B.recovery.mend); mendStill — с какого мига отряд стоит, null — идёт. Не сохраняются: после загрузки чтение начинают заново */
   function mendOff() { mendClock = null; }
@@ -12,6 +12,7 @@
   function cleanMeals(h) { const list = h && Array.isArray(h.meals) ? h.meals : []; return MEAL_SLOTS.map(function (_, n) { return mealItem(list[n]) && list.indexOf(list[n]) === n ? list[n] : 0; }); }
   function cleanVitals(v) {
     const out = { at: v && Number.isFinite(v.at) ? v.at : Date.now(), who: {} }, share = function (x) { return Number.isFinite(x) && x >= 0 && x <= 1; };
+    if (v && v.solo === true) out.solo = true;
     Object.keys(v && v.who && typeof v.who === 'object' ? v.who : {}).forEach(function (k) {
       const m = v.who[k]; if (!m || !share(m.hp) || !share(m.mana)) return;
       const c = out.who[k] = { hp: m.hp, mana: m.mana };
@@ -39,17 +40,21 @@
   }
   /* Что из ячеек съесть или выпить: первая с запасом. */
   function mealOf(kind) { const ids = mealSlots().filter(function (id) { return id && mealItem(id).restores === kind; }); return ids.find(function (id) { return inventoryCount(S.hero.items, id) > 0; }) || ids[0] || 0; }
-  function mageLevel() { return S.party.reduce(function (a, k) { return clsOf(k) === 'mage' ? Math.max(a, hLevel(k)) : a; }, 0); }
+  /* Маг, который рядом (vitalsNear): маг отряда по миру с героем не ходит и в одиночку его не кормит (владелец 2026-12-28); герой-маг кормит себя сам. */
+  function mageLevel() { const near = vitalsNear(); return S.party.reduce(function (a, k) { return clsOf(k) === 'mage' && near.indexOf(k) !== -1 ? Math.max(a, hLevel(k)) : a; }, 0); }
   function vitalsFighting() { return !!(st && !st.over && !st.test); }
   function vitalsBusy() { return vitalsFighting() || !!(run && run.state === 'between') || !!S.hero.spirit || !!S.hero.dungeon; } /* между комнатами подземелья — свои отдыхи; дух не ест */
+  /* Кто сейчас рядом с героем: после одиночного боя — никого: отряд не лечит, не воскрешает, не кормит, не ест из сумки и в итогах не
+     стоит (владелец 2026-12-28: «если соло квест, то соло я себя и отхиливаю»); после группового — весь отряд, «друг другу помогает». */
+  function vitalsNear() { return S.hero.vitals && S.hero.vitals.solo ? ['me'] : partyTeam(); }
   /* Отряд и все, кто ещё не восстановился, на сохранённый миг. */
   function vitalsUnits() {
-    const who = S.hero.vitals.who, team = partyTeam(), keys = team.concat(Object.keys(who).filter(function (k) { return team.indexOf(k) === -1 && B.CLASSES[clsOf(k)]; }));
+    const who = S.hero.vitals.who, team = partyTeam(), near = vitalsNear(), keys = team.concat(Object.keys(who).filter(function (k) { return team.indexOf(k) === -1 && B.CLASSES[clsOf(k)]; }));
     return partyHeroes(keys).map(function (h, n) {
-      const v = who[keys[n]] || { hp: 1, mana: 1 }, inTeam = team.indexOf(keys[n]) !== -1, spi = h.classic.stats.spi, g = h.classic.gear || {}, per = B.classic.TICK_SECONDS / 5, meal = {}; /* g — «за 5 с» от вещей */
+      const v = who[keys[n]] || { hp: 1, mana: 1 }, here = near.indexOf(keys[n]) !== -1, spi = h.classic.stats.spi, g = h.classic.gear || {}, per = B.classic.TICK_SECONDS / 5, meal = {}; /* g — «за 5 с» от вещей */
       MEAL_KINDS.forEach(function (kind) { const f = v[MEAL_FIELD[kind]]; meal[kind] = f ? { id: f[0], left: f[1], per: f[2] } : null; });
       const gear = (g.manaPer5 || 0) * per, rest = B.classic.spiritManaPerTick(h.cls, spi) + gear;
-      return { key: keys[n], hero: h, away: !inTeam, mend: inTeam ? B.mendSpell(h) : null, manaGear: gear, manaRest: rest, level: h.level, hp: v.hp * h.maxHp, maxHp: h.maxHp, mana: v.mana * h.maxMana, maxMana: h.maxMana, unit: h.manaUnit || 1, meal: meal,
+      return { key: keys[n], hero: h, away: !here, mend: here ? B.mendSpell(h) : null, manaGear: gear, manaRest: rest, level: h.level, hp: v.hp * h.maxHp, maxHp: h.maxHp, mana: v.mana * h.maxMana, maxMana: h.maxMana, unit: h.manaUnit || 1, meal: meal,
         hpTick: B.classic.spiritHealthPerTick(h.cls, spi) + (g.healthPer5 || 0) * per, manaTick: rest };
     });
   }
@@ -63,9 +68,9 @@
     return units;
   }
   function vitalsPass(units, seconds) {
-    const mage = mageLevel(), team = partyTeam(); let ate = false;
+    const mage = mageLevel(), near = vitalsNear(); let ate = false;
     const done = B.recovery.pass(units, seconds, function (m, kind) {
-      if (team.indexOf(m.key) === -1 || kind === 'health' && mendClock && mendStill !== null && B.recovery.mending(units, mendClock)) return null; /* из сумки героя ест только его отряд, и только когда лечить уже нечем */
+      if (near.indexOf(m.key) === -1 || kind === 'health' && mendClock && mendStill !== null && B.recovery.mending(units, mendClock)) return null; /* из сумки героя едят только те, кто с ним, и только когда лечить уже нечем */
       const own = mage && B.recovery.conjured(mage, kind, m.level); if (own) return { id: 'mage', amount: own.amount, secs: own.secs, level: own.level, count: 1 };
       const i = mealItem(mealOf(kind)); return i && { id: i.id, amount: i.meal[0], secs: i.meal[1], level: i.requiredLevel || 1, count: inventoryCount(S.hero.items, i.id) };
     }, function (id) { if (id === 'mage') return; spendItem(id); vitalsAte[id] = (vitalsAte[id] || 0) + 1; ate = true; });
@@ -98,7 +103,8 @@
      dead — бойцы боя, если погибли все, кто дрался: героя некому воскресить — он станет духом (187) и за еду возьмётся, когда встанет. */
   function vitalsAfter(list, dead) {
     stoneUp = null; if (!S.hero) return;
-    const v = S.hero.vitals = S.hero.vitals || cleanVitals(null), units = vitalsUnits(), team = partyTeam(), part = units.filter(function (m) { return team.indexOf(m.key) !== -1; });
+    const v = S.hero.vitals = S.hero.vitals || cleanVitals(null); if (!run && soloFight()) v.solo = true; else delete v.solo;
+    const units = vitalsUnits(), near = vitalsNear(), part = units.filter(function (m) { return near.indexOf(m.key) !== -1; });
     list.forEach(function (h) {
       const m = units.find(function (x) { return x.key === h.key; }); if (!m) return;
       const up = h.hp > 0 && hLevel(h.key) > h.level; /* новый уровень восстанавливает всё, как в Classic */
@@ -155,7 +161,7 @@
     if (kind === 'card') return vitalsBars(m, true) + '<span class="vit-food">' + mealBuffs(m) + '</span>';
     if (kind === 'mini') return vitalsBars(m, false);
     const ate = Object.keys(vitalsAte).map(function (id) { return '«' + mealItem(+id).name + '» ×' + vitalsAte[id]; });
-    return units.filter(function (x) { return partyTeam().indexOf(x.key) !== -1 && (x.key === 'me' || !B.recovery.full(x)); }).map(function (x) {
+    return units.filter(function (x) { return vitalsNear().indexOf(x.key) !== -1 && (x.key === 'me' || !B.recovery.full(x)); }).map(function (x) {
       return '<div class="vit-row"><b>' + esc(heroName(x.key) || B.CLASSES[x.hero.cls].name) + '</b>' + vitalsBars(x, true) + mealBuffs(x) + '</div>'; }).join('') +
       (ate.length ? '<p>Из сумки: ' + esc(ate.join(', ')) + '</p>' : '');
   }
@@ -163,7 +169,7 @@
     const list = Array.from((root || document).querySelectorAll('[data-vitals]')).filter(function (el) { return root || el.offsetParent; }); if (!S.hero) return;
     const units = vitalsNow(); vitalsLive = Object.keys(S.hero.vitals.who).length > 0; list.forEach(function (el) { const html = vitalsPart(el, units); if (el._html !== html) { el._html = html; MOTION.patch(el, html); } }); mendDraw(units);
   }
-  function mendPlace() { return partyHeroes(partyTeam()).some(B.mendSpell) ? '<div class="mend mend-after"></div>' : ''; }
+  function mendPlace() { return partyHeroes(vitalsNear()).some(B.mendSpell) ? '<div class="mend mend-after"></div>' : ''; }
   function vitalsHtml(kind, key) { return '<span class="vit vit-' + kind + '" data-vitals="' + kind + '"' + (key ? ' data-key="' + esc(key) + '"' : '') + '></span>'; }
   /* Мало здоровья, а в ячейке нет еды или зелья (владелец 2026-12-26: «когда меньше 35%, ненадолго появляется добавить зелье или еду… типа как окошко
      с выполненным квестом»): на карте, один раз на каждое падение, само уходит; бою не мешает. Зелий у торговца нет — о них говорит, только когда зелье есть в сумке. */
