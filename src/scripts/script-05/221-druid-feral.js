@@ -74,13 +74,26 @@
     druidLearn(h, true); if (h.form) druidFormOff(st, h);
     h.beast = 'bear'; h.role = 'tank'; h.cp = h.maxCp = 0; h.wantEnergy = 0; use(st, h, form); beastFormOn(st, h, form); emit(st, { t: 'buff', tgt: h.id }); return true;
   }
-  /* Один против толпы (владелец 2026-12-28, «как в Classic»): кошку бьют, а врагов двое и больше, заклинателя или лекаря — трое и больше, — уходит
-     в медведя: броня вещей +180% и здоровье облика. Первый удар кошки из Крадущегося зверя остаётся. */
-  const DRUID_CROWD = Object.freeze({ cat: 2, caster: 3 });
+  /* Один и враги не по силам (владелец 2026-12-28: «чтобы он сам понимал по ситуации»): уходит в медведя — броня вещей +180% и здоровье облика.
+     Кошка — от двух врагов, заклинатель и лекарь — от трёх; при меньшем числе решает риск (элита, сильные удары, слабые вещи, мало здоровья). Первый удар
+     кошки из Крадущегося зверя остаётся. risk — порог по замеру (docs/evidence/class-tactics-2026-12-28): ниже побеждает и свой облик, выше — медведь. */
+  const DRUID_CROWD = Object.freeze({ cat: 2, caster: 3, risk: 1.2, catRisk: 1.5, rooted: 0.5 });
+  /* Риск: сколько нынешних запасов здоровья друид потеряет, пока убьёт всех по одному, слабых первыми (удары врагов — enemyHitGuess, 150; свой урон — лучшее
+     заклинание). Заклинателю ещё два поправочных: второго врага половину боя держат корни (rooted), а здоровье врагов против урона, на который хватит маны, — во
+     сколько раз бой длиннее или короче. */
+  function druidRisk(st, h, foes) {
+    const best = ['wrath', 'starfire'].filter(function (s) { return h.skills.indexOf(s) !== -1; }).map(function (s) { const r = druidSpellRate(h, s); return { rate: r, pool: h.mana / Math.max(1, druidManaCost(h, s)) * r * Math.max(1.5, castSeconds(h, s)) }; });
+    const top = function (k) { return Math.max.apply(null, [1].concat(best.map(function (b) { return b[k]; }))); }, held = !h.beast && h.skills.indexOf('entangle') !== -1 ? DRUID_CROWD.rooted : 1;
+    let hp = 0, hurt = 0;
+    foes.slice().sort(function (a, b) { return a.hp - b.hp; }).forEach(function (e, i) { hp += e.hp; hurt += enemyHitGuess(st, e, h) / CLASSIC.TURN_SECONDS * (i ? held : 1) * hp / top('rate'); });
+    return hurt / Math.max(1, h.hp) * (h.beast ? 1 : hp / top('pool'));
+  }
   function druidCrowdBear(st, h) {
     if (h.beast === 'bear' || h.level < FERAL_CLASSIC.bearLevel || h.neutralTraining || heroHidden(h) || st.heroes.some(function (x) { return x !== h && !x.pet && !x.dummy; })) return false;
-    const foes = alive(st.enemies); if (foes.length < (h.beast ? DRUID_CROWD.cat : DRUID_CROWD.caster) || !foes.some(function (e) { return e.aggro === h.id; }) || !druidToBear(st, h)) return false;
-    log(st, h.name + ' уходит в облик медведя: врагов ' + foes.length, 'skill'); return true;
+    const foes = alive(st.enemies); if (!foes.some(function (e) { return e.aggro === h.id; })) return false;
+    const crowd = foes.length >= (h.beast ? DRUID_CROWD.cat : DRUID_CROWD.caster);
+    if (!crowd && !(druidRisk(st, h, foes) > (h.beast ? DRUID_CROWD.catRisk : DRUID_CROWD.risk)) || !druidToBear(st, h)) return false;
+    log(st, h.name + ' уходит в облик медведя: ' + (crowd ? 'врагов ' + foes.length : 'бьют слишком сильно'), 'skill'); return true;
   }
   function druidBackup(st, h) {
     const want = h.prep && h.prep.backup; if (!DRUID_BACKUP[want] || h.role === want || h.level < DRUID_BACKUP[want] || h.neutralTraining) return false;

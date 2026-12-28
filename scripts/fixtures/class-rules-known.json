@@ -582,6 +582,16 @@
   "aoe-once:main:warlock:demo:30:rainfire": "CLASS-TACTICS",
   "aoe-once:companion:warlock:demo:30:rainfire": "CLASS-TACTICS",
   "aoe-once:main:warlock:destro:30:rainfire": "CLASS-TACTICS",
-  "aoe-once:companion:warlock:destro:30:rainfire": "CLASS-TACTICS"
+  "aoe-once:companion:warlock:destro:30:rainfire": "CLASS-TACTICS",
+  "cast:main:druid:20:catform": "CLASS-TACTICS",
+  "cast:main:druid:25:catform": "CLASS-TACTICS",
+  "cast:main:druid:25:claw": "CLASS-TACTICS",
+  "cast:main:druid:25:rake": "CLASS-TACTICS",
+  "cast:main:druid:30:catform": "CLASS-TACTICS",
+  "cast:main:druid:30:claw": "CLASS-TACTICS",
+  "cast:main:druid:30:rake": "CLASS-TACTICS",
+  "cast:companion:druid:30:catform": "CLASS-TACTICS",
+  "cast:companion:druid:30:claw": "CLASS-TACTICS",
+  "cast:companion:druid:30:rake": "CLASS-TACTICS"
  }
 }
