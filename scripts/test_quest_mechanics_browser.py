@@ -165,11 +165,11 @@ try:
             T(page, 't.prepare(%s,1,"alterac","al_ruins",1500000);' % J); page.wait_for_timeout(300)
             page.evaluate("()=>{const p=document.querySelector('#pop:not([hidden]) #pop-x');if(p)p.click();}")
             n = I()['nodes'][0]; T(page, 't.click(%d,%s);' % (n, J)); battle(page, k); a = T(page, 'return t.amb();')
-            assert (a['enemies'], a['size'], a['elite'], a['heroes']) == (['al_warmonger'], 3, True, 3), a
+            assert (a['enemies'], a['size'], a['elite'], a['heroes']) == (['al_muckrake'], 3, True, 3), a
             T(page, 't.endBattle(true);'); T(page, 't.click(%d,%s);' % (n, J)); settle(page, k); assert I()['have'] == 1 and I()['state'] == 1, 'the book alone does not finish the quest'
             T(page, 't.go(%s);' % J); battle(page, k); assert T(page, 'return t.fight();') == {'amb': False, 'questK': k}, 'the tomes come from the mages'
             T(page, 't.leave();')
-            checks.append({'quest': k, 'passed': ['the bookcase guarded by an elite ogre, the party fights', 'the book and the tomes in one quest']})
+            checks.append({'quest': k, 'passed': ['the bookcase guarded by Muckrake, the party fights', 'the book and the tomes in one quest']})
             # Death From Below: three waves of naga come to one place, the captain stays; a lost wave starts again
             k = 'ar_below'; J = json.dumps(k); W = ['ar_raider', 'ar_raider', 'ar_sorceress']
             T(page, 't.prepare(%s,1,"arathi","ar_cove",1200000);' % J)

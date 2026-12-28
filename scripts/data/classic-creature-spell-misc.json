@@ -8560,6 +8560,49 @@
     }
    ]
   },
+  "8379": {
+   "name": "Disarm",
+   "nameRu": "Разоружение",
+   "castMs": 0,
+   "durationMs": 10000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 263184,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 3,
+   "defense": 2,
+   "mana": 0,
+   "powerType": 1,
+   "levels": [
+    8,
+    8,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 67,
+     "bp": -1,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
   "8380": {
    "name": "Sunder Armor",
    "nameRu": "Раскол брони",
