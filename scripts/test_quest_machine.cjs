@@ -19,7 +19,7 @@ for (const [k, v] of Object.entries(xp)) if (B.ENCOUNTERS[k]) assert.equal(B.ENC
 assert.deepEqual(data.quests.wt_ooze.quest.goals[0].drops, { wt_ooze: 2, wt_ooze_crimson: 10, wt_ooze_monstrous: 5 });
 const goalOf = (k, i = 0) => data.quests[k].quest.goals[i];
 assert.equal(goalOf('wf_killing').count, 20); assert.equal('drop' in goalOf('wf_killing'), false, 'a kill always counts');
-assert.deepEqual([goalOf('hb_proof1').count, goalOf('hb_proof1').drop], [10, 20], 'Proof of Demise: 10 heads at 20%');
+assert.deepEqual([goalOf('hb_proof1').count, { ...goalOf('hb_proof1').drops }], [10, { hb_muckdweller: 20, hb_coastrunner: 20 }], 'Proof of Demise: 10 heads at 20% from either murloc');
 for (const [k, v] of Object.entries(data.quests)) for (const g of v.quest.goals || []) if ('drop' in g) assert.ok(g.kind === 'collect' && g.drop > 0 && g.drop < 100, k + ': a drop chance belongs to an item');
 // Revision fixes now live in the zone files (Б1, Б2, Б4, Б6).
 const q = data.quests;

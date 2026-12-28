@@ -302,7 +302,7 @@
   "540": {"money": 0, "xp": 3550, "level": 38, "minLevel": 20, "choice": [], "fixed": [], "needs": [{"item": 3658, "count": 5, "drops": {"2255": 80.0}}]},
   "551": {"money": 0, "xp": 780, "level": 40, "minLevel": 30, "choice": [], "fixed": []},
   "555": {"money": 3000, "xp": 2500, "level": 31, "minLevel": 28, "choice": [], "fixed": [[3737, 1], [3729, 3]], "needs": [{"item": 3712, "count": 10, "drops": {"2408": 30.0}}]},
-  "559": {"money": 3000, "xp": 2550, "level": 32, "minLevel": 25, "choice": [], "fixed": [], "needs": [{"item": 3716, "count": 10, "drops": {"2374": 20.0}}]},
+  "559": {"money": 3000, "xp": 2550, "level": 32, "minLevel": 25, "choice": [], "fixed": [], "needs": [{"item": 3716, "count": 10, "drops": {"2374": 20.0, "2375": 20.0}}]},
   "560": {"money": 0, "xp": 255, "level": 32, "minLevel": 25, "choice": [], "fixed": []},
   "561": {"money": 0, "xp": 255, "level": 32, "minLevel": 25, "choice": [], "fixed": []},
   "562": {"money": 0, "xp": 1950, "level": 32, "minLevel": 25, "choice": [], "fixed": [[3755, 1]], "needs": [{"creature": 2369, "count": 10}, {"creature": 2371, "count": 10}]},
