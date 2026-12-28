@@ -15,14 +15,14 @@
     if (!hearthPlace(h.home)) { const inn = hearthInn(heroZone()); h.home = hearthPlace(c.at) ? c.at : inn && c.explored && c.explored[inn] ? inn : hearthInn(heroStart(c.race).zone); }
     return h.home;
   }
-  function hearthName(k) { const p = PLACES[k]; return p.svc === 'tavern' ? 'Штормград' : (p.label || p.name).replace(/\s*›$/, ''); }
+  function hearthName(k) { const p = PLACES[k]; return (p.label || p.name).replace(/\s*›$/, ''); }
   function hearthLeft() {
     const h = S.hero.hearth, used = h.used, left = B.hearth.left(h, Date.now());
     if (h.used !== used) save(); /* часы перевели назад: новый отсчёт сразу в сохранение, иначе он начинался бы с каждой загрузкой */
     return left;
   }
   function hearthWait(ms) { return Math.ceil(ms / 60000) + ' мин'; }
-  function hearthFree() { return elwynnGatherFree() && !S.trip && S.tab === 'map' && !$('world').hidden; }
+  function hearthFree() { return elwynnGatherFree() && !S.trip && mapShown(); }
   function hearthButton() {
     const home = hearthHome(), at = S.hero.at === home, left = hearthLeft(), note = S.hearth ? 'читаем' : left ? hearthWait(left) : '';
     return '<button type="button" class="btn' + (left || at ? ' hearth-wait' : '') + '" data-hearth' + (S.hearth ? ' aria-pressed="true"' : '') + ' aria-label="Камень возвращения: ' + esc(hearthName(home)) + (left ? ', готов через ' + hearthWait(left) : at ? ', вы дома' : '') + '">'
@@ -69,4 +69,4 @@
   document.addEventListener('click', function (ev) {
     if (S.hearth && ev.target.closest('button, a, input, select, summary') && !ev.target.closest('[data-hearth], [data-hearth-stop], [data-mz]')) hearthStop();
   }, true);
-  setInterval(function () { if (S.hero && !S.walk && !document.hidden && S.tab === 'map' && !$('world').hidden) hearthDraw(); }, 5000); /* остаток времени на кнопке */
+  setInterval(function () { if (S.hero && !S.walk && !document.hidden && mapShown()) hearthDraw(); }, 5000); /* остаток времени на кнопке */

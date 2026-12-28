@@ -219,7 +219,22 @@
   function worldQuestItems() {
     const wood = [{id:'quest:ef_bundle:wood',name:'Связка древесины',short:'Древесина',questKey:'ef_bundle',questItem:true}];
     if (typeof QUEST_DATA === 'undefined' || !QUEST_DATA) return wood;
-    return wood.concat(Object.keys(QUEST_DATA.quests).filter(k=>QUEST_DATA.quests[k].gather).map(k=>{const g=QUEST_DATA.quests[k].gather;return {id:'quest:'+k+':'+g.item,name:g.name,short:g.short,questKey:k,questItem:true};}));
+    return wood.concat(Object.keys(QUEST_DATA.quests).filter(k=>QUEST_DATA.quests[k].gather).map(k=>{const g=QUEST_DATA.quests[k].gather;return {id:'quest:'+k+':'+g.item,name:g.name,short:g.short,icon:g.icon,questKey:k,questItem:true};}));
+  }
+  /* Вещи заданий в сумке (владелец 2026-12-28: «собираю свечи кобольдов по квесту а где они в сумке?»): собранное на карте лежит в hero.items,
+     снятое с врагов — счёт цели в qprog; до сдачи задания и то, и другое видно в сумке, как в Classic. Одна вещь с разных врагов — одна ячейка. */
+  function questBag(h) {
+    const out = worldQuestItems().map(function (i) { return { item: i, count: inventoryCount(h.items, i.id) }; }).filter(function (c) { return c.count > 0; });
+    QUESTS.forEach(function (q) {
+      const s = h.q && h.q[q.k]; if (s !== 1 && s !== 2) return;
+      const p = h.qprog && h.qprog[q.k] || [], mine = {};
+      (q.goals || []).forEach(function (g, i) {
+        const n = g.icon ? Math.min(p[i] || 0, g.count) : 0; if (!n) return;
+        if (mine[g.label]) mine[g.label].count += n;
+        else out.push(mine[g.label] = { item: { id: 'quest:' + q.k + ':goal' + i, name: g.label, short: g.label, icon: g.icon, questKey: q.k, questItem: true }, count: n });
+      });
+    });
+    return out;
   }
   function cleanInventory(items) {
     Object.keys(items && typeof items === 'object' ? items : {}).forEach(function (id) { suffixItem(Number(id)); });

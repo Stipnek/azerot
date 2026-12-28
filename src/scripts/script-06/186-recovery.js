@@ -2,11 +2,11 @@
      («ставить еду в слот»), еда тикает в реальном времени, пока идёшь или ждёшь («как бафом на тебя вешается»); новый бой её обрывает, начатая
      штука пропадает, как в Classic. Павших поднимают сразу после боя (B.partyAid), лекарь никого не лечит (владелец 2026-12-27); маг кормит бесплатно, без всего растёт от духа — и при
      закрытой игре. Расчёт — src/core/recovery.js (B.recovery).
-     hero.meals = [id еды, id воды], 0 — пусто. hero.vitals = { at: мс, до которых посчитано, who: { ключ: { hp, mana — доли; food, water — что ест и пьёт:
+     hero.meals = [id, id] — в любой ячейке еда или вода (владелец 2026-12-28), 0 — пусто. hero.vitals = { at: мс, до которых посчитано, who: { ключ: { hp, mana — доли; food, water — что ест и пьёт:
      [id, осталось тиков, за тик] } } }; кого нет в who — полный, старое сохранение тоже. Полигон ничего не тратит и не меняет. */
   let vitalsLive = false, vitalsAte = {}, vitalsEntered = 1; /* vitalsEntered — с какой долей здоровья отряд начал бой, в среднем (совет после поражения, 210) */
-  function mealItem(id) { return id ? gearItems.find(function (i) { return i.id === id && i.meal && i.restores; }) || null : null; }
-  function cleanMeals(h) { const list = h && Array.isArray(h.meals) ? h.meals : []; return MEAL_KINDS.map(function (kind, n) { const i = mealItem(list[n]); return i && i.restores === kind ? i.id : 0; }); }
+  function mealItem(id) { return id ? gearItems.find(function (i) { return i.id === id && i.meal && MEAL_KINDS.indexOf(i.restores) !== -1; }) || null : null; }
+  function cleanMeals(h) { const list = h && Array.isArray(h.meals) ? h.meals : []; return MEAL_SLOTS.map(function (_, n) { return mealItem(list[n]) && list.indexOf(list[n]) === n ? list[n] : 0; }); }
   function cleanVitals(v) {
     const out = { at: v && Number.isFinite(v.at) ? v.at : Date.now(), who: {} }, share = function (x) { return Number.isFinite(x) && x >= 0 && x <= 1; };
     Object.keys(v && v.who && typeof v.who === 'object' ? v.who : {}).forEach(function (k) {
@@ -23,13 +23,19 @@
     const slots = cleanMeals(hero);
     B.recovery.starter(hero.race, hero.cls).forEach(function (x) {
       const i = mealItem(x[0]); if (!i) return;
-      hero.items[i.id] = inventoryCount(hero.items, i.id) + x[1]; const n = MEAL_KINDS.indexOf(i.restores); if (!slots[n]) slots[n] = i.id;
+      hero.items[i.id] = inventoryCount(hero.items, i.id) + x[1]; if (slots.some(function (id) { return id && mealItem(id).restores === i.restores; })) return;
+      const n = MEAL_KINDS.indexOf(i.restores), at = slots[n] ? 1 - n : n; if (!slots[at]) slots[at] = i.id;
     });
     hero.meals = slots; hero.starterMeals = 1; return hero;
   }
-  /* Ячейки еды и воды: своя кончилась — лучшая по уровню из сумки; выбор в hero.meals остаётся. */
-  function mealSpare(kind) { return mealGoods(kind).filter(function (i) { return inventoryCount(S.hero.items, i.id) > 0 && !consumableWhy(i, kind); }).pop() || null; }
-  function mealSlots() { return cleanMeals(S.hero).map(function (id, n) { const spare = id && !inventoryCount(S.hero.items, id) && mealSpare(MEAL_KINDS[n]); return spare ? spare.id : id; }); }
+  /* Ячейки «После боя»: вещь кончилась — лучшая по уровню такая же (еда или вода) из сумки, которой нет в другой ячейке; выбор в hero.meals остаётся. */
+  function mealSpare(kind, taken) { return mealGoods(kind).filter(function (i) { return (taken || []).indexOf(i.id) === -1 && inventoryCount(S.hero.items, i.id) > 0 && !consumableWhy(i, true); }).pop() || null; }
+  function mealSlots() {
+    const own = cleanMeals(S.hero), has = function (id) { return inventoryCount(S.hero.items, id) > 0; }, taken = own.filter(function (id) { return id && has(id); });
+    return own.map(function (id) { const spare = id && !has(id) && mealSpare(mealItem(id).restores, taken); if (!spare) return id; taken.push(spare.id); return spare.id; });
+  }
+  /* Что из ячеек съесть или выпить: первая с запасом. */
+  function mealOf(kind) { const ids = mealSlots().filter(function (id) { return id && mealItem(id).restores === kind; }); return ids.find(function (id) { return inventoryCount(S.hero.items, id) > 0; }) || ids[0] || 0; }
   function mageLevel() { return S.party.reduce(function (a, k) { return clsOf(k) === 'mage' ? Math.max(a, hLevel(k)) : a; }, 0); }
   function vitalsFighting() { return !!(st && !st.over && !st.test); }
   function vitalsBusy() { return vitalsFighting() || !!(run && run.state === 'between') || !!S.hero.spirit || !!S.hero.dungeon; } /* между комнатами подземелья — свои отдыхи; дух не ест */
@@ -53,12 +59,12 @@
     return units;
   }
   function vitalsPass(units, seconds) {
-    const mage = mageLevel(), team = partyTeam(); let slots = mealSlots(), ate = false;
+    const mage = mageLevel(), team = partyTeam(); let ate = false;
     const done = B.recovery.pass(units, seconds, function (m, kind) {
       if (team.indexOf(m.key) === -1) return null; /* из сумки героя ест только его отряд */
       const own = mage && B.recovery.conjured(mage, kind, m.level); if (own) return { id: 'mage', amount: own.amount, secs: own.secs, level: own.level, count: 1 };
-      const i = mealItem(slots[MEAL_KINDS.indexOf(kind)]); return i && { id: i.id, amount: i.meal[0], secs: i.meal[1], level: i.requiredLevel || 1, count: inventoryCount(S.hero.items, i.id) };
-    }, function (id) { if (id === 'mage') return; spendItem(id); vitalsAte[id] = (vitalsAte[id] || 0) + 1; ate = true; slots = mealSlots(); });
+      const i = mealItem(mealOf(kind)); return i && { id: i.id, amount: i.meal[0], secs: i.meal[1], level: i.requiredLevel || 1, count: inventoryCount(S.hero.items, i.id) };
+    }, function (id) { if (id === 'mage') return; spendItem(id); vitalsAte[id] = (vitalsAte[id] || 0) + 1; ate = true; });
     vitalsKeep(units); if (ate) { save(); slotRefresh(); }
     return done;
   }
@@ -115,9 +121,10 @@
   }
   /* Запас из ячеек; то, что герой ест сейчас, — с секундами. */
   function mealStock(m) {
-    return mealSlots().map(function (id, n) {
-      const kind = MEAL_KINDS[n], f = m.meal[kind], i = mealItem(id); if (f && f.id !== id) return mealBuffs(Object.assign({}, m, { meal: { [kind]: f } })); if (!i) return '';
-      const left = inventoryCount(S.hero.items, id), s = f ? f.left * B.recovery.TICK : 0;
+    const ids = mealSlots(), other = {}; MEAL_KINDS.forEach(function (kind) { const f = m.meal[kind]; if (f && ids.indexOf(f.id) === -1) other[kind] = f; }); /* ест не из ячейки: паёк мага или уже вынутое */
+    return mealBuffs({ meal: other }) + ids.map(function (id) {
+      const i = mealItem(id), kind = i && i.restores; if (!i || other[kind]) return '';
+      const f = m.meal[kind] && m.meal[kind].id === id ? m.meal[kind] : null, left = inventoryCount(S.hero.items, id), s = f ? f.left * B.recovery.TICK : 0;
       return '<span class="' + (f ? 'vit-buff' : 'vit-stock') + '" title="' + esc(i.name) + '" aria-label="' + esc(i.name + ', в сумке ' + left + (f ? ', действует ещё ' + s + ' с' : '')) + '">' + mealIcon(id, kind) + left + (f ? '<small>' + s + ' с</small>' : '') + '</span>';
     }).join('');
   }
@@ -144,11 +151,11 @@
   function lowSupplies() {
     const me = S.hero.vitals.who.me, lv = hLevel('me');
     if (!me || me.hp >= LOW_HEALTH) { lowTold = ''; return; }
-    if (lowTold === S.hero.id || S.tab !== 'map' || $('world').hidden || !$('battle').hidden || S.walk || S.amb || S.trip || S.gatherBusy || tavBusy
+    if (lowTold === S.hero.id || !mapShown() || !$('battle').hidden || S.walk || S.amb || S.trip || S.gatherBusy || tavBusy
       || document.querySelector('dialog[open], .qsheet:not([hidden]):not(#qsheet), #pop:not([hidden]), #gtoast.on, #lvup.on, #az-newskill:not([hidden]), #az-hardcore:not([hidden]), #az-specpick:not([hidden])')) return;
     const has = function (id) { return !!id && inventoryCount(S.hero.items, id) > 0; }, heals = function (i) { return !!(i && i.consumable && i.consumable.health); };
     const bag = function (slot) { return function () { openSlotBag({ dataset: { conSlot: String(slot) } }); }; }, acts = [];
-    if (!me.food && !has(mealSlots()[0]) && !(mageLevel() && B.recovery.conjured(mageLevel(), 'health', lv))) acts.push(mealSpare('health') ? { text: 'Добавить еду', run: bag('health') } : { text: 'К торговцу за едой', run: function () { townOpen('Торговец', vendorOpen); } });
+    if (!me.food && !has(mealOf('health')) && !(mageLevel() && B.recovery.conjured(mageLevel(), 'health', lv))) acts.push(mealSpare('health') ? { text: 'Добавить еду', run: bag(MEAL_SLOTS[Math.max(0, mealSlots().findIndex(function (id) { return !has(id); }))]) } : { text: 'К торговцу за едой', run: function () { townOpen('Торговец', vendorOpen); } });
     const slots = heroSlots(false), free = slots.findIndex(function (id) { return !has(id) && !liveBuffs().some(function (b) { return b.id === id; }); });
     if (free !== -1 && !slots.some(function (id) { return has(id) && heals(consumableItem(id)); }) && gearItems.some(function (i) { return heals(i) && has(i.id) && !consumableWhy(i); })) acts.push({ text: 'Добавить зелье', run: bag(free) });
     if (!acts.length) return;

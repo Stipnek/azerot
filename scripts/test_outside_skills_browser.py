@@ -3,6 +3,7 @@ druid's Travel Form from 30 — the walk is 1.4 times faster and the hero's mark
 Combined build, Chromium, isolated synthetic save.  python3 scripts/build_combined_preview.py && python3 scripts/test_outside_skills_browser.py"""
 import functools, http.server, threading
 from pathlib import Path
+from browser_test_page import open_tab
 from playwright.sync_api import sync_playwright
 
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -25,7 +26,7 @@ def enter(b, cls, spec, level, zone='hillsbrad', at='hb_southshore', race='human
     pg.reload(wait_until='load'); pg.evaluate('()=>{Math.random=()=>0.99}'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click(); return pg
 
 def book(pg, name):
-    pg.locator('#bnav [data-tab="book"]').click(); t = pg.locator('.az-book-tile', has_text=name); assert t.count() == 1, (name, t.count()); t.scroll_into_view_if_needed(); return t
+    open_tab(pg, 'book'); t = pg.locator('.az-book-tile', has_text=name); assert t.count() == 1, (name, t.count()); t.scroll_into_view_if_needed(); return t
 
 def ride(pg):
     """The first leg to Elwynn from the world map: its length and the mark on the way."""

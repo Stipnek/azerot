@@ -1,3 +1,6 @@
+  /* Шторка журнала на телефоне: одна строка, весь список или спрятана целиком — в углу карты остаётся маленькая кнопка (владелец 2026-12-28: «закрывает кусок карты»). */
+  function journalShape(open) { const j = $('journal'); j.classList.toggle('away', !!S.logAway); j.classList.toggle('open', !!open && !S.logAway); $('jhandle').setAttribute('aria-expanded', !!open && !S.logAway); }
+  function journalAway(away) { S.logAway = away; save(); journalShape(false); $('jhandle').textContent = $('jhandle').textContent.replace(/^[^·]+/, away ? 'Журнал ' : 'Журнал заданий '); }
   function renderHead() {
     const c = S.hero; if (!c) { $('w-head').innerHTML = ''; return; }
     MOTION.patch($('w-head'), '<b style="--cc: var(--c-' + c.cls + ')">' + esc(c.name) + '</b><span>' + S.level + ' ур. · ' + esc(RACES[c.race].name) + ', ' + esc(B.CLASSES[c.cls].name) + '</span><span>Деньги: ' + moneyHtml(S.money) + '</span>' + (c.res ? '<span>Ресурсы: ' + c.res + '</span>' : '') + (function () { const tv0 = tavOf(); return tv0 ? '<span>' + gameIcon('stone') + ' Камни призыва: ' + tv0.st + '</span>' : ''; })() + vitalsHtml('head') + xpBarHtml()); vitalsRefresh($('w-head'));
@@ -27,7 +30,12 @@
     const vis = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === Z; });
     const jvis = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === Z; });
     const jaway = QUESTS.filter(function (q, i) { return (qState(q.k) === 1 || qState(q.k) === 2) && qVisible(i) && qZone(q) !== Z; }); /* взятые, которые ведут в другую зону */
-    const towns = Object.keys(PLACES).filter(function (k) { return PLACES[k].z === Z; }).map(function (k) { const p = PLACES[k], inn = townSign(k), tag = inn ? 'button' : 'span'; return '<i class="pin" style="left: ' + p.x + '%; top: ' + p.y + '%"></i><' + tag + (inn ? ' type="button" data-inn="' + k + '" aria-label="' + (inn === 'shop' ? 'Торговец: ' : 'Таверна: ') + esc(p.name) + '"' : '') + ' class="town' + (p.edge ? ' edge-' + p.edge : '') + '" style="left: ' + (p.x + p.lx) + '%; top: ' + (p.y + p.ly) + '%">' + (inn ? gameIcon(inn) : '') + '<span>' + esc(p.label || p.name) + '</span></' + tag + '>'; }).join('');
+    /* Таверна или торговец — значок на самой точке места, как и герой, который туда приходит (владелец 2026-12-28); нажать можно и на название. Метка задания встаёт рядом (.by). */
+    const towns = Object.keys(PLACES).filter(function (k) { return PLACES[k].z === Z; }).map(function (k) {
+      const p = PLACES[k], inn = townSign(k), at = 'style="left: ' + p.x + '%; top: ' + p.y + '%"';
+      return (inn ? '<button type="button" class="inn" data-inn="' + k + '" aria-label="' + (inn === 'shop' ? 'Торговец: ' : 'Таверна: ') + esc(p.name) + '" ' + at + '>' + gameIcon(inn) + '</button>' : '<i class="pin" ' + at + '></i>')
+        + '<span class="town' + (p.edge ? ' edge-' + p.edge : '') + '"' + (inn ? ' data-inn-name="' + k + '"' : '') + ' style="left: ' + (p.x + p.lx) + '%; top: ' + (p.y + p.ly) + '%">' + esc(p.label || p.name) + '</span>';
+    }).join('');
     if (!jvis.length && !jaway.length) {
       $('map').innerHTML = MAP_SVG + towns + polyBtn() + rareMarks() + meHtml();
       $('jl').innerHTML = '';
@@ -47,7 +55,7 @@
     MOTION.patch($('map'), MAP_SVG + towns + Object.keys(byPl).map(function (pl) {
       const L = byPl[pl], p = PLACES[pl], sts = L.map(function (q) { return qState(q.k); });
       const s = sts.indexOf(2) !== -1 ? 2 : sts.indexOf(0) !== -1 ? 0 : sts.indexOf(1) !== -1 ? 1 : 3;
-      const cls = ['avail', 'taken', 'done', 'turned'][s] + (L.some(function (q) { return encOf(q.k).size > 1; }) ? ' grp' : '') + (p.x < 22 ? ' lft' : p.x > 78 ? ' rgt' : '');
+      const cls = ['avail', 'taken', 'done', 'turned'][s] + (L.some(function (q) { return encOf(q.k).size > 1; }) ? ' grp' : '') + (p.x < 22 ? ' lft' : p.x > 78 ? ' rgt' : '') + (townSign(pl) ? ' by' : '');
       const nm = L.length === 1 ? encOf(L[0].k).name : p.name + ': ' + qCount(L.length);
       return '<button class="qn ' + cls + '" style="left: ' + p.x + '%; top: ' + p.y + '%" data-pl="' + pl + '"' + (L.length === 1 ? ' data-q="' + L[0].k + '"' : '') + ' aria-pressed="' + (selPl === pl) + '" aria-label="' + esc(p.name + '. ' + (L.length === 1 ? encOf(L[0].k).name + ': ' + Q_WORD[sts[0]] : qCount(L.length))) + '"><span class="mk" aria-hidden="true">' + questMark(L[sts.indexOf(s)].k, s) + (cls.indexOf(' grp') !== -1 ? '<span class="grpb">' + gameIcon('group') + '</span>' : '') + '</span>' + (L.length > 1 ? '<span class="cnt" aria-hidden="true">' + L.length + '</span>' : '') + '<span class="nmx">' + esc(nm) + '</span></button>';
     }).join('') + polyBtn() + rareMarks() + meHtml());
@@ -64,7 +72,7 @@
     const jsolo = jvis.filter(function (q) { return !q.tutorial && encOf(q.k).size === 1; }).sort(jsort);
     const jgrp = jvis.filter(function (q) { return !q.tutorial && encOf(q.k).size > 1; }).sort(jsort);
     const jkeep = $('jl').scrollTop;
-    $('jhandle').textContent = 'Журнал заданий · ' + jorder.length;
+    $('jhandle').textContent = (S.logAway ? 'Журнал · ' : 'Журнал заданий · ') + jorder.length; journalShape($('journal').classList.contains('open'));
     MOTION.patch($('jl'), (jtrain.length ? '<div class="jgh">Обучение</div>' + jtrain.map(jrow).join('') : '') + jsolo.map(jrow).join('') + (jgrp.length ? '<div class="jgh">Групповые квесты</div>' + jgrp.map(jrow).join('') : '') + (jaway.length ? '<div class="jgh">В других зонах</div>' + jaway.map(jrow).join('') : ''), '.jq');
     $('jl').scrollTop = jkeep;
     const jsel = $('jl').querySelector('[aria-pressed="true"]');
@@ -79,9 +87,9 @@
     const C = GATHER[S.qsel];
     if (!C || !S.hero || S.hub) return;
     const s = qState(C.key), go = $('q-go'), jd = $('jd');
-    if ($('q-fight') && s === 1 && questKillsDone(QUESTS[qIdx(C.key)])) $('q-fight').textContent = C.nodes.some(function (n) { return n.at === S.hero.at; }) ? 'Собрать' : C.msg.toPlace;
+    if ($('q-fight') && s === 1 && questKillsDone(QUESTS[qIdx(C.key)])) $('q-fight').textContent = gatherVerb(C);
     if (go && s === 0) go.textContent = 'Принять квест';
-    if (go && s === 1) go.textContent = C.nodes.some(function (n) { return (n.at || C.place) === S.hero.at; }) ? 'Собрать' : C.msg.toPlace;
+    if (go && s === 1) go.textContent = gatherVerb(C);
     if ((s === 1 || s === 2) && jd && !$('az-gather-progress')) {
       const box = document.createElement('p'); box.className = 'hint'; box.id = 'az-gather-progress';
       box.textContent = C.msg.progress + Math.min(elwynnGatherHave(C.key), C.count) + ' / ' + C.count;
@@ -140,12 +148,13 @@
     const c = S.hero;
     renderHead();
   }
-  $('bnav').addEventListener('click', function (ev) { if (S.walk || S.amb) return; const b = ev.target.closest('[data-tab]'); if (b) showWorld(b.dataset.tab); });
+  $('bnav').addEventListener('click', function (ev) { if (S.walk || S.amb) return; const b = ev.target.closest('[data-tab]'); if (b) showWorld(b.dataset.tab === S.tab ? 'map' : b.dataset.tab); /* второе нажатие закрывает (владелец 2026-12-28) */ });
   $('world').addEventListener('click', function (ev) {
     if (S.amb) return;
     const mz = ev.target.closest('[data-mz]');
     if (mz) { mapZoomStep(Number(mz.dataset.mz)); return; }
-    if (ev.target.closest('#jhandle')) { const open = $('journal').classList.toggle('open'); $('jhandle').setAttribute('aria-expanded', open); return; } /* шторка журнала на телефоне */
+    if (ev.target.closest('#jhide')) { journalAway(true); return; }
+    if (ev.target.closest('#jhandle')) { if (S.logAway) journalAway(false); else journalShape(!$('journal').classList.contains('open')); return; } /* шторка журнала на телефоне */
     if (S.walk) { if (S.walk.stop && ev.target.closest('[data-walkstop]')) S.walk.stop(); return; } /* касание карты путь не трогает */
     const zg = ev.target.closest('[data-zgo]');
     if (zg) { travelZone(zg.dataset.zgo); return; }
@@ -163,8 +172,7 @@
     const qb = ev.target.closest('[data-q]');
     if (qb) { S.rare = null; S.qsel = qb.dataset.q; S.hub = null; S.qopen = true; renderMap(); return; }
     if (ev.target.closest('[data-poly]')) { polyOpen(); return; }
-    const tav = ev.target.closest('[data-tav]'); if (tav) { innGo(tav.dataset.tav); return; }
-    const inn = ev.target.closest('[data-inn]'); if (inn) { innGo(inn.dataset.inn); return; }
+    const inn = ev.target.closest('[data-inn], [data-inn-name]'); if (inn) { innGo(inn.dataset.inn || inn.dataset.innName); return; }
     const pb = ev.target.closest('[data-pl]');
     if (pb) { S.rare = null; S.hub = pb.dataset.pl; S.qopen = true; renderMap(); return; }
     if (ev.target.closest('#qclose') || ev.target.id === 'qsheet') { MOTION.still($('jd')); S.qopen = false; S.hub = null; renderMap(); return; }

@@ -21,7 +21,7 @@ jobs:
           - part: rogue-walk
             tests: test_rogue_behind_browser test_world_walk_browser test_recovery_browser test_rest_browser test_hearth_browser test_rare_enemies_browser test_flights_browser test_auction_browser test_mail_browser test_summon_browser
           - part: calm-choices
-            tests: test_battle_calm_browser test_battle_room_browser test_class_choices_browser test_consumable_slots_browser test_motion_browser test_redraw_browser
+            tests: test_battle_calm_browser test_battle_room_browser test_class_choices_browser test_consumable_slots_browser test_motion_browser test_quest_items_browser test_pc_windows_browser test_redraw_browser
           - part: live-dungeons
             tests: test_live_battle_browser test_dungeon_aid_browser test_deadmines_browser
           - part: party

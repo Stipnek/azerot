@@ -40,3 +40,10 @@ SETTLED = """()=>!document.querySelector('.ui-press,.ui-let')&&!document.getAnim
 def settle(page):
     page.wait_for_function(SETTLED, timeout=5000)
     return page
+
+
+def open_tab(page, name):
+    """Bring a tab to the screen: a press on the one already open would close it (owner 2026-12-28)."""
+    tab = page.locator('#bnav [data-tab="%s"]' % name)
+    if tab.get_attribute('aria-current') != 'page':
+        tab.click()

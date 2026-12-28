@@ -62,7 +62,7 @@ with sync_playwright() as p:
         # taken quests of other zones: at the foot of the journal with the place; the window opens and leads there
         enter(hero(q={'ef_deed': 1, 'wf_pie': 2}), speed=FAST); open_journal(); heads = pg.locator('#jl .jgh').all_inner_texts(); assert heads[-1] == 'В других зонах', heads
         rows = pg.locator('#jl > *').evaluate_all("(n)=>{const i=n.findIndex(x=>x.textContent==='В других зонах');return n.slice(i+1).map(x=>x.dataset.q+': '+x.querySelector('small').textContent)}")
-        assert rows == ['ef_deed: Сдать: Ферма Хмуроброва, Западный край', 'wf_pie: Сдать: ' + rows[1].split('Сдать: ')[1]] and rows[1].endswith('Западный край'), rows
+        assert rows == ['ef_deed: Сдать: Тыквенная ферма Хмуроброва, Западный край', 'wf_pie: Сдать: ' + rows[1].split('Сдать: ')[1]] and rows[1].endswith('Западный край'), rows
         assert pg.locator('#jl .jq small').count() == 2, 'quests of this zone stay as they were'
         pg.locator('#jl [data-q="ef_deed"]').scroll_into_view_if_needed(); shot('journal'); pg.locator('#jl [data-q="ef_deed"]').click(); assert 'Хмуроброва' in pg.locator('#jd h3').inner_text()
         pg.locator('#q-go').click(); pg.wait_for_function("(k)=>{const h=JSON.parse(localStorage.getItem(k)).chars[0];return h.zone==='westfall'&&h.q.ef_deed!==1}", arg=KEY, timeout=60000)

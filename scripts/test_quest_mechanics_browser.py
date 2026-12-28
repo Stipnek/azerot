@@ -150,6 +150,26 @@ try:
                 assert I()['have'] == 3 - left, I()
             assert I()['state'] == 2, I()
             checks.append({'quest': k, 'passed': ['3 chests, each guarded by two elite ogres', 'the whole party of three fights', 'a totem stands on the field as a target']})
+            # Ogre Thieves: the crate stands by the mound, two ogres guard it (Classic object 119; owner 2026-12-28)
+            k = 'cl_emb10'; J = json.dumps(k)
+            T(page, 't.prepare(%s,1,"duskwood","dw_ogres",1200000);' % J); page.wait_for_timeout(300)
+            page.evaluate("()=>{const p=document.querySelector('#pop:not([hidden]) #pop-x');if(p)p.click();}")
+            n = I()['nodes'][0]; assert len(I()['nodes']) == 1, I(); page.locator('#map').screenshot(path=str(OUT / 'crate.png'))
+            T(page, 't.click(%d,%s);' % (n, J)); battle(page, k); assert T(page, 'return t.amb();')['enemies'] == ['splinterFistWarrior', 'splinterFistWarrior']
+            T(page, 't.endBattle(false);'); assert I()['have'] == 0 and I()['state'] == 1
+            T(page, 't.click(%d,%s);' % (n, J)); battle(page, k); T(page, 't.endBattle(true);'); T(page, 't.click(%d,%s);' % (n, J)); settle(page, k)
+            assert I()['have'] == 1 and I()['state'] == 2, I()
+            checks.append({'quest': k, 'passed': ['the crate of the mound, guarded by two ogres', 'a lost fight keeps the crate there']})
+            # Preserving Knowledge: tomes of the mages and the book of the bookcase (Classic object 1760) in one group quest
+            k = 'al_tomes'; J = json.dumps(k)
+            T(page, 't.prepare(%s,1,"alterac","al_ruins",1500000);' % J); page.wait_for_timeout(300)
+            page.evaluate("()=>{const p=document.querySelector('#pop:not([hidden]) #pop-x');if(p)p.click();}")
+            n = I()['nodes'][0]; T(page, 't.click(%d,%s);' % (n, J)); battle(page, k); a = T(page, 'return t.amb();')
+            assert (a['enemies'], a['size'], a['elite'], a['heroes']) == (['al_warmonger'], 3, True, 3), a
+            T(page, 't.endBattle(true);'); T(page, 't.click(%d,%s);' % (n, J)); settle(page, k); assert I()['have'] == 1 and I()['state'] == 1, 'the book alone does not finish the quest'
+            T(page, 't.go(%s);' % J); battle(page, k); assert T(page, 'return t.fight();') == {'amb': False, 'questK': k}, 'the tomes come from the mages'
+            T(page, 't.leave();')
+            checks.append({'quest': k, 'passed': ['the bookcase guarded by an elite ogre, the party fights', 'the book and the tomes in one quest']})
             # Death From Below: three waves of naga come to one place, the captain stays; a lost wave starts again
             k = 'ar_below'; J = json.dumps(k); W = ['ar_raider', 'ar_raider', 'ar_sorceress']
             T(page, 't.prepare(%s,1,"arathi","ar_cove",1200000);' % J)
@@ -175,8 +195,7 @@ try:
             T(page, 't.leave();')
             n = I()['nodes'][0]; T(page, 't.click(%d,%s);' % (n, J)); settle(page, k); assert I()['have'] == 1 and I()['state'] == 1
             assert T(page, 'return t.kills(%s);' % J), 'the kills alone do not finish the quest'
-            T(page, 't.go(%s);' % J); settle(page, k); assert T(page, 'return t.fight();') is None and I()['state'] == 1, 'no fight is left, the button leads to the papers'
-            n = I()['nodes'][0]; T(page, 't.click(%d,%s);' % (n, J)); settle(page, k)
+            T(page, 't.go(%s);' % J); settle(page, k); assert T(page, 'return t.fight();') is None, 'no fight is left, the button takes the papers'
             assert I()['have'] == 2 and I()['state'] == 2, I()
             checks.append({'quest': k, 'passed': ['kills and papers in one quest', 'done only when both are']})
             # Stranglethorn Fever: a group quest, the whole party fights the waves; Mokk's heart goes to another place

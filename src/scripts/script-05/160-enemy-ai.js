@@ -43,7 +43,7 @@
   }
   /* Доля скорости бега: сильнейшее замедление от героя (Classic: замедления не складываются); босса не замедлить. */
   function runRate(e) { return e.boss ? 1 : 1 - e.effects.reduce(function (a, f) { return f.kind === 'slow' && String(f.src || '').charAt(0) === 'h' ? Math.max(a, f.slowPct || 50) : a; }, 0) / 100; }
-  const DISTANCE = { deadZone: 0.7 };
+  const DISTANCE = { deadZone: 0.7, step: 8, /* ярдов: из-под удара скованного (5 ярдов удара и запас) */ stepSecs: 3 /* корни держат ещё хотя бы столько: шаг окупается */ };
   /* Шаг 3в: враг удержан героем — оглушён, в страхе, в корнях или замедлен эффектом героя; его дальник снова не удерживает, от него отходит. */
   function heldByHeroes(e) { return e.effects.some(function (f) { return f.kind === 'stun' || ((f.kind === 'root' || f.kind === 'slow') && f.src && String(f.src).charAt(0) === 'h'); }); }
   /* Враг вплотную к заклинателю: near или дошедший первым сближением (near '*', walked — ударит своим ходом). */
@@ -51,7 +51,8 @@
   /* Отход дальника (владелец 2026-12-25: «герой бежал и не кастовал»): герой бежит APPROACH.hero ярдов в секунду и в это время не колдует и не стреляет;
      глобальная перезарядка идёт (Кольцо льда — и сразу бегом, как в Classic). От врага в корнях, оглушённого или усыплённого — на всю дальность; замедленный
      гонится следом: от него бегает только охотник, на shotGap ярдов (заклинатель за это время теряет больше, чем выигрывает). Не бежит, если рядом враг, который не отстанет: не удержан или босс (владелец 2026-12-05: босса не закайтить),
-     и от врага с дальним заклинанием. Начатый каст дочитывает. */
+     и от врага с дальним заклинанием. Начатый каст дочитывает. Один скован, другой свободен (владелец 2026-12-28: «корни друида не отодвигали одного, он в корнях херачил»):
+     герой, как игрок в Classic, выходит из-под удара скованного (DISTANCE.step ярдов), свободный идёт за ним и бьёт дальше. */
   function pinned(e) { return e.effects.some(function (f) { return f.kind === 'stun' || f.kind === 'root' && String(f.src || '').charAt(0) === 'h'; }); }
   function fullGap(h) { return APPROACH.yards + APPROACH.range * (h.reach || 0); }
   function runFrom(st, u) {
@@ -64,13 +65,18 @@
       return e.effects.some(function (f) { return lasts(f) && (f.kind === 'stun' || f.kind === 'root' && mine(f) || u.cls === 'hunter' && f.kind === 'slow' && mine(f) && (1 - (f.slowPct || 50) / 100) * APPROACH.run < APPROACH.hero); });
     };
     const on = foes.filter(function (e) { return (atCaster(e, u) || e.leftBy === u.id && e.approach > 0) && !e.effects.some(function (f) { return f.fear; }); });
-    if (!on.length || on.some(function (e) { return !slower(e); }) || foes.some(function (e) { return on.indexOf(e) === -1 && !slower(e) && (e.approach > 0 ? e.approach < need * runRate(e) : !e.aggro); })) return [];
+    if (!on.length) return [];
+    if (on.some(function (e) { return !slower(e); })) return u.cls === 'hunter' ? [] : on.filter(function (e) {
+      return !e.boss && !(e.foe && foeKeepsRange(st, e)) && (e.approach || 0) * APPROACH.run < DISTANCE.step - 1e-9 && e.effects.some(function (f) { return f.kind === 'root' && mine(f) && (u.running || f.sec === undefined || f.sec >= DISTANCE.stepSecs); });
+    });
+    if (foes.some(function (e) { return on.indexOf(e) === -1 && !slower(e) && (e.approach > 0 ? e.approach < need * runRate(e) : !e.aggro); })) return [];
     return on.filter(function (e) { return !(e.foe && foeKeepsRange(st, e)) && (e.approach || 0) * APPROACH.run < (pinned(e) ? fullGap(u) : APPROACH.shotGap) - 1e-9; });
   }
   /* Ход бегущего героя (170). secs — сколько он пробежит, для полосы «Отход» на экране (script-06/170). */
   function runTurn(st, u) {
     if (!u.runNew) return; u.runNew = false;
-    const secs = Math.max.apply(null, st.enemies.filter(function (e) { return e.leftBy === u.id; }).map(function (e) { return pinned(e) ? fullGap(u) / APPROACH.hero : APPROACH.shotGap / (APPROACH.hero - runRate(e) * APPROACH.run); }));
+    const free = st.enemies.some(function (e) { return e.hp > 0 && e.aggro === u.id && atCaster(e, u) && e.leftBy !== u.id && !heldByHeroes(e); });
+    const secs = Math.max.apply(null, st.enemies.filter(function (e) { return e.leftBy === u.id; }).map(function (e) { return free ? DISTANCE.step / APPROACH.hero : pinned(e) ? fullGap(u) / APPROACH.hero : APPROACH.shotGap / (APPROACH.hero - runRate(e) * APPROACH.run); }));
     emit(st, { t: 'eskill', src: u.id, id: 'retreat', name: 'Отход', icon: '↩️', secs: Math.ceil(secs / CLASSIC.TURN_SECONDS) * CLASSIC.TURN_SECONDS }); log(st, u.name + ' отходит', 'info');
   }
   function distanceTurn(st, u) {

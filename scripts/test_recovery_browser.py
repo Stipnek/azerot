@@ -3,6 +3,7 @@ An old save is full and gets the starter food once; wounds go into the next figh
 the bag and ticks while the game stands; a new fight breaks the meal; a healer of the party heals nobody outside a dungeon; the polygon starts full and changes nothing. Frames: test-results/recovery."""
 import functools, http.server, threading
 from pathlib import Path
+from browser_test_page import open_tab
 from playwright.sync_api import sync_playwright
 from lib_journal import pick_quest
 
@@ -74,13 +75,16 @@ with sync_playwright() as p:
     assert 'Восстанавливает %d маны за 21 с' % js(436.8) in water and '%d–%d маны' % (js(140), js(180)) in potion and '140–180 здоровья' in health and 'пока не действует' in balm, (unit, water, potion, health, balm)
     # the slot opens the bag of food; the head and the card fit the narrow phone and the landscape
     enter(hero(cls='mage', specs={'me': 'fire'}, items={'4541': 6, '1179': 5}, meals=[0, 1179], starterMeals=1), {'me': {'hp': 0.4, 'mana': 0.2}})
-    pg.locator('#bnav [data-tab="party"]').click(); pg.locator('.az-modes button', has_text='Состав').first.click(); slot = pg.locator('.pt-card:visible [data-con-slot="health"]'); assert slot.bounding_box()['height'] >= 44
-    slot.click(); bag = pg.locator('#az-con-bag'); assert 'red' in bag.locator('[data-con-item="1179"]').get_attribute('class'); bag.locator('[data-con-item="4541"]').click(); bag.locator('[data-con-put]').click(); assert saved()['meals'] == [4541, 1179]
+    pg.locator('#bnav [data-tab="party"]').click(); pg.locator('.az-modes button', has_text='Состав').first.click(); slot = pg.locator('.pt-card:visible [data-con-slot="meal0"]'); assert slot.bounding_box()['height'] >= 44
+    slot.click(); bag = pg.locator('#az-con-bag'); cell = lambda i: bag.locator('[data-con-item="%d"]' % i); assert 'red' not in cell(1179).get_attribute('class') + cell(4541).get_attribute('class'), 'food and water go into either slot (owner 2026-12-28)'
+    put = lambda n, i: (pg.locator('.pt-card:visible [data-con-slot="meal%d"]' % n).click(), cell(i).click(), bag.locator('[data-con-put]').click(), pg.wait_for_timeout(250)) if n is not None else None
+    cell(1179).click(); bag.locator('[data-con-put]').click(); pg.wait_for_timeout(250); assert saved()['meals'] == [1179, 0], 'one thing, one slot'
+    put(1, 4541); assert saved()['meals'] == [1179, 4541]; pg.wait_for_timeout(1500); who = saved()['vitals']['who']['me']; assert who.get('food') and who.get('water'), who # the water on the left and the bread on the right are both used
     assert pg.locator('.pt-card:visible [data-vitals="card"] .vit-bar').count() == 2 and pg.locator('[data-vitals="mini"] .vit-bar').count() == 2
     for w, h in ((320, 568), (430, 932), (844, 390)):
         pg.set_viewport_size({'width': w, 'height': h})
         for tab, box in (('party', '.pt-card:visible [data-vitals="card"]'), ('map', '#w-head [data-vitals="head"]')):
-            pg.locator('#bnav [data-tab="%s"]' % tab).click(); pg.wait_for_timeout(250); pg.screenshot(path=str(OUT / ('%s-%d.png' % (tab, w))))
+            open_tab(pg, tab); pg.wait_for_timeout(250); pg.screenshot(path=str(OUT / ('%s-%d.png' % (tab, w))))
             r = pg.locator(box).first.evaluate("(e)=>{const p=e.getBoundingClientRect(),k=[...e.querySelectorAll('.vit-bar,.vit-stock,.vit-buff')].map(x=>x.getBoundingClientRect());return [k.length,k.every(a=>a.right<=Math.min(p.right,innerWidth)+1&&a.width>0),[...e.querySelectorAll('.vit-bar>span')].every(x=>x.scrollWidth<=x.clientWidth+1)]}")
             assert r[0] >= 2 and r[1] and r[2], (w, h, tab, r)
     assert not errors, errors

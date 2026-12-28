@@ -109,6 +109,13 @@ ok('Entangling Roots on an enemy in melee: root and damage of the rank, the drui
   e.effects = e.effects.filter(f => f.kind !== 'root').concat({ kind: 'root', brkHit: true, sec: 15, src: h.id, name: 'Гнев деревьев' }); turn(st, e); assert.ok(eff(e, 'root'), 'its ticks do not free the enemy'); assert.ok(used(turn(st, h), h).some(k => k === 'wrath' || k === 'starfire' || k === 'moonfire') && !eff(e, 'root'), 'a direct hit does');
 });
 
+ok('two enemies, one held by the roots (owner 2026-12-28): the druid steps out of its reach and it hits no more; the free one follows and hits on', () => {
+  const st = battle([druid(20)], 7, ['riverpawRunt', 'riverpawRunt']); tank(st); always(st); const h = st.heroes[0], [a, b] = st.enemies; st.enemies.forEach(e => { e.near = h.id; e.approach = 0; e.walked = true; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = []; });
+  h.cd.entangle = 99; h.cd.natgrasp = 99; h.effects = h.effects.filter(f => f.kind !== 'natgrasp'); a.effects.push({ kind: 'root', sec: 15, src: h.id, name: 'Гнев деревьев' }); let ran = null; const hits = { [a.id]: 0, [b.id]: 0 };
+  for (let i = 0; i < 12 * 2 * 3 && !st.over; i++) { h.hp = h.maxHp; const gone = a.approach > 0, held = eff(a, 'root'); B.step(st); ran = ran || st.events.find(x => x.t === 'eskill' && x.id === 'retreat'); if (gone && held) st.events.forEach(x => { if (x.t === 'dmg' && x.tgt === h.id && x.src in hits) hits[x.src]++; }); }
+  assert.ok(ran && ran.secs <= 1.5, 'a short step, not the whole range: ' + (ran && ran.secs)); assert.equal(hits[a.id], 0, 'the held one hits the druid from afar'); assert.ok(hits[b.id] > 0, 'the free one hits on');
+});
+
 ok('Hibernate: two or three enemies, a beast that is not the target; damage wakes it', () => {
   const st = battle([druid(20)], 7, ['riverpawRunt', 'prowler']); tank(st); always(st); const h = st.heroes[0]; st.enemies.forEach(e => { e.approach = 2; e.near = null; }); st.enemies[1].hp = st.enemies[1].maxHp = 2e6;
   assert.ok(used(turn(st, h), h).includes('hibernate')); const s = st.enemies[1].effects.find(f => f.sleep); assert.ok(s && s.brk && s.sec === 20);

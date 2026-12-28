@@ -9,7 +9,7 @@
  body.navon .w-head .vit-head{flex:2 1 48%;flex-wrap:nowrap;margin:0}body.navon .w-head .vit-bar{height:14px}body.navon .w-head .vit-bar>span{font-size:11px;line-height:14px}
  body.navon .w-head .vit-head img{width:16px;height:16px}
  body.navon .w-head .xpbar span{font-size:11px;line-height:14px}
- body.navon #map .town{font-size:15px}
+ body.navon #map :is(.town,.inn){font-size:15px}
  body.navon #map .qn{width:28px;font-size:10px;padding:1px}
  body.navon #map .qn .mk{width:24px;height:24px;font-size:15px;line-height:1}
  body.navon #map .wmb{top:4px;right:4px}
