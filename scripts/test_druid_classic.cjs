@@ -270,6 +270,9 @@ ok('alone a caster becomes a bear when the blows are too strong for it (owner 20
     const late = run(spec, 2, (st, h) => { const low = (st.sec || 0) > 6; foe(500, low ? 20 : 10)(st, h); if (low) h.hp = 80; }); assert.ok(late > 5, spec + ': turns when its health is running out: ' + late);
   }
   assert.notEqual(run('cat', 1, foe(3000, 90)), null, 'the cat against one elite');
+  for (let seed = 1; seed <= 12; seed++) { const st = battle([druid(30, 'balance')], seed, ['riverpawRunt', 'riverpawRunt']), h = st.heroes[0]; let was = null; h.hp = h.maxHp = 1000; /* the change of form is always an action paid with mana, never a gift at the end of a cast */
+    for (let i = 0; i < 600 && !h.form && !st.over; i++) { foe(500, i > 60 + seed ? 200 : 10)(st, h); h.mana = h.maxMana; was = B.step(st); }
+    assert.ok(h.form && was.some(x => x.t === 'skill' && x.src === h.id && x.skill === 'bearform') && h.mana < h.maxMana, 'seed ' + seed); }
 });
 
 console.log(n + ' tests passed');

@@ -68,9 +68,9 @@
      роли он слабее. Облик медведя стоит маны и времени, выход из облика — нет (Classic). */
   const DRUID_BACKUP = Object.freeze({ tank: FERAL_CLASSIC.bearLevel, heal: 1 });
   function druidLearn(h, beast) { DRUID_TRAINER.forEach(function (r) { const own = FERAL_CLASSIC.bear.indexOf(r[0]) !== -1; if (r[1] <= h.level && h.skills.indexOf(r[0]) === -1 && (beast ? own : !own && FERAL_CLASSIC.cat.indexOf(r[0]) === -1)) h.skills.push(r[0]); }); }
-  /* До конца боя — медведь, из любого спека; нет маны на облик — ложь, ждёт. */
+  /* До конца боя — медведь, из любого спека; нет маны на облик или идёт каст — ложь, ждёт. */
   function druidToBear(st, h) {
-    const form = druidFormSkill('bear', h.level); if (h.mana < druidManaCost(h, form)) return false;
+    const form = druidFormSkill('bear', h.level); if (h.mana < druidManaCost(h, form) || castElse(h, form)) return false; /* начатый каст сначала кончается */
     druidLearn(h, true); if (h.form) druidFormOff(st, h);
     h.beast = 'bear'; h.role = 'tank'; h.cp = h.maxCp = 0; h.wantEnergy = 0; use(st, h, form); beastFormOn(st, h, form); emit(st, { t: 'buff', tgt: h.id }); return true;
   }
