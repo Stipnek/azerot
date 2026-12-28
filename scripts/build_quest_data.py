@@ -308,14 +308,16 @@ SAME_SPOT = 60  # yards: how far the two sides of one border crossing may lie ap
 
 
 def explore_levels(places):
-    """Places with the level of their Classic area (explore) in place of its id (area): discovering it gives experience once (script-05/040 exploreXp)."""
+    """Places with the level of their Classic area (explore) in place of its id (area): discovering it gives experience once (script-05/040 exploreXp).
+    One area may stand on two maps under one name (Thoradin's Wall): each side gives experience (owner 2026-12-28)."""
     areas, seen, out = json.loads(AREAS.read_text(encoding='utf-8'))['areas'], {}, {}
     for k, p in places.items():
         out[k] = {f: v for f, v in p.items() if f != 'area'}
         if 'area' in p:
             area = areas.get(str(p['area']))
-            if not area or area['level'] < 1 or p['area'] in seen:
-                raise SystemExit(f'Quest machine checks failed:\nplace {k}: area {p["area"]} ' + (f'is already {seen[p["area"]]}' if p['area'] in seen else 'has no level in ' + AREAS.name + ' (scripts/explore_areas.py)'))
+            twice = p['area'] in seen and (places[seen[p['area']]]['z'] == p['z'] or places[seen[p['area']]]['name'] != p['name'])
+            if not area or area['level'] < 1 or twice:
+                raise SystemExit(f'Quest machine checks failed:\nplace {k}: area {p["area"]} ' + (f'is already {seen[p["area"]]}' if twice else 'has no level in ' + AREAS.name + ' (scripts/explore_areas.py)'))
             seen[p['area']], out[k]['explore'] = k, area['level']
     return out
 
