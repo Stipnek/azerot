@@ -84,9 +84,9 @@
     const C = GATHER[S.qsel];
     if (!C || !S.hero || S.hub) return;
     const s = qState(C.key), go = $('q-go'), jd = $('jd');
-    if ($('q-fight') && s === 1 && questKillsDone(QUESTS[qIdx(C.key)])) $('q-fight').textContent = C.nodes.some(function (n) { return n.at === S.hero.at; }) ? 'Собрать' : C.msg.toPlace;
+    if ($('q-fight') && s === 1 && questKillsDone(QUESTS[qIdx(C.key)])) $('q-fight').textContent = gatherVerb(C);
     if (go && s === 0) go.textContent = 'Принять квест';
-    if (go && s === 1) go.textContent = C.nodes.some(function (n) { return (n.at || C.place) === S.hero.at; }) ? 'Собрать' : C.msg.toPlace;
+    if (go && s === 1) go.textContent = gatherVerb(C);
     if ((s === 1 || s === 2) && jd && !$('az-gather-progress')) {
       const box = document.createElement('p'); box.className = 'hint'; box.id = 'az-gather-progress';
       box.textContent = C.msg.progress + Math.min(elwynnGatherHave(C.key), C.count) + ' / ' + C.count;

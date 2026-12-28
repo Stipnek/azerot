@@ -140,7 +140,7 @@
   function runScreen() {
     clearTimeout(timer); clearTimeout(autoTimer); st = null; logClear();
     battleShow();
-    $('tokens').innerHTML = ''; $('aggro').innerHTML = ''; $('skillbar').innerHTML = ''; $('enr').textContent = ''; $('room').textContent = '';
+    $('tokens').innerHTML = ''; $('aggro').innerHTML = ''; $('skillbar').innerHTML = ''; $('enr').textContent = ''; $('room').textContent = ''; $('fgoals').innerHTML = '';
     $('bossbar').classList.remove('on'); $('card').hidden = true; fightOver(); $('cast').hidden = true;
     sceneShow();
   }

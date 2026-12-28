@@ -111,6 +111,7 @@
   function rosterKeys() { if (!S.hero) return Object.keys(B.CLASSES); if (S.compAll || !S.hero.tav) return Object.keys(B.CLASSES).concat(Object.keys((S.hero.tav&&S.hero.tav.coll)||{})); return Object.keys(S.hero.tav.coll); }
   function compFilter() { if (!S.hero) return; const ok = rosterKeys(); S.party = ['me'].concat(S.party.filter(function (k, i, a) { return k !== 'me' && ok.indexOf(k) !== -1 && a.indexOf(k) === i; })).slice(0, LIMIT); }
   function renderRoom() {
+    showFightGoals(questFightGoals(st));
     $('room').textContent = run ? 'Комната ' + (run.idx + 1) + ' из ' + run.rooms.length + ': ' + B.ENCOUNTERS[B.roomKey(run)].name + ' · отдыхов: ' + run.rests : '';
   }
   const dungeonRoomReceipts = new WeakMap();

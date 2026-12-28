@@ -195,8 +195,7 @@ try:
             T(page, 't.leave();')
             n = I()['nodes'][0]; T(page, 't.click(%d,%s);' % (n, J)); settle(page, k); assert I()['have'] == 1 and I()['state'] == 1
             assert T(page, 'return t.kills(%s);' % J), 'the kills alone do not finish the quest'
-            T(page, 't.go(%s);' % J); settle(page, k); assert T(page, 'return t.fight();') is None and I()['state'] == 1, 'no fight is left, the button leads to the papers'
-            n = I()['nodes'][0]; T(page, 't.click(%d,%s);' % (n, J)); settle(page, k)
+            T(page, 't.go(%s);' % J); settle(page, k); assert T(page, 'return t.fight();') is None, 'no fight is left, the button takes the papers'
             assert I()['have'] == 2 and I()['state'] == 2, I()
             checks.append({'quest': k, 'passed': ['kills and papers in one quest', 'done only when both are']})
             # Stranglethorn Fever: a group quest, the whole party fights the waves; Mokk's heart goes to another place
