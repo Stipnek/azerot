@@ -1,4 +1,4 @@
-  /* Почта между своими героями (владелец 2026-12-26): «Город» → «Почта» — письма героя (hero.mail) и отправка. Правила — src/core/mail.js (MAIL, 060), решения —
+  /* Почта между своими героями (владелец 2026-12-26) и письма аукциона (365): «Город» → «Почта» — письма героя (hero.mail) и отправка. Правила — src/core/mail.js (MAIL, 060), решения —
      docs/evidence/mail-2026-12-26/README.md. Письмо пишется прямо получателю в том же сохранении: отправка и получение — одна запись (tradeSave, 360). */
   /* В Classic ящик стоит у каждой таверны и в городах: поле rest места; на земле Орды — не наш. */
   function mailTowns() { return Object.keys(PLACES).filter(function (k) { return PLACES[k].rest && ZONES[PLACES[k].z].side !== 'horde'; }); }
@@ -30,11 +30,12 @@
     return mailOthers().some(function (h) { return h.id === mailDraft.to; }) ? MAIL.why(mailParcel(), { money: S.money, stones: tavOf().st, free: item ? tradePart(S.hero, item) : 0 }) : 'to';
   }
   /* Как ящик Classic: под письма всегда семь ячеек (INBOXITEMS_TO_DISPLAY), пустые видны; писем больше — список прокручивается (владелец 2026-12-27). */
-  const MAIL_CELLS = 7;
+  /* Темы писем аукциона — слова клиента Classic (GlobalStrings, AUCTION_*_MAIL_SUBJECT). */
+  const MAIL_CELLS = 7, MAIL_AUCTION = { won: 'Вы выиграли торги', sold: 'Аукцион состоялся', back: 'Аукцион не состоялся', outbid: 'Ваша ставка перебита' };
   function mailLetterHtml(l) {
-    const item = l.n ? suffixItem(l.id) : null, sums = (l.money ? '<span>' + moneyHtml(l.money) + '</span>' : '') + (l.stones ? '<span>' + stonesHtml(l.stones) + '</span>' : '');
+    const item = l.n ? suffixItem(l.id) : null, about = item || (l.lot ? suffixItem(l.lot) : null), sums = (l.money ? '<span>' + moneyHtml(l.money) + '</span>' : '') + (l.stones ? '<span>' + stonesHtml(l.stones) + '</span>' : '');
     return '<div class="ui-panel mail-cell mail-letter" data-mail-letter="' + l.no + '" role="group" aria-label="Письмо: ' + esc(l.from) + '"><span class="ui-slot">' + (item ? azItemIconHtml(item) + (l.n > 1 ? '<small>' + l.n + '</small>' : '') : gameIcon('mail')) + '</span>' +
-      '<span class="mail-text">' + (item ? '<b style="color:' + esc(item.color) + '">' + esc(item.name) + '</b>' : '') + (sums ? '<span class="mail-sums">' + sums + '</span>' : '') + '<small>' + esc(l.from) + '</small></span>' +
+      '<span class="mail-text">' + (about ? '<b style="color:' + esc(about.color) + '">' + esc(about.name) + '</b>' : '') + (sums ? '<span class="mail-sums">' + sums + '</span>' : '') + '<small>' + esc(MAIL_AUCTION[l.kind] || l.from) + '</small></span>' +
       '<button type="button" class="btn" data-mail-take="' + l.no + '">Взять</button></div>';
   }
   function mailInHtml() {

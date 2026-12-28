@@ -20,26 +20,30 @@
     }
     return auctionStock;
   }
-  /* Досчитать торги до этой минуты и отдать герою его вещи и деньги. Возвращает новые итоги. */
+  /* Досчитать торги до этой минуты. Всё, что решилось без героя, — и купленная вещь, и деньги перебитой ставки — приходит письмом, как в Classic
+     (владелец 2026-12-28: «нужно письмо с деньгами, если кто-то перебивает мою ставку»). Возвращает новые итоги. */
   function auctionSettle() {
     const h = S.hero, shop = auctionShop(), fresh = !h.auction;
     if (fresh) h.auction = B.auction.start(Math.floor(Math.random() * 2147483648), Date.now(), shop);
     const news = B.auction.pass(h.auction, Date.now(), shop);
-    news.forEach(function (e) { S.money += e.money; if (e.kind === 'won' || e.kind === 'back') addInventoryItem(h, e.id, e.n); });
+    if (news.length) {
+      h.mail = MAIL.join(h.mail, news.map(function (e) { const item = e.kind === 'won' || e.kind === 'back'; return { from: 'Аукцион', money: e.money, stones: 0, id: item ? e.id : 0, n: item ? e.n : 0, kind: e.kind, lot: e.id }; }));
+      mailBadge();
+    }
     if (fresh || news.length) tradeSave();
     return news;
   }
   const AUCTION_NEWS = { won: 'Куплено', outbid: 'Перебили', sold: 'Продано', back: 'Не продано' };
-  function auctionLine(e) { const i = auctionItem(e.id); return AUCTION_NEWS[e.kind] + ': <b style="color:' + esc(i.color) + '">' + esc(i.name) + '</b>' + (e.kind === 'sold' ? ' <span class="auction-sum">' + moneyHtml(e.money) + '</span>' : ''); }
+  function auctionLine(e) { const i = auctionItem(e.id); return AUCTION_NEWS[e.kind] + ': <b style="color:' + esc(i.color) + '">' + esc(i.name) + '</b>' + (e.money ? ' <span class="auction-sum">' + moneyHtml(e.money) + '</span>' : ''); }
   function auctionTell(news) {
     if (!news.length) return;
-    const won = lootStacks(news.filter(function (e) { return e.kind === 'won'; }).map(function (e) { return { item: auctionItem(e.id), count: e.n }; })), rest = news.filter(function (e) { return e.kind !== 'won'; }), sold = rest.filter(function (e) { return e.kind === 'sold'; });
-    tvToast('Аукцион' + rest.slice(-3).map(function (e) { return '<br>' + auctionLine(e); }).join('') + (rest.length > 3 ? '<br>Ещё ' + (rest.length - 3) + (sold.length ? '<br>Продано на <span class="auction-sum">' + moneyHtml(sold.reduce(function (a, e) { return a + e.money; }, 0)) + '</span>' : '') : '') + lootBoxHtml([{ items: won, saved: !vendorSavePending }], AUCTION_NEWS.won, 3), 6500, won.length ? [] : null);
+    const sold = news.filter(function (e) { return e.kind === 'sold'; });
+    tvToast('Аукцион' + news.slice(-3).map(function (e) { return '<br>' + auctionLine(e); }).join('') + (news.length > 3 ? '<br>Ещё ' + (news.length - 3) + (sold.length ? '<br>Продано на <span class="auction-sum">' + moneyHtml(sold.reduce(function (a, e) { return a + e.money; }, 0)) + '</span>' : '') : '') + '<br>' + (news.length > 1 ? 'Письма' : 'Письмо') + ' на почте', 6500);
   }
   function auctionWelcome() { if (S.hero.auction) auctionTell(auctionSettle()); }
   setInterval(function () {
     if (!S.hero || !S.hero.auction || document.hidden || S.trip || !elwynnGatherFree()) return;
-    if (!(auctionDialog && auctionDialog.open) && document.querySelector('dialog[open], .qsheet:not([hidden]), #pop:not([hidden])')) return; /* открыто другое окно: деньги и новость — когда закроют */
+    if (!(auctionDialog && auctionDialog.open) && document.querySelector('dialog[open], .qsheet:not([hidden]), #pop:not([hidden])')) return; /* открыто другое окно: письма и новость — когда закроют */
     const tick = S.hero.auction.tick, news = auctionSettle();
     if (!auctionDialog || !auctionDialog.open) auctionTell(news); else if (S.hero.auction.tick !== tick) auctionDraw(news.map(auctionLine).pop());
   }, 30000);
@@ -65,15 +69,14 @@
   function auctionRows(hero) {
     const a = hero.auction, now = Date.now(), left = function (l) { return AUCTION_TIME[B.auction.time(l.end, now)]; };
     const lot = function (l) { return { key: 'lot:' + l.no, item: auctionItem(l.id), n: l.n, note: l.who === 2 ? 'Ваша ставка' : l.was ? 'Перебили' : left(l), cls: l.who === 2 ? 'g' : l.was ? 'r' : '', left: left(l), bid: l.bid || l.first, buy: l.buy, lot: l }; };
-    const ended = function (kinds) { return a.log.filter(function (e) { return kinds.indexOf(e.kind) !== -1; }).map(function (e) { return { item: auctionItem(e.id), n: e.n, note: AUCTION_NEWS[e.kind], buy: e.kind === 'sold' ? e.money : 0, over: e.kind }; }); };
+    const ended = function (kinds) { return a.log.filter(function (e) { return kinds.indexOf(e.kind) !== -1; }).map(function (e) { return { item: auctionItem(e.id), n: e.n, note: AUCTION_NEWS[e.kind], buy: e.money, over: e.kind }; }); };
     if (auctionTab === 'lots') return [['', a.lots.filter(function (l) { return auctionShown(hero, auctionItem(l.id)); }).sort(AUCTION_SORT[auctionFilter.sort][1]).map(lot)]];
-    if (auctionTab === 'bids') return [['', a.lots.filter(function (l) { return l.who === 2 || l.was; }).map(lot)], ['Итоги', ended(['won'])]];
+    if (auctionTab === 'bids') return [['', a.lots.filter(function (l) { return l.who === 2 || l.was; }).map(lot)], ['Итоги', ended(['won', 'outbid'])]];
     return [['На торгах', a.sales.map(function (l) { return { key: 'sale:' + l.no, item: auctionItem(l.id), n: l.n, note: left(l), buy: l.pay, sale: l }; })],
       ['В сумке', auctionBag(hero).map(function (i) { const n = tradePart(hero, i); return { key: 'bag:' + i.id, item: i, n: n, note: '', buy: B.auction.pay(i, n, auctionAsk), bag: i }; })], ['Итоги', ended(['sold', 'back'])]];
   }
   function auctionRowHtml(hero, row) {
     const i = row.item, need = i.requiredLevel || 1, mark = row.mark = gearMark(hero, i), high = need > hLevel('me');
-    if (row.over === 'won') return lootRowHtml(i, row.n);
     const inside = '<span class="ui-slot' + (itemRed(hero, i) || i.consumable && consumableWhy(i) ? ' red' : '') + '">' + azItemIconHtml(i) + (need > 1 ? '<i class="auction-lvl' + (high ? ' r' : '') + '">' + need + '</i>' : '') + gearMarkHtml(mark) + (row.n > 1 ? '<small>' + row.n + '</small>' : '') + '</span>' +
       '<span class="auction-name"><b style="color:' + esc(i.color) + '">' + esc(i.name) + '</b>' + (row.note ? '<small class="' + (row.cls || '') + '">' + row.note + '</small>' : '') + '</span>' +
       '<span class="auction-price">' + (row.bid ? '<span>' + moneyHtml(row.bid) + '</span>' : '') + (row.buy ? '<b>' + moneyHtml(row.buy) + '</b>' : '') + '</span>';

@@ -6,7 +6,7 @@
        { seed, tick — досчитанный тик, no — последний номер, lots, sales, log }
        lots:  { no, id, n — штук, first — первая ставка, buy — выкуп, bid — ставка сейчас (0 — нет), who — 0 никто, 1 соперник, 2 герой, was — героя перебили, end — тик }
        sales: { no, id, n, pay — получит герой, dep — залог, ask — цена: 0 дешевле, 1 обычная, 2 дороже, end }
-       log:   { kind, id, n, money } — последние итоги, новые первыми: won, sold, back
+       log:   { kind, id, n, money } — последние итоги, новые первыми: won, sold, back, outbid
      Деньги ставки у аукциона с той минуты, как она сделана; pass и действия только говорят, сколько вернуть, — кошелёк и сумка у игры.
      shop — что даёт игра: { pool, item(id) → запись вещи (price, color, stack), suffix(id, r) → id со случайным свойством }. */
   /* Торги идут втрое быстрее Classic (владелец 2026-12-28: «12 часов это долго, так как мы качаемся быстрее»): час аукциона — 20 минут, лот живёт от 20 минут до 4 часов.
@@ -59,7 +59,7 @@
     s.lots.push({ no: no, id: shop.suffix(id, r(4)), n: n, first: tidy(buy * FIRST), buy: buy, bid: 0, who: 0, end: tick + LIFE[0] + Math.floor(r(5) * (LIFE[1] - LIFE[0] + 1)) });
   }
   function step(s, t, shop, news) {
-    const tell = function (kind, x, money) { const e = { kind: kind, id: x.id, n: x.n, money: money }; news.push(e); if (kind !== 'outbid') s.log = [e].concat(s.log).slice(0, LOG); };
+    const tell = function (kind, x, money) { const e = { kind: kind, id: x.id, n: x.n, money: money }; news.push(e); s.log = [e].concat(s.log).slice(0, LOG); };
     s.lots = s.lots.filter(function (l) {
       if (t >= l.end) { if (l.who === 2) tell('won', l, 0); return false; }
       const q = quality(shop.item(l.id)), x = roll(s.seed + ' ставка ' + l.no, t), to = next(l), b = BUYS[q], gone = x < b;
@@ -76,7 +76,7 @@
     for (let k = s.lots.length; k < COUNT[0]; k++) spawn(s, t, shop);
     if (s.lots.length < COUNT[1] && roll(s.seed + ' новый', t) < (COUNT[1] - s.lots.length) * 0.07) spawn(s, t, shop); /* держится около 75 */
   }
-  /* Досчитать торги до now. Возвращает новые итоги: вещи won и back — в сумку, money — в кошелёк. */
+  /* Досчитать торги до now. Возвращает новые итоги: вещи won и back и деньги money игра шлёт герою письмом. */
   function pass(s, now, shop) {
     const to = Math.floor(now / STEP), news = [], move = function (by) { s.lots.concat(s.sales).forEach(function (l) { l.end += by; }); };
     if (to < s.tick) { move(to - s.tick); s.tick = to; } /* часы переведены назад: всё, что идёт, продолжается с тем же остатком */
@@ -100,7 +100,7 @@
     const lots = list(raw.lots, function (l) { return whole(l.first) && l.first > 0 && whole(l.buy) && l.buy >= l.first && whole(l.bid) && l.bid <= l.buy && [0, 1, 2].indexOf(l.who) !== -1 && !l.who === !l.bid && live(l, LIFE[1]); })
       .map(function (l) { return Object.assign({ no: l.no, id: l.id, n: l.n, first: l.first, buy: l.buy, bid: l.bid, who: l.who, end: l.end }, l.was ? { was: 1 } : {}); });
     const sales = list(raw.sales, function (l) { return whole(l.pay) && l.pay > 0 && live(l, SALE); }).map(function (l) { return { no: l.no, id: l.id, n: l.n, pay: l.pay, dep: whole(l.dep) ? l.dep : 0, ask: ASK[l.ask] ? l.ask : 1, end: l.end }; });
-    const log = list(raw.log, function (l) { return ['won', 'sold', 'back'].indexOf(l.kind) !== -1 && whole(l.money); }).slice(0, LOG).map(function (l) { return { kind: l.kind, id: l.id, n: l.n, money: l.money }; });
+    const log = list(raw.log, function (l) { return ['won', 'sold', 'back', 'outbid'].indexOf(l.kind) !== -1 && whole(l.money); }).slice(0, LOG).map(function (l) { return { kind: l.kind, id: l.id, n: l.n, money: l.money }; });
     return { seed: raw.seed, tick: raw.tick, no: Object.keys(seen).reduce(function (a, n) { return Math.max(a, +n); }, whole(raw.no) ? raw.no : 0), lots: lots, sales: sales, log: log };
   }
   /* Деньги героя в идущих ставках. */

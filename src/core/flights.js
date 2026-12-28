@@ -2,7 +2,7 @@
   /* Полёты на грифонах (план 2.3). Правила Classic, источники — docs/evidence/flight-paths-2026-12-26/README.md: точка известна, когда герой дошёл до
      укротителя грифонов (столицу своей расы он знает сразу); летят только через известные точки; цена — сумма прямых перелётов.
      paths: [откуда, куда, ярды по прямой, медь, изгиб]; без цены перелёт не продаётся. Пересадки выбираются по прямой, летят по изгибу. known: { место: 1 }. */
-  const FLY = 32, RUN = 7; /* ярдов в секунду: PLAYER_FLIGHT_SPEED и baseMoveSpeed MOVE_RUN сервера */
+  const FLY = 32, RUN = 7, SLOW = 3; /* ярдов в секунду: PLAYER_FLIGHT_SPEED и baseMoveSpeed MOVE_RUN сервера; SLOW — наше (владелец 2026-12-28: «полёты можно раза в 3 замедлить») */
   /* Поле героя: только места, где есть точка. */
   function clean(known, points) {
     const out = {};
@@ -48,5 +48,5 @@
       return { place: k, route: r, need: r || !over ? null : over.stops.find(function (s) { return s !== from && !known[s]; }), yards: over ? over.yards : Infinity };
     }).sort(function (a, b) { return !a.route - !b.route || a.yards - b.yards; });
   }
-  return Object.freeze({ SPEED: FLY / RUN, clean: clean, route: route, curve: curve, nextStop: nextStop, list: list });
+  return Object.freeze({ SPEED: FLY / RUN / SLOW, clean: clean, route: route, curve: curve, nextStop: nextStop, list: list });
 })()
