@@ -367,6 +367,7 @@ body.navon #w-book:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;over
 html.az-gear-lock,html.az-gear-lock body{overflow:hidden!important}
 dialog.az-full-gear{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;padding:8px!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important;flex-direction:column;gap:6px;overflow:hidden!important;overscroll-behavior:contain;background:rgba(0,0,0,.82)!important;color:#fff;border:0!important;border-radius:0}
 dialog.az-full-gear[open]{display:flex!important}
+dialog.az-full-gear.az-with-nav{padding-bottom:calc(var(--mobile-nav,60px) + 8px)!important;animation:none}.az-with-nav>.az-full-body{animation:ui-rise var(--ui-in) var(--ui-ease)}
 dialog.az-full-gear::backdrop{background:#000b}
 dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-align:center;color:#ffd100}
 .az-full-body{flex:1 1 0;min-width:0;min-height:0}
