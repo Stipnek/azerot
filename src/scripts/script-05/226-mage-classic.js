@@ -311,14 +311,14 @@
     /* Враг вплотную (не босс, ничем не удержан): Кольцо льда — все враги рядом скованы (корни 160); Кольцо не помогло — Конус холода или
        Взрывная волна (замедление), по замедленным — Скачок (враги снова бегут 20 ярдов, замедленные — дольше). Холодная хватка — Кольцо снова. */
     if (close.length) {
-      if (sk('frostnova') && !shackleUp(st)) {
+      if (sk('frostnova')) {
         const r = R('frostnova'); go('frostnova');
         nearMe.forEach(function (e) { hit('frostnova', e, P.frostnova.d); if (!e.boss && hitOk) { freeze(e, r.secs, SKILLS.frostnova.name, SKILLS.frostnova.icon, true); e.near = h.id; } }); /* «Damage caused may interrupt the effect» (Classic 122): прямой урон снимает, тики — нет (владелец 2026-12-18) */ /* скованный у мага — маг отходит, глобальная перезарядка идёт на бегу (distanceTurn, 160) */
         log(st, h.name + ': «' + SKILLS.frostnova.name + '» сковывает врагов', 'skill');
         return;
       }
       if (has('frostnova') && h.cd.frostnova && T.coldsnap && sk('coldsnap')) { go('coldsnap'); MAGE_CLASSIC.frost.forEach(function (s) { if (s !== 'iceblock') h.cd[s] = 0; }); emit(st, { t: 'buff', tgt: h.id }); return; }
-      const sl = !shackleUp(st) && close.some(function (e) { return !heldByHeroes(e); }) && (sk('cone') ? 'cone' : sk('blastwave') ? 'blastwave' : null);
+      const sl = close.some(function (e) { return !heldByHeroes(e); }) && (sk('cone') ? 'cone' : sk('blastwave') ? 'blastwave' : null);
       if (sl) { const r = R(sl); go(sl); nearMe.forEach(function (e) { hit(sl, e, P[sl].d); if (hitOk && !e.boss) { chill(e, sl, r.slow, r.secs); e.near = h.id; } }); return; }
       if (sk('blink')) { go('blink'); close.forEach(function (x) { x.near = null; x.walked = false; x.gap = APPROACH.blink; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «' + SKILLS.blink.name + '» — прочь от врагов', 'skill'); return; }
     }

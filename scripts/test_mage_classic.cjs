@@ -340,4 +340,10 @@ ok('a pack of three or more with Blizzard learned: Blizzard at once, no Polymorp
   assert.ok(seen('frost', 24, 2).c.polymorph > 0, 'two enemies: one is polymorphed'); assert.ok(!seen('frost', 24, 2).c.blizzard);
   assert.ok(seen('frost', 19, 3).c.polymorph > 0, 'no Blizzard before level 20: Polymorph stays');
 });
+ok('a polymorphed enemy does not forbid Frost Nova: it freezes the attacker and leaves the sheep alone', () => {
+  const st = battle([mage(18)], 3), h = st.heroes[0], [a, b] = st.enemies; st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; e.approach = 0; e.near = h.id; e.aggro = h.id; e.atk = 0.01; });
+  b.effects.push({ kind: 'stun', brk: true, poly: true, sec: 60, src: h.id, name: 'x', icon: 'x' }); h.hp = h.maxHp = 1e6; h.mana = h.maxMana;
+  let nova = false; for (let i = 0; i < 6 * ROUND && !nova; i++) nova = B.step(st).some(x => x.t === 'skill' && x.skill === 'frostnova');
+  assert.ok(nova, 'cast'); assert.ok(a.effects.some(f => f.kind === 'root'), 'the attacker is frozen'); assert.ok(b.effects.some(f => f.poly) && !b.effects.some(f => f.kind === 'root'), 'the sheep stays');
+});
 console.log('mage classic passed: ' + n);
