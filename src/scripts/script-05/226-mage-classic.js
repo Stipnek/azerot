@@ -322,10 +322,13 @@
       if (sl) { const r = R(sl); go(sl); nearMe.forEach(function (e) { hit(sl, e, P[sl].d); if (hitOk && !e.boss) { chill(e, sl, r.slow, r.secs); e.near = h.id; } }); return; }
       if (sk('blink')) { go('blink'); close.forEach(function (x) { x.near = null; x.walked = false; x.gap = APPROACH.blink; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «' + SKILLS.blink.name + '» — прочь от врагов', 'skill'); return; }
     }
+    /* Пачка (владелец 2026-12-28: «в классике кач был аое на близзарде»): врагов MAGE_CLASSIC.aoe и больше, Снежная буря изучена — маг бьёт по площади:
+       без Превращения (оно запрещает удары по площади) и без Ледяной стрелы по каждому, кто подходит, — сразу Снежная буря. */
+    const pack = foes.length >= MAGE_CLASSIC.aoe && has('blizzard');
     /* Превращение (как Сковывание нежити, 225): врагов 2–3 — второй зверь или гуманоид (не босс, не цель отряда, без ДоТов героев — Х26)
        выключен на секунды ранга; одно за раз (Classic: «Only one target can be polymorphed at a time»). После Кольца льда: урон Кольца
        снял бы превращение, поэтому сначала Кольцо (враги вплотную скованы, маг отходит), потом овца. */
-    const poly = sk('polymorph') ? ccTarget(foes, t, MAGE_CLASSIC.poly, function (f) { return f.poly && f.src === h.id; }) : null;
+    const poly = !pack && sk('polymorph') ? ccTarget(foes, t, MAGE_CLASSIC.poly, function (f) { return f.poly && f.src === h.id; }) : null;
     if (poly) {
       const r = R('polymorph'); go('polymorph');
       if (lands('polymorph', poly)) { addEffect(poly, { kind: 'stun', brk: true, poly: true, sec: r.secs, src: h.id, name: SKILLS.polymorph.name, icon: SKILLS.polymorph.icon }); emit(st, { t: 'debuff', tgt: poly.id }); log(st, h.name + ': «' + SKILLS.polymorph.name + '» — ' + poly.name + ' превращён', 'skill'); }
@@ -362,7 +365,7 @@
     }
     if (!t) return;
     /* Враг идёт к магу: Ледяная стрела по нему — подойдёт позже (замедление бега, 160). */
-    const coming = sk('frostbolt') ? foes.find(function (e) { return approachComing(st, e, h) && !heldOff(e) && !heldByHeroes(e) && !immuneTo(e, 'frost'); }) : null;
+    const coming = !(pack && h.mana >= mageManaCost(h, 'blizzard')) && sk('frostbolt') ? foes.find(function (e) { return approachComing(st, e, h) && !heldOff(e) && !heldByHeroes(e) && !immuneTo(e, 'frost'); }) : null;
     if (coming) { const r = R('frostbolt'); go('frostbolt'); hit('frostbolt', coming, P.frostbolt.d); if (hitOk) chill(coming, 'frostbolt', r.slow, r.secs); return; }
     const lives = t.boss || foes.length >= 2 || t.hp > h.atkBase * 4;
     /* Без глобальной перезарядки (Classic, SpellCategories: StartRecoveryCategory 0): Мощь тайной магии, Возгорание, Присутствие разума — на долгую цель. */

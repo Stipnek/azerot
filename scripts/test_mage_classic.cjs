@@ -333,4 +333,11 @@ ok('the main spell stays in the school of the spec; an immune target gets anothe
     while (g++ < 80 / B.TURN_SEC) { const ev = B.step(st); if (ev.some(x => x.t === 'skill' && x.skill === 'counterspell')) return Math.round(e.effects.find(f => f.kind === 'silence').sec); } return null; };
   assert.equal(lock(2) - lock(0), 4);
 });
+ok('a pack of three or more with Blizzard learned: Blizzard at once, no Polymorph and no Frostbolt at each one that comes (owner 2026-12-28); two enemies and level 19 as before', () => {
+  const seen = (spec, level, n) => { const c = {}; let first = null; for (let seed = 1; seed <= 6; seed++) { const st = battle([mage(level, { spec })], seed, Array(n).fill('riverpawRunt')), h = st.heroes[0]; h.hp = h.maxHp *= 20; st.enemies.forEach(e => { e.hp = e.maxHp *= 20; }); let g = 0;
+    while (g++ < 10 * ROUND && !st.over) for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id) { c[x.skill] = (c[x.skill] || 0) + 1; first = first || x.skill; } } return { c, first }; };
+  for (const spec of ['frost', 'fire', 'arcane']) for (const size of [3, 5]) { const r = seen(spec, 24, size), at = spec + ' x' + size + ' ' + JSON.stringify(r); assert.ok(r.c.blizzard >= 6, at); assert.ok(!r.c.polymorph, at); assert.notEqual(r.first, 'frostbolt', at); }
+  assert.ok(seen('frost', 24, 2).c.polymorph > 0, 'two enemies: one is polymorphed'); assert.ok(!seen('frost', 24, 2).c.blizzard);
+  assert.ok(seen('frost', 19, 3).c.polymorph > 0, 'no Blizzard before level 20: Polymorph stays');
+});
 console.log('mage classic passed: ' + n);
