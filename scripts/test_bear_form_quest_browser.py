@@ -28,6 +28,9 @@ def state(pg, quest, n): pg.wait_for_function("(d)=>{const s=JSON.parse(localSto
 def lock(pg, where):
     """The lock in the book leads to the quest the chain has come to."""
     tab(pg, 'book'); t = pg.locator('#w-book [data-spec-switch="book"] [data-skill-quest]').first; assert t.get_attribute('data-skill-quest') == where, t.get_attribute('data-skill-quest'); t.click(); pg.wait_for_timeout(400)
+def sealed(pg):
+    """The zone may be looked at, there is no way to it."""
+    pg.locator('[data-wmz="moonglade"]').click(); go = pg.locator('.zgo .btn').first; go.wait_for(); assert go.is_disabled() and go.inner_text() == 'Дороги нет', go.inner_text(); assert pg.locator('[data-zgo]').count() == 0; pg.wait_for_timeout(300)
 def news(pg):
     n = pg.locator('#az-newskill'); n.locator('[data-ns-close]').wait_for(timeout=15000); text = n.inner_text(); n.locator('[data-ns-close]').click(); return text
 try:
@@ -42,7 +45,7 @@ try:
         enter(pg, hero(14)); tab(pg, 'book'); tile = pg.locator('#w-book .az-book-locked', has_text='задание'); assert tile.count() >= 3, tile.count(); tile.first.click(); pg.wait_for_timeout(300)
         assert 'Откроется по заданию «Лунная поляна»' in pg.locator('dialog[open]').inner_text(); pg.screenshot(path=str(out / 'book.png')); pg.locator('dialog[open] [data-skill-quest]').click(); pg.locator('#q-take').wait_for(timeout=5000)
         # no way to Moonglade without the spell
-        pg.locator('#qclose').click(); pg.locator('[data-wm]').first.click(); pg.locator('[data-wmland="kalimdor"]').click(); assert pg.locator('[data-wmz="moonglade"]').is_disabled(); pg.locator('#wmclose').click()
+        pg.locator('#qclose').click(); pg.locator('[data-wm]').first.click(); pg.locator('[data-wmland="kalimdor"]').click(); sealed(pg); pg.locator('[data-zhome]').click()
         # the first quest teaches the spell
         lock(pg, CHAIN[0]); pg.locator('#q-take').click(); state(pg, CHAIN[0], 1); text = news(pg); assert 'Телепортация: Лунная поляна' in text, text
         enter(pg); tab(pg, 'map'); pg.screenshot(path=str(out / 'teleport.png')); lock(pg, CHAIN[0]); pg.screenshot(path=str(out / 'to-moonglade.png'))
@@ -77,7 +80,7 @@ try:
             tab(pg, 'book'); got = saved(pg).get('bear'); assert got in (keeps, None), (level, got); assert saved(pg)['specs']['me'] == spec
         # another class: no quests of the druid, no way to Moonglade
         enter(pg, hero(30, cls='warrior', specs={'me': 'arms'}, at='td_darnassus', bear=None)); tab(pg, 'map'); assert pg.locator('[data-q="td_moonglade"], [data-q="td_heed"]').count() == 0
-        pg.locator('[data-wm]').first.click(); assert pg.locator('[data-wmz="moonglade"]').is_disabled(); pg.screenshot(path=str(out / 'kalimdor.png'))
+        pg.locator('[data-wm]').first.click(); pg.wait_for_timeout(300); pg.screenshot(path=str(out / 'world.png')); sealed(pg); pg.screenshot(path=str(out / 'kalimdor.png'))
         assert not errors, errors; b.close()
     print('Bear form passed: the lock leads to the quest, the chain is played through, the old druid keeps the form, no way to Moonglade for others.')
 finally:

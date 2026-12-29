@@ -56,7 +56,7 @@
     $('wm-lands').innerHTML = WM_LANDS.map(function (l) { return '<button type="button" class="ui-tab" role="tab" data-wmland="' + l[0] + '" aria-selected="' + (l[0] === WM.land) + '">' + l[1] + '</button>'; }).join('');
     $('wm-map').innerHTML = '<div class="wm-land"></div>' + deco + Object.keys(ZONES).filter(function (z) { return ZONES[z].land === WM.land; }).map(function (z) {
       const zn = ZONES[z], n = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === z; }).length;
-      const here = heroZone() === z, lock = !PLACES[zn.entry] || PLACES[zn.entry].z !== z || !!S.hero && !here && !worldRoute(zn.entry); /* в Лунную поляну попадает только друид */
+      const lock = !PLACES[zn.entry] || PLACES[zn.entry].z !== z, here = heroZone() === z;
       const recommended = parseInt(zn.lv, 10), danger = Number.isFinite(recommended) && S.level < recommended;
       const pos = zn.wm || [50, 50];
       return '<button type="button" class="wmz' + (z === Z ? ' cur' : '') + (lock ? ' lock' : '') + '" data-wmz="' + z + '"' + (lock ? ' disabled' : '') + ' style="left: ' + pos[0] + '%; top: ' + pos[1] + '%" aria-label="' + esc(zn.name) + ', рекомендуется ' + esc(zn.lv) + ' уровень' + (lock ? ', вход ещё не реализован' : danger ? ', опасно для текущего уровня, посещение разрешено' : ', посещение разрешено') + (n ? ', заданий: ' + n : '') + '"><span class="mk" aria-hidden="true">' + sideCrest(zn.side) + (n ? '<b>' + n + '</b>' : '') + '</span><span class="wmz-n">' + esc(zn.short || zn.name) + '</span><span class="wmz-l"><i>Реком. </i>' + esc(zn.lv) + ' ур.</span>' + (here || danger ? '<span class="wmz-h">' + (here ? 'Ты здесь' + (danger ? ' · опасно' : '') : 'Опасно') + '</span>' : '') + '</button>';

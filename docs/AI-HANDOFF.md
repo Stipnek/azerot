@@ -4,6 +4,11 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## State (2026-12-28)
 
+- **The zones of the night elves, 2026-12-29** (their own chat): Teldrassil (#319, merged), Darkshore part 1 (#321), all icons in one finish (#322), Moonglade with the bear chain (branch `claude/moonglade-bear`, [what is in](evidence/moonglade-bear-2026-12-29/README.md)); each stands on the one before.
+  - The lock of the bear: `script-06/041` (`bearKnown`, `beastOpen`, `BEAR_CHAIN`), `hero.bear` (1 — had the form before the chain), `prep.nobear` for the battle. A quest that teaches a skill: `questTeaches`.
+  - Quests of a class and one of a group: `classes`, `group` from the database (`quest_numbers.py`), read in `qNeedMet`.
+  - A zone without a road: `worldWay` answers null, `travel` says so, the map shows «Дороги нет»; every caller of `worldRoute` must stand it. A link `flight` goes one way and is flown by `flightTake(from, to, next)`.
+  - Next: the other 40 quests of Darkshore (`"status": "later"` in `src/quests/zones/darkshore.json`), the aquatic form (29, 30, 26, 272, 5061), then Stranglethorn.
 - **Repair of the finished zones by the Classic database, 2026-12-28** (the owner: «можешь приступать»; branch `claude/beautiful-edison-tmjong`, not merged). [Report, lists, order of PRs](evidence/zone-audit-2026-12-28/README.md); decisions are in the PLAN journal. One zone is one PR.
   - PR 1, Westfall: quest givers and fights stand where the database has them; new places `alexston` (area 219) and `wf_nshore`; the place `beach` is «Прииск на Золотом Берегу» (area 113); roads traced along the Classic road; `wf_blanchy` takes 8.
   - PR 2, Redridge: (#301) fights and people as in the database; new places `rr_highway` (area 1001) and `rr_canyons` (area 95); `rr_falls` (area 71, its merchant is Bernard Brubaker); `rlake` stands on the north shore; 122, 126, 169 collect, 124 kills; 150 is one goal with `also`.

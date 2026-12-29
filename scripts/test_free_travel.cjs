@@ -10,7 +10,7 @@ zones.future={name:'Future',entry:'missing',lv:'30–40',land:'eastern-kingdoms'
 const h={zone:'elwynn',q:{story:0},hxp:{me:0}},nodes={};
 for(const id of ['wm-map','wm-lands','qsheet','wmsheet','map','mapv','mapui'])nodes[id]={innerHTML:'',hidden:true,dataset:{},classList:{add(){},remove(){}},setAttribute(){},insertAdjacentHTML(){}};nodes['wm-vp']={clientWidth:400,clientHeight:600};
 const events={saved:[],rendered:[],next:0},c={S:{hero:h,level:1,view:null,mapZ:'elwynn'},ZONES:zones,PLACES:places,QUESTS:[],WM_ZONES:{'eastern-kingdoms':[],kalimdor:[]},WM_LANDS:[['eastern-kingdoms','Восточные королевства'],['kalimdor','Калимдор']],WM:{},
- $:id=>nodes[id],heroZone:()=>h.zone,viewZone:()=>c.S.view||h.zone,worldRoute:place=>c.sealed===places[place].z?null:[],qVisible:()=>false,qZone:()=>'',zoneHas:key=>key==='elwynn',
+ $:id=>nodes[id],heroZone:()=>h.zone,viewZone:()=>c.S.view||h.zone,qVisible:()=>false,qZone:()=>'',zoneHas:key=>key==='elwynn',
  esc:s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])),
  document:{body:{classList:{add(){}}}},wmFocus(){},window:{AzerothAudio:{world(){}}},
  spot:entry=>({x:places[entry].x,y:places[entry].y}),clearTimeout(){},setTimeout:fn=>{fn();return 0;},
@@ -19,7 +19,6 @@ vm.createContext(c);vm.runInContext(code,c);vm.runInContext('wmOpen()',c);
 const html=nodes['wm-map'].innerHTML,buttons=Array.from(html.matchAll(/<button\b[^>]*data-wmz="([^"]+)"[^>]*>/g));assert.equal(buttons.length,5);
 for(const key of keys){const button=buttons.find(match=>match[1]===key);assert.ok(button,key);assert.ok(!/\sdisabled(?:\s|>)/.test(button[0]),key);}
 assert.ok(/\sdisabled(?:\s|>)/.test(buttons.find(match=>match[1]==='future')[0]));assert.ok(html.includes('опасно для текущего уровня, посещение разрешено'));
-c.sealed='westfall';vm.runInContext('wmOpen()',c);assert.match(nodes['wm-map'].innerHTML.match(/<button\b[^>]*data-wmz="westfall"[^>]*>/)[0],/\sdisabled/,'no way in');c.sealed=null;
 vm.runInContext("wmOpen('kalimdor')",c);assert.deepEqual(Array.from(nodes['wm-map'].innerHTML.matchAll(/data-wmz="([^"]+)"/g),m=>m[1]),['far']);assert.equal(nodes['wm-map'].dataset.land,'kalimdor');assert.match(nodes['wm-lands'].innerHTML,/data-wmland="kalimdor" aria-selected="true"/);vm.runInContext('wmOpen()',c);assert.equal(nodes['wm-map'].dataset.land,'eastern-kingdoms','it opens on the continent of the hero');
 const questBefore=JSON.stringify(h.q);
 for(const key of keys){c.place=key+'-entry';vm.runInContext('crossZone(place,()=>{})',c);assert.equal(h.zone,key);assert.equal(h.at,zones[key].entry);assert.equal(events.explored,h.at);assert.equal(events.training,key);assert.equal(c.S.view,key);assert.equal(JSON.stringify(h.q),questBefore);assert.equal(h.hxp.me,0);}
