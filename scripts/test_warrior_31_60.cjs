@@ -36,7 +36,7 @@ ok('Berserker Rage in a fight: used when the warrior is hit, does not take the t
 });
 ok('Whirlwind: weapon damage to at most 4 enemies, the target first; tank only against 3+', () => {
   let casts = 0, maxHit = 0;
-  for (let s = 1; s <= 8; s++) {
+  for (let s = 1; s <= 12; s++) {
     const st = solo('fury', 40, ['looter', 'looter', 'looter', 'looter', 'looter'], s), id = st.heroes[0].id; st.heroes[0].maxHp = st.heroes[0].hp = 1e6;
     run(st, ev => { const i = ev.findIndex(e => e.t === 'skill' && e.skill === 'whirlwind' && e.src === id); if (i < 0) return; casts++; const rest = ev.slice(i + 1), j = rest.findIndex(e => e.t === 'skill'), hit = new Set((j < 0 ? rest : rest.slice(0, j)).filter(e => e.t === 'dmg' && e.src === id && !e.dot && !e.auto).map(e => e.tgt)); /* 6 s budget: other abilities follow in the same turn */ maxHit = Math.max(maxHit, hit.size); });
   }

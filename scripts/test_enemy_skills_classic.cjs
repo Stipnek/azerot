@@ -170,7 +170,7 @@ ok('Morgan the Collector: a warrior without energy still gouges (VMaNGOS Spell::
   assert.ok(!h.effects.some(x => x.kind === 'stun' && x.spell === 1776), 'damage breaks Gouge: Morgan\'s next swing ends it, as on the server');
 });
 
-ok('flee at 15%: the turn is spent running; melee cannot reach; it comes back with the same enemy half the time (owner 2026-12-20)', () => {
+ok('flee at 15%: the turn is spent running; melee cannot reach; it comes back with the same enemy 30% of the time (owner 2026-12-29)', () => {
   const st = arena(['riverpawRunt'], 8); const e = st.enemies[0], h = st.heroes[0]; h.hp = h.maxHp = 1e9;
   e.hp = Math.floor(e.maxHp * 0.15);
   const ev = enemyTurn(st, e);
@@ -178,8 +178,8 @@ ok('flee at 15%: the turn is spent running; melee cannot reach; it comes back wi
   assert.ok(ES.outOfReach(h, e, {}, 'phys'), 'the warrior cannot reach it'); assert.equal(B.creatureSchools.damage(st, h, e, 1, {}), 0);
   const mage = arena(['riverpawRunt'], 8, [{ cls: 'mage', spec: 'frost', level: 8, main: true }]).heroes[0];
   assert.ok(!ES.outOfReach(mage, e, {}, 'magic'), 'spells reach it');
-  st.rnd = () => 0.3; const ev2 = enemyTurn(st, e);
-  assert.equal(st.enemies.length, 2, 'a second Riverpaw Runt (roll 0.3 < 0.5)'); assert.equal(st.enemies[1].key, 'riverpawRunt'); assert.equal(st.enemies[1].hp, st.enemies[1].maxHp);
+  st.rnd = () => 0.2; const ev2 = enemyTurn(st, e);
+  assert.equal(st.enemies.length, 2, 'a second Riverpaw Runt (roll 0.2 < 0.3)'); assert.equal(st.enemies[1].key, 'riverpawRunt'); assert.equal(st.enemies[1].hp, st.enemies[1].maxHp);
   assert.ok(ev2.some(x => x.t === 'pull'), 'the help comes as a pull');
   assert.ok(!ES.outOfReach(h, e, {}, 'phys'), 'back in reach');
   e.hp = 1; assert.ok(!enemyTurn(st, e).some(x => x.id === 'flee'), 'flees once');

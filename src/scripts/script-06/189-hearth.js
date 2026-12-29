@@ -44,6 +44,7 @@
   function hearthStop() { if (!S.hearth) return; clearTimeout(S.hearth.timer); S.hearth = null; soundRelease('hearth'); hearthDraw(); }
   function hearthTap() {
     if (S.hearth) { hearthStop(); return; }
+    autoTravel();
     const home = hearthHome(), left = hearthLeft();
     if (left || S.hero.at === home) {
       tvToast('Камень возвращения<br>Дом: ' + esc(hearthName(home)) + (S.hero.at === home ? ' — вы здесь.' : '.') + (left ? ' Готов через ' + hearthWait(left) + '.' : ''), 5000); hearthDraw(); return;

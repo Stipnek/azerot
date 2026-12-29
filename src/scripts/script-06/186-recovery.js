@@ -166,8 +166,18 @@
       (ate.length ? '<p>Из сумки: ' + esc(ate.join(', ')) + '</p>' : '');
   }
   function vitalsRefresh(root) {
+    if (!root && (vitalsFighting() || run && run.state === 'between')) { vitalsLiveFight(); return; }
     const list = Array.from((root || document).querySelectorAll('[data-vitals]')).filter(function (el) { return root || el.offsetParent; }); if (!S.hero) return;
     const units = vitalsNow(); vitalsLive = Object.keys(S.hero.vitals.who).length > 0; list.forEach(function (el) { const html = vitalsPart(el, units); if (el._html !== html) { el._html = html; MOTION.patch(el, html); } }); mendDraw(units);
+  }
+  /* Идёт бой: полоски шапки — те же числа, что у героя в бою (владелец 2026-12-29: «хп и мана… не соответствует тому, что в бою»); зовёт paintTokens (130). */
+  function vitalsLiveFight() {
+    const el = document.querySelector('#w-head [data-vitals="head"]'); if (!el || !el.offsetParent || !S.hero) return;
+    const rest = !vitalsFighting() && run && run.carry && run.carry[run.party.findIndex(function (p) { return p.key === 'me'; })]; /* между комнатами подземелья */
+    const h = rest || vitalsFighting() && st.heroes.find(function (x) { return x.pkey === 'me'; }); if (!h) return;
+    const d = (h.effects || []).find(function (f) { return f.kind === 'drink' && f.sec > 0; });
+    const html = vitalsPart(el, [{ key: 'me', hp: Math.max(0, rest ? h.hp : hpOf(h)), maxHp: h.maxHp, mana: h.mana, maxMana: h.maxMana, meal: d ? { mana: { id: d.meal, left: Math.ceil(d.sec / B.recovery.TICK), per: d.per } } : {} }]);
+    if (el._html !== html) { el._html = html; MOTION.patch(el, html); }
   }
   function mendPlace() { return partyHeroes(vitalsNear()).some(B.mendSpell) ? '<div class="mend mend-after"></div>' : ''; }
   function vitalsHtml(kind, key) { return '<span class="vit vit-' + kind + '" data-vitals="' + kind + '"' + (key ? ' data-key="' + esc(key) + '"' : '') + '></span>'; }
@@ -178,7 +188,7 @@
   function lowSupplies() {
     const me = S.hero.vitals.who.me, lv = hLevel('me');
     if (!me || me.hp >= LOW_HEALTH) { lowTold = ''; return; }
-    if (lowTold === S.hero.id || !mapShown() || !$('battle').hidden || S.walk || S.amb || S.trip || S.gatherBusy || tavBusy
+    if (autoQuest || lowTold === S.hero.id || !mapShown() || !$('battle').hidden || S.walk || S.amb || S.trip || S.gatherBusy || tavBusy
       || document.querySelector('dialog[open], .qsheet:not([hidden]):not(#qsheet), #pop:not([hidden]), #gtoast.on, #lvup.on, #az-newskill:not([hidden]), #az-hardcore:not([hidden]), #az-specpick:not([hidden])')) return;
     const has = function (id) { return !!id && inventoryCount(S.hero.items, id) > 0; }, heals = function (i) { return !!(i && i.consumable && i.consumable.health); };
     const bag = function (slot) { return function () { openSlotBag({ dataset: { conSlot: String(slot) } }); }; }, acts = [];
