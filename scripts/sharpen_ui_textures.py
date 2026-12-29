@@ -3,7 +3,7 @@ slots are 1x pictures, a phone shows them at 3x, so their edges were stairs. Sam
 (scripts/sharpen_zone_maps.py): Real-ESRGAN x4plus, brought to x3 and blended 50/50 with the original; transparency is only stretched.
 
 Inputs: every texture of FILES in scripts/build_elite_frame.py (src/assets/ui) except KEEP, the talent window art (src/assets/talents) and
-the icons drawn as portraits (portraits() in scripts/icon_assets.py, src/assets/icons).
+every icon (src/assets/icons; for new ones --missing, about a second and a half each).
 Output: <folder>/sharp/<name>.webp, exactly 3x its source. The originals stay: they are the source and the proof of 1.12. A frame of four
 quarters is put together first and cut after, so no seam appears. After a run: build_elite_frame.py and build_talent_window.py.
 Slices of `border-image` count pixels of the picture: in the styles they are 3x the 1.12 numbers.
@@ -19,7 +19,7 @@ from PIL import Image
 from spandrel import ModelLoader
 
 from build_elite_frame import FILES, KEEP, UI
-from icon_assets import DIR as ICONS, portraits
+from icon_assets import DIR as ICONS
 from sharpen_zone_maps import MIX, SCALE, upscale
 
 TALENTS = UI.parent / 'talents'
@@ -57,11 +57,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--model', required=True, help='RealESRGAN_x4plus.pth')
     ap.add_argument('names', nargs='*', help='texture names without the extension (default: all)')
+    ap.add_argument('--missing', action='store_true', help='only the pictures without a sharp copy')
     a = ap.parse_args()
     model = ModelLoader().load_from_file(a.model).eval()
     quarters = {q for four in QUARTERS.values() for q in four}
     for four in QUARTERS.values():
-        if a.names and not set(four) & set(a.names):
+        if a.names and not set(four) & set(a.names) or a.missing and all((UI / 'sharp' / (n + '.webp')).exists() for n in four):
             continue
         spots = ((0, 0), (256, 0), (0, 256), (256, 256))
         whole = Image.new('RGBA', (384, 512))
@@ -71,10 +72,10 @@ def main():
         whole = sharpen(model, whole)
         for name, im, (x, y) in zip(four, parts, spots):
             save(whole.crop((x * SCALE, y * SCALE, (x + im.width) * SCALE, (y + im.height) * SCALE)), UI, name)
-    singles = [(UI, f) for f in dict.fromkeys(FILES.values()) if f not in KEEP] + [(TALENTS, 'frame.png'), (TALENTS, 'rank.png')] + [(ICONS, n + '.jpg') for n in portraits()]
+    singles = [(UI, f) for f in dict.fromkeys(FILES.values()) if f not in KEEP] + [(TALENTS, 'frame.png'), (TALENTS, 'rank.png')] + [(ICONS, p.name) for p in sorted(ICONS.glob('*.jpg'))]
     for folder, file in singles:
         name = Path(file).stem
-        if name in quarters or a.names and name not in a.names:
+        if name in quarters or a.names and name not in a.names or a.missing and (folder / 'sharp' / (name + '.webp')).exists():
             continue
         save(sharpen(model, Image.open(folder / file), wrap=name == 'bag-row'), folder, name)
 

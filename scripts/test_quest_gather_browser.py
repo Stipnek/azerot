@@ -77,7 +77,7 @@ try:
                 i1 = I(); assert len(i1['nodes']) == need and i1['at'] in i1['places'], i1
                 btn = page.locator('#map [data-az-gk="%s"]' % k)
                 assert btn.count() == need, btn.count()
-                assert 'data:image/jpeg;base64,' in (btn.first.get_attribute('style') or ''), 'item icon is embedded'
+                assert 'data:image/webp;base64,' in (btn.first.get_attribute('style') or ''), 'item icon is embedded'
                 page.locator('#map').screenshot(path=str(OUT / (k + '-nodes.png')))
                 # attack on the first node: no item, fight, win frees the node
                 n = next(x for x in i1['nodes'] if i1['places'][x] == i1['at'])
