@@ -44,7 +44,7 @@ Practical rules for the owner, Claude and other AI helpers (e.g. Perplexity). Sh
 - **Measure balance.** Change balance numbers only with a simulation or play-test result before and after; record it in the PR. If the simulator disagrees with real play, fix the simulator first.
 - **Protect saves.** Never rename save keys or stable IDs. Any change to saved data needs a migration and a test with an old save. Back up real saves before testing; tests use isolated synthetic saves.
 - **Play the release.** Every release ends with the owner playing the changed part on the real site (phone and desktop when relevant).
-- **Keep one source of truth.** The plan in [PLAN.md](PLAN.md), requirement IDs in OPEN-WORK, step details in the work map, decisions in design docs, history in `docs/archive/` and git. No parallel task lists in chats.
+- **Keep one source of truth.** The plan in [PLAN.md](PLAN.md), requirement IDs in OPEN-WORK, step details in the work map, decisions in design docs, history in git. No parallel task lists in chats.
 
 ## Brief template for an AI helper task
 

@@ -130,4 +130,4 @@ ENEMY_CURVE='{"full":15,"hp":0.45,"atk":0.40,"pow":2}' ONLY_SOLO_EARLY=1 node sc
 | Учебный набор 2/5/9 | `script-05.zzz-neutral-training.edits.json`, `script-05.zzzz-neutral-training-runtime.edits.json` |
 | Применение правок | `scripts/build_game.py`, `scripts/lib_engine_load.cjs` (тесты), проверка — `scripts/check_source_edits.py` |
 | Тесты | `scripts/test_*.cjs` (Node), `scripts/test_combined_preview.py`, `scripts/test_neutral_training_combined.py` (Playwright, в CI) |
-| Отчёт по балансу | `scripts/sim_enemy_curve.cjs`; полная таблица — `docs/archive/enemy-curve-sim-2026-11-23.md` |
+| Отчёт по балансу | `scripts/sim_enemy_curve.cjs`; полная таблица — [в истории git](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/archive/enemy-curve-sim-2026-11-23.md) |

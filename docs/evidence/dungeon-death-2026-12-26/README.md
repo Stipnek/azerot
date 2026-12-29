@@ -61,6 +61,6 @@
 
 ## Снимки
 
-Синтетическое сохранение, бой ускорен для проверки. Второй босс убил отряд: телефон 390×844 — копи, [итоги](phone-lost.webp), [дух](phone-run.webp), [у входа](phone-risen.webp); ПК 1366×768 — Тюрьма, [итоги](pc-lost.webp), [дух](pc-run.webp), [у входа](pc-risen.webp).
+Синтетическое сохранение, бой ускорен для проверки. Второй босс убил отряд: телефон 390×844 — копи, [итоги](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/dungeon-death-2026-12-26/phone-lost.webp), [дух](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/dungeon-death-2026-12-26/phone-run.webp), [у входа](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/dungeon-death-2026-12-26/phone-risen.webp); ПК 1366×768 — Тюрьма, [итоги](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/dungeon-death-2026-12-26/pc-lost.webp), [дух](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/dungeon-death-2026-12-26/pc-run.webp), [у входа](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/dungeon-death-2026-12-26/pc-risen.webp).
 
 Проверки: `scripts/test_dungeon_run.cjs`, `scripts/test_dungeon_death_browser.py`.

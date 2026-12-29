@@ -77,4 +77,4 @@
 
 ## Снимки «было — стало»
 
-[Телефон, вход](phone-entry.webp), [телефон, комнаты](phone-rooms.webp), [ПК, вход](pc-entry.webp), [ПК, комнаты](pc-rooms.webp). На снимках комнат первый кадр — Южное крыло до правки, дальше Южное крыло, Дальний коридор и Южные камеры после.
+[Телефон, вход](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/stockade-trash-2026-12-26/phone-entry.webp), [телефон, комнаты](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/stockade-trash-2026-12-26/phone-rooms.webp), [ПК, вход](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/stockade-trash-2026-12-26/pc-entry.webp), [ПК, комнаты](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/stockade-trash-2026-12-26/pc-rooms.webp). На снимках комнат первый кадр — Южное крыло до правки, дальше Южное крыло, Дальний коридор и Южные камеры после.
