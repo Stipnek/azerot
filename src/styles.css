@@ -155,6 +155,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .roster { display: grid; gap: 8px; align-items: start; }
 .ros-txt { display: grid; min-width: 0; }
 .nm { font-weight: 700; color: var(--cc, var(--ink)); }
+.sub { font-size: 12.5px; color: var(--muted); }
 .mini { font-size: 12.5px; letter-spacing: 2px; }
 .star { grid-row: 1 / span 2; grid-column: 2; background: none; border: 0; border-left: 1px solid var(--line); font-size: 20px; color: var(--gold); cursor: pointer; }
 .star[aria-pressed="false"] { color: var(--muted); }
@@ -162,7 +163,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .sp { font-size: 12.5px; padding: 2px 9px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; }
 .sp[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); font-weight: 700; }
 .sp.only { cursor: default; }
-.por { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; position: relative; }
+.por { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--frame); background: var(--panel-2); display: grid; place-items: center; font-size: 19px; position: relative; }
 .por .crown { position: absolute; right: -5px; top: -6px; font-size: 12px; color: var(--gold); }
 .sk { grid-column: 1 / -1; padding: 0 10px 9px; font-size: 13px; border-top: 1px solid var(--line); }
 .sk summary { cursor: pointer; color: var(--gold); font-weight: 700; padding: 7px 0 2px; }
@@ -189,9 +190,10 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .cr-stage.big .ph { width: 120px; height: 120px; font-size: 58px; }
 .sel-nm { font-size: 28px; margin: 2px 0 0; }
 
-.chars { position: relative; display: grid; gap: 6px; overflow: auto; }
-.ch { padding: 6px 10px; }
+.chars { position: relative; display: grid; gap: 6px; max-height: 330px; overflow: auto; }
+.ch { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; padding: 6px 10px; cursor: pointer; }
 
+.ch .por { border-color: var(--cc); }
 
 .delbox { display: flex; } 
 .del-card { max-width: 430px; }
@@ -200,7 +202,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .cpp { font-size: calc(1.25 * var(--u)); line-height: 1; text-align: center; color: #ffd75e; letter-spacing: .15cqw; text-shadow: 0 1px 2px #000; }
 @media (max-height: 480px) and (min-width: 721px) {
   .cr-stage.big .ph { width: 76px; height: 76px; font-size: 38px; }
-  .sel-nm { font-size: 22px; } 
+  .sel-nm { font-size: 22px; } .chars { max-height: 200px; }
 }
 
 @media (max-height: 480px) and (min-width: 721px) {
