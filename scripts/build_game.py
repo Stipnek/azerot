@@ -1,10 +1,11 @@
 from pathlib import Path
 import argparse
+import base64
 import hashlib
 import json
 import re
 import subprocess
-from urllib.parse import quote
+from build_elite_frame import sharp
 from coin_assets import restore_coin
 from split_script_sources import read_source
 from core_sources import inline_core
@@ -44,8 +45,7 @@ data = re.sub(rb'__AZEROT_CSS_ASSET_([a-f0-9]{64})__', asset('css-assets'), data
 data = re.sub(rb'__AZEROT_COIN_ICON_(gold|silver|copper)__', lambda m: restore_coin(root, m[1].decode()), data)
 entrance_marker = b'__AZEROT_DUNGEON_ENTRANCE__'
 if entrance_marker in data:
-    entrance_svg = (src / 'assets' / 'dungeon-entrance.svg').read_text(encoding='utf-8')
-    entrance_uri = ('data:image/svg+xml,' + quote(entrance_svg, safe='')).encode('ascii')
+    entrance_uri = b'data:image/webp;base64,' + base64.b64encode(sharp(src / 'assets/ui/dungeon-entrance.png').read_bytes())
     data = data.replace(entrance_marker, entrance_uri)
 if re.search(rb'__AZEROT_(?:SCRIPT_SOURCE|CSS_BLOCK|HTML_ASSET|CSS_ASSET|COIN_ICON|DUNGEON_ENTRANCE)_[A-Za-z0-9_]*__', data) or entrance_marker in data:
     raise SystemExit('Unresolved source marker in build')
