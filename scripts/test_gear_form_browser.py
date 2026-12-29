@@ -26,6 +26,12 @@ with sync_playwright() as p:
             for label in ('Урон в секунду', 'Броня, %', 'Крит, %', 'Уклонение, %'): old, new = row(text, label); assert new > old, (spec, level, label, text)
         else: assert row(text, 'Броня, %') and 'Если надеть:' in text and 'облик' not in text and 'Урон в секунду' not in text, text
         c.close()
+    # the gloves of his picture: «≈» on the icon and why in the tip
+    c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2); pg = c.new_page(); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
+    pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'h': hero('bear', 16) | {'items': {'2036': 1, '2976': 1}, 'gear': {'hands': 2036}}, 'k': KEY})
+    pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="hero"]').click(); pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click()
+    gear = pg.locator('dialog.az-full-gear[open]'); slot = gear.locator('.az-cb-slot[data-item-id="2976"]'); assert slot.locator('.ui-cmp.even').inner_text() == '≈'; slot.click(); text = gear.locator('.az-cf-tip').inner_text(); assert '≈ Примерно равны: больше живучести, меньше урона' in text, text
+    pg.wait_for_timeout(200); pg.screenshot(path=str(OUT / 'even.png')); c.close()
     assert not errors, errors
     b.close()
 print('PASS the forecast of a thing: the form of the specialization, crit in the damage')

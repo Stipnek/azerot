@@ -174,7 +174,8 @@
             const olds=blocked?[]:[...new Set((target?[target]:keys).map(k=>gearReplaced(h,k)))].filter(old=>old&&old.id!==item.id);
             for(const old of olds){line('Вместо «'+old.name+'»:','cmp');const diff=gearDiff(item,old);
               for(const d of diff)line(d.label+' '+d.value,d.up?'g':'r');
-              if(!diff.length)line('без разницы','');}
+              if(!diff.length)line('без разницы','');
+              const even=gearVerdict(h,item,(target?[target]:keys).find(k=>gearReplaced(h,k)===old)).even;if(even)line('≈ Примерно равны: '+even,'cmp');}
           }
           /* прогноз на начало боя (сектор 8: только то, что работает в бою) */
           if(sel.key||(target&&!buttons.every(b=>b.disabled))){
@@ -353,7 +354,7 @@
     if (item.requiredLevel) out.push('<span' + (item.requiredLevel > lv ? ' class="r"' : '') + '>Требуется уровень ' + item.requiredLevel + '</span>');
     if (!canEquipQuestGear(hero, item)) out.push('<span class="r">Не для вашего класса</span>');
     }
-    if (row.mark) out.push(row.mark === 'up' ? '<span class="g">Лучше надетого</span>' : '<span class="r">Хуже надетого</span>');
+    if (row.mark) out.push(row.mark === 'up' ? '<span class="g">Лучше надетого</span>' : row.mark === 'even' ? '<span class="cmp">≈ Примерно как надетое</span>' : '<span class="r">Хуже надетого</span>');
     if (row.act === 'buy' && (bare || worn && worn.id !== item.id)) {
       const diff = gearDiff(item, worn || {}).map(function (d) { return '<span class="' + (d.up ? 'g' : 'r') + '">' + esc(d.label + ' ' + d.value) + '</span>'; }).join('');
       out.push('<span class="cmp">' + (bare ? 'Сейчас ячейка пуста:' : 'Вместо «' + esc(worn.name) + '»:') + '</span>' + (diff || '<span>без разницы</span>'));
