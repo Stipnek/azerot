@@ -236,7 +236,7 @@
   /* Владелец 2026-12-24: «засады на тестах должны быть выключены». На тестовой скорости случайных нападений (дорога 280, сбор 290) нет; проверка самих засад просит их адресом &ambush=1, тест на обычной скорости выключает их ?ambush=0. */
   const RANDOM_AMBUSH = TEST_ADDRESS.has('ambush') ? TEST_ADDRESS.get('ambush') === '1' : !TEST_SPEED;
   if (TEST_SPEED) speed = TEST_SPEED;
-  window.AZEROT_TEST_SPEED = TEST_SPEED; /* заставка входа в мир (script-03 enter) на тестовой скорости короче в N раз */
+  window.AZEROT_TEST_SPEED = TEST_ADDRESS.has('testentry') ? 256 : TEST_SPEED; /* заставка входа в мир (script-03 enter) на тестовой скорости короче в N раз; ?testentry=1 — только она и первый экран (src/entry/screen.js), бой на обычной скорости */
   /* Скорость боя запоминается (владелец 2026-12-24): S.speed в сохранении, каждый бой начинается на ней (beginBattle 180). */
   /* x1 — секунда боя за секунду (владелец 2026-12-25), x2–x8 — ускорение. */
   function speedApply() { speed = TEST_SPEED || S.speed; document.querySelectorAll('[data-speed]').forEach(function (x) { x.setAttribute('aria-pressed', String(Number(x.dataset.speed) === S.speed)); }); }

@@ -39,7 +39,7 @@ BARS = "key=>JSON.stringify(JSON.parse(localStorage.getItem(key)).chars[0].skill
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True).new_page(); errors = []
     pg.set_default_timeout(30000); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
-    pg.goto(f'http://127.0.0.1:{srv.server_port}/combined.html?ambush=0', wait_until='domcontentloaded', timeout=90000); pg.wait_for_function('!!window.Battle'); pg.evaluate(SEED, {'key': KEY, 'hero': HERO})
+    pg.goto(f'http://127.0.0.1:{srv.server_port}/combined.html?ambush=0&testentry=1', wait_until='domcontentloaded', timeout=90000); pg.wait_for_function('!!window.Battle'); pg.evaluate(SEED, {'key': KEY, 'hero': HERO})
     pg.reload(wait_until='domcontentloaded'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click()
     pg.evaluate("()=>{const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=['stock_hall'];return r}}")
     # reckoned ahead: nothing is left for the start

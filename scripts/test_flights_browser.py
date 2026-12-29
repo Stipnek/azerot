@@ -10,7 +10,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview')); threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/flights'); OUT.mkdir(parents=True, exist_ok=True)
 WORLD = json.loads(Path('src/generated/quest-data.json').read_text(encoding='utf-8'))

@@ -11,7 +11,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
 
 
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview')); threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/summon'); OUT.mkdir(parents=True, exist_ok=True)
 MATE = {'cls': 'priest', 'n': 'Мирелла', 'sp': 'holy', 'br': 0, 'r': 0, 'k': 1, 'race': 'human', 't': 1}

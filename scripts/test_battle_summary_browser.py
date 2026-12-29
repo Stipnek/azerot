@@ -15,7 +15,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
         pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/battle-summary'); out.mkdir(parents=True, exist_ok=True)
 coll = {'g1': {'cls': 'priest', 'n': 'Тиранда', 'sp': 'holy', 'br': 2, 'r': 2, 'k': 1, 'race': 'nightelf', 't': 1},
@@ -38,7 +38,7 @@ DEATHS = """()=>{const st=window.__sumSt;return {dead:st.heroes.filter(h=>h.hp<=
   ic:!!li.querySelector('.az-sum-ic img, .az-sum-ic .az-card-emo'),txt:li.innerText}))}}"""
 video = bool(os.environ.get('SUMMARY_VIDEO'))
 if not video:
-    URL += '?testspeed=256'  # battle at test speed (script-06/230); the video keeps the real x2
+    URL += '&testspeed=256'  # battle at test speed (script-06/230); the video keeps the real x2
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()

@@ -32,7 +32,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=page_dir(html)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
-url = 'http://127.0.0.1:%d/' % server.server_port
+url = 'http://127.0.0.1:%d/?testentry=1' % server.server_port
 with sync_playwright() as p:
     b = p.chromium.launch()
     for w, h in ((1024, 768), (1366, 768)):

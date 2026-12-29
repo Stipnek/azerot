@@ -12,7 +12,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
         pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port; KEY = 'azeroth-arms-hero-v1'
+URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port; KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/spell-fx'); out.mkdir(parents=True, exist_ok=True)
 PARTY = {'m': [('mage', 'frost', 'Джайна', 'human')],
          'a': [('paladin', 'prot', 'Утер', 'human'), ('warrior', 'fury', 'Вариан', 'human'), ('mage', 'fire', 'Джайна', 'human'), ('priest', 'holy', 'Тиранда', 'nelf'), ('hunter', 'mm', 'Аллерия', 'nelf')],
