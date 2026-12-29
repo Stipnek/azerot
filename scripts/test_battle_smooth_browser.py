@@ -5,7 +5,8 @@ of the Stockade with five heroes, isolated synthetic save:
 - numbers still come up over the figure they belong to, also after the page has been scrolled and the screen turned;
 - the skill bars of a new party are reckoned in small pieces while its window is open, not in one second-long piece at the start, and come out the same;
 - one who leaves at once waits only for the bar of the own hero: those of the companions are reckoned in the fight, in small pieces, and are the same too;
-- the icons of the skill bar are not made anew several times a second."""
+- the icons of the skill bar are not made anew several times a second, nor those of the effects over the figures;
+- no style rule asks the whole page at every change (body:has)."""
 import json
 from playwright.sync_api import sync_playwright
 from browser_test_page import light_preview, serve
@@ -18,13 +19,17 @@ PARTY = ['me', 'warrior', 'priest', 'rogue', 'hunter']
 HERO = {'id': 'a', 'name': 'Аэлин', 'race': 'human', 'cls': 'mage', 'level': 25, 'xpCurve': 2, 'hxp': {}, 'party': PARTY, 'specs': {'me': 'fire', 'warrior': 'prot'}, 'talentsV': 2, 'items': {'159': 12}, 'gear': {}, 'money': 900, 'q': {},
         'zone': 'westfall', 'at': 'sentinel', 'explored': {'sentinel': 1}, 'intro': {'elwynn': 1, 'westfall': 1}, 'starterKit': 1, 'starterMeals': 1, 'onboarding': False, 'tav': {'st': 1, 'coll': {}}}
 SEED = """({key, hero}) => { hero.party.forEach(k => hero.hxp[k] = Battle.xpAt(hero.level)); localStorage.setItem(key, JSON.stringify({chars: [hero], cur: 'a', sound: false, compAll: true, hardcoreTold: true, allQ: true, speed: 2})); }"""
-WATCH = """() => { const w = window.__w = {rects: 0, frames: 0, moved: {}, far: [], floats: 0, icons: 0}, own = Element.prototype.getBoundingClientRect;
+WATCH = """() => { const w = window.__w = {rects: 0, frames: 0, moved: {}, far: [], floats: 0, icons: 0, again: 0}, own = Element.prototype.getBoundingClientRect;
   Element.prototype.getBoundingClientRect = function () { w.rects++; return own.call(this); };
   document.addEventListener('transitionrun', e => { if (e.target.closest('#battle')) w.moved[e.propertyName] = (w.moved[e.propertyName] || 0) + 1; }, true);
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.tagName === 'IMG' || n.querySelector && n.querySelector('img')) w.icons++; }))).observe(document.getElementById('skillbar'), {childList: true, subtree: true});
-  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1 || n.classList.contains('az-proc')) return; w.floats++; const s = own.call(document.getElementById('stage')), x = parseFloat(n.style.left), y = parseFloat(n.style.top) + 6;
-    const near = Math.min(...[...document.querySelectorAll('.tok .tc')].map(t => { const r = own.call(t); return Math.hypot(Math.max(0, Math.abs(r.left - s.left + r.width / 2 - x) - 15), r.top - s.top + r.height / 2 - y); })); if (near > 14) w.far.push([n.textContent, Math.round(near)]); }))).observe(document.getElementById('fx'), {childList: true});
-  const k = () => { w.frames++; requestAnimationFrame(k); }; requestAnimationFrame(k); }"""
+  /* a figure on the move: the number belongs to a place where it was in the last frames, on a slow machine it is already further */
+  const drawn = [], places = () => { const s = own.call(document.getElementById('stage')); return [...document.querySelectorAll('.tok .tc')].map(t => { const r = own.call(t); return [r.left - s.left + r.width / 2, r.top - s.top + r.height / 2]; }); };
+  const names = l => [...l].filter(n => n.nodeType === 1).map(n => (n.querySelector('img') || n).getAttribute('src') || n.textContent).join();
+  new MutationObserver(ms => ms.forEach(m => { if (m.target.matches('.bfs') && m.removedNodes.length && names(m.addedNodes) === names(m.removedNodes)) w.again++; })).observe(document.getElementById('tokens'), {childList: true, subtree: true});
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1 || n.classList.contains('az-proc')) return; w.floats++; const x = parseFloat(n.style.left), y = parseFloat(n.style.top) + 6;
+    const near = Math.min(...drawn.flat().concat(places()).map(c => Math.hypot(Math.max(0, Math.abs(c[0] - x) - 15), c[1] - y))); if (near > 14) w.far.push([n.textContent, Math.round(near)]); }))).observe(document.getElementById('fx'), {childList: true});
+  const k = () => { w.frames++; drawn.push(places()); if (drawn.length > 3) drawn.shift(); requestAnimationFrame(k); }; requestAnimationFrame(k); }"""
 
 COUNT = "()=>{window.__s=0;const step=Battle.step;Battle.step=function(st){if(st.test)__s++;return step.apply(this,arguments)}}"
 BARS = "key=>JSON.stringify(JSON.parse(localStorage.getItem(key)).chars[0].skillBars)"
@@ -42,6 +47,8 @@ with sync_playwright() as p:
     pg.evaluate(WATCH); pg.wait_for_function('()=>__w.floats>=6&&__w.frames>240', timeout=60000); r = pg.evaluate('()=>__w')
     assert r['moved'].get('transform', 0) > 5 and not {'width', 'left', 'top', 'height'} & set(r['moved']), ('bars go by transform', r['moved'])
     assert r['rects'] / r['frames'] < 9, ('few measures for a frame', r['rects'], r['frames']); assert not r['far'], ('numbers over their figures', r['far'])
+    assert r['again'] <= 2, ('the icons of the effects stay, only their seconds change', r['again'])
+    wide = pg.evaluate("()=>{const l=[],go=rs=>{for(const x of rs){if(x.selectorText&&/(^|,)\\s*(html|body|:root)[^\\s>+~,]*:has\\(/.test(x.selectorText))l.push(x.selectorText);if(x.cssRules)go(x.cssRules)}};for(const s of document.styleSheets)go(s.cssRules);return l}"); assert not wide, ('body:has() makes the browser walk the whole page at every change: use a class', wide)
     assert r['icons'] <= 12, ('the icons of the skill bar stay', r['icons']); print('ok phone', {k: r[k] for k in ('rects', 'frames', 'floats', 'icons')})
     # the page under the battle has been scrolled: the numbers go with the stage
     pg.evaluate("()=>{const d=document.createElement('div');d.id='tall';d.style.height='900px';document.body.append(d);scrollTo(0,150);__w.floats=0;__w.far=[]}"); assert pg.evaluate('()=>scrollY') > 100
