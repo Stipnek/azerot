@@ -285,6 +285,7 @@
     };
     const stop = function () {
       if (!S.walk || !an) return;
+      autoOff(); /* 225 */
       const p = wayAt(kf, an.effect.getComputedTiming().progress || 0), near = Object.keys(PLACES).find(function (k) { return PLACES[k].z === heroZone() && pdist(PLACES[k], p) < 1; }) || null, lost = S.escort && ESCORT[S.escort.k];
       stand(p); S.trip = null; S.escort = null; S.rare = null; end(near ? spot(near) : p, near); renderMap();
       if (lost) elwynnGatherMsg(lost.msg.lost, true); /* бросил спутника посреди дороги: задание можно начать заново */
@@ -319,7 +320,7 @@
   }
   /* Любое перемещение героя (взять квест, выполнить, сдать, поговорить): шанс засады 5% на каждую зону пути.
      Место в другой зоне — дорогой до перехода и дальше; идёт до конца или до «Остановиться». */
-  function travel(pl, done, goal) { mapOnly(); S.trip = { goal: goal || (PLACES[pl].z === heroZone() ? '' : ZONES[PLACES[pl].z].name) }; tripStep(pl, function () { S.trip = null; done(); }); }
+  function travel(pl, done, goal) { autoTravel(); mapOnly(); S.trip = { goal: goal || (PLACES[pl].z === heroZone() ? '' : ZONES[PLACES[pl].z].name) }; tripStep(pl, function () { S.trip = null; done(); }); }
   function tripStep(pl, done) {
     const leg = PLACES[pl].z === heroZone() ? null : (worldRoute(pl) || [])[0], stop = leg ? leg.from : pl;
     S.view = heroZone();

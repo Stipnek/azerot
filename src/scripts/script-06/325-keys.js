@@ -1,7 +1,7 @@
   /* Клавиши, как в WoW 1.12 (владелец 2026-12-24): C — герой, B — сумка (на компьютере она на «Герое»), P — умения, N — таланты, M — карта, ещё раз M —
      карта мира, Esc — закрыть окно. Клавиша — по месту на клавиатуре (ev.code), поэтому работает и в русской раскладке. */
   const TAB_KEYS = { KeyC: 'hero', KeyB: 'hero', KeyP: 'book', KeyM: 'map' };
-  const SHEET_CLOSE = { wmsheet: 'wmclose', tavsheet: 'tavclose', polysheet: 'polyclose', qsheet: 'qclose' };
+  const SHEET_CLOSE = { wmsheet: 'wmclose', tavsheet: 'tavclose', polysheet: 'polyclose', autosheet: 'autoclose', qsheet: 'qclose' };
   function openSheet() { return Object.keys(SHEET_CLOSE).find(function (id) { return $(id) && !$(id).hidden; }); }
   document.addEventListener('keydown', function (ev) {
     if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat || ev.defaultPrevented || $('bnav').hidden || $('bnav').inert || !$('pop').hidden) return;
