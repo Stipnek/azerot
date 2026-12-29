@@ -7,7 +7,7 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, edited]
-    paths: ['src/**', 'scripts/**', '.github/workflows/player-feedback-checks.yml']
+    paths: ['src/**', 'scripts/**', '.github/workflows/player-feedback-checks.yml', '.github/actions/**']
 permissions:
   contents: read
 concurrency:
@@ -17,41 +17,11 @@ concurrency:
   group: player-feedback-checks-${{ github.ref }}${{ github.event.action == 'edited' && github.event.changes.base == null && '-edited' || '' }}
   cancel-in-progress: true
 env:
+  # A download of the code that stands still for 30 seconds is cut off; actions/checkout then tries again (it once hung for 18 minutes).
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '30'
   SOURCE_COMMIT: ${{ github.sha }}
 jobs:
-  source-and-modules:
-    # 'edited' is only needed for a base-branch change; skip title/body edits.
-    if: ${{ github.event_name != 'pull_request' || github.event.action != 'edited' || github.event.changes.base != null }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Record tested SHAs
-        run: |
-          echo "event=${{ github.event_name }} tested=$SOURCE_COMMIT"
-          echo "pr_head=${{ github.event.pull_request.head.sha }} pr_base=${{ github.event.pull_request.base.sha }}"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Verify source identity and edits
-        run: |
-          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
-          python3 scripts/check_source_edits.py
-      - name: Run every Node regression, retaining failures
-        if: ${{ !cancelled() }}
-        run: node scripts/run_node_tests.cjs
-      - name: Coin asset unit tests
-        if: ${{ !cancelled() }}
-        run: python3 -m unittest discover -s scripts -p test_coin_assets.py
-      - name: Build combined candidate from current sources
-        if: ${{ !cancelled() }}
-        run: python3 scripts/build_combined_preview.py
   browser:
     # 'edited' is only needed for a base-branch change; skip title/body edits.
     if: ${{ github.event_name != 'pull_request' || github.event.action != 'edited' || github.event.changes.base != null }}
@@ -80,10 +50,9 @@ jobs:
           node-version: '22'
       - name: Build combined candidate
         run: python3 scripts/build_combined_preview.py
-      - run: python -m pip install playwright==1.56.0
       - name: Install Chromium
         id: browser-ready
-        run: python -m playwright install --with-deps chromium
+        uses: ./.github/actions/chromium
       - name: Existing combined preview acceptance
         if: ${{ matrix.part == 'preview-talents' }}
         run: python3 scripts/test_combined_preview.py

@@ -2,10 +2,10 @@ name: Publish Azerot
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'scripts/**', 'index.html', '.github/workflows/pages.yml']
+    paths: ['src/**', 'scripts/**', 'index.html', '.github/workflows/pages.yml', '.github/actions/**']
   pull_request:
     branches: [main]
-    paths: ['src/**', 'scripts/**', 'index.html', '.github/workflows/pages.yml']
+    paths: ['src/**', 'scripts/**', 'index.html', '.github/workflows/pages.yml', '.github/actions/**']
   workflow_dispatch:
     inputs:
       publish:
@@ -19,6 +19,9 @@ concurrency:
   group: azerot-pages-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'release' }}
   cancel-in-progress: false
 env:
+  # A download of the code that stands still for 30 seconds is cut off; actions/checkout then tries again (it once hung for 18 minutes).
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '30'
   SOURCE_COMMIT: ${{ github.sha }}
 jobs:
   build:
@@ -39,17 +42,9 @@ jobs:
       - name: Verify release source
         run: test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
       - run: python3 scripts/check_source_edits.py
-      - name: Run module regressions
-        run: node scripts/run_node_tests.cjs
       - run: python3 -m unittest discover -s scripts -p test_coin_assets.py
       - run: python3 scripts/build_game.py
-      - name: Cache Playwright Chromium
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: ms-playwright-1.56.0-chromium-ubuntu-24.04
-      - run: python -m pip install playwright==1.56.0
-      - run: python -m playwright install --with-deps chromium
+      - uses: ./.github/actions/chromium
       - run: python3 scripts/test_dungeon_lobby.py
       - name: Build combined entry and hero release candidate
         run: python3 scripts/build_combined_preview.py
@@ -85,6 +80,35 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+  # Every Node test, once per pull request (2026-12-29: it used to run inside build and again in Player feedback checks).
+  # The class rules take as long as all the others together, so they have a machine of their own. Must pass before deploy.
+  node-tests:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: class rules
+            tests: test_class_rules
+          - name: all the others
+            tests: --without test_class_rules
+    name: Node tests (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify release source
+        run: test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+      - run: node scripts/run_node_tests.cjs ${{ matrix.tests }}
   # The three slowest browser checks (~4 min each) run in parallel with the build job
   # instead of after it. Each job rebuilds the same commit (the build is deterministic
   # for a commit) and must pass before deploy; the release payload still comes only
@@ -127,13 +151,7 @@ jobs:
       - name: Build combined entry and hero release candidate
         if: matrix.combined
         run: python3 scripts/build_combined_preview.py
-      - name: Cache Playwright Chromium
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: ms-playwright-1.56.0-chromium-ubuntu-24.04
-      - run: python -m pip install playwright==1.56.0
-      - run: python -m playwright install --with-deps chromium
+      - uses: ./.github/actions/chromium
       - name: ${{ matrix.name }}
         run: |
           for test in ${{ matrix.tests }}; do
@@ -149,7 +167,7 @@ jobs:
           path: ${{ matrix.diagnostics }}
   deploy:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
-    needs: [build, browser-checks]
+    needs: [build, node-tests, browser-checks]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

@@ -1,0 +1,15 @@
+name: Playwright and Chromium
+description: The one place that installs the browser for the tests. Every download has a short limit and is tried again (2026-12-29, it once hung for 10 minutes).
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: ms-playwright-1.56.0-chromium-ubuntu-24.04
+    # Without --with-deps: the runner has Chrome and its libraries, and apt is what used to hang or answer 403.
+    - shell: bash
+      run: |
+        again() { for try in 1 2 3; do timeout 120 "$@" && return 0; echo "::warning::try $try failed: $*"; sleep 5; done; return 1; }
+        again python -m pip install playwright==1.56.0
+        again python -m playwright install chromium

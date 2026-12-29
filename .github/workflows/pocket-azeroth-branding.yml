@@ -2,10 +2,14 @@ name: Pocket Azeroth branding
 on:
   pull_request:
     branches: ['main']
-    paths: ['src/**', 'scripts/**', 'index.html', '.github/workflows/pocket-azeroth-branding.yml']
+    paths: ['src/**', 'scripts/**', 'index.html', '.github/workflows/pocket-azeroth-branding.yml', '.github/actions/**']
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  # A download of the code that stands still for 30 seconds is cut off; actions/checkout then tries again (it once hung for 18 minutes).
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '30'
 jobs:
   branding:
     runs-on: ubuntu-24.04
@@ -46,8 +50,7 @@ jobs:
           PY
           python3 scripts/check_source_edits.py
           python3 scripts/build_game.py
-      - run: python -m pip install playwright==1.56.0
-      - run: python -m playwright install --with-deps chromium
+      - uses: ./.github/actions/chromium
       - name: Check loaded game name in desktop and mobile Chromium
         run: |
           python3 - <<'PY'

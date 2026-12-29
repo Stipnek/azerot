@@ -2,10 +2,14 @@ name: Pocket Azeroth entry preview
 on:
   pull_request:
     branches: ['main']
-    paths: ['src/entry/**', 'src/assets/entry/**', 'scripts/*entry_preview.py', 'scripts/build_game.py', 'src/build-info.js', 'scripts/coin_assets.py', 'scripts/audit_release_abilities.cjs', 'scripts/lib_engine_load.cjs', 'src/scripts/**', '.github/workflows/pocket-entry-screen.yml']
+    paths: ['src/entry/**', 'src/assets/entry/**', 'scripts/*entry_preview.py', 'scripts/build_game.py', 'src/build-info.js', 'scripts/coin_assets.py', 'scripts/audit_release_abilities.cjs', 'scripts/lib_engine_load.cjs', 'src/scripts/**', '.github/workflows/pocket-entry-screen.yml', '.github/actions/**']
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  # A download of the code that stands still for 30 seconds is cut off; actions/checkout then tries again (it once hung for 18 minutes).
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '30'
 jobs:
   entry-preview:
     runs-on: ubuntu-24.04
@@ -24,8 +28,7 @@ jobs:
       - name: Inventory ability unlocks (diagnostic, not release acceptance)
         run: node scripts/audit_release_abilities.cjs
       - run: python3 scripts/build_entry_preview.py
-      - run: python -m pip install playwright==1.56.0
-      - run: python -m playwright install --with-deps chromium
+      - uses: ./.github/actions/chromium
       - run: python3 scripts/test_entry_preview.py
       - name: Verify opt-in entry build matches the browser-tested preview
         run: |
