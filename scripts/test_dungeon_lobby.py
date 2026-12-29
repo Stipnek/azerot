@@ -19,8 +19,10 @@ try:
             page.locator('#sel-enter').click(timeout=30000)
             page.locator('#dm-map-entry').wait_for(state='visible',timeout=30000)
             assert page.locator('#free-deadmines-entry').count()==0
-            box=page.locator('#dm-map-entry').bounding_box()  # PLAY-13: icon scales with the map, 44–60 px wide, art ratio 72:55
-            assert 43.5<=box['width']<=60.5 and abs(box['width']/box['height']-72/55)<0.05, box
+            box=page.locator('#dm-map-entry').bounding_box()  # the round dungeon icon of the WoW map: easy to press, 1:1
+            assert box['width']>=44 and abs(box['width']-box['height'])<0.5, box
+            covered=page.evaluate("()=>{const r=document.getElementById('dm-map-entry').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return [...document.querySelectorAll('#map .town')].filter(t=>{const b=t.getBoundingClientRect();return b.left<x+15&&b.right>x-15&&b.top<y+15&&b.bottom>y-15}).map(t=>t.textContent)}")
+            assert not covered, covered  # the icon (32 px, soft edge) lies on no name of a place
             page.locator('#dm-map-entry').click()
             lobby=page.locator('#dm-lobby[open]')
             lobby.wait_for()

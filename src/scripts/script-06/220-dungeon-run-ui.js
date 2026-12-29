@@ -60,9 +60,8 @@
   }
   function dmChance(part){const n=part*100;return (n<1?n.toFixed(2):String(Math.round(n))).replace('.',',')+'%';}
   let dmLobby=null,dmLobbyHero=null,dmLobbyPrevious=null,dmLobbyStarting=false,dmLobbyDungeon='';
-  /* PLAY-13 (владелец, 27 ноября): один значок входа для всех подземелий; размер от ширины карты (10%, 44–60 px) вместо 72×55, зеркалирование — flip в DUNGEONS. Арт не меняется; CSS добавляется здесь, чтобы не трогать styles-27 (проверка CSS по эталону). */
-  function dmEntranceStyle(){if(document.getElementById('az-dm-entry-size'))return;const s=document.createElement('style');s.id='az-dm-entry-size';s.textContent='#dm-map-entry{width:clamp(44px,10%,60px)!important;height:auto!important;aspect-ratio:72/55}#dm-map-entry .mk{width:100%!important;height:100%!important}#dm-map-entry[data-flip] .mk{transform:scaleX(-1)!important}';document.head.appendChild(s);}
-  function dmEntranceHtml(){const zone=S.mapZ||viewZone(),dk=Object.keys(B.DUNGEONS).find(k=>PLACES[B.DUNGEONS[k].at]?.z===zone);if(!dk)return '';const d=B.DUNGEONS[dk],p=PLACES[d.at];dmEntranceStyle();return '<button type="button" id="dm-map-entry" class="qn grp" data-dungeon-entry="'+dk+'"'+(d.flip?' data-flip=""':'')+' style="left:'+p.x+'%;top:'+p.y+'%" aria-label="'+esc(d.name)+': состав, боссы и добыча"><span class="mk" aria-hidden="true">Вход</span><span class="nmx">'+esc(d.name)+'</span></button>';}
+  /* Вход — значок подземелья с карты WoW (src/assets/ui/dungeon-entrance.png, владелец 2026-12-29), один для всех; вид — styles-27.css. */
+  function dmEntranceHtml(){const zone=S.mapZ||viewZone(),dk=Object.keys(B.DUNGEONS).find(k=>PLACES[B.DUNGEONS[k].at]?.z===zone);if(!dk)return '';const d=B.DUNGEONS[dk],p=PLACES[d.at];return '<button type="button" id="dm-map-entry" class="qn grp" data-dungeon-entry="'+dk+'" style="left:'+p.x+'%;top:'+p.y+'%" aria-label="'+esc(d.name)+': состав, боссы и добыча"><span class="mk" aria-hidden="true">Вход</span><span class="nmx">'+esc(d.name)+'</span></button>';}
   function dmLobbyAllowed(){return !!S.hero&&!S.walk&&!S.amb&&!run&&!playing&&!tavBusy&&!S.pick&&$('battle').hidden;}
   function dmLobbyRender(){
     if(!dmLobby||!dmLobby.open||S.hero!==dmLobbyHero)return;
