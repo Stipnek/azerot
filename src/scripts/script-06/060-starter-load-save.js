@@ -31,6 +31,7 @@
     });
     hero.starterKit = 1; return hero;
   }
+  const AUTO_RULES = [['hp', 'Ждать полного здоровья', true], ['mana', 'Ждать полной маны', true], ['buy', 'Докупать еду и воду', true], ['rise', 'После гибели продолжать', true], ['turn', 'Сдать готовое задание', false]]; /* условия «Авто» (225): [ключ, подпись, по умолчанию]; здесь, потому что сохранение читается сразу */
   const MEAL_KINDS = ['health', 'mana'], MEAL_SLOTS = ['meal0', 'meal1'], MEAL_FIELD = { health: 'food', mana: 'water' }; /* еда и вода после боя (186); нужны до загрузки сохранений */
   const TALENTS_V = 2; /* шаг 3б: правила талантов Classic (с 10, 5 очков на ряд); старые раскладки сбрасываются один раз. Объявлено до загрузки сохранений (cleanChar). */
   const MAIL = __AZEROT_CORE_MAIL__; /* src/core/mail.js: письма между героями; нужен до загрузки сохранений (cleanMail) */
@@ -51,7 +52,7 @@
     if (saved) {
       const loaded = new Map(); /* герой → его запись в сохранении */
       if (encOf(saved.enc)) S.enc = saved.enc;
-      S.auto = !!saved.auto; S.testClear = !!saved.testClear; S.allQ = !!saved.allQ; S.allSpecs = !!saved.allSpecs; S.ambTest = !!saved.ambTest; S.fightFull = !!saved.fightFull; S.logAway = !!saved.logAway; S.compAll = saved.compAll !== false; S.sound = saved.sound !== false; S.hardcore = !!saved.hardcore; S.hardcoreTold = !!saved.hardcoreTold; S.speed = [1, 2, 4, 8].indexOf(saved.speed) !== -1 ? saved.speed : 1;
+      S.auto = !!saved.auto; S.testClear = !!saved.testClear; S.allQ = !!saved.allQ; S.allSpecs = !!saved.allSpecs; S.ambTest = !!saved.ambTest; S.fightFull = !!saved.fightFull; S.logAway = !!saved.logAway; S.compAll = saved.compAll !== false; S.sound = saved.sound !== false; S.autoRules = cleanAutoRules(saved.autoRules); S.hardcore = !!saved.hardcore; S.hardcoreTold = !!saved.hardcoreTold; S.speed = [1, 2, 4, 8].indexOf(saved.speed) !== -1 ? saved.speed : 1;
       if (Array.isArray(saved.chars)) S.chars = saved.chars.map(function (h) { const c = cleanChar(h); if (c) loaded.set(c, h); return c && withStarterKit(c, h); }).filter(Boolean); /* PLAY-18 */
       else if (saved.hero) { const c = cleanChar(Object.assign({}, saved.hero, { level: saved.level, party: saved.party, specs: saved.specs })); if (c) { loaded.set(c, saved.hero); S.chars = [withStarterKit(c, saved.hero)]; } }
       S.cur = S.chars.some(function (c) { return c.id === saved.cur; }) ? saved.cur : (S.chars[0] ? S.chars[0].id : null);
@@ -67,5 +68,5 @@
   function save() {
     if (typeof AZ_BK !== 'undefined' && AZ_BK.locked()) return false; /* фикстуры вырезают save() без модуля копий */
     if (S.hero) { S.hero.party = (S.pick && S.pick.own ? S.pick.prev : S.party).slice(); /* состав задания (130) — не отряд */ S.hero.specs = Object.assign({}, S.specs); S.hero.level = S.level; }
-    try { const data = JSON.stringify({ chars: S.chars, cur: S.cur, enc: S.enc, auto: S.auto, testClear: S.testClear, allQ: S.allQ, allSpecs: !!S.allSpecs, ambTest: !!S.ambTest, fightFull: !!S.fightFull, logAway: !!S.logAway, compAll: S.compAll !== false, sound: S.sound !== false, hardcore: !!S.hardcore, hardcoreTold: !!S.hardcoreTold, speed: S.speed }); if (typeof AZ_BK !== 'undefined') AZ_BK.write(KEY, data); else localStorage.setItem(KEY, data); return localStorage.getItem(KEY) === data; } catch (e) { return false; }
+    try { const data = JSON.stringify({ chars: S.chars, cur: S.cur, enc: S.enc, auto: S.auto, testClear: S.testClear, allQ: S.allQ, allSpecs: !!S.allSpecs, ambTest: !!S.ambTest, fightFull: !!S.fightFull, logAway: !!S.logAway, compAll: S.compAll !== false, sound: S.sound !== false, autoRules: S.autoRules, hardcore: !!S.hardcore, hardcoreTold: !!S.hardcoreTold, speed: S.speed }); if (typeof AZ_BK !== 'undefined') AZ_BK.write(KEY, data); else localStorage.setItem(KEY, data); return localStorage.getItem(KEY) === data; } catch (e) { return false; }
   }

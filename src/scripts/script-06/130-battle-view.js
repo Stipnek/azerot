@@ -256,7 +256,7 @@ const SPR = {};
     tokDirty = true; Object.keys(toks).forEach(function (id) { const u = B.byId(st, id); if (u) toks[id].hpShown = hpOf(u); });
   }
   function paintTokens() {
-    tokDirty = false; syncFoes(); const me = meHero();
+    tokDirty = false; syncFoes(); vitalsLiveFight(); const me = meHero();
     st.heroes.concat(st.pets, st.enemies).forEach(function (u) {
       const t = toks[u.id]; if (!t) return;
       const hp = t.hpShown = hpOf(u);

@@ -99,6 +99,15 @@ try:
         pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#mapv').wait_for(); r = settle(pg).evaluate("""()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),f=q('#fsb');
           return {left:q('#mapv').left,right:innerWidth-q('#journal').right,tab:q('#bnav [data-tab=map]').height,under:[...document.querySelectorAll('.ui-bar')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&b.right>f.left&&b.left<f.right&&b.bottom>f.top&&b.top<f.bottom}).length}}""")
         assert r['left'] < 40 and abs(r['left'] - r['right']) < 2 and r['tab'] < 34 and not r['under'], r; c.close()
+        # the choice and the creation of a hero have two windows only: on a big monitor they grow with the screen (owner 2026-12-28, 4K: a small list in the middle of a black screen)
+        for w, h, dots in ((1920, 950, 1), (2194, 1234, 1.75), (2648, 1485, 1.45), (3840, 2160, 1)):
+            c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=dots); pg = c.new_page(); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load')
+            pg.evaluate("(s)=>s.forEach(([k,v])=>localStorage.setItem(k,v))", state); pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').wait_for()
+            for name in ('select', 'create'):
+                if name == 'create': pg.locator('#select').get_by_role('button', name='Создать персонажа').click(); pg.locator('#cr-go').wait_for()
+                middle(pg, f'#{name} .screen-shell', (w, h)); r = pg.evaluate(BOX, f'#{name} .screen-shell'); assert .64 < r['h'] / h < .85 and r['w'] < w * .75, (w, h, name, r)
+                gear, full = (pg.evaluate(BOX, s) for s in ('#settings-open', '#fsb')); assert abs(gear['w'] - full['w']) < 1 and abs(gear['t'] - full['t']) < 1 and gear['r'] <= full['l'], (w, name, gear, full)
+            c.close()
         # a phone is as it was: a card of a skill is a window, the equipment has its own window
         pg = start(384, 740); pg.locator('#bnav [data-tab="book"]').click(); assert not pg.locator('.az-book-side').count(); pg.locator('#w-book .az-book-tile').nth(3).click(); assert pg.locator('dialog[open]').count() == 1
         assert not errors, errors

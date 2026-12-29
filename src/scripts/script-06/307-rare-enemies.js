@@ -68,7 +68,7 @@
       + undeadNote(e)
       + (f.skills.length ? '<section aria-label="Чем опасен"><h4>Чем опасен</h4><ul class="rare-skills">' + f.skills.map(function (s) { return '<li><span class="ui-slot">' + s.icon + '</span><p><b>' + esc(s.name) + '</b>' + (s.text ? '<br>' + esc(s.text) : '') + '</p></li>'; }).join('') + '</ul></section>' : '')
       + '<section class="az-quest-rewards" aria-label="Что даст победа"><h4>За победу</h4><p>' + (xp ? xp + ' опыта' : 'опыта нет') + (coins ? ', от ' + moneyHtml(coins[0]) + ' до ' + moneyHtml(coins[1]) : '') + '</p>'
-      + (loot.length ? '<p>Может выпасть:</p><div class="ui-items">' + loot.map(function (l) { return azItemReceiptHtml(l.item, 1, true); }).join('') + '</div>' : '') + '</section></div>'
+      + (loot.length ? '<p>Может выпасть:</p><div class="ui-items">' + loot.map(function (l) { return questLootRow(S.hero, l.item, 1, null).outerHTML; }).join('') + '</div>' : '') + '</section></div>'
       + '<div class="row">' + (e.size === 1 ? '' : '<button class="btn" id="rare-party">Сменить состав</button>') + '<button class="go" id="rare-fight">Напасть</button></div>';
     $('jmsg').textContent = ''; $('jmsg').classList.remove('ok'); $('runopts').hidden = true;
     fitQuestTitle();

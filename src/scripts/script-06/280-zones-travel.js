@@ -24,7 +24,7 @@
     /* Полигон — значок на точке своего места из файла зоны (поле svc), а не отдельные координаты в коде:
        владелец 2026-12-12 — точка и значок стояли в разных местах. */
     const places=Object.keys(PLACES).filter(function(k){return PLACES[k].svc&&PLACES[k].z===S.mapZ;}).map(function(k){const p=PLACES[k];return '<button class="qn pol" data-poly="'+k+'" style="left:'+p.x+'%;top:'+p.y+'%" aria-label="'+esc(p.name)+'"><span class="mk">'+gameIcon('target')+'</span></button>';}).join('');
-    const go=S.mapZ&&S.mapZ!==heroZone()?'<button type="button" class="btn zgo" data-zgo="'+S.mapZ+'">Отправиться: '+esc(ZONES[S.mapZ].name)+'</button>':'';
+    const go=S.mapZ&&S.mapZ!==heroZone()?'<div class="zgo"><button type="button" class="btn" data-zgo="'+S.mapZ+'">Отправиться: '+esc(ZONES[S.mapZ].name)+'</button><button type="button" class="btn" data-zhome>К герою</button></div>':'';
     $('mapui').innerHTML=mapZoomButtons()+go+worldMapButton()+(S.hero?'<div class="map-side">'+mapSideHtml()+'</div>'+hearthCastHtml():'');
     return dmEntranceHtml()+places;
   }
@@ -285,6 +285,7 @@
     };
     const stop = function () {
       if (!S.walk || !an) return;
+      autoOff(); /* 225 */
       const p = wayAt(kf, an.effect.getComputedTiming().progress || 0), near = Object.keys(PLACES).find(function (k) { return PLACES[k].z === heroZone() && pdist(PLACES[k], p) < 1; }) || null, lost = S.escort && ESCORT[S.escort.k];
       stand(p); S.trip = null; S.escort = null; S.rare = null; end(near ? spot(near) : p, near); renderMap();
       if (lost) elwynnGatherMsg(lost.msg.lost, true); /* бросил спутника посреди дороги: задание можно начать заново */
@@ -321,7 +322,7 @@
   }
   /* Любое перемещение героя (взять квест, выполнить, сдать, поговорить): шанс засады 5% на каждую зону пути.
      Место в другой зоне — дорогой до перехода и дальше; идёт до конца или до «Остановиться». */
-  function travel(pl, done, goal) { mapOnly(); S.trip = { goal: goal || (PLACES[pl].z === heroZone() ? '' : ZONES[PLACES[pl].z].name) }; tripStep(pl, function () { S.trip = null; done(); }); }
+  function travel(pl, done, goal) { autoTravel(); mapOnly(); S.trip = { goal: goal || (PLACES[pl].z === heroZone() ? '' : ZONES[PLACES[pl].z].name) }; tripStep(pl, function () { S.trip = null; done(); }); }
   function tripStep(pl, done) {
     const leg = PLACES[pl].z === heroZone() ? null : (worldRoute(pl) || [])[0], stop = leg ? leg.from : pl;
     S.view = heroZone();

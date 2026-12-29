@@ -32,11 +32,11 @@ for(const [n,rows,word] of [[0,1,'0 вещей'],[1,1,'1 вещь'],[8,1,'8 ве
 }
 // decoration: classes, scroll lock released on close, one listener per dialog
 const s=win.indexOf('function azDecorate('),e=win.indexOf('window.AzerotEquipmentWindow=',s);assert.ok(s>=0&&e>s);
-const cls=()=>{const set=new Set();return {add:x=>set.add(x),remove:x=>set.delete(x),has:x=>set.has(x)};};
+const cls=()=>{const set=new Set();return {add:x=>set.add(x),remove:x=>set.delete(x),has:x=>set.has(x),toggle:(x,on)=>on?set.add(x):set.delete(x)};};
 const html={classList:cls()};let open=null;const d={classList:cls(),listeners:[],addEventListener(t,fn){this.listeners.push([t,fn]);}},root={classList:cls()};
-const ctx={document:{documentElement:html,getElementById:()=>({}),querySelector:()=>open,head:{append(){}},createElement:()=>({})}};vm.createContext(ctx);vm.runInContext(win.slice(s,e),ctx);
-ctx.azDecorate(d,root);ctx.azDecorate(d,root);
+for(const pc of [false,true]){const ctx={matchMedia:()=>({matches:pc,addEventListener(){},removeEventListener(){}}),document:{documentElement:html,getElementById:()=>({}),querySelector:()=>open,head:{append(){}},createElement:()=>({})}};vm.createContext(ctx);vm.runInContext(win.slice(s,e),ctx);
+ctx.azDecorate(d,root);ctx.azDecorate(d,root);assert.equal(d.classList.has('ui-win'),pc);assert.equal(d.classList.has('az-full-black'),!pc);
 assert.ok(d.classList.has('az-full-gear')&&root.classList.has('az-full-body')&&html.classList.has('az-gear-lock'));assert.equal(d.listeners.length,1);
-d.listeners[0][1]();assert.ok(!html.classList.has('az-gear-lock'));
+d.listeners[0][1]();assert.ok(!html.classList.has('az-gear-lock'));d._gearLock=0;d.listeners.length=0;}
 assert.ok(win.includes("root.dataset.closeLabel='Назад к герою'"),'the frame close button is the only way back (PLAY-05)');
 console.log('Equipment window (SLOT-01): CharacterFrame 1.12 slot positions and pictures, 8-column bag of the taken cells, dialog decoration and scroll lock. Clicks and geometry: test_equipment_browser.py.');

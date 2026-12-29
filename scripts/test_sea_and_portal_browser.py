@@ -23,7 +23,7 @@ def enter(b, h, errors):
     pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': h})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click(); return pg
 def sail(pg, land, zone, name):
-    pg.locator('[data-wm]').first.click(); pg.locator('[data-wmland="%s"]' % land).click(); pg.evaluate("(z)=>document.querySelector('[data-wmz=\"'+z+'\"]').click()", zone)
+    pg.locator('[data-wm]').first.click(); pg.locator('[data-wmland="%s"]' % land).click(); pg.evaluate("(z)=>{document.querySelector('[data-wmz=\"'+z+'\"]').click();document.querySelector('[data-zgo]')?.click();}", zone)
     seen = []; idle = 0
     for _ in range(900):
         s = pg.evaluate(STATE); idle = 0 if s else idle + 1

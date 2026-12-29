@@ -26,7 +26,7 @@ def enter(pg, h, rnd=0.9, **s):
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click()
     pg.evaluate("(r)=>{Math.random=()=>r}", rnd)
 def choose(pg, zone):
-    pg.locator('[data-wm]').first.click(); pg.wait_for_timeout(200); pg.evaluate("(z)=>document.querySelector('[data-wmz=\"'+z+'\"]').click()", zone)
+    pg.locator('[data-wm]').first.click(); pg.wait_for_timeout(200); pg.evaluate("(z)=>{document.querySelector('[data-wmz=\"'+z+'\"]').click();document.querySelector('[data-zgo]')?.click();}", zone)
 def follow(pg, limit, shot=None):
     """Sample the hero until the trip ends: the maps he crossed, in order, and his steps on each of them."""
     seen = []
@@ -53,6 +53,14 @@ try:
         x, y = pg.evaluate("()=>{const e=document.querySelector('#wm-me');return [parseFloat(e.style.left),parseFloat(e.style.top)]}")
         assert 34 < x < 39 and 70 < y < 74, ('hero on the world map', x, y)
         pg.locator('#wmclose').click()
+        # a zone is only opened, as in Classic: the hero stands where he stood; the quests he has not reached are listed as closed, with what they wait for (owner 2026-12-28)
+        ZONE = "()=>[document.querySelector('#map').dataset.zone,!!document.querySelector('#me'),document.querySelectorAll('#jl .jq.lock').length]"
+        look = lambda z: (pg.locator('[data-wm]').first.click(), pg.wait_for_timeout(200), pg.evaluate("(z)=>document.querySelector('[data-wmz=\"'+z+'\"]').click()", z), pg.wait_for_timeout(200))
+        look('badlands'); seen = pg.evaluate(ZONE); assert seen[0] == 'badlands' and not seen[1] and seen[2] > 5 and pg.evaluate(SAVED) == ['elwynn', 'goldshire'], seen
+        pg.locator('#jhandle').click(); row = pg.locator('#jl .jq.lock').first; wait = row.locator('small').inner_text(); assert 'уровня' in wait or 'осле' in wait, wait
+        row.click(); card = pg.locator('#jd').inner_text(); assert 'пока закрыт' in card and wait in card and 'Награда' in card and pg.locator('#q-take').count() == 0, card; pg.screenshot(path=str(out / 'look.png'))
+        pg.keyboard.press('Escape'); pg.locator('#qsheet').wait_for(state='hidden'); pg.locator('#jhandle').click(); pg.locator('[data-zhome]').click(); assert pg.evaluate(ZONE) == ['elwynn', True, 0], pg.evaluate(ZONE)
+        look('westfall'); pg.locator('.mzb [data-mz="0"]').click(); assert pg.evaluate(ZONE)[:2] == ['elwynn', True], pg.evaluate(ZONE)
         # next zone: Goldshire - the bridge - Sentinel Hill, no jump at the border
         choose(pg, 'westfall'); seen = follow(pg, 40, 'near')
         assert [z for z, _ in seen] == ['elwynn', 'westfall'], [z for z, _ in seen]
