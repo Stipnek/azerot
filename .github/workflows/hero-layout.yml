@@ -8,30 +8,31 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    # Parallel shards: same tests, balanced by CI timings (2026-12-24: six shards of 2.5-3 min; one of the four took 8 min and held every PR).
+    timeout-minutes: 15
+    # Nine even parts by CI timings (2026-12-28), the longest test first, two tests at a time in each: 4 minutes instead of 12-25 (owner: «25 минут… поменьше или параллельно»).
+    # A new test goes to the shortest part.
     strategy:
       fail-fast: false
       matrix:
         include:
-          - part: icons-bar
-            tests: test_stockade_browser test_skill_icons_browser test_skill_bar_browser test_skill_bar_unusable_browser test_skill_bar_start_browser test_fight_charges_browser test_wow_icons_browser
-          - part: spell-fx
-            tests: test_spell_fx_browser test_spell_fx_soft_browser test_desktop_layout_browser
-          - part: rogue-walk
-            tests: test_rogue_behind_browser test_world_walk_browser test_recovery_browser test_rest_browser test_hearth_browser test_rare_enemies_browser test_flights_browser test_auction_browser test_mail_browser test_summon_browser
-          - part: calm-choices
-            tests: test_battle_calm_browser test_battle_room_browser test_class_choices_browser test_consumable_slots_browser test_motion_browser test_quest_items_browser test_pc_windows_browser test_polygon_targets_browser test_redraw_browser
-          - part: live-dungeons
-            tests: test_live_battle_browser test_dungeon_aid_browser test_deadmines_browser
-          - part: party
-            tests: test_party_of_three_browser test_player_guidance_browser test_spirit_browser test_dungeon_death_browser
-          - part: layout-battle
-            tests: test_hero_layout test_battle_screen_browser test_druid_forms_browser test_druid_step_browser test_rogue_travel_browser test_cast_bar_browser
-          - part: card-summary-spec
-            tests: test_hero_card_browser test_battle_summary_browser test_spec_pick_browser test_book_scroll_browser test_book_unique_browser test_map_names_browser test_druid_feral_one_spec_browser test_town_services_browser test_warlock_sacrifice_browser test_battle_numbers_browser
-          - part: stats-notify-starter
-            tests: test_skill_sounds_play_browser test_outside_skills_browser test_world_loot_browser test_loot_wear_browser test_dot_death_browser test_hero_stats_browser test_level_notify_browser test_spec_switch_browser test_starter_kit_browser test_enemy_icons_browser test_talent_activate_browser test_hero_skill_groups
+          - part: 1
+            tests: test_hearth_browser test_stockade_browser test_druid_forms_browser test_battle_room_browser test_skill_bar_browser test_book_unique_browser
+          - part: 2
+            tests: test_player_guidance_browser test_auction_browser test_wow_icons_browser test_cast_bar_browser test_battle_screen_browser test_skill_bar_start_browser test_dot_death_browser
+          - part: 3
+            tests: test_spell_fx_browser test_flights_browser test_spec_pick_browser test_motion_browser test_quest_items_browser test_book_scroll_browser test_hero_skill_groups
+          - part: 4
+            tests: test_spirit_browser test_world_walk_browser test_dungeon_aid_browser test_pc_windows_browser test_druid_feral_one_spec_browser test_map_names_browser test_starter_kit_browser
+          - part: 5
+            tests: test_party_of_three_browser test_battle_calm_browser test_deadmines_browser test_druid_step_browser test_hero_card_browser test_class_choices_browser test_enemy_icons_browser
+          - part: 6
+            tests: test_live_battle_browser test_hero_layout test_loot_wear_browser test_consumable_slots_browser test_hero_stats_browser test_battle_summary_browser test_skill_sounds_play_browser test_skill_bar_unusable_browser
+          - part: 7
+            tests: test_skill_icons_browser test_recovery_browser test_mail_browser test_rest_browser test_outside_skills_browser test_talent_activate_browser test_spell_fx_soft_browser
+          - part: 8
+            tests: test_town_services_browser test_rare_enemies_browser test_summon_browser test_rogue_travel_browser test_spec_switch_browser test_battle_numbers_browser test_world_loot_browser test_fight_charges_browser
+          - part: 9
+            tests: test_desktop_layout_browser test_dungeon_death_browser test_rogue_behind_browser test_polygon_targets_browser test_level_notify_browser test_redraw_browser test_warlock_sacrifice_browser
     name: test (${{ matrix.part }})
     steps:
       - uses: actions/checkout@v4
@@ -46,14 +47,16 @@ jobs:
       - run: python3 scripts/check_source_edits.py
       - run: python3 scripts/build_combined_preview.py
       - run: python -m pip install playwright==1.56.0
-      - run: python -m playwright install --with-deps chromium
+      # Without --with-deps: the runner has Chrome and its libraries, and apt took 11 minutes once (2026-12-29).
+      - run: python -m playwright install chromium
       - name: Browser tests (${{ matrix.part }})
         run: |
+          mkdir -p logs
+          printf '%s\n' ${{ matrix.tests }} | xargs -P2 -I{} sh -c 'a=$(date +%s); python3 scripts/{}.py > logs/{}.log 2>&1; echo $? > logs/{}.code; echo "{}: exit $(cat logs/{}.code), $(($(date +%s) - a)) s"'
           failed=0
           for t in ${{ matrix.tests }}; do
-            echo "::group::$t"
-            python3 "scripts/$t.py" || { echo "::error::$t failed"; failed=1; }
-            echo '::endgroup::'
+            echo "::group::$t"; grep -v 'GET /' "logs/$t.log" || true; echo '::endgroup::'
+            [ "$(cat "logs/$t.code")" = 0 ] || { echo "::error::$t failed"; failed=1; }
           done
           exit "$failed"
       - uses: actions/upload-artifact@v4
