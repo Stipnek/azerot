@@ -41,7 +41,7 @@
     const html = mapSideHtml(); if (side._html !== html) { side.innerHTML = html; side._html = html; }
     if (cast && !S.hearth) cast.remove(); else if (!cast && S.hearth) $('mapui').insertAdjacentHTML('beforeend', hearthCastHtml());
   }
-  function hearthStop() { if (!S.hearth) return; clearTimeout(S.hearth.timer); S.hearth = null; soundRelease('hearth'); hearthDraw(); }
+  function hearthStop() { if (!S.hearth) return; clearTimeout(S.hearth.timer); if (S.hearth.next) { S.trip = null; autoOff(); } /* отменил чтение — отменил и путь */ S.hearth = null; soundRelease('hearth'); hearthDraw(); }
   function hearthTap() {
     if (S.hearth) { hearthStop(); return; }
     autoTravel();
@@ -50,16 +50,22 @@
       tvToast('Камень возвращения<br>Дом: ' + esc(hearthName(home)) + (S.hero.at === home ? ' — вы здесь.' : '.') + (left ? ' Готов через ' + hearthWait(left) + '.' : ''), 5000); hearthDraw(); return;
     }
     if (!hearthFree()) return;
-    S.hearth = { hero: S.hero, start: performance.now(), timer: setTimeout(hearthDone, B.hearth.CAST / WALK_TEST) };
+    hearthCast(null);
+  }
+  function hearthCast(next) {
+    S.hearth = { hero: S.hero, next: next, start: performance.now(), timer: setTimeout(hearthDone, B.hearth.CAST / WALK_TEST) };
     soundHold('hearth', HEARTH_SOUND, 'precast', B.hearth.CAST);
     hearthDraw();
   }
+  /* Камень посреди пути (bestWay, 280): next — идти дальше из дома. */
+  function hearthTrip(next) { renderMap(); hearthCast(next); }
   function hearthDone() {
-    const cast = S.hearth; if (!cast) return; hearthStop();
-    if (cast.hero !== S.hero || !hearthFree()) return;
-    const home = hearthHome(); if (S.hero.at === home || !B.hearth.use(S.hero.hearth, Date.now())) { hearthDraw(); return; }
+    const cast = S.hearth, trip = S.trip; if (!cast) return; const next = cast.next; cast.next = null; hearthStop();
+    if (cast.hero !== S.hero || !(next ? elwynnGatherFree() && mapShown() : hearthFree())) { if (next) S.trip = null; return; }
+    const home = hearthHome(); if (S.hero.at === home || !B.hearth.use(S.hero.hearth, Date.now())) { if (next) S.trip = null; hearthDraw(); return; }
     spellSound(HEARTH_SOUND, 'cast'); spellSound(HEARTH_SOUND, 'impact');
     restNow(); /* отдых за время до переноса считается по старому месту */
+    if (next) { standAt(home); S.trip = trip; renderMap(); next(); return; }
     S.qsel = null; standAt(home); renderMap(); mapZoomStep(0); xpBarRefresh(); zoneIntro(PLACES[home].z); /* без exploreHere: перенос не открывает место */
   }
   function hearthSetHome() {

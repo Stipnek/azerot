@@ -24,7 +24,8 @@
     /* Полигон — значок на точке своего места из файла зоны (поле svc), а не отдельные координаты в коде:
        владелец 2026-12-12 — точка и значок стояли в разных местах. */
     const places=Object.keys(PLACES).filter(function(k){return PLACES[k].svc&&PLACES[k].z===S.mapZ;}).map(function(k){const p=PLACES[k];return '<button class="qn pol" data-poly="'+k+'" style="left:'+p.x+'%;top:'+p.y+'%" aria-label="'+esc(p.name)+'"><span class="mk">'+gameIcon('target')+'</span></button>';}).join('');
-    const go=S.mapZ&&S.mapZ!==heroZone()?'<div class="zgo"><button type="button" class="btn" '+(worldRoute(ZONES[S.mapZ].entry)?'data-zgo="'+S.mapZ+'">Отправиться: '+esc(ZONES[S.mapZ].name):'disabled>Дороги нет')/* Лунная поляна — не друиду */+'</button><button type="button" class="btn" data-zhome>К герою</button></div>':'';
+    const far=!!S.hero&&!S.walk&&!!S.mapZ&&S.mapZ!==heroZone(),way=far?bestWay(ZONES[S.mapZ].entry):null,by=wayText(way);
+    const go=far?'<div class="zgo"><button type="button" class="btn" '+(way?'data-zgo="'+S.mapZ+'">Отправиться: '+esc(ZONES[S.mapZ].name)+(by?'<small>'+by+'</small>':''):'disabled>Дороги нет')/* Лунная поляна — не друиду */+'</button><button type="button" class="btn" data-zhome>К герою</button></div>':'';
     $('mapui').innerHTML=mapZoomButtons()+go+worldMapButton()+(S.hero?'<div class="map-side">'+mapSideHtml()+'</div>'+hearthCastHtml():'');
     return dmEntranceHtml()+places;
   }
@@ -303,46 +304,80 @@
   const roadLens = {}; /* длина дороги между местами не меняется: считается один раз */
   function roadBetween(a, b) { const k = a + ' ' + b; return roadLens[k] === undefined ? roadLens[k] = roadLen(roadPath(a, b)) : roadLens[k]; }
   function worldRoute(pl) { const way = worldWay(pl); return way && way.legs; }
-  /* То же с длиной пути: { len, legs }. */
+  /* То же с длиной пути: { len, legs }. Только пешком, кораблём и даром — так выбирают ближайшую службу города. */
   function worldWay(pl) {
     const goal = PLACES[pl].z, tp = outsideSkill('teleportmoonglade');
     if (tp && !S.hero.spirit && goal !== heroZone() && goal === PLACES[tp.city].z) return { len: roadBetween(tp.city, pl) * zoneYards(goal), legs: [{ from: null, to: tp.city, link: {} }] }; /* в Лунную поляну друид переносится сам, из любого места */
-    const best = {}, todo = [{ z: heroZone(), at: null, len: 0, legs: [] }];
-    while (todo.length) {
-      todo.sort(function (a, b) { return a.len - b.len; });
-      const n = todo.shift(), inZone = function (k) { return (n.at ? roadBetween(n.at, k) : routeLen(k)) * zoneYards(n.z); };
-      if (n.end) return n;
-      if (n.at) { if (best[n.at] <= n.len) continue; best[n.at] = n.len; }
-      if (n.z === goal) todo.push({ end: true, len: n.len + inZone(pl), legs: n.legs });
-      LINKS.forEach(function (l) {
-        [[l.a, l.b, false], [l.b, l.a, true]].forEach(function (d) {
-          if (PLACES[d[0]].z !== n.z || l.flight && d[2] /* в одну сторону */ || n.legs.length && n.legs[n.legs.length - 1].link === l) return; /* не назад тем же путём; с корабля на корабль — можно (Аубердин) */
-          todo.push({ z: PLACES[d[1]].z, at: d[1], len: n.len + inZone(d[0]) + (l.yards || 0) / ELWYNN_YARDS * 400, legs: n.legs.concat({ from: d[0], to: d[1], link: l, back: d[2] }) });
+    return B.travel.fastest({ at: null }, function (n) { return waySteps(n, pl, 1, 1); }, 0);
+  }
+  /* Шаги из места n: по земле до цели или через переход; sea и air — во сколько раз быстрее ходьбы корабль и бесплатный перелёт. */
+  function wayFoot(n, k) { return (n.at ? roadBetween(n.at, k) : routeLen(k)) * zoneYards(wayZone(n)); }
+  function wayZone(n) { return n.at ? PLACES[n.at].z : heroZone(); }
+  function waySteps(n, pl, sea, air) {
+    const z = wayZone(n), out = z === PLACES[pl].z ? [{ end: true, len: wayFoot(n, pl) }] : [], last = n.legs[n.legs.length - 1];
+    LINKS.forEach(function (l) {
+      [[l.a, l.b, false], [l.b, l.a, true]].forEach(function (d) {
+        if (PLACES[d[0]].z !== z || l.flight && d[2] /* в одну сторону */ || last && last.link === l) return; /* не назад тем же путём; с корабля на корабль — можно (Аубердин) */
+        out.push({ at: d[1], len: wayFoot(n, d[0]) + (l.yards || 0) / ELWYNN_YARDS * 400 / (l.sails ? sea : l.flight ? air : 1), leg: { from: d[0], to: d[1], link: l, back: d[2] } });
+      });
+    });
+    return out;
+  }
+  /* Самый быстрый путь (владелец 2026-12-29): кроме дорог и кораблей — телепорты своего героя, камень возвращения и известные полёты, на которые хватает денег;
+     деньги и камень тратятся без вопроса. WORTH — сколько секунд должен сберечь такой шаг, чтобы его выбрать. Дух и герой со спутником задания идут сами.
+     { sec, cost, legs }: переход { from: null, to } — перенос, hearth — камнем, fly — полёт. */
+  const WORTH = { teleport: 2, fly: 5, hearth: 15 }, flyLens = {};
+  function flyLen(stops) { const k = stops.join(' '); if (flyLens[k] === undefined) { const c = B.flights.curve(B.flightPaths, stops).len; flyLens[k] = c[c.length - 1]; } return flyLens[k]; }
+  function bestWay(pl) {
+    if (S.hero.spirit || S.escort) return worldWay(pl);
+    const mul = walkMul(), sec = 40 * mul, points = B.flightPaths.points, known = flightKnown(), left = hearthLeft(), home = hearthHome();
+    const way = B.travel.fastest({ at: null }, function (n) {
+      const out = waySteps(n, pl, B.flights.SHIP / mul, B.flights.SPEED / mul), z = wayZone(n), last = n.legs[n.legs.length - 1];
+      if (!last) { /* перенос не ближе и не дальше из любого места: только в начале */
+        teleportCities().forEach(function (at) { out.push({ at: at, len: 0, worth: WORTH.teleport * sec, leg: { from: null, to: at, link: {} } }); });
+        if (!left && home !== S.hero.at) out.push({ at: home, len: B.hearth.CAST / 1000 * sec, worth: WORTH.hearth * sec, leg: { from: null, to: home, link: {}, hearth: true } });
+      }
+      if (!last || !last.fly) Object.keys(points).forEach(function (a) { /* пересадки уже внутри полёта */
+        if (PLACES[a].z !== z) return; const foot = wayFoot(n, a);
+        Object.keys(known).forEach(function (b) {
+          const r = b !== a && points[b] && B.flights.route(B.flightPaths.paths, known, a, b); if (!r) return;
+          out.push({ at: b, len: foot + flyLen(r.stops) / ELWYNN_YARDS * 400 / (B.flights.SPEED / mul), worth: WORTH.fly * sec, cost: r.cost, leg: { from: a, to: b, link: {}, fly: true, cost: r.cost } });
         });
       });
-    }
-    return null;
+      return out;
+    }, S.money);
+    return way && { sec: way.len / sec, cost: way.cost, legs: way.legs };
+  }
+  /* Чем герой поедет — словами, с ценой; пешком — пусто. */
+  function wayText(way) {
+    return !way ? '' : way.legs.map(function (l) {
+      const to = esc(hearthName(l.to)); return l.hearth ? 'камень: ' + to : l.fly ? 'полёт: ' + to + (l.cost ? ' ' + moneyHtml(l.cost) : '') : !l.from ? 'телепорт: ' + to : l.link.sails ? 'корабль: ' + to : '';
+    }).filter(Boolean).join(', ');
   }
   /* Любое перемещение героя (взять квест, выполнить, сдать, поговорить): шанс засады 5% на каждую зону пути.
      Место в другой зоне — дорогой до перехода и дальше; идёт до конца или до «Остановиться». */
-  function travel(pl, done, goal) { autoTravel(); mapOnly(); S.trip = { goal: goal || (PLACES[pl].z === heroZone() ? '' : ZONES[PLACES[pl].z].name) }; tripStep(pl, function () { S.trip = null; done(); }); }
+  function travel(pl, done, goal) { autoTravel(); mapOnly(); S.trip = { goal: goal || (PLACES[pl].z === heroZone() ? '' : ZONES[PLACES[pl].z].name) };
+    const by = wayText(bestWay(pl)); if (by) tvToast('Путь — ' + by, 4000);
+    tripStep(pl, function () { S.trip = null; done(); }); }
   function tripStep(pl, done) {
-    const leg = PLACES[pl].z === heroZone() ? null : (worldRoute(pl) || [])[0], stop = leg ? leg.from : pl;
+    const way = bestWay(pl), leg = way && way.legs[0], stop = leg ? leg.from : pl;
     S.view = heroZone();
-    if (!leg && PLACES[pl].z !== heroZone()) { S.trip = null; renderMap(); tvToast('Дороги туда нет'); return; }
+    if (!way) { S.trip = null; renderMap(); tvToast('Дороги туда нет'); return; }
     const amb = stop && routeLen(stop) >= 1 && (S.ambTest || (RANDOM_AMBUSH && Math.random() < AMBUSH_P));
     const arrive = function () {
       if (!leg) { done(); return; }
       const cross = function () { crossZone(leg.to, function () { tripStep(pl, done); }); };
+      if (leg.hearth) { hearthTrip(function () { tripStep(pl, done); }); return; }
+      if (leg.fly) { flightLearn(leg.from); flightTake(leg.from, leg.to, null, function () { tripStep(pl, done); }); return; }
       if (leg.link.flight) flightTake(leg.from, leg.to, cross); else if (leg.link.sails) sailShip(leg, cross); else if (leg.link.way) walkContinent(leg, cross); else cross();
     };
-    if (!stop) { arrive(); return; } /* перенос заклинанием */
+    if (!stop) { arrive(); return; } /* перенос заклинанием или камнем */
     walkTo(stop, function (stopped) {
       if (stopped) { const trip = S.trip; S.trip = null; (sneakOn() ? sneakMeet : ambush)(function () { S.trip = trip; walkTo(stop, arrive, 0); }); return; }
       arrive();
     }, amb ? 0.35 + Math.random() * 0.3 : 0);
   }
-  /* Отправиться в зону с карты мира или кнопкой «Отправиться»: пешком до её главного места. */
+  /* Отправиться в зону с карты мира или кнопкой «Отправиться»: самым быстрым путём до её главного места. */
   function travelZone(z) { travel(ZONES[z].entry, function () { renderMap(); zoneIntro(z); }); }
   function goTake(k) {
     const q = QUESTS[qIdx(k)];

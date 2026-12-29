@@ -61,14 +61,14 @@
     return function () { timers.forEach(clearTimeout); soundStop(voice, 0.4); window.AzerothAudio.flight(false); };
   }
   /* next — перелет по пути в другую зону (link.flight, 280): даром, точку знать не нужно. */
-  function flightTake(from, to, next) {
+  function flightTake(from, to, next, then) { /* then — полёт посреди пути (bestWay, 280): долетел — идёт дальше; сошёл раньше — путь окончен */
     const r = B.flights.route(B.flightPaths.paths, next ? { [to]: 1 } : flightKnown(), from, to);
-    if (!r || r.cost > S.money) { renderMap(); tvToast(r ? 'Не хватает денег' : 'Туда не долететь'); return; }
+    if (!r || r.cost > S.money) { S.trip = null; renderMap(); tvToast(r ? 'Не хватает денег' : 'Туда не долететь'); return; }
     const land = function (at, cost) { /* сошёл раньше — платит за пролетевшие перелёты: сервер берёт цену каждого в его начале (Player.cpp) */
       if (next) { next(); return; }
       restNow(); /* отдых за время до полёта считается по старому месту */
       S.money -= cost;
-      crossZone(at, function () { renderHead(); mapZoomStep(0); zoneIntro(PLACES[at].z); });
+      crossZone(at, function () { renderHead(); if (then && at === to) { then(); return; } S.trip = null; mapZoomStep(0); zoneIntro(PLACES[at].z); });
     };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { land(to, r.cost); return; }
     const quiet = flightSound(), c = B.flights.curve(B.flightPaths, r.stops);

@@ -20,7 +20,7 @@ jobs:
       matrix:
         include:
           - part: 1
-            tests: test_hearth_browser test_stockade_browser test_druid_forms_browser test_battle_room_browser test_skill_bar_browser test_book_unique_browser test_sound_channels_browser
+            tests: test_hearth_browser test_stockade_browser test_druid_forms_browser test_battle_room_browser test_skill_bar_browser test_book_unique_browser test_sound_channels_browser test_best_way_browser
           - part: 2
             tests: test_player_guidance_browser test_auction_browser test_wow_icons_browser test_cast_bar_browser test_battle_screen_browser test_skill_bar_start_browser test_dot_death_browser
           - part: 3
