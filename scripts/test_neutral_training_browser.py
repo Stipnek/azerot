@@ -44,7 +44,7 @@ def create(page,cls):
     page.wait_for_selector('#create:visible, #select:visible')
     if not page.locator('#create').is_visible():
         page.locator('#sel-new').click()
-    race = 'nelf' if cls in ('druid','hunter') else 'human'  # these begin in Goldshire, by the polygon (dwarves and gnomes: Coldridge Valley)
+    race = 'nelf' if cls in ('druid','hunter') else 'human'
     page.locator(f'#screen-races [data-race="{race}"]').click()
     page.locator('#cr-go').click()
     button=page.locator(f'[data-crcls="{cls}"]')
@@ -73,7 +73,7 @@ def enter(page,hero_id,pick=None,shot=None):
 def level_fixture(page,level):
     page.evaluate("""({key,level})=>{
      const data=JSON.parse(localStorage.getItem(key)),h=data.chars[0];
-     h.level=level;h.hxp={...h.hxp,me:Battle.xpAt(level)};h.party=['me'];
+     h.level=level;h.hxp={...h.hxp,me:Battle.xpAt(level)};h.party=['me'];h.zone='elwynn';h.at='goldshire';h.intro={...h.intro,elwynn:1}; // the polygon stands in Elwynn, elves begin in Shadowglen
      h.onboarding=false;data.cur=h.id;
      localStorage.setItem(key,JSON.stringify(data));
     }""",{'key':KEY,'level':level})

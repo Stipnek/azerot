@@ -12,7 +12,7 @@ from lib_journal import pick_quest
 
 CLASSES = ['warrior', 'paladin', 'druid', 'hunter', 'rogue', 'priest', 'mage', 'warlock']
 RACE = {'druid': 'nelf', 'hunter': 'dwarf', 'warlock': 'gnome'}
-COLDRIDGE = {'dwarf', 'gnome'}  # new heroes of these races begin in Coldridge Valley (map.training of src/quests/zones/dun-morogh.json), the others in Goldshire
+COLDRIDGE = {'dwarf', 'gnome'}  # new heroes of these races begin in Coldridge Valley (map.training of src/quests/zones/dun-morogh.json), night elves in Shadowglen (teldrassil.json), the others in Goldshire
 CASTERS = {'mage', 'priest', 'warlock', 'druid'}
 OUT = Path('test-results/new-player-path')
 STEP = {}
@@ -173,7 +173,7 @@ def flow(c, cls, folder):
     pg.locator('#cr-name').fill('Новичок'); pg.locator('#cr-go').click()
     pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="hero"]').wait_for(state='visible', timeout=30000)
     check_text(pg, cls, 'map')
-    cold = RACE.get(cls, 'human') in COLDRIDGE
+    cold = RACE.get(cls, 'human') in COLDRIDGE; elf = RACE.get(cls) == 'nelf'
     if cold:  # the training stands where heroes begin (owner 2026-12-27): in Elwynn in Northshire, also for a dwarf of an older save
         edit = '''(p)=>{for(const k of Object.keys(localStorage)){let v;try{v=JSON.parse(localStorage.getItem(k));}catch(e){continue;}if(!v||!v.chars||!v.chars[0])continue;
           const h=v.chars[0],now=[h.zone,h.at];h.zone=p[0];h.at=p[1];h.pos=null;h.intro={elwynn:1,dunmorogh:1,lochmodan:1};localStorage.setItem(k,JSON.stringify(v));return now;}}'''
@@ -213,7 +213,7 @@ def flow(c, cls, folder):
         failures.append('%s: the training is still in the journal or on the map after it is done' % cls)
     # polygon (training dummy, 30 turns): result panel instead of the battle result
     # first world quests at level 1; Classic order since 2026-12-10 (quest machine): A Threat Within and Eagan (talk) open Wolves and Kobolds
-    for qid in (('dun_mail', 'dun_mail2', 'dun_outfitters') if cold else ('threat', 'ef_eagan', 'wolves', 'kobold_camp')):
+    for qid in (('dun_mail', 'dun_mail2', 'dun_outfitters') if cold else ('td_balance', 'td_protector', 'td_protector2') if elf else ('threat', 'ef_eagan', 'wolves', 'kobold_camp')):
         STEP['now'] = 'quest ' + qid
         done = False
         for n in range(30):  # a fight starts with one enemy (owner 2026-12-28): 8 pieces of meat at 80% or a goal of 10, plus take, walks and turn in
@@ -232,7 +232,7 @@ def flow(c, cls, folder):
         if not done:
             pg.screenshot(path=str(folder / ('quest-' + qid + '.png')))
             failures.append('%s / %s: quest not completed within its fights' % (cls, qid))
-    if not cold:  # the polygon stands in Elwynn
+    if not cold and not elf:  # the polygon stands in Elwynn
         STEP['now'] = 'polygon'
         open_polygon(pg, cls, 'polygon walk')
         pg.locator('#poly-go').click()
@@ -262,7 +262,7 @@ def flow(c, cls, folder):
     # level 10 (step 3b, owner 2026-12-03): the player picks the specialization in a window; same save, level raised by a synthetic edit
     STEP['now'] = 'level 10'
     pg.evaluate('''()=>{for(const k of Object.keys(localStorage)){let v;try{v=JSON.parse(localStorage.getItem(k));}catch(e){continue;}
-      if(!v||!v.chars||!v.chars[0])continue;const h=v.chars[0];h.level=10;h.hxp={...h.hxp,me:Battle.xpAt(10)};if(h.zone==='dunmorogh'){h.zone='elwynn';h.at='goldshire';h.pos=null;}localStorage.setItem(k,JSON.stringify(v));}}''')
+      if(!v||!v.chars||!v.chars[0])continue;const h=v.chars[0];h.level=10;h.hxp={...h.hxp,me:Battle.xpAt(10)};if(h.zone!=='elwynn'){h.zone='elwynn';h.at='goldshire';h.pos=null;h.intro={...h.intro,elwynn:1};}localStorage.setItem(k,JSON.stringify(v));}}''')
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="hero"]').wait_for(state='visible', timeout=30000)
     pick = pg.locator('#az-specpick [data-spec-first]')
     try:

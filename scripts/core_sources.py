@@ -13,6 +13,7 @@ MAP_ASSETS = {
     'WETLANDS': 'wetlands.png',
     'DUSKWOOD': 'duskwood.png',
     'CONTINENT': 'eastern-kingdoms.png',  # the world map
+    'KALIMDOR': 'kalimdor.png',
     'TIRISFAL': 'tirisfal-glades.png',
     'HILLSBRAD': 'hillsbrad.png',
     'ALTERAC': 'alterac.png',  # owner's art since 2026-12-11
@@ -20,6 +21,7 @@ MAP_ASSETS = {
     'STRANGLETHORN': 'stranglethorn.png',
     'DUNMOROGH': 'dun-morogh.png',
     'BADLANDS': 'badlands.png',
+    'TELDRASSIL': 'teldrassil.png',
 }
 # Generated data literals (scripts/build_talent_window.py, build_spec_sound.py, build_level_sound.py, build_quest_sound.py, build_elite_frame.py write these files).
 DATA_PREFIX = b'__AZEROT_DATA_'

@@ -29,7 +29,7 @@ COLUMN = {'flesh': 0, 'chain': 1, 'plate': 2, 'blockMetal': 3, 'blockWood': 4, '
 SHOT = {'bow': {'load': 1144, 'fire': 1146, 'impact': 4296}, 'gun': {'load': 1147, 'fire': 1148},
         'wand': {'arcane': 5414, 'fire': 5415, 'holy': 5416, 'nature': 5418, 'frost': 5417, 'shadow': 5419}}
 # zone or dungeon of the game -> AreaTable (all of them: scripts/test_battle_sound_tables.cjs); the clip of the ambience plays in a loop
-AREA = {'elwynn': 12, 'redridge': 44, 'westfall': 40, 'lochmodan': 38, 'duskwood': 10, 'stormwind': 1519, 'wetlands_route': 11, 'hillsbrad': 267, 'alterac': 36, 'arathi': 45, 'stranglethorn': 33, 'dunmorogh': 1, 'tirisfal': 85, 'badlands': 3, 'deadmines': 1581}
+AREA = {'elwynn': 12, 'redridge': 44, 'westfall': 40, 'lochmodan': 38, 'duskwood': 10, 'stormwind': 1519, 'wetlands_route': 11, 'hillsbrad': 267, 'alterac': 36, 'arathi': 45, 'stranglethorn': 33, 'dunmorogh': 1, 'tirisfal': 85, 'badlands': 3, 'teldrassil': 141, 'deadmines': 1581}
 # Places whose sounds the client keeps on the building (AreaTable is empty there): WMOAreaTable, WMOID and WMOGroupID; -1 is the whole building.
 # The Stockade is building 723 (map 34, docs/evidence/dungeon-render-2026-12-24/README.md). Its boss rooms with music of their own: the part of the building
 # (WMO group, MOGP uniqueID) the boss stands in (`creature` of VMaNGOS); Kam's and Bruegal's cells have none, there the music of the building plays.

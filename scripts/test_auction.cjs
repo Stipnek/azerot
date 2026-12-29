@@ -130,6 +130,6 @@ ok('a broken field', () => {
   assert.equal(A.held(undefined), 0);
 });
 ok('every zone file names the auctioneers of Classic only where they stand', () => {
-  const places = require('../src/generated/quest-data.json').places; assert.deepEqual(Object.keys(places).filter(k => places[k].auctioneer).map(k => [k, places[k].auctioneer, places[k].rest]), [['ew_stormwind', 'Аукционер Чилтон', 'city'], ['dun_ironforge', 'Аукционер Щитос', 'city']]);
+  const places = require('../src/generated/quest-data.json').places; assert.deepEqual(Object.keys(places).filter(k => places[k].auctioneer).map(k => [k, places[k].auctioneer, places[k].rest]), [['ew_stormwind', 'Аукционер Чилтон', 'city'], ['dun_ironforge', 'Аукционер Щитос', 'city'], ['td_darnassus', 'Аукционер Толон', 'city']]);
 });
 console.log(n + ' auction rules passed');

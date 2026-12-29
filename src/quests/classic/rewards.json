@@ -1544,6 +1544,37 @@
   "455": {
    "title": "The Algaz Gauntlet"
   },
+  "456": {
+   "title": "The Balance of Nature (Classic)",
+   "choice": [
+    5394,
+    11187
+   ]
+  },
+  "457": {
+   "title": "The Balance of Nature (2)",
+   "choice": [
+    5405,
+    6058
+   ]
+  },
+  "458": {
+   "title": "The Woodland Protector (Classic)"
+  },
+  "459": {
+   "title": "The Woodland Protector (2)",
+   "choice": [
+    5398,
+    5399,
+    11190
+   ],
+   "fixed": [
+    [
+     961,
+     3
+    ]
+   ]
+  },
   "463": {
    "title": "The Greenwarden"
   },
@@ -1594,8 +1625,43 @@
     6194
    ]
   },
+  "475": {
+   "title": "A Troubling Breeze"
+  },
+  "476": {
+   "title": "Gnarlpine Corruption (Classic)"
+  },
+  "483": {
+   "title": "The Relics of Wakening",
+   "choice": [
+    9599,
+    9603
+   ]
+  },
   "484": {
    "title": "Young Crocolisk Skins"
+  },
+  "486": {
+   "title": "Ursal the Mauler (quest)",
+   "choice": [
+    5459,
+    5587
+   ]
+  },
+  "487": {
+   "title": "The Road to Darnassus (Classic)"
+  },
+  "488": {
+   "title": "Zenn's Bidding",
+   "fixed": [
+    [
+     5457,
+     5
+    ]
+   ]
+  },
+  "489": {
+   "title": "Seek Redemption!"
   },
   "500": {
    "title": "Crushridge Bounty"
@@ -2148,6 +2214,119 @@
   "783": {
    "title": "A Threat Within"
   },
+  "916": {
+   "title": "Webwood Venom",
+   "choice": [
+    10544,
+    5392,
+    5393,
+    5586
+   ]
+  },
+  "917": {
+   "title": "Webwood Egg (quest)",
+   "choice": [
+    5395,
+    4907,
+    11189
+   ]
+  },
+  "918": {
+   "title": "Timberling Seeds (Classic)",
+   "fixed": [
+    [
+     4604,
+     10
+    ]
+   ]
+  },
+  "919": {
+   "title": "Timberling Sprouts",
+   "choice": [
+    5606,
+    6061
+   ]
+  },
+  "920": {
+   "title": "Tenaron's Summons"
+  },
+  "921": {
+   "title": "Crown of the Earth"
+  },
+  "922": {
+   "title": "Rellian Greenspyre (quest)"
+  },
+  "923": {
+   "title": "Tumors",
+   "fixed": [
+    [
+     5605,
+     1
+    ]
+   ]
+  },
+  "927": {
+   "title": "The Moss-twined Heart"
+  },
+  "928": {
+   "title": "Crown of the Earth (2)"
+  },
+  "929": {
+   "title": "Crown of the Earth (3)"
+  },
+  "930": {
+   "title": "The Glowing Fruit"
+  },
+  "931": {
+   "title": "The Shimmering Frond"
+  },
+  "932": {
+   "title": "Twisted Hatred",
+   "choice": [
+    5419,
+    2571
+   ]
+  },
+  "933": {
+   "title": "Crown of the Earth (4)"
+  },
+  "935": {
+   "title": "Crown of the Earth (6)",
+   "choice": [
+    5596,
+    5595
+   ]
+  },
+  "937": {
+   "title": "The Enchanted Glade (Classic)",
+   "choice": [
+    5592,
+    5591
+   ]
+  },
+  "938": {
+   "title": "Mist (quest)",
+   "choice": [
+    5590,
+    5593,
+    5618
+   ]
+  },
+  "940": {
+   "title": "Teldrassil (quest)"
+  },
+  "941": {
+   "title": "Planting the Heart",
+   "fixed": [
+    [
+     5218,
+     1
+    ]
+   ]
+  },
+  "997": {
+   "title": "Denalan's Earth"
+  },
   "1244": {
    "title": "The Missing Diplomat (5)"
   },
@@ -2180,6 +2359,13 @@
     159
    ]
   },
+  "2159": {
+   "title": "Dolanaar Delivery (quest)",
+   "choice": [
+    2070,
+    159
+   ]
+  },
   "2160": {
    "title": "Supplies to Tannok",
    "choice": [
@@ -2190,6 +2376,15 @@
   "2198": {
    "title": "The Shattered Necklace"
   },
+  "2399": {
+   "title": "The Sprouted Fronds",
+   "fixed": [
+    [
+     5205,
+     5
+    ]
+   ]
+  },
   "2418": {
    "title": "Power Stones",
    "choice": [
@@ -2198,8 +2393,47 @@
     10359
    ]
   },
+  "2438": {
+   "title": "The Emerald Dreamcatcher (quest)"
+  },
+  "2459": {
+   "title": "Ferocitas the Dream Eater (quest)"
+  },
+  "2498": {
+   "title": "Return to Denalan"
+  },
+  "2499": {
+   "title": "Oakenscowl (Classic)",
+   "choice": [
+    5458,
+    5589
+   ]
+  },
   "2500": {
    "title": "Badlands Reagent Run (Alliance)"
+  },
+  "2518": {
+   "title": "Tears of the Moon (Classic)"
+  },
+  "2519": {
+   "title": "The Temple of the Moon (Classic)"
+  },
+  "2520": {
+   "title": "Sathrah's Sacrifice (quest)",
+   "choice": [
+    9600,
+    9601
+   ]
+  },
+  "2541": {
+   "title": "The Sleeping Druid"
+  },
+  "2561": {
+   "title": "Druid of the Claw (quest)",
+   "choice": [
+    9598,
+    18957
+   ]
   },
   "3361": {
    "title": "A Refugee's Quandary (Classic)"
@@ -2209,6 +2443,19 @@
   },
   "3365": {
    "title": "Bring Back the Mug"
+  },
+  "3519": {
+   "title": "A Friend in Need (Classic)"
+  },
+  "3521": {
+   "title": "Iverron's Antidote (Classic)"
+  },
+  "3522": {
+   "title": "Iverron's Antidote (2)",
+   "choice": [
+    10655,
+    10656
+   ]
   },
   "3741": {
    "title": "Nida's Necklace (quest)"
@@ -2226,6 +2473,9 @@
     2690
    ]
   },
+  "4495": {
+   "title": "A Good Friend"
+  },
   "5261": {
    "title": "Eagan Peltskinner (quest)"
   },
@@ -2234,6 +2484,9 @@
   },
   "5545": {
    "title": "A Bundle of Trouble"
+  },
+  "7383": {
+   "title": "Crown of the Earth (5)"
   },
   "8551": {
    "title": "The Captain's Chest (quest)",
@@ -3403,6 +3656,20 @@
    "sellPrice": 25,
    "englishName": "Anvilmar Hammer"
   },
+  "2070": {
+   "name": "Дарнассский блю",
+   "quality": 1,
+   "icon": "inv_misc_food_06",
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполняет 61.2 ед. здоровья за 18 сек. Действие прерывается, если встать с места."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 1,
+   "englishName": "Darnassian Bleu"
+  },
   "2074": {
    "name": "Твердый клинок",
    "quality": 2,
@@ -3685,6 +3952,18 @@
    "bind": "pickup",
    "sellPrice": 575,
    "englishName": "Bouquet of Scarlet Begonias"
+  },
+  "2571": {
+   "name": "Плетеные сапоги",
+   "quality": 1,
+   "icon": "inv_boots_09",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 9,
+   "bind": "pickup",
+   "sellPrice": 16,
+   "englishName": "Viny Wrappings"
   },
   "2575": {
    "name": "Красная льняная рубашка",
@@ -5389,6 +5668,20 @@
    "sellPrice": 212,
    "englishName": "Goblin Fishing Pole"
   },
+  "4604": {
+   "name": "Шляпка лесного гриба",
+   "quality": 1,
+   "icon": "inv_mushroom_13",
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполняет 61.2 ед. здоровья за 18 сек. Действие прерывается, если встать с места."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 1,
+   "englishName": "Forest Mushroom Cap"
+  },
   "4606": {
    "name": "Губчатые сморчки",
    "quality": 1,
@@ -5566,6 +5859,18 @@
    "sellPrice": 300,
    "englishName": "Flash Bomb"
   },
+  "4907": {
+   "name": "Мундир лесничего",
+   "quality": 1,
+   "icon": "inv_chest_leather_09",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 33,
+   "bind": "pickup",
+   "sellPrice": 13,
+   "englishName": "Woodland Tunic"
+  },
   "4978": {
    "name": "Молот Рейдола",
    "quality": 2,
@@ -5661,6 +5966,34 @@
    "stack": 20,
    "sellPrice": 1,
    "englishName": "Ripe Watermelon"
+  },
+  "5205": {
+   "name": "Росток папоротника",
+   "quality": 1,
+   "icon": "inv_misc_herb_04",
+   "requiredLevel": 5,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Исцеление цели на 76 в 91 ед. (2 Мин Восстановление)"
+    }
+   ],
+   "stack": 10,
+   "sellPrice": 31,
+   "englishName": "Sprouted Frond"
+  },
+  "5218": {
+   "name": "Сердце очищенного древесника",
+   "quality": 1,
+   "icon": "inv_misc_organ_01",
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Призыв Древесника, который будет защищать вас в течение 20 мин."
+    }
+   ],
+   "questItem": true,
+   "englishName": "Cleansed Timberling Heart"
   },
   "5240": {
    "name": "Жезл факельного света",
@@ -5804,6 +6137,108 @@
    "sellPrice": 1003,
    "englishName": "Rose Mantle"
   },
+  "5392": {
+   "name": "Кинжал Чертополоха",
+   "quality": 1,
+   "icon": "inv_weapon_shortblade_05",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "dagger",
+   "dmg": [
+    2,
+    5
+   ],
+   "speed": 1.7,
+   "bind": "pickup",
+   "sellPrice": 25,
+   "englishName": "Thistlewood Dagger"
+  },
+  "5393": {
+   "name": "Посох Чертополоха",
+   "quality": 1,
+   "icon": "inv_staff_09",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "staff",
+   "dmg": [
+    6,
+    10
+   ],
+   "speed": 3.1,
+   "bind": "pickup",
+   "sellPrice": 32,
+   "englishName": "Thistlewood Staff"
+  },
+  "5394": {
+   "name": "Тренировочные перчатки лучника",
+   "quality": 1,
+   "icon": "inv_gauntlets_05",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 21,
+   "bind": "pickup",
+   "sellPrice": 6,
+   "englishName": "Archery Training Gloves"
+  },
+  "5395": {
+   "name": "Щит лесничего",
+   "quality": 1,
+   "icon": "inv_shield_03",
+   "invType": "shield",
+   "itemClass": "armor",
+   "subtype": "shield",
+   "armor": 55,
+   "bind": "pickup",
+   "sellPrice": 16,
+   "englishName": "Woodland Shield"
+  },
+  "5398": {
+   "name": "Широкие поножи",
+   "quality": 1,
+   "icon": "inv_pants_02",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 29,
+   "bind": "pickup",
+   "sellPrice": 13,
+   "englishName": "Canopy Leggings"
+  },
+  "5399": {
+   "name": "Сапоги путника",
+   "quality": 1,
+   "icon": "inv_boots_01",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 46,
+   "bind": "pickup",
+   "sellPrice": 11,
+   "englishName": "Tracking Boots"
+  },
+  "5405": {
+   "name": "Мятый плащ",
+   "quality": 1,
+   "icon": "inv_misc_cape_11",
+   "invType": "back",
+   "armor": 5,
+   "bind": "pickup",
+   "sellPrice": 7,
+   "englishName": "Draped Cloak"
+  },
+  "5419": {
+   "name": "Дикие наручи",
+   "quality": 1,
+   "icon": "inv_bracer_02",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 18,
+   "bind": "pickup",
+   "sellPrice": 13,
+   "englishName": "Feral Bracers"
+  },
   "5421": {
    "name": "Чары яркого пламени",
    "quality": 1,
@@ -5817,6 +6252,50 @@
    "bind": "pickup",
    "sellPrice": 650,
    "englishName": "Fiery Blaze Enchantment"
+  },
+  "5457": {
+   "name": "Отломанный коготь Вуду",
+   "quality": 1,
+   "icon": "inv_misc_monsterclaw_03",
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Наносимый жертвой физический урон снижен на 5 ед. в течение 2 мин. (1 Мин Восстановление)"
+    }
+   ],
+   "bind": "pickup",
+   "stack": 10,
+   "sellPrice": 23,
+   "englishName": "Severed Voodoo Claw"
+  },
+  "5458": {
+   "name": "Пояс Грязного Древа",
+   "quality": 1,
+   "icon": "inv_belt_04",
+   "invType": "waist",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 10,
+   "bind": "pickup",
+   "sellPrice": 27,
+   "englishName": "Dirtwood Belt"
+  },
+  "5459": {
+   "name": "Топор защитника",
+   "quality": 2,
+   "icon": "inv_axe_01",
+   "invType": "mainhand",
+   "itemClass": "weapon",
+   "subtype": "axe",
+   "armor": 10,
+   "dmg": [
+    11,
+    21
+   ],
+   "speed": 2.3,
+   "bind": "pickup",
+   "sellPrice": 472,
+   "englishName": "Defender Axe"
   },
   "5579": {
    "name": "Боевой молот ополчения",
@@ -5866,6 +6345,167 @@
    "sellPrice": 32,
    "englishName": "Smooth Walking Staff"
   },
+  "5586": {
+   "name": "Клинок Чертополоха",
+   "quality": 1,
+   "icon": "inv_sword_04",
+   "invType": "mainhand",
+   "itemClass": "weapon",
+   "subtype": "sword",
+   "dmg": [
+    3,
+    6
+   ],
+   "speed": 2.2,
+   "bind": "pickup",
+   "sellPrice": 26,
+   "englishName": "Thistlewood Blade"
+  },
+  "5587": {
+   "name": "Корнешиповая дубина",
+   "quality": 2,
+   "icon": "inv_mace_15",
+   "invType": "mainhand",
+   "itemClass": "weapon",
+   "subtype": "mace",
+   "stamina": 1,
+   "dmg": [
+    10,
+    19
+   ],
+   "speed": 2.1,
+   "bind": "pickup",
+   "sellPrice": 512,
+   "englishName": "Thornroot Club"
+  },
+  "5589": {
+   "name": "Замшелые рукавицы",
+   "quality": 1,
+   "icon": "inv_gauntlets_04",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 64,
+   "bind": "pickup",
+   "sellPrice": 41,
+   "englishName": "Moss-covered Gauntlets"
+  },
+  "5590": {
+   "name": "Шнуровые наручи",
+   "quality": 1,
+   "icon": "inv_bracer_13",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 9,
+   "bind": "pickup",
+   "sellPrice": 35,
+   "englishName": "Cord Bracers"
+  },
+  "5591": {
+   "name": "Испятнанная дождем накидка",
+   "quality": 1,
+   "icon": "inv_misc_cape_12",
+   "invType": "back",
+   "armor": 10,
+   "bind": "pickup",
+   "sellPrice": 67,
+   "englishName": "Rain-spotted Cape"
+  },
+  "5592": {
+   "name": "Кандальный ремень",
+   "quality": 1,
+   "icon": "inv_belt_10",
+   "invType": "waist",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 61,
+   "bind": "pickup",
+   "sellPrice": 54,
+   "englishName": "Shackled Girdle"
+  },
+  "5593": {
+   "name": "Утесный кулачный щит",
+   "quality": 1,
+   "icon": "inv_shield_09",
+   "invType": "shield",
+   "itemClass": "armor",
+   "subtype": "shield",
+   "armor": 189,
+   "bind": "pickup",
+   "sellPrice": 116,
+   "englishName": "Crag Buckler"
+  },
+  "5595": {
+   "name": "Молот Чащобы",
+   "quality": 1,
+   "icon": "inv_hammer_15",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "mace2h",
+   "dmg": [
+    16,
+    24
+   ],
+   "speed": 3.1,
+   "bind": "pickup",
+   "sellPrice": 235,
+   "englishName": "Thicket Hammer"
+  },
+  "5596": {
+   "name": "Ясеневый лук",
+   "quality": 1,
+   "icon": "inv_weapon_bow_01",
+   "invType": "ranged",
+   "itemClass": "weapon",
+   "subtype": "bow",
+   "dmg": [
+    5,
+    11
+   ],
+   "speed": 2.1,
+   "bind": "pickup",
+   "sellPrice": 141,
+   "englishName": "Ashwood Bow"
+  },
+  "5605": {
+   "name": "Обрезной нож",
+   "quality": 1,
+   "icon": "inv_weapon_shortblade_01",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "dagger",
+   "dmg": [
+    4,
+    9
+   ],
+   "speed": 1.6,
+   "bind": "pickup",
+   "sellPrice": 150,
+   "englishName": "Pruning Knife"
+  },
+  "5606": {
+   "name": "Садовые перчатки",
+   "quality": 1,
+   "icon": "inv_gauntlets_05",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 10,
+   "bind": "pickup",
+   "sellPrice": 23,
+   "englishName": "Gardening Gloves"
+  },
+  "5618": {
+   "name": "Плащ разведчика",
+   "quality": 1,
+   "icon": "inv_misc_cape_01",
+   "invType": "back",
+   "armor": 10,
+   "bind": "pickup",
+   "sellPrice": 86,
+   "englishName": "Scout's Cloak"
+  },
   "5761": {
    "name": "Деревянный молот Старой Наковальни",
    "quality": 1,
@@ -5894,6 +6534,30 @@
    "bind": "pickup",
    "sellPrice": 331,
    "englishName": "Greaves of the People's Militia"
+  },
+  "6058": {
+   "name": "Черненый кожаный пояс",
+   "quality": 1,
+   "icon": "inv_belt_03",
+   "invType": "waist",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 19,
+   "bind": "pickup",
+   "sellPrice": 6,
+   "englishName": "Blackened Leather Belt"
+  },
+  "6061": {
+   "name": "Серокаменные наручи",
+   "quality": 1,
+   "icon": "inv_bracer_07",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 39,
+   "bind": "pickup",
+   "sellPrice": 23,
+   "englishName": "Graystone Bracers"
   },
   "6070": {
    "name": "Наручи из волчьей шкуры",
@@ -6300,6 +6964,73 @@
    "sellPrice": 4938,
    "englishName": "Energized Stone Circle"
   },
+  "9598": {
+   "name": "Ночная рубашка",
+   "quality": 2,
+   "icon": "inv_chest_cloth_36",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 19,
+   "stamina": 1,
+   "bind": "pickup",
+   "sellPrice": 94,
+   "englishName": "Sleeping Robes"
+  },
+  "9599": {
+   "name": "Лубяные поножи",
+   "quality": 2,
+   "icon": "inv_pants_03",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 94,
+   "stamina": 1,
+   "bind": "pickup",
+   "sellPrice": 142,
+   "englishName": "Barkmail Leggings"
+  },
+  "9600": {
+   "name": "Кружевные штаны",
+   "quality": 1,
+   "icon": "inv_pants_09",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 19,
+   "bind": "pickup",
+   "sellPrice": 93,
+   "englishName": "Lace Pants"
+  },
+  "9601": {
+   "name": "Смягченные сапоги",
+   "quality": 1,
+   "icon": "inv_boots_05",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 40,
+   "bind": "pickup",
+   "sellPrice": 87,
+   "englishName": "Cushioned Boots"
+  },
+  "9603": {
+   "name": "Посох из обдирай-корня",
+   "quality": 2,
+   "icon": "inv_staff_22",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "staff",
+   "stamina": 1,
+   "dmg": [
+    14,
+    22
+   ],
+   "speed": 2.6,
+   "bind": "pickup",
+   "sellPrice": 302,
+   "englishName": "Gritroot Staff"
+  },
   "10358": {
    "name": "Дюрациновые наручи",
    "quality": 2,
@@ -6326,6 +7057,22 @@
    "bind": "pickup",
    "sellPrice": 2430,
    "englishName": "Everlast Boots"
+  },
+  "10544": {
+   "name": "Кувалда Чертополоха",
+   "quality": 1,
+   "icon": "inv_hammer_16",
+   "invType": "mainhand",
+   "itemClass": "weapon",
+   "subtype": "mace",
+   "dmg": [
+    2,
+    5
+   ],
+   "speed": 1.9,
+   "bind": "pickup",
+   "sellPrice": 25,
+   "englishName": "Thistlewood Maul"
   },
   "10547": {
    "name": "Лагерный нож",
@@ -6368,6 +7115,66 @@
    "bind": "pickup",
    "sellPrice": 48,
    "englishName": "Wooly Mittens"
+  },
+  "10655": {
+   "name": "Брюки из осоки",
+   "quality": 1,
+   "icon": "inv_pants_12",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 9,
+   "bind": "pickup",
+   "sellPrice": 9,
+   "englishName": "Sedgeweed Britches"
+  },
+  "10656": {
+   "name": "Лубяной кольчужный жилет",
+   "quality": 1,
+   "icon": "inv_chest_chain",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 67,
+   "bind": "pickup",
+   "sellPrice": 14,
+   "englishName": "Barkmail Vest"
+  },
+  "11187": {
+   "name": "Наручи Стеблелиста",
+   "quality": 1,
+   "icon": "inv_bracer_12",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 4,
+   "bind": "pickup",
+   "sellPrice": 5,
+   "englishName": "Stemleaf Bracers"
+  },
+  "11189": {
+   "name": "Одеяния лесничего",
+   "quality": 1,
+   "icon": "inv_chest_cloth_22",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 10,
+   "bind": "pickup",
+   "sellPrice": 10,
+   "englishName": "Woodland Robes"
+  },
+  "11190": {
+   "name": "Лозяные перчатки",
+   "quality": 1,
+   "icon": "inv_gauntlets_05",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 6,
+   "bind": "pickup",
+   "sellPrice": 5,
+   "englishName": "Viny Gloves"
   },
   "11191": {
    "name": "Сапоги фермера",
@@ -6579,6 +7386,23 @@
    "bind": "pickup",
    "sellPrice": 9937,
    "englishName": "Master Hunter's Rifle"
+  },
+  "18957": {
+   "name": "Кустарниковый клинок",
+   "quality": 2,
+   "icon": "inv_sword_06",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "sword",
+   "stamina": 1,
+   "dmg": [
+    11,
+    21
+   ],
+   "speed": 3.0,
+   "bind": "pickup",
+   "sellPrice": 250,
+   "englishName": "Brushwood Blade"
   }
  }
 }

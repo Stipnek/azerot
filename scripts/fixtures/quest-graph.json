@@ -664,13 +664,8 @@
    "goals": [
     {
      "enemy": "riverpawGnoll",
-     "count": 4,
-     "foes": 5
-    },
-    {
-     "enemy": "riverpawMiner",
-     "count": 4,
-     "foes": 5
+     "count": 8,
+     "foes": 10
     }
    ]
   },
@@ -1440,13 +1435,8 @@
    "goals": [
     {
      "enemy": "murlocFlesheater",
-     "count": 4,
-     "foes": 13
-    },
-    {
-     "enemy": "murlocTidecaller",
-     "count": 4,
-     "foes": 13
+     "count": 8,
+     "foes": 26
     }
    ]
   },
@@ -1474,7 +1464,7 @@
     {
      "enemy": "whelp",
      "count": 6,
-     "foes": 6
+     "foes": 8
     }
    ]
   },
@@ -2623,6 +2613,11 @@
      "enemy": "wt_saboteur",
      "count": 5,
      "foes": 5
+    },
+    {
+     "enemy": "wt_demolitionist",
+     "count": 5,
+     "foes": 5
     }
    ]
   },
@@ -2726,9 +2721,7 @@
   {
    "k": "wt_paws",
    "z": "wetlands_route",
-   "need": [
-    "wt_greenwarden"
-   ],
+   "need": [],
    "minLevel": 20,
    "goals": [
     {
@@ -3003,13 +2996,7 @@
    "z": "alterac",
    "need": [],
    "minLevel": 30,
-   "goals": [
-    {
-     "enemy": "al_spy",
-     "count": 1,
-     "foes": 1
-    }
-   ]
+   "goals": []
   },
   {
    "k": "al_parchment",
@@ -3023,13 +3010,7 @@
    "z": "alterac",
    "need": [],
    "minLevel": 26,
-   "goals": [
-    {
-     "enemy": "al_sentry",
-     "count": 1,
-     "foes": 1
-    }
-   ]
+   "goals": []
   },
   {
    "k": "al_rings",
@@ -3040,7 +3021,7 @@
    "minLevel": 26,
    "goals": [
     {
-     "enemy": "al_saboteur",
+     "enemy": "al_spy",
      "count": 7,
      "foes": 9
     }
@@ -5011,6 +4992,534 @@
      "foes": 17
     }
    ]
+  },
+  {
+   "k": "td_balance",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "td_ysaber",
+     "count": 7,
+     "foes": 7
+    },
+    {
+     "enemy": "td_yboar",
+     "count": 4,
+     "foes": 4
+    }
+   ]
+  },
+  {
+   "k": "td_balance2",
+   "z": "teldrassil",
+   "need": [
+    "td_balance"
+   ],
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "td_msaber",
+     "count": 7,
+     "foes": 7
+    },
+    {
+     "enemy": "td_boar",
+     "count": 7,
+     "foes": 7
+    }
+   ]
+  },
+  {
+   "k": "td_protector",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "td_protector2",
+   "z": "teldrassil",
+   "need": [
+    "td_protector"
+   ],
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "td_grell",
+     "count": 8,
+     "foes": 8
+    }
+   ]
+  },
+  {
+   "k": "td_venom",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 3,
+   "goals": [
+    {
+     "enemy": "td_webspider",
+     "count": 10,
+     "foes": 10
+    }
+   ]
+  },
+  {
+   "k": "td_egg",
+   "z": "teldrassil",
+   "need": [
+    "td_venom"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "td_summons",
+   "z": "teldrassil",
+   "need": [
+    "td_egg"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "td_crown1",
+   "z": "teldrassil",
+   "need": [
+    "td_summons"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "td_crown2",
+   "z": "teldrassil",
+   "need": [
+    "td_crown1"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "td_friend",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 2,
+   "goals": []
+  },
+  {
+   "k": "td_inneed",
+   "z": "teldrassil",
+   "need": [
+    "td_friend"
+   ],
+   "minLevel": 2,
+   "goals": []
+  },
+  {
+   "k": "td_antidote",
+   "z": "teldrassil",
+   "need": [
+    "td_inneed"
+   ],
+   "minLevel": 2,
+   "goals": [
+    {
+     "enemy": "td_grellkin",
+     "count": 7,
+     "foes": 7
+    },
+    {
+     "enemy": "td_webspider",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "td_antidote2",
+   "z": "teldrassil",
+   "need": [
+    "td_antidote"
+   ],
+   "minLevel": 2,
+   "goals": []
+  },
+  {
+   "k": "td_delivery",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "td_zennbid",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 4,
+   "goals": [
+    {
+     "enemy": "td_saber",
+     "count": 3,
+     "foes": 3
+    },
+    {
+     "enemy": "td_owl",
+     "count": 3,
+     "foes": 3
+    },
+    {
+     "enemy": "td_lurker",
+     "count": 3,
+     "foes": 3
+    }
+   ]
+  },
+  {
+   "k": "td_redeem",
+   "z": "teldrassil",
+   "need": [
+    "td_zennbid"
+   ],
+   "minLevel": 4,
+   "goals": []
+  },
+  {
+   "k": "td_earth",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 4,
+   "goals": []
+  },
+  {
+   "k": "td_breeze",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 4,
+   "goals": []
+  },
+  {
+   "k": "td_corruption",
+   "z": "teldrassil",
+   "need": [
+    "td_breeze"
+   ],
+   "minLevel": 4,
+   "goals": []
+  },
+  {
+   "k": "td_relics",
+   "z": "teldrassil",
+   "need": [
+    "td_corruption"
+   ],
+   "minLevel": 4,
+   "goals": []
+  },
+  {
+   "k": "td_ursal",
+   "z": "teldrassil",
+   "need": [
+    "td_relics"
+   ],
+   "minLevel": 4,
+   "goals": [
+    {
+     "enemy": "td_ursalboss",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "td_dreamcatcher",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "td_ferocitas",
+   "z": "teldrassil",
+   "need": [
+    "td_dreamcatcher"
+   ],
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "td_mystic",
+     "count": 7,
+     "foes": 7
+    },
+    {
+     "enemy": "td_ferocitasboss",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "td_hatred",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 4,
+   "goals": [
+    {
+     "enemy": "td_melenas",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "td_road",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 5,
+   "goals": [
+    {
+     "enemy": "td_ambusher",
+     "count": 6,
+     "foes": 6
+    }
+   ]
+  },
+  {
+   "k": "td_seeds",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 4,
+   "goals": [
+    {
+     "enemy": "td_timberling",
+     "count": 8,
+     "foes": 8
+    }
+   ]
+  },
+  {
+   "k": "td_sprouts",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 4,
+   "goals": []
+  },
+  {
+   "k": "td_rellian",
+   "z": "teldrassil",
+   "need": [
+    "td_seeds"
+   ],
+   "minLevel": 4,
+   "goals": []
+  },
+  {
+   "k": "td_tumors",
+   "z": "teldrassil",
+   "need": [
+    "td_rellian"
+   ],
+   "minLevel": 4,
+   "goals": [
+    {
+     "enemy": "td_trampler",
+     "count": 5,
+     "foes": 5
+    }
+   ]
+  },
+  {
+   "k": "td_return",
+   "z": "teldrassil",
+   "need": [
+    "td_tumors"
+   ],
+   "minLevel": 4,
+   "goals": []
+  },
+  {
+   "k": "td_oaken",
+   "z": "teldrassil",
+   "need": [
+    "td_return"
+   ],
+   "minLevel": 4,
+   "goals": [
+    {
+     "enemy": "td_oakenboss",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "td_fruit",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 4,
+   "goals": []
+  },
+  {
+   "k": "td_frond",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 4,
+   "goals": []
+  },
+  {
+   "k": "td_fronds",
+   "z": "teldrassil",
+   "need": [
+    "td_frond"
+   ],
+   "minLevel": 4,
+   "goals": []
+  },
+  {
+   "k": "td_crown3",
+   "z": "teldrassil",
+   "need": [
+    "td_crown2"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "td_crown4",
+   "z": "teldrassil",
+   "need": [
+    "td_crown3"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "td_crown5",
+   "z": "teldrassil",
+   "need": [
+    "td_crown4"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "td_crown6",
+   "z": "teldrassil",
+   "need": [
+    "td_crown5"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "td_sleeping",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 3,
+   "goals": [
+    {
+     "enemy": "td_shaman",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "td_claw",
+   "z": "teldrassil",
+   "need": [
+    "td_sleeping"
+   ],
+   "minLevel": 3,
+   "goals": [
+    {
+     "enemy": "td_rageclaw",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "td_glade",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 6,
+   "goals": [
+    {
+     "enemy": "td_harpy",
+     "count": 6,
+     "foes": 6
+    }
+   ]
+  },
+  {
+   "k": "td_letter",
+   "z": "teldrassil",
+   "need": [
+    "td_glade"
+   ],
+   "minLevel": 6,
+   "goals": []
+  },
+  {
+   "k": "td_mist",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 7,
+   "goals": []
+  },
+  {
+   "k": "td_heart",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 5,
+   "goals": [
+    {
+     "enemy": "td_blackmoss",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "td_planting",
+   "z": "teldrassil",
+   "need": [
+    "td_heart"
+   ],
+   "minLevel": 9,
+   "goals": []
+  },
+  {
+   "k": "td_temple",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 5,
+   "goals": []
+  },
+  {
+   "k": "td_tears",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 5,
+   "goals": [
+    {
+     "enemy": "td_sathrah",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "td_sacrifice",
+   "z": "teldrassil",
+   "need": [
+    "td_tears"
+   ],
+   "minLevel": 5,
+   "goals": []
   }
  ]
 }

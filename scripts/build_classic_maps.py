@@ -28,7 +28,7 @@ OVERLAYS = ROOT / 'scripts' / 'data' / 'classic-worldmap-overlays.json'
 TARGETS = {
     'Elwynn': 'elwynn.png', 'Redridge': 'redridge.png', 'Westfall': 'westfall.png', 'Duskwood': 'duskwood.png',
     'Wetlands': 'wetlands.png', 'Tirisfal': 'tirisfal-glades.png', 'Hilsbrad': 'hillsbrad.png', 'Alterac': 'alterac.png',
-    'LochModan': 'loch-modan.png', 'Arathi': 'arathi.png', 'Stranglethorn': 'stranglethorn.png', 'Silverpine': 'silverpine.png', 'DunMorogh': 'dun-morogh.png', 'Badlands': 'badlands.png',
+    'LochModan': 'loch-modan.png', 'Arathi': 'arathi.png', 'Stranglethorn': 'stranglethorn.png', 'Silverpine': 'silverpine.png', 'DunMorogh': 'dun-morogh.png', 'Badlands': 'badlands.png', 'Teldrassil': 'teldrassil.png',
 }
 # The continent maps (WorldMap/Azeroth and Kalimdor, no overlays), cut to the land: 334x668, a 1:2 strip for the phone window of the world map.
 # Classic folder -> continent; where its picture is cut: CONTINENT_CUT and CONTINENT_SIZE of scripts/build_quest_data.py.

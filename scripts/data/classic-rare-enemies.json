@@ -134,6 +134,14 @@
    "rare_rumbler": {"entry": 2752, "name": "Rumbler", "look": "bl_eelem"},
    "rare_zaricotl": {"entry": 2931, "name": "Zaricotl", "look": "bl_gbuzzard"},
    "rare_sevenxt": {"entry": 14224, "name": "7:XT", "look": "harvester"}
+  }},
+  "teldrassil": {"region": "teldrassil", "enemies": {
+   "rare_threggil": {"entry": 14432, "name": "Threggil", "look": "td_vgrell"},
+   "rare_uruson": {"entry": 14428, "name": "Uruson", "look": "td_shaman"},
+   "rare_shelda": {"entry": 14431, "name": "Fury Shelda", "look": "td_fury"},
+   "rare_duskstalker": {"entry": 14430, "name": "Duskstalker", "look": "td_saber"},
+   "rare_grimmaw": {"entry": 14429, "name": "Grimmaw", "look": "td_pathfinder"},
+   "rare_blackmoss": {"entry": 3535, "name": "Blackmoss the Fetid", "look": "td_blackmoss"}
   }}
  }
 }

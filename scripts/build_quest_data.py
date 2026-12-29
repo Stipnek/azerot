@@ -25,7 +25,7 @@ from build_item_bonuses import item_bonuses
 
 ROOT = Path(__file__).resolve().parents[1]
 # Zone files in the game's zone order (the zone list, the world map, quest order): map (the zone), places, roads, quests.
-ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'tirisfal', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dun-morogh', 'badlands']
+ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'tirisfal', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dun-morogh', 'badlands', 'teldrassil']
 OUT_DATA = ROOT / 'src/generated/quest-data.json'
 OUT_XP = ROOT / 'src/generated/quest-xp.json'
 OUT_FIGHTS = ROOT / 'src/generated/quest-fights.json'
@@ -199,8 +199,8 @@ def check(zones, snaps, new=False):
             way = r[2] if isinstance(r, list) and len(r) == 3 else []
             if not (isinstance(r, list) and len(r) in (2, 3) and all(isinstance(x, str) for x in r[:2])) or not (
                     isinstance(way, list) and way and all(isinstance(w, list) and len(w) == 2 and all(isinstance(v, (int, float)) and 0 <= v <= 100 for v in w) for w in way)
-                    or len(r) == 2):
-                errors.append(f'{z}: road {r}: a pair of place keys, then optional waypoints [[x, y], ...] (map %, from the first place to the second)')
+                    or way == PORTAL or len(r) == 2):
+                errors.append(f'{z}: road {r}: a pair of place keys, then optional waypoints [[x, y], ...] (map %, from the first place to the second) or "{PORTAL}"')
         for k, e in zones[z]['enemies'].items():
             if set(e) - {'base', 'set'} or not isinstance(e.get('base'), str) or not isinstance(e.get('set', {}), dict) or not e.get('set', {}).get('name'):
                 errors.append(f'{z}: enemy {k}: needs base (enemy key) and set with a name')
@@ -306,6 +306,8 @@ def check_shape(g):
 REGIONS = ROOT / 'scripts/data/classic-map-regions.json'
 CONTINENT_CUT = {'eastern-kingdoms': 331, 'kalimdor': 355}  # the left edge of the continent picture, read by scripts/build_classic_maps.py
 CONTINENT_SIZE = (334, 1002)  # its width and the width of the whole Classic picture
+PORTAL = 'portal'  # the third element of a road between two ends of a Classic portal (Darnassus and Rut'theran): a step without a way
+PIER = 350  # yards: how far the ship may stand from the place of its town
 SAME_SPOT = 60  # yards: how far the two sides of one border crossing may lie apart
 
 
@@ -370,6 +372,22 @@ def world_links(zones, places):
             errors.append(f'link {a} - {b}: needs places of two zones')
             continue
         ends = [region_of[places[k]['z']] for k in (a, b)]
+        if 'ship' in link:  # over the sea, also from one continent to the other: the yards of the ship's path on the map of each
+            sails = []
+            for land, pts in link['ship']:
+                way, steps = [continent_point(regions, *p, land) for p in pts], [0]
+                for p, q in zip(pts, pts[1:]):
+                    steps.append(steps[-1] + yards(p, q))
+                sails.append({'land': land, 'way': way, 'len': [round(s) for s in steps]})
+            piers = [(link['ship'][0], 0, a), (link['ship'][-1], -1, b)]
+            for (land, pts), i, k in piers:
+                z = region_of[places[k]['z']]
+                if land != continent_of(classic, z) or yards(pts[i], world(z, places[k]['x'], places[k]['y'])) > PIER:
+                    errors.append(f'link {a} - {b}: the ship does not stand at {k}')
+            out.append({'a': a, 'b': b, 'name': link['name'], 'yards': sum(s['len'][-1] for s in sails), 'sails': sails})
+            near[places[a]['z']].add(places[b]['z'])
+            near[places[b]['z']].add(places[a]['z'])
+            continue
         if len({continent_of(classic, z) for z in [*ends, *(p[0] for p in link.get('way', []))]}) > 1:
             errors.append(f'link {a} - {b}: leads from one continent to another')
             continue
@@ -712,7 +730,8 @@ def main(argv):
         if r[0] not in places or r[1] not in places:
             raise SystemExit(f'Quest machine checks failed:\nroad {r}: both ends must be places')
     boxes, links = world_links(zones, places)
-    world = [dict(zones[z]['map'], box=boxes[zones[z]['map']['key']]) for z in ZONES]
+    regions = json.loads(REGIONS.read_text(encoding='utf-8'))
+    world = [dict(zones[z]['map'], box=boxes[zones[z]['map']['key']], land=continent_of(regions, z)) for z in ZONES]
     lost = [f'{k}: place {g["quest"].get(f)} ({f})' for k, g in game.items() for f in ('t', 'd', 'e') if g['quest'].get(f) and g['quest'][f] not in places]
     if lost:
         raise SystemExit('Quest machine checks failed: quest places that are no place of any zone:\n' + '\n'.join(lost))

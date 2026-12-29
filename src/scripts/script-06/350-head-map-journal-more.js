@@ -241,6 +241,7 @@
   $('wmsheet').addEventListener('click', function (ev) {
     if (S.walk) { if (S.walk.stop && ev.target.closest('[data-walkstop]')) S.walk.stop(); return; } /* герой идёт по карте мира (walkContinent) */
     if (ev.target.closest('#wmclose') || ev.target.id === 'wmsheet') { wmClose(); return; }
+    const land = ev.target.closest('[data-wmland]'); if (land) { wmOpen(land.dataset.wmland); return; }
     const b = ev.target.closest('[data-wmz]');
     if (!b || b.disabled) return;
     const z = b.dataset.wmz;

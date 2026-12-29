@@ -36,6 +36,10 @@
    "name": "Teleport: Ironforge", "ru": "Телепортация: Стальгорн", "class": "mage", "mana": 120, "cast": 10,
    "ranks": [{"level": 20, "spell": 3562}]
   },
+  "teleportdarnassus": {
+   "name": "Teleport: Darnassus", "ru": "Телепортация в Дарнасс", "class": "mage", "mana": 120, "cast": 10,
+   "ranks": [{"level": 30, "spell": 3565}]
+  },
   "travelform": {
    "name": "Travel Form", "ru": "Походный облик", "class": "druid", "manaPct": 20, "speedPct": 40,
    "ranks": [{"level": 30, "spell": 783}]
