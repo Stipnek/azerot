@@ -2,14 +2,11 @@
 Phone 390x844 — the Deadmines, PC 1366x768 — the Stockade: the second boss kills the party, the spirit runs over the grey map to the entrance (the page is closed on the road), the party stands
 in the same room with a half, the first boss stays dead, stones, experience and loot are given once. The rest, the exit, broken and old saves, less motion.
 Rules: test_dungeon_run.cjs. Frames: test-results/dungeon-death."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, serve
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=light_preview('combined.html'))); threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve(light_preview('combined.html'))
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/dungeon-death'); OUT.mkdir(parents=True, exist_ok=True)

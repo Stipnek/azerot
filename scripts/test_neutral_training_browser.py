@@ -1,14 +1,11 @@
-import functools
-import http.server
 import json
 import os
 import subprocess
 import sys
-import threading
 import traceback
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-from browser_test_page import light_preview
+from browser_test_page import light_preview, serve
 
 ROOT = Path('test-results/neutral-training-browser')
 KEY = 'azeroth-arms-hero-v1'
@@ -26,8 +23,7 @@ OBSERVER = """(() => {
   };
  }});
 })();"""
-server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=light_preview('index.html')))
-threading.Thread(target=server.serve_forever,daemon=True).start()
+server = serve(light_preview('index.html'))
 BASE = f'http://127.0.0.1:{server.server_port}'
 
 

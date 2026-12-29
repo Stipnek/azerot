@@ -1,15 +1,11 @@
 """Walking between zones (owner 2026-12-23: «ходьба по всей карте, а не тп с одной карты на другую»): a zone chosen on the world map is reached
 on foot — along the road to the crossing, over the border at the same spot, on to the zone's main place; lands without a zone file are walked
 on the continent map. «Остановиться» leaves the hero on the road, «Повернуть назад» between the zones brings him back (owner 2026-12-27); an ambush stops it and the trip goes on after the fight."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import settle
+from browser_test_page import serve, settle
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256&ambush=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'tirisfal', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dunmorogh', 'badlands', 'teldrassil', 'darkshore', 'moonglade']

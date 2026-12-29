@@ -2,13 +2,10 @@
 
 The built game (preview/index.html), synthetic isolated saves, a phone and a computer. Screenshots in test-results/vendor-buyback-browser/.
 """
-import functools
-import http.server
 import json
-import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-from browser_test_page import light_preview, settle
+from browser_test_page import light_preview, serve, settle, until
 
 OUT = Path('test-results/vendor-buyback-browser')
 OUT.mkdir(parents=True, exist_ok=True)
@@ -16,8 +13,7 @@ KEY = 'azeroth-arms-hero-v1'
 DATA = json.loads(Path('src/generated/quest-data.json').read_text(encoding='utf-8'))
 ITEMS, BAGS = DATA['items'], DATA['bags']
 JUNK = [i for i, d in ITEMS.items() if d['color'] == '#9d9d9d' and d['kind'] == 'misc' and d['price']][:14]
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve(light_preview())
 URL = f'http://127.0.0.1:{server.server_port}/index.html?testspeed=256'
 # Boxes of the window parts, in the pixels of the 1.12 frame (384×512).
 BOX = """(sel) => { const f = document.querySelector('.az-mf').getBoundingClientRect(), k = f.width / 384;
@@ -117,7 +113,7 @@ def run(browser, name, viewport, phone):
     pg.screenshot(path=str(OUT / f'{name}-sale.png'))
     # several things marked by hand and sold at once (owner 2026-12-28); «Отмена» sells nothing
     many, go, slots = pg.locator('[data-many]'), pg.locator('.az-mf-many'), pg.locator('.az-mf-slot')
-    many.click(); expect(go).to_be_disabled(); slots.nth(0).click(); slots.nth(1).click(); expect(go).to_contain_text('Продать выбранное за'); pg.wait_for_timeout(250); assert pg.locator('.az-mf-slot[aria-pressed="true"]').count() == 2 and not pg.locator('.az-mf-tip').count()
+    many.click(); expect(go).to_be_disabled(); slots.nth(0).click(); slots.nth(1).click(); expect(go).to_contain_text('Продать выбранное за'); until(pg, lambda: pg.locator('.az-mf-slot[aria-pressed="true"]').count() == 2 and not pg.locator('.az-mf-tip').count()); settle(pg)  # the pressed button is smaller for a moment
     assert all(b[5] and b[4] >= 43.5 for b in pg.evaluate(BOX, '.az-mf-sale .btn')), pg.evaluate(BOX, '.az-mf-sale .btn'); pg.screenshot(path=str(OUT / f'{name}-many.png')); many.click(); assert hero(pg)['money'] == money
     button.click()
     expect(pg.locator('.az-mf-status')).to_contain_text('Хлам продан')

@@ -2,13 +2,10 @@
 «Авто» beside «Выполнять» opens the conditions; then the hero fights again and again until the goals are done. Between fights he waits for health,
 walks to the merchant for food, runs back after death; «Остановить» and the player's own road end it.
 Same day: the health and mana on top of the map are those of the battle while it goes. Built game (preview/index.html), synthetic saves, a test-only hook."""
-import functools
-import http.server
 import os
 from pathlib import Path
-import threading
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, settle
+from browser_test_page import page_dir, serve, settle
 
 KEY = 'azeroth-arms-hero-v1'
 PART = os.environ.get('AUTO_PART', '')  # phone, desktop, food, death: one part alone; all of them by default
@@ -38,8 +35,7 @@ def hero(**more):
                  'q': {'tutorial_team': 3, 'ef_candles': 1}, 'qprog': {'ef_candles': [5]}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': False, 'intro': {'elwynn': 1}, 'items': {'4541': 5}, 'meals': [4541, 0], 'starterMeals': 1, 'gear': {}, 'money': 0} | more)
 
 
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve(page_dir(html))
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=8'
 try:
     with sync_playwright() as p:

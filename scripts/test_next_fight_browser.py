@@ -2,12 +2,9 @@
 fight at once (goal progress goes on), after the last goal only the map, after a defeat only the map; the summary tells the experience the hero
 got in this fight, not the reward of the quest. Walking to a place for the first time gives its Classic experience once, kept in the save; a new
 level just before a fight shows its windows on the map after the fight, not over it. Built game (preview/index.html), synthetic save, test-only hook."""
-import functools
-import http.server
 from pathlib import Path
-import threading
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir
+from browser_test_page import page_dir, serve
 
 KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -28,8 +25,7 @@ html = html.replace(anchor, hook + anchor, 1)
 hero = {'id': 'next', 'name': 'Свеча', 'race': 'human', 'cls': 'warrior', 'level': 7, 'xpCurve': 2, 'hxp': {'me': 12000}, 'party': ['me'], 'specs': {'me': 'arms'},
         'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'abbey', 'onboarding': False,
         'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve(page_dir(html))
 Path('test-results/next-fight').mkdir(parents=True, exist_ok=True)
 try:
     with sync_playwright() as p:

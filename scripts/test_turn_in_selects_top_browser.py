@@ -1,12 +1,9 @@
 """Owner 2026-12-05: after a quest is turned in, the journal selects its top quest (lowest level solo quest that can be
 taken; group quests are listed below), not the first visible quest in QUESTS order (that could be a group/heroic one).
 Built game (preview/index.html), synthetic save, test-only hook injected into the served HTML."""
-import functools
-import http.server
 from pathlib import Path
-import threading
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import page_dir, serve  # instrumented page served from disk, not through page.route (12 s a load)
 
 KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -28,8 +25,7 @@ html = html.replace(anchor, hook + anchor, 1)
 hero = {'id': 'turnin-browser', 'name': 'Сдающий', 'race': 'human', 'cls': 'warrior', 'level': 12, 'xpCurve': 2, 'hxp': {'me': 30000}, 'party': ['me'], 'specs': {'me': 'prot'},
         'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': False,
         'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve(page_dir(html))
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 try:
     with sync_playwright() as p:

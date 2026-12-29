@@ -1,14 +1,11 @@
 """The fight fits every screen (owner 2026-12-24: «на всех худо бедных телефонах», «процентно уменьшить иконки»). A Deadmines room with five heroes on
 seven screens: portraits, bars and the boss frame do not cover each other, the cast bar of the hero is on the screen and covers no figure, buttons are 44 px or more; the
 chosen speed is kept after a reload; the window after the fight keeps its buttons inside while the middle scrolls. Built game, synthetic save."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/battle-screen'); out.mkdir(parents=True, exist_ok=True)

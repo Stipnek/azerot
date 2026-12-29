@@ -1,19 +1,16 @@
 import base64
 import hashlib
-import functools
-import http.server
 import json
 import os
-import threading
 import traceback
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from browser_test_page import serve
 
 OUT = Path('test-results/entry-screen')
 OUT.mkdir(parents=True, exist_ok=True)
 assert 'id="pa-entry"' not in Path('preview/index.html').read_text(encoding='utf-8')
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory='preview'))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve()
 url = f'http://127.0.0.1:{server.server_port}/entry.html'
 
 

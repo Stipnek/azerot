@@ -3,15 +3,12 @@ Checks preview/combined.html, the release candidate:
 a copy is made only when the build marker changes, identical data is not copied twice, only 3 latest copies are kept;
 «Ещё»: export downloads a file, import of that file restores the same save, a broken file changes nothing,
 «Вернуть» puts back a copy and keeps the replaced save as «До замены». Not covered: physical devices, Safari, real production saves."""
-import functools, http.server, json, sys, threading
+import json, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory='preview'))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 BASE = 'http://127.0.0.1:%d/' % srv.server_port
 COPIES = '()=>Object.keys(localStorage).filter(k=>/^azeroth-backup-\\d{4}-/.test(k)).sort().map(k=>JSON.parse(localStorage.getItem(k)))'
 

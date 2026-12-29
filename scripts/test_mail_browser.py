@@ -3,26 +3,17 @@ the badge, all letters at once, a save that fails, two tabs, a new hero with an 
 
 The combined build, the one that is published (preview/combined.html), synthetic isolated saves. Screenshots in test-results/mail-browser/.
 """
-import functools
-import http.server
 import json
-import threading
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from browser_test_page import light_preview, settle
+from browser_test_page import light_preview, serve, settle
 
 OUT = Path('test-results/mail-browser')
 KEY = 'azeroth-arms-hero-v1'
 AXE, SWORD, TROUSERS, POTION = '1455', '3192', '2954', '858'
 
 
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-
-
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=light_preview('combined.html')))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve(light_preview('combined.html'))
 URL = f'http://127.0.0.1:{server.server_port}/combined.html?testspeed=256'
 SAVE = """({key, heroes}) => { const base = {race: 'human', cls: 'warrior', level: 21, xpCurve: 2, party: ['me'], specs: {me: 'arms'}, talentsV: 2, items: {}, gear: {}, money: 0, q: {}, zone: 'elwynn', at: 'goldshire',
   explored: {ew_stormwind: 1, goldshire: 1}, intro: {elwynn: 1, westfall: 1, dunmorogh: 1}, starterKit: 1, starterMeals: 1, onboarding: false, tav: {st: 0, coll: {}}};

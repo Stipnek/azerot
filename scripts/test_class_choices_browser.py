@@ -2,16 +2,12 @@
 Combined build, isolated synthetic saves, phone 412x915: the priest's Mind Control switch, the warrior's style (the main hero puts on items of the bag,
 a companion's set changes), the druid's backup, the paladin's aura; the choices are saved, survive a reload and reach the battle; an old save without them opens; the
 quest card says when the enemies are undead. Frames: test-results/class-choices. The engine rules: scripts/test_battle_prep.cjs."""
-import functools, http.server, threading
 from pathlib import Path
-from browser_test_page import open_tab
+from browser_test_page import open_tab, serve
 from playwright.sync_api import sync_playwright
 from lib_journal import pick_quest
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview')); threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/class-choices'); OUT.mkdir(parents=True, exist_ok=True)

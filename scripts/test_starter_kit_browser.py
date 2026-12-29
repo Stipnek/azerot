@@ -2,13 +2,11 @@
 Checks: a new hero is created in the set; an old save without the flag gets the set once, into empty slots only (equipped quest gear stays);
 the flag persists; an unequipped and sold starter item is not granted again after reload; a save with the old invented set (920001-920084)
 has it replaced by the outfit of its race (a dwarf warrior: axe, no shield). Not covered: hero-mode key, physical devices."""
-import functools, http.server, json, threading
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, serve
 
 KEY = 'azeroth-arms-hero-v1'
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve(light_preview())
 URL = 'http://127.0.0.1:%d/index.html?testspeed=256' % srv.server_port
 MAGE = {'chest': 56, 'legs': 1395, 'feet': 55, 'mainhand': 35}  # human mage: Apprentice's Robe, Pants, Boots, Bent Staff
 WARRIOR = {'legs': 39, 'feet': 40, 'mainhand': 25, 'offhand': 2362}  # human warrior: Recruit's Pants, Boots, Worn Shortsword, Worn Wooden Shield

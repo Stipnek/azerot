@@ -6,21 +6,14 @@ of the Stockade with five heroes, isolated synthetic save:
 - the skill bars of a new party are reckoned in small pieces while its window is open, not in one second-long piece at the start, and come out the same;
 - one who leaves at once waits only for the bar of the own hero: those of the companions are reckoned in the fight, in small pieces, and are the same too;
 - the icons of the skill bar are not made anew several times a second."""
-import functools, http.server, json, threading
-from pathlib import Path
+import json
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, serve
 
 KEY = 'azeroth-arms-hero-v1'
 
 
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-
-
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=light_preview('combined.html')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve(light_preview('combined.html'))
 PARTY = ['me', 'warrior', 'priest', 'rogue', 'hunter']
 HERO = {'id': 'a', 'name': 'Аэлин', 'race': 'human', 'cls': 'mage', 'level': 25, 'xpCurve': 2, 'hxp': {}, 'party': PARTY, 'specs': {'me': 'fire', 'warrior': 'prot'}, 'talentsV': 2, 'items': {'159': 12}, 'gear': {}, 'money': 900, 'q': {},
         'zone': 'westfall', 'at': 'sentinel', 'explored': {'sentinel': 1}, 'intro': {'elwynn': 1, 'westfall': 1}, 'starterKit': 1, 'starterMeals': 1, 'onboarding': False, 'tav': {'st': 1, 'coll': {}}}

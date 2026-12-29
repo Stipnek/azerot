@@ -1,14 +1,12 @@
 """The hearthstone (owner 2026-12-26): script-06/189-hearth.js on the combined build, phone 390x844 and desktop 1366x768, isolated synthetic saves.
 A tap casts 10 seconds and brings the hero home without a road; another action or a tap on «Отмена» stops the cast and spends nothing; 15 minutes of cooldown lives through a reload
 and through a changed clock; a home is set in a tavern; the stone does not open places; no pin of any map stays out of reach under the button. Frames: test-results/hearth."""
-import functools, http.server, json, threading, time
+import json, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview')); threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/hearth'); OUT.mkdir(parents=True, exist_ok=True)

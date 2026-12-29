@@ -1,14 +1,11 @@
 """Three heroes against five in a group quest (owner 2026-12-26: «можно сделать 3 на 5, если легко»): the fight starts with the enemies of the zone file
 (src/core/quest-foes.js), and all five stand on the screen: a phone, a narrow phone and a computer.
 Built game (preview/index.html), a synthetic save, a test-only hook. Screenshots in test-results/quest-group-foes/."""
-import functools
-import http.server
 import json
-import threading
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir
+from browser_test_page import page_dir, serve
 
 OUT = Path('test-results/quest-group-foes')
 OUT.mkdir(parents=True, exist_ok=True)
@@ -36,13 +33,7 @@ QUESTS = [k for k in ('hogger', 'rr_fangore', 'wf_brother') if len(FIGHTS[k]['en
 assert QUESTS, 'no fight of five to look at'
 
 
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-
-
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=page_dir(html)))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve(page_dir(html))
 URL = 'http://127.0.0.1:%d/?testspeed=8' % server.server_port
 cross = lambda a, b: max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
 area = lambda a: (a[2] - a[0]) * (a[3] - a[1])

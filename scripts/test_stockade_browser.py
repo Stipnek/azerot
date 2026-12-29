@@ -1,16 +1,13 @@
 """The Stockade on the screen (owner 2026-12-24): the lobby (route, Bruegal's chance, loot by boss) and the rooms: every one shows its own client picture,
 the phone one or the PC one, at 45% brightness (the far corridor and the south cells borrow the picture of their wing), and its enemies with their own faces. The entrance is on the map of Elwynn, from level 15;
 the six quests are taken, count every kill of the rooms at once and are turned in. Rooms are opened one by one from a shortened route; rules and numbers: test_stockade.cjs."""
-import functools, http.server, json, threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 from dungeon_rooms_page import KEY, VIEWS, check_rooms, enter
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 out = Path('test-results/stockade'); out.mkdir(parents=True, exist_ok=True)
 HERO = {'id': 'st-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 25, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'priest', 'mage', 'rogue', 'hunter'], 'specs': {'me': 'prot'}, 'items': {}, 'gear': {},

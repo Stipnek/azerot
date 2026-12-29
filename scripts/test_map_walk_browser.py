@@ -4,12 +4,10 @@ drags the map; «◎» brings the camera back to the hero. Synthetic save, Chrom
 
   python3 scripts/build_game.py && python3 scripts/test_map_walk_browser.py
 """
-import functools
-import http.server
 import tempfile
-import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from browser_test_page import serve
 
 ROOT = Path(__file__).resolve().parents[1]
 KEY = 'azeroth-arms-hero-v1'
@@ -24,13 +22,7 @@ tmp = tempfile.TemporaryDirectory()
 (Path(tmp.name) / 'index.html').write_text(html.replace(ANCHOR, HOOK + ANCHOR, 1), encoding='utf-8')
 
 
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-
-
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=tmp.name))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve(tmp.name)
 CENTER = '''()=>{const a=document.getElementById('mapsc').getBoundingClientRect(),b=document.getElementById('me').getBoundingClientRect();
   const s=document.getElementById('mapsc'),ex=s.scrollLeft<=1||s.scrollLeft>=s.scrollWidth-s.clientWidth-1,ey=s.scrollTop<=1||s.scrollTop>=s.scrollHeight-s.clientHeight-1;
   return {ex:ex,ey:ey,dx:Math.round(b.left+b.width/2-(a.left+a.width/2)),dy:Math.round(b.top+b.height/2-(a.top+a.height/2)),walking:!!window.__walkTest.S.walk,

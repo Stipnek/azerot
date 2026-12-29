@@ -7,16 +7,13 @@ The engine seconds (`at`, `end`) are checked by scripts/test_battle_timeline.cjs
 - the enemy cast bar stands over its figure, the hero's is the strip #cast over the skill bar (owner 2026-12-25);
 - a mage running from a frozen enemy: the «Отход» bar for the seconds of the run, no action of the hero, the enemy falls behind smoothly;
 - «Пауза» stops the bar and the numbers, and the fight goes on from the same place."""
-import functools, http.server, statistics, threading
+import statistics
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 from lib_journal import pick_quest
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?ambush=0&testentry=1' % srv.server_port  # real speed is what this test measures
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/live-battle'); out.mkdir(parents=True, exist_ok=True)

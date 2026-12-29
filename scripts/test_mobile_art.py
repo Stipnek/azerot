@@ -1,15 +1,11 @@
-import functools
-import http.server
 import json
 from pathlib import Path
-import threading
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, serve
 
 output=Path('results/mobile-art')
 output.mkdir(parents=True,exist_ok=True)
-server=http.server.ThreadingHTTPServer(('127.0.0.1',8766),functools.partial(http.server.SimpleHTTPRequestHandler,directory=light_preview()))
-threading.Thread(target=server.serve_forever,daemon=True).start()
+server = serve(light_preview())
 records=[]
 fixture="localStorage.setItem('azeroth-arms-hero-v1',JSON.stringify({chars:[{id:'mobile-art-fixture',name:'Проверка',race:'human',cls:'warrior',level:1,hxp:{me:0},money:0,party:['me'],specs:{me:'prot'}}],cur:'mobile-art-fixture',hardcoreTold:true}));"
 
@@ -38,7 +34,7 @@ try:
                     page=context.new_page();errors=[]
                     page.on('pageerror',lambda error:errors.append(str(error)))
                     try:
-                        page.goto('http://127.0.0.1:8766/?testspeed=256',wait_until='load',timeout=90000)
+                        page.goto('http://127.0.0.1:%d/?testspeed=256' % server.server_port,wait_until='load',timeout=90000)
                         screen='select' if selected else 'create'
                         page.locator('#'+screen+':visible').wait_for(timeout=30000)
                         for step in range(1 if selected else 3):
@@ -57,12 +53,12 @@ try:
                     finally:context.close()
             context=browser.new_context(viewport={'width':844,'height':390},is_mobile=True,has_touch=True)
             try:
-                page=context.new_page();page.goto('http://127.0.0.1:8766/?testspeed=256',wait_until='load',timeout=90000)
+                page=context.new_page();page.goto('http://127.0.0.1:%d/?testspeed=256' % server.server_port,wait_until='load',timeout=90000)
                 inspect(page,'#cr-stage','#cr-stage .faction-slide','contain','create-landscape')
             finally:context.close()
             context=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,record_video_dir=str(output/'video'),record_video_size={'width':390,'height':844})
             try:
-                page=context.new_page();page.goto('http://127.0.0.1:8766/?testspeed=256',wait_until='load',timeout=90000)
+                page=context.new_page();page.goto('http://127.0.0.1:%d/?testspeed=256' % server.server_port,wait_until='load',timeout=90000)
                 active='#cr-stage [data-cinema-active=true]'
                 page.locator(active).wait_for(timeout=90000)
                 first=page.locator(active).get_attribute('src')
@@ -82,7 +78,7 @@ try:
             finally:context.close()
             context=browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce')
             try:
-                page=context.new_page();page.goto('http://127.0.0.1:8766/?testspeed=256',wait_until='load',timeout=90000)
+                page=context.new_page();page.goto('http://127.0.0.1:%d/?testspeed=256' % server.server_port,wait_until='load',timeout=90000)
                 page.locator('#cr-stage [data-cinema-active=true]').wait_for(timeout=90000)
                 assert page.evaluate('window.AzerotCinema.isPaused(document.querySelector("#cr-stage"))')
                 assert page.locator('#cr-stage [data-cinema-toggle]').is_disabled()

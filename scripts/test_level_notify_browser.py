@@ -5,17 +5,12 @@ level notice a centred «Новое умение» lists Thunder Clap with its W
 tile glows until its card is opened. STAT-01 ranks (owner 2026-12-12): a level-5 mage reaching 6 sees «Огненный шар — ранг 2»
 in the same notice, and the book card of Fireball says «ранг 2». STAT-01 Э4: a level-7 warrior reaching 8 sees «Удар героя — ранг 2»
 (Classic trainer rank of Heroic Strike at 8)."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import settle
+from browser_test_page import serve, settle
 from lib_journal import pick_quest
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/level-notify'); out.mkdir(parents=True, exist_ok=True)

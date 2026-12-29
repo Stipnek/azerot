@@ -1,11 +1,8 @@
 """Names on the zone maps (owner 2026-12-27: the Ponomar font, no plate behind a name) and taverns: a mug at the name of every place with an innkeeper
 of Classic (rest: inn); a tap walks the hero there and opens «Город» with the mail. Every zone, a wide screen and a phone: names do not cover each other."""
-import functools
-import http.server
-import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir
+from browser_test_page import page_dir, serve
 
 html = Path('preview/index.html').read_text(encoding='utf-8')
 anchor = '  if (S.chars.length) showSelect(); else openCreate();'
@@ -34,13 +31,7 @@ html = html.replace(anchor, '''  window.__zones = function () { return Object.ke
 ''' + anchor, 1)
 
 
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-
-
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=page_dir(html)))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve(page_dir(html))
 KEY = 'azeroth-arms-hero-v1'
 HERO = {'id': 'map-1', 'name': 'Карта', 'race': 'human', 'cls': 'warrior', 'level': 5, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {}, 'tav': {'st': 0, 'coll': {}}, 'q': {}, 'zone': 'elwynn', 'at': 'abbey', 'onboarding': False, 'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
 out = Path('test-results/map-names'); out.mkdir(parents=True, exist_ok=True)

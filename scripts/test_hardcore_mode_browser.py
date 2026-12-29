@@ -1,13 +1,10 @@
 """Owner 2026-12-24 («Хардкор»): a solo quest starts with one enemy (owner 2026-12-28); a checkbox in «Ещё» with its explanation makes it 2–3, the
 choice is kept after a reload, «Пулл» still works; two enemies stand evenly, left and right on the phone, and the first pulled one takes the
 middle. Built game (preview/index.html), synthetic save, test-only hook."""
-import functools
-import http.server
 import os
 from pathlib import Path
-import threading
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir
+from browser_test_page import page_dir, serve
 
 KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -26,8 +23,7 @@ hero = {'id': 'hardcore', 'name': 'Тихий', 'race': 'human', 'cls': 'warrior
         'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': False,
         'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
 shots = os.environ.get('SHOT_DIR')
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve(page_dir(html))
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'
 try:
     with sync_playwright() as p:

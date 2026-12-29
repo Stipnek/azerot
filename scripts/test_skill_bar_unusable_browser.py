@@ -2,15 +2,11 @@
 the fight has started (Classic: out of combat only; here the warrior's first turn), Revenge and Overpower without their trigger — is
 darkened (colour ×0.4); a skill short of mana, rage or energy turns blue (×0.5, 0.5, 1). Combined build, polygon fight, level 8 warrior,
 isolated synthetic save. Presentation only."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/skill-bar-unusable'); out.mkdir(parents=True, exist_ok=True)

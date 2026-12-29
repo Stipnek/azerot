@@ -1,15 +1,11 @@
 """The computer layout (owner 2026-12-24): the map is wider than the journal and a quest lies over the map; the equipment stands on «Герой» and changes the
 numbers beside it; the text of a skill is beside the list; the party is a column; windows are in the middle; the wheel and the keys of WoW work, also with
 a Russian keyboard; nothing leaves the screen on five monitors. A phone keeps its own layout. Built game, synthetic save."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import settle
+from browser_test_page import serve, settle, until
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/hero-layout'); out.mkdir(parents=True, exist_ok=True)
@@ -70,7 +66,7 @@ try:
         text = lambda: pg.locator('#w-hero .hstats').inner_text()
         before = text(); worn.first.click(); pg.locator('#w-hero').get_by_text('Снять', exact=True).click(); pg.wait_for_timeout(200)
         assert worn.count() == n - 1 and text() != before, 'taking a thing off changes the numbers'
-        pg.set_viewport_size({'width': 700, 'height': 900}); pg.wait_for_timeout(300); assert not pg.locator('#w-hero .az-cf-wrap').count() and pg.locator('#w-hero').get_by_text('Экипировка', exact=True).is_visible(), 'a narrow window gets the phone layout'
+        pg.set_viewport_size({'width': 700, 'height': 900}); until(pg, lambda: not pg.locator('#w-hero .az-cf-wrap').count() and pg.locator('#w-hero').get_by_text('Экипировка', exact=True).is_visible(), 'a narrow window gets the phone layout')
         pg.context.close()
         # creation: the story of the people and the class with its skills stand in the panel, no window
         pg = start(1366, 650); pg.evaluate("()=>localStorage.clear()"); pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click()

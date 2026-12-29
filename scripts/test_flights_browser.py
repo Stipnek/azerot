@@ -1,15 +1,12 @@
 """Gryphons (plan 2.3): script-06/308-flights.js on the combined build, phone 390x844 and desktop 1366x768, isolated synthetic saves.
 «Город» -> «Полёты»: known points with prices, one tap flies; the hero walks to the nearest master first; money and place change together at the landing;
 less motion, no money, a closed page in the air, old and broken saves. Frames: test-results/flights."""
-import functools, http.server, json, threading
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import settle
+from browser_test_page import serve, settle
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview')); threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/flights'); OUT.mkdir(parents=True, exist_ok=True)

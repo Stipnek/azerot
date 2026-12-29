@@ -1,15 +1,13 @@
 """Rested experience (PLAN 1.4): script-06/188-rest.js on the combined build, phone 390x844 and desktop 1366x768, isolated synthetic saves.
 An old save opens with an empty pool; a night in the tavern turns the experience bar blue with a mark, elsewhere it gives a quarter; a fight doubles only the experience of the enemies,
 for the companions too, and says how much; a quest and a new place are not doubled; a clock turned back takes nothing. Frames: test-results/rest."""
-import functools, http.server, json, threading
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 from lib_journal import pick_quest
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview')); threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/rest'); OUT.mkdir(parents=True, exist_ok=True)

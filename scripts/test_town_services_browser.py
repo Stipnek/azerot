@@ -1,15 +1,11 @@
 """«Город» leads to the nearest place of the service (owner 2026-12-27), and the places are those of Classic 1.12: the merchant, the tavern, the mail and the auction.
 At the place the window opens at once; away from it the hero walks there first and the window opens on arrival. The sign on the map: a mug — an inn or a city, a bag — a merchant only.
 Combined build, synthetic isolated saves, phone and desktop."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, serve
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=light_preview('combined.html')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve(light_preview('combined.html'))
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256&ambush=0' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/town-services'); OUT.mkdir(parents=True, exist_ok=True)

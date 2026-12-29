@@ -1,16 +1,11 @@
-import functools
-import http.server
 import json
-from pathlib import Path
-import threading
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, serve
 
 hero={'id':'lobby-test','name':'Проверка','race':'human','cls':'warrior','level':20,'hxp':{'me':20000,'gpriest':20000,'gmage':20000},'party':['me'],'specs':{'me':'prot','gpriest':'holy','gmage':'frost'},'items':{},'gear':{},'money':0,'q':{},'zone':'westfall','at':'sentinel','intro':{'westfall':1,'elwynn':1},'onboarding':False,'tav':{'st':0,'coll':{'gpriest':{'cls':'priest','sp':'holy','br':1,'r':1,'k':1,'n':'Priest','race':'human'},'gmage':{'cls':'mage','sp':'frost','br':1,'r':1,'k':1,'n':'Mage','race':'human'}}}}
 key='azeroth-arms-hero-v1'
 saved={'chars':[hero],'cur':'lobby-test','hardcoreTold':True,'compAll':False,'sound':False}
-server=http.server.ThreadingHTTPServer(('127.0.0.1',8768),functools.partial(http.server.SimpleHTTPRequestHandler,directory=light_preview()))
-threading.Thread(target=server.serve_forever,daemon=True).start()
+server = serve(light_preview())
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch()
@@ -20,7 +15,7 @@ try:
             errors=[]
             page.on('pageerror',lambda e:errors.append(str(e)))
             page.add_init_script('localStorage.setItem('+json.dumps(key)+','+json.dumps(json.dumps(saved,ensure_ascii=False))+');')
-            page.goto('http://127.0.0.1:8768/?testspeed=256',wait_until='load',timeout=90000)
+            page.goto('http://127.0.0.1:%d/?testspeed=256' % server.server_port,wait_until='load',timeout=90000)
             page.locator('#sel-enter').click(timeout=30000)
             page.locator('#dm-map-entry').wait_for(state='visible',timeout=30000)
             assert page.locator('#free-deadmines-entry').count()==0

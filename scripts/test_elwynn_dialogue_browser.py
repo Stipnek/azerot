@@ -1,10 +1,7 @@
-import functools
-import http.server
 import json
 from pathlib import Path
-import threading
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import page_dir, serve  # instrumented page served from disk, not through page.route (12 s a load)
 
 OUT = Path('results/elwynn-dialogue')
 OUT.mkdir(parents=True, exist_ok=True)
@@ -40,8 +37,7 @@ hook = r'''
 html = html.replace(anchor, hook + anchor, 1)
 hero = {'id':'eagan-browser','name':'Проверка','race':'human','cls':'warrior','level':1,'hxp':{'me':10000},'party':['me'],'specs':{'me':'prot'},'tav':{'st':0,'coll':{}},'q':{},'qprog':{},'zone':'elwynn','at':'abbey','onboarding':True,'intro':{'elwynn':1},'items':{},'gear':{},'money':0}
 saved = {'chars':[hero],'cur':hero['id'],'hardcoreTold':True,'compAll':False,'allQ':False,'sound':False}
-server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=page_dir(html)))
-threading.Thread(target=server.serve_forever,daemon=True).start()
+server = serve(page_dir(html))
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 checks = []
 def evaluate(page, expression):

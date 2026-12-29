@@ -4,19 +4,14 @@
 UI-Merchant-BotLeft/BotRight и UI-Merchant-LabelSlots (рамка 384×512): поле денег x 187–339, y 431–443; поле камней x 16–178,
 y 428–444; плашка товара 108×50 от (x+42, y−2). Сохранения синтетические, внешние HTTPS-запросы заблокированы.
 """
-import functools
-import http.server
-import json
-import threading
 import traceback
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview, settle
+from browser_test_page import light_preview, serve, settle
 
 OUT = Path('test-results/vendor-frame-browser')
 KEY = 'azeroth-arms-hero-v1'
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve(light_preview())
 URL = f'http://127.0.0.1:{server.server_port}/index.html?testspeed=256'
 
 # Вернуть прямоугольники видимых частей текста/картинок внутри элемента в координатах текстуры рамки (384×512).

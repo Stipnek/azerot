@@ -5,7 +5,7 @@ a test's time. page_dir(html) writes the page the test wants (often with test ho
 made (scripts/externalize_assets.py): the same markup and code, the files in assets/. Everything else of preview/ is linked next to it, so the
 test's own HTTP server serves it all.
 """
-import atexit, os, shutil, tempfile
+import atexit, functools, http.server, os, shutil, tempfile, threading, time
 from pathlib import Path
 
 from externalize_assets import EXT, externalize
@@ -47,3 +47,31 @@ def open_tab(page, name):
     tab = page.locator('#bnav [data-tab="%s"]' % name)
     if tab.get_attribute('aria-current') != 'page':
         tab.click()
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    """Files of a folder without a line in the log for each; a page closed before its files have come is no error."""
+
+    def log_message(self, *args):
+        pass
+
+    def copyfile(self, source, outputfile):
+        try:
+            super().copyfile(source, outputfile)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+
+def serve(folder=PREVIEW, handler=Quiet):
+    """A server of the folder on a free port, running until the test ends; .server_port is the port."""
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(handler, directory=str(folder)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+def until(page, check, what='', seconds=10):
+    """Wait for what must come (check() is true) instead of sleeping for as long as it usually takes; what must NOT come still needs a real pause."""
+    end = time.monotonic() + seconds
+    while not check():
+        assert time.monotonic() < end, what or 'did not come in %s s' % seconds
+        page.wait_for_timeout(50)

@@ -3,15 +3,11 @@ phone and desktop. A level-12 warrior with worn Night Watch legs and a paladin c
 Основные / Атака / Защита / Сопротивления (owner 2026-12-05) / Ресурс; the base is the hero alone without items and party effects; values above it are green with
 (+N), below red; the «От экипировки» line is gone; with nothing worn and no party every value is plain.
 Owner 2026-12-09: on a phone the sheet fits the hero pane (two columns, no inner scroll), «Подробно» explains every stat."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/hero-stats'); out.mkdir(parents=True, exist_ok=True)

@@ -4,15 +4,11 @@ tapping a hero opens the card — class badge, name, «Класс · Спек ·
 with WoW icons (no emoji), and «Умения». The card pauses the fight; «Умения» opens that hero's skill book over the card (no «Таланты» tab
 in battle) and the fight stays paused until the card is closed, then it goes on. A companion's card opens the companion's book;
 the pet's card has no «Умения»; an enemy gets the same card with its target and no book. Presentation only — combat rules are in the Node tests."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=4' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/hero-card'); out.mkdir(parents=True, exist_ok=True)

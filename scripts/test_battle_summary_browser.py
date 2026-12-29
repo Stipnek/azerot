@@ -5,16 +5,13 @@ in order (fallen hero's badge, the enemy ability with its icon, damage and turn;
 (or, for damage taken, the enemy abilities) with the number of uses and amounts that add up to the row; every skill icon is a WoW image.
 The quest is already taken and the party stands at the fight point (no travel: a random ambush on the way made the test flaky).
 Combat rules are in scripts/test_battle_summary.cjs. SUMMARY_VIDEO=1 also records a short video of the end of the fight."""
-import functools, http.server, os, re, threading
+import os, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 from lib_journal import pick_quest
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/battle-summary'); out.mkdir(parents=True, exist_ok=True)

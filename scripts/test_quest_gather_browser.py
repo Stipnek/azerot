@@ -2,13 +2,10 @@
 Poor Old Blanchy and Wetlands' Uncovering the Past use the shared map gathering of the wood pilot, configured in the zone files. Built preview/index.html,
 synthetic saves, test-only hooks injected into the served HTML (not into sources). Fights are ended through toPrep()
 with a forced result, so no combat balance is tested. The full wood scenario stays in test_elwynn_gather_browser.py."""
-import functools
-import http.server
 import json
 from pathlib import Path
-import threading
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import page_dir, serve  # instrumented page served from disk, not through page.route (12 s a load)
 
 OUT = Path('test-results/quest-gather')
 OUT.mkdir(parents=True, exist_ok=True)
@@ -42,8 +39,7 @@ hook = r'''
 html = html.replace(anchor, hook + anchor, 1)
 hero = {'id':'qg-browser','name':'Сборщик','race':'human','cls':'warrior','level':14,'xpCurve':2,'hxp':{'me':60000},'party':['me'],'specs':{'me':'prot'},'tav':{'st':0,'coll':{}},'q':{'tutorial_team':3},'qprog':{},'zone':'elwynn','at':'goldshire','onboarding':False,'intro':{'elwynn':1,'westfall':1},'items':{},'gear':{},'money':0}
 saved = {'chars':[hero],'cur':hero['id'],'hardcoreTold':True,'compAll':False,'allQ':False,'sound':False}
-server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=page_dir(html, pictures_inline=True)))
-threading.Thread(target=server.serve_forever,daemon=True).start()
+server = serve(page_dir(html, pictures_inline=True))
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256&ambush=1'  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 CASES = [('ef_milly2', 'elwynn', 'abbey', 'винограда', 0, 8), ('wf_blanchy', 'westfall', 'sentinel', 'овса', 0, 8),
          ('wt_past', 'wetlands_route', 'wt_dig', 'обломк', 330000, 4)]  # Wetlands 299: level 25+

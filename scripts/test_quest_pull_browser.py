@@ -6,14 +6,11 @@ Owner 2026-12-05 later: «кнопка пула должна работать в
 enough; labelled «Пулл» and a little bigger than the other cells.
 Owner 2026-12-09: group quests start with 5 enemies and keep «Пулл» — one more while fewer than 5 are alive and quest targets are
 still needed (no extra copies: a boss is never pulled twice). Elite ones start with the list of the zone file (B.questFoes; owner 2026-12-26: 3). Built game (preview/index.html), synthetic save, test-only hook."""
-import functools
 import os
-import http.server
 from pathlib import Path
-import threading
 ROUND_TURNS = 12  # the enrage of a battle is written in rounds of 6 s, a turn is 0.5 s
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, settle  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import page_dir, serve, settle  # instrumented page served from disk, not through page.route (12 s a load)
 
 KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -43,8 +40,7 @@ html = html.replace(anchor, hook + anchor, 1)
 hero = {'id': 'pull-browser', 'name': 'Пуллер', 'race': 'human', 'cls': 'warrior', 'level': 20, 'xpCurve': 2, 'hxp': {'me': 300000}, 'party': ['me'], 'specs': {'me': 'prot'},
         'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': False,
         'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve(page_dir(html))
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=8'  # battle at test speed (script-06/230): slow enough to press «Пулл» between two kills
 try:
     with sync_playwright() as p:

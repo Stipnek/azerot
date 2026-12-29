@@ -2,15 +2,12 @@
 desktop 1366x768, isolated synthetic saves. The notice of a turned in quest: three items at most, a touch opens the card, the button wears it, the notice goes by itself and catches nothing when hidden.
 Between the rooms of a dungeon: the worse of two hands is changed, health and mana are carried as after a change from the bag. The results of an ordinary fight.
 The choice of the slot: test_loot_wear.cjs. Frames: test-results/loot-wear."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 from lib_journal import pick_quest
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview'))); threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL, KEY = 'http://127.0.0.1:%d/combined.html?ambush=0&testspeed=256' % srv.server_port, 'azeroth-arms-hero-v1'
 OUT = Path('test-results/loot-wear'); OUT.mkdir(parents=True, exist_ok=True)
 SEED = "(d)=>{const h=d.h;h.party.forEach(k=>{h.hxp[k]=Battle.xpAt(h.level)});localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true,allQ:false}))}"

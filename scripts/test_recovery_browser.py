@@ -1,16 +1,12 @@
 """Health and mana outside battle (owner 2026-12-25): script-06/186-recovery.js on the combined build, phone 390x844 and landscape 844x390, isolated synthetic saves.
 An old save is full and gets the starter food once; wounds go into the next fight and into the save; after a fight the wounded eat from the slot, the piece leaves
 the bag and ticks while the game stands; a new fight breaks the meal; after a fight a healer casts for mana, himself and the party (owner 2026-12-28); the polygon starts full and changes nothing. Frames: test-results/recovery."""
-import functools, http.server, threading
 from pathlib import Path
-from browser_test_page import open_tab
+from browser_test_page import open_tab, serve
 from playwright.sync_api import sync_playwright
 from lib_journal import pick_quest
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview')); threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/recovery'); OUT.mkdir(parents=True, exist_ok=True)
