@@ -421,6 +421,11 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
 :root{--pc:1}
 @media (min-width:1600px) and (min-height:820px) and (min-resolution:1.5dppx){:root{--pc:.625}}
 @media (min-width:2400px) and (min-height:1200px) and (min-resolution:1.5dppx){:root{--pc:.75}}
+/* --pick — выбор и создание героя: там только два окна, поэтому они не уменьшаются с остальными, а растут с экраном: около 70 % его высоты (владелец 2026-12-28) */
+:root{--pick:1}
+@media (min-width:2100px) and (min-height:1150px){:root{--pick:1.15}}
+@media (min-width:2400px) and (min-height:1300px){:root{--pick:1.35}}
+@media (min-width:3400px) and (min-height:1800px){:root{--pick:1.9}}
 /* Компьютер: своя раскладка, телефон и планшет ниже не меняются. --pc — размер окон и текста: на большом мониторе с плотными точками (4K, масштаб Windows от 150%)
    вдвое меньше прежнего увеличения (владелец 2026-12-27: «слишком большое все… уменьшить все на 50%»), на обычном — 1: мельче там не прочесть.
    Масштабируются (zoom) окна и панели; карта, экипировка, таланты и торговец считают свой размер сами. Высоты в dvh внутри делятся на --pc. */
@@ -431,6 +436,7 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
  body.navon .bnav button,body.navon .bnav .big{flex:0 1 170px;max-width:190px;min-width:110px;flex-direction:row;justify-content:center;gap:10px;padding:8px 20px;font-size:15px;border-radius:6px}
  body.navon .bnav .i,body.navon .bnav .big .i{font-size:21px}
  #fsb{zoom:var(--pc)}
+ :is([data-screen="create"],[data-screen="select"]) :is(#fsb,#settings-open){zoom:var(--pick)}
  body.navon #fsb{top:6px;bottom:auto;right:18px}
  [data-screen="party"] #fsb{display:none}
  body.navon .w-head{zoom:var(--pc);font-size:15px;gap:7px 16px;margin:0;padding:0;flex:0 0 auto}
@@ -496,5 +502,5 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
  #az-services-menu.az-review{inset:0;margin:auto;height:fit-content}
  #dm-lobby.az-review{zoom:var(--pc)}#dm-lobby .az-dm-layout{max-height:calc((100dvh - 60px)/var(--pc))}
  /* создание и выбор героя: панели не растягиваются на всю высоту монитора */
- #create>.wrap.screen-shell,#select>.wrap.screen-shell{zoom:var(--pc);max-height:760px!important;margin-block:auto!important}
+ #create>.wrap.screen-shell,#select>.wrap.screen-shell{zoom:var(--pick);max-height:760px!important;margin-block:auto!important}
 }
