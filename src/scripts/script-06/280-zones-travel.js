@@ -24,7 +24,7 @@
     /* Полигон — значок на точке своего места из файла зоны (поле svc), а не отдельные координаты в коде:
        владелец 2026-12-12 — точка и значок стояли в разных местах. */
     const places=Object.keys(PLACES).filter(function(k){return PLACES[k].svc&&PLACES[k].z===S.mapZ;}).map(function(k){const p=PLACES[k];return '<button class="qn pol" data-poly="'+k+'" style="left:'+p.x+'%;top:'+p.y+'%" aria-label="'+esc(p.name)+'"><span class="mk">'+gameIcon('target')+'</span></button>';}).join('');
-    const go=S.mapZ&&S.mapZ!==heroZone()?'<button type="button" class="btn zgo" data-zgo="'+S.mapZ+'">Отправиться: '+esc(ZONES[S.mapZ].name)+'</button>':'';
+    const go=S.mapZ&&S.mapZ!==heroZone()?'<div class="zgo"><button type="button" class="btn" data-zgo="'+S.mapZ+'">Отправиться: '+esc(ZONES[S.mapZ].name)+'</button><button type="button" class="btn" data-zhome>К герою</button></div>':'';
     $('mapui').innerHTML=mapZoomButtons()+go+worldMapButton()+(S.hero?'<div class="map-side">'+mapSideHtml()+'</div>'+hearthCastHtml():'');
     return dmEntranceHtml()+places;
   }

@@ -30,7 +30,7 @@ def book(pg, name):
 
 def ride(pg):
     """The first leg to Elwynn from the world map: its length and the mark on the way."""
-    pg.locator('[data-wm]').click(); pg.locator('[data-wmz="elwynn"]').click(); pg.locator('#me.mw').wait_for()
+    pg.locator('[data-wm]').click(); pg.locator('[data-wmz="elwynn"]').click(); pg.locator('[data-zgo]').click(); pg.locator('#me.mw').wait_for()
     return pg.evaluate("()=>({ms:__walks[0],form:!!document.querySelector('#me .me-form')&&getComputedStyle(document.querySelector('#me .me-form')).display!=='none'})")
 
 try:

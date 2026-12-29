@@ -786,7 +786,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .zt[aria-pressed="true"] { background: #6a4a1e; border-color: #ffd75e; color: #fff; }
 .zt:disabled { opacity: .5; cursor: default; }
 .map.walking .zgo{display: none}
-.zgo{position: absolute;left: 50%;bottom: 8px;transform: translateX(-50%);z-index: 5;max-width: 92%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis}
+.zgo{position: absolute;left: 50%;bottom: 8px;transform: translateX(-50%);z-index: 5;width: max-content;max-width: 92%;display: flex;gap: 6px}.zgo [data-zhome]{flex: none}
 .wmb{position: absolute;top: 8px;right: 8px;z-index: 6;display: inline-flex;align-items: center;gap: 5px}
 .wmb:active{transform: translateY(1px)}
 .map.walking .wmb{display: none}

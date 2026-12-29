@@ -70,9 +70,7 @@ with sync_playwright() as p:
         # the hearthstone is stopped by the window, as by any other action
         pg.locator('[data-hearth]').click(); assert pg.locator('.hearth-cast').count() == 1; window(); assert pg.locator('.hearth-cast').count() == 0; pg.locator('#flightclose').click()
         # the first visit on foot opens the point and says so
-        enter(hero(at='wf_elwynn', explored={}, flights={'ew_stormwind': 1})); pg.locator('[data-wm]').click(); pg.locator('[data-wmz="westfall"]').click()
-        if pg.locator('.wcap').count() == 0: # the hero is in this zone: the world map only shows it
-            enter(hero(zone='elwynn', at='goldshire', explored={}, flights={'ew_stormwind': 1})); pg.locator('[data-wm]').click(); pg.locator('[data-wmz="westfall"]').click()
+        enter(hero(zone='elwynn', at='goldshire', explored={}, flights={'ew_stormwind': 1})); pg.locator('[data-wm]').click(); pg.locator('[data-wmz="westfall"]').click(); pg.locator('[data-zgo]').click()
         landed('sentinel'); toast = pg.locator('#gtoast').inner_text(); assert 'Открыто: Сторожевой холм' in toast and 'Новая точка полёта' in toast, toast; assert saved()['flights']['sentinel'] == 1
         # an old save and a broken one: visited places are open
         enter(hero(explored={'sentinel': 1, 'dw_town': 1})); window(); assert rows() == ['ew_stormwind', 'dw_town'], rows()
