@@ -2,7 +2,9 @@
   function azGearSlotIcon(i){return i.iconPath||({feet:'M8 4h11v13l7 4v6H5v-8h3z',chest:'M9 4 4 8l3 8 4-2v13h10V14l4 2 3-8-5-4-4 4h-6z',legs:'M7 5h18v22h-7l-2-13-2 13H7z',head:'M5 18v-5a11 11 0 0 1 22 0v5l-5 3v7l-6-3-6 3v-7z'})[i.slot]||'M5 5h22v22H5z';}
   /* Атака оружием в прогнозе — средний урон автоатаки в секунду по формуле самого боя (classicHit, script-05/120): оружие, сила атаки, левая рука.
      Число «Атака» движка (unit.atk) урона оружия не знает; у заклинателя (null) в прогнозе остаётся оно. */
-  function heroDps(u){return u.classic&&u.type!=='magic'?Math.round(unitDps(u)*10)/10:null;}
+  /* Белый урон в секунду вместе с критом: без него ловкость медведя в подсказке не давала ничего (владелец 2026-12-29). Облик, спек и таланты уже в u. */
+  function heroDps(u){return u.classic&&u.type!=='magic'?Math.round(unitDps(u)*(1+(u.crit||0)*(B.classic.CRIT_MULTIPLIER.physical-1))*100)/100:null;}
+  function gearFormText(u){const f=u.classic&&u.classic.form;return f==='bear'?' (облик медведя)':f==='cat'?' (облик кошки)':'';}
   function azGearPreview(item,key){const before=kStats('me'),hero=S.hero,previous=hero.gear,bound=hero.bound;try{hero.gear=Object.assign({},previous);const worn=gearWornKeys(hero,item);if(azGearRemoving(hero,item))delete hero.gear[worn[worn.length-1]];else equipGear(hero,item,key||gearDefaultKey(hero,item));return {before,after:kStats('me')};}finally{hero.gear=previous;hero.bound=bound;}}
   /* SLOT-01 (владелец 2026-12-11: «должно быть как в WoW… цвета и всё остальное», как окно торговца): окно персонажа — CharacterFrame 1.12
      (PaperDollFrame.xml: рамка 384×512 из UI-Character-CharacterTab-*, ячейки 37×37 слева x 21 и справа x 305 с шагом 41 от y 74, оружие x 122/164/206,
@@ -177,9 +179,9 @@
           /* прогноз на начало боя (сектор 8: только то, что работает в бою) */
           if(sel.key||(target&&!buttons.every(b=>b.disabled))){
             const p=sel.key?(()=>{const prev=h.gear,before=kStats('me');try{h.gear=Object.assign({},prev);delete h.gear[sel.key];return {before,after:kStats('me')};}finally{h.gear=prev;}})():azGearPreview(item,target),rowsOut=[];
-            const values=x=>[['ХП',x.hp],heroDps(x.unit)===null?['Атака',x.atk]:['Урон в секунду',heroDps(x.unit)],x.role==='heal'?['Лечение',x.heal]:null,['Мана',x.mana||0],['Броня, %',Math.round(x.unit.armor*1000)/10]].filter(Boolean),after=values(p.after),num=v=>String(v).replace('.',',');
-            values(p.before).forEach(([label,a],n)=>{const b=after[n][1],d=Math.round((b-a)*10)/10;if(d)rowsOut.push([label+': '+num(a)+' → '+num(b)+' ('+(d>0?'+':'')+num(d)+')',d>0?'g':'r']);});
-            if(rowsOut.length){line(sel.key?'Если снять:':'Если надеть:','cmp');for(const [t,c] of rowsOut)line(t,c);}
+            const values=x=>[['ХП',x.hp],heroDps(x.unit)===null?['Атака',x.atk]:['Урон в секунду',heroDps(x.unit)],x.role==='heal'?['Лечение',x.heal]:null,['Мана',x.mana||0],['Броня, %',Math.round(B.armorShare(x.unit)*1000)/10],...(heroDps(x.unit)===null?[]:[['Крит, %',Math.round(x.unit.crit*1000)/10],['Уклонение, %',Math.round((x.unit.dodgeBase||0)*1000)/10]])].filter(Boolean),after=values(p.after),num=v=>String(v).replace('.',',');
+            values(p.before).forEach(([label,a],n)=>{const b=after[n][1],d=Math.round((b-a)*100)/100;if(d)rowsOut.push([label+': '+num(a)+' → '+num(b)+' ('+(d>0?'+':'')+num(d)+')',d>0?'g':'r']);});
+            if(rowsOut.length){line((sel.key?'Если снять':'Если надеть')+gearFormText(p.before.unit)+':','cmp');for(const [t,c] of rowsOut)line(t,c);}
           }
           if(buttons.length){acts.append(...buttons);tip.append(acts);}
         }
