@@ -29,7 +29,7 @@
       + lineIcon('hearth') + '<span>' + esc(hearthName(home)) + (note ? '<small>' + note + '</small>' : '') + '</span></button>'
       + (S.hero.at !== home && hearthPlace(S.hero.at) && S.mapZ === heroZone() && !S.hearth ? '<button type="button" class="btn" data-hearth-home>Сделать домом</button>' : '');
   }
-  /* Чтение: полоса внизу карты. Выбрал другое дело или ушёл с карты — чтение прервано, час не потрачен. */
+  /* Чтение: полоса внизу карты. Выбрал другое дело или ушёл с карты — чтение прервано, камень не потрачен. */
   function hearthCastHtml() {
     if (!S.hearth) return '';
     return '<div class="hearth-cast ui-panel" role="status"><div class="ui-bar"><i style="animation-duration: ' + B.hearth.CAST + 'ms; animation-delay: ' + Math.round(S.hearth.start - performance.now()) + 'ms"></i><span>Возвращение: ' + esc(hearthName(hearthHome())) + '</span></div>'
