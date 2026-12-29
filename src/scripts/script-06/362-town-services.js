@@ -6,7 +6,7 @@
   /* Ближайшее по дороге: меньше границ, потом короче путь. */
   function townNear(name) {
     const all = TOWN_SERVICES[name](), own = all.filter(function (k) { return PLACES[k].z === heroZone(); });
-    return (own.length ? own : all).map(function (k) { const way = worldWay(k); return { k: k, legs: way.legs.length, len: way.len }; }).sort(function (a, b) { return a.legs - b.legs || a.len - b.len; })[0].k;
+    return (own.length ? own : all).map(function (k) { const way = worldWay(k); return way && { k: k, legs: way.legs.length, len: way.len }; }).filter(Boolean).sort(function (a, b) { return a.legs - b.legs || a.len - b.len; })[0].k;
   }
   /* Открыть окно службы; не на месте — сначала дойти обычной дорогой. */
   function townOpen(name, show) {

@@ -34,8 +34,8 @@ for(const [zone,at,race] of [['elwynn','abbey','dwarf'],['dunmorogh','dun_coldri
 for(const [race,at] of [['dwarf','dun_coldridge'],['gnome','dun_coldridge'],['human','abbey'],['nelf','td_aldrassil']]){tr.race=race;assert.equal(vm.runInContext('heroStart(race).at',tr),at);}
 const w={B:require('./lib_engine_load.cjs')(),ZONES:Z,PLACES:data.places,LINKS:data.links,ROADS:data.roads.map(r=>r[2]==='portal'?[r[0],r[1],[],true]:[r[0],r[1],r[2]||[]]),S:{hero},heroZone:()=>hero.zone,ELWYNN_YARDS:3470};
 vm.createContext(w);vm.runInContext(section('  function pdist(a, b) {','  const ELWYNN_ALIGNED')+'function mePos(){return S.hero.pos;}'+section('  function routeTo(pl) {','  /* Кружок мейна идёт')+section('  function zoneYards(z) {','  /* Любое перемещение героя'),w);
-const route=(from,to)=>{hero.zone=from;hero.at=Z[from].entry;hero.pos={x:data.places[hero.at].x,y:data.places[hero.at].y};w.goal=Z[to].entry;return vm.runInContext('worldRoute(goal)',w);};
-const all=Object.keys(Z);let pairs=0;
+const route=(from,to)=>{hero.zone=from;hero.at=Z[from].entry;hero.pos={x:data.places[hero.at].x,y:data.places[hero.at].y};w.goal=Z[to].entry;return vm.runInContext('worldRoute(goal)',w);};w.outsideSkill=()=>null;
+const all=Object.keys(Z).filter(z=>z!=='moonglade');let pairs=0;
 for(const from of all)for(const to of all){const legs=route(from,to);assert.ok(legs,from+' - '+to);let at=from;for(const l of legs){assert.equal(data.places[l.from].z,at);at=data.places[l.to].z;assert.equal(l.link.way||l.link.sails?1:0,l.link.name?1:0);}assert.equal(at,to);assert.equal(legs.length===0,from===to);assert.equal(new Set(legs.map(l=>data.places[l.to].z)).size,legs.length,'no zone twice: '+from+' - '+to);pairs++;}
 const zonesOf=(a,b)=>Array.from(route(a,b),l=>data.places[l.to].z);
 assert.deepEqual(zonesOf('elwynn','westfall'),['westfall']);assert.deepEqual(zonesOf('westfall','redridge').length,2);
@@ -44,6 +44,11 @@ assert.deepEqual(zonesOf('elwynn','alterac'),['dunmorogh','lochmodan','wetlands_
 {const there=route('elwynn','teldrassil'),back=route('teldrassil','elwynn'),last=Array.from(there).slice(-2),sea=last[0];assert.deepEqual(last.map(l=>[l.from,l.to,!!l.back]),[['wt_inn','ds_auberdine',false],['ds_auberdine','td_ruttheran',false]]);assert.ok(back[0].back&&back[1].back);assert.deepEqual(Array.from(last[1].link.sails,s=>s.land),['kalimdor']);
  assert.deepEqual(Array.from(sea.link.sails,s=>s.land),['eastern-kingdoms','kalimdor']);assert.equal(sea.link.yards,sea.link.sails.reduce((a,s)=>a+s.len[s.len.length-1],0));
  assert.ok(all.every(z=>Z[z].land===(['teldrassil','darkshore'].includes(z)?'kalimdor':'eastern-kingdoms')));}
+/* Moonglade: no road leads in; the druid who learnt the spell of quest 5921 is there from anywhere at once, and Silva Fil'naveth flies him to Rut'theran. The spirit has no spells. */
+{for(const z of all)assert.equal(route(z,'moonglade'),null,z);
+ w.outsideSkill=id=>id==='teleportmoonglade'?{city:'mg_haven'}:null;for(const z of all)assert.deepEqual(Array.from(route(z,'moonglade'),l=>[l.from,l.to]),[[null,'mg_haven']],z);
+ hero.spirit={};assert.equal(route('elwynn','moonglade'),null);delete hero.spirit;
+ const out=Array.from(route('moonglade','elwynn'));assert.deepEqual([out[0].from,out[0].to,out[0].link.flight],['mg_haven','td_ruttheran',true]);assert.ok(route('teldrassil','elwynn').every(l=>l.to!=='mg_haven'));w.outsideSkill=()=>null;}
 /* The portal Darnassus - Rut'theran: a step without a way; the road goes on from its other end. */
 {hero.zone='teldrassil';hero.at='td_darnassus';hero.pos={x:data.places.td_darnassus.x,y:data.places.td_darnassus.y};w.goal='td_ruttheran';assert.equal(vm.runInContext('routeLen(goal)',w),0);
  hero.at='td_ruttheran';hero.pos={x:data.places.td_ruttheran.x,y:data.places.td_ruttheran.y};w.goal='td_dolanaar';const line=Array.from(vm.runInContext('routeTo(goal)',w));assert.equal(line.filter(p=>p.jump).length,1);assert.equal(line[1].x,data.places.td_darnassus.x);}

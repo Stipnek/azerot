@@ -10,6 +10,7 @@ const OUT = {
   844: 'walks the roads of Elwynn', 3537: 'walks the road of Hillsbrad',
   1669: 'in the camp of the Defias', 3096: 'a captive in the camp of the orcs', 3180: 'in the camp of the Dark Iron', 3536: 'at the keep of the Syndicate',
 };
+// Nighthaven: Silva Fil'naveth flies the druids of Darnassus by her talk, without the flag of a flight master (scripts/build_flight_paths.py SCRIPTED).
 const official = name => name.replace('Хозяин таверны', 'Трактирщик').replace('Хозяйка таверны', 'Трактирщица'); // the Russian client; the database keeps an older translation
 const files = fs.readdirSync(path.join(ROOT, SRC)).map(f => f.slice(0, -5)), places = [];
 for (const z of files) {
@@ -42,7 +43,7 @@ for (const q of places) {
     if (sellers.food) assert.ok(who('e').includes(sellers.food), `${name}: ${sellers.food} is not one of ${who('e')}`);
     else assert.ok(!who('e').length, `${name}: sellers.food, one of ${who('e')}`);
   }
-  if (FLIGHTS[q.k]) assert.ok(here.some(n => n.does.includes('f') && n.name === FLIGHTS[q.k].npc), name + ': the flight master ' + FLIGHTS[q.k].npc);
+  if (FLIGHTS[q.k] && q.k !== 'mg_haven') assert.ok(here.some(n => n.does.includes('f') && n.name === FLIGHTS[q.k].npc), name + ': the flight master ' + FLIGHTS[q.k].npc);
   if (q.p.auctioneer) assert.equal(q.p.rest, 'city', name + ': an auction only in a capital (owner 2026-12-27)');
 }
 for (const id of Object.keys(OUT)) assert.ok(NPCS.some(n => n.id === +id), 'left out, but the database has no ' + id);

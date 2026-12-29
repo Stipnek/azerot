@@ -1886,6 +1886,10 @@
   "ds_anayaboss": {
    "entry": 3667,
    "basis": "named"
+  },
+  "ds_moonkin": {
+   "entry": 12138,
+   "basis": "named"
   }
  },
  "unmapped": {

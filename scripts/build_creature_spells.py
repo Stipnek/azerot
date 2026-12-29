@@ -55,7 +55,7 @@ AMBUSH = ROOT / 'src/scripts/script-06/300-ambush-quest-state-xp.js'
 DUNGEON_FIGHTS = ROOT / 'src' / 'scripts' / 'script-05' / '030-enemies-encounters.js'  # the rooms of the dungeons (no quest place): ENCOUNTERS of type dungeon
 OUT = ROOT / 'src' / 'generated' / 'classic-creature-spells.json'
 # Zones whose enemies use their Classic skills (one PR per zone, owner 2026-12-19): every quest zone; the dungeon rooms go with them.
-ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dunmorogh', 'badlands', 'teldrassil', 'darkshore']
+ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dunmorogh', 'badlands', 'teldrassil', 'darkshore', 'moonglade']
 NOT_CREATURES = {'trainingDummy'}  # the training enemy of the tutorial (scripts/data/classic-creatures.json unmapped)
 
 # creature_spells castTarget and script target_type (ScriptCommands.h ScriptTarget).
@@ -150,6 +150,7 @@ PHASE_SET = {813}
 # a command removing that spell's aura goes with it).
 ADAPTED = {(1200, 8909): "Morbent Fel's Unholy Shield (resistance 10000 to every school) is taken off by Morbent's Bane, the quest item; "
                          "in the fight the bane does it at the pull (owner 2026-12-22): the shield is never on him",
+           (12138, 18986): "Lunaclaw leaves his spirit (12144) when he falls: it only talks and ends quest 6001; in the game his death ends it",
            }
 BANES = {1200: {'spell': 8909, 'item': 'Погибель Морбента'}}  # the shield taken off at the pull, for the fight log (165)
 DATA_ERRORS = {(334, 11792): "Gath'Ilzogg casts Opening Cage (11792: open lock, activate object, send event; nothing in a fight) on his "

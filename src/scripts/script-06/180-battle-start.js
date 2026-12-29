@@ -104,7 +104,8 @@
     const cls = clsOf(k), c = B.CLASSES[cls]; if (!c) return null;
     /* PLAY-02 (владелец, 27 ноября): спутник с 1 уровня сражается той специализацией, что показана в каталоге; правило «до 15 — стартовая» остаётся только для своего героя. */
     if (k === 'me' && !canSpecialize(k)) return startSpec(cls);
-    return selectedSpec(k);
+    const own = selectedSpec(k); if (k === 'me' && FERAL_FORMS[own] && !beastOpen(own)) return beastOpen('cat') ? 'cat' : startSpec(cls); /* облик еще не открыт (041) */
+    return own;
   }
   /* New-player gate 2026-11-28: before 15 the main hero has no specialization (PLAY-06, bug hunt 1.4), so its badges show the class only. */
   function badgeSpec(k) { return k === 'me' && armsLoadout('me').neutralTraining === true ? '' : specKey(k); }

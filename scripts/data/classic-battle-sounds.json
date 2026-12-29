@@ -35,6 +35,7 @@
   "badlands": {"area":3,"name":"Badlands","day":[539024],"night":[539061],"music":"BarrenDry"},
   "teldrassil": {"area":141,"name":"Teldrassil","day":[537351],"night":[537352],"music":"EnchantedForest"},
   "darkshore": {"area":148,"name":"Darkshore","day":[539114],"night":[539028],"music":"DarkForest"},
+  "moonglade": {"area":493,"name":"Moonglade","day":[539114],"night":[539028],"music":"DarkForest"},
   "deadmines": {"area":1581,"name":"The Deadmines","day":[537328],"night":[537328],"music":"Mystery"},
   "stockade": {"area":[723,-1],"name":"Stormwind Stockade","day":[537412],"night":[537412],"music":"Moment-WarriorTerrace"},
   "stock_targorr": {"area":[723,2815],"name":"Stormwind Stockade","day":[537412],"night":[537412],"music":"Moment-Battle05"},

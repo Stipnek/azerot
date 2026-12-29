@@ -125,16 +125,13 @@
   "448": {"name": "Grove of the Ancients", "nameRu": "Роща Древних", "zone": 148, "level": 15},
   "449": {"name": "The Master's Glaive", "nameRu": "Меч Властителя", "zone": 148, "level": 16},
   "450": {"name": "Remtravel's Excavation", "nameRu": "Раскопки рассеянного геолога", "zone": 148, "level": 19},
-  "452": {"name": "Mist's Edge", "nameRu": "Туманный Предел", "zone": 148, "level": 0},
-  "453": {"name": "The Long Wash", "nameRu": "Длинный пролив", "zone": 148, "level": 0},
-  "454": {"name": "Wildbend River", "nameRu": "Петляющая река", "zone": 148, "level": 0},
-  "455": {"name": "Blackwood Den", "nameRu": "Берлога в Чернолесье", "zone": 148, "level": 0},
   "456": {"name": "Cliffspring River", "nameRu": "Река Скалистая", "zone": 148, "level": 14},
   "477": {"name": "Ruins of Jubuwal", "nameRu": "Руины Жубуваля", "zone": 33, "level": 43},
   "478": {"name": "Pools of Arlithrien", "nameRu": "Пруды Арлитриэна", "zone": 141, "level": 8},
   "492": {"name": "Raven Hill Cemetery", "nameRu": "Кладбище Вороньего Холма", "zone": 10, "level": 26},
   "536": {"name": "Addle's Stead", "nameRu": "Участок Эддла", "zone": 10, "level": 24},
   "556": {"name": "The Loch", "nameRu": "Озеро Лок", "zone": 38, "level": 12},
+  "656": {"name": "Lake Elune'ara", "nameRu": "Озеро Элуне'ара", "zone": 493, "level": 15},
   "702": {"name": "Rut'theran Village", "nameRu": "Деревня Рут'теран", "zone": 141, "level": 11},
   "736": {"name": "Ban'ethil Hollow", "nameRu": "Лощина Бен'этиль", "zone": 141, "level": 8},
   "799": {"name": "The Darkened Bank", "nameRu": "Темный берег", "zone": 10, "level": 10},
@@ -188,7 +185,6 @@
   "1879": {"name": "Mirage Flats", "nameRu": "Маревые равнины", "zone": 3, "level": 40},
   "1897": {"name": "The Maker's Terrace", "nameRu": "Терраса Творца", "zone": 3, "level": 36},
   "1898": {"name": "Dustwind Gulch", "nameRu": "Лощина Суховея", "zone": 3, "level": 39},
-  "2077": {"name": "Twilight Vale", "nameRu": "Сумеречная долина", "zone": 148, "level": 0},
-  "2078": {"name": "Twilight Shore", "nameRu": "Сумеречная излучина", "zone": 148, "level": 0}
+  "2361": {"name": "Nighthaven", "nameRu": "Ночная Гавань", "zone": 493, "level": 15}
  }
 }

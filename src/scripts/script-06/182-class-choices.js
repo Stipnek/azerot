@@ -37,7 +37,7 @@
   function backupPanel(k) {
     if (clsOf(k) !== 'druid') return '';
     const lv = hLevel(k), role = (B.CLASSES.druid.specs[specKey(k)] || {}).role, on = prepOf(k).backup, F = B.DRUID_BACKUP;
-    const opts = [['tank', 'Танк'], ['heal', 'Лекарь']].filter(function (x) { return x[0] !== role; }).map(function (x) { return { id: x[0], name: x[1], icon: prepIcon(gameIcon(x[0])), open: lv >= F[x[0]], from: F[x[0]] }; }); /* владелец 2026-12-23: две кнопки, без «Нет»; повторное нажатие снимает выбор */
+    const opts = [['tank', 'Танк'], ['heal', 'Лекарь']].filter(function (x) { return x[0] !== role; }).map(function (x) { return { id: x[0], name: x[1], icon: prepIcon(gameIcon(x[0])), open: lv >= F[x[0]] && !(x[0] === 'tank' && k === 'me' && !bearKnown()), from: F[x[0]], note: x[0] === 'tank' && k === 'me' && lv >= F.tank && !bearKnown() ? 'задание' : '' }; }); /* владелец 2026-12-23: две кнопки, без «Нет»; повторное нажатие снимает выбор */
     const now = opts.some(function (o) { return o.id === on && o.open; }) ? on : 'none';
     return choicePanel(k, 'backup', 'Подстраховка', opts, now);
   }
@@ -54,7 +54,7 @@
     return choicePanel(k, 'aura', 'Аура', opts, on, P.auraDesc(on, P.auraValue({ level: hLevel(k), wt: wt }, on)) + '.', 2 /* «Сосредоточенности» в треть ширины не входит */);
   }
   function classChoices(k) { return auraPanel(k) + mcPanel(k) + stylePanel(k) + backupPanel(k); }
-  function prepArg(k) { const p = prepOf(k), c = clsOf(k); return c === 'priest' ? { mc: p.mc !== false } : c === 'warrior' ? { style: styleOf(k) } : c === 'druid' ? { backup: p.backup } : c === 'paladin' ? { aura: p.aura } : undefined; }
+  function prepArg(k) { const p = prepOf(k), c = clsOf(k); return c === 'priest' ? { mc: p.mc !== false } : c === 'warrior' ? { style: styleOf(k) } : c === 'druid' ? { backup: p.backup, ...(k === 'me' && !bearKnown() ? { nobear: true } : {}) } : c === 'paladin' ? { aura: p.aura } : undefined; }
   function pickPrep(k, id, v) {
     if (id === 'style' && k === 'me') { const it = styleItems(v); if (!it) return; delete S.hero.gear.offhand; equipGear(S.hero, it[0], 'mainhand'); if (it[1]) equipGear(S.hero, it[1], 'offhand'); save(); if (typeof renderHero === 'function') renderHero(); return; }
     setPrep(k, id, id === 'mc' ? v === 'on' : id === 'backup' && prepOf(k).backup === v ? 'none' : v);

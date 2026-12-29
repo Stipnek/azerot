@@ -37,15 +37,18 @@
   function specRoleText(key) { return FERAL_FORMS[key] ? 'Танк или урон' : RN[B.CLASSES[S.main].specs[key].role]; }
   function feralFormHtml(active, pick, busy) {
     const now = pick || active, noCat = hLevel('me') < CAT_FORM_LEVEL; if (!FERAL_FORMS[now]) return '';
+    if (!bearKnown()) return '<div class="az-form-pick" role="group" aria-label="Облик"><button type="button" class="btn az-locked" data-skill-quest="' + bearQuest() + '">Медведь · задание</button><button type="button" class="btn" data-feral-form="cat" aria-pressed="true">Кошка · ' + RN.dd + '</button></div>'; /* с 20 уровня: кошка есть, медведя еще нет */
     return '<div class="az-form-pick" role="group" aria-label="Облик">' + Object.keys(FERAL_FORMS).map(function (k) { return '<button type="button" class="btn" data-feral-form="' + k + '" aria-pressed="' + (k === (noCat ? 'bear' : now)) + '"' + (busy || noCat && k === 'cat' ? ' disabled' : '') + '>' + esc(FERAL_FORMS[k] + ' · ' + (noCat && k === 'cat' ? 'с ' + CAT_FORM_LEVEL + ' ур.' : RN[B.CLASSES.druid.specs[k].role])) + '</button>'; }).join('') + '</div>'
       + (noCat ? '<p class="hint">Облик кошки — с ' + CAT_FORM_LEVEL + ' уровня, до него друид бьётся медведем.</p>' : '');
   }
   function feralFormSet(form) {
-    if (specInCombat() || specCast) return;
+    if (specInCombat() || specCast || !beastOpen(form)) return;
     if (!FERAL_FORMS[specKey('me')] || specPick) specPick = form;
     else { const old = S.specs.me; S.specs.me = form; if (!save()) S.specs.me = old; }
     specRefresh();
   }
+  /* «Сила зверя» без облика медведя: замок, касание ведет к заданию (041). */
+  function bearCard(key, size) { return '<button type="button" class="az-spec-card ui-card az-locked" aria-checked="false" role="radio" data-skill-quest="' + bearQuest() + '">' + specIcon(key, size) + '<span>' + esc(B.CLASSES.druid.specs[key].name) + '</span><small>Задание</small></button>'; }
   function specTreeOrder() { return (typeof HERO_TREES !== 'undefined' && HERO_TREES[S.main] || []).reduce(function (a, r) { return a.concat(r[0] === 'feral' ? ['bear', 'cat'] : r[0]); }, []); }
   function specSelectorHtml(where) {
     if (!specSwitchAllowed()) return '';
@@ -56,6 +59,7 @@
     const keys = specCardKeys(order.concat(Object.keys(c.specs).filter(function (k) { return order.indexOf(k) === -1; })), specCast ? specCast.spec : specPick || active); /* порядок веток Classic, как в окне талантов */
     const busy = !!specCast;
     const cards = keys.map(function (key) {
+      if (FERAL_FORMS[key] && !beastOpen('cat')) return bearCard(key, hero ? 32 : 24);
       const sp = c.specs[key], on = key === active, picked = key === (specCast ? specCast.spec : specPick), pts = '';
       return '<button type="button" role="radio" class="az-spec-card ui-card' + (picked ? ' az-spec-picked' : '') + '" data-spec-pick="' + esc(key) + '" aria-checked="' + on + '"' + (busy ? ' disabled' : '') + '>'
         + specIcon(key, hero ? 32 : 24) + '<span>' + esc(sp.name) + '</span><small>' + esc(specRoleText(key) + (pts ? ' · ' + pts : '')) + '</small></button>';
@@ -122,6 +126,7 @@
   function specCastStart(spec) {
     const c = B.CLASSES[S.main];
     if (!specSwitchAllowed() || !c.specs[spec] || spec === specKey('me') || specCast) return;
+    if (FERAL_FORMS[spec] && !beastOpen(spec)) { skillQuestOpen(bearQuest()); return; }
     if (specInCombat()) { specPick = null; specRefresh(); return; }
     specSelectorStyle();
     specCast = { spec: spec, t0: Date.now() };

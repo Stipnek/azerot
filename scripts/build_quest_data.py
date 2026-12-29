@@ -25,7 +25,7 @@ from build_item_bonuses import item_bonuses
 
 ROOT = Path(__file__).resolve().parents[1]
 # Zone files in the game's zone order (the zone list, the world map, quest order): map (the zone), places, roads, quests.
-ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'tirisfal', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dun-morogh', 'badlands', 'teldrassil', 'darkshore']
+ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'tirisfal', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dun-morogh', 'badlands', 'teldrassil', 'darkshore', 'moonglade']
 OUT_DATA = ROOT / 'src/generated/quest-data.json'
 OUT_XP = ROOT / 'src/generated/quest-xp.json'
 OUT_FIGHTS = ROOT / 'src/generated/quest-fights.json'
@@ -388,6 +388,11 @@ def world_links(zones, places):
             near[places[a]['z']].add(places[b]['z'])
             near[places[b]['z']].add(places[a]['z'])
             continue
+        if link.get('flight'):  # the flight master takes the hero for nothing, one way (scripts/data/classic-flight-paths.json has the flight)
+            out.append({'a': a, 'b': b, 'flight': True, 'yards': round(yards(*(world(z, places[k]['x'], places[k]['y']) for z, k in zip(ends, (a, b)))))})
+            near[places[a]['z']].add(places[b]['z'])
+            near[places[b]['z']].add(places[a]['z'])  # the way in is a spell: SKILL_OUTSIDE of the engine
+            continue
         if len({continent_of(classic, z) for z in [*ends, *(p[0] for p in link.get('way', []))]}) > 1:
             errors.append(f'link {a} - {b}: leads from one continent to another')
             continue
@@ -427,6 +432,7 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
             d['new'] = True
         if g.get('classic'):
             d['money'] = numbers[str(g['classic'])]['money'] + (coins or {}).get(k, 0)
+            d.update({f: numbers[str(g['classic'])][f] for f in ('classes', 'group') if f in numbers[str(g['classic'])]})  # who may take it; one of a group
         if g.get('quest'):
             d['quest'] = g['quest']
             own = numbers.get(str(g.get('classic')), {})
