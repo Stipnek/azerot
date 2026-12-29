@@ -53,8 +53,9 @@ try:
         pg.wait_for_timeout(1500); pg.screenshot(path=str(out / 'haven.png'))
         # the Great Bear Spirit: a talk on the spot, no fight
         lock(pg, CHAIN[1]); pg.locator('#q-take').click(); state(pg, CHAIN[1], 1); pg.wait_for_timeout(500)
-        shut(pg); node = pg.locator('#map [data-az-gk="mg_greatbear"]').first; node.click(); pg.wait_for_timeout(1500); pg.screenshot(path=str(out / 'spirit.png'))
-        if saved(pg)['q'].get(CHAIN[1]) == 1 and node.count(): node.click()
+        shut(pg); assert pg.locator('#map [data-az-gk="mg_greatbear"]').count() == 1, 'his mark is on the map'
+        # one button: he walks there and listens (a second tap on the mark would stop it, and a slow machine hit just that)
+        lock(pg, CHAIN[1]); pg.locator('#q-go').click(); pg.wait_for_timeout(1500); pg.screenshot(path=str(out / 'spirit.png'))
         state(pg, CHAIN[1], 2); lock(pg, CHAIN[1]); pg.locator('#q-turn').click(); state(pg, CHAIN[1], 3); assert not saved(pg)['items'].get('bearspirit')
         # Silva Fil'naveth: the flight to Rut'theran is free, the portal leads to Darnassus
         lock(pg, CHAIN[2]); pg.locator('#q-take').click(); state(pg, CHAIN[2], 1); money = saved(pg)['money']; lock(pg, CHAIN[2]); (pg.locator('#q-go') if pg.locator('#q-go').count() else pg.locator('#q-turn')).click()
