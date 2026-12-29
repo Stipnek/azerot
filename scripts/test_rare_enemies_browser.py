@@ -44,7 +44,7 @@ def check(p, kind, w, h, scale):
     spot = pg.evaluate("(k)=>Battle.rareSpawns.spot(k,Battle.rares[k],{},Date.now())", THUROS)
     assert mark(THUROS).evaluate('e=>[parseFloat(e.style.left),parseFloat(e.style.top)]') == DATA['rares'][THUROS]['spots'][spot]
     assert mark(THUROS).evaluate("e=>{const a=e.querySelector('.mk').getBoundingClientRect(),b=e.querySelector('.az-crw').getBoundingClientRect();return Math.hypot(a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2)<1}"), 'the face is in the middle of its ring'
-    assert mark(THUROS).locator('img').evaluate('i=>i.complete&&i.naturalWidth>0'); box = mark(THUROS).bounding_box(); assert box['width'] >= 34 and box['height'] >= 34, box; assert mark(THUROS).locator('.rare-dragon:not(.elite)').count() == 1
+    assert mark(THUROS).locator('img').evaluate('i=>i.complete&&i.naturalWidth>0'); box = mark(THUROS).bounding_box(); assert box['width'] >= 24 and box['height'] >= 24, box; assert mark(THUROS).evaluate("e=>parseFloat(getComputedStyle(e,'::before').width)") >= 34, 'a finger hits it as before'; assert mark(THUROS).locator('.rare-dragon:not(.elite)').count() == 1
     assert pg.evaluate(OVERLAPS) == [], pg.evaluate(OVERLAPS); shot('map')
     # the window
     mark(THUROS).evaluate("e=>e.scrollIntoView({block:'center',inline:'center'})"); mark(THUROS).click(); text = ' '.join(pg.locator('#jd').inner_text().split())

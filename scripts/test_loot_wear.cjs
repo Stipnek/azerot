@@ -52,7 +52,7 @@ ok('hunter: the bow shoots, the blade gives stats; rogue and warrior: damage', (
   const r = who('rogue', 'combat'); assert.equal(better(r, { mainhand: 35, offhand: 37 }, 36), 'mainhand', 'a sword of 8 for the dagger of 6: Backstab does not repay it'); assert.equal(better(r, { mainhand: 35, offhand: 37 }, 37), 'mainhand');
   assert.equal(better(who('warrior', 'arms'), { mainhand: 21, offhand: 21 }, 17), null); assert.equal(better(who('warrior', 'arms'), { mainhand: 17, offhand: 17 }, 21), 'mainhand');
 });
-ok('the arrow: up for a better thing, down for a worse one, none for the same, the doubtful, the worn, the unfit and a too high level', () => {
+ok('the arrow: up for a better thing, down for a worse one, «≈» for the doubtful, none for the same, the worn, the unfit and a too high level', () => {
   const m = (worn, bag, id, o) => fixture(worn, bag, o).mark(id);
   assert.equal(m({ mainhand: 1, offhand: 2 }, [3], 3), 'up'); assert.equal(m({ mainhand: 3, offhand: 1 }, [2], 2), 'down'); assert.equal(m({ finger1: 13, finger2: 13 }, [11], 11), 'down'); assert.equal(m({}, [1], 1), 'up');
   assert.equal(m({ finger1: 12, finger2: 12 }, [12], 12), '', 'the same ring'); assert.equal(m({ finger1: 12 }, [12], 12), 'up', 'a second one for the empty finger'); assert.equal(m({ mainhand: 1 }, [], 1), '', 'worn');
@@ -68,7 +68,7 @@ ok('the arrow stands where the thing helps in a fight: measured by the same figh
   assert.equal(m({ mainhand: 6215 }, 2024, arms), 'up', 'Espadon for the staff of +2 agility and +2 stamina: 7 points of wins'); assert.equal(fixture({ mainhand: 6215 }, [2024], arms).key(2024), 'mainhand'); assert.equal(m({ mainhand: 2024 }, 6215, arms), 'down');
   assert.equal(m({ mainhand: 1 }, 6, arms), 'up', 'a shield for the empty hand'); assert.equal(m({ mainhand: 1 }, 6, at('rogue', 'combat', 25)), '', 'not for a rogue'); assert.equal(m({ mainhand: 4 }, 6, arms), 'down', 'a shield instead of the two-hander'); assert.equal(m({ mainhand: 1 }, 5, at('warrior', 'fury', 25)), 'up', 'a second weapon');
   assert.equal(m({ mainhand: 1 }, 5, arms), '', 'no second weapon before level 20');
-  for (const o of [arms, at('mage', 'frost', 25), at('druid', 'bear', 25)]) assert.equal(m({}, 30, o), 'up', 'spirit alone: health and mana between the fights'); assert.equal(m({ finger1: 13, finger2: 13 }, 30, arms), '', '20 spirit for 9 stamina: the player decides');
+  for (const o of [arms, at('mage', 'frost', 25), at('druid', 'bear', 25)]) assert.equal(m({}, 30, o), 'up', 'spirit alone: health and mana between the fights'); assert.equal(m({ finger1: 13, finger2: 13 }, 30, arms), 'even', '20 spirit for 9 stamina: the player decides');
   assert.equal(m({}, 31, arms), '', 'intellect alone for a warrior'); assert.equal(m({}, 31, at('mage', 'frost', 25)), 'up');
   assert.equal(m({}, 10, at('warrior', 'arms', 29)), '', 'a thing of level 30 at 29'); assert.equal(m({}, 10, at('warrior', 'arms', 30)), 'up');
 });

@@ -41,4 +41,7 @@ assert.ok(n > 1000 && kinds.better && kinds.worse && kinds[''], 'things of every
   c.spec = 'bear'; c.liveBuffs = () => []; const bear = c.S.hero = { id: 'bear', cls: 'druid', level: 10, items: { 796: 1, 6147: 1, 1840: 1 }, gear: { feet: 796, waist: 6147, wrists: 1840 } }, ask = () => [796, 1839, 2123].map(id => run('gearMark')(bear, by(id)));
   run('gearMark')(bear, by(1840)); /* before the scroll another thing was asked about */ c.liveBuffs = () => [armor]; const marks = ask(); assert.deepEqual(marks, ['', '', 'down'], JSON.stringify(marks)); assert.equal(run('gearBetterKeys')(bear, by(796)).length, 0, 'the filter of the merchant: the worn boots are not better than themselves');
   c.liveBuffs = () => []; }
+// A thing that gives about as much as it takes says so (owner 2026-12-29: gloves with health for strength had no arrow, as if it were broken); the same thing has no mark.
+{ const { c, run } = now, by = id => run('gearItems').find(i => i.id === id), hero = c.S.hero = { id: 'even', cls: 'druid', level: 16, items: { 2036: 2, 2976: 1 }, gear: { hands: 2036 } }; c.spec = 'bear';
+  assert.equal(run('gearMark')(hero, by(2976)), 'even'); assert.equal(run('gearVerdict')(hero, by(2976), 'hands').even, 'больше живучести, меньше урона'); assert.equal(run('gearMark')(hero, by(2036)), ''); }
 console.log('Gear verdict: ' + n + ' comparisons, the same with and without what is remembered', JSON.stringify(kinds));

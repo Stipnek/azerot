@@ -2,57 +2,83 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),clamp=v=>Math.max(0,Math.min(1,v));
-const cfg={enabled:true,master:1,musicEnabled:true,music:.3,sfx:1,forceNight:false};
-try{const old=JSON.parse(localStorage.getItem('azeroth-ab-audio-v2')||'{}');for(const k of ['enabled','musicEnabled','forceNight'])if(typeof old[k]==='boolean')cfg[k]=old[k];for(const k of ['master','music','sfx'])if(Number.isFinite(old[k]))cfg[k]=clamp(old[k]);}catch(_){}
+/* Каналы — как в настройках звука Classic: общая громкость, эффекты, музыка, звуки окружения и «Звук в фоновом режиме». «Музыка без пауз» там — отдельная галочка (Loop Music), у нас так всегда (владелец 2026-12-29). */
+const cfg={enabled:true,master:1,musicEnabled:true,music:.3,sfx:1,ambienceEnabled:true,ambience:1,background:false,forceNight:false};
+const SWITCHES=['enabled','musicEnabled','ambienceEnabled','background'],SLIDERS=['master','music','sfx','ambience'];
 let effects=true;try{effects=JSON.parse(localStorage.getItem('azeroth-arms-hero-v1')||'{}').sound!==false;}catch(_){}
+try{const old=JSON.parse(localStorage.getItem('azeroth-ab-audio-v2')||'{}');for(const k of [...SWITCHES,'forceNight'])if(typeof old[k]==='boolean')cfg[k]=old[k];for(const k of SLIDERS)if(Number.isFinite(old[k]))cfg[k]=clamp(old[k]);
+/* раньше окружение шло вместе с эффектами: у кого своей настройки ещё нет, звучит как звучало */
+if(!('ambience' in old)){cfg.ambience=cfg.sfx;cfg.ambienceEnabled=effects;}}catch(_){}
 $('chk-snd').checked=effects;
-const names=['Legends of Azeroth','DayForest01','DayForest02','DayForest03','DayPlains01','DayPlains02','NightPlains01','NightPlains02'];
 /* Музыка и фон местности Classic (scripts/data/classic-battle-sounds.json, встраивает scripts/core_sources.py; в выпуске — отдельные файлы, грузятся, когда понадобятся).
    Музыка леса и равнин (настроения Forest и Plains) — прежние записи игры az-a1..7, те же мелодии клиента; остальная — в таблице. Место без записи в таблице не пропустит scripts/test_battle_sound_tables.cjs. Боевой музыки в Classic нет: в бою — музыка места, тише. */
-const PLACE=__AZEROT_DATA_PLACE_SOUND__,BATTLE_MUSIC=.7,AMBIENCE=.2;
+const PLACE=__AZEROT_DATA_PLACE_SOUND__,BATTLE_MUSIC=.7,FLIGHT_MUSIC=.5,AMBIENCE=.2; /* в полёте музыка тише: крылья — низкий звук, под музыкой их не слышно */
 const OWN_MUSIC={Forest:{day:[1,2,3],night:[1,2,3]},Plains:{day:[4,5],night:[6,7]}};
 const zoneNames={menu:'Выбор персонажа',entry:'Вход в мир',elwynn:'Элвиннский лес',redridge:'Красногорье',westfall:'Западный край',lochmodan:'Лок Модан',duskwood:'Сумеречный лес',stormwind:'Штормград',wetlands_route:'Болотина',hillsbrad:'Предгорья Хилсбрада',alterac:'Альтеракские горы',arathi:'Нагорье Арати',dunmorogh:'Дун Морог',stranglethorn:'Тернистая долина',tirisfal:'Тирисфальские леса',badlands:'Бесплодные земли',teldrassil:'Тельдрассил',darkshore:'Темные берега',moonglade:'Лунная поляна',deadmines:'Мёртвые копи',stockade:'Тюрьма Штормграда'};
-let mode='menu',spot='menu',inBattle=false,index=0,unlocked=false,entering=false,entryTimer=0,ctx=null,entryBus=null;
+let mode='menu',spot='menu',inBattle=false,inFlight=false,index=0,unlocked=false,entering=false,entryTimer=0,ctx=null,entryBus=null;
 const buses=new Map();
-const records=names.map((name,i)=>({a:$('az-a'+i),gain:0,frame:0,pending:false,token:0}));
-const fileAudio=id=>{const a=new Audio();a.preload='none';a.src=PLACE.files[id];return a;};
-const trackOf={};for(const [mood,m] of Object.entries(PLACE.music))[...new Set([...m.day,...m.night])].forEach((id,n)=>{trackOf[id]=records.length;names.push(mood+' '+(n+1));records.push({a:fileAudio(id),gain:0,frame:0,pending:false,token:0});});
-const ambient={}; /* фон: файл → запись, создаётся при первом звучании */
+/* Дорожка — запись 'az-aN' из страницы или номер файла клиента. names — подпись в настройках. */
+const names={'az-a0':'Legends of Azeroth'};['DayForest01','DayForest02','DayForest03','DayPlains01','DayPlains02','NightPlains01','NightPlains02'].forEach((name,i)=>{names['az-a'+(i+1)]=name;});
+for(const [mood,m] of Object.entries(PLACE.music))[...new Set([...m.day,...m.night])].forEach((id,n)=>{names[id]=mood+' '+(n+1);});
 const clockNight=()=>{const h=new Date().getHours();return h<6||h>=18;};
 const isNight=()=>cfg.forceNight||clockNight();
-const placeMusic=()=>{const z=PLACE.zones[spot],time=isNight()?'night':'day';return !z?[]:OWN_MUSIC[z.music]?OWN_MUSIC[z.music][time]:PLACE.music[z.music][time].map(id=>trackOf[id]);};
-const playlist=()=>mode==='menu'?[0]:placeMusic();
+const placeMusic=()=>{const z=PLACE.zones[spot],time=isNight()?'night':'day';return !z?[]:OWN_MUSIC[z.music]?OWN_MUSIC[z.music][time].map(i=>'az-a'+i):PLACE.music[z.music][time].map(String);};
+const playlist=()=>mode==='menu'?['az-a0']:placeMusic();
 const current=()=>playlist()[index]??null;
 let lastPlaylist=playlist().join(',');
-const allowed=()=>unlocked&&cfg.enabled&&cfg.musicEnabled&&!document.hidden;
-const musicVolume=()=>cfg.enabled&&cfg.musicEnabled?cfg.master*cfg.music*(inBattle?BATTLE_MUSIC:1):0;
-const effectVolume=()=>cfg.enabled&&effects?cfg.master*cfg.sfx:0;
+const heard=()=>!document.hidden||cfg.background; /* игра на экране или разрешён звук в фоне */
+const allowed=()=>unlocked&&cfg.enabled&&cfg.musicEnabled&&heard();
+const musicVolume=()=>cfg.enabled&&cfg.musicEnabled?cfg.master*cfg.music*(inFlight?FLIGHT_MUSIC:inBattle?BATTLE_MUSIC:1):0;
+const effectVolume=()=>cfg.enabled&&effects&&heard()?cfg.master*cfg.sfx:0;
 function save(){try{localStorage.setItem('azeroth-ab-audio-v2',JSON.stringify(cfg));}catch(_){}}
-const ambienceVolume=()=>effectVolume()*AMBIENCE;
-function levels(){records.forEach(r=>r.a.volume=clamp(r.gain*musicVolume()));Object.values(ambient).forEach(r=>r.a.volume=clamp(r.gain*ambienceVolume()));buses.forEach(b=>b.gain.value=effectVolume());if(entryBus)entryBus.gain.value=effectVolume();}
-function fade(r,to,ms,volume=musicVolume){cancelAnimationFrame(r.frame);const from=r.gain,start=performance.now();function tick(){const p=ms?clamp((performance.now()-start)/ms):1;r.gain=from+(to-from)*p;r.a.volume=clamp(r.gain*volume());if(p<1)r.frame=requestAnimationFrame(tick);else if(to===0)r.a.pause();}tick();}
-function render(){for(const k of ['enabled','musicEnabled'])$('az-'+k).checked=cfg[k];$('az-force-night').checked=cfg.forceNight;for(const k of ['master','music','sfx']){$('az-'+k).value=Math.round(cfg[k]*100);$('az-'+k+'-value').textContent=Math.round(cfg[k]*100)+'%';}
+const ambienceVolume=()=>cfg.enabled&&cfg.ambienceEnabled?cfg.master*cfg.ambience*AMBIENCE:0;
+/* Канал играет одну дорожку (live) и передаёт её следующей без паузы: PLACE.edges — где дорожка слышна (в файлах клиента до 10 секунд тишины в конце), за JOIN секунд
+   до этого конца вступает следующая или она же заново, вторым проигрывателем. Конец музыки доигрывает сам, окружение переходит плавно. */
+const JOIN=2.5,WARM=20;
+const music={live:null,decks:{},volume:musicVolume,ms:600,tail:true,next:()=>{const list=playlist();return list.join(',')!==lastPlaylist?list[0]:list[(index+1)%list.length];},step:()=>{const list=playlist().join(',');if(list!==lastPlaylist){lastPlaylist=list;index=0;}else index=(index+1)%playlist().length;}};
+const ambient={live:null,decks:{},volume:ambienceVolume,ms:JOIN*1000,tail:false,next:()=>ambientKey(),step:()=>{}};
+const channels=[music,ambient],decksOf=ch=>Object.values(ch.decks).flat();
+function newDeck(ch,key){const page=$(key),first=!(ch.decks[key]||[]).length,a=!page?new Audio():first?page:page.cloneNode();if(!page){a.preload='none';a.src=PLACE.files[key];}
+const d={a,key,gain:0,timer:0,token:0,warm:false};a.addEventListener('timeupdate',()=>join(ch,d));a.addEventListener('ended',()=>{if(ch.live===d)handOver(ch);});(ch.decks[key]=ch.decks[key]||[]).push(d);return d;}
+function deckFor(ch,key,not){const free=(ch.decks[key]||[]).filter(d=>d!==not);return free.find(d=>d.a.paused)||free[0]||newDeck(ch,key);}
+function join(ch,d){if(ch.live!==d||d.a.paused)return;const left=PLACE.edges[d.key][1]-d.a.currentTime;
+if(left<WARM&&!d.warm){d.warm=true;const key=ch.next();if(key!=null){const n=deckFor(ch,key,d);if(!n.a.readyState){n.a.preload='auto';n.a.load();}}} /* следующая качается заранее */
+if(left<=JOIN)handOver(ch);}
+function handOver(ch){ch.live.warm=false;ch.step();const key=ch===music?(allowed()?current():null):ambientKey();play(ch,key,ch.ms,true);render();}
+/* Играть дорожку key (null — тишина) с переходом за ms; next — прежняя кончается, дорожка начинается сначала. */
+function play(ch,key,ms,next){const last=ch.live,d=key==null?null:last&&last.key===key&&!next?last:deckFor(ch,key,last);ch.live=d;
+for(const x of decksOf(ch))if(x!==d){x.token++;if(!(next&&ch.tail&&x===last)&&(!x.a.paused||x.gain))fade(ch,x,0,d?ms:0);}
+if(!d)return;if(!d.a.paused){if(d.gain<1)fade(ch,d,1,ms);return;}
+const [from,to]=PLACE.edges[key];fade(ch,d,0,0);if(next||d.a.currentTime<from||d.a.currentTime>to-JOIN*2)try{d.a.currentTime=from;}catch(_){}
+const token=++d.token;Promise.resolve(d.a.play()).then(()=>{if(token===d.token&&ch.live===d){fade(ch,d,1,ms);render();}else if(ch.live!==d)fade(ch,d,0,0);}).catch(()=>{});}
+function levels(){channels.forEach(ch=>decksOf(ch).forEach(d=>d.a.volume=clamp(d.gain*ch.volume())));buses.forEach(b=>b.gain.value=effectVolume());if(entryBus)entryBus.gain.value=effectVolume();}
+/* По таймеру, а не по кадрам: у страницы в фоне кадров нет. Корень — обе дорожки перехода вместе не проседают. */
+function fade(ch,d,to,ms){clearInterval(d.timer);const from=d.gain*d.gain,start=performance.now();function tick(){const p=ms?clamp((performance.now()-start)/ms):1;d.gain=Math.sqrt(from+(to-from)*p);d.a.volume=clamp(d.gain*ch.volume());if(p>=1){clearInterval(d.timer);if(to===0)d.a.pause();}}d.timer=setInterval(tick,30);tick();}
+function render(){for(const k of SWITCHES)$('az-'+k).checked=cfg[k];$('az-force-night').checked=cfg.forceNight;for(const k of SLIDERS){$('az-'+k).value=Math.round(cfg[k]*100);$('az-'+k+'-value').textContent=Math.round(cfg[k]*100)+'%';}
 const now=new Date(),time=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
 $('az-time-status').textContent=(cfg.forceNight?'Тест: принудительно ночь':'Авто: '+(clockNight()?'ночь':'день'))+' · время устройства '+time;
-const key=current();let text=(zoneNames[mode]||mode)+(key===null?'':' · '+names[key]);if(!cfg.enabled)text+=' · звук выключен';else if(!cfg.musicEnabled)text+=' · музыка выключена';$('az-status').textContent=text;}
-function ambience(ms){const z=[spot,mode].map(k=>PLACE.zones[k]).find(p=>p&&p.day),id=z&&unlocked&&!document.hidden&&effectVolume()>0?z[isNight()?'night':'day']:null;
-if(id&&!ambient[id]){ambient[id]={a:fileAudio(id),gain:0,frame:0};ambient[id].a.loop=true;}
-for(const [key,r] of Object.entries(ambient)){const on=key===String(id);if(on===!!r.on)continue;r.on=on;if(on)Promise.resolve(r.a.play()).catch(()=>{r.on=false;});fade(r,on?1:0,ms,ambienceVolume);}}
-function sync(ms=900){ambience(ms);const w=allowed()?current():null;records.forEach((r,i)=>{if(i===w){if(r.a.paused&&!r.pending){r.pending=true;const token=++r.token;fade(r,0,0);Promise.resolve(r.a.play()).then(()=>{r.pending=false;if(token!==r.token||!allowed()||current()!==i){fade(r,0,0);return;}fade(r,1,ms);render();}).catch(()=>{r.pending=false;});}else if(!r.a.paused)fade(r,1,ms);}else{r.token++;if(!r.a.paused||r.gain)fade(r,0,allowed()?ms:0);}});levels();render();}
+const key=current();let text=(zoneNames[mode]||mode)+(key==null?'':' · '+names[key]);if(!cfg.enabled)text+=' · звук выключен';else if(!cfg.musicEnabled)text+=' · музыка выключена';$('az-status').textContent=text;}
+function ambientKey(){const z=[spot,mode].map(k=>PLACE.zones[k]).find(p=>p&&p.day);return z&&unlocked&&heard()&&ambienceVolume()>0?String(z[isNight()?'night':'day']):null;}
+function ambience(ms){play(ambient,ambientKey(),ms);}
+function sync(ms=900){ambience(ms);play(music,allowed()?current():null,ms);levels();render();}
 function checkClock(){const next=playlist().join(',');if(next!==lastPlaylist){lastPlaylist=next;index=0;sync(1200);}else{ambience(1200);render();}}
 /* room — комната подземелья: своя музыка, если она есть у этой части здания в клиенте (WMO в build_classic_battle_sounds.py); 'spirit' — музыка духа (STATE там же), фон остаётся от зоны */
 function world(z,room){z=z||'elwynn';const at=room&&PLACE.zones[room]?room:z;if(spot===at&&mode===z&&!entering){checkClock();return;}mode=z;spot=at;entering=false;index=0;lastPlaylist=playlist().join(',');sync(1000);}
-function menu(){clearTimeout(entryTimer);entering=false;$('az-entry').hidden=true;if(mode!=='menu'){mode=spot='menu';index=0;lastPlaylist='0';sync(900);}else render();}
+function menu(){clearTimeout(entryTimer);entering=false;$('az-entry').hidden=true;if(mode!=='menu'){mode=spot='menu';index=0;lastPlaylist='az-a0';sync(900);}else render();}
 function entryEffect(){if(!effectVolume())return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!ctx){ctx=new AC();entryBus=ctx.createGain();entryBus.connect(ctx.destination);}if(ctx.state==='suspended')ctx.resume().catch(()=>{});entryBus.gain.value=effectVolume();const t=ctx.currentTime+.01;[[130,0,.9,.18,45],[260,0,.4,.07,90],[440,.08,1.1,.05,440],[660,.12,1.15,.035,660],[880,.16,.9,.02,880]].forEach(([f,at,len,vol,end])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(f,t+at);o.frequency.exponentialRampToValueAtTime(end,t+at+len);g.gain.setValueAtTime(.0001,t+at);g.gain.exponentialRampToValueAtTime(vol,t+at+.015);g.gain.exponentialRampToValueAtTime(.0001,t+at+len);o.connect(g);g.connect(entryBus);o.start(t+at);o.stop(t+at+len+.02);o.onended=()=>{o.disconnect();g.disconnect();};});}catch(_){}}
 function enter(z,done){if(entering)return;unlocked=true;entering=true;mode=spot='entry';index=0;lastPlaylist='';$('az-entry-zone').textContent=zoneNames[z]||z;$('az-entry').hidden=false;sync(1200);entryEffect();entryTimer=setTimeout(()=>{$('az-entry').hidden=true;try{done();}finally{if(entering)world(z);}},1500/Math.max(1,window.AZEROT_TEST_SPEED||1));}
 function battle(on){if(inBattle===!!on)return;inBattle=!!on;levels();}
-window.AzerothAudio=Object.freeze({menu,world,battle,enter,isEntering:()=>entering,effectsOutput(c){if(!buses.has(c)){const b=c.createGain();b.gain.value=effectVolume();b.connect(c.destination);buses.set(c,b);}return buses.get(c);}});
-for(const k of ['enabled','musicEnabled'])$('az-'+k).addEventListener('change',function(){cfg[k]=this.checked;unlocked=true;save();sync(200);});
-for(const k of ['master','music','sfx'])$('az-'+k).addEventListener('input',function(){cfg[k]=clamp(Number(this.value)/100);save();levels();ambience(200);render();});
+/* Полёт на грифоне (308): музыка тише, пока слышны крылья. */
+function flight(on){if(inFlight===!!on)return;inFlight=!!on;levels();}
+/* Звук эффектов мог остановить телефон (звонок, другое приложение — «interrupted» в Safari): касание и возврат в игру будят его. */
+function wake(){[ctx,...buses.keys()].forEach(c=>{if(c&&c.state!=='running'&&c.state!=='closed')Promise.resolve(c.resume()).catch(()=>{});});}
+window.AzerothAudio=Object.freeze({menu,world,battle,flight,heard,enter,isEntering:()=>entering,effectsOutput(c){if(!buses.has(c)){const b=c.createGain();b.gain.value=effectVolume();b.connect(c.destination);buses.set(c,b);}return buses.get(c);}});
+for(const k of SWITCHES)$('az-'+k).addEventListener('change',function(){cfg[k]=this.checked;unlocked=true;save();sync(200);});
+for(const k of SLIDERS)$('az-'+k).addEventListener('input',function(){cfg[k]=clamp(Number(this.value)/100);save();levels();ambience(200);render();});
 $('az-force-night').addEventListener('change',function(){cfg.forceNight=this.checked;save();checkClock();});
-$('chk-snd').addEventListener('change',function(){effects=this.checked;levels();ambience(200);render();});
-function unlock(e){if(e.type==='keydown'&&(e.ctrlKey||e.metaKey||e.altKey||['Tab','Escape','Shift','Control','Meta','Alt'].includes(e.key)))return;if(e.target.closest&&e.target.closest('#az-settings'))return;const first=!unlocked;unlocked=true;if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{});checkClock();const w=current();if(first||(w!==null&&records[w].a.paused))sync(500);}
+$('chk-snd').addEventListener('change',function(){effects=this.checked;save();levels();render();});
+function unlock(e){if(e.type==='keydown'&&(e.ctrlKey||e.metaKey||e.altKey||['Tab','Escape','Shift','Control','Meta','Alt'].includes(e.key)))return;if(e.target.closest&&e.target.closest('#az-settings'))return;const first=!unlocked;unlocked=true;wake();checkClock();if(first||!music.live||music.live.a.paused)sync(500);}
 document.addEventListener('pointerdown',unlock,{passive:true});document.addEventListener('keydown',unlock);
-document.addEventListener('visibilitychange',()=>{checkClock();sync(document.hidden?0:650);});window.addEventListener('focus',checkClock);window.addEventListener('pagehide',()=>{records.forEach(r=>fade(r,0,0));Object.values(ambient).forEach(r=>{r.on=false;fade(r,0,0,ambienceVolume);});});window.addEventListener('pageshow',()=>{checkClock();if(unlocked)sync(500);});setInterval(checkClock,10000);
-records.forEach((r,i)=>r.a.addEventListener('ended',()=>{checkClock();if(current()!==i)return;const list=playlist();index=(index+1)%list.length;try{records[current()].a.currentTime=0;}catch(_){}sync(800);}));levels();render();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();checkClock();sync(document.hidden?0:650);});window.addEventListener('focus',checkClock);window.addEventListener('pagehide',()=>channels.forEach(ch=>play(ch,null,0)));window.addEventListener('pageshow',()=>{checkClock();if(unlocked)sync(500);});setInterval(checkClock,10000);
+levels();render();
 })();

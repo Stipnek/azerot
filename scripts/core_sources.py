@@ -95,7 +95,9 @@ def place_sounds(root):
     music = {mood: {time: [f for f in m[time] if f in m['files']] for time in ('day', 'night')} for mood, m in table['music'].items() if m['files']}
     files = sound_files(root, 'ambience', {z[time] for z in zones.values() for time in ('day', 'night') if time in z})
     files.update(sound_files(root, 'music', {f for m in music.values() for ids in m.values() for f in ids}))
-    return json.dumps({'zones': zones, 'music': music, 'files': files}, separators=(',', ':')).encode()
+    edges = json.loads((Path(root) / 'scripts/data/sound-edges.json').read_text(encoding='utf-8'))  # where a track is heard: scripts/build_track_edges.py
+    edges = {k: v for k, v in edges.items() if k.startswith('az-') or int(k) in files}
+    return json.dumps({'zones': zones, 'music': music, 'edges': edges, 'files': files}, separators=(',', ':')).encode()
 
 # Pictures of the dungeon rooms behind the battle (script-06/240): src/assets/rooms/<ENCOUNTERS key>-{phone,pc}.webp, renders of the client's 3D model
 # of the room (docs/evidence/dungeon-render-2026-12-24/README.md, final.py), not darkened: the style does that.
@@ -137,7 +139,7 @@ def inline_data(data, root):
 
 def inline_core(data, root):
     data = inline_data(data, root)
-    modules = {MARKER: 'ability-progression.js', b'__AZEROT_CORE_TALENTS__': 'talents.js', b'__AZEROT_CORE_WORLD_MAPS__': 'world-maps.js', b'__AZEROT_CORE_ENEMIES__': 'enemies.js', b'__AZEROT_CORE_CLASSIC_STATS__': 'classic-stats.js', b'__AZEROT_CORE_SPELL_FX__': 'spell-fx.js', b'__AZEROT_CORE_RECOVERY__': 'recovery.js', b'__AZEROT_CORE_REST__': 'rest.js', b'__AZEROT_CORE_HEARTH__': 'hearth.js', b'__AZEROT_CORE_ITEM_BONUSES__': 'item-bonuses.js', b'__AZEROT_CORE_RARE_SPAWNS__': 'rare-spawns.js', b'__AZEROT_CORE_SPIRIT__': 'spirit.js', b'__AZEROT_CORE_FLIGHTS__': 'flights.js', b'__AZEROT_CORE_AUCTION__': 'auction.js', b'__AZEROT_CORE_MAIL__': 'mail.js', b'__AZEROT_CORE_SUMMON__': 'summon.js', b'__AZEROT_CORE_MOTION__': 'motion.js', b'__AZEROT_CORE_DUNGEON_RUN__': 'dungeon-run.js', b'__AZEROT_CORE_QUEST_FOES__': 'quest-foes.js'}
+    modules = {MARKER: 'ability-progression.js', b'__AZEROT_CORE_TALENTS__': 'talents.js', b'__AZEROT_CORE_WORLD_MAPS__': 'world-maps.js', b'__AZEROT_CORE_ENEMIES__': 'enemies.js', b'__AZEROT_CORE_CLASSIC_STATS__': 'classic-stats.js', b'__AZEROT_CORE_SPELL_FX__': 'spell-fx.js', b'__AZEROT_CORE_RECOVERY__': 'recovery.js', b'__AZEROT_CORE_REST__': 'rest.js', b'__AZEROT_CORE_HEARTH__': 'hearth.js', b'__AZEROT_CORE_ITEM_BONUSES__': 'item-bonuses.js', b'__AZEROT_CORE_RARE_SPAWNS__': 'rare-spawns.js', b'__AZEROT_CORE_SPIRIT__': 'spirit.js', b'__AZEROT_CORE_FLIGHTS__': 'flights.js', b'__AZEROT_CORE_TRAVEL__': 'travel.js', b'__AZEROT_CORE_AUCTION__': 'auction.js', b'__AZEROT_CORE_MAIL__': 'mail.js', b'__AZEROT_CORE_SUMMON__': 'summon.js', b'__AZEROT_CORE_MOTION__': 'motion.js', b'__AZEROT_CORE_DUNGEON_RUN__': 'dungeon-run.js', b'__AZEROT_CORE_QUEST_FOES__': 'quest-foes.js'}
     for marker, filename in modules.items():
         if marker not in data:
             continue

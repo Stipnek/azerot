@@ -353,6 +353,8 @@
   /* Сколько для боя стоит доля каждой силы и во сколько раз рост должен быть больше потерь (или потери больше роста), чтобы стояла стрелка. Подобрано по
      одинаковым боям всех классов с разными вещами (scripts/sim_gear_verdict.cjs, docs/evidence/gear-verdict-2026-12-26). rest бой не видит: вес — наше решение. */
   const FORCE_WORTH = { life: .8, hp: .2, damage: 1, power: 2, mana: .6, side: .15, block: .5, ward: .5, rest: .1 }, GEAR_SURE = 1.5;
+  /* Чего больше и чего меньше у спорной вещи (gearVerdict, even): силы одного смысла — вместе. */
+  const FORCE_WORDS = { life: 'живучести', hp: 'живучести', damage: 'урона', power: 'силы заклинаний', side: 'урона оружием', mana: 'маны', block: 'блока', ward: 'сопротивлений', rest: 'восстановления' };
   let gearTrials = { of: '', now: null, by: new Map() };
   /* Рост и потери всех сил складываются со своим весом. 'better' — рост больше потерь в GEAR_SURE раз, 'worse' — наоборот, '' — спорно или вещь ничего не
      меняет, пустая ячейка тоже не в счёт. gain — рост без потерь; keep — вещь хоть что-то прибавит или ляжет в пустую ячейку. Вещи нет в сумке (товар
@@ -366,16 +368,21 @@
     if (gearTrials.by.has(id)) return gearTrials.by.get(id);
     const trial = { items: items, gear: Object.assign({}, own), cls: hero.cls, level: classicHeroLevel(hero) }, out = { is: '', gain: 0, keep: false };
     if (equipGear(trial, item, key)) {
-      const now = gearTrials.now, then = force(trial.gear); let up = 0, down = 0;
-      Object.keys(now).forEach(function (k) { const d = FORCE_WORTH[k] * (then[k] - now[k]) / (now[k] || then[k] || 1); if (d > 1e-9) up += d; else if (d < -1e-9) down -= d; });
+      const now = gearTrials.now, then = force(trial.gear); let up = 0, down = 0; const sum = {};
+      Object.keys(now).forEach(function (k) { const d = FORCE_WORTH[k] * (then[k] - now[k]) / (now[k] || then[k] || 1); if (d > 1e-9) up += d; else if (d < -1e-9) down -= d; else return; sum[FORCE_WORDS[k]] = (sum[FORCE_WORDS[k]] || 0) + d; });
       if (own && own.mainhand && !trial.gear.mainhand) down += 1; /* вещь левой руки сняла двуручное: правая рука пуста */
       out.gain = up - down; out.keep = up > 0 || gearKeyFree(hero, key);
       out.is = up > GEAR_SURE * down ? 'better' : down > GEAR_SURE * up ? 'worse' : '';
+      /* Спорная: и лучше, и хуже примерно поровну — знак «≈» и слова, в чём (владелец 2026-12-29: «нет стрелок вообще»). */
+      if (!out.is && up && down) {
+        const words = Object.keys(sum).sort(function (a, b) { return sum[b] - sum[a]; }), more = words[0], less = words[words.length - 1];
+        if (sum[more] > 0 && sum[less] < 0) out.even = 'больше ' + more + ', меньше ' + less;
+      }
       /* Заклинателю урон оружия силы не даёт, но если больше ничего не меняется, оружие с большим уроном лучше (владелец 2026-12-27: «посох лучше, но нет стрелочки»). Облику зверя оно не даёт ничего. */
       if (!up && !down && key === 'mainhand' && !gearTrials.form) { const d = itemDps(item) - itemDps(gearItemIn(hero, key) || {}); if (Math.abs(d) > .05) { out.is = d > 0 ? 'better' : 'worse'; out.keep = out.keep || d > 0; out.gain = d / 1e4; } }
       /* Танк (кроме друида) дерётся со щитом: вещь, которая его снимет или закроет ему руку, не «лучше», как бы ни вырос урон (владелец 2026-12-27). */
       const held = gearItemIn(hero, 'offhand'), main = gearItemIn(hero, 'mainhand'), unshields = held && held.shield && !item.shield && trial.gear.offhand !== own.offhand || item.twoHand && main && !main.twoHand;
-      if (out.is === 'better' && unshields && hero.cls !== 'druid' && B.CLASSES[hero.cls].specs[specKey('me')].role === 'tank') out.is = '';
+      if ((out.is === 'better' || out.even) && unshields && hero.cls !== 'druid' && B.CLASSES[hero.cls].specs[specKey('me')].role === 'tank') { out.is = ''; delete out.even; }
     }
     gearTrials.by.set(id, out); return out;
   }
@@ -398,15 +405,16 @@
     return keys.filter(function (key) { if (key === 'offhand' && two && keys.length > 1) return false; const v = gearVerdict(hero, item, key); return v.is === 'better' || !!unsure && v.keep; });
   }
   /* Стрелка на вещи везде, где она видна (владелец 2026-12-26: «не только у торговцев, а везде… хуже — красная вниз, лучше — зелёная вверх»): 'up' — лучше
-     надетой хоть в одной ячейке, 'down' — в каждой хуже. Без стрелки: надетая, такая же, спорная, бесполезная, чужого класса и не по уровню. */
+     надетой хоть в одной ячейке, 'down' — в каждой хуже, 'even' (≈) — хоть в одной спорная. Без знака: надетая, такая же, бесполезная, чужого класса и не по уровню. */
   function gearMark(hero, item) {
     if (!hero || !item || !item.slot || gearWornKeys(hero, item).length && bagItemCount(hero, item) < 1 || !canEquipQuestGear(hero, item) || (item.requiredLevel || 0) > classicHeroLevel(hero)) return '';
     if (gearBetterKeys(hero, item).length) return 'up';
     const keys = gearEquipKeys(hero, item);
-    return keys.length && keys.every(function (key) { return gearVerdict(hero, item, key).is === 'worse'; }) ? 'down' : '';
+    if (keys.length && keys.every(function (key) { return gearVerdict(hero, item, key).is === 'worse'; })) return 'down';
+    return keys.some(function (key) { return gearVerdict(hero, item, key).even; }) ? 'even' : '';
   }
-  const GEAR_MARK = { up: ', лучше надетого', down: ', хуже надетого' }; /* для подписи кнопки */
-  function gearMarkHtml(mark) { return mark ? '<i class="ui-cmp ' + mark + '" aria-hidden="true">' + (mark === 'up' ? '▲' : '▼') + '</i>' : ''; }
+  const GEAR_MARK = { up: ', лучше надетого', down: ', хуже надетого', even: ', примерно как надетое' }; /* для подписи кнопки */
+  function gearMarkHtml(mark) { return mark ? '<i class="ui-cmp ' + mark + '" aria-hidden="true">' + (mark === 'up' ? '▲' : mark === 'down' ? '▼' : '≈') + '</i>' : ''; }
   /* Ячейка для кнопки «Надеть» у добычи: из тех, где вещь лучше, пустая, а если пустой нет — с худшей вещью (оружие — по урону в секунду, остальное — где
      прирост больше). Где надевание сняло бы ещё и вещь другой руки (двуручное — щит или левое оружие, левая рука — двуручное), кнопки нет: это игрок
      решает в карточке вещи. */

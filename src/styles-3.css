@@ -10,8 +10,8 @@
  body.navon .w-head .vit-head img{width:16px;height:16px}
  body.navon .w-head .xpbar span{font-size:11px;line-height:14px}
  body.navon #map :is(.town,.inn){font-size:15px}
- body.navon #map .qn{width:28px;font-size:10px;padding:1px}
- body.navon #map .qn .mk{width:24px;height:24px;font-size:15px;line-height:1}
+ body.navon #map .qn{width:20px;font-size:10px;padding:1px}
+ body.navon #map .qn .mk{width:17px;height:17px;font-size:15px;line-height:1}
  body.navon #map .wmb{top:4px;right:4px}
  body.navon #map .zgo{position:absolute;left:50%;bottom:5px;max-width:95%;white-space:normal;z-index:8}
  body.navon .bnav{top:auto;bottom:0;height:calc(46px + env(safe-area-inset-bottom));box-sizing:border-box;padding:4px 54px max(4px,env(safe-area-inset-bottom));gap:6px;align-items:stretch}

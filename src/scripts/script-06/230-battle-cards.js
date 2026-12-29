@@ -220,8 +220,9 @@
   });
   $('logbtn').addEventListener('click', function () { logOpen(!$('log').classList.contains('open')); });
   $('log').addEventListener('click', function () { logOpen(false); });
-  /* Журнал в итогах открывается с конца: там видно, от чего бой проигран. */
-  $('result').addEventListener('toggle', function (ev) { const d = ev.target, box = d.open && d.matches('[data-log]') && d.querySelector('.res-log'); if (box) { box.scrollTop = box.scrollHeight; d.scrollIntoView({ block: 'nearest' }); } }, true);
+  $('result').addEventListener('click', function (ev) { const b = ev.target.closest('[data-fight-more]'); if (b) fightSheet(b.dataset.fightMore, b); });
+  $('fightsheet').addEventListener('click', function (ev) { if (ev.target.id === 'fightsheet' || ev.target.closest('#fightsheetclose')) fightSheetClose(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('fightsheet').hidden) { ev.preventDefault(); fightSheetClose(); } });
 
   $('pause').addEventListener('click', function () {
     if (!st || st.over) return;
@@ -249,8 +250,8 @@
     const box = row.nextElementSibling; if (!box || !box.classList.contains('bd')) return;
     const open = box.hidden; box.hidden = !open; row.setAttribute('aria-expanded', String(open));
   }
-  $('result').addEventListener('click', function (ev) { const t = ev.target.closest('[data-bdtab]'); if (t && $('az-sum')) { bdTab = t.dataset.bdtab; MOTION.patch($('az-sum'), bdMeterHtml(), '.mrow'); return; } const r = ev.target.closest('.mrow[data-bd]'); if (r) toggleBd(r); });
-  $('result').addEventListener('keydown', function (ev) { if (ev.key !== 'Enter' && ev.key !== ' ') return; const r = ev.target.closest('.mrow[data-bd]'); if (r) { ev.preventDefault(); toggleBd(r); } });
+  $('fightsheet').addEventListener('click', function (ev) { const t = ev.target.closest('[data-bdtab]'); if (t && $('az-sum')) { bdTab = t.dataset.bdtab; MOTION.patch($('az-sum'), bdMeterHtml(), '.mrow'); return; } const r = ev.target.closest('.mrow[data-bd]'); if (r) toggleBd(r); });
+  $('fightsheet').addEventListener('keydown', function (ev) { if (ev.key !== 'Enter' && ev.key !== ' ') return; const r = ev.target.closest('.mrow[data-bd]'); if (r) { ev.preventDefault(); toggleBd(r); } });
   $('skillbar').addEventListener('click', function (ev) { if (ev.target.closest('#pull') && st && !st.over) doPull(); });
   $('skillbar').addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('#pull') && st && !st.over) { ev.preventDefault(); doPull(); } });
   $('quit').addEventListener('click', function () { if (st && st.test && !st.over) { st.over = true; st.result = 'test'; log0Stop(); finish(); } else toPrep(); });

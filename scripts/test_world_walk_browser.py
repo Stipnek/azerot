@@ -12,7 +12,7 @@ ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_ro
 out = Path('test-results/world-walk'); out.mkdir(parents=True, exist_ok=True)
 def hero(zone, at):
     return {'id': 'ww-1', 'name': 'Странник', 'race': 'human', 'cls': 'warrior', 'level': 24, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {'me': 'arms'},
-            'items': {}, 'gear': {}, 'money': 0, 'q': {}, 'zone': zone, 'at': at, 'intro': {z: 1 for z in ZONES}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
+            'items': {}, 'gear': {}, 'money': 0, 'q': {}, 'zone': zone, 'at': at, 'intro': {z: 1 for z in ZONES}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}, 'hearth': {'home': 'goldshire', 'used': 9e12}}  # the stone is not ready: here the hero walks (the fastest way: test_best_way_browser)
 SAVED = "()=>{const d=JSON.parse(localStorage.getItem('%s'));const c=d.chars.find(c=>c.id===d.cur);return [c.zone,c.at]}" % KEY
 STATE = """()=>{const m=document.querySelector('#me'),w=document.querySelector('#wmsheet.walking #wm-me'),e=w||m;if(!e)return null;const p=e.parentElement.getBoundingClientRect(),r=e.getBoundingClientRect();
  return {on:w?'world':document.querySelector('#map').dataset.zone,x:(r.left+r.width/2-p.left)/p.width*100,y:(r.top+r.height/2-p.top)/p.height*100,walk:!!document.querySelector('#mapui .wcap, #wm-cap')}}"""

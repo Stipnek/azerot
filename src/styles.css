@@ -4,7 +4,7 @@
   --ink: #efe3c6; --muted: #a8977a; --gold: #d9b25c; --on-gold: #17130e;
   --hp: #35a835; --hp-track: #3a2b1d; --bad: #e8604d; --good: #72cf76; --yell: #f0a142; --hostile: #e8604d;
   --c-warrior: #c69b6d; --c-paladin: #f48cba; --c-priest: #f2efe8; --c-druid: #ff7c0a; --c-mage: #3fc7eb; --c-hunter: #aad372; --c-warlock: #9a9bf0;
-  --coin-g: #ffd75e; --coin-s: #cfcfcf; --coin-c: #e8914f; --lv-red: #ff5246; --lv-orange: #ff8a1f; --lv-yellow: #f0cf2e; --lv-green: #58d462; --lv-grey: #a3a3a3;
+  --coin-g: #ffd75e; --coin-s: #cfcfcf; --coin-c: #e8914f; --lv-red: #ff5246; --lv-orange: #ff8a1f; --lv-yellow: #f0cf2e; --lv-green: #58d462; --lv-grey: #a3a3a3; --quest-class: #ff7a1a;
   color-scheme: dark;
 }
 :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -49,6 +49,7 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); ou
 .box .box, .ui-panel .box { border: 0; background: none; }
 .ui-card { position: relative; border-width: 4px; border-image: var(--ui-panel) 48 / 11px / 2px round; border-radius: 4px; background: var(--ui-well); cursor: pointer; }
 .ui-card.ui-rare { border: 2px solid var(--rc, var(--line)); border-image: none; }
+.ui-card.cls { color: var(--quest-class); box-shadow: inset 3px 0 var(--quest-class); } /* классовое задание (владелец 2026-12-29) */
 .ui-card:is([aria-pressed="true"], [aria-checked="true"], [aria-current], .sel, .az-spec-picked, .az-book-new) { border-image: var(--ui-select) 18 / 6px; background: linear-gradient(#493810, #271c0a); }
 .ui-card:disabled { cursor: default; opacity: .6; }
 /* .ui-title — табличка с названием на верхней рамке окна; .ui-line — узор между частями окна; .ui-slot — ячейка вещи (.empty — пустая);
@@ -64,7 +65,7 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); ou
 .ui-slot > .az-skill-icon { width: 100%; height: 100%; min-width: 0; border-radius: 0; box-shadow: none; } /* умение в ячейке — во всю ячейку, как вещь */
 .ui-slot > small { position: absolute; right: 2px; bottom: 2px; z-index: 1; font: 700 13px/1 var(--ui-text); text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
 /* Стрелка на вещи: лучше надетой — зелёная вверх, хуже — красная вниз (gearMark, script-06/020). */
-.ui-cmp { color: #1eff00; font: 700 13px/1 var(--ui-text); font-style: normal; text-shadow: 0 0 2px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; } .ui-cmp.down { color: #ff5a4a; }
+.ui-cmp { color: #1eff00; font: 700 13px/1 var(--ui-text); font-style: normal; text-shadow: 0 0 2px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; } .ui-cmp.down { color: #ff5a4a; } .ui-cmp.even { color: #ffd100; font-size: 20px; line-height: .8; }
 :is(.ui-slot, .az-mf-slot, .az-cb-slot) > .ui-cmp { position: absolute; left: 1px; bottom: 1px; z-index: 1; pointer-events: none; } .ui-slot > .ui-cmp { font-size: 20px; }
 .ui-items { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 2px; } .ui-items .ui-name > b { font-size: 14.5px; } .ui-items .ui-name > small { font-size: 12.5px; }
 .ui-item-row { position: relative; display: flex; align-items: stretch; gap: 5px; min-height: 44px; list-style: none; cursor: pointer; } .ui-item-row::-webkit-details-marker { display: none; }
@@ -347,8 +348,8 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .logbox { display: none; position: absolute; z-index: 9; box-sizing: border-box; left: 1.4cqw; top: calc(10.5 * var(--u)); width: max(calc(31 * var(--u)), min(31cqw, 380px)); height: max(calc(16 * var(--u)), min(16cqw, 220px)); padding: 0 calc(.7 * var(--u)) 3px; font-size: max(12px, calc(1.2 * var(--u))); line-height: 1.3; cursor: pointer; }
 .logbox.open { display: block; }
 .fightlog { overflow-y: auto; overscroll-behavior: contain; }
-.res-log { overflow-wrap: anywhere; max-height: 46vh; margin: 6px 0 2px; padding: 2px 6px; text-align: left; font-size: 14px; line-height: 1.35; user-select: text; -webkit-user-select: text; }
-.fightlog p, .res-body .fightlog p { margin: 0; } .fightlog time { color: #a89a7c; font-variant-numeric: tabular-nums; }
+.res-log { overflow-wrap: anywhere; padding: 2px 6px; text-align: left; font-size: 15px; line-height: 1.4; user-select: text; -webkit-user-select: text; }
+.fightlog p { margin: 0; } .fightlog time { color: #a89a7c; font-variant-numeric: tabular-nums; }
 .fightlog .h { color: #f3e9d0; } .fightlog .e { color: #ff8b7a; } .fightlog .heal { color: #7dff8b; } .fightlog .yell { color: #ffb23d; font-weight: 700; } .fightlog .bad { color: #ff8b7a; } .fightlog .good { color: #7dff8b; } .fightlog .skill { color: #e6c46a; } .fightlog .say { color: #9fd0ff; font-style: italic; }
 .skillbar { position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); bottom: calc(1.4 * var(--u)); display: flex; align-items: flex-end; }
 .skillbar .who { align-self: center; font-size: calc(1.4 * var(--u)); background: rgba(20,14,8,.72); border-radius: calc(.5 * var(--u)); padding: calc(.3 * var(--u)) calc(.8 * var(--u)); white-space: nowrap; margin-right: calc(.3 * var(--u)); }
@@ -357,7 +358,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .ab .cdn { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: calc(2.2 * var(--u)); color: #fff; text-shadow: 0 1px 2px #000; }
 .ab.used { border-color: #ffd75e; box-shadow: 0 0 calc(1.4 * var(--u)) #ffd75e; }
 
-/* Итоги боя (resultShow, script-06/210): окно стоит, прокручивается список добычи, а в раскрытой статистике или журнале — они сами (владелец 2026-12-29);
+/* Итоги боя (resultShow, script-06/210): окно стоит, прокручивается список добычи (владелец 2026-12-29), статистика и журнал — в своём окне;
    вся середина — только на совсем низком экране. Кнопки всегда внизу, главная — последняя. */
 .res { position: absolute; z-index: 14; left: 50%; top: calc(50% + 14px + env(safe-area-inset-top, 0px) / 2); transform: translate(-50%, -50%); width: min(100% - 12px, 460px); max-height: calc(100% - 42px - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; padding: 14px 2px 2px; font-size: 15px; line-height: 1.35; text-align: center; }
 #stage:has(> #result:not([hidden]))::after { content: ''; position: absolute; inset: 0; z-index: 13; background: #000a; pointer-events: none; }
@@ -367,7 +368,10 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .res [role="alert"] { color: var(--bad); }
 .res-body .ui-item { text-align: left; }
 .res-body > * { flex: none; } .res-body > .az-loot-receipt { flex: 0 1 auto; min-height: 100px; display: flex; flex-direction: column; } .res-body > .az-loot-receipt > * { flex: none; } .res-body > .az-loot-receipt > .ui-items { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.res-more { display: flex; flex-wrap: wrap; gap: 8px 6px; margin-top: 10px; } .res-more > .res-sum { flex: 1 1 40%; min-width: 0; } .res-more > .res-sum[open] { flex-basis: 100%; } .res-body > .res-more:has([open]) { flex: 0 1 auto; min-height: 130px; overflow-y: auto; overscroll-behavior: contain; } /* две кнопки в ряд, раскрытое — во всю ширину */ .res-sum > *, .ui-item > * { box-sizing: border-box; } .res-sum > summary { display: grid; place-items: center; list-style: none; } .res-sum > summary::-webkit-details-marker { display: none; }
+.res-more { display: flex; flex-wrap: wrap; gap: 8px 6px; margin-top: 10px; } .res-more > .btn { flex: 1 1 40%; min-width: 0; } .ui-item > * { box-sizing: border-box; }
+/* Статистика и журнал боя (fightSheet, script-06/210): почти весь экран, прокручивается только текст, крестик на месте. */
+#fightsheet { align-items: center; background: #000a; } #fightsheet .qs-in { display: flex; flex-direction: column; gap: 6px; width: calc(100% - 20px); max-width: 620px; height: calc(86dvh - env(safe-area-inset-top, 0px)); max-height: none; overflow: visible; padding: 8px 8px 6px; }
+#fightsheet h3 { flex: none; margin: 4px 44px 4px 8px; font-size: 22px; } #fightsheet-body { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; outline: none; }
 .res > .btns { flex: none; display: flex; flex-wrap: wrap; gap: 8px 6px; padding: 8px 2px 0; } .res .btn, .res .go { min-height: 48px; font-size: 16px; } /* все кнопки итогов одного размера (владелец 2026-12-25) */
 .res .btns > button { flex: 1 1 40%; } .res .btns > :is(.go, #rdetour) { flex-basis: 100%; } .res #rexit { order: 1; } .res #rdetour { order: 2; } .res .btns > .go { order: 3; }
 .mrow { position: relative; height: 26px; margin: 0 4px 9px; cursor: pointer; }
@@ -446,12 +450,16 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .mzb button{width: 44px}
 
 .wskip{margin-left: 8px;pointer-events: auto} /* «Остановиться» (подпись .wcap сама нажатия не ловит) */
-.map svg:not(.ui-sign, .line-ic) { position: absolute; inset: 0; width: 100%; height: 100%; }
-.qn { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px; background: none; border: 0; cursor: pointer; padding: 2px; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; font-size: 11.5px; font-weight: 700; width: 34px; text-align: center; line-height: 1.1; }
-.qn .mk { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 700; background: #2b2216; border: 2px solid #ffd75e; text-shadow: none; }
-.qn .mk { border-color: #ff9a1f; color: #ff9a1f; }
+.map svg:not(.ui-sign, .line-ic, .q-sign) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.qn { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px; background: none; border: 0; cursor: pointer; padding: 2px; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; font-size: 11.5px; font-weight: 700; width: 24px; text-align: center; line-height: 1.1; } /* значки карты — 0,7 прежних, кроме героя (владелец 2026-12-29: «очень много») */
+.qn::before, .az-gather::before { content: ""; position: absolute; inset: -7px; } /* палец попадает как раньше */
+.qn .mk { width: 21px; height: 21px; display: grid; place-items: center; font-size: 17px; font-weight: 700; color: var(--lv); position: relative; text-shadow: none; }
+.qn .mk { box-sizing: border-box; border: 1px solid #d0a85a; border-radius: 50%; background: #1c150c; box-shadow: 0 1px 3px #000; } /* тот же кружок, что у таверны и сбора (.inn), — владелец 2026-12-29: «консистент» */
+.q-sign { display: block; width: 100%; height: 100%; overflow: visible; } .q-sign path { fill: #ffcf10; stroke: #000; stroke-width: 1.6; stroke-linejoin: round; paint-order: stroke; } /* жёлтый — точка из текстуры клиента */
+.q-sign.q-green path { fill: var(--lv-green); } .q-sign.q-orange path { fill: var(--lv-orange); } .q-sign.q-red path { fill: var(--lv-red); } .q-sign.q-grey path { fill: var(--lv-grey); }
+.qn .mk > :is(.q-sign, .game-ic) { width: 82%; height: 82%; } .qn.taken .mk > .game-ic { filter: drop-shadow(0 0 1px var(--lv)) drop-shadow(0 0 2px var(--lv)); }
 .qn.lock { opacity: .7; } .qn .nmx { pointer-events: none; display: none; position: absolute; top: calc(100% - 1px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 150px; font: max(16px, 1.3em)/1.05 var(--ui-map); color: #fff1cf; text-shadow: var(--ui-map-ink); padding: 1px 3px; } .qn.lft .nmx { transform: translateX(-12px); text-align: left; } .qn.rgt .nmx { left: auto; right: 50%; transform: translateX(12px); text-align: right; } .qn[aria-pressed="true"] { z-index: 3; } .qn[aria-pressed="true"] .nmx { display: block; } .qn.lock .mk { border-color: #999; color: #bbb; font-size: 14px; }
-.qn.taken .mk, .qn.rare .mk { border-color: #bbb; color: #ddd; }
+.qn.rare .mk { border-color: #bbb; color: #ddd; }
 .qn.rare .mk { position: relative; } /* портрет редкого врага (.az-crw) — в самом круге */
 /* Дракон редкого — кусок рамки цели (256x128): точки 138–256 по ширине и 0–100 по высоте, середина кольца 182, 44, просвет 60 = портрет; полосы рамки слева срезаны. */
 #map .qn.rare .mk { border: 0; }
@@ -462,8 +470,8 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .rare-face { position: relative; flex: none; width: 64px; height: 64px; } .rare-face > * { width: 100%; height: 100%; }
 .rare-skills { list-style: none; margin: 4px 0 12px; padding: 0; display: grid; gap: 8px; } .rare-skills li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
 .qn.rare .nmx { margin-top: 34%; }
-.qn.turned .mk { border-color: #9fd27a; color: #9fd27a; }
-.qn[aria-pressed="true"] .mk { box-shadow: 0 0 0 3px #fff9; transform: scale(1.12); }
+.qn.turned .mk { color: #9fd27a; }
+.qn[aria-pressed="true"] .mk { transform: scale(1.2); }
 .me { position: absolute; transform: translate(calc(-50% - 20px), calc(-50% + 14px)); transition: transform .2s; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; line-height: 1; border: 2px solid var(--cc, #ffd75e); box-shadow: 0 0 0 2px #000a, 0 2px 6px #000a; z-index: 4; pointer-events: none; }
 .me.mw { transform: translate(-50%, -50%); box-shadow: 0 0 0 2px #000a, 0 0 0 5px #ffe9a6aa, 0 2px 6px #000a; }
 /* Дух бежит к телу (script-06/187): карта и метки серые, цветными остаются только дух (полупрозрачный) и тело. Картинка карты — фон слоя, поэтому серая она через смешение с серым, а не через filter: он снял бы цвет и с духа. */
@@ -477,6 +485,7 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .wcap { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); max-width: 94%; background: #000c; color: #fff; font-size: 12.5px; padding: 3px 10px; border-radius: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 5; pointer-events: none; }
 .ambx { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); background: #7a1410; color: #fff; font-weight: 700; font-size: 20px; padding: 8px 18px; border-radius: 10px; border: 2px solid #ffd75e; box-shadow: 0 4px 18px #000c; z-index: 6; white-space: nowrap; animation: ambin .25s ease-out; }
 @keyframes ambin { from { transform: translate(-50%, -50%) scale(.5); opacity: 0; } }
+.qn .cnt { min-width: 12px; height: 12px; padding: 0 2px; font-size: 9px; line-height: 12px; }
 .cnt { position: absolute; z-index: 1; top: -3px; right: -5px; min-width: 16px; height: 16px; padding: 0 3px; box-sizing: border-box; border-radius: 8px; background: #b3261e; color: #fff; font-size: 10.5px; line-height: 16px; text-shadow: none; }
 .qw { line-height: 1.55; }
 .hubl { display: grid; gap: 6px; align-content: start; }
@@ -648,7 +657,7 @@ body.navon #w-hero:not([hidden]) { flex: 1 1 auto; min-height: 0; overscroll-beh
 /* Таверна: кружка у названия места; нажал — герой идёт туда и открывает «Город» (362). */
 .inn { position: absolute; transform: translate(-50%, -50%); appearance: none; margin: 0; padding: 0; border: 0; background: none; font: 17px/1 var(--ui-map); cursor: pointer; } /* без z-index: метки заданий лежат выше, и нажатие на них главнее */
 .inn::before { content: ""; position: absolute; inset: -9px; }
-.inn .game-ic { display: block; width: 1.5em; height: 1.5em; border-radius: 50%; border: 1px solid #d0a85a; box-shadow: 0 1px 3px #000; box-sizing: border-box; }
+.inn .game-ic { display: block; width: 1.05em; height: 1.05em; border-radius: 50%; border: 1px solid #d0a85a; box-shadow: 0 1px 3px #000; box-sizing: border-box; }
 .town[data-inn-name] { pointer-events: auto; cursor: pointer; }
 .qn.by { transform: translate(45%, -50%); } .qn.by.rgt { transform: translate(-145%, -50%); } /* рядом со значком таверны или торговца */
 .map.walking :is(.inn, .town) { pointer-events: none; }
@@ -656,7 +665,7 @@ body.navon #w-hero:not([hidden]) { flex: 1 1 auto; min-height: 0; overscroll-beh
 .jl { display: grid; gap: 4px; }
 .jq { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; padding: 3px 8px; cursor: pointer; font-size: 13.5px; }
 
-.jq .st { width: 1.3em; text-align: center; font-weight: 700; } .jq.lock { opacity: .55; }
+.jq .st { width: 1.3em; height: 1.3em; text-align: center; font-weight: 700; } .jq.lock { opacity: .55; }
 .jq .lv { margin-left: auto; }
 .jl { position: relative; max-height: clamp(140px, calc(100dvh - 202px - 1.25 * (100vw - 24px)), 264px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
 .jgh { position: sticky; top: 0; z-index: 1; background: var(--panel); color: var(--gold); font-weight: 700; font-size: 12.5px; padding: 4px 2px 2px; border-top: 1px solid var(--line); }
@@ -665,9 +674,11 @@ body.navon #w-hero:not([hidden]) { flex: 1 1 auto; min-height: 0; overscroll-beh
 .qs-in { position: relative; width: 100%; max-height: 80dvh; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
 
 body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
-.qn.grp .mk { position: relative; } .qn.grp .grpb { position: absolute; right: -8px; bottom: -8px; width: 17px; height: 17px; box-sizing: border-box; overflow: hidden; border: 1px solid #ffd75e; border-radius: 50%; } .grpb .game-ic { display: block; width: 100%; height: 100%; }
+.clsb, .qn.grp .grpb { position: absolute; right: -6px; bottom: -6px; width: 12px; height: 12px; box-sizing: border-box; overflow: hidden; border: 1px solid #ffd75e; border-radius: 50%; } :is(.grpb, .clsb) .game-ic { display: block; width: 100%; height: 100%; } .qn .clsb { right: auto; left: -6px; }
 .mainspec { margin: 2px 0 6px; } .mainspec .specs { padding: 0; } .mainspec .sect { margin-bottom: 4px; }
 .jq .st { color: #d9780a; }
+/* Классовые задания — оранжевые (владелец 2026-12-29), со значком класса */
+/* сама карточка — .ui-card.cls в общих деталях */ .qn.cls .mk { filter: drop-shadow(0 0 2px var(--quest-class)) drop-shadow(0 0 5px var(--quest-class)); } .jq.cls .st, .jgh.cls, .q-cls { color: var(--quest-class); }
 .xpbar { height: 20px; margin: 6px 4px 3px; }
 .xpbar i { position: absolute; inset: 0 auto 0 0; background: var(--az-sb) 0 0/100% 100%, #94008c; background-blend-mode: multiply; } /* цвет опыта 1.12 */
 /* Отдых (script-06/188): отдохнувший — синяя полоса 1.12, бледная — запас, метка — его конец */
@@ -725,7 +736,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .zt[aria-pressed="true"] { background: #6a4a1e; border-color: #ffd75e; color: #fff; }
 .zt:disabled { opacity: .5; cursor: default; }
 .map.walking .zgo{display: none}
-.zgo{position: absolute;left: 50%;bottom: 8px;transform: translateX(-50%);z-index: 5;width: max-content;max-width: 92%;display: flex;gap: 6px}.zgo [data-zhome]{flex: none}
+.zgo{position: absolute;left: 50%;bottom: 8px;transform: translateX(-50%);z-index: 5;width: max-content;max-width: 92%;display: flex;gap: 6px}.zgo [data-zhome]{flex: none}.zgo small{display: block;font-size: 12px;white-space: normal}
 .wmb{position: absolute;top: 8px;right: 8px;z-index: 6;display: inline-flex;align-items: center;gap: 5px}
 .wmb:active{transform: translateY(1px)}
 .map.walking .wmb{display: none}

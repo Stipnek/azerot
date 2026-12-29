@@ -23,7 +23,7 @@ hero = {'id': 'sum-1', 'name': 'Бранн', 'race': 'dwarf', 'cls': 'warrior', 
 # 6 s turns (owner 2026-12-13) and no free healer heal: a level-6 party may kill Hogger before anyone needs a heal, leaving the heal tab
 # empty, and a priest who opens the fight draws Hogger and dies to one Crush — the test's Hogger has 3x health and the tank acts first
 OBS = "()=>{const o=Battle.createBattle;Battle.createBattle=function(){const s=o.call(this,Object.assign({seed:7},arguments[0]));if(arguments[0].preview||arguments[0].encounter==='test')return s;s.enemies.forEach(e=>{e.hp=e.maxHp=e.maxHp*3;});s.heroes[0].tm=999;window.__sumSt=s;return s;};}"
-TAB = """()=>{const r=document.getElementById('result'),st=window.__sumSt,u=id=>st.heroes.concat(st.pets||[]).find(x=>x.id===id);
+TAB = """()=>{const r=document.getElementById('fightsheet'),st=window.__sumSt,u=id=>st.heroes.concat(st.pets||[]).find(x=>x.id===id);
   const k=r.querySelector('.az-sum-tab[aria-pressed="true"]').dataset.bdtab;
   return {k,tabs:[...r.querySelectorAll('.az-sum-tab')].map(t=>[t.dataset.bdtab,!!t.querySelector('img')]),
     rows:[...r.querySelectorAll('.az-sum-meter .mrow')].map(m=>{const bd=m.nextElementSibling;return {id:m.dataset.bd,v:+m.querySelector('.mtxt>span:last-child').textContent,
@@ -62,12 +62,10 @@ try:
                 assert r['first'] == (i == 0) and r['badge'] and r['ic'], ('death row', r)
                 at = re.search(r'(?:(\d+) мин ?)?(?:(\d+) с)?$', r['txt'].strip()); secs = int(at.group(1) or 0) * 60 + int(at.group(2) or 0); assert 0 < secs <= d['sec'] + 6, (r, d['sec'])
             pg.screenshot(path=str(out / (name + '-summary.png')))
-            sizes = pg.evaluate("()=>[...document.querySelectorAll('#result .btns>button, #result summary.btn')].map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.height),getComputedStyle(b).fontSize,Math.round(r.width)]})")
+            sizes = pg.evaluate("()=>[...document.querySelectorAll('#result .btns>button, #result .res-more>button')].map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.height),getComputedStyle(b).fontSize,Math.round(r.width)]})")
             assert len({(h, f) for h, f, _ in sizes}) == 1, ('the buttons of the results are of one size', sizes)
             assert name != 'phone' or len({w for _, _, w in sizes if w > 200}) == 1, ('and of one width', sizes)
-            shown = pg.locator('.res-sum:has(#az-sum)').evaluate('d=>d.open'); assert shown == (d['result'] != 'win' and name == 'phone'), 'the bars are open after a defeat, one tap away after a victory and in the small window'
-            if not shown:
-                pg.locator('.res-sum:has(#az-sum) > summary').click()
+            pg.locator('[data-fight-more="stats"]').click()
             for k in ('dmg', 'heal', 'taken'):
                 pg.locator('[data-bdtab="%s"]' % k).click()
                 t = pg.evaluate(TAB)

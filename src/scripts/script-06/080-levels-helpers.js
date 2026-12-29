@@ -8,7 +8,7 @@
   const $ = function (id) { return document.getElementById(id); };
   const esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   const RN = B.ROLE_NAMES;
-  const LV_WORD = { red: 'очень опасно', orange: 'опасно', yellow: 'по уровню', green: 'легко', grey: 'слишком легко' };
+  const LV_WORD = { red: 'очень опасно', orange: 'опасно', yellow: 'по уровню', green: 'легко', grey: 'слишком легко' }, LV_NEAR = ['yellow', 'green', 'orange', 'red', 'grey']; /* от самого подходящего герою */
 
   function lvBadge(lvl, elite) {
     const col = B.levelColor(S.level, lvl);

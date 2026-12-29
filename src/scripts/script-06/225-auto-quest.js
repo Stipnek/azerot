@@ -1,7 +1,7 @@
   /* «Авто» у одиночного или группового задания с врагами (владелец 2026-12-29: «выбираешь условия, при которых мы фармим этот квест, пока он не закончен»):
      бой за боем, пока цели не выполнены. Между боями герой делает то же, что сделал бы игрок, и теми же дорогами и окнами игры: ждёт здоровье и ману,
      идёт за едой и водой, после гибели бежит к телу. Условия — S.autoRules (список — AUTO_RULES, 060), одни на устройство. Само авто живёт до перезагрузки: autoQuest = { k, hero, note, ... }.
-     Своё дело игрока (пошёл в другое место, «Остановиться», «Выйти» из боя) его выключает. */
+     Любое касание экрана, кроме «Пулла», его выключает (autoTap), как и своя дорога и «Выйти» из боя. */
   const AUTO_LOOK = 3, AUTO_DEATHS = 3, AUTO_PACKS = 4; /* секунд на добычу; гибелей подряд до остановки; пачек по 5 за раз */
   let autoQuest = null;
   function cleanAutoRules(r) { const out = {}; AUTO_RULES.forEach(function (x) { out[x[0]] = r && typeof r[x[0]] === 'boolean' ? r[x[0]] : x[2]; }); return out; }
@@ -98,5 +98,24 @@
     const go = ev.target.closest('#autogo'); if (go) autoStart(go.dataset.k);
   });
   $('autosheet').addEventListener('change', function (ev) { const r = ev.target.closest('[data-auto-rule]'); if (r) { S.autoRules[r.dataset.autoRule] = r.checked; save(); } });
-  document.addEventListener('click', function (ev) { if (ev.target.closest('[data-autostop], #autostop')) { ev.stopPropagation(); autoOff(); } else if (ev.target.closest('#quit')) autoOff(); }, true);
+  /* Касание куда угодно — автобой окончен (владелец 2026-12-29). Дорога к бою кончается с ним, начатый бой доигрывается; нажатая кнопка делает и своё дело.
+     Перетаскивание карты — не касание. Safari не шлёт click с пустого места, поэтому там — отпущенный палец (pointerup); с кнопки — click: раньше него
+     «Остановить авто» стала бы «Следующим боем». */
+  const AUTO_PRESS = 'button, a, label, input, select, [role="button"]', AUTO_MOVE = 10;
+  let autoDown = null;
+  function autoTap(target) {
+    if (!autoQuest || target.closest('#pull')) return; /* «Пулл» — помощь автобою, а не отмена (владелец 2026-12-29) */
+    autoOff('Автобой окончен'); tvToast('Автобой окончен', 3000); hearthStop();
+    if (S.walk && S.walk.stop && !target.closest('[data-walkstop]')) S.walk.stop();
+  }
+  document.addEventListener('pointerdown', function (ev) { autoDown = { x: ev.clientX, y: ev.clientY }; }, true);
+  document.addEventListener('pointerup', function (ev) {
+    if (autoDown && ev.target.closest && !ev.target.closest(AUTO_PRESS) && Math.hypot(ev.clientX - autoDown.x, ev.clientY - autoDown.y) < AUTO_MOVE) autoTap(ev.target);
+    autoDown = null;
+  }, true);
+  document.addEventListener('click', function (ev) {
+    if (!ev.isTrusted || !ev.target.closest) return;
+    const own = ev.target.closest('[data-autostop], #autostop'); if (own) ev.stopPropagation();
+    if (ev.target.closest(AUTO_PRESS)) autoTap(ev.target);
+  }, true);
   setInterval(autoTick, 1000);

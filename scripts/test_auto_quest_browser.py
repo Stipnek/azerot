@@ -1,6 +1,6 @@
 """Owner 2026-12-29: «авто гринд квеста… кнопку маленькую рядом с выполнить… выбираешь условия, при котором мы фармим этот квест, пока он не закончен».
 «Авто» beside «Выполнять» opens the conditions; then the hero fights again and again until the goals are done. Between fights he waits for health,
-walks to the merchant for food, runs back after death; «Остановить» and the player's own road end it.
+walks to the merchant for food, runs back after death; a tap anywhere but «Пулл» ends it and says so (owner: «отменять автобой, если игрок нажимает куда угодно»).
 Same day: the health and mana on top of the map are those of the battle while it goes. Built game (preview/index.html), synthetic saves, a test-only hook."""
 import os
 from pathlib import Path
@@ -19,7 +19,7 @@ hook = r'''
     count: function (i) { return inventoryCount(S.hero.items, i); }, money: function () { return S.money; }, state: function (k) { return qState(k); }, prog: function (k) { return (S.hero.qprog || {})[k]; }, rules: function () { return S.autoRules; },
     hurt: function (v) { S.hero.vitals = cleanVitals({ at: Date.now(), who: { me: { hp: v, mana: 1 } } }); }, at: function () { return S.hero.at; }, spirit: function () { return !!S.hero.spirit; },
     fight: function () { const h = st && !st.over && st.heroes.find(function (x) { return x.pkey === 'me'; }); return h ? [Math.round(Math.max(0, hpOf(h))), Math.round(h.maxHp)] : null; }, pause: function (v) { paused = v; if (v) clearTimeout(timer); else schedule(); },
-    meals: function () { const o = {}; Object.keys(S.hero.items).map(Number).map(mealItem).filter(Boolean).forEach(function (i) { o[i.restores] = (o[i.restores] || 0) + inventoryCount(S.hero.items, i.id); }); return o; }, fights: 0 };
+    meals: function () { const o = {}; Object.keys(S.hero.items).map(Number).map(mealItem).filter(Boolean).forEach(function (i) { o[i.restores] = (o[i.restores] || 0) + inventoryCount(S.hero.items, i.id); }); return o; }, foes: function () { return st ? st.enemies.length : 0; }, fights: 0 };
   setInterval(function () { /* the fight is not what is tested: the hero always wins, or always dies */
     if (!st || st.over || st.seenByTest) return; st.seenByTest = true; window.__a.fights++;
     st.heroes.forEach(function (h) { if (window.__mode === 'die') { h.hp = 1; h.armor = h.armorValue = 0; } else if (window.__mode !== 'plain') { h.maxHp = h.hp = 1e6; } });
@@ -84,6 +84,17 @@ try:
                 pg.wait_for_function('''()=>{const f=window.__a.fight(),t=document.querySelector('#w-head .vit-hp span');if(!f||!t||t.textContent!==f.join(' / '))return false;window.__seen=(window.__seen||new Set()).add(f[0]);return window.__seen.size>2}''', timeout=60000, polling=20)
                 pg.screenshot(path=str(OUT / 'desktop-bars.png'))
             pg.locator('#quit').click(); assert not pg.evaluate('()=>window.__a.on()'), '«Выйти» ends it'
+            assert not pg.errors, pg.errors; pg.context.close()
+
+        # A tap anywhere: on the road the hero stops and no fight begins; a drag of the map is no tap; in the battle this one goes on to its end, the next does not begin.
+        if PART in ('', 'tap'):
+            ENDED = "()=>{const e=document.getElementById('gtoast');return !!e&&e.classList.contains('on')&&e.textContent==='Автобой окончен'}"
+            pg = page({'width': 390, 'height': 844}, hero()); start(pg); pg.locator('[data-walkstop]').wait_for(timeout=20000); box = pg.locator('#mapv').bounding_box(); x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] * .6
+            pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 60, y, steps=4); pg.mouse.up(); assert pg.evaluate('()=>window.__a.on()'), 'a drag is no tap'
+            pg.mouse.click(195, 12); assert not pg.evaluate('()=>window.__a.on()'); pg.wait_for_function(ENDED, timeout=2000); pg.wait_for_timeout(250); pg.screenshot(path=str(OUT / 'tap-road.png'))
+            assert pg.locator('[data-walkstop]').count() == 0; pg.wait_for_timeout(2000); pg.wait_for_function('()=>!(' + ENDED + ')()', timeout=2500); pg.wait_for_timeout(1500); assert pg.evaluate('()=>window.__a.fights') == 0, 'no fight after the tap'
+            pg.evaluate("()=>window.__a.mode('plain')"); start(pg, 'hp'); pg.wait_for_function('()=>window.__a.fight()', timeout=60000); pg.evaluate('()=>window.__a.pause(true)'); foes = pg.evaluate('()=>window.__a.foes()'); pg.locator('#pull').click(); assert pg.evaluate('()=>window.__a.foes()') == foes + 1 and pg.evaluate('()=>window.__a.on()'), 'one more enemy, the auto battle goes on'; pg.evaluate('()=>window.__a.pause(false)'); pg.mouse.click(195, 300); assert not pg.evaluate('()=>window.__a.on()'); pg.wait_for_function(ENDED, timeout=2000); pg.wait_for_timeout(250); pg.screenshot(path=str(OUT / 'tap-battle.png'))
+            assert pg.evaluate('()=>!!window.__a.fight()'), 'the battle goes on'; pg.evaluate("()=>window.__a.mode('')"); pg.wait_for_function('()=>!window.__a.fight()', timeout=120000); pg.wait_for_timeout(5000); assert pg.evaluate('()=>window.__a.fights') == 1 and pg.locator('#nextfight').count() == 1
             assert not pg.errors, pg.errors; pg.context.close()
 
         vp = {'width': 1600, 'height': 900}

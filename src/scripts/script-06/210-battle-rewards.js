@@ -190,9 +190,21 @@
       (gain ? '<div class="res-gain">' + gain + '</div>' : '') + (run && run.state === 'between' ? '' : vitalsHtml('after') + mendPlace()) +
       givenHtml(st) + [ambTxt, tip && tip.text, qDone ? 'Задание выполнено' : '', dungeonQuestText(st), dropTxt].filter(Boolean).map(function (x) { return '<p class="hint">' + esc(x) + '</p>'; }).join('') + (tip && tip.fix ? '<div class="row res-fix"><button type="button" class="btn" id="teamfix">' + esc(tip.fix.text) + '</button></div>' : '') +
       lootBoxHtml([dmReceipt(st), worldDrop]) + bdDeathsHtml() +
-      '<div class="res-more"><details class="res-sum"' + (win || document.documentElement.hasAttribute('data-fight-win') ? '' : ' open') /* в маленьком окне сначала видно, кто погиб */ + '><summary class="btn">Статистика</summary><div id="az-sum">' + bdMeterHtml() + '</div></details>' +
-      '<details class="res-sum" data-log><summary class="btn">Журнал боя</summary><div class="res-log fightlog ui-panel">' + logHtml(lines, true) + '</div></details></div>' + tail[0], tail[1]);
+      '<div class="res-more"><button type="button" class="btn" data-fight-more="stats">Статистика</button><button type="button" class="btn" data-fight-more="log">Журнал боя</button></div>' + tail[0], tail[1]);
     if (tip && tip.fix) $('teamfix').onclick = function () { const p = document.createElement('p'); p.className = 'hint'; p.setAttribute('role', 'status'); p.innerHTML = teamFixDo(tip.fix); this.parentElement.replaceWith(p); };
+  }
+  /* Статистика и журнал боя — своё большое окно поверх итогов: закрывают касание мимо, крестик и Escape (владелец 2026-12-29: «выводить отдельно поверх своим и закрывать
+     тапом вне окна»). Журнал открывается с конца: там видно, от чего бой проигран. Пока читают, поход дальше сам не идёт (dmGearPause, 220). */
+  let fightSheetFrom = null;
+  function fightSheet(what, from) {
+    const log = what === 'log', body = $('fightsheet-body'); dmGearPause(); fightSheetFrom = from;
+    $('fightsheet-name').textContent = log ? 'Журнал боя' : 'Статистика';
+    body.innerHTML = log ? '<div class="res-log fightlog">' + logHtml(lines, true) + '</div>' : '<div id="az-sum">' + bdMeterHtml() + '</div>';
+    $('fightsheet').hidden = false; body.scrollTop = log ? body.scrollHeight : 0; body.focus({ preventScroll: true });
+  }
+  function fightSheetClose() {
+    if ($('fightsheet').hidden) return;
+    $('fightsheet').hidden = true; $('fightsheet-body').innerHTML = ''; if (fightSheetFrom && fightSheetFrom.isConnected) fightSheetFrom.focus({ preventScroll: true }); fightSheetFrom = null;
   }
   /* Окно итогов: табличка на рамке, середина прокручивается, кнопки всегда внизу. */
   function resultShow(title, body, buttons) {
