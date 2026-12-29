@@ -356,8 +356,8 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .logbox { display: none; position: absolute; z-index: 9; box-sizing: border-box; left: 1.4cqw; top: calc(10.5 * var(--u)); width: max(calc(31 * var(--u)), min(31cqw, 380px)); height: max(calc(16 * var(--u)), min(16cqw, 220px)); padding: 0 calc(.7 * var(--u)) 3px; font-size: max(12px, calc(1.2 * var(--u))); line-height: 1.3; cursor: pointer; }
 .logbox.open { display: block; }
 .fightlog { overflow-y: auto; overscroll-behavior: contain; }
-.res-log { overflow-wrap: anywhere; max-height: 46vh; margin: 6px 0 2px; padding: 2px 6px; text-align: left; font-size: 14px; line-height: 1.35; user-select: text; -webkit-user-select: text; }
-.fightlog p, .res-body .fightlog p { margin: 0; } .fightlog time { color: #a89a7c; font-variant-numeric: tabular-nums; }
+.res-log { overflow-wrap: anywhere; padding: 2px 6px; text-align: left; font-size: 15px; line-height: 1.4; user-select: text; -webkit-user-select: text; }
+.fightlog p { margin: 0; } .fightlog time { color: #a89a7c; font-variant-numeric: tabular-nums; }
 .fightlog .h { color: #f3e9d0; } .fightlog .e { color: #ff8b7a; } .fightlog .heal { color: #7dff8b; } .fightlog .yell { color: #ffb23d; font-weight: 700; } .fightlog .bad { color: #ff8b7a; } .fightlog .good { color: #7dff8b; } .fightlog .skill { color: #e6c46a; } .fightlog .say { color: #9fd0ff; font-style: italic; }
 .skillbar { position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); bottom: calc(1.4 * var(--u)); display: flex; gap: calc(.7 * var(--u)); align-items: flex-end; }
 .skillbar .who { align-self: center; font-size: calc(1.4 * var(--u)); background: rgba(20,14,8,.72); border-radius: calc(.5 * var(--u)); padding: calc(.3 * var(--u)) calc(.8 * var(--u)); white-space: nowrap; margin-right: calc(.3 * var(--u)); }
@@ -366,7 +366,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .ab .cdn { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: calc(2.2 * var(--u)); color: #fff; text-shadow: 0 1px 2px #000; }
 .ab.used { border-color: #ffd75e; box-shadow: 0 0 calc(1.4 * var(--u)) #ffd75e; }
 
-/* Итоги боя (resultShow, script-06/210): окно стоит, прокручивается список добычи, а в раскрытой статистике или журнале — они сами (владелец 2026-12-29);
+/* Итоги боя (resultShow, script-06/210): окно стоит, прокручивается список добычи (владелец 2026-12-29), статистика и журнал — в своём окне;
    вся середина — только на совсем низком экране. Кнопки всегда внизу, главная — последняя. */
 .res { position: absolute; z-index: 14; left: 50%; top: calc(50% + 14px + env(safe-area-inset-top, 0px) / 2); transform: translate(-50%, -50%); width: min(100% - 12px, 460px); max-height: calc(100% - 42px - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; padding: 14px 2px 2px; font-size: 15px; line-height: 1.35; text-align: center; }
 #stage:has(> #result:not([hidden]))::after { content: ''; position: absolute; inset: 0; z-index: 13; background: #000a; pointer-events: none; }
@@ -376,7 +376,10 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .res [role="alert"] { color: var(--bad); }
 .res-body .ui-item { text-align: left; }
 .res-body > * { flex: none; } .res-body > .az-loot-receipt { flex: 0 1 auto; min-height: 100px; display: flex; flex-direction: column; } .res-body > .az-loot-receipt > * { flex: none; } .res-body > .az-loot-receipt > .ui-items { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.res-more { display: flex; flex-wrap: wrap; gap: 8px 6px; margin-top: 10px; } .res-more > .res-sum { flex: 1 1 40%; min-width: 0; } .res-more > .res-sum[open] { flex-basis: 100%; } .res-body > .res-more:has([open]) { flex: 0 1 auto; min-height: 130px; overflow-y: auto; overscroll-behavior: contain; } /* две кнопки в ряд, раскрытое — во всю ширину */ .res-sum > *, .ui-item > * { box-sizing: border-box; } .res-sum > summary { display: grid; place-items: center; list-style: none; } .res-sum > summary::-webkit-details-marker { display: none; }
+.res-more { display: flex; flex-wrap: wrap; gap: 8px 6px; margin-top: 10px; } .res-more > .btn { flex: 1 1 40%; min-width: 0; } .ui-item > * { box-sizing: border-box; }
+/* Статистика и журнал боя (fightSheet, script-06/210): почти весь экран, прокручивается только текст, крестик на месте. */
+#fightsheet { align-items: center; background: #000a; } #fightsheet .qs-in { display: flex; flex-direction: column; gap: 6px; width: calc(100% - 20px); max-width: 620px; height: calc(86dvh - env(safe-area-inset-top, 0px)); max-height: none; overflow: visible; padding: 8px 8px 6px; }
+#fightsheet h3 { flex: none; margin: 4px 44px 4px 8px; font-size: 22px; } #fightsheet-body { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; outline: none; }
 .res > .btns { flex: none; display: flex; flex-wrap: wrap; gap: 8px 6px; padding: 8px 2px 0; } .res .btn, .res .go { min-height: 48px; font-size: 16px; } /* все кнопки итогов одного размера (владелец 2026-12-25) */
 .res .btns > button { flex: 1 1 40%; } .res .btns > :is(.go, #rdetour) { flex-basis: 100%; } .res #rexit { order: 1; } .res #rdetour { order: 2; } .res .btns > .go { order: 3; }
 .mrow { position: relative; height: 26px; margin: 0 4px 9px; cursor: pointer; }

@@ -206,7 +206,7 @@
     if (S.hero) { const mh = st.heroes.find(function (h) { return h.isMain; }); if (mh) { mh.name = S.hero.name; mh.race = S.hero.race; } const bpk = battleParty(); st.heroes.forEach(function (h, i) { if (!h.isMain && !h.dummy && bpk[i]) { const nm = heroName(bpk[i]); if (nm) h.name = nm; h.key = bpk[i]; } }); }
     speedApply(); logIdx = 0; paused = false; cardPause = null; saidLow = {}; bd = {}; bdDeaths = []; bdLast = {}; bdTab = 'dmg'; playing = false;
     $('pause').textContent = 'Пауза'; $('quit').textContent = test ? 'Стоп' : 'Выйти';
-    $('result').hidden = true; $('card').hidden = true; fightOver(); $('result').innerHTML = '';
+    $('result').hidden = true; fightSheetClose(); $('card').hidden = true; fightOver(); $('result').innerHTML = '';
     logClear();
     $('fightbar').textContent = enc.name; battleShow();
     buildTokens(); renderPull();

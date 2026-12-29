@@ -21,6 +21,19 @@ B.endRoom=function(run,st){st.heroes.forEach((h,i)=>{h.hp=lost.includes(i)?0:Mat
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(); errors = []
+        # owner 2026-12-29, Deadmines: «открыл журнал боя, статистику — все перемешалось и не могу даже закрыть… выводить отдельно поверх своим и закрывать тапом вне окна»
+        def details(pg):
+            BOX = "()=>{const r=document.querySelector('#result').getBoundingClientRect();return [r.top,r.height]}"; before = pg.evaluate(BOX); sheet, body = pg.locator('#fightsheet'), pg.locator('#fightsheet-body')
+            for what, close in (('log', 'outside'), ('stats', 'cross'), ('log', 'escape')):
+                pg.locator('[data-fight-more="%s"]' % what).click(); r = pg.locator('#fightsheet .qs-in').bounding_box(); assert r['height'] > 915 * .8 and r['width'] > 412 * .9 and r['y'] > 8, r
+                if what == 'log': assert body.evaluate("e=>{e.firstChild.innerHTML+=e.firstChild.innerHTML.repeat(9);e.scrollTop=1e6;return e.scrollTop}") > 100
+                else: pg.locator('#fightsheet [data-bdtab="taken"]').click(); assert pg.locator('#fightsheet [data-bdtab="taken"]').get_attribute('aria-pressed') == 'true'; pg.locator('#fightsheet [data-bdtab="dmg"]').click(); pg.locator('#fightsheet .mrow').first.click()
+                assert pg.evaluate(BOX) == before, 'the results under it do not move'; x = pg.locator('#fightsheetclose').bounding_box(); assert x['x'] >= 0 and x['y'] >= 0 and x['x'] + x['width'] <= 412, x
+                pg.wait_for_timeout(200); pg.screenshot(path=str(out / ('between-%s.png' % what)))
+                if close == 'outside': pg.mouse.click(206, 12)
+                elif close == 'cross': pg.locator('#fightsheetclose').click()
+                else: pg.keyboard.press('Escape')
+                sheet.wait_for(state='hidden', timeout=2000); assert pg.locator('#rnext').is_visible(), close
         def room(party, lost, shot, before=None, **o):
             pg = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2).new_page()
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
@@ -35,6 +48,7 @@ try:
             pg.evaluate('()=>{Math.random=()=>0.99}'); lobby.locator('[data-dm-start]').click()
             pg.locator('#rnext').wait_for(timeout=120000); pg.locator('#rnext').scroll_into_view_if_needed(); pg.wait_for_timeout(300); pg.screenshot(path=str(out / (shot + '-between.png')))
             aid = pg.evaluate('()=>window.__aid'); assert 'лечит' not in pg.locator('#result').inner_text()  # who helped is not told: only the numbers
+            if shot == 'priest': details(pg)
             print('ok', shot, '|', meta, '|', aid); return pg, meta, aid
         pg, meta, aid = room(['priest', 'mage', 'rogue'], [2, 3], 'priest')
         assert '2 полных отдыха' in meta and 'С водой мага' in meta, meta
