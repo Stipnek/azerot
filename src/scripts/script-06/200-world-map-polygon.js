@@ -8,7 +8,7 @@
       ['Болото Печали', '35–45', 67, 76], ['Выжженные земли', '45–55', 63, 82]
     ],
     kalimdor: [
-      ['Лунная поляна', '55–60', 54, 21], ['Зимние Ключи', '53–60', 64, 27], ['Оскверненный лес', '48–55', 43, 31],
+      ['Зимние Ключи', '53–60', 64, 27], ['Оскверненный лес', '48–55', 43, 31],
       ['Азшара', '45–55', 80, 37], ['Ясеневый лес', '18–30', 42, 41], ['Когтистые горы', '15–27', 26, 47], ['Дуротар', '1–10', 70, 52, 'horde'],
       ['Пустоши', '30–40', 17, 56], ['Степи', '10–25', 53, 59, 'horde'], ['Мулгор', '1–10', 37, 60, 'horde'], ['Пылевые топи', '35–45', 62, 68],
       ['Фералас', '40–50', 17, 71], ['Тысяча Игл', '25–35', 54, 74], ['Силитус', '55–60', 26, 81], ['Кратер Ун\'Горо', '48–55', 44, 82],
@@ -56,7 +56,7 @@
     $('wm-lands').innerHTML = WM_LANDS.map(function (l) { return '<button type="button" class="ui-tab" role="tab" data-wmland="' + l[0] + '" aria-selected="' + (l[0] === WM.land) + '">' + l[1] + '</button>'; }).join('');
     $('wm-map').innerHTML = '<div class="wm-land"></div>' + deco + Object.keys(ZONES).filter(function (z) { return ZONES[z].land === WM.land; }).map(function (z) {
       const zn = ZONES[z], n = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === z; }).length;
-      const lock = !PLACES[zn.entry] || PLACES[zn.entry].z !== z, here = heroZone() === z;
+      const here = heroZone() === z, lock = !PLACES[zn.entry] || PLACES[zn.entry].z !== z || !!S.hero && !here && !worldRoute(zn.entry); /* в Лунную поляну попадает только друид */
       const recommended = parseInt(zn.lv, 10), danger = Number.isFinite(recommended) && S.level < recommended;
       const pos = zn.wm || [50, 50];
       return '<button type="button" class="wmz' + (z === Z ? ' cur' : '') + (lock ? ' lock' : '') + '" data-wmz="' + z + '"' + (lock ? ' disabled' : '') + ' style="left: ' + pos[0] + '%; top: ' + pos[1] + '%" aria-label="' + esc(zn.name) + ', рекомендуется ' + esc(zn.lv) + ' уровень' + (lock ? ', вход ещё не реализован' : danger ? ', опасно для текущего уровня, посещение разрешено' : ', посещение разрешено') + (n ? ', заданий: ' + n : '') + '"><span class="mk" aria-hidden="true">' + sideCrest(zn.side) + (n ? '<b>' + n + '</b>' : '') + '</span><span class="wmz-n">' + esc(zn.short || zn.name) + '</span><span class="wmz-l"><i>Реком. </i>' + esc(zn.lv) + ' ур.</span>' + (here || danger ? '<span class="wmz-h">' + (here ? 'Ты здесь' + (danger ? ' · опасно' : '') : 'Опасно') + '</span>' : '') + '</button>';

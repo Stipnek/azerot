@@ -12776,6 +12776,49 @@
     }
    ]
   },
+  "18986": {
+   "name": "Lunaclaw Spirit",
+   "nameRu": "Дух Лунокогтя",
+   "castMs": 0,
+   "durationMs": 120000,
+   "range": [
+    0.0,
+    10.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    0,
+    0,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 41,
+     "aura": 0,
+     "bp": 0,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 12144,
+     "targets": [
+      22,
+      18
+     ]
+    }
+   ]
+  },
   "19134": {
    "name": "Intimidating Shout",
    "nameRu": "Устрашающий крик",

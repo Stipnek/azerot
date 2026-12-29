@@ -136,7 +136,7 @@
   /* Вне боя (числа Classic — B.skillBook.OUTSIDE): маг с 20 ур. переносится к воротам города — городов-зон в игре нет; сразу, без дороги, засад и руны.
      Куда — выбирает сам (владелец 2026-12-27): «Телепорт» раскрывает города на месте камня возвращения; доступен один — он сразу на кнопке.
      Друид с 30 ур. ходит в походном облике. */
-  function outsideSkill(id) { const d = B.skillBook.OUTSIDE[id]; return S.hero && S.hero.cls === d.cls && hLevel('me') >= d.level ? d : null; }
+  function outsideSkill(id) { const d = B.skillBook.OUTSIDE[id]; return S.hero && S.hero.cls === d.cls && hLevel('me') >= d.level && (!d.quest || qState(d.quest) > 0) ? d : null; }
   function teleportCities() { return Object.keys(B.skillBook.OUTSIDE).map(outsideSkill).filter(function (d) { return d && d.city && d.city !== S.hero.at; }).map(function (d) { return d.city; }); }
   function teleportButton() {
     const to = teleportCities(), city = function (at) { const n = esc(hearthName(at)); return '<button type="button" class="btn" data-teleport="' + at + '" aria-label="Телепортация: ' + n + '">' + lineIcon('teleport') + '<span>' + n + '</span></button>'; };
@@ -301,7 +301,9 @@
   function worldRoute(pl) { const way = worldWay(pl); return way && way.legs; }
   /* То же с длиной пути: { len, legs }. */
   function worldWay(pl) {
-    const goal = PLACES[pl].z, best = {}, todo = [{ z: heroZone(), at: null, len: 0, legs: [] }];
+    const goal = PLACES[pl].z, tp = outsideSkill('teleportmoonglade');
+    if (tp && !S.hero.spirit && goal !== heroZone() && goal === PLACES[tp.city].z) return { len: roadBetween(tp.city, pl) * zoneYards(goal), legs: [{ from: null, to: tp.city, link: {} }] }; /* в Лунную поляну друид переносится сам, из любого места */
+    const best = {}, todo = [{ z: heroZone(), at: null, len: 0, legs: [] }];
     while (todo.length) {
       todo.sort(function (a, b) { return a.len - b.len; });
       const n = todo.shift(), inZone = function (k) { return (n.at ? roadBetween(n.at, k) : routeLen(k)) * zoneYards(n.z); };
@@ -310,7 +312,7 @@
       if (n.z === goal) todo.push({ end: true, len: n.len + inZone(pl), legs: n.legs });
       LINKS.forEach(function (l) {
         [[l.a, l.b, false], [l.b, l.a, true]].forEach(function (d) {
-          if (PLACES[d[0]].z !== n.z || n.legs.length && n.legs[n.legs.length - 1].link === l) return; /* не назад тем же путём; с корабля на корабль — можно (Аубердин) */
+          if (PLACES[d[0]].z !== n.z || l.flight && d[2] /* в одну сторону */ || n.legs.length && n.legs[n.legs.length - 1].link === l) return; /* не назад тем же путём; с корабля на корабль — можно (Аубердин) */
           todo.push({ z: PLACES[d[1]].z, at: d[1], len: n.len + inZone(d[0]) + (l.yards || 0) / ELWYNN_YARDS * 400, legs: n.legs.concat({ from: d[0], to: d[1], link: l, back: d[2] }) });
         });
       });
@@ -323,12 +325,14 @@
   function tripStep(pl, done) {
     const leg = PLACES[pl].z === heroZone() ? null : (worldRoute(pl) || [])[0], stop = leg ? leg.from : pl;
     S.view = heroZone();
-    const amb = routeLen(stop) >= 1 && (S.ambTest || (RANDOM_AMBUSH && Math.random() < AMBUSH_P));
+    if (!leg && PLACES[pl].z !== heroZone()) { S.trip = null; renderMap(); tvToast('Дороги туда нет'); return; }
+    const amb = stop && routeLen(stop) >= 1 && (S.ambTest || (RANDOM_AMBUSH && Math.random() < AMBUSH_P));
     const arrive = function () {
       if (!leg) { done(); return; }
       const cross = function () { crossZone(leg.to, function () { tripStep(pl, done); }); };
-      if (leg.link.sails) sailShip(leg, cross); else if (leg.link.way) walkContinent(leg, cross); else cross();
+      if (leg.link.flight) flightTake(leg.from, leg.to, cross); else if (leg.link.sails) sailShip(leg, cross); else if (leg.link.way) walkContinent(leg, cross); else cross();
     };
+    if (!stop) { arrive(); return; } /* перенос заклинанием */
     walkTo(stop, function (stopped) {
       if (stopped) { const trip = S.trip; S.trip = null; (sneakOn() ? sneakMeet : ambush)(function () { S.trip = trip; walkTo(stop, arrive, 0); }); return; }
       arrive();
@@ -338,7 +342,7 @@
   function travelZone(z) { travel(ZONES[z].entry, function () { renderMap(); zoneIntro(z); }); }
   function goTake(k) {
     const q = QUESTS[qIdx(k)];
-    travel(q.t, function () { setQ(k, 1); questAcceptSound(); S.qsel = k; S.qopen = true; renderMap(); });
+    travel(q.t, function () { questTeaches(k, function () { setQ(k, 1); }); questAcceptSound(); S.qsel = k; S.qopen = true; renderMap(); });
   }
   function goTurn(k) {
     const q = QUESTS[qIdx(k)];

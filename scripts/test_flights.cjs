@@ -9,13 +9,14 @@ const same = (a, b, m) => assert.deepEqual(JSON.parse(JSON.stringify(a)), b, m),
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('ok ' + name); };
 ok('the file is what the generator writes', () => { execFileSync('python3', [__dirname + '/build_flight_paths.py', '--check']); });
 ok('every Alliance town of the game with a flight master is a point, with its master', () => {
-  assert.equal(Object.keys(points).sort().join(), 'ar_refuge,ds_auberdine,dun_ironforge,dw_town,ew_stormwind,hb_southshore,lakeshire,lm_thelsamar,sentinel,st_booty,td_ruttheran,wt_inn');
+  assert.equal(Object.keys(points).sort().join(), 'ar_refuge,ds_auberdine,dun_ironforge,dw_town,ew_stormwind,hb_southshore,lakeshire,lm_thelsamar,mg_flight,mg_haven,sentinel,st_booty,td_ruttheran,wt_inn');
   assert.equal(points.sentinel.npc, 'Тор'); assert.equal(points.dun_ironforge.npc, 'Грит Турден');
   for (const k in points) { const z = WORLD.zones.find(z => z.key === WORLD.places[k].z), [x, y] = points[k].at, b = z.box; assert.notEqual(z.side, 'horde'); assert.ok(x > b[0] - 1 && x < b[0] + b[2] + 1 && y > b[1] - 1 && y < b[1] + b[3] + 1, k + ' is on the land of its zone'); }
 });
 ok('every flight has a price of the client table and a way back; the database names no flight we lack', () => {
-  assert.equal(paths.length, 40); const free = p => p[0] === 'ds_auberdine' || p[1] === 'ds_auberdine';
-  for (const [a, b, yards, cost] of paths) { assert.ok(points[a] && points[b] && yards > 0 && (free([a, b]) ? cost === 0 : cost > 0), a + b); assert.ok(paths.some(p => p[0] === b && p[1] === a), b + ' - ' + a); }
+  assert.equal(paths.length, 43); const free = p => ['ds_auberdine td_ruttheran', 'td_ruttheran ds_auberdine', 'mg_haven td_ruttheran'].includes(p.join(' ')); // the druids of Nighthaven fly one way
+ 
+  for (const [a, b, yards, cost] of paths) { assert.ok(points[a] && points[b] && yards > 0 && (free([a, b]) ? cost === 0 : cost > 0), a + b); assert.ok(a === 'mg_haven' || paths.some(p => p[0] === b && p[1] === a), b + ' - ' + a); }
   const cost = (a, b) => paths.find(p => p[0] === a && p[1] === b)[3];
   assert.equal(cost('ew_stormwind', 'sentinel'), 110); assert.equal(cost('ew_stormwind', 'dun_ironforge'), 50); assert.equal(cost('sentinel', 'st_booty'), 630); assert.equal(cost('st_booty', 'sentinel'), 530, 'a price has a direction');
 });
@@ -53,7 +54,7 @@ ok('with every point open the changes are those of the Classic client', () => {
 });
 ok('the list: the near first, the unreachable last with the point it lacks', () => {
   const l = F.list(points, paths, know('ew_stormwind', 'sentinel', 'lakeshire', 'lm_thelsamar'), 'sentinel');
-  same(F.list(points, paths, all, 'td_ruttheran').map(r => [r.place, r.route.cost]), [['ds_auberdine', 0]], 'no gryphon flies over the ocean');
+  same(F.list(points, paths, all, 'td_ruttheran').map(r => [r.place, r.route.cost]), [['ds_auberdine', 0], ['mg_flight', 830]], 'no gryphon flies over the ocean');
   same(l.map(r => [r.place, r.route && r.route.cost, r.need]), [['ew_stormwind', 110, null], ['lakeshire', 210, null], ['lm_thelsamar', null, 'dun_ironforge']]);
 });
 ok('a broken field', () => { same(F.clean({ sentinel: 1, gone: 1, lakeshire: 0, constructor: 1, wt_inn: 'x' }, points), { sentinel: 1, wt_inn: 1 }); for (const bad of [null, undefined, 5, 'x']) same(F.clean(bad, points), {}); });

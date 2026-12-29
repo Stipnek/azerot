@@ -82,12 +82,12 @@
     const c = B.CLASSES[S.main], keys = specPickKeys();
     const old = el.querySelector('.az-ns-in'); if (old) old.remove();
     el.insertAdjacentHTML('beforeend', '<div class="az-ns-in ui-win" role="dialog" aria-modal="true" aria-label="Специализация"><div class="az-ns-t">Специализация</div><div class="az-spec-cards" style="--az-spec-n:' + keys.length + '">' +
-      keys.map(function (key) { const sp = c.specs[key]; return '<button type="button" class="az-spec-card ui-card" data-spec-first="' + esc(key) + '">' + specIcon(key, 44) + '<span>' + esc(sp.name) + '</span><small>' + esc(specRoleText(key)) + '</small></button>'; }).join('') + '</div></div>');
+      keys.map(function (key) { const sp = c.specs[key]; if (FERAL_FORMS[key] && !beastOpen('cat')) return bearCard(key, 44); return '<button type="button" class="az-spec-card ui-card" data-spec-first="' + esc(key) + '">' + specIcon(key, 44) + '<span>' + esc(sp.name) + '</span><small>' + esc(specRoleText(key)) + '</small></button>'; }).join('') + '</div></div>');
     el.hidden = false;
     const b = el.querySelector('[data-spec-first]'); if (b) b.focus({ preventScroll: true });
   }
   function specPickDone(key) {
-    if (!specPickNeeded() || !B.CLASSES[S.main].specs[key]) return;
+    if (!specPickNeeded() || !B.CLASSES[S.main].specs[key] || FERAL_FORMS[key] && !beastOpen('cat')) return;
     const a = S.hero.autoSpec15, old = S.specs.me; a.chosen = key; S.specs.me = key;
     if (!save()) { a.chosen = null; S.specs.me = old; return; }
     const el = $('az-specpick'); if (el) el.hidden = true;

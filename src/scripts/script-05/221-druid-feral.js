@@ -89,14 +89,14 @@
     return hurt / Math.max(1, h.hp) * (h.beast ? 1 : hp / top('pool'));
   }
   function druidCrowdBear(st, h) {
-    if (h.beast === 'bear' || h.level < FERAL_CLASSIC.bearLevel || h.neutralTraining || heroHidden(h) || st.heroes.some(function (x) { return x !== h && !x.pet && !x.dummy; })) return false;
+    if (h.beast === 'bear' || h.level < FERAL_CLASSIC.bearLevel || h.prep && h.prep.nobear || /* свой герой еще не прошел задание (041) */ h.neutralTraining || heroHidden(h) || st.heroes.some(function (x) { return x !== h && !x.pet && !x.dummy; })) return false;
     const foes = alive(st.enemies); if (!foes.some(function (e) { return e.aggro === h.id; })) return false;
     const crowd = foes.length >= (h.beast ? DRUID_CROWD.cat : DRUID_CROWD.caster);
     if (!crowd && !(druidRisk(st, h, foes) > (h.beast ? DRUID_CROWD.catRisk : DRUID_CROWD.risk)) || !druidToBear(st, h)) return false;
     log(st, h.name + ' уходит в облик медведя: ' + (crowd ? 'врагов ' + foes.length : 'бьют слишком сильно'), 'skill'); return true;
   }
   function druidBackup(st, h) {
-    const want = h.prep && h.prep.backup; if (!DRUID_BACKUP[want] || h.role === want || h.level < DRUID_BACKUP[want] || h.neutralTraining) return false;
+    const want = h.prep && h.prep.backup; if (!DRUID_BACKUP[want] || h.role === want || h.level < DRUID_BACKUP[want] || h.neutralTraining || want === 'tank' && h.prep.nobear) return false;
     const peers = st.heroes.filter(function (x) { return x !== h && !x.pet && !x.dummy && x.role === want; });
     if (!peers.length || alive(peers).length) return false;
     if (want === 'tank') { if (!druidToBear(st, h)) return false; }

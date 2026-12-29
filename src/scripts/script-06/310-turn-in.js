@@ -78,7 +78,7 @@
     const stR = qStones(k), tv = tavOf();
     const stBefore = tv ? tv.st : 0;
     if (tv && stR) tv.st += stR;
-    if (dq.rep) { S.hero.rep = S.hero.rep || {}; S.hero.rep[k] = qRepN(k) + 1; setQ(k, 0); } else setQ(k, 3);
+    if (dq.rep) { S.hero.rep = S.hero.rep || {}; S.hero.rep[k] = qRepN(k) + 1; setQ(k, 0); } else questTeaches(k, function () { setQ(k, 3); });
     const questItemsReceived = questItemReceipt(questItemsBefore, S.hero.items || {});
     syncLevel(); const questRewardSaved = save() === true;
     S.qsel = null; /* владелец 2026-12-05: после сдачи выбран верхний квест журнала (самый лёгкий, групповые ниже) — выбирает renderMap, а не первый по порядку QUESTS */

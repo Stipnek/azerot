@@ -5538,6 +5538,34 @@
    "goals": []
   },
   {
+   "k": "td_heed",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 10,
+   "goals": []
+  },
+  {
+   "k": "td_heed_storm",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 10,
+   "goals": []
+  },
+  {
+   "k": "td_heed_dolanaar",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 10,
+   "goals": []
+  },
+  {
+   "k": "td_moonglade",
+   "z": "moonglade",
+   "need": [],
+   "minLevel": 10,
+   "goals": []
+  },
+  {
    "k": "ds_buzzbox",
    "z": "darkshore",
    "need": [],
@@ -5747,6 +5775,39 @@
    "z": "teldrassil",
    "need": [
     "ds_flight"
+   ],
+   "minLevel": 10,
+   "goals": []
+  },
+  {
+   "k": "ds_lunaclaw",
+   "z": "darkshore",
+   "need": [
+    "mg_back"
+   ],
+   "minLevel": 10,
+   "goals": [
+    {
+     "enemy": "ds_moonkin",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "mg_greatbear",
+   "z": "moonglade",
+   "need": [
+    "td_moonglade"
+   ],
+   "minLevel": 10,
+   "goals": []
+  },
+  {
+   "k": "mg_back",
+   "z": "teldrassil",
+   "need": [
+    "mg_greatbear"
    ],
    "minLevel": 10,
    "goals": []

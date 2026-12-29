@@ -20,7 +20,7 @@
   /* Откуда лететь: место героя или ближайший укротитель — сначала в своей зоне, иначе через меньше границ. */
   function flightFrom() {
     const points = B.flightPaths.points; if (points[S.hero.at]) return S.hero.at;
-    return Object.keys(points).map(function (k) { return { k: k, legs: worldRoute(k).length }; }).sort(function (a, b) { return a.legs - b.legs; })[0].k;
+    return Object.keys(points).map(function (k) { const way = worldRoute(k); return { k: k, legs: way ? way.length : Infinity }; }).sort(function (a, b) { return a.legs - b.legs; })[0].k;
   }
   function flightMaster(k) { return B.flightPaths.points[k].npc + ', ' + hearthName(k); }
   function flightRow(r) {
@@ -30,7 +30,7 @@
   }
   function flightRender() {
     const from = flightFrom(), here = from === S.hero.at, known = flightKnown(), points = B.flightPaths.points;
-    const rows = B.flights.list(points, B.flightPaths.paths, known, from), rest = Object.keys(points).filter(function (k) { return !known[k] && k !== from && points[k].land === points[from].land; });
+    const rows = B.flights.list(points, B.flightPaths.paths, known, from), rest = Object.keys(points).filter(function (k) { return !known[k] && k !== from && points[k].land === points[from].land && B.flightPaths.paths.some(function (p) { return p[1] === k; }); /* в Ночную Гавань никто не летает */ });
     $('flightbody').innerHTML = '<h3>Полёты</h3><p class="hint">' + (here ? '' : 'Идти к: ') + esc(flightMaster(from)) + ' · ' + moneyHtml(S.money) + '</p>'
       + (rows.length ? '<div class="flight-list">' + rows.map(flightRow).join('') + '</div>' : '<p>Лететь некуда</p>')
       + (rest.length ? '<p class="hint">Не открыты: ' + rest.map(function (k) { return esc(hearthName(k)); }).join(', ') + '</p>' : '');
@@ -60,10 +60,12 @@
     next();
     return function () { timers.forEach(clearTimeout); soundStop(voice, 0.4); };
   }
-  function flightTake(from, to) {
-    const r = B.flights.route(B.flightPaths.paths, flightKnown(), from, to);
+  /* next — перелет по пути в другую зону (link.flight, 280): даром, точку знать не нужно. */
+  function flightTake(from, to, next) {
+    const r = B.flights.route(B.flightPaths.paths, next ? { [to]: 1 } : flightKnown(), from, to);
     if (!r || r.cost > S.money) { renderMap(); tvToast(r ? 'Не хватает денег' : 'Туда не долететь'); return; }
     const land = function (at, cost) { /* сошёл раньше — платит за пролетевшие перелёты: сервер берёт цену каждого в его начале (Player.cpp) */
+      if (next) { next(); return; }
       restNow(); /* отдых за время до полёта считается по старому месту */
       S.money -= cost;
       crossZone(at, function () { renderHead(); mapZoomStep(0); zoneIntro(PLACES[at].z); });

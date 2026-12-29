@@ -37,6 +37,7 @@ OUT = ROOT / 'src/generated/flight-paths.json'
 CURVES_BUILD = '1.13.0.28211'  # the oldest Classic build of wago.tools
 BUILD, PATCH = 5875, 10  # the client 1.12.1
 FLIGHT_MASTER = 8  # UNIT_NPC_FLAG_FLIGHTMASTER
+SCRIPTED = 11800  # Silva Fil'naveth, «Darnassus Flight Master» of Nighthaven: flies the druids by her talk, without the flag
 NEAR = 15  # yards: a master stands by the landing place (the Horde one of Booty Bay is 49 yards away)
 
 
@@ -52,7 +53,7 @@ def export(socket, mapping):
         raise SystemExit(f'no Alliance flight point {missing} in taxi_nodes')
     masters = {}
     for entry, name, ru, x, y, m in sql(socket, f'select distinct t.entry, t.name, l.name_loc8, c.position_x, c.position_y, c.map from creature_template t join creature c on c.id = t.entry join locales_creature l on l.entry = t.entry '
-                                             f'where t.npc_flags & {FLIGHT_MASTER} and c.map in (0, 1) and c.patch_min <= {PATCH} and c.patch_max >= {PATCH} order by t.entry'):
+                                             f'where (t.npc_flags & {FLIGHT_MASTER} or t.entry = {SCRIPTED}) and c.map in (0, 1) and c.patch_min <= {PATCH} and c.patch_max >= {PATCH} order by t.entry'):
         near = [i for i, n in nodes.items() if n.get('map', 0) == int(m) and math.dist((float(x), float(y)), (n['x'], n['y'])) <= NEAR]
         for i in near:
             if i in masters:

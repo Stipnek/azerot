@@ -41,7 +41,7 @@ try:
         # the tabs: the map opens on the hero's continent, the other one shows its own zones and not him
         pg.locator('[data-wm]').first.click(); look = "()=>[document.querySelector('#wm-map').dataset.land,document.querySelector('[data-wmland][aria-selected=true]').textContent,!!document.querySelector('#wm-me'),document.querySelectorAll('[data-wmz]').length]"
         assert pg.evaluate(look) == ['eastern-kingdoms', 'Восточные королевства', True, 13], pg.evaluate(look)
-        pg.locator('[data-wmland="kalimdor"]').click(); assert pg.evaluate(look) == ['kalimdor', 'Калимдор', False, 2], pg.evaluate(look); pg.wait_for_timeout(300); pg.screenshot(path=str(out / 'kalimdor.png')); pg.locator('#wmclose').click()
+        pg.locator('[data-wmland="kalimdor"]').click(); assert pg.evaluate(look) == ['kalimdor', 'Калимдор', False, 3], pg.evaluate(look); pg.wait_for_timeout(300); pg.screenshot(path=str(out / 'kalimdor.png')); pg.locator('#wmclose').click()
         names = pg.evaluate("()=>Array.from(document.querySelectorAll('.wmx b, .wmz-n'),e=>e.textContent)"); assert len(names) == len(set(names)), 'a land is named once'
         # Menethil - Auberdine, to the town itself
         seen = sail(pg, 'kalimdor', 'darkshore', 'auberdine'); assert [z for z, _ in seen] == ['eastern-kingdoms', 'kalimdor'], [z for z, _ in seen]; assert pg.evaluate(SAVED) == ['darkshore', 'ds_auberdine'], pg.evaluate(SAVED)

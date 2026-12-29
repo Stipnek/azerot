@@ -37,6 +37,8 @@ UNLISTED = {'elwynn': ['Quell The Uprising', 'The Color of Blood', 'The Stockade
             'westfall': ['Collecting Memories', 'Oh Brother. . .', 'Underground Assault'],  # given in Stormwind too: in Moonbrook, at the entrance of the Deadmines (owner 2026-12-25)
             'duskwood': ['Awaiting Word'], 'stranglethorn': ['Hunting in Stranglethorn'],
             'badlands': ['Power Stones', 'Reclaimed Treasures (Alliance)', 'The Shattered Necklace', 'The Black Box']}  # their pages are of Uldaman or without a zone; objectives and givers stand in the Badlands (VMaNGOS)
+# One wiki page for several Classic quests: the other ids (the three Heeding the Call differ by giver: Denatharion 5923, Theridran 5924, Kal 5925).
+SHARED_PAGE = {'Heeding the Call (Alliance)': [5924, 5925]}
 ZONES = {
     'elwynn': ('Elwynn Forest', 'Elwynn Forest (Classic) quests'),
     'westfall': ('Westfall', 'Westfall quests'),
@@ -52,6 +54,7 @@ ZONES = {
     'badlands': ('Badlands', 'Badlands quests'),
     'teldrassil': ('Teldrassil', 'Teldrassil quests'),
     'darkshore': ('Darkshore', 'Darkshore quests'),
+    'moonglade': ('Moonglade', 'Moonglade quests'),
 }
 
 
@@ -191,7 +194,7 @@ def extract(zone, cache):
         if q['level'] is None and r['listLevel'].isdigit():
             q['level'] = int(r['listLevel'])
         q['postClassic'] = r['title'] not in ID_FIX and (q['postClassic'] or 'Patch 2.' in r['flags'])  # a page with a corrected id is a 1.12 quest
-        out.append(q)
+        out += [q, *(dict(q, id=i) for i in SHARED_PAGE.get(r['title'], []))]
     out.sort(key=lambda q: (q['level'] or 0, q['title']))
     data = {'zone': zone, 'source': API.replace('/api.php', '/wiki/') + page.replace(' ', '_'),
             'retrieved': time.strftime('%Y-%m-%d'), 'quests': out}

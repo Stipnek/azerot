@@ -10,7 +10,7 @@ zones.future={name:'Future',entry:'missing',lv:'30–40',land:'eastern-kingdoms'
 const h={zone:'elwynn',q:{story:0},hxp:{me:0}},nodes={};
 for(const id of ['wm-map','wm-lands','qsheet','wmsheet','map','mapv','mapui'])nodes[id]={innerHTML:'',hidden:true,dataset:{},classList:{add(){},remove(){}},setAttribute(){},insertAdjacentHTML(){}};nodes['wm-vp']={clientWidth:400,clientHeight:600};
 const events={saved:[],rendered:[],next:0},c={S:{hero:h,level:1,view:null,mapZ:'elwynn'},ZONES:zones,PLACES:places,QUESTS:[],WM_ZONES:{'eastern-kingdoms':[],kalimdor:[]},WM_LANDS:[['eastern-kingdoms','Восточные королевства'],['kalimdor','Калимдор']],WM:{},
- $:id=>nodes[id],heroZone:()=>h.zone,viewZone:()=>c.S.view||h.zone,qVisible:()=>false,qZone:()=>'',zoneHas:key=>key==='elwynn',
+ $:id=>nodes[id],heroZone:()=>h.zone,viewZone:()=>c.S.view||h.zone,worldRoute:place=>c.sealed===places[place].z?null:[],qVisible:()=>false,qZone:()=>'',zoneHas:key=>key==='elwynn',
  esc:s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])),
  document:{body:{classList:{add(){}}}},wmFocus(){},window:{AzerothAudio:{world(){}}},
  spot:entry=>({x:places[entry].x,y:places[entry].y}),clearTimeout(){},setTimeout:fn=>{fn();return 0;},
@@ -19,6 +19,7 @@ vm.createContext(c);vm.runInContext(code,c);vm.runInContext('wmOpen()',c);
 const html=nodes['wm-map'].innerHTML,buttons=Array.from(html.matchAll(/<button\b[^>]*data-wmz="([^"]+)"[^>]*>/g));assert.equal(buttons.length,5);
 for(const key of keys){const button=buttons.find(match=>match[1]===key);assert.ok(button,key);assert.ok(!/\sdisabled(?:\s|>)/.test(button[0]),key);}
 assert.ok(/\sdisabled(?:\s|>)/.test(buttons.find(match=>match[1]==='future')[0]));assert.ok(html.includes('опасно для текущего уровня, посещение разрешено'));
+c.sealed='westfall';vm.runInContext('wmOpen()',c);assert.match(nodes['wm-map'].innerHTML.match(/<button\b[^>]*data-wmz="westfall"[^>]*>/)[0],/\sdisabled/,'no way in');c.sealed=null;
 vm.runInContext("wmOpen('kalimdor')",c);assert.deepEqual(Array.from(nodes['wm-map'].innerHTML.matchAll(/data-wmz="([^"]+)"/g),m=>m[1]),['far']);assert.equal(nodes['wm-map'].dataset.land,'kalimdor');assert.match(nodes['wm-lands'].innerHTML,/data-wmland="kalimdor" aria-selected="true"/);vm.runInContext('wmOpen()',c);assert.equal(nodes['wm-map'].dataset.land,'eastern-kingdoms','it opens on the continent of the hero');
 const questBefore=JSON.stringify(h.q);
 for(const key of keys){c.place=key+'-entry';vm.runInContext('crossZone(place,()=>{})',c);assert.equal(h.zone,key);assert.equal(h.at,zones[key].entry);assert.equal(events.explored,h.at);assert.equal(events.training,key);assert.equal(c.S.view,key);assert.equal(JSON.stringify(h.q),questBefore);assert.equal(h.hxp.me,0);}
@@ -34,8 +35,8 @@ for(const [zone,at,race] of [['elwynn','abbey','dwarf'],['dunmorogh','dun_coldri
 for(const [race,at] of [['dwarf','dun_coldridge'],['gnome','dun_coldridge'],['human','abbey'],['nelf','td_aldrassil']]){tr.race=race;assert.equal(vm.runInContext('heroStart(race).at',tr),at);}
 const w={B:require('./lib_engine_load.cjs')(),ZONES:Z,PLACES:data.places,LINKS:data.links,ROADS:data.roads.map(r=>r[2]==='portal'?[r[0],r[1],[],true]:[r[0],r[1],r[2]||[]]),S:{hero},heroZone:()=>hero.zone,ELWYNN_YARDS:3470};
 vm.createContext(w);vm.runInContext(section('  function pdist(a, b) {','  const ELWYNN_ALIGNED')+'function mePos(){return S.hero.pos;}'+section('  function routeTo(pl) {','  /* Кружок мейна идёт')+section('  function zoneYards(z) {','  /* Любое перемещение героя'),w);
-const route=(from,to)=>{hero.zone=from;hero.at=Z[from].entry;hero.pos={x:data.places[hero.at].x,y:data.places[hero.at].y};w.goal=Z[to].entry;return vm.runInContext('worldRoute(goal)',w);};
-const all=Object.keys(Z);let pairs=0;
+const route=(from,to)=>{hero.zone=from;hero.at=Z[from].entry;hero.pos={x:data.places[hero.at].x,y:data.places[hero.at].y};w.goal=Z[to].entry;return vm.runInContext('worldRoute(goal)',w);};w.outsideSkill=()=>null;
+const all=Object.keys(Z).filter(z=>z!=='moonglade');let pairs=0;
 for(const from of all)for(const to of all){const legs=route(from,to);assert.ok(legs,from+' - '+to);let at=from;for(const l of legs){assert.equal(data.places[l.from].z,at);at=data.places[l.to].z;assert.equal(l.link.way||l.link.sails?1:0,l.link.name?1:0);}assert.equal(at,to);assert.equal(legs.length===0,from===to);assert.equal(new Set(legs.map(l=>data.places[l.to].z)).size,legs.length,'no zone twice: '+from+' - '+to);pairs++;}
 const zonesOf=(a,b)=>Array.from(route(a,b),l=>data.places[l.to].z);
 assert.deepEqual(zonesOf('elwynn','westfall'),['westfall']);assert.deepEqual(zonesOf('westfall','redridge').length,2);
@@ -44,6 +45,11 @@ assert.deepEqual(zonesOf('elwynn','alterac'),['dunmorogh','lochmodan','wetlands_
 {const there=route('elwynn','teldrassil'),back=route('teldrassil','elwynn'),last=Array.from(there).slice(-2),sea=last[0];assert.deepEqual(last.map(l=>[l.from,l.to,!!l.back]),[['wt_inn','ds_auberdine',false],['ds_auberdine','td_ruttheran',false]]);assert.ok(back[0].back&&back[1].back);assert.deepEqual(Array.from(last[1].link.sails,s=>s.land),['kalimdor']);
  assert.deepEqual(Array.from(sea.link.sails,s=>s.land),['eastern-kingdoms','kalimdor']);assert.equal(sea.link.yards,sea.link.sails.reduce((a,s)=>a+s.len[s.len.length-1],0));
  assert.ok(all.every(z=>Z[z].land===(['teldrassil','darkshore'].includes(z)?'kalimdor':'eastern-kingdoms')));}
+/* Moonglade: no road leads in; the druid who learnt the spell of quest 5921 is there from anywhere at once, and Silva Fil'naveth flies him to Rut'theran. The spirit has no spells. */
+{for(const z of all)assert.equal(route(z,'moonglade'),null,z);
+ w.outsideSkill=id=>id==='teleportmoonglade'?{city:'mg_haven'}:null;for(const z of all)assert.deepEqual(Array.from(route(z,'moonglade'),l=>[l.from,l.to]),[[null,'mg_haven']],z);
+ hero.spirit={};assert.equal(route('elwynn','moonglade'),null);delete hero.spirit;
+ const out=Array.from(route('moonglade','elwynn'));assert.deepEqual([out[0].from,out[0].to,out[0].link.flight],['mg_haven','td_ruttheran',true]);assert.ok(route('teldrassil','elwynn').every(l=>l.to!=='mg_haven'));w.outsideSkill=()=>null;}
 /* The portal Darnassus - Rut'theran: a step without a way; the road goes on from its other end. */
 {hero.zone='teldrassil';hero.at='td_darnassus';hero.pos={x:data.places.td_darnassus.x,y:data.places.td_darnassus.y};w.goal='td_ruttheran';assert.equal(vm.runInContext('routeLen(goal)',w),0);
  hero.at='td_ruttheran';hero.pos={x:data.places.td_ruttheran.x,y:data.places.td_ruttheran.y};w.goal='td_dolanaar';const line=Array.from(vm.runInContext('routeTo(goal)',w));assert.equal(line.filter(p=>p.jump).length,1);assert.equal(line[1].x,data.places.td_darnassus.x);}

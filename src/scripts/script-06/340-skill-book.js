@@ -46,8 +46,8 @@
         text: bookRowText(li) || d.text, when: B.skillBook.when(cls, bookSpec, id, neutral), classic: e.classic || '', charge: available ? fightCharge(k, id) : null });
     });
     B.skillBook.outside(cls, lv).forEach(function (d) { /* вне боя: телепорт, походный облик, воскрешения */
-      const available = lv >= d.level; if (d.mine && !isMain) return;
-      list.push({ id: d.id, tab: 'main', name: d.name, icon: gameIcon(d.icon), available: available, meta: available ? (d.rank ? 'ранг ' + d.rank : 'вне боя') : 'с ' + d.level + ' ур.', unlock: d.level, text: d.text, when: d.when, classic: d.classic, outside: d.rank || 1 });
+      if (d.mine && !isMain) return; const taught = !d.quest || qState(d.quest) > 0, available = lv >= d.level && taught;
+      list.push({ id: d.id, tab: 'main', name: d.name, icon: gameIcon(d.icon), available: available, meta: available ? (d.rank ? 'ранг ' + d.rank : 'вне боя') : lv >= d.level ? 'задание' : 'с ' + d.level + ' ур.', quest: lv >= d.level && !taught ? d.quest : '', unlock: d.level, text: d.text, when: d.when, classic: d.classic, outside: d.rank || 1 });
     });
     box.querySelectorAll('li.au, li[data-integrated-passive], li[data-permanent-effect], li[data-talent-passive]').forEach(function (li) {
       const b = li.querySelector('b'); if (!b) return;
@@ -58,6 +58,7 @@
       list.push({ id: 'p' + list.length, tab: 'passive', name: name, icon: bookIcon(li) || '✦', available: !off, meta: off ? (lvl ? 'с ' + lvl + ' ур.' : '') : 'пассивно', unlock: lvl ? Number(lvl) : null,
         text: bookRowText(li), when: '' });
     });
+    if (isMain && !bearKnown()) bearLockBook(list);
     const race = isMain ? S.hero && S.hero.race : (tavRec(k) || {}).race, rd = race && B.RACES[race];
     if (rd) {
       list.push({ id: 'race-passive', tab: 'race', name: rd.passive.name, icon: wowIcon(rd.passive), available: true, meta: 'пассивно · ' + rd.name, text: racePassText(race, cls, spec), when: '' });
@@ -98,7 +99,7 @@
   function bookCardHtml(k, id) {
     const e = bookEntries(k).find(function (x) { return x.id === id; }); if (!e) return '';
     return '<header class="az-book-card-h"><span class="az-book-ic" aria-hidden="true">' + e.icon + '</span><div><h2>' + esc(e.name) + '</h2><p class="hint">' + esc([e.available ? e.meta : '', e.cost].filter(Boolean).join(' · ')) + '</p></div></header>' +
-      (e.available ? '' : '<p class="hint">' + (e.talent ? 'Талант · ряд с ' + e.unlock + ' ур.' : e.unlock ? 'Откроется на ' + e.unlock + ' уровне' : 'Недоступно') + '</p>') + (e.charge ? '<p class="hint">' + esc(fightChargeText(k, e.id)) + '</p>' : '') + '<h3>У нас</h3><p>' + esc(e.text || '') + '</p>' + (e.when ? '<h3>Когда применяет</h3><p>' + esc(e.when) + '</p>' : '') +
+      (e.available ? '' : e.quest ? questLockHint(e.quest) : '<p class="hint">' + (e.talent ? 'Талант · ряд с ' + e.unlock + ' ур.' : e.unlock ? 'Откроется на ' + e.unlock + ' уровне' : 'Недоступно') + '</p>') + (e.charge ? '<p class="hint">' + esc(fightChargeText(k, e.id)) + '</p>' : '') + '<h3>У нас</h3><p>' + esc(e.text || '') + '</p>' + (e.when ? '<h3>Когда применяет</h3><p>' + esc(e.when) + '</p>' : '') +
       (e.classic ? '<p class="az-book-classic"><small>В WoW Classic: ' + esc(e.classic) + '</small></p>' : '');
   }
   function bookDialog(id) {
