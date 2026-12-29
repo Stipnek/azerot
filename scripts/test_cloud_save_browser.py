@@ -10,7 +10,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory='preview'))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY, STATE, TOKEN, FILE = 'azeroth-arms-hero-v1', 'azeroth-cloud-save', 'test-key-' + 'x' * 30, 'azerot-save.json'
 OUT = Path('test-results/cloud-save'); OUT.mkdir(parents=True, exist_ok=True)
 

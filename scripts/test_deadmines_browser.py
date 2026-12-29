@@ -10,7 +10,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 out = Path('test-results/deadmines'); out.mkdir(parents=True, exist_ok=True)
 HERO = {'id': 'dm-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 20, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'priest', 'mage', 'rogue', 'hunter'], 'specs': {'me': 'prot'}, 'items': {}, 'gear': {},
         'money': 0, 'q': {}, 'zone': 'westfall', 'at': 'deadm', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
@@ -27,7 +27,7 @@ def quests(p):
     b = p.chromium.launch(); errors = []
     def world(**o):
         pg = b.new_context(viewport=VIEWS['phone'], device_scale_factor=2).new_page(); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
-        pg.goto(URL + '?testspeed=256', wait_until='load', timeout=180000); enter(pg, dict(HERO, **{'at': 'moonbrook', **o})); pg.locator('#bnav [data-tab="map"]').click(); return pg
+        pg.goto(URL + '&testspeed=256', wait_until='load', timeout=180000); enter(pg, dict(HERO, **{'at': 'moonbrook', **o})); pg.locator('#bnav [data-tab="map"]').click(); return pg
     pg = world(); pg.screenshot(path=str(out / 'quest-map.png')); pg.locator('#map [data-pl="moonbrook"]').first.click(); pg.locator('#jd [data-q]').first.wait_for()
     assert {'wf_memories', 'wf_brother', 'wf_shredder'} <= set(pg.evaluate("()=>[...document.querySelectorAll('#jd [data-q]')].map(e=>e.dataset.q)")); pg.screenshot(path=str(out / 'quest-list.png'))
     # the shredder quest leads to the lobby

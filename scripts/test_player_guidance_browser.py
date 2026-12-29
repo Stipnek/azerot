@@ -11,7 +11,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview')); threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/player-guidance'); OUT.mkdir(parents=True, exist_ok=True)
 SEED = "(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);Object.keys(h.tav.coll).forEach(k=>h.hxp[k]=Battle.xpAt(h.level));if(d.who)h.vitals={at:Date.now(),who:d.who};localStorage.clear();localStorage.setItem(d.k,JSON.stringify(Object.assign({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false,allQ:false},d.save)))}"
@@ -38,7 +38,7 @@ with sync_playwright() as p:
         def open_journal():
             if pg.locator('#jhandle').is_visible() and not pg.locator('#journal.open').count(): pg.locator('#jhandle').click()
         tab = lambda t: pg.locator('#bnav [data-tab="%s"]' % t).click()
-        FAST = '?testspeed=256'
+        FAST = '&testspeed=256'
 
         # five in the party: a tap shows the card on the same page, the cross takes the companion out at once
         enter(hero(party=['me', 'g1', 'g2', 'g3', 'g4'], q={'hogger': 1}, at='fedge'), speed=FAST); tab('party'); shot('party')

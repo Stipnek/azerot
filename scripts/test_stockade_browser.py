@@ -11,7 +11,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 out = Path('test-results/stockade'); out.mkdir(parents=True, exist_ok=True)
 HERO = {'id': 'st-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 25, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'priest', 'mage', 'rogue', 'hunter'], 'specs': {'me': 'prot'}, 'items': {}, 'gear': {},
         'money': 0, 'q': {}, 'zone': 'elwynn', 'at': 'ew_stormwind', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
@@ -37,7 +37,7 @@ def quests(_):
         b = p.chromium.launch(); errors = []
         def world(**o):
             pg = b.new_context(viewport=VIEWS['phone'], device_scale_factor=2).new_page(); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
-            pg.goto(URL + '?testspeed=256', wait_until='load', timeout=180000); h = dict(HERO, **o)
+            pg.goto(URL + '&testspeed=256', wait_until='load', timeout=180000); h = dict(HERO, **o)
             enter(pg, h); pg.locator('#bnav [data-tab="map"]').click(); return pg
         # level 14: the door is closed as in Classic; the entrance is seen, no quest is offered yet
         pg = world(level=14); pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby[open]'); lobby.wait_for(); assert 'Вход с 15 уровня' in lobby.inner_text() and lobby.locator('[data-dm-start]').is_disabled(); pg.screenshot(path=str(out / 'level-14.png')); pg.context.close()

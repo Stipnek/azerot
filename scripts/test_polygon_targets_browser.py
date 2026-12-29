@@ -9,7 +9,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=light_preview('combined.html')))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL, KEY = 'http://127.0.0.1:%d/combined.html' % srv.server_port, 'azeroth-arms-hero-v1'
+URL, KEY = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port, 'azeroth-arms-hero-v1'
 OUT = Path('test-results/polygon-targets'); OUT.mkdir(parents=True, exist_ok=True)
 mate = lambda cls, n, sp, race: {'cls': cls, 'n': n, 'sp': sp, 'br': 2, 'r': 2, 'k': 1, 'race': race, 't': 1}
 coll = {'g1': mate('warrior', 'Вариан', 'prot', 'human'), 'g2': mate('priest', 'Тиранда', 'holy', 'nelf'), 'g3': mate('rogue', 'Валира', 'combat', 'human'), 'g4': mate('warlock', 'Вилфред', 'destro', 'gnome')}

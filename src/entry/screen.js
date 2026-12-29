@@ -6,6 +6,7 @@ function mount(){
  blocked.forEach(([el])=>{el.inert=true;});
  const start=performance.now();root.dataset.startedAt=String(start);
  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const quick=/[?&]test(speed|entry)=/.test(location.search); /* адрес тестов (script-06/230): без выдержки первого экрана */
  /* Окно показывает те же блоки, что «Ещё»: звук и сохранение (облако, файл); на время окна они переезжают сюда. */
  let moved=[];
  function restore(){moved.forEach(([home,panel])=>home.replaceWith(panel));moved=[];(root.hidden?gear:open)?.focus({preventScroll:true});}
@@ -36,12 +37,12 @@ function mount(){
   }check();
  });}
  const artwork=Promise.race([$('pa-art').decode(),delay(5000).then(()=>{throw new Error('Artwork timeout');})]).catch(()=>root.classList.add('pa-no-art'));
- Promise.all([delay(1000),gameReady(),artwork]).then(async()=>{
+ Promise.all([delay(quick?0:1000),gameReady(),artwork]).then(async()=>{
   const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
   root.dataset.state='transition';$('pa-actions').hidden=false;
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   $('pa-loading').classList.add('pa-leave');$('pa-actions').classList.add('pa-arrive');
-  if(!reduced)await delay(220);
+  if(!reduced&&!quick)await delay(220);
   $('pa-loading').hidden=true;
   root.dataset.readyAt=String(performance.now());root.dataset.state='ready';document.documentElement.dataset.paEntry='ready';
   enter.disabled=false;open.disabled=false;

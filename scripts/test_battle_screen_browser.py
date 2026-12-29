@@ -9,7 +9,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/battle-screen'); out.mkdir(parents=True, exist_ok=True)
 PARTY = ['me', 'priest', 'mage', 'rogue', 'hunter']
@@ -50,7 +50,7 @@ try:
         pg.locator('[data-speed="4"]').click(); pg.wait_for_function("()=>document.querySelectorAll('#log p').length>8", timeout=30000); pg.locator('#pause').click()
         for size, got in screens('fight', LAYOUT):
             assert got['n'] >= 7 and not got['bad'], (size, got)
-        fight(URL + '?testspeed=256')
+        fight(URL + '&testspeed=256')
         assert pg.locator('[data-speed="4"]').get_attribute('aria-pressed') == 'true', 'the chosen speed is kept in the save'
         pg.locator('#rnext, #back').first.wait_for(timeout=120000)
         for size, bad in screens('result', RESULT):

@@ -38,7 +38,7 @@ WATCH = """()=>{const w=window.__c={ev:[],st:null,n:0,nums:[],bad:new Set(),low:
 def fight(b, vp, hero, room, speed):
     pg = b.new_context(viewport=vp).new_page(); errors = []
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
-    pg.goto(BASE + 'combined.html?ambush=0', wait_until='load', timeout=180000)
+    pg.goto(BASE + 'combined.html?ambush=0&testentry=1', wait_until='load', timeout=180000)
     pg.evaluate("(d)=>{const h=d.h;h.party.forEach(k=>{h.hxp[k]=Battle.xpAt(h.level)});localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true,allQ:true,speed:d.v}))}",
                 {'k': KEY, 'h': dict({'id': 'calm-1', 'name': 'Аэлин', 'race': 'human', 'xpCurve': 2, 'hxp': {}, 'items': {}, 'gear': {}, 'money': 0, 'q': {}, 'zone': 'westfall', 'intro': {'elwynn': 1, 'westfall': 1},
                                       'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}, **hero), 'v': speed})

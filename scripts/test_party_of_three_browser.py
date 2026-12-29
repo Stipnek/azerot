@@ -10,7 +10,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview')); threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/party-of-three'); OUT.mkdir(parents=True, exist_ok=True)
 SEED = "(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);Object.keys(h.tav.coll).forEach(k=>h.hxp[k]=Battle.xpAt(d.low.includes(k)?h.level-4:h.level));if(d.who)h.vitals={at:Date.now(),who:d.who};localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false,allQ:false}))}"
@@ -40,7 +40,7 @@ with sync_playwright() as p:
         shot = lambda n: pg.screenshot(path=str(OUT / ('%s-%s.png' % (n, name))))
         fights = lambda: pg.evaluate('window.__fights')
         who = lambda: pg.locator('#q-who').inner_text().replace('\xa0', ' ')
-        def come(speed='?testspeed=256&testwalk=8'):
+        def come(speed='&testspeed=256&testwalk=8'):
             pg.goto(URL + speed, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav').wait_for(state='visible')
         def enter(hr, who=None, low=(), **k):
             pg.evaluate(SEED, {'h': hr, 'k': KEY, 'who': who, 'low': list(low)}); come(**k)
@@ -69,7 +69,7 @@ with sync_playwright() as p:
         if pg.locator('#nextfight').count(): pg.locator('#nextfight').click(); done(); assert fights() == [three, three], fights()
         back(); tab('party'); assert pg.locator('#slots [data-leave]').count() == 4, 'the whole party is back'
         # a page closed in the middle of a fight and in the middle of the choice keeps the party
-        enter(hero(), speed='?testspeed=4'); pg.evaluate(HOOK, {'first': 'none'}); pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); pg.locator('#battle').wait_for(state='visible'); come(); assert saved()['party'] == five
+        enter(hero(), speed='&testspeed=4'); pg.evaluate(HOOK, {'first': 'none'}); pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); pg.locator('#battle').wait_for(state='visible'); come(); assert saved()['party'] == five
         s = saved(); assert not {MAGE, ROGUE} & set(s.get('vitals', {}).get('who', {})), 'those who stayed are not hurt'
         pick_quest(pg, 'hogger'); pg.locator('#q-party').click(); assert pg.locator('#slots [data-leave]').count() == 2 and 'до 3 героев' in pg.locator('#pick-t').inner_text(); shot('choice')
         # «Сменить состав»: the choice of the player is stronger, for this quest only, and the party stays; «Назад» gives up the change

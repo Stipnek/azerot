@@ -9,7 +9,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=light_preview('combined.html')))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL, KEY = 'http://127.0.0.1:%d/combined.html' % srv.server_port, 'azeroth-arms-hero-v1'
+URL, KEY = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port, 'azeroth-arms-hero-v1'
 OUT = Path('test-results/druid-step'); OUT.mkdir(parents=True, exist_ok=True)
 hero = {'id': 'ds-1', 'name': 'Роща', 'race': 'nelf', 'cls': 'druid', 'level': 14, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {'me': 'balance', 'druid': 'balance'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {},
         'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}

@@ -10,7 +10,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/hero-layout'); out.mkdir(parents=True, exist_ok=True)
 HERO = {'id': 'pc-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 18, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'priest', 'mage', 'rogue'], 'specs': {'me': 'prot'}, 'items': {}, 'gear': {},
