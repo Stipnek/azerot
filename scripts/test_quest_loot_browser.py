@@ -72,7 +72,7 @@ try:
             expect(rows).to_have_count(3)
             assert rows.evaluate_all('(n)=>n.map(x=>x.dataset.itemId)') == ['6085', '6084', '6215']
             assert rows.evaluate_all('(n)=>n.map(x=>x.classList.contains("az-quest-loot-red"))') == [True, True, False]
-            assert all(rows.evaluate_all('(n)=>n.map(x=>{const i=x.querySelector("img.az-item-icon");return !!i&&i.src.startsWith("data:image/jpeg")&&i.naturalWidth>0;})')), 'vendored item icons'
+            assert all(rows.evaluate_all('(n)=>n.map(x=>{const i=x.querySelector("img.az-item-icon");return !!i&&i.src.startsWith("data:image/webp")&&i.naturalWidth>0;})')), 'vendored item icons'
             expect(rows.nth(0)).to_contain_text('Не для вашего класса')
             expect(rows.nth(2)).to_contain_text('Двуручное · Посох')
             expect(rows.nth(2)).to_contain_text('Урон в секунду +')  # against the starter staff in hand (playthrough 2026-12-25, bug 2)
