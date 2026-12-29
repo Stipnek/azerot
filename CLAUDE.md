@@ -21,7 +21,7 @@ The single plan is [docs/PLAN.md](docs/PLAN.md): read its rules and «Сейча
 - Names by system, never by version: no `v56`, `V571_FIX`, `az53-`, `cr46-` in files, functions, CSS, ids, data fields or keys (`scripts/test_no_version_names.cjs`). Where each system lives: docs/source-map.md.
 - Shared logic in one module under `src/core/`, data in one source; no copies (`scripts/test_shared_modules.cjs`). Move shared pieces into modules as you touch a system.
 - A new zone (location) follows rule 12 of docs/PLAN.md step by step: Classic map → sharp WebP → art lists → zone file → roads traced along Classic roads (`scripts/draw_zone_roads.py`) → sounds (ambience, music, enemy weapons and spells, from the Classic client only) → checks and snapshot → phone screenshots to the owner before the PR.
-- At the end of a session update PLAN.md and replace AI-HANDOFF.md (history goes to `docs/archive/ai-handoff-history.md`).
+- At the end of a session update PLAN.md and replace AI-HANDOFF.md (the old text stays in git history; no archive files).
 If you notice the work drifting from the plan, say so to the owner, even if nobody asked.
 
 ## Roles

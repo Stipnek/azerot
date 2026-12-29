@@ -16,7 +16,7 @@ User-approved general design policy, reconciled 2026-11-24 against source checkp
 
 ## Later source evidence: keep scope explicit
 
-The original statement that exact per-class training abilities were entirely unspecified is historical. The later neutral registry defines three teaching actives per class at 2/5/9 for eight classes. [Transition history](archive/spec15-transition-scope.md) records the newer evidence and distinguishes it from the early warrior-only patch.
+The original statement that exact per-class training abilities were entirely unspecified is historical. The later neutral registry defines three teaching actives per class at 2/5/9 for eight classes. [Transition history](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/archive/spec15-transition-scope.md) records the newer evidence and distinguishes it from the early warrior-only patch.
 
 The inspected UI adapter (then the manifest `script-06.zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-neutral-training.edits.json`, now `armsLoadout` in `src/scripts/script-06/050-arms-hero.js`; engine side `src/scripts/script-05/100-neutral-training.js`) enables neutral training only for `k === 'me'` in integration mode with a valid, not-yet-chosen autoSpec15 marker and own level 1..14. Its edits share training skill views, stat identity and contextual descriptions and suppress specialization-derived passive display for neutral actors. It does not automatically convert old heroes or companions.
 
