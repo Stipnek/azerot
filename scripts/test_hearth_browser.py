@@ -51,7 +51,7 @@ with sync_playwright() as p:
     # the cast cannot be skipped: one button, «Отмена»
     stone.click(); assert cast.locator('button').all_inner_texts() == ['Отмена']; pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].at==='goldshire'", arg=KEY, timeout=60000); assert where() == ('elwynn', 'goldshire') and saved()['hearth']['used'] > 0
     # on the road the button is away; the road leads on after a stopped cast
-    enter(hero(hearth=GOLD)); pg.evaluate("()=>{document.querySelector('[data-wm]').click();document.querySelector('[data-wmz=\"elwynn\"]').click()}");
+    enter(hero(hearth=GOLD)); pg.evaluate("()=>{document.querySelector('[data-wm]').click();document.querySelector('[data-wmz=\"elwynn\"]').click()}"); pg.locator('[data-zgo]').click();
     pg.locator('.wcap').first.wait_for(); assert not stone.is_visible(); pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].at==='goldshire'", arg=KEY, timeout=60000); assert not saved()['hearth']['used']
     # a hero stopped between places (a lost ambush) can go home
     enter(hero(at=None, pos={'x': 50, 'y': 40}, hearth=GOLD)); stone.click(); pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].at==='goldshire'", arg=KEY, timeout=60000); assert where() == ('elwynn', 'goldshire')
