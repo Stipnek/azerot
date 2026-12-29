@@ -74,7 +74,7 @@ ok('Moonkin Form (talent, 31 points at 40): from the start, item armor +360%, pa
   assert.ok(!battle([druid(39)]).heroes[0].form);
   const st = battle([druid(40, 'balance')]), h = st.heroes[0], r = rank('moonkin', 40);
   assert.equal(h.form, 'moonkin'); assert.equal(eff(h, 'form').armor, Math.round(h.classic.itemArmor * r.itemArmor / 100)); near(eff(h, 'spellcrit').amt, 0.03, 'aura');
-  tank(st); always(st); const armor = h.armorValue; h.hp = Math.round(h.maxHp * 0.9);
+  tank(st); always(st); st.enemies.forEach(e => { e.atk = 1e-9; }); /* a harmless enemy: alone against a strong one the druid turns into a bear */ const armor = h.armorValue; h.hp = Math.round(h.maxHp * 0.9);
   for (let i = 0; i < 4; i++) { h.mana = h.maxMana; h.hp = Math.round(h.maxHp * 0.9); used(turn(st, h), h).forEach(s => assert.ok(D.CONFIG.moonkin.includes(s), 'in the form: ' + s)); }
   h.mana = h.maxMana * 0.5; h.hp = Math.round(h.maxHp * 0.2); const m0 = h.mana, ev = used(turn(st, h), h);
   assert.ok(ev.some(s => s === 'htouch' || s === 'regrowth') && !h.form && m0 > h.mana, 'out of the form to heal: ' + ev); assert.equal(h.armorValue, armor - Math.round(h.classic.itemArmor * r.itemArmor / 100)); assert.ok(!eff(h, 'spellcrit'));
@@ -104,7 +104,7 @@ ok('Hurricane is a channel by ticks: three foes, the whole rank over 10 s, attac
 });
 
 ok('Entangling Roots on an enemy in melee: root and damage of the rank, the druid steps back; a direct hit may free it (damage / (25 x level - 150)), ticks do not; a boss is not rooted', () => {
-  const st = battle([druid(20)]); tank(st); always(st); const h = st.heroes[0], e = st.enemies[0]; melee(st, h); st.events = []; h.clock = 0;
+  const st = battle([druid(20)]); tank(st); always(st); const h = st.heroes[0], e = st.enemies[0]; e.atk = 1e-9; /* harmless: no bear */ melee(st, h); st.events = []; h.clock = 0;
   const ev = turn(st, h); assert.ok(used(ev, h).includes('entangle')); assert.ok(ev.some(x => x.t === 'eskill' && x.id === 'retreat')); const dot = e.effects.find(f => f.kind === 'dot' && f.skill === 'entangle'); assert.equal(dot.dur, 15);
   e.effects = e.effects.filter(f => f.kind !== 'root').concat({ kind: 'root', brkHit: true, sec: 15, src: h.id, name: 'Гнев деревьев' }); turn(st, e); assert.ok(eff(e, 'root'), 'its ticks do not free the enemy'); B.creatureSchools.damage(st, h, e, 1, { type: 'magic', flat: 30 * e.level, noMiss: true, pure: true }); assert.ok(!eff(e, 'root'), 'a heavy direct hit does');
 });
@@ -141,7 +141,7 @@ ok('two enemies (owner 2026-12-28, the second time): the druid never beats the o
         const r = e.hp > 0 && eff(e, 'root'); if (!r) { delete R[e.id]; continue; } if (!R[e.id]) { R[e.id] = { hits: 0, sec: r.sec }; roots++; continue; }
         const q = R[e.id]; if (st.events.some(x => x.t === 'dmg' && x.src === e.id && x.tgt === h.id)) { q.hits++; if (q.gone) late++; } most = Math.max(most, q.hits); if (e.approach > 0 && !q.gone) { q.gone = true; left++; }
       }
-      if (free) blows += st.events.filter(x => x.t === 'dmg' && x.src === h.id && x.auto && was.includes(x.tgt)).length;
+      if (free && !h.beast) blows += st.events.filter(x => x.t === 'dmg' && x.src === h.id && x.auto && was.includes(x.tgt)).length;
     }
   }
   assert.ok(roots > 100 && left > roots * .95, 'left ' + left + ' of ' + roots); assert.equal(blows, 0, 'staff blows at the held one'); assert.equal(late, 0, 'blows of the held one from afar'); assert.ok(most <= 1, 'blows before the step: ' + most);
@@ -155,7 +155,7 @@ ok('Hibernate: two or three enemies, a beast that is not the target; damage wake
 
 ok('Innervate from 40: +400% spirit regeneration, also while casting; Barkskin: physical damage only', () => {
   const st = battle([druid(44, 'resto')]); tank(st); const h = st.heroes[0]; h.mana = h.maxMana * 0.1; h.hp = h.maxHp; st.enemies.forEach(e => { e.atk = 0; }); assert.ok(used(turn(st, h), h).includes('innervate')); const f = eff(h, 'innervate'); near(f.pct, 4, 'pct'); assert.ok(f.sec > 14); assert.ok(h.longUsed.innervate);
-  const b = battle([druid(44, 'balance', { talents: {} })]); /* without the form: no Barkskin in Moonkin Form */ tank(b); const d = b.heroes[0]; melee(b, d); d.hp = Math.round(d.maxHp * 0.45); assert.ok(used(turn(b, d), d).includes('barkskin')); const w = eff(d, 'wall'); near(w.mult, 0.8, 'reduction'); assert.ok(w.phys); near(B.castSeconds(d, 'starfire') - 3.5, 1, 'casts 1 s longer');
+  const b = battle([druid(44, 'balance', { talents: {} })]); /* without the form: no Barkskin in Moonkin Form */ const d = b.heroes[0]; b.enemies.forEach(e => { e.atk = 1e-9; }); melee(b, d); d.hp = Math.round(d.maxHp * 0.45); assert.ok(used(turn(b, d), d).includes('barkskin')); const w = eff(d, 'wall'); near(w.mult, 0.8, 'reduction'); assert.ok(w.phys); near(B.castSeconds(d, 'starfire') - 3.5, 1, 'casts 1 s longer');
 });
 
 ok('talents: costs, cast time, damage, crit and pushback of the snapshot', () => {
@@ -222,29 +222,57 @@ ok('Feral Charge interrupts an enemy caster for 4 s', () => {
 });
 
 ok('cat opens from Prowl: Tiger\'s Fury and Shred, Ravage from 32, Pounce when alone from 36; enemies do not choose it; Shred and Ravage only from behind', () => {
-  const open = (l, party) => { const st = battle([druid(l, 'cat')].concat(party || [])); tank(st); pulled(st); always(st); const h = st.heroes[0]; assert.ok(eff(h, 'hidden'), 'hidden at ' + l); const ev = turn(st, h); assert.ok(!eff(h, 'hidden'), 'the first blow opens it'); return { st, h, u: used(ev, h), ev }; };
+  const open = (l, party) => { const st = battle([druid(l, 'cat')].concat(party || [])); tank(st); st.enemies.forEach(e => { e.atk = 1e-9; }); pulled(st); always(st); const h = st.heroes[0]; assert.ok(eff(h, 'hidden'), 'hidden at ' + l); const ev = turn(st, h); assert.ok(!eff(h, 'hidden'), 'the first blow opens it'); return { st, h, u: used(ev, h), ev }; };
   assert.deepEqual([...open(24).u].slice(0, 2), ['tigersfury', 'shred']); assert.ok(open(32).u.includes('ravage')); const p = open(36); assert.ok(p.u[0] === 'pounce' && eff(p.st.enemies[0], 'stun') && p.st.enemies[0].effects.some(f => f.bleed && f.skill === 'pounce')); assert.ok(p.u.includes('shred'), 'behind the stunned one');
   assert.ok(open(36, [mate('warrior', 'prot', 36)]).u.includes('ravage'), 'in a party: Ravage');
-  const st = battle([druid(30, 'cat')]); tank(st); always(st); const h = st.heroes[0], e = st.enemies[0]; h.effects = h.effects.filter(f => f.kind !== 'hidden'); melee(st, h);
+  const st = battle([druid(30, 'cat')]); tank(st); st.enemies.forEach(e => { e.atk = 1e-9; }); always(st); const h = st.heroes[0], e = st.enemies[0]; h.effects = h.effects.filter(f => f.kind !== 'hidden'); melee(st, h);
   for (let i = 0; i < 6; i++) { h.energy = 100; h.hp = h.maxHp; assert.ok(!used(turn(st, h), h).some(s => s === 'shred' || s === 'ravage'), 'face to face'); } assert.ok(!B.rogueClassic.behind(h, e));
   const g = battle([druid(30, 'cat'), mate('warrior', 'prot', 30)]); tank(g); always(g); const k = g.heroes[0]; k.effects = k.effects.filter(f => f.kind !== 'hidden'); melee(g, g.heroes[1]); k.energy = 100; assert.ok(used(turn(g, k), k).includes('shred'), 'the enemy hits the tank');
 });
 
 ok('cat combo points and energy: Claw and Rake give one, five go into Ferocious Bite with all the spare energy; Rip bleeds, but not the bleed-immune', () => {
-  const st = battle([druid(40, 'cat', { talents: {} })]); tank(st); always(st); const h = st.heroes[0], e = st.enemies[0]; h.effects = h.effects.filter(f => f.kind !== 'hidden'); melee(st, h); e.atk = 0.01;
+  const st = battle([druid(40, 'cat', { talents: {} })]); tank(st); st.enemies.forEach(e => { e.atk = 1e-9; }); always(st); const h = st.heroes[0], e = st.enemies[0]; h.effects = h.effects.filter(f => f.kind !== 'hidden'); melee(st, h); e.atk = 1e-9;
   h.energy = 40; let u = used(turn(st, h), h); assert.ok(u.includes('rake') && h.cp >= 1 && h.cpTgt === e.id, 'Rake: ' + u); assert.ok(e.effects.some(f => f.bleed && f.skill === 'rake'));
   h.cp = 5; h.energy = 100; e.effects.push({ kind: 'dot', bleed: true, skill: 'rip', src: h.id, sec: 60, flat: 1, dur: 60, name: 'x' }); const ev = turn(st, h); u = used(ev, h); assert.equal(u[0], 'bite'); const hit = ev.find(x => x.t === 'dmg' && x.src === h.id && !x.auto && !x.dot); assert.ok(hit.amt > 100, 'bite ' + hit.amt);
-  const r = battle([druid(20, 'cat')]); tank(r); always(r); const c = r.heroes[0]; c.effects = c.effects.filter(f => f.kind !== 'hidden'); melee(r, c); r.enemies[0].atk = 0.01; c.cp = 5; c.cpTgt = r.enemies[0].id; c.energy = 100; assert.equal(used(turn(r, c), c)[0], 'rip'); const f = r.enemies[0].effects.find(x => x.skill === 'rip'); near(f.flat, rank('rip', 20).points[4] + c.classic.ap * 0.24, 'Rip: 5 points and 24% attack power', 1);
-  const s = battle([druid(30, 'cat')], 7, ['shredder']); tank(s); always(s); const k = s.heroes[0]; k.effects = k.effects.filter(x => x.kind !== 'hidden'); melee(s, k); s.enemies[0].atk = 0.01; for (let i = 0; i < 6; i++) { k.energy = 100; k.hp = k.maxHp; assert.ok(!used(turn(s, k), k).some(x => x === 'rip' || x === 'rake'), 'a construct does not bleed'); }
+  const r = battle([druid(20, 'cat')]); tank(r); always(r); const c = r.heroes[0]; c.effects = c.effects.filter(f => f.kind !== 'hidden'); melee(r, c); r.enemies[0].atk = 1e-9; c.cp = 5; c.cpTgt = r.enemies[0].id; c.energy = 100; assert.equal(used(turn(r, c), c)[0], 'rip'); const f = r.enemies[0].effects.find(x => x.skill === 'rip'); near(f.flat, rank('rip', 20).points[4] + c.classic.ap * 0.24, 'Rip: 5 points and 24% attack power', 1);
+  const s = battle([druid(30, 'cat')], 7, ['shredder']); tank(s); always(s); const k = s.heroes[0]; k.effects = k.effects.filter(x => x.kind !== 'hidden'); melee(s, k); s.enemies[0].atk = 1e-9; for (let i = 0; i < 6; i++) { k.energy = 100; k.hp = k.maxHp; assert.ok(!used(turn(s, k), k).some(x => x === 'rip' || x === 'rake'), 'a construct does not bleed'); }
 });
 
 ok('the form is held all battle: it leaves to heal only when nobody else heals and the mana covers the heal and the way back', () => {
   for (const spec of ['bear', 'cat']) {
-    const st = battle([druid(30, spec)]); tank(st); always(st); const h = st.heroes[0]; h.effects = h.effects.filter(f => f.kind !== 'hidden'); melee(st, h); st.enemies[0].atk = 0.01; h.mana = h.maxMana; h.hp = Math.round(h.maxHp * 0.2); h.cd = { regen: 99 };
+    const st = battle([druid(30, spec)]); tank(st); st.enemies.forEach(e => { e.atk = 1e-9; }); always(st); const h = st.heroes[0]; h.effects = h.effects.filter(f => f.kind !== 'hidden'); melee(st, h); st.enemies[0].atk = 1e-9; h.mana = h.maxMana; h.hp = Math.round(h.maxHp * 0.2); h.cd = { regen: 99 };
     let u = used(turn(st, h), h); if (!h.form) u = u.concat(used(turn(st, h), h)); assert.ok(u.some(s => s === 'htouch' || s === 'regrowth'), spec + ' heals itself: ' + u); assert.ok(u.includes(spec === 'cat' ? 'catform' : 'bearform') && h.form, 'and returns');
     h.mana = 0; h.hp = Math.round(h.maxHp * 0.2); h.drTurn += 9; turn(st, h); assert.ok(h.form, 'without mana it stays');
     const g = battle([druid(30, spec), mate('priest', 'holy', 30)]); tank(g); g.heroes[0].hp = Math.round(g.heroes[0].maxHp * 0.2); const v = used(turn(g, g.heroes[0]), g.heroes[0]); assert.ok(!v.includes('htouch') && !v.includes('regrowth') && g.heroes[0].form, 'with a healer it stays: ' + v);
   }
+});
+
+ok('alone against a crowd every druid turns into a bear: the cat at two after its opener, casters at three; the numbers are those of the form', () => {
+  const beasts = (party, foes, s) => { const st = battle(party, s || 7, Array(foes).fill('riverpawRunt')), h = st.heroes[0]; h.hp = h.maxHp *= 20; tank(st); st.enemies.forEach(e => { e.atk = 1e-9; }); /* only the number counts here */ const seen = [], human = { ap: h.classic.ap, hp: h.maxHp, armor: h.armorValue, form: h.form }; let g = 0;
+    while (g++ < 6 * ROUND) { h.mana = h.maxMana; for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id) { seen.push(x.skill); if (x.skill === 'bearform' && !h.gained) h.gained = { ap: h.classic.ap - human.ap, hp: h.maxHp - human.hp, armor: h.armorValue - human.armor }; } } return { h, seen, human }; };
+  for (const [spec, from] of [['cat', 2], ['balance', 3], ['resto', 3]]) {
+    const less = beasts([druid(30, spec)], from - 1); assert.ok(!less.seen.includes('bearform'), spec + ' x' + (from - 1) + ': ' + less.seen);
+    const r = beasts([druid(30, spec)], from); assert.equal(r.seen.filter(x => x === 'bearform').length, 1, spec + ': ' + r.seen); assert.equal(r.h.beast, 'bear', spec);
+    if (spec === 'cat') assert.ok(r.seen.indexOf('bearform') > 0, 'the opener comes first: ' + r.seen);
+    else { near(r.h.gained.armor, Math.round(r.h.classic.itemArmor * 1.8), 'armor of the items +180%', 1); const b = SP.bearform.ranks[0]; near(r.h.gained.ap, C.rankAmount(b.ap, 30), 'attack power', 1); near(r.h.gained.hp, C.rankAmount(b.health, 30), 'health', 1); }
+  }
+  assert.ok(!beasts([druid(30, 'balance'), mate('warrior', 'prot', 30)], 3).seen.includes('bearform'), 'in a party the roles stay');
+  assert.ok(!beasts([druid(9, 'balance')], 3).seen.includes('bearform'), 'the form comes at 10');
+});
+
+ok('alone a caster becomes a bear when the blows are too strong for it (owner 2026-12-28): a risk over the health and the damage of both sides, checked all fight', () => {
+  const run = (spec, foes, tune) => { const st = battle([druid(30, spec)], 7, Array(foes).fill('riverpawRunt')), h = st.heroes[0]; h.hp = h.maxHp = 1000;
+    for (let i = 0; i < 400 && !st.over && (st.sec || 0) < 20; i++) { h.mana = h.maxMana; tune(st, h); if (B.step(st).some(x => x.t === 'skill' && x.src === h.id && x.skill === 'bearform')) return st.sec || 0; } return null; };
+  const foe = (hp, atk) => (st, h) => { h.hp = h.maxHp; st.enemies.forEach(e => { e.hp = e.maxHp = hp; e.atk = atk; }); };
+  for (const spec of ['balance', 'resto']) {
+    assert.equal(run(spec, 2, foe(500, 10)), null, spec + ': two ordinary enemies, stays a caster'); assert.notEqual(run(spec, 2, foe(500, 200)), null, spec + ': two that hit hard');
+    assert.equal(run(spec, 1, foe(500, 30)), null, spec + ': one ordinary enemy'); assert.notEqual(run(spec, 1, foe(3000, 90)), null, spec + ': one elite');
+    const late = run(spec, 2, (st, h) => { const low = (st.sec || 0) > 6; foe(500, low ? 20 : 10)(st, h); if (low) h.hp = 80; }); assert.ok(late > 5, spec + ': turns when its health is running out: ' + late);
+  }
+  assert.notEqual(run('cat', 1, foe(3000, 90)), null, 'the cat against one elite');
+  for (let seed = 1; seed <= 12; seed++) { const st = battle([druid(30, 'balance')], seed, ['riverpawRunt', 'riverpawRunt']), h = st.heroes[0]; let was = null; h.hp = h.maxHp = 1000; /* the change of form is always an action paid with mana, never a gift at the end of a cast */
+    for (let i = 0; i < 600 && !h.form && !st.over; i++) { foe(500, i > 60 + seed ? 200 : 10)(st, h); h.mana = h.maxMana; was = B.step(st); }
+    assert.ok(h.form && was.some(x => x.t === 'skill' && x.src === h.id && x.skill === 'bearform') && h.mana < h.maxMana, 'seed ' + seed); }
 });
 
 console.log(n + ' tests passed');

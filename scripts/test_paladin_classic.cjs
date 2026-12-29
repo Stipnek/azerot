@@ -199,4 +199,21 @@ ok('Blessing of Protection: a hurt ally under melee blows gets it', () => {
   assert.ok(k > 0, 'cast ' + k);
 });
 
+const alone = (spec, foes, level) => { B.ENCOUNTERS.__pa = { name: 'p', place: 'p', type: 'solo', size: 1, level: level || 36, enemies: Array(foes).fill('riverpawRunt') }; const st = battle([{ cls: 'paladin', spec, level: level || 36, main: true, outfit: 1 }], '__pa', 3), h = st.heroes[0]; st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; e.atk = 0.01; }); return { st, h }; };
+const casts = (st, h, secs, f) => { const out = []; while (st.sec < secs && !st.over || !st.sec) { if (f) f(); for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id) out.push(x.skill); } return out; };
+
+ok('under Divine Shield the paladin heals while it lasts, not once', () => {
+  for (const spec of ['ret', 'prot']) { const { st, h } = alone(spec, 3); h.cd.layhands = 999; h.cd.hoj = 999; let asked = false;
+    const s = casts(st, h, 30, () => { h.mana = h.maxMana; const on = h.effects.some(f => f.kind === 'divine'); asked = asked || on; h.hp = Math.round(h.maxHp * (on ? 0.5 : asked || st.sec < 4 ? 1 : 0.2)); });
+    const i = s.indexOf('divshield'); assert.ok(i !== -1, spec + ' shields itself: ' + s); assert.ok(s.slice(i).filter(x => x === 'holylight' || x === 'flash').length >= 2, spec + ' heals under the shield: ' + s.slice(i)); }
+});
+
+ok('Hammer of Justice alone: not the first blow, but for a runner and below half health; in a party as before', () => {
+  for (const spec of ['ret', 'prot']) {
+    let a = alone(spec, 2, 30); assert.ok(!casts(a.st, a.h, 12, () => { a.h.hp = a.h.maxHp; a.h.mana = a.h.maxMana; }).includes('hoj'), spec + ' healthy');
+    a = alone(spec, 2, 30); assert.ok(casts(a.st, a.h, 12, () => { a.h.hp = Math.round(a.h.maxHp * 0.45); a.h.mana = a.h.maxMana; }).includes('hoj'), spec + ' hurt');
+    a = alone(spec, 2, 30); const e = a.st.enemies[1]; e.foe.flee = 'running'; let hit = null; while (!hit && !(a.st.sec > 12)) { a.h.hp = a.h.maxHp; e.foe.flee = 'running'; for (const x of B.step(a.st)) if (x.t === 'skill' && x.skill === 'hoj') hit = a.st.enemies.find(q => q.effects.some(f => f.kind === 'stun')); } assert.equal(hit, e, spec + ' the runner');
+  }
+});
+
 console.log('paladin classic: ' + n + ' checks ok');

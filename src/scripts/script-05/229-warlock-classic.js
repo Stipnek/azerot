@@ -16,7 +16,7 @@
      — Связка души — с начала боя без маны и хода, как Шкура демона (перебаф «а»); после призыва — заново, по цене Classic;
      — Демоническое жертвоприношение — когда демон почти погиб (меньше 20% здоровья): бафф на 30 мин — до конца боя (таймер «в»). */
   const WARLOCK_CLASSIC = {
-    tapMana: 0.35, tapHp: 0.5, drainHp: 0.5, funnelPet: 0.4, funnelHp: 0.5, coilHp: 0.6, hellfireHp: 0.7, aoe: 3, curseHits: 4,
+    tapMana: 0.35, tapHp: 0.5, drainHp: 0.5, drainTalent: 3, drainFull: 0.9, funnelPet: 0.4, funnelHp: 0.5, coilHp: 0.6, hellfireHp: 0.7, aoe: 3, alsoCurseHp: 0.4, curseHits: 4,
     /* Ветки школ Classic: таланты «Колдовства» и «Разрушения» действуют на заклинания своей ветки. */
     affliction: ['corruption', 'agony', 'weakness', 'elements', 'cshadow', 'doom', 'drainlife', 'drainsoul', 'siphon', 'deathcoil', 'fear', 'howl', 'lifetap', 'darkpact', 'amplify'],
     destruction: ['shadowbolt', 'immolate', 'searing', 'rainfire', 'hellfire', 'soulfire', 'shadowburn', 'conflag'],
@@ -333,11 +333,11 @@
     const ban = sk('banish') && foes.length >= 2 && !foes.some(banished) ? foes.filter(function (e) { return !e.boss && e !== t && (creatureOf(e) === 'demon' || creatureOf(e) === 'elemental') && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
     if (ban) { const r = R('banish'); go('banish'); if (!landed('banish', ban)) return; addEffect(ban, { kind: 'stun', banish: true, sec: r.secs, src: h.id, name: SKILLS.banish.name, icon: SKILLS.banish.icon }); emit(st, { t: 'debuff', tgt: ban.id }); log(st, h.name + ': «' + SKILLS.banish.name + '» — ' + ban.name + ' изгнан', 'skill'); return; }
     /* Похищение жизни: чернокнижника бьют, здоровья меньше половины. */
-    if (attackers.length && pct(h) < WARLOCK_CLASSIC.drainHp && sk('drainlife') && !h.chan) {
-      const x = close[0] || attackers[0]; go('drainlife'); if (!landed('drainlife', x)) return;
+    const drainLife = function (x) {
+      go('drainlife'); if (!landed('drainlife', x)) return;
       channel(st, h, 'drainlife', function (f) { if (x.hp <= 0) return false; const d = hit('drainlife', x, P.drainlife.d * f, { noCrit: true, noMiss: true }); if (d > 0) heal(st, h, h, d, { noCrit: true, fx: SKILLS.drainlife.name }); /* Улучшенное похищение жизни — в уроне (warlockDmgMul): лечение равно урону */ if (T.nightfall) warlockNightfall(st, h); });
-      return;
-    }
+    };
+    if (attackers.length && pct(h) < WARLOCK_CLASSIC.drainHp && sk('drainlife') && !h.chan) { drainLife(close.concat(attackers).find(function (e) { return !heldOff(e); }) || attackers[0]); return; }
     /* Мана: Тёмный союз (мана демона), Жизнеотвод (здоровье в ману, пока здоровья больше половины). */
     if (h.maxMana && h.mana < h.maxMana * WARLOCK_CLASSIC.tapMana) {
       if (petUp && sk('darkpact') && pet.pw >= warlockNum(h, R('darkpact').drain)) { const n = warlockNum(h, R('darkpact').drain); go('darkpact'); pet.pw -= n; h.mana = Math.min(h.maxMana, h.mana + n * (h.manaUnit || 1)); emit(st, { t: 'buff', tgt: h.id }); return; }
@@ -381,9 +381,9 @@
       channel(st, h, 'hellfire', function (f) { if (h.hp <= 0) return false; alive(st.enemies).forEach(function (e) { hit('hellfire', e, P.hellfire.d * f, { noCrit: true }); pyro(e); }); damage(st, h, h, 1, { type: 'magic', school: 'fire', dot: true, flat: warlockNum(h, r.self) * f * r.over.ticks, fx: SKILLS.hellfire.name }); });
       return;
     }
-    if (foes.length >= WARLOCK_CLASSIC.aoe && !shackleUp(st) && sk('rainfire') && !h.chan) {
+    if (foes.length >= WARLOCK_CLASSIC.aoe && others.length && attackers.length < foes.length / 2 && !shackleUp(st) && sk('rainfire') && !h.chan) {
       go('rainfire');
-      channel(st, h, 'rainfire', function (f) { const l = alive(st.enemies); if (!l.length) return false; l.forEach(function (e) { hit('rainfire', e, P.rainfire.d * f, { noCrit: true }); pyro(e); }); });
+      channel(st, h, 'rainfire', function (f) { const l = alive(st.enemies).filter(function (e) { return !heldOff(e); }); if (!l.length) return false; l.forEach(function (e) { hit('rainfire', e, P.rainfire.d * f, { noCrit: true }); pyro(e); }); });
       return;
     }
     /* Добивание: Ожог Тьмы (цель умрёт от удара), Похищение души (не босс, канал её добьёт). */
@@ -406,6 +406,12 @@
       /* Замедляет только бег (amt 0, move — как Подрезать крылья охотника, 228): скорость действий врага не меняется. */
       const r = R('exhaustion'), pc = r.slow + 5 * (T.impexhaustion || 0); go('exhaustion'); if (!landed('exhaustion', slowMe)) return;
       addEffect(slowMe, { kind: 'slow', amt: 0, move: true, slowPct: pc, curse: true, sec: r.secs, src: h.id, name: SKILLS.exhaustion.name, icon: SKILLS.exhaustion.icon, desc: 'Бег медленнее на ' + pc + '%' }); emit(st, { t: 'debuff', tgt: slowMe.id }); return;
+    }
+    /* Без отряда — Агония на каждого (в отряде она уводит врагов у танка): на главной цели проклятие уже есть — следующему врагу, который проживёт ещё долго и не выключен контролем. */
+    const alsoCurse = !others.length && sk('agony') && myCurse(t) && !t.boss ? dotTarget(st, h, SKILLS.agony.name, 4 * ROUND_TURNS) : null;
+    if (alsoCurse && alsoCurse !== t && !myCurse(alsoCurse) && pct(alsoCurse) > WARLOCK_CLASSIC.alsoCurseHp) {
+      go('agony'); if (!landed('agony', alsoCurse)) return;
+      dotOn('agony', alsoCurse); alsoCurse.effects[alsoCurse.effects.length - 1].curse = true; return;
     }
     const lives = t.boss || foes.length >= 2 || t.hp > h.atkBase * WARLOCK_CLASSIC.curseHits;
     if (lives && !myCurse(t)) {
@@ -440,5 +446,7 @@
     /* Основное заклинание — Стрела Тьмы. Жгучая боль — только в остаток хода, куда Стрела не помещается, или цель невосприимчива к Тьме. */
     const sbCast = castSeconds(h, 'shadowbolt'), shortTurn = h.castReady ? h.castReady === 'searing' : clocked(h) && roundLeft(h) < sbCast - 1e-9;
     if (sk('searing') && (shortTurn || !has('shadowbolt') || immuneTo(t, 'shadow'))) { go('searing'); hit('searing', t, P.searing.d); return; } /* «Causes a high amount of threat»: числа нет ни в spell_threat MaNGOS Zero, ни в SpellEffect клиента — угроза обычная (вопрос владельцу) */
+    /* «Улучшенное похищение жизни» взято — под ударами вместо Стрелы Тьмы тянет жизнь (drain tank Classic); Транс Тьмы — всегда Стрела. */
+    if (T.impdrainlife >= WARLOCK_CLASSIC.drainTalent && attackers.length && pct(h) < WARLOCK_CLASSIC.drainFull && !hasEff(h, 'trance') && sk('drainlife') && !h.chan) { drainLife(t); return; }
     if (sk('shadowbolt')) { go('shadowbolt'); hit('shadowbolt', t, P.shadowbolt.d); }
   }

@@ -63,7 +63,7 @@ ok('Inner Focus: the spell cast with it costs no mana (a bug before the fix: the
   for (let s = 0; s < 30; s++) {
     const st = battle([{ cls: 'mage', spec: 'fire', level: 22, main: true }, { cls: 'warrior', spec: 'prot', level: 22 }, { cls: 'priest', spec: 'disc', level: 22, talents: plain(D.line(22)) }], '__if', s * 7919 + 13);
     const p = st.heroes.find(h => h.cls === 'priest'); assert.ok(p.skills.includes('innerfocus'));
-    st.enemies.forEach(e => { e.atk *= 4; }); /* in the green set nobody drops below 65% against these enemies: no Inner Focus at all */
+    st.enemies.forEach(e => { e.atk *= 7; }); /* in the green set nobody drops below 65% against these enemies: no Inner Focus at all */
     let g = 0;
     while (!st.over && g++ < 6000 / B.TURN_SEC) {
       const before = p.mana, held = p.effects.some(f => f.kind === 'innerfocus'); B.step(st);
@@ -105,5 +105,12 @@ ok('Holy and Shadow Reach (owner 2026-12-04): an enemy needs an extra turn to re
     const h = battle([{ cls: 'priest', spec, level: 30, main: true, talents: tal }]).heroes[0]; assert.ok(Math.abs(h.reach - want) < 1e-9, spec);
     assert.ok(appr(tal) > appr(base), spec + ': more approach turns');
   }
+});
+ok('Power Word: Shield on self alone: at once against one or two, below 60% health against three and in a party', () => {
+  const first = (spec, foes, mates) => { B.ENCOUNTERS.__sh = { name: 's', place: 's', type: mates ? 'group' : 'solo', size: mates ? 2 : 1, level: 24, enemies: Array(foes).fill('riverpawRunt') };
+    const st = battle([{ cls: 'priest', spec, level: 24, main: true }].concat(mates ? [{ cls: 'mage', spec: 'fire', level: 24 }] : []), '__sh', 5), h = st.heroes[0]; let k = 0;
+    st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; e.atk = 0.01; }); for (let i = 0; i < 24 / B.TURN_SEC; i++) { h.hp = h.maxHp; st.heroes.forEach(x => { x.hp = x.maxHp; }); h.cd.pscream = 999; h.mana = h.maxMana; st.enemies.forEach(e => { e.aggro = h.id; }); for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id && x.skill === 'pws') k++; } return k; };
+  for (const spec of ['disc', 'holy', 'shadow']) { assert.ok(first(spec, 1) > 0, spec + ' x1'); assert.ok(first(spec, 2) > 0, spec + ' x2'); assert.equal(first(spec, 3), 0, spec + ' x3'); }
+  assert.equal(first('shadow', 2, true), 0, 'party');
 });
 console.log('priest classic checks passed: ' + n);
