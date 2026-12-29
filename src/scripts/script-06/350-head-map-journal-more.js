@@ -68,11 +68,12 @@
       S.qopen = false; $('qsheet').hidden = true; document.body.classList.remove('qlock');
       return;
     }
-    /* Разделы журнала. Классовые — своим разделом с именем класса, как в журнале Classic (там у них вместо зоны заголовок «Друид»; владелец 2026-12-29: «выделить»). */
+    /* Разделы журнала. Классовые — своим разделом с именем класса, как в журнале Classic (там у них вместо зоны заголовок «Друид»; владелец 2026-12-29: «выделить»).
+       Задание другой зоны, у которого здесь следующий шаг («Братство Справедливости» сдают в Приозерье), — под именем своей зоны, выше местных. */
     const jsort = function (a, b) { return encOf(a.k).level - encOf(b.k).level || qIdx(a.k) - qIdx(b.k); };
-    const jpart = function (fits) { return jvis.filter(function (q) { return (q.tutorial ? 'train' : q.classes ? 'class' : encOf(q.k).size > 1 ? 'group' : 'solo') === fits; }).sort(jsort); };
-    const jtrain = jpart('train'), jclass = jpart('class'), jsolo = jpart('solo'), jgrp = jpart('group'); jaway.sort(jsort);
-    const jorder = jtrain.concat(jclass, jsolo, jgrp, jaway, jlater);
+    const jpart = function (fits) { return jvis.filter(function (q) { return (q.tutorial ? 'train' : q.classes ? 'class' : encOf(q.k).size > 1 ? 'group' : qHome(q) !== Z ? 'guest' : 'solo') === fits; }).sort(jsort); };
+    const jtrain = jpart('train'), jclass = jpart('class'), jguest = jpart('guest').sort(function (a, b) { return Object.keys(ZONES).indexOf(qHome(a)) - Object.keys(ZONES).indexOf(qHome(b)); }), jsolo = jpart('solo'), jgrp = jpart('group'); jaway.sort(jsort);
+    const jorder = jtrain.concat(jclass, jguest, jsolo, jgrp, jaway, jlater);
     if (!S.qsel || qIdx(S.qsel) === -1 || !jorder.some(function (q) { return q.k === S.qsel; })) S.qsel = jorder[0].k; /* верхний в журнале */
     const byPl = {};
     vis.forEach(function (q) { if(isDungeon(q.k)||q.dungeon&&qState(q.k)===1)return;/* на входе стоит значок подземелья (220) */ const p = qPlace(q); (byPl[p] = byPl[p] || []).push(q); });
@@ -95,10 +96,10 @@
     const jrow = function (q) {
       const e = encOf(q.k), s = qState(q.k), grp = e.size > 1;
       const later = jlater.includes(q);
-      return '<button class="jq ui-card' + (grp ? ' grp' : '') + (q.classes ? ' cls' : '') + (later ? ' lock' : '') + '" data-q="' + q.k + '" aria-pressed="' + (S.qsel === q.k) + '"><span class="st" aria-hidden="true">' + questMark(q.k, s) + '</span>' + (later ? '<span>' + esc(e.name) + '<small>' + questWait(q) + '</small></span>' : qZone(q) === Z ? esc(e.name) : '<span>' + esc(e.name) + jgo(q) + '</span>') + (q.classes ? questClassMark(q) : '') + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e.level, e.elite) + '</button>';
+      return '<button class="jq ui-card' + (grp ? ' grp' : '') + (q.classes ? ' cls' : '') + (later ? ' lock' : '') + '" data-q="' + q.k + '" aria-pressed="' + (S.qsel === q.k) + '"><span class="st" aria-hidden="true">' + questMark(q.k, s) + '</span>' + (later ? '<span>' + esc(e.name) + '<small>' + questWait(q) + '</small></span>' : qZone(q) === Z ? (grp && qHome(q) !== Z ? '<span>' + esc(e.name) + '<small>' + esc(ZONES[qHome(q)].name) + '</small></span>' : esc(e.name)) : '<span>' + esc(e.name) + jgo(q) + '</span>') + (q.classes ? questClassMark(q) : '') + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e.level, e.elite) + '</button>';
     };
     const jkeep = $('jl').scrollTop;
-    MOTION.patch($('jl'), (jtrain.length ? '<div class="jgh">Обучение</div>' + jtrain.map(jrow).join('') : '') + (jclass.length ? '<div class="jgh cls">' + esc(B.CLASSES[jclass[0].classes[0]].name) + '</div>' + jclass.map(jrow).join('') + (jsolo.length ? '<div class="jgh">' + esc(ZONES[Z].name) + '</div>' : '') : '') + jsolo.map(jrow).join('') + (jgrp.length ? '<div class="jgh">Групповые квесты</div>' + jgrp.map(jrow).join('') : '') + (jaway.length ? '<div class="jgh">В других зонах</div>' + jaway.map(jrow).join('') : '') + (jlater.length ? '<div class="jgh">Пока закрыты</div>' + jlater.map(jrow).join('') : ''), '.jq');
+    MOTION.patch($('jl'), (jtrain.length ? '<div class="jgh">Обучение</div>' + jtrain.map(jrow).join('') : '') + (jclass.length ? '<div class="jgh cls">' + esc(B.CLASSES[jclass[0].classes[0]].name) + '</div>' + jclass.map(jrow).join('') : '') + jguest.map(function (q, i) { return (i && qHome(jguest[i - 1]) === qHome(q) ? '' : '<div class="jgh">' + esc(ZONES[qHome(q)].name) + '</div>') + jrow(q); }).join('') + (jsolo.length && jorder.length > jsolo.length ? '<div class="jgh">' + esc(ZONES[Z].name) + '</div>' : '') + jsolo.map(jrow).join('') + (jgrp.length ? '<div class="jgh">Групповые квесты</div>' + jgrp.map(jrow).join('') : '') + (jaway.length ? '<div class="jgh">В других зонах</div>' + jaway.map(jrow).join('') : '') + (jlater.length ? '<div class="jgh">Пока закрыты</div>' + jlater.map(jrow).join('') : ''), '.jq');
     $('jl').scrollTop = jkeep;
     const jsel = $('jl').querySelector('[aria-pressed="true"]');
     if (jsel && (jsel.offsetTop < jkeep || jsel.offsetTop + jsel.offsetHeight > jkeep + $('jl').clientHeight)) $('jl').scrollTop = Math.max(0, jsel.offsetTop - ($('jl').clientHeight - jsel.offsetHeight) / 2);

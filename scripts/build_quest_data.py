@@ -423,6 +423,7 @@ def world_links(zones, places):
 
 def build(game, classic, enemies, places=None, roads=None, per_quest=None, items=None, zones=None, links=None, coins=None, bags=None):
     quests, xp, fights = {}, {}, {}
+    homes = {z: json.loads((ROOT / 'src/quests/zones' / (z + '.json')).read_text(encoding='utf-8'))['map']['key'] for z in {g['zone'] for g in game.values()}} if places else {}
     numbers = classic_numbers()
     entries, item_icons = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures'], json.loads(QUEST_ITEM_ICONS.read_text(encoding='utf-8'))
     for k, g in sorted(game.items()):
@@ -435,6 +436,9 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
             d.update({f: numbers[str(g['classic'])][f] for f in ('classes', 'group') if f in numbers[str(g['classic'])]})  # who may take it; one of a group
         if g.get('quest'):
             d['quest'] = g['quest']
+            home = homes.get(g['zone'])
+            if home and (places or {}).get(g['quest'].get('t'), {}).get('z', home) != home:  # the zone the quest belongs to, when it is taken in another (the journal goes by it)
+                d['home'] = home
             own = numbers.get(str(g.get('classic')), {})
             drops = [own['needs'][i].get('drops', {}).get(str(entries[x['enemy']]['entry'])) if i is not None else None for x, i in zip(g['quest'].get('goals', []), goal_needs(g, own, entries))]
             if any(c is not None and c < 100 for c in drops):  # the chance in % that a killed enemy gives the item (creature_loot_template)

@@ -9,7 +9,7 @@
   /* ЧИСТКА-1 (2026-12-11): every quest record comes from the quest machine (src/quests/zones/*.json → src/generated/quest-data.json,
      QUEST_DATA in 020-quest-gear-inventory.js), in its order. There is no other quest source in game code;
      scripts/test_world_content_snapshot.py guards the result. */
-  const QUESTS = QUEST_DATA.order.map(function (k) { const d = QUEST_DATA.quests[k]; return Object.assign({ k: k }, JSON.parse(JSON.stringify(d.quest)), { need: d.need.slice(), minLevel: d.minLevel, classes: d.classes, group: d.group }); });
+  const QUESTS = QUEST_DATA.order.map(function (k) { const d = QUEST_DATA.quests[k]; return Object.assign({ k: k }, JSON.parse(JSON.stringify(d.quest)), { need: d.need.slice(), minLevel: d.minLevel, classes: d.classes, group: d.group, home: d.home }); });
   /* Training (quest.tutorial) is its own kind of quest: one set for the hero, standing where Classic heroes begin (owner 2026-12-27): Northshire
      (START_AT, the quests of elwynn.json) or map.training of the zone of the races listed there; done once, it is gone everywhere. */
   const START_AT = 'abbey', TRAINING_HOME = {};

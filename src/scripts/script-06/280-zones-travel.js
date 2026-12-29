@@ -1,6 +1,8 @@
   function heroZone() { return S.hero && S.hero.zone && ZONES[S.hero.zone] ? S.hero.zone : 'elwynn'; }
   function viewZone() { return S.view && ZONES[S.view] ? S.view : heroZone(); }
   function qZone(q) { const p = PLACES[qPlace(q)]; return p ? p.z : 'elwynn'; }
+  /* Родная зона задания: в журнале Classic оно стоит под ней, где бы его ни брали и ни сдавали. home — в данных, только если берут его в другой зоне. */
+  function qHome(q) { return q.home || PLACES[q.t].z; }
   function zoneHas(z) { return QUESTS.some(function (q, i) { return qVisible(i) && qZone(q) === z; }); }
   function zoneSync() {
     let Z = viewZone();
