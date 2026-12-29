@@ -88,6 +88,11 @@ def run(browser, label, options):
             assert abs(box['height']-48) <= 1 and box['y'] >= 280, box
             assert box['y']+box['height'] <= 335, box
         page.screenshot(path=str(out / 'landscape-short.png'), full_page=True)
+        # the smallest phone: the words of both buttons stand in one line between the ends of the frame
+        page.set_viewport_size({'width':320,'height':568})
+        words = page.evaluate('''()=>[...document.querySelectorAll('#pa-actions button')].map(b=>{const r=document.createRange();r.selectNodeContents(b);const t=r.getBoundingClientRect(),o=b.getBoundingClientRect(),s=getComputedStyle(b);return [b.textContent,t.left-o.left,o.right-t.right,t.height/parseFloat(s.fontSize),o.left,innerWidth-o.right,s.borderImageSource.slice(0,15)]})''')
+        assert abs(words[0][4] - words[1][5]) <= 1, ('the two buttons stand in the middle', words)
+        assert all(w[1] >= 20 and w[2] >= 20 and w[3] < 1.7 and w[4] >= 0 and w[5] >= 0 and w[6] == 'url("data:image' for w in words), words
         page.set_viewport_size(options['viewport'])
         ordinary = page.evaluate("localStorage.getItem('azeroth-ab-setup-v5')")
         page.locator('#pa-settings-open').click()
