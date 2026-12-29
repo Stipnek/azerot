@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const B = require('./lib_engine_load.cjs')();
 const W = w => new RegExp('(?<!\\p{L})(?:' + w + ')(?!\\p{L})', 'iu'); // \b is ASCII-only in JS
 const COUNT = [[W('три|трое|троих'), 3], [W('четыре|четверо'), 4], [W('пять|пятеро'), 5]];
-const NAMED = [[/оракул/i, 'murlocOracle'], [/глаза мурлока/i, 'murloc']];
+const NAMED = [[/(?<!древа-)оракул/i, 'murlocOracle'], [/глаза мурлока/i, 'murloc']];
 const bad = [];
 for (const [k, e] of Object.entries(B.ENCOUNTERS)) {
   if (!Array.isArray(e.enemies) || !e.enemies.length) continue;

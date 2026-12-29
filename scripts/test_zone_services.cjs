@@ -9,6 +9,7 @@ const NEAR = 200, TOWN = 350, CITY = 1100; // yards: a merchant at a place; one 
 const OUT = {
   844: 'walks the roads of Elwynn', 3537: 'walks the road of Hillsbrad',
   1669: 'in the camp of the Defias', 3096: 'a captive in the camp of the orcs', 3180: 'in the camp of the Dark Iron', 3536: 'at the keep of the Syndicate',
+  3838: 'flies to Auberdine alone, which is not in the game yet',
 };
 const official = name => name.replace('Хозяин таверны', 'Трактирщик').replace('Хозяйка таверны', 'Трактирщица'); // the Russian client; the database keeps an older translation
 const files = fs.readdirSync(path.join(ROOT, SRC)).map(f => f.slice(0, -5)), places = [];

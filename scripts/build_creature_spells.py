@@ -76,6 +76,7 @@ CMD_GENERIC, CMD_SPELL_LIST = 39, 55  # start a generic script; replace the crea
 GENERIC_SKIP = {0, 1, 3, 20}  # words, emotes and moves of a generic script
 FORM_LOOKS = {4933, 4934, 4935, 4936}  # Prismatic Form: Fire, Earth, Water, Thunder — a transform aura (56): only the model changes, the phase set with it changes the fight
 GENERIC_ON = {42, 43}  # melee attack and combat movement switched on (datalong 1): what a creature without a ranged spell does in the game anyway
+BY_GUID = 11  # target_type of a script: another creature, by its guid (Ursal's death frees the druids around him)
 CMD_REMOVE_AURA = 14  # removes the aura of a spell from the creature (with a spell of ADAPTED: skipped, its aura is never on the creature)
 SKIP_COMMANDS = {0: 'talk', 1: 'emote', 3: 'move to a point', 19: 'set equipment (looks only)', 20: 'movement', 22: 'set faction (every enemy of the fight is hostile already)', 39: 'start a generic script (generic_ok)',
                  50: 'call for help (allies in range join the fight: in the game every enemy of the fight already fights)'}
@@ -100,7 +101,8 @@ PROC_HIT, PROC_STRUCK = 0x04 | 0x10, 0x08 | 0x20
 TARGET_SELF, AREA_AROUND_CASTER, AREA_FRIENDS, TARGET_PET = 1, [22, 15], [22, 30], 5  # 5: the creature the caster summoned (Attack of the Defias Pirate)
 DEFENSE_MELEE = 2  # SpellCategories.DefenseType: melee, so it can miss, be dodged or parried
 # Shapeshift forms -> the passive spell the server casts on the bearer (SpellAuraMisc.cpp HandleShapeshiftBoosts), creatures too.
-FORM_PASSIVE = {17: 7381, 18: 7376}  # Battle Stance, Defensive Stance
+FORM_PASSIVE = {1: 3025, 17: 7381, 18: 7376}  # Cat Form (attack power), Battle Stance, Defensive Stance
+FORM_BARE = {14}  # the bear of a creature (Rageclaw): the server gives it no passive spell, only the model changes
 # Effects (SpellEffect.Effect) and auras (EffectAura) the game knows, with the field the amount goes into.
 EFFECT_TYPES = {28: 'summon', 2: 'damage', 9: 'leech', 10: 'heal', 19: 'extraAttack', 31: 'weaponPct', 41: 'summon', 42: 'summon', 56: 'summon', 58: 'weapon', 62: 'manaBurn', 64: 'trigger',
                 121: 'weapon', 17: 'weapon'}  # 17 WEAPON_DAMAGE_NOSCHOOL: weapon damage, physical, like 58 (Hamstring)
@@ -325,7 +327,7 @@ def event_skills(events, entry):
         typ, p = ev['type'], ev['params']
         cmds = [c for act in ev['actions'] for c in act]
         for c in cmds:
-            if c['command'] == CMD_GENERIC and not generic_ok(c) and not generic_phases(c):
+            if c['command'] == CMD_GENERIC and c['target_type'] != BY_GUID and not generic_ok(c) and not generic_phases(c):
                 raise SystemExit(f'creature {entry}: event {ev["id"]} starts a generic script that changes the fight (not run by the game yet)')
         real = [c for c in cmds if (c['command'] not in SKIP_COMMANDS or generic_phases(c)) and not (c['command'] in (CMD_CAST, CMD_REMOVE_AURA)
                                                                               and ((int(entry), c['datalong']) in DATA_ERRORS or (int(entry), c['datalong']) in ADAPTED))]
@@ -597,6 +599,8 @@ def typed_effects(sid, d, snap):
                     raise SystemExit(f'spell {sid}: proc on {d["procMask"]} (only melee hits done or taken are handled)')
                 x.update({'spell': e['trigger']} if e['aura'] == 42 else pts, chance=d['procChance'], on=on, **({'charges': d['procCharges']} if d['procCharges'] else {}))
             elif kind == 'stance':
+                if e['misc'] in FORM_BARE:
+                    continue
                 if e['misc'] not in FORM_PASSIVE:
                     raise SystemExit(f'spell {sid}: shapeshift form {e["misc"]} is not handled')
                 x['passive'] = FORM_PASSIVE[e['misc']]

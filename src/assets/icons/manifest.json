@@ -2822,6 +2822,10 @@
    "bytes": 1448,
    "sha256": "52b8e89fe9211bc989b74607ddeb0b9e1a5be86b19fed56712a8cf846051a00e"
   },
+  "inv_misc_food_02": {
+   "bytes": 1553,
+   "sha256": "05efa4a63127b15987d0ed816753ebc9739441dfc4012961128e7ae2b9b345bc"
+  },
   "inv_misc_food_03": {
    "bytes": 1672,
    "sha256": "1540264eafe38f4a5434cffe2c7577a36773eac626a6e38053f3e3a4aa4ccf88"
@@ -3097,6 +3101,10 @@
   "inv_misc_herb_01": {
    "bytes": 1898,
    "sha256": "cd670ff5789798566be68794e090f6355c49ce83de5e12b64eafd35d20975e05"
+  },
+  "inv_misc_herb_02": {
+   "bytes": 2065,
+   "sha256": "fcb9ae55efe6b0d51f7b6f6ff4ac784c66ee5884dc8656d8f11de1cae8b5179d"
   },
   "inv_misc_herb_03": {
    "bytes": 1898,
@@ -3418,6 +3426,10 @@
    "bytes": 2077,
    "sha256": "5e6516ca9572a2e70f617d8ebf2ffe3e2dcee9f476a3271edac8e1aa63beec24"
   },
+  "inv_misc_shadowegg": {
+   "bytes": 1516,
+   "sha256": "6addc35677513284c73f97644f8921f501d3a4868f2a2602c007babddcceff51"
+  },
   "inv_misc_shell_01": {
    "bytes": 1572,
    "sha256": "9c63d61c6b560bdc1dc931771d0f377c7017969766853d08a612bee24a8fa510"
@@ -3614,6 +3626,10 @@
    "bytes": 1781,
    "sha256": "5333e97a808ee0f70c5b16e2b4456d0dea3167bd0ed46e9c47fc81fb5f3a267f"
   },
+  "inv_potion_14": {
+   "bytes": 1912,
+   "sha256": "661e61a7e634d47b48ab528d7e37092ebd307f2c968b2328cb90266c8e980f53"
+  },
   "inv_potion_15": {
    "bytes": 1737,
    "sha256": "e5ec7f9c853919053e2c063445e7c078890914f30fd325ac723f6b5f6eb18a67"
@@ -3625,6 +3641,10 @@
   "inv_potion_17": {
    "bytes": 1942,
    "sha256": "e493a030200ae4237df255ab3f88c5ca51486a5e10c83c0bd1a6a70092b0f247"
+  },
+  "inv_potion_18": {
+   "bytes": 1993,
+   "sha256": "13b6a6eed0f50027edb674afcfd770e1067eec18256f7d50e2dc0eedcb3a8892"
   },
   "inv_potion_19": {
    "bytes": 1812,

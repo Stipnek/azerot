@@ -1759,7 +1759,7 @@
   },
   "td_grell": {
    "entry": 1988,
-   "basis": "name"
+   "basis": "name-en"
   },
   "td_grellkin": {
    "entry": 1989,
@@ -1820,7 +1820,7 @@
   },
   "td_blackmoss": {
    "entry": 3535,
-   "basis": "named"
+   "basis": "named", "body": "vmangos"
   },
   "td_harpy": {
    "entry": 2015,
