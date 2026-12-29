@@ -71,7 +71,7 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); ou
 .ui-item-row > .ui-slot { align-self: center; } .ui-item-row > .ui-name { flex: 1; min-width: 0; }
 .ui-name { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; border: 5px solid transparent; border-image: var(--ui-item-name) 21 fill / 7px / 0 stretch; padding: 1px 3px 2px; font: 400 13px/1.3 var(--ui-text); text-align: left; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 10; }
 .ui-name > b { font-size: 13.5px; line-height: 1.12; } .ui-name > small { font-size: 13px; color: #e8dcc4; } .ui-name > .n { opacity: .8; } .ui-name > .r { color: #ff8b7a; } .ui-name > .g { color: #6dff7a; }
-.ui-name:has(> small) { display: block; padding: 3px 5px 4px; } .ui-name:has(> small) > b { display: block; margin-bottom: 1px; font-size: 15px; } .ui-name > small:is(.g, .r, .n) { display: block; } .ui-name > small + small:not(.g, .r, .n)::before { content: ' · '; }
+.ui-name:has(> small) { display: block; padding: 3px 5px 4px; } .ui-name:has(> small) > b { display: block; margin-bottom: 1px; font-size: 15px; } .ui-name > small:is(.g, .r, .n) { display: block; } .ui-name > small:not(.g, .r, .n) + small:not(.g, .r, .n)::before { content: ' · '; }
 .ui-item > button.ui-item-row { flex: 1 1 0; box-sizing: border-box; width: 100%; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
 .ui-item-act { display: flex; align-items: center; gap: 6px; } .ui-item-act > .btn { flex: none; min-width: 76px; padding-inline: 6px; }
 .ui-item > p { margin: 3px 0 4px 2px; font-size: 13px; line-height: 1.35; }
@@ -753,6 +753,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .jd { display: contents; }
 .q-body { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 8px 8px 12px; } .q-body p { margin: 0 0 8px; }
 .jd .row { flex: none; order: 2; display: flex; gap: 6px; align-items: center; min-height: 68px; padding: 6px 2px 2px 0; } .jd .row > * { flex: 1; } .jd .row > p { margin: 0; text-align: center; font-size: 14px; line-height: 1.25; }
+.jd .row > .q-auto { flex: 0 0 auto; min-height: 50px; } /* «Авто» — маленькая рядом с «Выполнять» (225) */
 #qsheet .runopts { order: 1; margin: 0 4px 12px 0; }
 .qw > i { display: inline-block; width: 18px; height: 18px; margin-right: 4px; vertical-align: -4px; background: 50% / 100% no-repeat; } .qw .q-take { background-image: var(--ui-quest-take); } .qw .q-turn { background-image: var(--ui-quest-turn); }
 .az-quest-loot { margin: 6px 0; } .az-quest-loot-red .ui-slot img { filter: sepia(1) saturate(4) hue-rotate(-50deg) brightness(.75); }
@@ -806,7 +807,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .me-form .game-ic { width: 100%; height: 100%; border-radius: 50%; }
 .me.mw .me-form, .wmsheet.walking .me-form { display: block; }
 .me-flight { position: absolute; right: -35%; bottom: -35%; width: 70%; height: 70%; } .me-flight .game-ic { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 1px #000; } /* в полёте (308) */
-#flightbody h3 { margin: 4px 44px 4px 0; } #flightbody p { margin: 4px 0; } .flight-list { display: grid; gap: 6px; margin: 8px 0; }
+#flightbody h3, #autobody h3 { margin: 4px 44px 4px 0; } #autosheet .qs-in { max-width: 420px; } #autobody .go { width: 100%; } #flightbody p { margin: 4px 0; } .flight-list { display: grid; gap: 6px; margin: 8px 0; }
 .flight-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 52px; padding: 4px 8px; font: inherit; text-align: left; }
 .flight-row b, .flight-row small { display: block; } .flight-row small { color: var(--muted); font-size: 12.5px; } .flight-cost { white-space: nowrap; }
 /* Окно, при котором нижние кнопки остаются (navIn, script-06/320), стоит над ними. */

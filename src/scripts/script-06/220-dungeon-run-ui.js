@@ -31,8 +31,8 @@
     }
     if (run && (run.state === 'cleared' || run.state === 'wipe')) return runSummaryHtml();
     const win = !!st && st.result === 'win';
-    if (!win) return ['', deathButtons()]; /* «Ещё раз» нет: теперь есть смерть (владелец 2026-12-26) */
-    return ['', (questNextFight() ? '<button class="go" id="nextfight">Следующий бой</button>' : '') + '<button class="btn" id="back">' + (S.amb ? 'Продолжить путь' : 'На карту') + '</button>'];
+    if (!win) return [autoTail(), deathButtons()]; /* «Ещё раз» нет: теперь есть смерть (владелец 2026-12-26) */
+    return [autoTail(), (autoQuest ? '<button class="btn" id="autostop">Остановить авто</button>' : questNextFight() ? '<button class="go" id="nextfight">Следующий бой</button>' : '') + '<button class="btn" id="back">' + (S.amb ? 'Продолжить путь' : 'На карту') + '</button>'];
   }
   let dungeonGearDialog=null;
   function dmCanGear(){return !!S.hero&&!!run&&['between','cleared'].includes(run.state);}
@@ -119,7 +119,7 @@
     if (!takeRest()) return;
     $('runstat').innerHTML = statusLine();
     $('rrest').disabled = run.rests === 0; $('rrest').textContent = restLabel();
-    renderRoom();
+    renderRoom(); vitalsRefresh();
   }
   function runExit() {
     clearTimeout(autoTimer);
