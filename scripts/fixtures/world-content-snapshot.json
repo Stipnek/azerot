@@ -5211,6 +5211,640 @@
    "tip": "Просто поговори: боя не будет.",
    "type": "talk"
   },
+  "td_antidote": {
+   "classicXp": 355,
+   "enemies": [
+    "td_grellkin",
+    "td_webspider"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 4,
+   "name": "Противоядие для Иверрона",
+   "place": "Паучье логово",
+   "size": 1,
+   "text": "Дирания знает противоядие. Нужны гиацинтовые грибы, которые любят греллиды, лимфа тех самых тенетников и лунные лилии — они растут только у пруда.",
+   "type": "solo",
+   "verb": "Искать"
+  },
+  "td_antidote2": {
+   "classicXp": 445,
+   "enemies": [],
+   "level": 4,
+   "name": "Противоядие для Иверрона",
+   "place": "Паучье логово",
+   "size": 1,
+   "text": "Противоядие готово, но силу оно хранит недолго. Отнеси его Иверрону к пещере на севере и проследи, чтобы он выпил.",
+   "type": "talk"
+  },
+  "td_balance": {
+   "classicXp": 170,
+   "enemies": [
+    "td_ysaber",
+    "td_yboar"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 2,
+   "name": "Природное равновесие",
+   "place": "Юг Тенистой долины",
+   "size": 1,
+   "text": "Весенние дожди были сильными, и саблезубов с вепрями расплодилось больше, чем долина может прокормить. Опекун Илталайн просит восстановить равновесие.",
+   "type": "solo"
+  },
+  "td_balance2": {
+   "classicXp": 250,
+   "enemies": [
+    "td_msaber",
+    "td_boar"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 3,
+   "name": "Природное равновесие",
+   "place": "Север Тенистой долины",
+   "size": 1,
+   "text": "Молодняка стало меньше, но этого мало. Теперь очередь зверей постарше: облезлых саблезубов и щетинистых вепрей.",
+   "type": "solo"
+  },
+  "td_breeze": {
+   "classicXp": 270,
+   "enemies": [],
+   "level": 6,
+   "name": "Ветер тревоги",
+   "place": "Деревня Звездного Ветра",
+   "size": 1,
+   "text": "Гаролас Талветрен смотрит за спящими друидами обители Бен'этиль, но вестей от него давно нет. Атридас Медвежья Шкура просит найти его в Деревне Звездного Ветра, на востоке.",
+   "type": "talk"
+  },
+  "td_claw": {
+   "classicXp": 1050,
+   "enemies": [
+    "td_rageclaw"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 10,
+   "name": "Друид-медведь",
+   "place": "Обитель Бен'этиль",
+   "size": 1,
+   "text": "Есть один способ освободить Обена: уничтожить его лишенное души тело в глубине обители и обратить на него силу оберега.",
+   "type": "solo"
+  },
+  "td_corruption": {
+   "classicXp": 540,
+   "enemies": [],
+   "level": 6,
+   "name": "Порча Кривой Сосны",
+   "place": "Доланаар",
+   "size": 1,
+   "text": "Фурболги Кривой Сосны разграбили деревню и ранили Гароласа. Их вождь Урсал Изверг затмевает им разум мхом Скверны. Отнеси эту весть Атридасу.",
+   "type": "talk"
+  },
+  "td_crown1": {
+   "classicXp": 335,
+   "enemies": [],
+   "level": 5,
+   "name": "Венец Земли",
+   "place": "Лунный колодец Тенистой долины",
+   "size": 1,
+   "text": "Прежде чем отпустить тебя из долины, Тенарон хочет рассказать недавнюю историю народа. А пока — поручение: наполни хрустальный фиал в лунном колодце к северу от Альдрассила.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "td_crown2": {
+   "classicXp": 225,
+   "enemies": [],
+   "level": 5,
+   "name": "Венец Земли",
+   "place": "Доланаар",
+   "size": 1,
+   "text": "Тенарон перелил воду в сосуд: его ждет Коритрас Лунный Гнев у колодца в Доланааре. Иди по дороге на юг, а дальше — по мощеному пути, и не сходи с него.",
+   "type": "talk"
+  },
+  "td_crown3": {
+   "classicXp": 335,
+   "enemies": [],
+   "level": 5,
+   "name": "Венец Земли",
+   "place": "Деревня Звездного Ветра",
+   "size": 1,
+   "text": "Друиды Дарнасса берут воду из лунных колодцев Тельдрассила. Коритрас дает тебе нефритовый фиал: наполни его в колодце у Деревни Звездного Ветра, а рассказ он продолжит, когда вернешься.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "td_crown4": {
+   "classicXp": 780,
+   "enemies": [],
+   "level": 9,
+   "name": "Венец Земли",
+   "place": "Пруды Арлитриэна",
+   "size": 1,
+   "text": "Следующий колодец — на берегу прудов Арлитриэна, к юго-востоку от Дарнасса. Стражам там тяжело: фурболги Кривой Сосны нападают все чаще.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "td_crown5": {
+   "classicXp": 660,
+   "enemies": [],
+   "level": 11,
+   "name": "Венец Земли",
+   "place": "Поляна Оракула",
+   "size": 1,
+   "text": "Последний колодец — первый и самый могучий: он под ветвями Древа-оракула, на северо-западе. Наполни аметистовый фиал и возвращайся.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "td_crown6": {
+   "classicXp": 1100,
+   "enemies": [],
+   "level": 11,
+   "name": "Венец Земли",
+   "place": "Дарнасс",
+   "size": 1,
+   "text": "Тельдрассил вырос без благословения Алекстразы и Ноздорму, оттого и все его беды. Отнеси наполненный сосуд верховному друиду Фэндралу Оленьему Шлему, в рощу друидов Дарнасса.",
+   "type": "talk"
+  },
+  "td_delivery": {
+   "classicXp": 110,
+   "enemies": [],
+   "level": 5,
+   "name": "Посылка в Доланаар",
+   "place": "Доланаар",
+   "size": 1,
+   "text": "Портанниус еще не закончил дела с друидами долины и не может отлучиться. Отнеси сверток с травами Кельдамиру, хозяину таверны в Доланааре.",
+   "type": "talk"
+  },
+  "td_dreamcatcher": {
+   "classicXp": 405,
+   "enemies": [],
+   "level": 6,
+   "name": "Изумрудный ловец снов",
+   "place": "Деревня Звездного Ветра",
+   "size": 1,
+   "text": "Таллонкай Гибкий Корень оставил в Деревне Звездного Ветра подарок Гароласа — изумрудного ловца снов. Теперь там фурболги, а ловец лежит в его шкафу.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "td_earth": {
+   "classicXp": 225,
+   "enemies": [],
+   "level": 5,
+   "name": "Земля Деналана",
+   "place": "Озеро Аль'Амет",
+   "size": 1,
+   "text": "Деналан ставит опыты с растениями у озера Аль'Амет. Редкую землю для него привезли из Дарнасса с опозданием. Отнеси ему горсть.",
+   "type": "talk"
+  },
+  "td_egg": {
+   "classicXp": 560,
+   "enemies": [],
+   "level": 5,
+   "name": "Яйцо чащобного паука",
+   "place": "Паучье логово",
+   "size": 1,
+   "text": "Теперь Гилшалану нужен живой образец, а проще всего добыть яйцо. Кладка — в глубине Паучьего логова.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "td_ferocitas": {
+   "classicXp": 880,
+   "enemies": [
+    "td_mystic",
+    "td_ferocitasboss"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 8,
+   "name": "Фероситас Пожиратель Снов",
+   "place": "Стоянка мистиков",
+   "size": 1,
+   "text": "Из ловца снов вынут изумруд. Вожак мистиков Фероситас носит ожерелье, которое светится в ночи зеленым. Верни камень, а заодно перебей мистиков к северу от деревни.",
+   "type": "solo"
+  },
+  "td_friend": {
+   "classicXp": 270,
+   "enemies": [],
+   "level": 4,
+   "name": "Добрый друг",
+   "place": "Паучье логово",
+   "size": 1,
+   "text": "Иверрон навещает Диранию каждый день в один и тот же час, а сегодня не пришел. Он часто бывает у пещеры на севере, а там логово пауков. Найди его.",
+   "type": "talk"
+  },
+  "td_frond": {
+   "classicXp": 840,
+   "enemies": [],
+   "level": 10,
+   "name": "Мерцающий росток",
+   "place": "Озеро Аль'Амет",
+   "size": 1,
+   "text": "Росток этого дерева мерцает в сумраке леса. Возможно, именно такой образец нужен Деналану.",
+   "type": "talk"
+  },
+  "td_fronds": {
+   "classicXp": 85,
+   "enemies": [],
+   "level": 10,
+   "name": "Росток папоротника",
+   "place": "Озеро Аль'Амет",
+   "size": 1,
+   "text": "Мерцающий росток прижился в кадке Деналана и дал побеги.",
+   "type": "talk"
+  },
+  "td_fruit": {
+   "classicXp": 840,
+   "enemies": [],
+   "level": 10,
+   "name": "Светящийся плод",
+   "place": "Озеро Аль'Амет",
+   "size": 1,
+   "text": "У лагеря Кривой Сосны растет светящееся растение, а под его ветками висит большой круглый плод. Деналан наверняка захочет его изучить.",
+   "type": "talk"
+  },
+  "td_glade": {
+   "classicXp": 440,
+   "enemies": [
+    "td_harpy",
+    "td_fury"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 11,
+   "name": "Зачарованная поляна",
+   "place": "Гнездовье Кровавого Пера",
+   "size": 1,
+   "text": "Гарпии растерзали гонца Древа-оракула. Арания Проблеск Солнца с небольшим отрядом вытесняет их с поляны. Принеси пояса гарпий, и она поверит, что гнездовье опустело.",
+   "type": "solo"
+  },
+  "td_hatred": {
+   "classicXp": 630,
+   "enemies": [
+    "td_melenas",
+    "td_vgrell"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 7,
+   "name": "Извращенная ненависть",
+   "place": "Пещера Бесов",
+   "size": 1,
+   "text": "В Пещере Бесов, к северу от Доланаара, лорд Меленас собрал шайку греллей. Таллонкай Гибкий Корень просит принести голову сатира и никому об этом не говорить.",
+   "type": "solo"
+  },
+  "td_heart": {
+   "classicXp": 455,
+   "enemies": [
+    "td_blackmoss"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 12,
+   "name": "Сердце, поросшее мхом",
+   "place": "Родниковое озеро",
+   "size": 1,
+   "text": "У Родникового озера бродит Черномшец злосмрадный. Сердце его поросло темным мхом и бьется даже теперь. Такая находка заинтересует Деналана.",
+   "type": "solo"
+  },
+  "td_inneed": {
+   "classicXp": 90,
+   "enemies": [],
+   "level": 4,
+   "name": "Друг в беде",
+   "place": "Альдрассил",
+   "size": 1,
+   "text": "Иверрона покусала Гитьис Зловещая, и яд уже действует. Он просит позвать Диранию Серебряное Сияние. Спеши.",
+   "type": "talk"
+  },
+  "td_letter": {
+   "classicXp": 440,
+   "enemies": [],
+   "level": 11,
+   "name": "Тельдрассил",
+   "place": "Дарнасс",
+   "size": 1,
+   "text": "Гарпии покинули гнездовье, и теперь Древо-оракул может отправить вести. Отнеси его письмо верховному друиду Фэндралу Оленьему Шлему в Дарнасс.",
+   "type": "talk"
+  },
+  "td_mist": {
+   "classicXp": 910,
+   "enemies": [],
+   "level": 12,
+   "name": "Туманна",
+   "place": "Гнездовье Кровавого Пера",
+   "size": 1,
+   "text": "Самка саблезуба с серым мехом тяжело ранена, но взгляд у нее ясный. Похоже, она хочет идти за тобой. Проводи ее к часовому Арании.",
+   "type": "talk",
+   "verb": "Проводить"
+  },
+  "td_oaken": {
+   "classicXp": 980,
+   "elite": true,
+   "enemies": [
+    "td_oakenboss"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 9,
+   "name": "Дубохмур",
+   "place": "Пещера Дубохмура",
+   "size": 3,
+   "text": "В пещере на южном берегу засел древесник Дубохмур и заражает все вокруг. Опухоль на нем огромная. Сними ее, но в одиночку не ходи.",
+   "tip": "Групповой: Дубохмур — элита.",
+   "type": "group"
+  },
+  "td_planting": {
+   "classicXp": 910,
+   "enemies": [],
+   "level": 12,
+   "name": "Сердце-семя",
+   "place": "Озеро Аль'Амет",
+   "size": 1,
+   "text": "Мох Деналан снял, но сердце осталось запятнанным. Посади его в кадку: земля в ней плодородная и может исцелить.",
+   "type": "talk"
+  },
+  "td_protector": {
+   "classicXp": 40,
+   "enemies": [],
+   "level": 1,
+   "name": "Защитница леса",
+   "place": "Роща Тариндреллы",
+   "size": 1,
+   "text": "В долину вернулась дриада Тариндрелла, которую много лет не видели в лесах Калимдора. Мелитар Олений Шлем хочет знать, что ее привело. Стражи видели ее к юго-западу от Альдрассила.",
+   "type": "talk"
+  },
+  "td_protector2": {
+   "classicXp": 250,
+   "enemies": [
+    "td_grell",
+    "td_grellkin"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 3,
+   "name": "Защитница леса",
+   "place": "Холмы греллей",
+   "size": 1,
+   "text": "Мирные фурболги покинули свои холмы, и виной тому мох Скверны. Тариндрелла просит проверить, не поддались ли его чарам грелли и греллиды долины.",
+   "type": "solo"
+  },
+  "td_redeem": {
+   "classicXp": 630,
+   "enemies": [],
+   "level": 7,
+   "name": "Искупление вины",
+   "place": "Стоянка Зенна",
+   "size": 1,
+   "text": "Совет Леса узнал, что ты помогаешь сатиру. Чтобы заслужить прощение, накорми Зенна шишками Скверны: они падают с деревьев и испускают зеленый дым.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "td_relics": {
+   "classicXp": 780,
+   "enemies": [],
+   "level": 9,
+   "name": "Реликвии Пробуждения",
+   "place": "Обитель Бен'этиль",
+   "size": 1,
+   "text": "Фурболги громят обитель Бен'этиль, а спящие друиды не могут выйти из Изумрудного Сна. Для ритуала пробуждения нужны четыре реликвии: их хранят в ларцах обители.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "td_rellian": {
+   "classicXp": 315,
+   "enemies": [],
+   "level": 7,
+   "name": "Релиан Зеленый Костер",
+   "place": "Дарнасс",
+   "size": 1,
+   "text": "Один саженец Деналан отсылает другу: друид Релиан Зеленый Костер из Дарнасса интересуется древесниками. Он гуляет по дорожкам Анклава Кенария.",
+   "type": "talk"
+  },
+  "td_return": {
+   "classicXp": 80,
+   "enemies": [],
+   "level": 9,
+   "name": "Возвращение к Деналану",
+   "place": "Озеро Аль'Амет",
+   "size": 1,
+   "text": "Деналан узнал, откуда у древесников опухоли, и ему нужна помощь. Вернись к нему, к озеру Аль'Амет.",
+   "type": "talk"
+  },
+  "td_road": {
+   "classicXp": 700,
+   "enemies": [
+    "td_ambusher",
+    "td_ambusher"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 8,
+   "name": "Дорога в Дарнасс",
+   "place": "Лощина Бен'этиль",
+   "size": 1,
+   "text": "По дороге в Дарнасс каждый день везут грузы и письма, а фурболги нападают на путников. Их логово — у самой дороги, к западу от Доланаара.",
+   "type": "solo"
+  },
+  "td_sacrifice": {
+   "classicXp": 910,
+   "enemies": [],
+   "level": 12,
+   "name": "Жертвоприношение Сатры",
+   "place": "Дарнасс",
+   "size": 1,
+   "text": "Положи железы Сатры у фонтана в Храме Луны: святые воды смоют порчу, и великая паучиха обретет покой.",
+   "type": "talk"
+  },
+  "td_seeds": {
+   "classicXp": 630,
+   "enemies": [
+    "td_timberling",
+    "td_timberling"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 7,
+   "name": "Саженцы древесника",
+   "place": "Озеро Аль'Амет",
+   "size": 1,
+   "text": "Древесники озлобились, и Деналан думает, что дело в почве. Для опытов ему нужны их саженцы — собери у озера.",
+   "type": "solo"
+  },
+  "td_sleeping": {
+   "classicXp": 700,
+   "enemies": [
+    "td_shaman",
+    "td_shaman"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 8,
+   "name": "Спящий друид",
+   "place": "Обитель Бен'этиль",
+   "size": 1,
+   "text": "Шаман Кривой Сосны разлучил дух Обена с телом и заставил тело нападать на всех, кто входит в обитель. Дух просит отнять у шамана странный оберег.",
+   "type": "solo"
+  },
+  "td_sprouts": {
+   "classicXp": 790,
+   "enemies": [],
+   "level": 7,
+   "name": "Ростки древесника",
+   "place": "Озеро Аль'Амет",
+   "size": 1,
+   "text": "Маленьким древесникам у озера уже не помочь. Деналан просит выдергивать ростки, пока они не выросли и не начали приносить беды.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "td_summons": {
+   "classicXp": 45,
+   "enemies": [],
+   "level": 5,
+   "name": "Зов Тенарона",
+   "place": "Альдрассил",
+   "size": 1,
+   "text": "Тебя искал Тенарон Хватка Бури. Он ждет в верхней комнате, на вершине Альдрассила.",
+   "type": "talk"
+  },
+  "td_tears": {
+   "classicXp": 1150,
+   "enemies": [
+    "td_sathrah"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 12,
+   "name": "Слезы Луны",
+   "place": "Родниковая река",
+   "size": 1,
+   "text": "Леди Сатра ткала нити под светом луны, и туман в ее сетях исцелял. Теперь паучиху постигло безумие. Прекрати ее страдания и принеси серебристые паутинные железы.",
+   "type": "solo"
+  },
+  "td_temple": {
+   "classicXp": 85,
+   "enemies": [],
+   "level": 10,
+   "name": "Храм Луны",
+   "place": "Дарнасс",
+   "size": 1,
+   "text": "Одному некогда великому существу леса нужна помощь. Все объяснит жрица А'моора: она в Храме Луны.",
+   "type": "talk"
+  },
+  "td_tumors": {
+   "classicXp": 980,
+   "enemies": [
+    "td_trampler",
+    "td_mire"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 9,
+   "name": "Опухоли",
+   "place": "Родниковое озеро",
+   "size": 1,
+   "text": "Сильнее всего порча поразила древесников у Родникового озера, на севере. Релиан Зеленый Костер просит уничтожить их и принести мшистые опухоли, чтобы сжечь.",
+   "type": "solo"
+  },
+  "td_ursal": {
+   "classicXp": 1150,
+   "enemies": [
+    "td_ursalboss",
+    "td_pathfinder"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 12,
+   "name": "Урсал Изверг",
+   "place": "Лагерь у Кривой Сосны",
+   "size": 1,
+   "text": "Реликвии готовы, но, пока жив Урсал Изверг, друидов не пробудить. Он засел в лагере у Кривой Сосны, на юго-западе.",
+   "type": "solo"
+  },
+  "td_venom": {
+   "classicXp": 355,
+   "enemies": [
+    "td_webspider",
+    "td_webspider"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 4,
+   "name": "Яд чащобного паука",
+   "place": "Паучье логово",
+   "size": 1,
+   "text": "Гилшалан Буйный Ветер изучает тенетников из Паучьего логова: он думает, что Древо Жизни сделало их больше сородичей. Для начала ему нужны их ядовитые железы.",
+   "type": "solo"
+  },
+  "td_zennbid": {
+   "classicXp": 450,
+   "enemies": [
+    "td_saber",
+    "td_owl",
+    "td_lurker"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 5,
+   "name": "Просьба Зенна",
+   "place": "Стоянка Зенна",
+   "size": 1,
+   "text": "Зенн Грязное Копыто обещает небывалые вещицы за клыки саблезуба, перья совы и паутину тенетника. И очень просит никому об этом не говорить.",
+   "type": "solo"
+  },
   "thieves": {
    "classicXp": 355,
    "enemies": [
@@ -6171,6 +6805,7 @@
   "lochmodan": "Лок Модан. Телсамар стоит у озера Лок: с юга напирают трогги Камнедробов, с востока — огры Мо'грош, а у Каменной Плотины видели дворфов Черного Железа.",
   "redridge": "Горный край к востоку от Элвинна. Орки Чёрной горы и гноллы Красной Гривы теснят Озёрную Луку, мост через озеро так и не достроен. Стража городка ждёт подмоги.",
   "stranglethorn": "Тернистая долина. К северу от реки охотятся люди Эрнестуэя и прячутся повстанцы, в руинах живут тролли, а дорога на юг ведет в Пиратскую бухту.",
+  "teldrassil": "Тельдрассил, древо-остров ночных эльфов. В Тенистой долине под Альдрассилом друиды берегут равновесие, а фурболги Кривой Сосны, пораженные порчей, нападают на дорогу в Дарнасс.",
   "tirisfal": "Тирисфальские леса. Новые задания пока не добавлены.",
   "westfall": "Житницу Штормграда бросили без защиты. Фермы захватило Братство Справедливости — Дефиас, по полям бродят их механические жнецы. Народное ополчение на Сторожевом холме едва держится. Узнай, кто стоит за Дефиас.",
   "wetlands_route": "Болотина: Менетил, раскопки Вельгара, Дун Модр и лагеря Драконьей Пасти. Задания для 20–32 уровня."
@@ -6416,7 +7051,32 @@
   "bl_apocryphan",
   "bl_mirage",
   "bl_cagg",
-  "bl_grotto"
+  "bl_grotto",
+  "td_aldrassil",
+  "td_southglen",
+  "td_northglen",
+  "td_dryad",
+  "td_grellhills",
+  "td_glenwell",
+  "td_webwood",
+  "td_glenpass",
+  "td_dolanaar",
+  "td_zenn",
+  "td_starbreeze",
+  "td_mystics",
+  "td_alameth",
+  "td_oakenscowl",
+  "td_felrock",
+  "td_hollow",
+  "td_barrow",
+  "td_gnarlpine",
+  "td_pools",
+  "td_oracle",
+  "td_harpies",
+  "td_wellspring",
+  "td_river",
+  "td_darnassus",
+  "td_ruttheran"
  ],
  "places": {
   "abbey": {
@@ -8533,6 +9193,237 @@
    "x": 33.5,
    "y": 84,
    "z": "elwynn"
+  },
+  "td_alameth": {
+   "explore": 5,
+   "lx": 7.5,
+   "ly": 0,
+   "name": "Озеро Аль'Амет",
+   "x": 60.9,
+   "y": 68.5,
+   "z": "teldrassil"
+  },
+  "td_aldrassil": {
+   "lx": 0,
+   "ly": -3.2,
+   "name": "Альдрассил",
+   "sellers": {
+    "food": "Лирай",
+    "gear": "Андисс"
+   },
+   "x": 58.9,
+   "y": 40.4,
+   "z": "teldrassil"
+  },
+  "td_barrow": {
+   "lx": 7.8,
+   "ly": 0,
+   "name": "Обитель Бен'этиль",
+   "x": 44.2,
+   "y": 59.2,
+   "z": "teldrassil"
+  },
+  "td_darnassus": {
+   "auctioneer": "Аукционер Толон",
+   "explore": 10,
+   "lx": -3,
+   "ly": -3.2,
+   "name": "Дарнасс",
+   "rest": "city",
+   "sellers": {
+    "food": "Трактирщица Салиенна",
+    "gear": "Ариэль Тень Небес"
+   },
+   "x": 29,
+   "y": 56,
+   "z": "teldrassil"
+  },
+  "td_dolanaar": {
+   "explore": 5,
+   "lx": -1,
+   "ly": 3.2,
+   "name": "Доланаар",
+   "rest": "inn",
+   "sellers": {
+    "food": "Трактирщик Кельдамир",
+    "gear": "Шаломон"
+   },
+   "x": 55.9,
+   "y": 59,
+   "z": "teldrassil"
+  },
+  "td_dryad": {
+   "lx": 0,
+   "ly": 3.2,
+   "name": "Роща Тариндреллы",
+   "x": 57.8,
+   "y": 45.2,
+   "z": "teldrassil"
+  },
+  "td_felrock": {
+   "lx": 0,
+   "ly": -3.2,
+   "name": "Пещера Бесов",
+   "x": 54.4,
+   "y": 52.2,
+   "z": "teldrassil"
+  },
+  "td_glenpass": {
+   "label": "Выход из долины",
+   "lx": 8,
+   "ly": 0,
+   "name": "Выход из Тенистой долины",
+   "x": 61.2,
+   "y": 47.6,
+   "z": "teldrassil"
+  },
+  "td_glenwell": {
+   "label": "Лунный колодец",
+   "lx": 7.6,
+   "ly": 0,
+   "name": "Лунный колодец Тенистой долины",
+   "x": 59.9,
+   "y": 33.1,
+   "z": "teldrassil"
+  },
+  "td_gnarlpine": {
+   "explore": 8,
+   "lx": -1,
+   "ly": 3.2,
+   "name": "Лагерь у Кривой Сосны",
+   "x": 39.9,
+   "y": 79.4,
+   "z": "teldrassil"
+  },
+  "td_grellhills": {
+   "lx": -7,
+   "ly": 0,
+   "name": "Холмы греллей",
+   "x": 55.2,
+   "y": 41.2,
+   "z": "teldrassil"
+  },
+  "td_harpies": {
+   "lx": -3,
+   "ly": -3.2,
+   "name": "Гнездовье Кровавого Пера",
+   "x": 33.4,
+   "y": 30.8,
+   "z": "teldrassil"
+  },
+  "td_hollow": {
+   "explore": 8,
+   "lx": 0,
+   "ly": 3.2,
+   "name": "Лощина Бен'этиль",
+   "x": 46.6,
+   "y": 51.4,
+   "z": "teldrassil"
+  },
+  "td_mystics": {
+   "lx": 0,
+   "ly": -3.2,
+   "name": "Стоянка мистиков",
+   "x": 68.7,
+   "y": 53.6,
+   "z": "teldrassil"
+  },
+  "td_northglen": {
+   "label": "Север долины",
+   "lx": 7.5,
+   "ly": 0,
+   "name": "Север Тенистой долины",
+   "x": 62.3,
+   "y": 36.9,
+   "z": "teldrassil"
+  },
+  "td_oakenscowl": {
+   "lx": 0,
+   "ly": 3.2,
+   "name": "Пещера Дубохмура",
+   "x": 53.8,
+   "y": 75,
+   "z": "teldrassil"
+  },
+  "td_oracle": {
+   "explore": 9,
+   "lx": 0,
+   "ly": 3.4,
+   "name": "Поляна Оракула",
+   "x": 38.3,
+   "y": 34.4,
+   "z": "teldrassil"
+  },
+  "td_pools": {
+   "explore": 8,
+   "lx": 8,
+   "ly": 0,
+   "name": "Пруды Арлитриэна",
+   "x": 42,
+   "y": 66.9,
+   "z": "teldrassil"
+  },
+  "td_river": {
+   "explore": 11,
+   "lx": 7,
+   "ly": 0,
+   "name": "Родниковая река",
+   "x": 45,
+   "y": 26.2,
+   "z": "teldrassil"
+  },
+  "td_ruttheran": {
+   "explore": 11,
+   "label": "Рут'теран",
+   "lx": -8.6,
+   "ly": 0,
+   "name": "Деревня Рут'теран",
+   "x": 56.3,
+   "y": 92.4,
+   "z": "teldrassil"
+  },
+  "td_southglen": {
+   "label": "Юг долины",
+   "lx": 7.5,
+   "ly": 0,
+   "name": "Юг Тенистой долины",
+   "x": 61.9,
+   "y": 43.3,
+   "z": "teldrassil"
+  },
+  "td_starbreeze": {
+   "explore": 6,
+   "lx": 2,
+   "ly": 3.2,
+   "name": "Деревня Звездного Ветра",
+   "x": 66.3,
+   "y": 58.5,
+   "z": "teldrassil"
+  },
+  "td_webwood": {
+   "lx": -7,
+   "ly": 0,
+   "name": "Паучье логово",
+   "x": 56.8,
+   "y": 31.2,
+   "z": "teldrassil"
+  },
+  "td_wellspring": {
+   "explore": 9,
+   "lx": 7.5,
+   "ly": 0,
+   "name": "Родниковое озеро",
+   "x": 44.2,
+   "y": 34.4,
+   "z": "teldrassil"
+  },
+  "td_zenn": {
+   "lx": 2,
+   "ly": -3.2,
+   "name": "Стоянка Зенна",
+   "x": 60.4,
+   "y": 56.1,
+   "z": "teldrassil"
   },
   "tg_brill": {
    "explore": 5,
@@ -16586,6 +17477,799 @@
    "need": [],
    "npc": "Поврежденное ожерелье",
    "t": "bl_uldaman"
+  },
+  {
+   "d": "td_southglen",
+   "e": "td_aldrassil",
+   "englishName": "The Balance of Nature",
+   "goals": [
+    {
+     "count": 7,
+     "enemy": "td_ysaber",
+     "kind": "kill",
+     "label": "Молодой ночной саблезуб"
+    },
+    {
+     "count": 4,
+     "enemy": "td_yboar",
+     "kind": "kill",
+     "label": "Молодой щетинистый вепрь"
+    }
+   ],
+   "k": "td_balance",
+   "minLevel": 1,
+   "need": [],
+   "npc": "Опекун Илталайн",
+   "t": "td_aldrassil"
+  },
+  {
+   "d": "td_northglen",
+   "e": "td_aldrassil",
+   "englishName": "The Balance of Nature",
+   "goals": [
+    {
+     "count": 7,
+     "enemy": "td_msaber",
+     "kind": "kill",
+     "label": "Облезлый ночной саблезуб"
+    },
+    {
+     "count": 7,
+     "enemy": "td_boar",
+     "kind": "kill",
+     "label": "Щетинистый вепрь"
+    }
+   ],
+   "k": "td_balance2",
+   "minLevel": 1,
+   "need": [
+    "td_balance"
+   ],
+   "npc": "Опекун Илталайн",
+   "t": "td_aldrassil"
+  },
+  {
+   "d": "td_dryad",
+   "e": "td_dryad",
+   "englishName": "The Woodland Protector",
+   "goals": [],
+   "k": "td_protector",
+   "minLevel": 1,
+   "need": [],
+   "npc": "Мелитар Олений Шлем",
+   "t": "td_aldrassil"
+  },
+  {
+   "d": "td_grellhills",
+   "e": "td_dryad",
+   "englishName": "The Woodland Protector",
+   "goals": [
+    {
+     "also": [
+      "td_grellkin"
+     ],
+     "count": 8,
+     "enemy": "td_grell",
+     "kind": "collect",
+     "label": "Мох Скверны"
+    }
+   ],
+   "k": "td_protector2",
+   "minLevel": 1,
+   "need": [
+    "td_protector"
+   ],
+   "npc": "Тариндрелла",
+   "t": "td_dryad"
+  },
+  {
+   "d": "td_webwood",
+   "e": "td_aldrassil",
+   "englishName": "Webwood Venom",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "td_webspider",
+     "kind": "collect",
+     "label": "Ядовитая железа чащобного тенетника"
+    }
+   ],
+   "k": "td_venom",
+   "minLevel": 3,
+   "need": [],
+   "npc": "Гилшалан Буйный Ветер",
+   "t": "td_aldrassil"
+  },
+  {
+   "d": "td_webwood",
+   "e": "td_aldrassil",
+   "englishName": "Webwood Egg",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [],
+   "k": "td_egg",
+   "minLevel": 1,
+   "need": [
+    "td_venom"
+   ],
+   "npc": "Гилшалан Буйный Ветер",
+   "t": "td_aldrassil"
+  },
+  {
+   "d": "td_aldrassil",
+   "e": "td_aldrassil",
+   "englishName": "Tenaron's Summons",
+   "goals": [],
+   "k": "td_summons",
+   "minLevel": 1,
+   "need": [
+    "td_egg"
+   ],
+   "npc": "Гилшалан Буйный Ветер",
+   "t": "td_aldrassil"
+  },
+  {
+   "d": "td_glenwell",
+   "e": "td_aldrassil",
+   "englishName": "Crown of the Earth",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [],
+   "k": "td_crown1",
+   "minLevel": 1,
+   "need": [
+    "td_summons"
+   ],
+   "npc": "Тенарон Хватка Бури",
+   "t": "td_aldrassil"
+  },
+  {
+   "d": "td_dolanaar",
+   "e": "td_dolanaar",
+   "englishName": "Crown of the Earth",
+   "goals": [],
+   "k": "td_crown2",
+   "minLevel": 1,
+   "need": [
+    "td_crown1"
+   ],
+   "npc": "Тенарон Хватка Бури",
+   "t": "td_aldrassil"
+  },
+  {
+   "d": "td_webwood",
+   "e": "td_webwood",
+   "englishName": "A Good Friend",
+   "goals": [],
+   "k": "td_friend",
+   "minLevel": 2,
+   "need": [],
+   "npc": "Дирания Серебряное Сияние",
+   "t": "td_aldrassil"
+  },
+  {
+   "d": "td_aldrassil",
+   "e": "td_aldrassil",
+   "englishName": "A Friend in Need",
+   "goals": [],
+   "k": "td_inneed",
+   "minLevel": 2,
+   "need": [
+    "td_friend"
+   ],
+   "npc": "Иверрон",
+   "t": "td_webwood"
+  },
+  {
+   "d": "td_webwood",
+   "e": "td_aldrassil",
+   "englishName": "Iverron's Antidote",
+   "gather": {
+    "count": 4,
+    "originalCount": 4
+   },
+   "goals": [
+    {
+     "count": 7,
+     "enemy": "td_grellkin",
+     "kind": "collect",
+     "label": "Гиацинтовый гриб"
+    },
+    {
+     "count": 1,
+     "enemy": "td_webspider",
+     "kind": "collect",
+     "label": "Лимфа чащобного тенетника"
+    }
+   ],
+   "k": "td_antidote",
+   "minLevel": 2,
+   "need": [
+    "td_inneed"
+   ],
+   "npc": "Дирания Серебряное Сияние",
+   "t": "td_aldrassil"
+  },
+  {
+   "d": "td_webwood",
+   "e": "td_webwood",
+   "englishName": "Iverron's Antidote",
+   "goals": [],
+   "k": "td_antidote2",
+   "minLevel": 2,
+   "need": [
+    "td_antidote"
+   ],
+   "npc": "Дирания Серебряное Сияние",
+   "t": "td_aldrassil"
+  },
+  {
+   "d": "td_dolanaar",
+   "e": "td_dolanaar",
+   "englishName": "Dolanaar Delivery",
+   "goals": [],
+   "k": "td_delivery",
+   "minLevel": 1,
+   "need": [],
+   "npc": "Портанниус",
+   "t": "td_glenpass"
+  },
+  {
+   "d": "td_zenn",
+   "e": "td_zenn",
+   "englishName": "Zenn's Bidding",
+   "goals": [
+    {
+     "count": 3,
+     "enemy": "td_saber",
+     "kind": "collect",
+     "label": "Клык ночного саблезуба"
+    },
+    {
+     "count": 3,
+     "enemy": "td_owl",
+     "kind": "collect",
+     "label": "Перо островной совы"
+    },
+    {
+     "count": 3,
+     "enemy": "td_lurker",
+     "kind": "collect",
+     "label": "Паутина чащобного тенетника"
+    }
+   ],
+   "k": "td_zennbid",
+   "minLevel": 4,
+   "need": [],
+   "npc": "Зенн Грязное Копыто",
+   "t": "td_zenn"
+  },
+  {
+   "d": "td_zenn",
+   "e": "td_zenn",
+   "englishName": "Seek Redemption!",
+   "gather": {
+    "count": 3,
+    "originalCount": 3
+   },
+   "goals": [],
+   "k": "td_redeem",
+   "minLevel": 4,
+   "need": [
+    "td_zennbid"
+   ],
+   "npc": "Сирел Остролист",
+   "t": "td_dolanaar"
+  },
+  {
+   "d": "td_alameth",
+   "e": "td_alameth",
+   "englishName": "Denalan's Earth",
+   "goals": [],
+   "k": "td_earth",
+   "minLevel": 4,
+   "need": [],
+   "npc": "Сирел Остролист",
+   "t": "td_dolanaar"
+  },
+  {
+   "d": "td_starbreeze",
+   "e": "td_starbreeze",
+   "englishName": "A Troubling Breeze",
+   "goals": [],
+   "k": "td_breeze",
+   "minLevel": 4,
+   "need": [],
+   "npc": "Атридас Медвежья Шкура",
+   "t": "td_dolanaar"
+  },
+  {
+   "d": "td_dolanaar",
+   "e": "td_dolanaar",
+   "englishName": "Gnarlpine Corruption",
+   "goals": [],
+   "k": "td_corruption",
+   "minLevel": 4,
+   "need": [
+    "td_breeze"
+   ],
+   "npc": "Гаролас Талветрен",
+   "t": "td_starbreeze"
+  },
+  {
+   "d": "td_barrow",
+   "e": "td_dolanaar",
+   "englishName": "The Relics of Wakening",
+   "gather": {
+    "count": 4,
+    "originalCount": 4
+   },
+   "goals": [],
+   "k": "td_relics",
+   "minLevel": 4,
+   "need": [
+    "td_corruption"
+   ],
+   "npc": "Атридас Медвежья Шкура",
+   "t": "td_dolanaar"
+  },
+  {
+   "d": "td_gnarlpine",
+   "e": "td_dolanaar",
+   "englishName": "Ursal the Mauler",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "td_ursalboss",
+     "kind": "kill",
+     "label": "Урсал Изверг"
+    }
+   ],
+   "k": "td_ursal",
+   "minLevel": 4,
+   "need": [
+    "td_relics"
+   ],
+   "npc": "Атридас Медвежья Шкура",
+   "t": "td_dolanaar"
+  },
+  {
+   "d": "td_starbreeze",
+   "e": "td_dolanaar",
+   "englishName": "The Emerald Dreamcatcher",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [],
+   "k": "td_dreamcatcher",
+   "minLevel": 1,
+   "need": [],
+   "npc": "Таллонкай Гибкий Корень",
+   "t": "td_dolanaar"
+  },
+  {
+   "d": "td_mystics",
+   "e": "td_dolanaar",
+   "englishName": "Ferocitas the Dream Eater",
+   "goals": [
+    {
+     "count": 7,
+     "enemy": "td_mystic",
+     "kind": "kill",
+     "label": "Мистик из племени Кривой Сосны"
+    },
+    {
+     "count": 1,
+     "enemy": "td_ferocitasboss",
+     "kind": "collect",
+     "label": "Самоцвет Таллонкая"
+    }
+   ],
+   "k": "td_ferocitas",
+   "minLevel": 1,
+   "need": [
+    "td_dreamcatcher"
+   ],
+   "npc": "Таллонкай Гибкий Корень",
+   "t": "td_dolanaar"
+  },
+  {
+   "d": "td_felrock",
+   "e": "td_dolanaar",
+   "englishName": "Twisted Hatred",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "td_melenas",
+     "kind": "collect",
+     "label": "Голова Меленаса"
+    }
+   ],
+   "k": "td_hatred",
+   "minLevel": 4,
+   "need": [],
+   "npc": "Таллонкай Гибкий Корень",
+   "t": "td_dolanaar"
+  },
+  {
+   "d": "td_hollow",
+   "e": "td_dolanaar",
+   "englishName": "The Road to Darnassus",
+   "goals": [
+    {
+     "count": 6,
+     "enemy": "td_ambusher",
+     "kind": "kill",
+     "label": "Душитель из племени Кривой Сосны"
+    }
+   ],
+   "k": "td_road",
+   "minLevel": 5,
+   "need": [],
+   "npc": "Жрица Луны Амара",
+   "t": "td_dolanaar"
+  },
+  {
+   "d": "td_alameth",
+   "e": "td_alameth",
+   "englishName": "Timberling Seeds",
+   "goals": [
+    {
+     "count": 8,
+     "enemy": "td_timberling",
+     "kind": "collect",
+     "label": "Саженец древесника"
+    }
+   ],
+   "k": "td_seeds",
+   "minLevel": 4,
+   "need": [],
+   "npc": "Деналан",
+   "t": "td_alameth"
+  },
+  {
+   "d": "td_alameth",
+   "e": "td_alameth",
+   "englishName": "Timberling Sprouts",
+   "gather": {
+    "count": 12,
+    "originalCount": 12
+   },
+   "goals": [],
+   "k": "td_sprouts",
+   "minLevel": 4,
+   "need": [],
+   "npc": "Деналан",
+   "t": "td_alameth"
+  },
+  {
+   "d": "td_darnassus",
+   "e": "td_darnassus",
+   "englishName": "Rellian Greenspyre",
+   "goals": [],
+   "k": "td_rellian",
+   "minLevel": 4,
+   "need": [
+    "td_seeds"
+   ],
+   "npc": "Деналан",
+   "t": "td_alameth"
+  },
+  {
+   "d": "td_wellspring",
+   "e": "td_darnassus",
+   "englishName": "Tumors",
+   "goals": [
+    {
+     "also": [
+      "td_mire"
+     ],
+     "count": 5,
+     "enemy": "td_trampler",
+     "kind": "collect",
+     "label": "Мшистая опухоль"
+    }
+   ],
+   "k": "td_tumors",
+   "minLevel": 4,
+   "need": [
+    "td_rellian"
+   ],
+   "npc": "Релиан Зеленый Костер",
+   "t": "td_darnassus"
+  },
+  {
+   "d": "td_alameth",
+   "e": "td_alameth",
+   "englishName": "Return to Denalan",
+   "goals": [],
+   "k": "td_return",
+   "minLevel": 4,
+   "need": [
+    "td_tumors"
+   ],
+   "npc": "Релиан Зеленый Костер",
+   "t": "td_darnassus"
+  },
+  {
+   "d": "td_oakenscowl",
+   "e": "td_alameth",
+   "englishName": "Oakenscowl",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "td_oakenboss",
+     "kind": "collect",
+     "label": "Гигантская опухоль"
+    }
+   ],
+   "k": "td_oaken",
+   "minLevel": 4,
+   "need": [
+    "td_return"
+   ],
+   "npc": "Деналан",
+   "t": "td_alameth"
+  },
+  {
+   "d": "td_alameth",
+   "e": "td_alameth",
+   "englishName": "The Glowing Fruit",
+   "goals": [],
+   "k": "td_fruit",
+   "minLevel": 4,
+   "need": [],
+   "npc": "Чудоягодник",
+   "t": "td_gnarlpine"
+  },
+  {
+   "d": "td_alameth",
+   "e": "td_alameth",
+   "englishName": "The Shimmering Frond",
+   "goals": [],
+   "k": "td_frond",
+   "minLevel": 4,
+   "need": [],
+   "npc": "Растение со странными листьями",
+   "t": "td_harpies"
+  },
+  {
+   "d": "td_alameth",
+   "e": "td_alameth",
+   "englishName": "The Sprouted Fronds",
+   "goals": [],
+   "k": "td_fronds",
+   "minLevel": 4,
+   "need": [
+    "td_frond"
+   ],
+   "npc": "Росток папоротника",
+   "t": "td_alameth"
+  },
+  {
+   "d": "td_starbreeze",
+   "e": "td_dolanaar",
+   "englishName": "Crown of the Earth",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [],
+   "k": "td_crown3",
+   "minLevel": 1,
+   "need": [
+    "td_crown2"
+   ],
+   "npc": "Коритрас Лунный Гнев",
+   "t": "td_dolanaar"
+  },
+  {
+   "d": "td_pools",
+   "e": "td_dolanaar",
+   "englishName": "Crown of the Earth",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [],
+   "k": "td_crown4",
+   "minLevel": 1,
+   "need": [
+    "td_crown3"
+   ],
+   "npc": "Коритрас Лунный Гнев",
+   "t": "td_dolanaar"
+  },
+  {
+   "d": "td_oracle",
+   "e": "td_dolanaar",
+   "englishName": "Crown of the Earth",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [],
+   "k": "td_crown5",
+   "minLevel": 1,
+   "need": [
+    "td_crown4"
+   ],
+   "npc": "Коритрас Лунный Гнев",
+   "t": "td_dolanaar"
+  },
+  {
+   "d": "td_darnassus",
+   "e": "td_darnassus",
+   "englishName": "Crown of the Earth",
+   "goals": [],
+   "k": "td_crown6",
+   "minLevel": 1,
+   "need": [
+    "td_crown5"
+   ],
+   "npc": "Коритрас Лунный Гнев",
+   "t": "td_dolanaar"
+  },
+  {
+   "d": "td_barrow",
+   "e": "td_barrow",
+   "englishName": "The Sleeping Druid",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "td_shaman",
+     "kind": "collect",
+     "label": "Шаманский оберег Вуду"
+    }
+   ],
+   "k": "td_sleeping",
+   "minLevel": 3,
+   "need": [],
+   "npc": "Обен Яростный Коготь",
+   "t": "td_barrow"
+  },
+  {
+   "d": "td_barrow",
+   "e": "td_barrow",
+   "englishName": "Druid of the Claw",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "td_rageclaw",
+     "kind": "kill",
+     "label": "Яростный Коготь"
+    }
+   ],
+   "k": "td_claw",
+   "minLevel": 3,
+   "need": [
+    "td_sleeping"
+   ],
+   "npc": "Обен Яростный Коготь",
+   "t": "td_barrow"
+  },
+  {
+   "d": "td_harpies",
+   "e": "td_oracle",
+   "englishName": "The Enchanted Glade",
+   "goals": [
+    {
+     "also": [
+      "td_fury"
+     ],
+     "count": 6,
+     "enemy": "td_harpy",
+     "kind": "collect",
+     "label": "Пояс Кровавых перьев"
+    }
+   ],
+   "k": "td_glade",
+   "minLevel": 6,
+   "need": [],
+   "npc": "Часовой Арания Проблеск Солнца",
+   "t": "td_oracle"
+  },
+  {
+   "d": "td_darnassus",
+   "e": "td_darnassus",
+   "englishName": "Teldrassil",
+   "goals": [],
+   "k": "td_letter",
+   "minLevel": 6,
+   "need": [
+    "td_glade"
+   ],
+   "npc": "Часовой Арания Проблеск Солнца",
+   "t": "td_oracle"
+  },
+  {
+   "d": "td_harpies",
+   "e": "td_oracle",
+   "englishName": "Mist",
+   "goals": [],
+   "k": "td_mist",
+   "minLevel": 7,
+   "need": [],
+   "npc": "Туманна",
+   "t": "td_harpies"
+  },
+  {
+   "d": "td_wellspring",
+   "e": "td_alameth",
+   "englishName": "The Moss-twined Heart",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "td_blackmoss",
+     "kind": "collect",
+     "label": "Сердце, поросшее мхом"
+    }
+   ],
+   "k": "td_heart",
+   "minLevel": 5,
+   "need": [],
+   "npc": "Поросшее мхом сердце",
+   "t": "td_wellspring"
+  },
+  {
+   "d": "td_alameth",
+   "e": "td_alameth",
+   "englishName": "Planting the Heart",
+   "goals": [],
+   "k": "td_planting",
+   "minLevel": 9,
+   "need": [
+    "td_heart"
+   ],
+   "npc": "Деналан",
+   "t": "td_alameth"
+  },
+  {
+   "d": "td_darnassus",
+   "e": "td_darnassus",
+   "englishName": "The Temple of the Moon",
+   "goals": [],
+   "k": "td_temple",
+   "minLevel": 5,
+   "need": [],
+   "npc": "Сестра Аквинна",
+   "t": "td_darnassus"
+  },
+  {
+   "d": "td_river",
+   "e": "td_darnassus",
+   "englishName": "Tears of the Moon",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "td_sathrah",
+     "kind": "collect",
+     "label": "Серебристые паутинные железы"
+    }
+   ],
+   "k": "td_tears",
+   "minLevel": 5,
+   "need": [],
+   "npc": "Жрица А'моора",
+   "t": "td_darnassus"
+  },
+  {
+   "d": "td_darnassus",
+   "e": "td_darnassus",
+   "englishName": "Sathrah's Sacrifice",
+   "goals": [],
+   "k": "td_sacrifice",
+   "minLevel": 5,
+   "need": [
+    "td_tears"
+   ],
+   "npc": "Жрица А'моора",
+   "t": "td_darnassus"
   }
  ],
  "roads": [
@@ -22479,6 +24163,439 @@
      86
     ]
    ]
+  ],
+  [
+   "td_aldrassil",
+   "td_dryad",
+   [
+    [
+     58.6,
+     42.8
+    ]
+   ]
+  ],
+  [
+   "td_aldrassil",
+   "td_southglen",
+   [
+    [
+     60.3,
+     42.4
+    ]
+   ]
+  ],
+  [
+   "td_aldrassil",
+   "td_northglen",
+   []
+  ],
+  [
+   "td_aldrassil",
+   "td_grellhills",
+   []
+  ],
+  [
+   "td_dryad",
+   "td_grellhills",
+   []
+  ],
+  [
+   "td_northglen",
+   "td_glenwell",
+   []
+  ],
+  [
+   "td_glenwell",
+   "td_webwood",
+   []
+  ],
+  [
+   "td_grellhills",
+   "td_webwood",
+   [
+    [
+     55.4,
+     37.4
+    ]
+   ]
+  ],
+  [
+   "td_aldrassil",
+   "td_webwood",
+   [
+    [
+     58.4,
+     38.6
+    ],
+    [
+     59,
+     36.4
+    ],
+    [
+     58,
+     34
+    ]
+   ]
+  ],
+  [
+   "td_southglen",
+   "td_glenpass",
+   [
+    [
+     61.4,
+     45
+    ]
+   ]
+  ],
+  [
+   "td_dryad",
+   "td_southglen",
+   []
+  ],
+  [
+   "td_glenpass",
+   "td_zenn",
+   [
+    [
+     61.5,
+     49.6
+    ],
+    [
+     62.4,
+     51.6
+    ],
+    [
+     63.3,
+     53.2
+    ],
+    [
+     62.6,
+     54.8
+    ]
+   ]
+  ],
+  [
+   "td_zenn",
+   "td_dolanaar",
+   [
+    [
+     59.4,
+     57.2
+    ],
+    [
+     57.4,
+     57.6
+    ]
+   ]
+  ],
+  [
+   "td_zenn",
+   "td_starbreeze",
+   [
+    [
+     62,
+     55.4
+    ],
+    [
+     64.2,
+     56.4
+    ]
+   ]
+  ],
+  [
+   "td_starbreeze",
+   "td_mystics",
+   []
+  ],
+  [
+   "td_dolanaar",
+   "td_alameth",
+   [
+    [
+     57.2,
+     62
+    ],
+    [
+     60.4,
+     62.6
+    ],
+    [
+     62.2,
+     64.4
+    ],
+    [
+     62.2,
+     67
+    ]
+   ]
+  ],
+  [
+   "td_alameth",
+   "td_oakenscowl",
+   [
+    [
+     61.2,
+     71.4
+    ],
+    [
+     58.6,
+     73.8
+    ],
+    [
+     55.6,
+     73.8
+    ]
+   ]
+  ],
+  [
+   "td_dolanaar",
+   "td_felrock",
+   [
+    [
+     55,
+     55.6
+    ]
+   ]
+  ],
+  [
+   "td_dolanaar",
+   "td_hollow",
+   [
+    [
+     53.4,
+     57.6
+    ],
+    [
+     50.7,
+     55.6
+    ],
+    [
+     49.8,
+     52.4
+    ],
+    [
+     48.2,
+     50.4
+    ]
+   ]
+  ],
+  [
+   "td_hollow",
+   "td_barrow",
+   [
+    [
+     45,
+     50.4
+    ],
+    [
+     43,
+     52
+    ],
+    [
+     41.6,
+     54.6
+    ],
+    [
+     41.8,
+     57
+    ]
+   ]
+  ],
+  [
+   "td_barrow",
+   "td_pools",
+   [
+    [
+     41.8,
+     57
+    ],
+    [
+     40.6,
+     59.6
+    ],
+    [
+     41.6,
+     62.4
+    ]
+   ]
+  ],
+  [
+   "td_pools",
+   "td_gnarlpine",
+   [
+    [
+     43.8,
+     70
+    ],
+    [
+     43.2,
+     75.4
+    ]
+   ]
+  ],
+  [
+   "td_oakenscowl",
+   "td_gnarlpine",
+   [
+    [
+     50.4,
+     76.2
+    ],
+    [
+     45.6,
+     77.4
+    ],
+    [
+     42.6,
+     78
+    ]
+   ]
+  ],
+  [
+   "td_hollow",
+   "td_oracle",
+   [
+    [
+     45.2,
+     49.4
+    ],
+    [
+     43,
+     51.4
+    ],
+    [
+     40.2,
+     51
+    ],
+    [
+     38.9,
+     53
+    ],
+    [
+     38.7,
+     49.4
+    ],
+    [
+     39.6,
+     44
+    ],
+    [
+     38.1,
+     40.2
+    ],
+    [
+     37.4,
+     36.6
+    ]
+   ]
+  ],
+  [
+   "td_hollow",
+   "td_darnassus",
+   [
+    [
+     45.2,
+     49.4
+    ],
+    [
+     43,
+     51.4
+    ],
+    [
+     40.2,
+     51
+    ],
+    [
+     38.9,
+     53.4
+    ],
+    [
+     35.4,
+     54.6
+    ],
+    [
+     31.4,
+     55.6
+    ]
+   ]
+  ],
+  [
+   "td_barrow",
+   "td_darnassus",
+   [
+    [
+     41.8,
+     57
+    ],
+    [
+     40.4,
+     55.2
+    ],
+    [
+     38.9,
+     53.6
+    ],
+    [
+     35.4,
+     54.6
+    ],
+    [
+     31.4,
+     55.6
+    ]
+   ]
+  ],
+  [
+   "td_oracle",
+   "td_harpies",
+   [
+    [
+     36.2,
+     32
+    ]
+   ]
+  ],
+  [
+   "td_oracle",
+   "td_wellspring",
+   [
+    [
+     40,
+     37.8
+    ],
+    [
+     41,
+     43
+    ],
+    [
+     43.2,
+     45
+    ],
+    [
+     45.2,
+     42.6
+    ],
+    [
+     45,
+     38
+    ]
+   ]
+  ],
+  [
+   "td_wellspring",
+   "td_river",
+   [
+    [
+     45.6,
+     30.6
+    ]
+   ]
+  ],
+  [
+   "td_darnassus",
+   "td_ruttheran",
+   [],
+   true
   ]
  ],
  "zoneKeys": [
@@ -22494,7 +24611,8 @@
   "arathi",
   "stranglethorn",
   "dunmorogh",
-  "badlands"
+  "badlands",
+  "teldrassil"
  ],
  "zoneOrder": [
   "elwynn",
@@ -22509,7 +24627,8 @@
   "arathi",
   "stranglethorn",
   "dunmorogh",
-  "badlands"
+  "badlands",
+  "teldrassil"
  ],
  "zones": {
   "alterac": {
@@ -22520,6 +24639,7 @@
     7.95
    ],
    "entry": "al_gallows",
+   "land": "eastern-kingdoms",
    "lv": "30–40",
    "name": "Альтеракские горы",
    "short": "Альтерак",
@@ -22537,6 +24657,7 @@
     10.22
    ],
    "entry": "ar_refuge",
+   "land": "eastern-kingdoms",
    "lv": "30–40",
    "name": "Нагорье Арати",
    "short": "Арати",
@@ -22554,6 +24675,7 @@
     7.06
    ],
    "entry": "bl_pass",
+   "land": "eastern-kingdoms",
    "lv": "35–45",
    "name": "Бесплодные земли",
    "short": "Бесплодные земли",
@@ -22571,6 +24693,7 @@
     13.99
    ],
    "entry": "dun_kharanos",
+   "land": "eastern-kingdoms",
    "lv": "1–10",
    "name": "Дун Морог",
    "short": "Дун Морог",
@@ -22610,6 +24733,7 @@
     7.67
    ],
    "entry": "dw_town",
+   "land": "eastern-kingdoms",
    "lv": "20–30",
    "name": "Сумеречный лес",
    "short": "Сумеречный лес",
@@ -22627,6 +24751,7 @@
     9.86
    ],
    "entry": "goldshire",
+   "land": "eastern-kingdoms",
    "lv": "1–10",
    "name": "Элвиннский лес",
    "short": "Элвинн",
@@ -22644,6 +24769,7 @@
     9.09
    ],
    "entry": "hb_southshore",
+   "land": "eastern-kingdoms",
    "lv": "28–35",
    "name": "Предгорья Хилсбрада",
    "short": "Хилсбрад",
@@ -22661,6 +24787,7 @@
     7.84
    ],
    "entry": "lm_thelsamar",
+   "land": "eastern-kingdoms",
    "lv": "10–20",
    "name": "Лок Модан",
    "short": "Лок Модан",
@@ -22678,6 +24805,7 @@
     6.17
    ],
    "entry": "corners",
+   "land": "eastern-kingdoms",
    "lv": "15–25",
    "name": "Красногорье",
    "short": "Красногорье",
@@ -22695,6 +24823,7 @@
     18.13
    ],
    "entry": "st_duskwood",
+   "land": "eastern-kingdoms",
    "lv": "30–45",
    "name": "Тернистая долина",
    "short": "Долина",
@@ -22702,6 +24831,45 @@
    "wm": [
     45.5,
     88.5
+   ]
+  },
+  "teldrassil": {
+   "box": [
+    1.75,
+    3.95,
+    41.5,
+    13.83
+   ],
+   "entry": "td_dolanaar",
+   "land": "kalimdor",
+   "lv": "1–10",
+   "name": "Тельдрассил",
+   "short": "Тельдрассил",
+   "side": "alliance",
+   "training": {
+    "at": "td_aldrassil",
+    "npc": "Опекун Илталайн",
+    "quests": {
+     "tutorial_hire": {
+      "name": "Нужен напарник",
+      "text": "Одному дальше опасно. Найми первого спутника прямо здесь, у Альдрассила, бесплатно. Это гарантированный наём, не случайный призыв.",
+      "verb": "Нанять спутника"
+     },
+     "tutorial_party": {},
+     "tutorial_team": {
+      "text": "Проведи бой вместе с первым спутником. После тренировки доступны обычные приключения Тенистой долины."
+     },
+     "tutorial_train": {
+      "text": "Проверь силы на учебном манекене у Альдрассила. Герой атакует автоматически; при нехватке ресурса остаётся бесплатная автоатака."
+     }
+    },
+    "races": [
+     "nelf"
+    ]
+   },
+   "wm": [
+    22.5,
+    11.14
    ]
   },
   "tirisfal": {
@@ -22712,6 +24880,7 @@
     12.84
    ],
    "entry": "tg_brill",
+   "land": "eastern-kingdoms",
    "lv": "1–10",
    "name": "Тирисфальские леса",
    "short": "Тирисфальские леса",
@@ -22729,6 +24898,7 @@
     9.95
    ],
    "entry": "sentinel",
+   "land": "eastern-kingdoms",
    "lv": "10–20",
    "name": "Западный край",
    "short": "Зап. край",
@@ -22746,6 +24916,7 @@
     11.75
    ],
    "entry": "wt_inn",
+   "land": "eastern-kingdoms",
    "lv": "20–32",
    "name": "Болотина",
    "short": "Болотина",

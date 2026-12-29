@@ -1820,7 +1820,8 @@
   },
   "td_blackmoss": {
    "entry": 3535,
-   "basis": "named", "body": "vmangos"
+   "basis": "named",
+   "body": "vmangos"
   },
   "td_harpy": {
    "entry": 2015,
