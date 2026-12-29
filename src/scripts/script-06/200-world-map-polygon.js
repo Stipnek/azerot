@@ -1,19 +1,30 @@
   /* ===== Карта мира: обзор локаций с уровнями как в классике, путешествие по клику ===== */
-  /* Остальные зоны Восточных королевств: только подписи с уровнями (Warcraft Tavern, Classic). Закрыты до появления контента.
+  /* Остальные зоны материков: только подписи с уровнями (Warcraft Tavern, Classic). Закрыты до появления контента.
      Чья земля в Classic — пятым полем (alliance, horde), без него — спорная. */
-  const WM_ZONES = [
-    ['Серебряный бор', '10–20', 22, 33, 'horde'], ['Западные Чумные земли', '51–58', 52, 22], ['Восточные Чумные земли', '53–60', 74, 22],
-    ['Внутренние земли', '40–50', 67, 31], ['Нагорье Арати', '30–40', 61, 38], ['Дун Морог', '1–10', 36, 54, 'alliance'], ['Лок Модан', '10–20', 71, 55, 'alliance'],
-    ['Бесплодные земли', '35–45', 66, 61], ['Тлеющее ущелье', '43–50', 47, 61], ['Пылающие степи', '50–58', 53, 66], ['Перевал Мёртвого Ветра', '55–60', 54, 78],
-    ['Болото Печали', '35–45', 67, 76], ['Выжженные земли', '45–55', 63, 82], ['Тернистая долина', '30–45', 45, 86]
-  ];
+  const WM_ZONES = {
+    'eastern-kingdoms': [
+      ['Серебряный бор', '10–20', 22, 33, 'horde'], ['Западные Чумные земли', '51–58', 52, 22], ['Восточные Чумные земли', '53–60', 74, 22],
+      ['Внутренние земли', '40–50', 67, 31], ['Нагорье Арати', '30–40', 61, 38], ['Дун Морог', '1–10', 36, 54, 'alliance'], ['Лок Модан', '10–20', 71, 55, 'alliance'],
+      ['Бесплодные земли', '35–45', 66, 61], ['Тлеющее ущелье', '43–50', 47, 61], ['Пылающие степи', '50–58', 53, 66], ['Перевал Мёртвого Ветра', '55–60', 54, 78],
+      ['Болото Печали', '35–45', 67, 76], ['Выжженные земли', '45–55', 63, 82], ['Тернистая долина', '30–45', 45, 86]
+    ],
+    kalimdor: [
+      ['Лунная поляна', '55–60', 54, 21], ['Зимние Ключи', '53–60', 64, 27], ['Темные берега', '10–20', 36, 27, 'alliance'], ['Оскверненный лес', '48–55', 43, 31],
+      ['Азшара', '45–55', 80, 37], ['Ясеневый лес', '18–30', 42, 41], ['Когтистые горы', '15–27', 26, 47], ['Дуротар', '1–10', 70, 52, 'horde'],
+      ['Пустоши', '30–40', 17, 56], ['Степи', '10–25', 53, 59, 'horde'], ['Мулгор', '1–10', 37, 60, 'horde'], ['Пылевые топи', '35–45', 62, 68],
+      ['Фералас', '40–50', 17, 71], ['Тысяча Игл', '25–35', 54, 74], ['Силитус', '55–60', 26, 81], ['Кратер Ун\'Горо', '48–55', 44, 82],
+      ['Танарис', '40–50', 63, 86]
+    ]
+  };
   /* Герб земли (владелец 2026-12-23: вместо смайликов — чья это локация): Альянс, Орда, спорная — пополам. Значки WoW. */
   const SIDE_ICON = { alliance: 'https://wow.zamimg.com/images/wow/icons/large/ui_allianceicon.jpg', horde: 'https://wow.zamimg.com/images/wow/icons/large/ui_hordeicon.jpg' };
   function sideCrest(side) {
     const own = SIDE_ICON[side], img = function (k) { return '<img src="' + SIDE_ICON[k] + '" alt="">'; };
     return '<span class="side-crest' + (own ? '' : ' split') + '" title="' + (side === 'alliance' ? 'Земля Альянса' : side === 'horde' ? 'Земля Орды' : 'Спорная земля') + '">' + (own ? img(side) : img('alliance') + img('horde')) + '</span>';
   }
-  const WM = { z: 1, x: 0, y: 0 };
+  /* Материки: у каждого своя картина (src/core/world-maps.js) и вкладка; карта открывается на материке героя. */
+  const WM_LANDS = [['eastern-kingdoms', 'Восточные королевства'], ['kalimdor', 'Калимдор']];
+  const WM = { z: 1, x: 0, y: 0, land: WM_LANDS[0][0] };
   function wmApply() {
     const vp = $('wm-vp'), cv = $('wm-map'); if (!vp || !cv) return;
     const W = vp.clientWidth, H = vp.clientHeight, cw = W * WM.z, ch = W * 2 * WM.z;
@@ -36,11 +47,15 @@
   /* Место героя на карте мира: рамка его зоны (box, build_quest_data.py) и его точка на карте зоны. */
   function wmHero() { const b = ZONES[heroZone()].box, p = mePos(); return [b[0] + p.x / 100 * b[2], b[1] + p.y / 100 * b[3]]; }
   function wmAt(p) { return 'left: ' + p[0] + '%; top: ' + p[1] + '%'; }
-  function wmOpen() {
-    const Z = S.mapZ || viewZone();
-    const land = '<div class="wm-land"></div>', hero = S.hero && ZONES[heroZone()].box ? '<span class="wm-me" id="wm-me" style="' + wmAt(wmHero()) + '; --cc: var(--c-' + S.hero.cls + ')" aria-hidden="true">' + classBadge(S.hero.cls, effectiveSpec(S.hero)) + travelFormHtml() + '</span>' : '';
-    const deco = WM_ZONES.map(function (w) { return '<span class="wmx" style="left: ' + w[2] + '%; top: ' + w[3] + '%">' + sideCrest(w[4]) + '<b>' + esc(w[0]) + '</b><small>' + w[1] + '</small></span>'; }).join('');
-    $('wm-map').innerHTML = land + deco + Object.keys(ZONES).map(function (z) {
+  /* land — какой материк показать (без него — тот, где герой); at — где стоит герой, если он плывёт: у корабля своё место. */
+  function wmOpen(land, at) {
+    const Z = S.mapZ || viewZone(), home = ZONES[S.hero ? heroZone() : Z].land; WM.land = land || home;
+    const shown = at || (S.hero && ZONES[heroZone()].box && home === WM.land ? wmHero() : null);
+    const hero = shown ? '<span class="wm-me" id="wm-me" style="' + wmAt(shown) + '; --cc: var(--c-' + S.hero.cls + ')" aria-hidden="true">' + classBadge(S.hero.cls, effectiveSpec(S.hero)) + travelFormHtml() + '</span>' : '';
+    const deco = WM_ZONES[WM.land].map(function (w) { return '<span class="wmx" style="left: ' + w[2] + '%; top: ' + w[3] + '%">' + sideCrest(w[4]) + '<b>' + esc(w[0]) + '</b><small>' + w[1] + '</small></span>'; }).join('');
+    $('wm-map').dataset.land = WM.land;
+    $('wm-lands').innerHTML = WM_LANDS.map(function (l) { return '<button type="button" class="ui-tab" role="tab" data-wmland="' + l[0] + '" aria-selected="' + (l[0] === WM.land) + '">' + l[1] + '</button>'; }).join('');
+    $('wm-map').innerHTML = '<div class="wm-land"></div>' + deco + Object.keys(ZONES).filter(function (z) { return ZONES[z].land === WM.land; }).map(function (z) {
       const zn = ZONES[z], n = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === z; }).length;
       const lock = !PLACES[zn.entry] || PLACES[zn.entry].z !== z, here = heroZone() === z;
       const recommended = parseInt(zn.lv, 10), danger = Number.isFinite(recommended) && S.level < recommended;
@@ -51,7 +66,7 @@
     $('wmsheet').hidden = false; document.body.classList.add('qlock');
     /* весь материк; в альбомной он вышел бы с ладонь — там карта открывается у героя */
     const whole = Math.min(1, $('wm-vp').clientHeight / ($('wm-vp').clientWidth * 2));
-    if (whole < .4 && hero) wmFocus(.5, wmHero()); else wmFocus(whole, [50, 50]);
+    if (whole < .4 && hero) wmFocus(.5, shown); else wmFocus(whole, [50, 50]);
   }
   (function () {
     const vp = $('wm-vp'); if (!vp) return;
@@ -78,7 +93,7 @@
      Полёт (308) — тот же путь: speed — во сколько раз быстрее ходьбы, icon — значок у героя, link.len — ярды от старта у каждой точки way. */
   function walkContinent(leg, done) {
     const way = leg.back ? leg.link.way.slice().reverse() : leg.link.way, xs = way.map(function (p) { return p[0]; }), ys = way.map(function (p) { return p[1]; });
-    wmOpen(); $('wmsheet').classList.add('walking');
+    wmOpen(leg.land, leg.land && way[0]); $('wmsheet').classList.add('walking');
     const vp = $('wm-vp'), me = $('wm-me'), len = leg.link.len || [0];
     if (leg.icon) { me.querySelectorAll('.me-form').forEach(function (el) { el.remove(); }); me.insertAdjacentHTML('beforeend', '<span class="me-flight">' + leg.icon + '</span>'); }
     if (!leg.link.len) for (let i = 1; i < way.length; i++) len.push(len[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], (way[i][1] - way[i - 1][1]) * 2));
@@ -107,6 +122,16 @@
     if (!me || !me.animate) { setTimeout(fin, 300); return; }
     an = me.animate(frames({ way: way, len: len }), { duration: ms, easing: 'linear', fill: 'forwards' });
     an.onfinish = fin; if (leg.early) { landing(); tick = setInterval(landing, 200); }
+  }
+  /* Корабль (link.sails): путь по морю каждого материка по порядку, со скоростью корабля Classic. С палубы не сойти; закрыл игру в пути — герой у причала, откуда отплыл. */
+  function sailShip(leg, done) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+    const sails = !leg.back ? leg.link.sails : leg.link.sails.slice().reverse().map(function (s) { const all = s.len[s.len.length - 1]; return { land: s.land, way: s.way.slice().reverse(), len: s.len.slice().reverse().map(function (l) { return all - l; }) }; });
+    const next = function (i) {
+      const s = sails[i]; if (!s) { done(); return; }
+      walkContinent({ land: s.land, speed: B.flights.SHIP, icon: gameIcon('ship'), link: { name: leg.link.name, yards: s.len[s.len.length - 1], way: s.way, len: s.len } }, function () { next(i + 1); });
+    };
+    next(0);
   }
   function wmClose() { if (S.walk) return; $('wmsheet').hidden = true; document.body.classList.remove('qlock'); }
   function polyRender() {

@@ -1,8 +1,8 @@
   /* ---------- world: map, journal, nav ---------- */
   /* The world map: zones, places (map pins) and roads come only from the zone files (src/quests/zones/*.json → QUEST_DATA, in zone
      order); edit the zone file, not this code. */
-  const ZONES = {}, PLACES = {}, ROADS = QUEST_DATA.roads.map(function (r) { return [r[0], r[1], r[2] || []]; }); /* [place, place, waypoints along the real road, from the first place] */
-  const LINKS = QUEST_DATA.links; /* переходы между зонами: { a, b } — две стороны границы; way — дорога через земли без наших зон, в процентах карты мира */
+  const ZONES = {}, PLACES = {}, ROADS = QUEST_DATA.roads.map(function (r) { return r[2] === 'portal' ? [r[0], r[1], [], true] : [r[0], r[1], r[2] || []]; }); /* [place, place, waypoints along the real road, from the first place] */
+  const LINKS = QUEST_DATA.links; /* переходы между зонами: { a, b } — две стороны границы; way — дорога через земли без наших зон, в процентах карты мира; sails — путь корабля по картам материков */
   QUEST_DATA.zones.forEach(function (z) { const m = Object.assign({}, z); delete m.key; delete m.intro; ZONES[z.key] = m; });
   Object.keys(QUEST_DATA.places).forEach(function (k) { PLACES[k] = Object.assign({}, QUEST_DATA.places[k]); });
   /* t: где квест берут («!»), d: где его выполняют, e: где сдают («?»), по умолчанию там же, где взяли. Источник: Classic WoW. */

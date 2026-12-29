@@ -31,8 +31,9 @@ AREAS = {'stormwind': (-9160, -8280, 280, 1200), 'elwynn': (-10300, -8300, -1700
          'duskwood': (-11300, -9900, -1700, 700), 'lochmodan': (-6327, -4488, -4752, -1994), 'wetlands': (-4300, -2400, -3700, -600), 'hillsbrad': (-1200, 200, -1700, 300), 'arathi': (-2533, -133, -4467, -867),
          'stranglethorn': (-15423, -11168, -4160, 2221),
          'badlands': (-7548, -5889, -4567, -2079),
+         'teldrassil': (8437, 11831, -1277, 3815, 1),  # with Darnassus: in the game it is a place of this zone
          'dunmorogh': (-7160, -5120, -1993, 1802)}  # north of -5120 stands Ironforge, a capital the game does not have
-FRIENDLY = (11, 12, 55, 875, 35, 120)  # factions Stormwind, Ironforge, Gnomeregan, friendly to all, Booty Bay (neutral to the Alliance)
+FRIENDLY = (11, 12, 55, 875, 80, 35, 120)  # factions Stormwind, Ironforge, Gnomeregan, Darnassus, friendly to all, Booty Bay (neutral to the Alliance)
 LEFT_OUT = {12805: 'honour ranks'}
 TOOLS = (14, 20)  # item_template.subclass of weapons: tools (mining pick, skinning knife), fishing poles
 

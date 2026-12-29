@@ -160,7 +160,10 @@
     for (let i = 0; i < ROADS.length; i++) { const r = ROADS[i]; if (r[0] === u && r[1] === v) return r[2]; if (r[0] === v && r[1] === u) return r[2].slice().reverse(); }
     return [];
   }
-  function legLen(u, v) { const pts = [PLACES[u]].concat(roadWay(u, v).map(function (w) { return { x: w[0], y: w[1] }; }), [PLACES[v]]); let l = 0; for (let i = 1; i < pts.length; i++) l += pdist(pts[i - 1], pts[i]); return l; }
+  /* Портал Classic между местами одной зоны (дорога portal в файле зоны: Дарнасс и Рут'теран): шаг без пути. Точка за ним — с пометкой jump. */
+  function isPortal(u, v) { return ROADS.some(function (r) { return r[3] && (r[0] === u && r[1] === v || r[0] === v && r[1] === u); }); }
+  function stepLen(a, b) { return b.jump ? 0 : pdist(a, b); }
+  function legLen(u, v) { if (isPortal(u, v)) return 0; const pts = [PLACES[u]].concat(roadWay(u, v).map(function (w) { return { x: w[0], y: w[1] }; }), [PLACES[v]]); let l = 0; for (let i = 1; i < pts.length; i++) l += pdist(pts[i - 1], pts[i]); return l; }
   function roadPath(a, b) {
     if (a === b) return [a];
     const dist = {}, prev = {}, todo = Object.keys(PLACES);
@@ -201,12 +204,12 @@
     pts.push.apply(pts, roadLine(start, pl).slice(1));
     return pts;
   }
-  function lineLen(pts) { let l = 0; for (let i = 1; i < pts.length; i++) l += pdist(pts[i - 1], pts[i]); return l; }
+  function lineLen(pts) { let l = 0; for (let i = 1; i < pts.length; i++) l += stepLen(pts[i - 1], pts[i]); return l; }
   /* Ближайшая к точке p дорога зоны z: { a, b — её места, line — точки, foot — где к ней выйти }; дорог нет — null. */
   function nearRoad(z, p) {
     let best = null, bd = Infinity;
     ROADS.forEach(function (r) {
-      if (PLACES[r[0]].z !== z || PLACES[r[1]].z !== z) return;
+      if (r[3] || PLACES[r[0]].z !== z || PLACES[r[1]].z !== z) return;
       const line = roadLine(r[0], r[1]), foot = B.spirit.nearest(line, p), d = pdist(foot, p);
       if (d < bd) { bd = d; best = { a: r[0], b: r[1], line: line, foot: foot }; }
     });
@@ -223,7 +226,7 @@
   /* Дорога от места a до места b точками, вместе с самими местами. */
   function roadLine(a, b) {
     const path = roadPath(a, b), pts = [spot(a)];
-    for (let i = 1; i < path.length; i++) { roadWay(path[i - 1], path[i]).forEach(function (w) { pts.push({ x: w[0], y: w[1] }); }); pts.push(spot(path[i])); }
+    for (let i = 1; i < path.length; i++) { roadWay(path[i - 1], path[i]).forEach(function (w) { pts.push({ x: w[0], y: w[1] }); }); pts.push(isPortal(path[i - 1], path[i]) ? Object.assign(spot(path[i]), { jump: 1 }) : spot(path[i])); }
     return pts;
   }
   function routeLen(pl) { return lineLen(routeTo(pl)); }
@@ -249,7 +252,7 @@
     mapOnly();
     const c = S.hero, own = typeof pl === 'object', tp = own ? pl : PLACES[pl], at = own ? null : pl, pts = own ? pl.way || [Object.assign({}, mePos()), { x: pl.x, y: pl.y }] : routeTo(pl), seg = [];
     let total = 0;
-    for (let i = 1; i < pts.length; i++) { const d = pdist(pts[i - 1], pts[i]); seg.push(d); total += d; }
+    for (let i = 1; i < pts.length; i++) { const d = stepLen(pts[i - 1], pts[i]); seg.push(d); total += d; }
     const end = function (p, at) { restNow(); /* отдых за время до ухода — по старому месту */ c.pos = at ? spot(at) : { x: p.x, y: p.y, road: 1 }; c.at = at; S.walk = null; xpBarRefresh(); save(); window.AzerothAudio.world(soundPlace()); exploreHere(at); };
     if (total < 1) { end(pts[pts.length - 1], at); done(false); return; }
     const goal = stopFrac ? total * stopFrac : total;
@@ -257,19 +260,19 @@
     const cut = [pts[0]];
     let acc = 0;
     for (let i = 0; i < seg.length; i++) {
-      if (acc + seg[i] >= goal - 0.01) { const t = seg[i] ? Math.min(1, (goal - acc) / seg[i]) : 1; cut.push({ x: pts[i].x + (pts[i + 1].x - pts[i].x) * t, y: pts[i].y + (pts[i + 1].y - pts[i].y) * t }); break; }
+      if (stopFrac && acc + seg[i] >= goal - 0.01) { const t = seg[i] ? Math.min(1, (goal - acc) / seg[i]) : 1; cut.push({ x: pts[i].x + (pts[i + 1].x - pts[i].x) * t, y: pts[i].y + (pts[i + 1].y - pts[i].y) * t }); break; }
       acc += seg[i]; cut.push(pts[i + 1]);
     }
     const last = cut[cut.length - 1];
     S.qopen = false; S.hub = null; renderMap();
     const map = $('map');
     $('mapv').classList.add('walking'); mapFollow = true; mapZoomApply(pts[0].x, pts[0].y);
-    map.insertAdjacentHTML('beforeend', '<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"/></svg><span class="dest" style="left: ' + tp.x + '%; top: ' + tp.y + '%"></span>');
+    map.insertAdjacentHTML('beforeend', '<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="' + pts.map(function (p, i) { return (!i || p.jump ? 'M' : 'L') + p.x + ' ' + p.y; }).join('') + '"/></svg><span class="dest" style="left: ' + tp.x + '%; top: ' + tp.y + '%"></span>');
     $('mapui').insertAdjacentHTML('beforeend', '<div class="wcap" role="status">' + (tp.caption || 'Идём: ' + (S.trip && S.trip.goal ? esc(S.trip.goal) : esc(tp.label || tp.name))) + (tp.caption ? '' : ' <button type="button" class="btn wskip" data-walkstop>Остановиться</button>') + '</div>'); /* дух бежит к телу сам, другого дела у него нет; в окне карты, а не на её слое: камера увозила кнопку за край */
     const me = $('me'); if (me) me.classList.add('mw');
     window.scrollTo(0, 0);
     let run2 = 0, an = null;
-    const kf = cut.map(function (p, i) { if (i) run2 += pdist(cut[i - 1], p); return { x: p.x, y: p.y, offset: Math.min(1, run2 / goal) }; });
+    const kf = cut.map(function (p, i) { if (i) run2 += stepLen(cut[i - 1], p); return { x: p.x, y: p.y, offset: Math.min(1, run2 / goal) }; });
     kf[kf.length - 1].offset = 1;
     const stand = function (p) {
       if (an) { an.onfinish = null; an.cancel(); }
@@ -324,7 +327,7 @@
     const arrive = function () {
       if (!leg) { done(); return; }
       const cross = function () { crossZone(leg.to, function () { tripStep(pl, done); }); };
-      if (leg.link.way) walkContinent(leg, cross); else cross();
+      if (leg.link.sails) sailShip(leg, cross); else if (leg.link.way) walkContinent(leg, cross); else cross();
     };
     walkTo(stop, function (stopped) {
       if (stopped) { const trip = S.trip; S.trip = null; (sneakOn() ? sneakMeet : ambush)(function () { S.trip = trip; walkTo(stop, arrive, 0); }); return; }

@@ -26,6 +26,8 @@ for g in range(0, 101, 5):
     dr.text(P(0.3, g), str(g), fill=(255, 255, 0))
 places = data['places']
 for r in data['roads']:
+    if r[2:] == ['portal']:
+        continue
     pts = [P(places[r[0]]['x'], places[r[0]]['y'])] + [P(*p) for p in (r[2] if len(r) > 2 else [])] + [P(places[r[1]]['x'], places[r[1]]['y'])]
     dr.line(pts, fill=(255, 0, 0), width=3)
 for k, p in places.items():

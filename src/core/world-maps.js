@@ -13,7 +13,8 @@
     arathi: { file: 'arathi.png', uri: '__AZEROT_WORLD_MAP_ARATHI__', ratio: '__AZEROT_WORLD_RATIO_ARATHI__' },
     stranglethorn: { file: 'stranglethorn.png', uri: '__AZEROT_WORLD_MAP_STRANGLETHORN__', ratio: '__AZEROT_WORLD_RATIO_STRANGLETHORN__' },
     dunmorogh: { file: 'dun-morogh.png', uri: '__AZEROT_WORLD_MAP_DUNMOROGH__', ratio: '__AZEROT_WORLD_RATIO_DUNMOROGH__' },
-    badlands: { file: 'badlands.png', uri: '__AZEROT_WORLD_MAP_BADLANDS__', ratio: '__AZEROT_WORLD_RATIO_BADLANDS__' }
+    badlands: { file: 'badlands.png', uri: '__AZEROT_WORLD_MAP_BADLANDS__', ratio: '__AZEROT_WORLD_RATIO_BADLANDS__' },
+    teldrassil: { file: 'teldrassil.png', uri: '__AZEROT_WORLD_MAP_TELDRASSIL__', ratio: '__AZEROT_WORLD_RATIO_TELDRASSIL__' }
   };
   for (let i = WM_ZONES.length - 1; i >= 0; i--) {
     if (Object.keys(ZONES).some(function (key) { return ZONES[key].name === WM_ZONES[i][0]; })) WM_ZONES.splice(i, 1);
@@ -25,7 +26,13 @@
     /* Only the zone's data: art and its ratio. How the map is laid out lives in src/styles.css (.map, .map-ly). */
     return '#mapv[data-zone="' + zone + '"]{--map-ratio:' + art.ratio + '}#map[data-zone="' + zone + '"]{background-image:url("' + art.uri + '")}';
   }).join('');
-  /* The world map: the Classic picture of the Eastern Kingdoms, cut to the land (scripts/build_classic_maps.py Azeroth). */
-  const CONTINENT_ART = { file: 'eastern-kingdoms.png', uri: '__AZEROT_WORLD_MAP_CONTINENT__', ratio: '__AZEROT_WORLD_RATIO_CONTINENT__' };
-  worldMapArtStyle.textContent += '.wm-land{aspect-ratio:' + CONTINENT_ART.ratio + ';background-image:url("' + CONTINENT_ART.uri + '")}';
+  /* The world map: the Classic pictures of the two continents, cut to the land (scripts/build_classic_maps.py Azeroth Kalimdor). */
+  const CONTINENT_ART = {
+    'eastern-kingdoms': { file: 'eastern-kingdoms.png', uri: '__AZEROT_WORLD_MAP_CONTINENT__', ratio: '__AZEROT_WORLD_RATIO_CONTINENT__' },
+    kalimdor: { file: 'kalimdor.png', uri: '__AZEROT_WORLD_MAP_KALIMDOR__', ratio: '__AZEROT_WORLD_RATIO_KALIMDOR__' }
+  };
+  worldMapArtStyle.textContent += Object.keys(CONTINENT_ART).map(function (land) {
+    const art = CONTINENT_ART[land];
+    return '.wm-cv[data-land="' + land + '"] .wm-land{aspect-ratio:' + art.ratio + ';background-image:url("' + art.uri + '")}';
+  }).join('');
   document.head.appendChild(worldMapArtStyle);

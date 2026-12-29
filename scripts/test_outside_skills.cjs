@@ -1,10 +1,10 @@
 'use strict';
 // Spells used outside the fight (class features, «Карта»): the skill book's numbers are Classic (scripts/data/classic-out-of-combat-spells.json),
-// the resurrections show the rank of the hero's level, and none of the five is a battle ability.
+// the resurrections show the rank of the hero's level, and none of the six is a battle ability.
 const assert = require('node:assert/strict');
 const B = require('./lib_engine_load.cjs')();
 const D = require('./data/classic-out-of-combat-spells.json').spells, O = B.skillBook.OUTSIDE;
-assert.deepEqual(Object.keys(O).sort(), ['redemption', 'resurrection', 'teleportironforge', 'teleportstormwind', 'travelform']);
+assert.deepEqual(Object.keys(O).sort(), ['redemption', 'resurrection', 'teleportdarnassus', 'teleportironforge', 'teleportstormwind', 'travelform']);
 for (const id of Object.keys(O)) {
   assert.equal(O[id].level, D[id].ranks[0].level, id + ' level'); assert.equal(O[id].cls, D[id].class, id + ' class'); assert.equal(O[id].name, D[id].ru, id + ' name');
   assert.ok(O[id].classic.includes((D[id].mana ? D[id].mana + ' маны' : D[id].manaPct + '% базовой маны')), id + ' mana'); assert.ok(!B.SKILLS[id], id + ' is not a battle ability');

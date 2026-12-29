@@ -492,7 +492,7 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .map-ly.spirit { background-color: #808080; background-blend-mode: luminosity; } .map-ly.spirit > :not(.me) { filter: grayscale(1); }
 .me.spirit { opacity: .6; box-shadow: 0 0 0 2px #000a, 0 0 10px 5px #dff1ff; } .me.corpse { transform: translate(-50%, -50%); z-index: 3; }
 .route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
-.route polyline { fill: none; stroke: #ffe9a6; stroke-width: 2.6; stroke-dasharray: 5 6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 1px 1px #000); }
+.route path { fill: none; stroke: #ffe9a6; stroke-width: 2.6; stroke-dasharray: 5 6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 1px 1px #000); }
 .dest { position: absolute; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%; border: 2px solid #ffe9a6; pointer-events: none; z-index: 2; animation: destp 1s ease-out infinite; }
 @keyframes destp { from { transform: scale(.55); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
 .map.walking .qn { pointer-events: none; }
@@ -987,6 +987,9 @@ body.navon #prep .roster { flex: 1 1 auto; min-height: 0; display: grid; grid-te
 @media (prefers-reduced-motion: reduce) { #lvup.on, #lvup.on .lv-in { animation: none; opacity: 1; } }
 
 .wm-tt { margin: 0 0 6px; padding: 0 44px; font-size: clamp(17px, 5vw, 20px); line-height: 32px; text-align: center; white-space: nowrap; }
+.wm-lands { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 8px 4px; }
+.wmsheet.walking .wm-lands { pointer-events: none; }
+@media (orientation: landscape) and (max-height: 599px) { .wm-tt { display: none; } .wm-lands { margin: 0 44px 4px 8px; } }
 .wm-vp { position: relative; width: 100%; height: min(62vh, 560px); box-sizing: border-box; overflow: hidden; border: 5px solid transparent; border-image: var(--ui-panel) 48 / 13px / 2px round; border-radius: 5px; background: #0d0b09; touch-action: none; user-select: none; -webkit-user-select: none; }
 @media (orientation: portrait) { .wm-vp { max-height: calc(100dvh - 230px); } } /* подпись под картой видна целиком */
 .wm-vp.drag { cursor: grabbing; }

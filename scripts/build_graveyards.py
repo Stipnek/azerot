@@ -32,13 +32,14 @@ REGIONS = ROOT / 'scripts/data/classic-map-regions.json'
 OUT = ROOT / 'src/generated/graveyards.json'
 # Graveyard (WorldSafeLocs) -> guid of its Spirit Healer
 HEALER = {3: 40522, 4: 40524, 6: 40533, 7: 40536, 8: 40593, 99: 40537, 100: 87046, 101: 87045, 103: 40529, 104: 40525, 105: 87047, 106: 79628, 109: 40519, 149: 40538, 389: 40520, 429: 40550,
-          489: 40535, 852: 87044, 854: 17650, 911: 12783}
+          90: 87049, 91: 87048, 93: 87050, 489: 40535, 852: 87044, 854: 17650, 911: 12783}
 # Raven Hill: named so in sql/migrations/20220705212140_world.sql; Badlands NE: 9 yards from the healer in WorldSafeLocs of client 1.13.2 (wago.tools), who looks 45 degrees aside
 NO_FACING = {8, 911}
 FACE = 0.5  # radians: how far from «at each other» the two may look
 # Areas of places without the field area (their level is 0 or the area is another place's): AreaTable ids, as in game_graveyard_zone
 PLACE_AREA = {'valley': 9, 'abbey': 24, 'echo': 34, 'nvine': 59, 'dun_anvilmar': 77,
-              'dun_coldridge': 132, 'dun_valleywest': 132, 'dun_grelin': 132, 'dun_wolves': 132, 'dun_trollcave': 132}
+              'dun_coldridge': 132, 'dun_valleywest': 132, 'dun_grelin': 132, 'dun_wolves': 132, 'dun_trollcave': 132,
+              'td_aldrassil': 256, 'td_webwood': 257, **dict.fromkeys(('td_southglen', 'td_northglen', 'td_dryad', 'td_grellhills', 'td_glenwell', 'td_glenpass'), 188)}
 SPEED = {'8326': 'all', '20584': 'nelf'}
 
 

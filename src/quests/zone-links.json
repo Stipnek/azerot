@@ -1,5 +1,5 @@
 {
- "note": "Crossings between zones: pairs of places of the zone files. Without a way both places are the two sides of one border crossing (checked: the same spot of the world). With a way the road runs through lands without a zone file: points [Classic map, x %, y %] traced along the Classic roads, shown on the continent map; name \u2014 what the road passes.",
+ "note": "Crossings between zones: pairs of places of the zone files. Without a way both places are the two sides of one border crossing (checked: the same spot of the world). With a way the road runs through lands without a zone file: points [Classic map, x %, y %] traced along the Classic roads, shown on the continent map; name \u2014 what the road passes. ship: [continent, points in yards] of the ship's path, TaxiPathNode of the client 1.13.2: 295 Menethil \u2014 Auberdine, then 293 Auberdine \u2014 Rut'theran.",
  "links": [
   {"places": ["westfall", "wf_elwynn"]},
   {"places": ["ew_redridge", "rr_elwynn"]},
@@ -13,6 +13,7 @@
   {"places": ["wt_thandol", "ar_span"]},
   {"places": ["ar_wall", "hb_arathi"]},
   {"places": ["dw_stranglethorn", "st_duskwood"]},
-  {"places": ["hb_silverpine", "tg_brill"], "name": "Серебряный бор", "way": [["silverpine", 62, 75], ["silverpine", 54, 73.5], ["silverpine", 53, 55], ["silverpine", 52, 38], ["silverpine", 49.5, 28], ["silverpine", 58, 11], ["silverpine", 67.5, 4]]}
+  {"places": ["hb_silverpine", "tg_brill"], "name": "Серебряный бор", "way": [["silverpine", 62, 75], ["silverpine", 54, 73.5], ["silverpine", 53, 55], ["silverpine", 52, 38], ["silverpine", 49.5, 28], ["silverpine", 58, 11], ["silverpine", 67.5, 4]]},
+  {"places": ["wt_inn", "td_ruttheran"], "name": "Корабль: Менетил, Аубердин, Рут'теран", "ship": [["eastern-kingdoms", [[-3709, -575], [-3740, -495], [-3725, -388], [-3628, -292], [-3474, -274], [-3194, -369], [-2979, -393], [-2867, -390]]], ["kalimdor", [[5808, 1312], [5808, 1241], [5837, 1116], [5904, 961], [5982, 841], [6077, 746], [6190, 703], [6299, 698], [6376, 761], [6406, 823], [6594, 760], [6639, 841], [6716, 913], [6834, 992], [6983, 1077], [7226, 1200], [7467, 1296], [7666, 1346], [7685, 1347], [7913, 1340], [8294, 1324], [8454, 1252], [8519, 1123], [8534, 1025]]]]}
  ]
 }

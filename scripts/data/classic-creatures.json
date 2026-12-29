@@ -1716,6 +1716,119 @@
    "entry": 2887,
    "basis": "name",
    "body": "vmangos"
+  },
+  "td_ysaber": {
+   "entry": 2031,
+   "basis": "name"
+  },
+  "td_msaber": {
+   "entry": 2032,
+   "basis": "name"
+  },
+  "td_saber": {
+   "entry": 2042,
+   "basis": "name"
+  },
+  "td_yboar": {
+   "entry": 1984,
+   "basis": "name"
+  },
+  "td_boar": {
+   "entry": 1985,
+   "basis": "name"
+  },
+  "td_webspider": {
+   "entry": 1986,
+   "basis": "name"
+  },
+  "td_lurker": {
+   "entry": 1998,
+   "basis": "name"
+  },
+  "td_githyiss": {
+   "entry": 1994,
+   "basis": "named"
+  },
+  "td_sathrah": {
+   "entry": 7319,
+   "basis": "named"
+  },
+  "td_owl": {
+   "entry": 1995,
+   "basis": "name"
+  },
+  "td_grell": {
+   "entry": 1988,
+   "basis": "name"
+  },
+  "td_grellkin": {
+   "entry": 1989,
+   "basis": "name"
+  },
+  "td_vgrell": {
+   "entry": 2005,
+   "basis": "name"
+  },
+  "td_melenas": {
+   "entry": 2038,
+   "basis": "named"
+  },
+  "td_mystic": {
+   "entry": 7235,
+   "basis": "name"
+  },
+  "td_ambusher": {
+   "entry": 2152,
+   "basis": "name"
+  },
+  "td_shaman": {
+   "entry": 2009,
+   "basis": "name"
+  },
+  "td_pathfinder": {
+   "entry": 2012,
+   "basis": "name"
+  },
+  "td_ferocitasboss": {
+   "entry": 7234,
+   "basis": "named"
+  },
+  "td_ursalboss": {
+   "entry": 2039,
+   "basis": "named"
+  },
+  "td_rageclaw": {
+   "entry": 7318,
+   "basis": "named"
+  },
+  "td_timberling": {
+   "entry": 2022,
+   "basis": "name"
+  },
+  "td_trampler": {
+   "entry": 2027,
+   "basis": "name"
+  },
+  "td_mire": {
+   "entry": 2029,
+   "basis": "name"
+  },
+  "td_oakenboss": {
+   "entry": 2166,
+   "basis": "named",
+   "body": "vmangos"
+  },
+  "td_blackmoss": {
+   "entry": 3535,
+   "basis": "named"
+  },
+  "td_harpy": {
+   "entry": 2015,
+   "basis": "name"
+  },
+  "td_fury": {
+   "entry": 2019,
+   "basis": "name"
   }
  },
  "unmapped": {
