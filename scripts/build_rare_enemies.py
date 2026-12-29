@@ -27,6 +27,7 @@ import time
 
 import build_creature_spells as ai
 import build_dungeon_loot as boss
+import build_quest_data
 import build_world_loot as world
 from build_classic_data import CREATURE_TYPES, MECHANICS, RANKS, SCHOOLS, body_rows, number, vmangos_body
 from build_creature_spells import VMANGOS_CORE, VMANGOS_DUMP, sql
@@ -157,14 +158,14 @@ def weapons(socket, entries):
 
 
 def export(socket, folder, mapping):
-    regions = load(REGIONS)['regions']
+    classic = load(REGIONS)
     entry_of = {row['entry']: k for k, row, _ in rares(mapping)}
     called = [row['entry'] for _, row in minions(mapping)]
     left = {int(e) for group in mapping['left'].values() for e in group}
-    boxes = ' or '.join('(s.position_x between {} and {} and s.position_y between {} and {})'.format(b[0], b[2], b[1], b[3]) for b in (regions[z['region']] for z in mapping['zones'].values()))
+    boxes = ' or '.join('(s.map = {} and s.position_x between {} and {} and s.position_y between {} and {})'.format(build_quest_data.game_map(classic, z), b[0], b[2], b[1], b[3]) for z, b in ((z['region'], classic['regions'][z['region']]) for z in mapping['zones'].values()))
     spawns = {}
     for e, guid, x, y, low, high in sql(socket, f'select t.entry, s.guid, s.position_x, s.position_y, s.spawntimesecsmin, s.spawntimesecsmax from creature s join creature_template t on t.entry in (s.id, s.id2, s.id3, s.id4, s.id5) '
-                                                f'where s.map = 0 and s.patch_min <= {PATCH} and s.patch_max >= {PATCH} and t.`rank` in {RARE_RANKS} and t.patch = {NEWEST.format("creature_template", "t")} and ({boxes}) order by t.entry, s.guid'):
+                                                f'where s.patch_min <= {PATCH} and s.patch_max >= {PATCH} and t.`rank` in {RARE_RANKS} and t.patch = {NEWEST.format("creature_template", "t")} and ({boxes}) order by t.entry, s.guid'):
         if int(e) in entry_of:
             spawns.setdefault(e, []).append([int(guid), round(float(x), 2), round(float(y), 2), int(low), int(high)])
         elif int(e) not in left:

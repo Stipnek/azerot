@@ -1,5 +1,5 @@
 {
- "source": "wago.tools UiMapAssignment, branch wow_classic_era: Region of the zone map in yards [north min, west min, north max, west max]; sides: AreaTable, FactionGroupMask (2 — alliance, 4 — horde, 0 — contested)",
+ "source": "wago.tools UiMapAssignment, branch wow_classic_era: Region of the zone map in yards [north min, west min, north max, west max]; sides: AreaTable, FactionGroupMask (2 — alliance, 4 — horde, 0 — contested); continents: the game map of each, and its zones (a zone not named here is in the Eastern Kingdoms)",
  "regions": {
   "eastern-kingdoms": [
    -16000.0,
@@ -90,6 +90,30 @@
    -4566.67,
    -5889.58,
    -2079.17
+  ],
+  "kalimdor": [
+   -11733.3,
+   -19733.21,
+   12799.9,
+   17066.6
+  ],
+  "teldrassil": [
+   8437.5,
+   -1277.08,
+   11831.25,
+   3814.58
+  ],
+  "darkshore": [
+   3966.67,
+   -3608.33,
+   8333.33,
+   2941.67
+  ],
+  "moonglade": [
+   6952.08,
+   -3689.58,
+   8491.67,
+   -1381.25
   ]
  },
  "sides": {
@@ -106,6 +130,22 @@
   "tirisfal": "horde",
   "dun-morogh": "alliance",
   "stranglethorn": "contested",
-  "badlands": "contested"
+  "badlands": "contested",
+  "teldrassil": "alliance",
+  "darkshore": "alliance",
+  "moonglade": "contested"
+ },
+ "continents": {
+  "eastern-kingdoms": {
+   "map": 0
+  },
+  "kalimdor": {
+   "map": 1,
+   "zones": [
+    "teldrassil",
+    "darkshore",
+    "moonglade"
+   ]
+  }
  }
 }
