@@ -39,6 +39,6 @@ if (require.main === module) {
   console.log(out.length + ' declarations always lose, ' + whole + ' rules whole; left alone:', held);
   if (process.argv.includes('--fix')) {
     const cuts = new Map(); for (const [r, s] of byRule) { const c = cuts.get(r.file) || cuts.set(r.file, []).get(r.file); if (s.size === r.declarations.length) c.push([r.start, r.end]); else for (const d of s) c.push([d.start, d.end]); }
-    for (const [f, list] of cuts) { let t = fs.readFileSync(f, 'utf8'); for (let [a, b] of list.sort((p, q) => q[0] - p[0])) { while (/[ \t]/.test(t[b] || '')) b++; if (/^[ \t]*$/.test(t.slice(t.lastIndexOf('\n', a - 1) + 1, a)) && t[b] === '\n') { a = t.lastIndexOf('\n', a - 1) + 1; b++; } t = t.slice(0, a) + t.slice(b); } fs.writeFileSync(f, t); }
+    for (const [f, list] of cuts) { let t = fs.readFileSync(f, 'utf8'); for (let [a, b] of list.sort((p, q) => q[0] - p[0])) { while (/[ \t]/.test(t[b] || '')) b++; if (/^[ \t]*$/.test(t.slice(t.lastIndexOf('\n', a - 1) + 1, a)) && t[b] === '\n') { a = t.lastIndexOf('\n', a - 1) + 1; b++; } t = t.slice(0, a) + t.slice(b); } fs.writeFileSync(f, t.replace(/^[ \t]*@media[^{}]*\{\s*\}[ \t]*\n/gm, '')); }
   }
 }

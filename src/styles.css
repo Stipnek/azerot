@@ -207,7 +207,6 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .del-b { display: flex; gap: 6px; } .del-b .btn{flex: 1} 
 .cpp { font-size: calc(1.25 * var(--u)); line-height: 1; text-align: center; color: #ffd75e; letter-spacing: .15cqw; text-shadow: 0 1px 2px #000; }
 @media (max-height: 480px) and (min-width: 721px) {
-  #select .brand, #select .cr-h { display: none; }
   .cr-stage.big { height: 150px; } .cr-stage.big .ph { width: 76px; height: 76px; font-size: 38px; }
   .sel-nm { font-size: 22px; } .chars { max-height: 200px; }
 }
@@ -733,8 +732,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .stp.on { border-color: var(--gold); color: var(--gold); font-weight: 700; }
 #cr-name { width: 100%; }
 @media (max-height: 480px) and (min-width: 721px) {
-  #create .cr-h, #create .brand { display: none; }
-  #create .cr-stage { height: 130px; } #create .cr-stage .ph { width: 70px; height: 70px; font-size: 34px; }
+  #create .cr-stage .ph { width: 70px; height: 70px; font-size: 34px; }
 }
 @media (max-width: 720px) { .cr { grid-template-columns: minmax(0, 1fr); } }
 .zt { flex: 1 1 0; min-width: 0; padding: 4px 6px; font: inherit; font-size: 12.5px; line-height: 1.25; color: #f3e9d0; background: #2b2216; border: 1px solid #8a7a5a; border-radius: 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -850,29 +848,16 @@ html { overflow-x: hidden; overscroll-behavior-x: none; touch-action: manipulati
 /* создание и выбор героя: экран ровно по высоте, страница не прокручивается и не дёргается, прокручивается только середина */
 [data-screen="create"] body, [data-screen="select"] body { position: fixed; inset: 0; width: 100%; overflow: hidden; overscroll-behavior: none; }
 #create:not([hidden]), #select:not([hidden]) { display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); }
-#create .wrap, #select .wrap { width: 100%; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-top: 8px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 #create .cr, #select .sel { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; align-content: start; align-items: start; }
-#create .msg, #select .msg { flex: none; }
 #create .cr-steps { flex: none; }
-#select .chars { max-height: none; overflow: visible; }
-#create .cr-stage { height: clamp(84px, 20dvh, 176px); }
 #create .cr-stage .ph { width: clamp(56px, 11dvh, 92px); height: clamp(56px, 11dvh, 92px); font-size: clamp(28px, 5.4dvh, 44px); }
 #select .cr-stage.big .ph { width: clamp(64px, 13dvh, 120px); height: clamp(64px, 13dvh, 120px); font-size: clamp(32px, 6.5dvh, 58px); }
-@media (max-height: 720px) and (orientation: portrait) { #create .brand, #create .cr-h, #select .brand { display: none; } #select .cr-h { font-size: 22px; } #create .cr-bot { margin-top: 8px; } }
 /* телефон в горизонтальном положении: две колонки, без заголовков */
 @media (orientation: landscape) and (min-width: 560px) {
-  #create .cr { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
-  #select .sel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  #create .brand, #create .cr-h, #select .brand, #select .cr-h { display: none; }
-  #create .cr-stage { height: clamp(70px, 34dvh, 150px); }
-  #select .cr-stage.big { height: clamp(70px, 34dvh, 150px); }
-  #create .wrap, #select .wrap { padding-top: 6px; padding-bottom: 6px; }
-  #create .cr-bot { margin-top: 6px; }
   #create .cr-col, #select .cr-col { padding: 6px 10px 8px; }
   
-  #create .msg { margin: 2px 0 0; }
 }
 /* очень узкие экраны */
 @media (max-width: 350px) { .stp { padding: 3px 8px; font-size: 12px; } }
@@ -886,7 +871,6 @@ html { overflow-x: hidden; overscroll-behavior-x: none; touch-action: manipulati
 /* на телефонах кнопки «Назад/Далее» всегда внизу экрана и не прыгают между шагами */
 @media (max-width: 720px), (max-height: 520px) { #create .cr, #select .sel { flex: 1 1 auto; } }
 /* кнопка полного экрана не перекрывает шаги и заголовки на телефоне */
-@media (orientation: portrait) { #create .cr-steps, #create .brand, #create .cr-h, #select .brand, #select .cr-h { padding-right: 44px; } }
 
 /* ===== Вкладка «Отряд»: без прокрутки страницы, карточка героя, фильтры, сортировка ===== */
 body.navon #prep .pt { padding: 6px 10px 6px; overflow: hidden; }

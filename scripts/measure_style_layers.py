@@ -1,13 +1,14 @@
 """Which declarations of the styles always lose to another rule? Read-only: it only looks (owner 2026-12-29: «аккуратно»).
 
     python3 scripts/measure_style_layers.py OUT_DIR test_a test_b ...      # writes OUT_DIR/<test>.json; tests may run side by side
-    node scripts/lib_css_layers.cjs OUT_DIR [--fix]                         # joins them, lists what lost on every screen, removes it
+    python3 scripts/measure_style_layers.py --rules RULES.json             # the rules of the sources in the browser's own words
+    node scripts/lib_css_layers.cjs OUT_DIR RULES.json '#create|#select' [--list] [--fix]   # joins them, lists what lost on every screen, removes it
 
 The browser tests open the screens. Before every photograph and every press the program works out the cascade of the page: for every element, ::before and ::after
 and every property, which declaration wins and which are beaten. A rule for a pressed, hovered or focused element is taken as beaten only by a rule without such a condition,
 and never counts as the one that beats. Styles written on the element itself never count as the ones that beat: the code may take them away.
 """
-import json, runpy, sys
+import json, runpy, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -47,6 +48,21 @@ CASCADE = r"""(done) => {
   const out = {}; for (const k of won.keys()) { const [o, p] = k.split(' '); (out[o] = out[o] || {w: [], l: {}}).w.push(p); } for (const [k, s] of lost) { if (won.has(k)) continue; const [o, p] = k.split(' '); (out[o] = out[o] || {w: [], l: {}}).l[p] = [...s].map(x => L.rules[x].key); }
   return {state, miss, rules: Object.entries(out).map(([o, v]) => [L.rules[o].key, v.w, v.l])};
 }"""
+
+
+RULES = r"""(files)=>{const st=document.createElement('style');document.head.append(st);const alone=(n,v)=>{st.textContent='zz{'+n+':'+v+'}';const r=st.sheet.cssRules[0];return r?[...r.style]:[];};
+ const norm=s=>{st.textContent=s+'{}';return st.sheet.cssRules[0]?st.sheet.cssRules[0].selectorText:null;}, med=c=>c.split(' & ').filter(Boolean).filter(x=>/^@media/.test(x)).map(x=>{st.textContent=x+'{zz{}}';return '@media '+st.sheet.cssRules[0].conditionText;}).join(' & ');
+ const o=files.map(F=>F.map(r=>{const d=r.d.map(x=>alone(x[0],x[1]+(x[2]?'!important':'')));st.textContent=r.s+'{'+r.d.map(x=>x[0]+':'+x[1]+(x[2]?'!important':'')).join(';')+'}';const q=st.sheet.cssRules[0];return {f:r.f,i:r.i,own:d,key:q?med(r.c)+'|'+q.selectorText+'|'+[...q.style].join():null};}));st.remove();return o;}"""
+
+
+def rules(out):
+    from playwright.sync_api import sync_playwright
+    read = "const l=require('./scripts/lib_css_rules.cjs'),fs=require('fs');console.log(JSON.stringify(l.files().map(f=>l.parse(fs.readFileSync(f,'utf8'),f).map((r,i)=>({f:require('path').basename(f),i,c:r.context,s:r.selector,d:r.declarations.map(d=>[d.name,d.value.replace(/__AZEROT[A-Za-z_0-9]*__/g,'x'),d.important])})))))"
+    source = json.loads(subprocess.check_output(['node', '-e', read], cwd=ROOT))
+    with sync_playwright() as p:
+        b = p.chromium.launch(); page = b.new_page(); page.set_content('<p>'); got = page.evaluate(RULES, source); b.close()
+    Path(out).write_text(json.dumps([r for f in got for r in f]), encoding='utf-8')
+    print(sum(map(len, got)), 'rules, not understood by the browser:', sum(r['key'] is None for f in got for r in f))
 
 
 def one(out, test):
@@ -89,7 +105,8 @@ def one(out, test):
 
 
 if __name__ == '__main__':
-    import subprocess
+    if sys.argv[1] == '--rules':
+        rules(sys.argv[2]); sys.exit()
     Path(sys.argv[1]).mkdir(parents=True, exist_ok=True)
     if len(sys.argv) == 3:
         one(sys.argv[1], sys.argv[2])
