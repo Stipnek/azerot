@@ -39,6 +39,13 @@ with sync_playwright() as p:
         assert pg.locator('#result').is_hidden() or pg.evaluate("()=>document.querySelectorAll('#tokens .tc').length>0"); pg.screenshot(path=str(OUT / f'battle-{kind}.png'))
         r = pg.evaluate("()=>{const r=e=>document.querySelector(e).getBoundingClientRect(),a=r('#fgoals');return ['#bossbar','.hud.tr','#logbtn','#enr'].filter(e=>{const c=r(e);return c.width&&c.height&&a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1})}")
         assert not r, ('the goals cover', r)
+        # destroying, as in Classic, with a question (owner 2026-12-28): the goal is counted from nothing, a finished quest is open again; several cells at once
+        saved = lambda: pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0]", KEY)
+        enter(2, 8); cell = bag(); cell.click(); tip = pg.locator('.az-cf-tip:visible'); tip.locator('[data-drop]').click(); assert 'собрать заново' in tip.inner_text(); pg.screenshot(path=str(OUT / f'destroy-{kind}.png'))
+        tip.get_by_role('button', name='Оставить').click(); assert saved()['qprog']['ef_candles'] == [8]
+        tip.locator('[data-drop]').click(); tip.locator('[data-drop-yes]').click(); assert cell.count() == 0; h = saved(); assert h['q']['ef_candles'] == 1 and h['qprog']['ef_candles'] == [0] and h['items'] == {'118': 2}, h
+        enter(2, 8); cell = bag(); cell.click(); tip.locator('[data-pick]').click(); assert 'Выбрано: 1' in tip.inner_text(); food = pg.locator('.az-cb-slot[data-item-id="118"]:visible'); food.click(); assert 'Выбрано: 2' in tip.inner_text()
+        pg.screenshot(path=str(OUT / f'pick-{kind}.png')); tip.locator('[data-drop-yes]').click(); assert 'ячеек: 2' in tip.inner_text(); tip.locator('[data-drop-yes]').click(); h = saved(); assert not h['items'] and h['q']['ef_candles'] == 1, h
         enter(3, 8); assert bag().count() == 0, 'handed in'
         assert not errors, errors; print('ok', kind)
     b.close()

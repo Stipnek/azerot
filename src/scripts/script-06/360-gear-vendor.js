@@ -35,7 +35,8 @@
   /* Подсказка — рядом с вещью, как в WoW: сбоку от ячейки, у нижних ячеек — над ней; за край экрана не выходит и не закрывает
      подсвеченные ячейки, куда вещь можно надеть. */
   function azTipPlace(gv){
-    const tip=gv.querySelector('.az-cf-tip'),cell=gv.querySelector('.az-cf-slot[aria-pressed=true],.az-cb-slot[aria-pressed=true]');if(!tip||!cell||gv.dataset.only)return;
+    const tip=gv.querySelector('.az-cf-tip'),cell=gv.querySelector('.az-cf-slot[aria-pressed=true],.az-cb-slot[aria-pressed=true]');if(!tip||!cell&&!tip.classList.contains('pick')||gv.dataset.only)return;
+    if(tip.classList.contains('pick')){const f=gv.querySelector('.az-cf-wrap').getBoundingClientRect();tip.style.left=(f.left+f.right-tip.offsetWidth)/2+'px';tip.style.top=Math.max(8,(f.top+f.bottom-tip.offsetHeight)/2)+'px';return;} /* выбор — над фигурой: сумка остаётся открытой */
     const s=cell.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,W=window.innerWidth,H=window.innerHeight,low=s.bottom>H/2&&s.top-h-8>=8;
     const y=Math.max(8,Math.min(H-h-8,low?s.top-h-8:s.top)),fit=[...gv.querySelectorAll('.az-cf-slot.fit')].map(b=>b.getBoundingClientRect()),frame=gv.querySelector('.az-cf-wrap').getBoundingClientRect();
     const hides=x=>fit.reduce((sum,r)=>sum+Math.max(0,Math.min(r.right,x+w)-Math.max(r.left,x))*Math.max(0,Math.min(r.bottom,y+h)-Math.max(r.top,y)),0);
@@ -95,6 +96,8 @@
     if(selected)state.sel=bagItemCount(h,selected)||selected.questItem?{id:selected.id}:{id:selected.id,key:gearWornKeys(h,selected)[0]}; /* открыть карточку вещи: в сумке или надетой */
     const rerender=()=>renderGearPanel(root,null,onChange);
     const commit=(fn,after)=>()=>{if(S.hero!==h)return;if(!fn())return;state.sel=after||null;const saved=save()===true;renderHero();if(onChange)onChange(saved);else rerender();};
+    const bagFree=()=>!S.gatherBusy&&!S.walk&&!S.amb; /* герой собирает на карте или в пути — сумка не меняется */
+    const destroy=list=>commit(()=>{const gone=bagFree()?list.filter(i=>dropItem(h,i)):[];state.pick=null;if(gone.some(i=>i.questItem)&&!run)renderMap();return gone.length>0;});
     const questCells=questBag(h),quest=questCells.map(c=>c.item),bagGear=gearItems.filter(i=>inventoryCount(h.items,i.id)>0&&bagItemCount(h,i)>0);
     let sel=state.sel,item=null;
     if(sel&&sel.id!=null){item=gearItems.find(i=>i.id===sel.id)||quest.find(i=>i.id===sel.id)||null;if(!item||!item.questItem&&!inventoryCount(h.items,item.id)||(sel.key&&h.gear?.[sel.key]!==item.id)||(!sel.key&&!item.questItem&&!bagItemCount(h,item)))sel=state.sel=null,item=null;}
@@ -102,7 +105,7 @@
     const fitKeys=fromBag&&canEquipQuestGear(h,item)&&(item.requiredLevel||0)<=classicHeroLevel(h)?gearEquipKeys(h,item):[];
     const oldBag=root.querySelector('.az-cb-scroll'),scroll=oldBag?oldBag.scrollTop:0;
     const next=document.createElement('div'),old=root.querySelector('.az-gv');let gv=document.createElement('div');gv.className='az-gv'+(old&&old.classList.contains('side')?' side':'');if(old)gv.style.cssText=old.style.cssText;next.append(gv); /* собрать новое в стороне, показать разом */
-    root.onclick=ev=>{if(state.sel&&!(ev.target.closest&&ev.target.closest('.az-cf-tip,.az-cf-slot,.az-cb-slot,.az-look-btn'))){state.sel=null;rerender();}};
+    root.onclick=ev=>{if(state.sel&&!state.pick&&ev.target.isConnected&&!(ev.target.closest&&ev.target.closest('.az-cf-tip,.az-cf-slot,.az-cb-slot,.az-look-btn'))){state.sel=null;rerender();}};
     /* рамка персонажа */
     const wrap=document.createElement('div');wrap.className='az-cf-wrap';const cf=document.createElement('div');cf.className='az-cf';cf.setAttribute('role','group');cf.setAttribute('aria-label','Экипировка');
     cf.style.backgroundImage='url('+F.cfTL+'),url('+F.cfTR+'),url('+F.cfBL+'),url('+F.cfBR+')';wrap.append(cf);gv.append(wrap);
@@ -129,11 +132,20 @@
       const i=c.item;b.dataset.gearSlot=i.questItem?'':gearSlotKeysFor(i).join(' ');
       if(itemRed(h,i))b.classList.add('red');
       const mark=i.questItem?'':gearMark(h,i);if(mark){b.insertAdjacentHTML('beforeend',gearMarkHtml(mark));b.setAttribute('aria-label',b.getAttribute('aria-label')+GEAR_MARK[mark]);}
+      if(state.pick){b.setAttribute('aria-pressed',String(state.pick.includes(i.id)));b.onclick=()=>{state.sure=false;state.pick=state.pick.includes(i.id)?state.pick.filter(id=>id!==i.id):state.pick.concat(i.id);rerender();};return;}
       b.setAttribute('aria-pressed',String(!!item&&!sel.key&&item.id===i.id));
       b.onclick=()=>{state.sel=state.sel&&state.sel.id===i.id&&!state.sel.key?null:{id:i.id};rerender();};
     }));
+    /* отмечено несколько вещей сумки */
+    if(state.pick){
+      const tip=document.createElement('div'),acts=document.createElement('div'),list=cells.map(c=>c.item).filter(i=>state.pick.includes(i.id)),text=document.createElement('span');
+      tip.className='az-cf-tip ui-tip pick';tip.setAttribute('role','dialog');tip.setAttribute('aria-label','Выбор вещей');acts.className='az-cf-acts';
+      text.textContent=state.sure?'Уничтожить выбранное, ячеек: '+list.length+'? Вернуть будет нельзя.'+(list.some(i=>i.questItem)?' Вещи заданий придётся собрать заново.':''):'Отметь вещи в сумке. Выбрано: '+list.length;if(state.sure)text.className='r';
+      const yes=gearButton('Уничтожить',state.sure?destroy(list):()=>{state.sure=true;rerender();});yes.disabled=!list.length;yes.dataset.dropYes='';state.sure=!!state.sure&&list.length>0;
+      acts.append(yes,gearButton('Отмена',()=>{state.pick=null;state.sure=false;rerender();}));tip.append(text,acts);gv.append(tip);
+    }
     /* подсказка */
-    if(sel&&(item||sel.slot)){
+    else if(sel&&(item||sel.slot)){
       const tip=document.createElement('div');tip.className='az-cf-tip ui-tip';tip.dataset.tip=sel.id||sel.slot;tip.setAttribute('role','dialog');
       const line=(text,cls)=>{const p=document.createElement('span');if(cls)p.className=cls;if(String(text).includes('\t')){p.classList.add('row');const [a,b2]=String(text).split('\t');const x1=document.createElement('span'),x2=document.createElement('span');x1.textContent=a;x2.textContent=b2;p.append(x1,x2);}else p.textContent=text;tip.append(p);return p;};
       if(!item){const s=CF_SLOTS.find(x=>x.key===sel.slot);tip.setAttribute('aria-label',s.label);line(s.label,'').style.fontSize='16px';const fits=bagGear.filter(i=>gearEquipKeys(h,i).includes(sel.slot)&&canEquipQuestGear(h,i));line(fits.length?'В сумке: '+fits.map(i=>i.name).join(', '):'В сумке нет подходящих вещей','n');gv.append(tip);}
@@ -170,6 +182,18 @@
             if(rowsOut.length){line(sel.key?'Если снять:':'Если надеть:','cmp');for(const [t,c] of rowsOut)line(t,c);}
           }
           if(buttons.length){acts.append(...buttons);tip.append(acts);}
+        }
+        /* «Уничтожить» — с вопросом, как в Classic (владелец 2026-12-28); «Выбрать ещё» — отметить в сумке ещё вещи и уничтожить разом */
+        if(!sel.key&&bagFree()){
+          const acts=document.createElement('div'),n=cells.find(c=>c.item.id===item.id).count;acts.className='az-cf-acts';
+          if(sel.drop){
+            line('Уничтожить «'+item.name+'»'+(n>1?' ×'+n:'')+'? Вернуть будет нельзя.'+(item.questItem?' Для задания придётся собрать заново.':''),'r');
+            const yes=gearButton('Уничтожить',destroy([item]));yes.dataset.dropYes='';acts.append(yes,gearButton('Оставить',()=>{state.sel={id:item.id};rerender();}));
+          }else{
+            const one=gearButton('Уничтожить',()=>{state.sel={id:item.id,drop:true};rerender();}),many=gearButton('Выбрать ещё',()=>{state.sel=null;state.pick=[item.id];rerender();});
+            one.dataset.drop='';many.dataset.pick='';acts.append(one,many);
+          }
+          tip.append(acts);
         }
         gv.append(tip);
       }
@@ -210,7 +234,7 @@
       vendorDialog.addEventListener('click',function(ev){if(vendorTip!==null&&!(ev.target.closest&&ev.target.closest('.az-mf-tip,.az-mf-item,.az-mf-filter'))){vendorTip=null;vendorRender(vendorDialog.querySelector('.az-mf-status')?.textContent||'');}});
       window.addEventListener('resize',function(){if(vendorDialog.open)vendorFit();});}
     const me=S.hero.vitals&&S.hero.vitals.who.me;if(me&&me.hp<LOW_HEALTH&&!mealSpare('health'))vendorTab='food'; /* мало здоровья и нечего есть (186, «К торговцу за едой») — сразу провизия */
-    if(!vendorDialog.open){navIn(vendorDialog, true, function () { vendorFit(); });vendorDialog.showModal();}vendorRender('');
+    if(!vendorDialog.open){vendorMany=null;navIn(vendorDialog, true, function () { vendorFit(); });vendorDialog.showModal();}vendorRender('');
   }
   var vendorSavePending = false;
   let vendorTab = 'equipment', vendorPick = null;
@@ -262,6 +286,7 @@
   /* Владелец 2026-12-06: «у нас же есть в UI-репозитории, как окно вендора выглядит». Окно — MerchantFrame WoW 1.12: рамка 384×512 из текстур
      Gethe/wow-ui-textures (ELITE_FRAME.mf*), 10 предметов на страницу в 2 колонки (MerchantItemTemplate 153×44: ячейка UI-EmptySlot, плашка
      UI-Merchant-LabelSlots, название, цена), листание страниц, деньги внизу справа, вкладки под рамкой. Касание предмета — подсказка как в WoW с кнопкой. */
+  let vendorMany = null; /* ключи вещей, отмеченных на продажу разом (владелец 2026-12-28); null — обычная продажа */
   let vendorPage = {}, vendorNames = {}, vendorTip = null, vendorQty = 0; /* vendorQty: сколько штук открытого стака продать; 0 — весь стак */
   const MF_PER_PAGE = 10;
   function vendorFit(box) {
@@ -343,6 +368,11 @@
   function vendorSellJunk(hero) {
     const sold = sellJunk(hero); if (sold.count) vendorTraded('Хлам продан, вещей: ' + sold.count );
   }
+  /* Отмеченное продаётся целыми стопками, дешёвое первым: в выкупе остаётся самое дорогое, как у хлама. */
+  function vendorSellMany(hero, rows) {
+    const sold = rows.slice().sort(function (a, b) { return a.price * a.count - b.price * b.count; }).filter(function (r) { return sellInventoryItem(hero, r.item.id, r.count); });
+    vendorMany = null; if (sold.length) vendorTraded('Продано вещей: ' + sold.reduce(function (sum, r) { return sum + r.count; }, 0));
+  }
   function vendorAct(hero, row) {
     let result, done;
     if (row.act === 'buy') { result = buyVendorItem(hero, row.item.id); done = 'Куплено: ' + row.name; }
@@ -365,13 +395,13 @@
       const x = 24 + (n % 2) * 165, y = 80 + Math.floor(n / 2) * 52, item = row.item, red = item && (item.requiredLevel > hLevel('me') || !vendorUsable(hero, item)) && row.act === 'buy', need = item && item.requiredLevel > 1 ? item.requiredLevel : 0;
       const mark = row.mark = row.better ? 'up' : gearMark(hero, item); /* только у видимых вещей */
       const cell = document.createElement('label'); /* касание названия и цены — касание ячейки */ cell.className = 'az-mf-item'; cell.dataset.goods = row.key; cell.style.left = x + 'px'; cell.style.top = y + 'px';
-      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'az-mf-slot' + (red ? ' red' : ''); btn.setAttribute('aria-pressed', String(vendorTip === row.key));
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'az-mf-slot' + (red ? ' red' : ''); btn.setAttribute('aria-pressed', String(vendorMany ? vendorMany.indexOf(row.key) !== -1 : vendorTip === row.key));
       btn.setAttribute('aria-label', row.name + ', ' + moneyTxt(row.price) + (need ? ', требуется уровень ' + need : '') + (GEAR_MARK[mark] || '') + (red ? ', нельзя надеть' : ''));
       btn.innerHTML = row.item && row.item.icon ? azItemIconHtml(row.item) : row.icon ? '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="' + row.icon + '" fill="currentColor" stroke="#c9ab79"/></svg>' : '<span class="az-mf-gem" aria-hidden="true">' + gameIcon('stone') + '</span>';
       if (row.count > 1) btn.insertAdjacentHTML('beforeend', '<i class="az-mf-cnt">' + row.count + '</i>');
       if (need) btn.insertAdjacentHTML('beforeend', '<i class="az-mf-lvl">ур. ' + need + '</i>');
       btn.insertAdjacentHTML('beforeend', gearMarkHtml(mark));
-      btn.onclick = function () { vendorTip = vendorTip === row.key ? null : row.key; vendorQty = 0; vendorRender(''); };
+      btn.onclick = vendorMany ? function () { vendorMany = vendorMany.indexOf(row.key) === -1 ? vendorMany.concat(row.key) : vendorMany.filter(function (k) { return k !== row.key; }); vendorRender(''); } : function () { vendorTip = vendorTip === row.key ? null : row.key; vendorQty = 0; vendorRender(''); };
       cell.innerHTML = '<span class="az-mf-name" style="color:' + esc(row.color) + '">' + esc(row.name) + '</span><span class="az-mf-price">' + moneyHtml(row.price) + '</span>';
       cell.prepend(btn); grid.append(cell);
       if (vendorNames[row.name]) cell.querySelector('.az-mf-name').style.fontSize = vendorNames[row.name];
@@ -405,10 +435,18 @@
     if (vendorTab !== 'buyback') pg.append(prev, pl, pt, nl, next); /* выкуп 1.12 — одна страница на все 12 ячеек */
     if (vendorTab === 'equipment' && !vendorSavePending) frame.querySelector('.az-mf-hint').replaceWith(vendorFilterRow(hero));
     const junk = vendorTab === 'sale' && !vendorSavePending ? junkItems(hero) : [];
-    if (junk.length) {
+    if (vendorTab === 'sale' && rows.length && !vendorSavePending) {
+      const bar = document.createElement('div'), picked = vendorMany ? rows.filter(function (r) { return vendorMany.indexOf(r.key) !== -1; }) : [];
+      const pick = gearButton(vendorMany ? 'Отмена' : 'Выбрать', function () { vendorMany = vendorMany ? null : []; vendorTip = null; vendorRender(''); }); pick.className = 'btn az-mf-btn'; pick.dataset.many = '';
+      bar.className = 'az-mf-sale';
+      if (vendorMany) {
+        const go = gearButton('', function () { vendorSellMany(hero, picked); }); go.className = 'btn az-mf-btn az-mf-many'; go.disabled = !picked.length;
+        go.innerHTML = picked.length ? 'Продать выбранное за ' + moneyHtml(picked.reduce(function (sum, r) { return sum + r.price * r.count; }, 0)) : 'Отметь вещи на продажу'; bar.append(go);
+      } else if (junk.length) {
       const all = gearButton('', function () { vendorSellJunk(hero); }); all.className = 'btn az-mf-btn az-mf-junk';
-      all.innerHTML = 'Продать весь хлам за ' + moneyHtml(junk.reduce(function (sum, j) { return sum + j.price; }, 0));
-      frame.querySelector('.az-mf-hint').replaceWith(all);
+      all.innerHTML = 'Продать весь хлам за ' + moneyHtml(junk.reduce(function (sum, j) { return sum + j.price; }, 0)); bar.append(all);
+      }
+      bar.append(pick); frame.querySelector('.az-mf-hint').replaceWith(bar);
     }
     if (vendorSavePending) {
       const warn = frame.querySelector('.az-mf-hint'); warn.setAttribute('role', 'alert'); warn.textContent = 'Есть несохранённая операция. Торговля приостановлена.';
@@ -453,12 +491,12 @@
     frame.querySelector('.az-mf-money').innerHTML=moneyHtml(S.money);
     const tabs=frame.querySelector('.az-mf-tabs'); /* высота вкладки 32, но рамка текстуры кончается выше: внутри неактивной 2–23,7, активной 0–25,7 — поля .az-mf-tab ставят надпись посередине, у активной на 1 ниже */
     for(const entry of [['equipment','Снаряжение'],['food','Провизия'],['sale','Продажа'],['buyback','Выкуп']]){
-      const b=gearButton(entry[1],function(){vendorTab=entry[0];vendorTip=null;vendorRender('');MOTION.turn(vendorDialog.querySelector('.az-mf-items'));});b.className='az-mf-tab';b.id='vendor-tab-'+entry[0];b.setAttribute('role','tab');b.setAttribute('aria-selected',String(vendorTab===entry[0]));
+      const b=gearButton(entry[1],function(){vendorTab=entry[0];vendorTip=null;vendorMany=null;vendorRender('');MOTION.turn(vendorDialog.querySelector('.az-mf-items'));});b.className='az-mf-tab';b.id='vendor-tab-'+entry[0];b.setAttribute('role','tab');b.setAttribute('aria-selected',String(vendorTab===entry[0]));
       b.style.backgroundImage='url('+(vendorTab===entry[0]?F.tabOn:F.tabOff)+')';tabs.append(b);
     }
     if(!document.getElementById('az-mf-css')){const css=document.createElement('style');css.id='az-mf-css';css.textContent=
       'dialog.az-mf-dialog{padding:0;border:0;background:transparent;overflow:visible;max-width:none;max-height:none;margin:auto}dialog.az-mf-dialog::backdrop{background:#000a}'+
-      '.az-mf-wrap{--mf:1;width:calc(352px*var(--mf));height:calc(488px*var(--mf));overflow:hidden}.az-mf{position:relative;width:384px;height:512px;transform:scale(var(--mf));transform-origin:0 0;margin-left:-6px;margin-top:-2px;background-repeat:no-repeat;background-position:0 0,256px 0,0 256px,256px 256px;background-size:256px 256px,128px 256px,256px 256px,128px 256px;font:12px/1.15 var(--ui-text);color:#fff}'+
+      '.az-mf-wrap{--mf:1;width:calc(352px*var(--mf));height:calc(488px*var(--mf));overflow:clip}.az-mf{position:relative;width:384px;height:512px;transform:scale(var(--mf));transform-origin:0 0;margin-left:-6px;margin-top:-2px;background-repeat:no-repeat;background-position:0 0,256px 0,0 256px,256px 256px;background-size:256px 256px,128px 256px,256px 256px,128px 256px;font:12px/1.15 var(--ui-text);color:#fff}'+
       '.az-mf-portrait{position:absolute;left:9px;top:8px;width:56px;height:56px;border-radius:50%;overflow:hidden;background:#000}.az-mf-portrait img{width:100%;height:100%}'+
       '.az-mf-title{position:absolute;left:74px;right:62px;top:14px;height:19px;font:400 16px/19px var(--ui-title);text-align:center;color:#ffd100;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
       '.az-mf-close{position:absolute;left:324px;top:8px;width:32px;height:32px;padding:0;border:0;background:transparent center/contain no-repeat;cursor:pointer}.az-mf-close::before{content:"";position:absolute;inset:-7px}'+
@@ -473,7 +511,7 @@
       '.az-mf-hint{position:absolute;left:28px;width:300px;top:382px;margin:0;color:#ccc;font-size:11px;text-align:center}.az-mf-left{position:absolute;left:22px;top:430px;width:152px;height:13px;line-height:13px;display:flex;align-items:center;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden}.az-mf-money{position:absolute;left:191px;top:431px;width:143px;height:13px;line-height:13px;display:flex;align-items:center;justify-content:flex-end;font-size:11px;white-space:nowrap;overflow:hidden}.az-mf-money *{line-height:13px}.az-mf-money>span,.az-mf-price>span{display:inline-flex;align-items:center;gap:2px;margin-right:4px;height:13px}.az-mf-money>span:last-child,.az-mf-price>span:last-child{margin-right:0}.az-mf-money img,.az-mf-price img{vertical-align:0!important}.az-mf-money img{width:11px;height:11px;vertical-align:-1px}'+
       '.az-mf-tabs{position:absolute;left:12px;top:450px;display:flex}.az-mf-tab{min-width:84px;height:32px;margin-right:-14px;padding:2px 18px 8px;border:0;background:center top/100% 32px no-repeat;color:#ffd100;font-size:11px;cursor:pointer;white-space:nowrap}.az-mf-tab[aria-selected=true]{color:#fff;padding-top:4px}'+
       '.az-mf-tip{position:absolute;width:196px;z-index:5;box-sizing:border-box;padding:4px 7px;display:flex;flex-direction:column;gap:2px;border:5px solid transparent;border-image:var(--ui-panel) 48/13px/2px round;background:#090914f2;font-size:12px;max-height:480px;overflow-y:auto}.az-mf-tip>*{flex:none}.az-mf-tip b{font-size:14px;font-weight:400}.az-mf-tip .row{display:flex;justify-content:space-between;gap:8px}.az-mf-tip .g{color:#1eff00}.az-mf-tip .r{color:#ff2020}.az-mf-tip .n{color:#9d9d9d}.az-mf-tip .cmp{color:#ffd100;margin-top:4px}'+
-      '.az-mf-btn{position:sticky;bottom:0;margin-top:6px;min-height:calc(44px/var(--mf));font-size:13px;white-space:nowrap}.az-mf-btn img{width:11px;height:11px}.az-mf-retry{position:absolute;left:110px;top:396px;z-index:6}.az-mf-junk{position:absolute;left:56px;width:240px;bottom:84px;margin:0;padding:0 6px}'+
+      '.az-mf-btn{position:sticky;bottom:0;margin-top:6px;min-height:calc(44px/var(--mf));font-size:13px;white-space:nowrap}.az-mf-btn img{width:11px;height:11px}.az-mf-retry{position:absolute;left:110px;top:396px;z-index:6}.az-mf-sale{position:absolute;left:22px;width:316px;bottom:84px;display:flex;justify-content:center;gap:4px}.az-mf-sale .az-mf-btn{position:static;margin:0;padding:0 6px}.az-mf-junk,.az-mf-many{flex:1;min-width:0}'+
       '.az-mf-qty{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.az-mf-qty button{flex:1;min-width:0;min-height:calc(44px/var(--mf));padding:0;font-size:13px}.az-mf-qn{order:-1;flex:1 0 100%;text-align:center;color:#fff}';
       document.head.append(css);}
     frame.style.setProperty('--mf-slot','url('+F.mfSlot+')');frame.style.setProperty('--mf-label','url('+F.mfLabel+')');return next;
