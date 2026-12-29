@@ -8,7 +8,7 @@ assert.deepEqual(F(10), { len: 2, cost: 10, legs: ['fly'] }); assert.deepEqual(F
 // the map
 const data = JSON.parse(fs.readFileSync('src/generated/quest-data.json', 'utf8')), P = data.places, Z = Object.fromEntries(data.zones.map(z => [z.key, z])), hero = {};
 const w = { B, ZONES: Z, PLACES: P, LINKS: data.links, ROADS: data.roads.map(r => r[2] === 'portal' ? [r[0], r[1], [], true] : [r[0], r[1], r[2] || []]), S: { hero }, heroZone: () => hero.zone, ELWYNN_YARDS: 3470, spells: [], known: {}, wait: 0, home: 'goldshire', esc: String, moneyHtml: c => c + 'c',
-  outsideSkill: () => null, teleportCities: () => w.spells.filter(k => k !== hero.at), flightKnown: () => w.known, hearthLeft: () => w.wait, hearthHome: () => w.home, hearthName: k => P[k].name, walkMul: () => 1, mePos: () => hero.pos };
+  outsideSkill: () => null, teleportCities: () => w.spells.filter(k => k !== hero.at), flightKnown: () => w.known, hearthLeft: () => w.wait, hearthHome: () => w.home, hearthName: k => P[k].name, teleportName: k => P[k].name, walkMul: () => 1, mePos: () => hero.pos };
 vm.createContext(w); vm.runInContext(cut('  function pdist(a, b) {', '  const ELWYNN_ALIGNED') + cut('  function routeTo(pl) {', '  /* Кружок мейна идёт') + cut('  function zoneYards(z) {', '  /* Любое перемещение героя') + '\nthis.best=bestWay;this.foot=worldWay;this.text=wayText;', w);
 const at = (k, o = {}) => { Object.assign(w, { spells: [], known: {}, wait: 1, home: 'goldshire' }, o); w.S.money = o.money || 0; w.S.escort = null; hero.spirit = null; hero.zone = P[k].z; hero.at = k; hero.pos = { x: P[k].x, y: P[k].y }; };
 const kinds = way => Array.from(way.legs, l => l.hearth ? 'hearth' : l.fly ? 'fly ' + l.from + ' ' + l.to : !l.from ? 'spell ' + l.to : l.link.sails ? 'ship' : 'foot');

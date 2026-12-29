@@ -45,7 +45,7 @@ try:
         pg.locator('#qclose').click(); pg.locator('[data-wm]').first.click(); pg.locator('[data-wmland="kalimdor"]').click(); sealed(pg); pg.locator('[data-zhome]').click()
         # the first quest teaches the spell
         lock(pg, CHAIN[0]); pg.locator('#q-take').click(); state(pg, CHAIN[0], 1); text = news(pg); assert 'Телепортация: Лунная поляна' in text, text
-        enter(pg); tab(pg, 'map'); pg.screenshot(path=str(out / 'teleport.png')); lock(pg, CHAIN[0]); pg.screenshot(path=str(out / 'to-moonglade.png'))
+        enter(pg); tab(pg, 'map'); assert 'Лунная поляна' in pg.locator('[data-teleport="mg_haven"]').inner_text(); pg.screenshot(path=str(out / 'teleport.png')); lock(pg, CHAIN[0]); pg.screenshot(path=str(out / 'to-moonglade.png'))
         xp = saved(pg)['hxp']['me']; pg.locator('#q-go').click(); state(pg, CHAIN[0], 3); assert saved(pg)['zone'] == 'moonglade', saved(pg)['zone']; assert saved(pg)['hxp']['me'] - xp >= 210, (xp, saved(pg)['hxp'])
         pg.wait_for_timeout(1500); pg.screenshot(path=str(out / 'haven.png'))
         # the Great Bear Spirit: a talk on the spot, no fight

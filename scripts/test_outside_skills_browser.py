@@ -1,4 +1,4 @@
-"""Class features on the map (owner 2026-12-08): the mage's teleport to Stormwind or Ironforge from 20 — «Телепорт» opens the cities, a tap goes at once, from any zone, no road and no ambush; the
+"""Class features on the map (owner 2026-12-08): the mage's teleport to Stormwind or Ironforge from 20 — «Телепорт» opens the cities, a tap is read for 10 seconds as the stone (owner 2026-12-29), from any zone, no road and no ambush; the
 druid's Travel Form from 30 — the walk is 1.4 times faster and the hero's mark shows the form; both, and the resurrections, are in the skill book.
 Combined build, Chromium, isolated synthetic save.  python3 scripts/build_combined_preview.py && python3 scripts/test_outside_skills_browser.py"""
 from pathlib import Path
@@ -37,12 +37,13 @@ try:
         btn.click(); assert [t.strip() for t in city.all_inner_texts()] == ['Штормград', 'Стальгорн'] and stone.count() == 0; pg.screenshot(path=str(out / 'mage-cities.png'))
         boxes = [x.bounding_box() for x in [btn] + city.all()]; assert all(x['height'] >= 40 and x['x'] + x['width'] <= 412 for x in boxes) and all(a['y'] + a['height'] <= c['y'] for a, c in zip(boxes, boxes[1:])), boxes
         btn.click(); assert city.count() == 0 and stone.count() == 1, 'a second tap closes'; btn.click(); pg.locator('.mzb [data-mz="1"]').click(); assert city.count() == 0 and stone.count() == 1, 'a tap elsewhere closes'
-        btn.click(); city.first.click(); h = pg.evaluate(SAVED); assert (h['zone'], h['at']) == ('elwynn', 'ew_stormwind'), (h['zone'], h['at'])
+        btn.click(); city.first.click(); cast = pg.locator('.hearth-cast'); assert 'Телепортация: Штормград' in cast.inner_text(); assert pg.evaluate(SAVED)['at'] != 'ew_stormwind', 'not at once'; pg.wait_for_timeout(250); pg.screenshot(path=str(out / 'mage-cast.png'))
+        pg.locator('[data-hearth-stop]').click(); assert cast.count() == 0; btn.click(); city.first.click(); cast.wait_for(); cast.wait_for(state='detached', timeout=15000); h = pg.evaluate(SAVED); assert not (h.get('hearth') or {}).get('used'), 'the stone is not spent'; assert (h['zone'], h['at']) == ('elwynn', 'ew_stormwind'), (h['zone'], h['at'])
         assert pg.evaluate('()=>__walks.length') == 0 and pg.locator('.ambx').count() == 0, 'no road, no ambush'
         assert btn.count() == 0 and city.all_inner_texts() == ['Стальгорн'], 'in Stormwind only the other city is left'; pg.wait_for_timeout(400)
         seen = pg.evaluate("()=>{const a=document.querySelector('#me').getBoundingClientRect(),m=document.querySelector('#mapv').getBoundingClientRect();return a.left>=m.left&&a.right<=m.right&&a.top>=m.top&&a.bottom<=m.bottom}"); assert seen, 'the camera shows the hero'
         pg.screenshot(path=str(out / 'mage-after.png'))
-        city.click(); h = pg.evaluate(SAVED); assert (h['zone'], h['at']) == ('dunmorogh', 'dun_ironforge') and city.all_inner_texts() == ['Штормград'], (h['zone'], h['at'])
+        city.click(); cast.wait_for(); cast.wait_for(state='detached', timeout=15000); h = pg.evaluate(SAVED); assert (h['zone'], h['at']) == ('dunmorogh', 'dun_ironforge') and city.all_inner_texts() == ['Штормград'], (h['zone'], h['at'])
         assert '120 маны' in (lambda c: (c.click(), pg.locator('#az-skill-card').inner_text())[1])(book(pg, 'Телепортация: Стальгорн')); pg.keyboard.press('Escape')
         t = book(pg, 'Телепортация: Штормград'); t.click(); assert '120 маны' in pg.locator('#az-skill-card').inner_text(); pg.wait_for_timeout(200); pg.screenshot(path=str(out / 'mage-book.png')); assert not pg.errors, pg.errors; pg.context.close(); print('ok teleport')
         pg = enter(b, 'mage', 'fire', 19); assert pg.locator('[data-teleport], [data-teleport-list]').count() == 0; assert 'az-book-locked' in book(pg, 'Телепортация: Штормград').get_attribute('class'); assert not pg.errors, pg.errors; pg.context.close(); print('ok mage 19 has none')

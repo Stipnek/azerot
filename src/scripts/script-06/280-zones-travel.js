@@ -134,20 +134,23 @@
   /* Скорость ходьбы по карте одна для всех путей (владелец 2026-12-12: «одинаковой всегда, ножками»): единиц pdist в секунду.
      Соседнее место ~1,5–2 с, через всю зону ~10 с. Маунт потом — множитель этой скорости. Тестам — адрес ?testwalk=N, как ?testspeed (230). */
   const WALK_TEST = Math.min(256, Math.max(1, Number(TEST_ADDRESS.get('testwalk')) || 1)), WALK_SPEED = 40 * WALK_TEST, ELWYNN_YARDS = 3470; /* ширина карты Элвинна (400 единиц pdist) в ярдах Classic: scripts/data/classic-map-regions.json */
-  /* Вне боя (числа Classic — B.skillBook.OUTSIDE): маг с 20 ур. переносится к воротам города — городов-зон в игре нет; сразу, без дороги, засад и руны.
+  /* Вне боя (числа Classic — B.skillBook.OUTSIDE): маг с 20 ур. переносится к воротам города — городов-зон в игре нет; без дороги, засад и руны, чтение — 10 секунд, как у камня (189).
      Куда — выбирает сам (владелец 2026-12-27): «Телепорт» раскрывает города на месте камня возвращения; доступен один — он сразу на кнопке.
      Друид с 30 ур. ходит в походном облике. */
   function outsideSkill(id) { const d = B.skillBook.OUTSIDE[id]; return S.hero && S.hero.cls === d.cls && hLevel('me') >= d.level && (!d.quest || qState(d.quest) > 0) ? d : null; }
   function teleportCities() { return Object.keys(B.skillBook.OUTSIDE).map(outsideSkill).filter(function (d) { return d && d.city && d.city !== S.hero.at; }).map(function (d) { return d.city; }); }
+  /* Куда — по имени заклинания: «Лунная поляна», а не место, где герой встанет. */
+  function teleportName(at) { const O = B.skillBook.OUTSIDE, id = Object.keys(O).find(function (k) { return O[k].city === at; }); return O[id].name.replace(/^Телепортация(: | в )/, ''); }
   function teleportButton() {
-    const to = teleportCities(), city = function (at) { const n = esc(hearthName(at)); return '<button type="button" class="btn" data-teleport="' + at + '" aria-label="Телепортация: ' + n + '">' + lineIcon('teleport') + '<span>' + n + '</span></button>'; };
+    const to = teleportCities(), city = function (at) { const n = esc(teleportName(at)), reads = !!S.hearth && S.hearth.spell && S.hearth.to === at; return '<button type="button" class="btn" data-teleport="' + at + '"' + (reads ? ' aria-pressed="true"' : '') + ' aria-label="Телепортация: ' + n + '">' + lineIcon('teleport') + '<span>' + n + (reads ? '<small>читаем</small>' : '') + '</span></button>'; };
     return to.length < 2 ? to.map(city).join('') : '<button type="button" class="btn" data-teleport-list aria-expanded="' + !!S.tport + '">' + lineIcon('teleport') + '<span>Телепорт</span></button>' + (S.tport ? to.map(city).join('') : '');
   }
   function teleportList(open) { if (!!S.tport === open) return; S.tport = open; hearthDraw(); }
   document.addEventListener('click', function (ev) { if (S.tport && !ev.target.closest('.map-side')) teleportList(false); }, true); /* нажал мимо — список закрыт */
   function teleport(at) {
     if (teleportCities().indexOf(at) === -1 || S.walk || S.amb || S.trip || S.gatherBusy) return;
-    S.qsel = null; S.tport = false; crossZone(at, function () { mapZoomStep(0); zoneIntro(PLACES[at].z); });
+    const again = S.hearth && S.hearth.spell && S.hearth.to === at; hearthStop(); if (again || !hearthFree()) return; /* второе нажатие — отмена */
+    autoTravel(); S.tport = false; hearthCast(at, true, null);
   }
   function travelFormHtml() { return outsideSkill('travelform') ? '<span class="me-form">' + gameIcon('travelform') + '</span>' : ''; } /* видно только в пути */
   /* Дух гепарда (владелец 2026-12-17): охотник с 20 ур. ходит по карте быстрее на число ранга Classic (5118: +30%); у отряда на карте духа стаи нет. */
@@ -334,7 +337,7 @@
     const way = B.travel.fastest({ at: null }, function (n) {
       const out = waySteps(n, pl, B.flights.SHIP / mul, B.flights.SPEED / mul), z = wayZone(n), last = n.legs[n.legs.length - 1];
       if (!last) { /* перенос не ближе и не дальше из любого места: только в начале */
-        teleportCities().forEach(function (at) { out.push({ at: at, len: 0, worth: WORTH.teleport * sec, leg: { from: null, to: at, link: {} } }); });
+        teleportCities().forEach(function (at) { out.push({ at: at, len: B.hearth.CAST / 1000 * sec, worth: WORTH.teleport * sec, leg: { from: null, to: at, link: {} } }); });
         if (!left && home !== S.hero.at) out.push({ at: home, len: B.hearth.CAST / 1000 * sec, worth: WORTH.hearth * sec, leg: { from: null, to: home, link: {}, hearth: true } });
       }
       if (!last || !last.fly) Object.keys(points).forEach(function (a) { /* пересадки уже внутри полёта */
@@ -351,7 +354,7 @@
   /* Чем герой поедет — словами, с ценой; пешком — пусто. */
   function wayText(way) {
     return !way ? '' : way.legs.map(function (l) {
-      const to = esc(hearthName(l.to)); return l.hearth ? 'камень: ' + to : l.fly ? 'полёт: ' + to + (l.cost ? ' ' + moneyHtml(l.cost) : '') : !l.from ? 'телепорт: ' + to : l.link.sails ? 'корабль: ' + to : '';
+      const to = esc(hearthName(l.to)); return l.hearth ? 'камень: ' + to : l.fly ? 'полёт: ' + to + (l.cost ? ' ' + moneyHtml(l.cost) : '') : !l.from ? 'телепорт: ' + esc(teleportName(l.to)) : l.link.sails ? 'корабль: ' + to : '';
     }).filter(Boolean).join(', ');
   }
   /* Любое перемещение героя (взять квест, выполнить, сдать, поговорить): шанс засады 5% на каждую зону пути.
@@ -367,7 +370,7 @@
     const arrive = function () {
       if (!leg) { done(); return; }
       const cross = function () { crossZone(leg.to, function () { tripStep(pl, done); }); };
-      if (leg.hearth) { hearthTrip(function () { tripStep(pl, done); }); return; }
+      if (!leg.from) { hearthTrip(leg.to, !leg.hearth, function () { tripStep(pl, done); }); return; }
       if (leg.fly) { flightLearn(leg.from); flightTake(leg.from, leg.to, null, function () { tripStep(pl, done); }); return; }
       if (leg.link.flight) flightTake(leg.from, leg.to, cross); else if (leg.link.sails) sailShip(leg, cross); else if (leg.link.way) walkContinent(leg, cross); else cross();
     };
