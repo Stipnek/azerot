@@ -115,6 +115,10 @@ def run(browser, name, viewport, phone):
         assert all(b[5] for b in pg.evaluate(BOX, '.az-mf-tab')), 'the tabs hold their words'
         assert pg.evaluate(BOX, '.az-mf-tab')[-1][2] <= 352, 'the tabs stay under the frame'
     pg.screenshot(path=str(OUT / f'{name}-sale.png'))
+    # several things marked by hand and sold at once (owner 2026-12-28); «Отмена» sells nothing
+    many, go, slots = pg.locator('[data-many]'), pg.locator('.az-mf-many'), pg.locator('.az-mf-slot')
+    many.click(); expect(go).to_be_disabled(); slots.nth(0).click(); slots.nth(1).click(); expect(go).to_contain_text('Продать выбранное за'); pg.wait_for_timeout(250); assert pg.locator('.az-mf-slot[aria-pressed="true"]').count() == 2 and not pg.locator('.az-mf-tip').count()
+    assert all(b[5] and b[4] >= 43.5 for b in pg.evaluate(BOX, '.az-mf-sale .btn')), pg.evaluate(BOX, '.az-mf-sale .btn'); pg.screenshot(path=str(OUT / f'{name}-many.png')); many.click(); assert hero(pg)['money'] == money
     button.click()
     expect(pg.locator('.az-mf-status')).to_contain_text('Хлам продан')
     assert pg.evaluate(BOX, '.az-mf-status')[0][5], 'the message fits'
@@ -142,6 +146,11 @@ def run(browser, name, viewport, phone):
     expect(cells).to_have_count(11)
     h = hero(pg)
     assert h['items'][first] == sold[first] and h['money'] == money + paid - sold[first] * ITEMS[first]['price'], h
+
+    vendor(pg, 'sale'); many.click(); n = slots.count(); assert n >= 2, n
+    for i in range(n): slots.nth(i).click()
+    before = hero(pg); go.click(); expect(pg.locator('.az-mf-status')).to_contain_text('Продано вещей: '); h = hero(pg)
+    assert set(h['items'].items()) == {('5194', 1), ('1433', 1)} and h['money'] == before['money'] + sum((c - h['items'].get(i, 0)) * ITEMS[i]['price'] for i, c in before['items'].items() if c > h['items'].get(i, 0)), h
 
     # as in Classic, leaving the game clears it
     pg.reload(wait_until='domcontentloaded')

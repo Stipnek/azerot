@@ -32,19 +32,31 @@
     });
     rarePlace();
   }
+  /* Чужая зона открыта с карты мира: видны и задания, до которых герой ещё не дошёл, — чтобы решить, идти ли туда (владелец 2026-12-28). */
+  function lookZone(z) { S.view = z; S.qopen = false; S.hub = null; S.qsel = null; renderMap(); }
+  function zoneLater(Z) {
+    if (!S.hero || Z === heroZone() || S.hero.onboarding) return [];
+    return QUESTS.filter(function (q) { return !q.drop && !q.tutorial && qZone(q) === Z && qState(q.k) === 0 && !qDone(q.k) && !qNeedMet(q) && !S.allQ; })
+      .sort(function (a, b) { return encOf(a.k).level - encOf(b.k).level || qIdx(a.k) - qIdx(b.k); });
+  }
+  function questWait(q) {
+    const miss = (q.need || []).find(function (k) { return !qDone(k); }), low = q.minLevel && hLevel('me') < q.minLevel;
+    return (low ? 'С ' + q.minLevel + ' уровня' : '') + (low && miss ? ', после ' : miss ? 'После ' : '') + (miss ? '«' + esc(encOf(miss).name) + '»' : '');
+  }
   function legacyGatherRenderMap() {
     const Z = zoneSync(); $('map').classList.toggle('spirit', !!(S.hero && S.hero.spirit)); /* карта духа серая (187) */
     const vis = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === Z; });
     const jvis = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === Z; });
     const jaway = QUESTS.filter(function (q, i) { return (qState(q.k) === 1 || qState(q.k) === 2) && qVisible(i) && qZone(q) !== Z; }); /* взятые, которые ведут в другую зону */
-    $('jhandle').textContent = 'Журнал · ' + (jvis.length + jaway.length); if (!journalForeign()) S.logPeek = null; journalShape($('journal').classList.contains('open'));
+    const jlater = zoneLater(Z);
+    $('jhandle').textContent = 'Журнал · ' + (jvis.length + jaway.length + jlater.length); if (!journalForeign()) S.logPeek = null; journalShape($('journal').classList.contains('open'));
     /* Таверна или торговец — значок на самой точке места, как и герой, который туда приходит (владелец 2026-12-28); нажать можно и на название. Метка задания встаёт рядом (.by). */
     const towns = Object.keys(PLACES).filter(function (k) { return PLACES[k].z === Z; }).map(function (k) {
       const p = PLACES[k], inn = townSign(k), at = 'style="left: ' + p.x + '%; top: ' + p.y + '%"';
       return (inn ? '<button type="button" class="inn" data-inn="' + k + '" aria-label="' + (inn === 'shop' ? 'Торговец: ' : 'Таверна: ') + esc(p.name) + '" ' + at + '>' + gameIcon(inn) + '</button>' : '<i class="pin" ' + at + '></i>')
         + '<span class="town' + (p.edge ? ' edge-' + p.edge : '') + '"' + (inn ? ' data-inn-name="' + k + '"' : '') + ' style="left: ' + (p.x + p.lx) + '%; top: ' + (p.y + p.ly) + '%">' + esc(p.label || p.name) + '</span>';
     }).join('');
-    if (!jvis.length && !jaway.length) {
+    if (!jvis.length && !jaway.length && !jlater.length) {
       $('map').innerHTML = MAP_SVG + towns + polyBtn() + rareMarks() + meHtml();
       $('jl').innerHTML = '';
       if (S.rare) { rareJournal(); $('qsheet').hidden = false; fitQuestTitle(); document.body.classList.add('qlock'); return; }
@@ -54,7 +66,7 @@
       return;
     }
     const jsort0 = function (a, b) { return encOf(a.k).level - encOf(b.k).level || qIdx(a.k) - qIdx(b.k); };
-    const jorder = jvis.filter(function (q) { return encOf(q.k).size === 1; }).sort(jsort0).concat(jvis.filter(function (q) { return encOf(q.k).size > 1; }).sort(jsort0), jaway.sort(jsort0));
+    const jorder = jvis.filter(function (q) { return encOf(q.k).size === 1; }).sort(jsort0).concat(jvis.filter(function (q) { return encOf(q.k).size > 1; }).sort(jsort0), jaway.sort(jsort0), jlater);
     if (!S.qsel || qIdx(S.qsel) === -1 || !jorder.some(function (q) { return q.k === S.qsel; })) S.qsel = jorder[0].k; /* верхний в журнале */
     const byPl = {};
     vis.forEach(function (q) { if(isDungeon(q.k)||q.dungeon&&qState(q.k)===1)return;/* на входе стоит значок подземелья (220) */ const p = qPlace(q); (byPl[p] = byPl[p] || []).push(q); });
@@ -73,14 +85,15 @@
     };
     const jrow = function (q) {
       const e = encOf(q.k), s = qState(q.k), grp = e.size > 1;
-      return '<button class="jq ui-card' + (grp ? ' grp' : '') + '" data-q="' + q.k + '" aria-pressed="' + (S.qsel === q.k) + '"><span class="st" aria-hidden="true">' + questMark(q.k, s) + '</span>' + (qZone(q) === Z ? esc(e.name) : '<span>' + esc(e.name) + jgo(q) + '</span>') + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e.level, e.elite) + '</button>';
+      const later = jlater.includes(q);
+      return '<button class="jq ui-card' + (grp ? ' grp' : '') + (later ? ' lock' : '') + '" data-q="' + q.k + '" aria-pressed="' + (S.qsel === q.k) + '"><span class="st" aria-hidden="true">' + questMark(q.k, s) + '</span>' + (later ? '<span>' + esc(e.name) + '<small>' + questWait(q) + '</small></span>' : qZone(q) === Z ? esc(e.name) : '<span>' + esc(e.name) + jgo(q) + '</span>') + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e.level, e.elite) + '</button>';
     };
     const jsort = function (a, b) { return encOf(a.k).level - encOf(b.k).level || qIdx(a.k) - qIdx(b.k); };
     const jtrain = jvis.filter(function (q) { return q.tutorial; }).sort(jsort);
     const jsolo = jvis.filter(function (q) { return !q.tutorial && encOf(q.k).size === 1; }).sort(jsort);
     const jgrp = jvis.filter(function (q) { return !q.tutorial && encOf(q.k).size > 1; }).sort(jsort);
     const jkeep = $('jl').scrollTop;
-    MOTION.patch($('jl'), (jtrain.length ? '<div class="jgh">Обучение</div>' + jtrain.map(jrow).join('') : '') + jsolo.map(jrow).join('') + (jgrp.length ? '<div class="jgh">Групповые квесты</div>' + jgrp.map(jrow).join('') : '') + (jaway.length ? '<div class="jgh">В других зонах</div>' + jaway.map(jrow).join('') : ''), '.jq');
+    MOTION.patch($('jl'), (jtrain.length ? '<div class="jgh">Обучение</div>' + jtrain.map(jrow).join('') : '') + jsolo.map(jrow).join('') + (jgrp.length ? '<div class="jgh">Групповые квесты</div>' + jgrp.map(jrow).join('') : '') + (jaway.length ? '<div class="jgh">В других зонах</div>' + jaway.map(jrow).join('') : '') + (jlater.length ? '<div class="jgh">Пока закрыты</div>' + jlater.map(jrow).join('') : ''), '.jq');
     $('jl').scrollTop = jkeep;
     const jsel = $('jl').querySelector('[aria-pressed="true"]');
     if (jsel && (jsel.offsetTop < jkeep || jsel.offsetTop + jsel.offsetHeight > jkeep + $('jl').clientHeight)) $('jl').scrollTop = Math.max(0, jsel.offsetTop - ($('jl').clientHeight - jsel.offsetHeight) / 2);
@@ -124,16 +137,16 @@
     const one = q.t === q.d && e.type === 'talk';
     const takeBtn = q.drop ? '' : '<div class="row"><button class="go" id="q-take">Принять квест</button></div>';
     let btns = '';
-    if (!open) { const miss = (q.need || []).find(function (nk) { return !qDone(nk); }); btns = '<div class="row"><p>Сначала «' + esc(miss ? encOf(miss).name : '') + '»</p></div>'; }
+    if (!open) btns = '<div class="row"><p>' + questWait(q) + '</p></div>';
     else if (e.type === 'talk') btns = s === 3 ? '' : s === 2 ? '<div class="row"><button class="go" id="q-turn">Сдать квест</button></div>' : one || s === 1 ? '<div class="row"><button class="go" id="q-go">' + esc(one ? (e.verb || 'Поговорить') : 'Выполнять') + '</button></div>' : takeBtn;
     else if (s === 0) btns = takeBtn;
     else if (s === 2) btns = '<div class="row"><button class="go" id="q-turn">Сдать квест</button></div>';
-    else btns = '<div class="row">' + (solo ? '' : '<button class="btn" id="q-party">Сменить состав</button>') + '<button class="go" id="q-fight">' + (s === 3 ? 'Бой ещё раз' : 'Выполнять') + '</button></div>';
+    else btns = '<div class="row">' + (solo ? '' : '<button class="btn" id="q-party">Сменить состав</button>') + '<button class="go" id="q-fight">' + (s === 3 ? 'Бой ещё раз' : 'Выполнять') + '</button>' + (autoFits(k) ? '<button class="btn q-auto" id="q-auto">Авто</button>' : '') + '</div>';
     const tn = esc(pnz(q.t)) + (q.npc ? ', ' + esc(q.npc) : '');
     const where = q.drop ? '<p class="qw"><i class="q-take"></i> Выпадает: гноллы из стаи Речной Лапы, ' + esc(PLACES[q.t].name) + '<br><i class="q-turn"></i> Сдать: ' + esc(PLACES[q.e || q.t].name) + (q.npc ? ', ' + esc(q.npc) : '') + '</p>' : q.t === q.d ? '<p class="qw"><i class="q-take"></i> Где: ' + tn + '</p>'
       : '<p class="qw"><i class="q-take"></i> Взять: ' + tn + '<br><i>' + questWork(k) + '</i> ' + (e.type === 'talk' ? 'Доложить: ' : 'Выполнить: ') + esc(pnz(q.d)) + (q.e && q.e !== q.d ? '<br><i class="q-turn"></i> Сдать: ' + esc(pnz(q.e)) : '') + '</p>';
     $('jd').innerHTML = '<h3>' + esc(e.name) + '</h3>' +
-      '<p class="q-sub"><span>Уровень ' + lvBadge(e.level, e.elite) + ' · ' + (q.rep && qRepN(k) ? 'Повтор №' + (qRepN(k) + 1) + ' (без камней) · ' : q.rep ? 'Повторяемое · ' : '') + esc(B.TYPE_NAMES[e.type]) + (e.type === 'talk' ? '' : ', ' + (solo ? '1 герой' : 'до ' + e.size + ' героев')) + ' · ' + Q_WORD[s] + '</span></p><div class="q-body">' + where + (solo || e.type === 'talk' || isDungeon(k) || q.dungeon || s === 2 ? '' : '<p class="qw" id="q-who"><i>' + gameIcon('group') + '</i> Пойдут: ' + fightersText(battleParty()) + '</p>') +
+      '<p class="q-sub"><span>Уровень ' + lvBadge(e.level, e.elite) + ' · ' + (q.rep && qRepN(k) ? 'Повтор №' + (qRepN(k) + 1) + ' (без камней) · ' : q.rep ? 'Повторяемое · ' : '') + esc(B.TYPE_NAMES[e.type]) + (e.type === 'talk' ? '' : ', ' + (solo ? '1 герой' : 'до ' + e.size + ' героев')) + ' · ' + (open ? Q_WORD[s] : 'пока закрыт') + '</span></p><div class="q-body">' + where + (solo || e.type === 'talk' || isDungeon(k) || q.dungeon || s === 2 ? '' : '<p class="qw" id="q-who"><i>' + gameIcon('group') + '</i> Пойдут: ' + fightersText(battleParty()) + '</p>') +
       questStoryHtml(k, e.text) + questGoalsHtml(q) + undeadNote(e) +
 
       '<section class="az-quest-rewards" aria-label="Награда за задание"><h4>Награда</h4><p>' + (xp ? xp + ' опыта' : 'опыта нет') + (cu ? ', ' + moneyHtml(cu) : '') + (e.res ? ', ресурсы +' + e.res : '') + (qStones(k) ? ', ' + gameIcon('stone') + ' ' + qStones(k) + ' камней призыва' : '') + (s === 3 ? ' (уже получена)' : '') + '</p>' + (k==='cl_sven15'?'<p>Штаны Ночного Дозора · Ноги · один предмет.</p>':'') + '</section></div>' +
@@ -159,10 +172,11 @@
   $('world').addEventListener('click', function (ev) {
     if (S.amb) return;
     const mz = ev.target.closest('[data-mz]');
-    if (mz) { mapZoomStep(Number(mz.dataset.mz)); return; }
+    if (mz) { if (mz.dataset.mz === '0' && S.mapZ !== heroZone() && !S.walk) lookZone(heroZone()); mapZoomStep(Number(mz.dataset.mz)); return; }
     if (ev.target.closest('#jhide')) { journalAway(true); return; }
     if (ev.target.closest('#jhandle')) { if (journalHidden()) journalAway(false); else if (journalForeign()) journalAway(true); else journalShape(!$('journal').classList.contains('open')); return; } /* шторка журнала на телефоне */
     if (S.walk) { if (S.walk.stop && ev.target.closest('[data-walkstop]')) S.walk.stop(); return; } /* касание карты путь не трогает */
+    if (ev.target.closest('[data-zhome]')) { lookZone(heroZone()); return; }
     const zg = ev.target.closest('[data-zgo]');
     if (zg) { travelZone(zg.dataset.zgo); return; }
     const tp = ev.target.closest('[data-teleport]');
@@ -189,6 +203,7 @@
     if (ev.target.closest('#q-turn')) { goTurn(k); return; }
     if (ev.target.closest('#q-party')) { pickParty(); return; }
     if (ev.target.closest('#q-fight')) { questFight(); return; }
+    if (ev.target.closest('#q-auto')) { autoSheet(k); return; }
     if (ev.target.closest('#tosel')) { showSelect(); return; }
   });
   $('chk-hardcore').addEventListener('change', function () { S.hardcore = $('chk-hardcore').checked; S.hardcoreTold = true; save(); }); /* soloPack (030) */
@@ -245,9 +260,7 @@
     const b = ev.target.closest('[data-wmz]');
     if (!b || b.disabled) return;
     const z = b.dataset.wmz;
-    wmClose();
-    if (heroZone() !== z) travelZone(z);
-    else { S.view = z; S.qopen = false; S.hub = null; S.qsel = null; renderMap(); }
+    wmClose(); lookZone(z); /* как в Classic: зона только открывается, идёт герой по «Отправиться» (владелец 2026-12-28) */
   });
 
   (function () {

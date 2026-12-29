@@ -33,8 +33,8 @@
   const FOE_DISARMED = 0.4;
   /* Заклинание по площади дальше этого (ярды) достаёт и героев дальнего боя (Топот Смайта — 45), ближе — только тех, кто вплотную. */
   const FOE_FAR = 30;
-  /* Бегство: VMaNGOS — паника без подмоги; владелец 2026-12-20: подмога приходит с вероятностью 50% («Адаптации Classic»). */
-  const FOE_FLEE_HELP = 0.5;
+  /* Бегство: VMaNGOS — паника без подмоги; владелец 2026-12-20: подмога приходит не всегда («Адаптации Classic»); 2026-12-29: «уменьшение вероятности… до 30%». */
+  const FOE_FLEE_HELP = 0.3;
   /* Значение блока существа (Creature.h GetShieldBlockValue): уровень / 2 (+ сила / 20; силы у существ игры нет). */
   function foeBlockValue(e) { return Math.floor(e.level / 2); }
   function classicFoe(key) { return CREATURE_SPELLS.enemies[key] || null; }
@@ -704,6 +704,6 @@
         text: (sp.nextSwing ? 'Вместо удара: ' : '') + (sp.behind ? 'в спину цели, которая бьёт другого: ' : '') + (sp.lands === 'area' ? (sp.radius > FOE_FAR ? 'всем: ' : 'всем вплотную: ') : sp.lands === 'pet' ? 'своему питомцу: ' : '') + what + (sp.cast > 0 ? '; произнесение ' + foeSecs(sp.cast) + ' с' : '') + '. ' + foeWhenText(k).replace(/^./, function (ch) { return ch.toUpperCase(); }) + (stop && k.via === 'list' ? ', пока здоровье выше ' + stop.hp + '%' : '') + (mana > 0 ? '; ' + mana + ' маны' : '') + '.' };
     });
     if (cf.offhand) out.push({ id: 'offhand', name: 'Бой двумя оружиями', icon: '⚔️', cond: true, cd: 0, text: 'Бьёт оружием в каждой руке: второй удар — вполсилы сразу за первым; промахивается чаще на 19%.' });
-    if (cf.flee) out.push({ id: 'flee', name: 'Бегство', icon: '🏃', cond: true, cd: 0, text: 'При здоровье не выше ' + cf.flee.hp + '% один раз убегает: 6 с бежит и не бьёт, затем возвращается' + (e.boss ? '.' : ' — в половине случаев с таким же врагом.') + ' Замедление, корни или оглушение не дают ему уйти.' });
+    if (cf.flee) out.push({ id: 'flee', name: 'Бегство', icon: '🏃', cond: true, cd: 0, text: 'При здоровье не выше ' + cf.flee.hp + '% один раз убегает: 6 с бежит и не бьёт, затем возвращается' + (e.boss ? '.' : ' — с вероятностью ' + Math.round(FOE_FLEE_HELP * 100) + '% с таким же врагом.') + ' Замедление, корни или оглушение не дают ему уйти.' });
     return out;
   }

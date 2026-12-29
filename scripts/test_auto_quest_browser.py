@@ -1,0 +1,110 @@
+"""Owner 2026-12-29: «авто гринд квеста… кнопку маленькую рядом с выполнить… выбираешь условия, при котором мы фармим этот квест, пока он не закончен».
+«Авто» beside «Выполнять» opens the conditions; then the hero fights again and again until the goals are done. Between fights he waits for health,
+walks to the merchant for food, runs back after death; «Остановить» and the player's own road end it.
+Same day: the health and mana on top of the map are those of the battle while it goes. Built game (preview/index.html), synthetic saves, a test-only hook."""
+import functools
+import http.server
+import os
+from pathlib import Path
+import threading
+from playwright.sync_api import sync_playwright
+from browser_test_page import page_dir, settle
+
+KEY = 'azeroth-arms-hero-v1'
+PART = os.environ.get('AUTO_PART', '')  # phone, desktop, food, death: one part alone; all of them by default
+OUT = Path('test-results/auto-quest'); OUT.mkdir(parents=True, exist_ok=True)
+html = Path('preview/index.html').read_text(encoding='utf-8')
+anchor = '  if (S.chars.length) showSelect(); else openCreate();'
+assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
+hook = r'''
+  window.__a = { ready: function () { return !!S.hero && !$('world').hidden; }, on: function () { return !!autoQuest; }, note: function () { return autoQuest && autoQuest.note; },
+    open: function (k) { S.qsel = k; S.hub = null; S.qopen = true; renderMap(); }, mode: function (m) { window.__mode = m; },
+    count: function (i) { return inventoryCount(S.hero.items, i); }, money: function () { return S.money; }, state: function (k) { return qState(k); }, prog: function (k) { return (S.hero.qprog || {})[k]; }, rules: function () { return S.autoRules; },
+    hurt: function (v) { S.hero.vitals = cleanVitals({ at: Date.now(), who: { me: { hp: v, mana: 1 } } }); }, at: function () { return S.hero.at; }, spirit: function () { return !!S.hero.spirit; },
+    fight: function () { const h = st && !st.over && st.heroes.find(function (x) { return x.pkey === 'me'; }); return h ? [Math.round(Math.max(0, hpOf(h))), Math.round(h.maxHp)] : null; }, pause: function (v) { paused = v; if (v) clearTimeout(timer); else schedule(); },
+    meals: function () { const o = {}; Object.keys(S.hero.items).map(Number).map(mealItem).filter(Boolean).forEach(function (i) { o[i.restores] = (o[i.restores] || 0) + inventoryCount(S.hero.items, i.id); }); return o; }, fights: 0 };
+  setInterval(function () { /* the fight is not what is tested: the hero always wins, or always dies */
+    if (!st || st.over || st.seenByTest) return; st.seenByTest = true; window.__a.fights++;
+    st.heroes.forEach(function (h) { if (window.__mode === 'die') { h.hp = 1; h.armor = h.armorValue = 0; } else if (window.__mode !== 'plain') { h.maxHp = h.hp = 1e6; } });
+    if (!window.__mode) st.enemies.forEach(function (e) { e.hp = 1; });
+    if (window.__mode === 'die') st.enemies.forEach(function (e) { e.hp = e.maxHp = 1e6; });
+  }, 5);
+'''
+html = html.replace(anchor, hook + anchor, 1)
+
+
+def hero(**more):
+    return dict({'id': 'auto', 'name': 'Авто', 'race': 'human', 'cls': 'warrior', 'level': 12, 'xpCurve': 2, 'hxp': {'me': 60000}, 'party': ['me'], 'specs': {'me': 'arms'}, 'tav': {'st': 0, 'coll': {}},
+                 'q': {'tutorial_team': 3, 'ef_candles': 1}, 'qprog': {'ef_candles': [5]}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': False, 'intro': {'elwynn': 1}, 'items': {'4541': 5}, 'meals': [4541, 0], 'starterMeals': 1, 'gear': {}, 'money': 0} | more)
+
+
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=8'
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+
+        def page(vp, h, **save):
+            ctx = b.new_context(viewport=vp); pg = ctx.new_page(); pg.errors = []
+            pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+            pg.route('https://**/*', lambda r: r.abort())
+            pg.add_init_script('Math.random=()=>0.3;')  # no ambush on the road, the candles drop
+            data = {'chars': [h], 'cur': h['id'], 'hardcoreTold': True, 'sound': False, 'compAll': False, **save}
+            pg.goto(url, wait_until='load', timeout=90000); pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d[0],JSON.stringify(d[1]))}', [KEY, data])
+            pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000)
+            pg.wait_for_function('()=>window.__a.ready()', timeout=30000); return pg
+
+        def start(pg, *off):
+            pg.evaluate("()=>window.__a.open('ef_candles')"); settle(pg).locator('#q-auto').click()
+            for r in off: pg.locator('[data-auto-rule="%s"]' % r).uncheck()
+            pg.locator('#autogo').click(); assert pg.evaluate('()=>window.__a.on()')
+
+        def note(pg, part, t=60000): pg.wait_for_function('(p)=>(window.__a.note()||"").includes(p)', arg=part, timeout=t)
+
+        for name, vp in (('phone', {'width': 390, 'height': 844}), ('desktop', {'width': 1600, 'height': 900})):
+            if PART not in ('', name): continue
+            # The button, the conditions, fight after fight until the goals are done.
+            pg = page(vp, hero()); pg.evaluate("()=>window.__a.open('ef_candles')"); settle(pg)
+            box = pg.evaluate("()=>['q-fight','q-auto'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return [r.width,r.height,r.top,r.left]})")
+            assert box[1][0] < box[0][0] * .6 and box[1][0] >= 44 and box[1][1] >= 44 and abs(box[0][2] - box[1][2]) < 3 and box[1][3] > box[0][3], ('small, in one row, right of «Выполнять»', box)
+            pg.screenshot(path=str(OUT / (name + '-quest.png'))); pg.locator('#q-auto').click(); settle(pg)
+            assert pg.locator('[data-auto-rule]').evaluate_all('l=>l.map(x=>x.dataset.autoRule)') == ['hp', 'buy', 'rise', 'turn'], 'a warrior has no mana'
+            assert pg.evaluate("()=>{const e=document.querySelector('#autosheet .qs-in');return e.scrollWidth<=e.clientWidth&&e.scrollHeight<=e.clientHeight+1}")
+            pg.screenshot(path=str(OUT / (name + '-rules.png'))); pg.keyboard.press('Escape'); assert settle(pg).locator('#autosheet').is_hidden()
+            start(pg); pg.wait_for_function('()=>window.__a.fights>1', timeout=90000)
+            pg.wait_for_function("()=>!window.__a.on()", timeout=150000)
+            assert pg.evaluate("()=>window.__a.state('ef_candles')") == 2, 'goals done: ready to hand in, not handed in by itself'
+            pg.wait_for_function("()=>!document.getElementById('qsheet').hidden", timeout=30000); assert pg.locator('#q-turn').is_visible() and pg.locator('#autocap').count() == 0
+            assert not pg.errors, pg.errors; print(name, 'fights', pg.evaluate('()=>window.__a.fights')); pg.context.close()
+
+            # Wounded: he waits; «Остановить» ends it. The bars on top follow the battle.
+            pg = page(vp, hero(items={}, meals=[0, 0])); pg.evaluate("()=>{window.__a.hurt(.3);window.__a.mode('plain')}"); start(pg)
+            note(pg, 'здоровье'); pg.locator('#autocap').wait_for(); settle(pg).screenshot(path=str(OUT / (name + '-wait.png')))
+            assert pg.evaluate('()=>window.__a.fights') == 0
+            pg.locator('[data-autostop]').click(); assert not pg.evaluate('()=>window.__a.on()') and pg.locator('#autocap').count() == 0
+            start(pg, 'hp'); pg.wait_for_function('()=>window.__a.fight()', timeout=60000); assert pg.evaluate('()=>window.__a.rules().hp') is False
+            if name == 'desktop':  # on a phone the battle covers the map
+                pg.wait_for_function('''()=>{const f=window.__a.fight(),t=document.querySelector('#w-head .vit-hp span');if(!f||!t||t.textContent!==f.join(' / '))return false;window.__seen=(window.__seen||new Set()).add(f[0]);return window.__seen.size>2}''', timeout=60000, polling=20)
+                pg.screenshot(path=str(OUT / 'desktop-bars.png'))
+            pg.locator('#quit').click(); assert not pg.evaluate('()=>window.__a.on()'), '«Выйти» ends it'
+            assert not pg.errors, pg.errors; pg.context.close()
+
+        vp = {'width': 1600, 'height': 900}
+        # Nothing to eat: to the merchant and back to the fight.
+        if PART in ('', 'food'):
+            pg = page(vp, hero(items={}, meals=[0, 0], money=5000)); start(pg)
+            pg.wait_for_function('()=>window.__a.money()<5000', timeout=120000); pg.wait_for_function('()=>window.__a.fights>0', timeout=120000)
+            got = pg.evaluate('()=>window.__a.meals()'); assert got == {'health': 20}, ('four packs of five, no water for a warrior', got)
+            assert not pg.errors, pg.errors; pg.context.close()
+
+        # Death: back to the body and on, three in a row end it. Without the condition — the first one does.
+        for off, fights in (((), 3), (('rise',), 1)):
+            if PART not in ('', 'death'): continue
+            pg = page(vp, hero()); pg.evaluate("()=>window.__a.mode('die')"); start(pg, *(off + ('hp',)))
+            pg.wait_for_function('()=>!window.__a.on()', timeout=400000); assert pg.evaluate('()=>window.__a.fights') == fights, pg.evaluate('()=>window.__a.fights')
+            assert 'Авто остановлено' in pg.locator('#autostat').inner_text(); assert not pg.errors, pg.errors; pg.context.close()
+        b.close()
+finally:
+    server.shutdown()
+print('auto quest: ok')

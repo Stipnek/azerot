@@ -52,6 +52,7 @@ def check(p, kind, w, h, scale):
     # the window
     mark(THUROS).evaluate("e=>e.scrollIntoView({block:'center',inline:'center'})"); mark(THUROS).click(); text = ' '.join(pg.locator('#jd').inner_text().split())
     assert pg.evaluate("()=>[...document.querySelectorAll('#jd .rare-skills .ui-slot')].every(e=>e.firstElementChild.getBoundingClientRect().width>.9*e.getBoundingClientRect().width)"), 'the picture of a skill fills its cell'
+    plates = pg.evaluate("()=>[...document.querySelectorAll('#jd .az-quest-rewards .ui-item-row')].map(e=>[e.querySelectorAll('.ui-name > small').length,!!e.closest('details')])"); assert plates and all(n and not d for n, d in plates), ('the stats stand on the plate, as in quest rewards', plates)
     shot('window')
     xp = pg.evaluate("(k)=>Battle.xpFor(16,Battle.ENCOUNTERS[k])", THUROS)
     assert 'Турос Ловкорук' in text and 'Уровень 11' in text and 'Гуманоид · Редкий враг' in text and 'Чем опасен' in text and 'Удар в спину' in text and 'Каждые' not in text and 'вернётся через 1,5–2,5 ч' in text and 'Здоровье: 222' in text and f'{xp} опыта' in text, text; assert mark(THUROS).get_attribute('aria-pressed') == 'true'; shot('window')
