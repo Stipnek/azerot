@@ -190,8 +190,8 @@
       (gain ? '<div class="res-gain">' + gain + '</div>' : '') + (run && run.state === 'between' ? '' : vitalsHtml('after') + mendPlace()) +
       givenHtml(st) + [ambTxt, tip && tip.text, qDone ? 'Задание выполнено' : '', dungeonQuestText(st), dropTxt].filter(Boolean).map(function (x) { return '<p class="hint">' + esc(x) + '</p>'; }).join('') + (tip && tip.fix ? '<div class="row res-fix"><button type="button" class="btn" id="teamfix">' + esc(tip.fix.text) + '</button></div>' : '') +
       lootBoxHtml([dmReceipt(st), worldDrop]) + bdDeathsHtml() +
-      '<details class="res-sum"' + (win ? '' : ' open') + '><summary class="btn">Статистика</summary><div id="az-sum">' + bdMeterHtml() + '</div></details>' +
-      '<details class="res-sum" data-log><summary class="btn">Журнал боя</summary><div class="res-log fightlog ui-panel">' + logHtml(lines, true) + '</div></details>' + tail[0], tail[1]);
+      '<div class="res-more"><details class="res-sum"' + (win ? '' : ' open') + '><summary class="btn">Статистика</summary><div id="az-sum">' + bdMeterHtml() + '</div></details>' +
+      '<details class="res-sum" data-log><summary class="btn">Журнал боя</summary><div class="res-log fightlog ui-panel">' + logHtml(lines, true) + '</div></details></div>' + tail[0], tail[1]);
     if (tip && tip.fix) $('teamfix').onclick = function () { const p = document.createElement('p'); p.className = 'hint'; p.setAttribute('role', 'status'); p.innerHTML = teamFixDo(tip.fix); this.parentElement.replaceWith(p); };
   }
   /* Окно итогов: табличка на рамке, середина прокручивается, кнопки всегда внизу. */

@@ -448,7 +448,7 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
  body.navon #w-map .journal::before{content:'Журнал заданий';display:block;font:24px/1.1 var(--ui-title);color:var(--gold);padding-bottom:8px;border-bottom:1px solid var(--line)}
  body.navon #w-map .jl{display:grid;gap:7px;flex:1 1 auto;overflow:auto;max-height:none;align-content:start;min-height:0}
  body.navon #w-map .jq{min-height:42px;font-size:15px;padding:8px 10px;gap:12px}
- body.navon #w-map #qsheet:not([hidden]){position:relative;inset:auto;grid-column:1;grid-row:1;z-index:8;display:flex;align-items:center;justify-content:flex-start;padding:8px 8px 8px calc(64px*var(--pc));background:none;min-height:0;pointer-events:none} /* задание — на карте, правее кнопок масштаба; журнал остаётся целым */
+ body.navon #w-map #qsheet{position:relative;inset:auto;grid-column:1;grid-row:1;z-index:8;align-items:center;justify-content:flex-start;padding:8px 8px 8px calc(64px*var(--pc));background:none;min-height:0;pointer-events:none} /* задание — на карте, правее кнопок масштаба; журнал остаётся целым */
  body.navon #qsheet .qs-in{zoom:var(--pc);width:min(100%,460px);max-height:100%;min-height:min(560px,100%);margin:0;pointer-events:auto}
  body.navon #map :is(.town,.inn){font-size:calc(20px*var(--pc))}
  body.navon #map .qn{width:calc(42px*var(--pc));font-size:calc(13px*var(--pc))}
@@ -489,6 +489,8 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
  [data-fight-win] #battle .castbar{width:max(32*var(--u),260px)}
  [data-fight-win] #battle>.ui-title{cursor:move}[data-fight-win] #stage{--u:max(5.2px,.7cqw);width:100%}
  [data-fight-win] #stage .res{box-sizing:border-box}[data-fight-win] #stage .hud.tr{--ui-btn-side:6px;top:8px;right:8px;gap:3px}[data-fight-win] #stage .hud.tr .btn{min-width:34px;min-height:32px;font-size:13px}[data-fight-win] #stage .hud.tr #pause{min-width:72px}[data-fight-win] #stage .hud.tr #quit{min-width:60px}
+ @container (max-width:760px){[data-fight-win] .res-body>.az-loot-receipt{min-height:56px;margin-top:4px}[data-fight-win] .res-body>.az-loot-receipt>h3{display:none}[data-fight-win] .res-body>.res-more:has([open]){min-height:92px}}
+ [data-fight-win] .res-body:has(.res-sum[open])>.az-loot-receipt{display:none} /* в маленьком окне место добычи — раскрытой статистике */
  [data-fight-win] #logbtn{bottom:74px;left:8px;min-width:72px;min-height:32px;font-size:13px}
  [data-fight-win] .bnav{opacity:.45}[data-fight-win] body.navon #w-map #qsheet:not([hidden]){display:none}
  /* экипировка, открытая из добычи и между боями, — такое же окно, как вкладка «Герой», а не на весь экран (владелец 2026-12-28) */
