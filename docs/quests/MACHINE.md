@@ -46,6 +46,8 @@
 
 Город с торговцами: `"sellers": {"gear": "Корина Сталль", "food": "Трактирщик Фарли"}` — кто стоит там в Classic (`creature_template` и `locales_creature` VMaNGOS); `food` нет, если нет ни трактирщика, ни бакалейщика; торговец открыт только в местах с этим полем. Сверка с базой — `scripts/test_zone_services.cjs` (данные `scripts/data/classic-town-services.json`, их пишет `scripts/build_town_services.py`). Одна точка на зону.
 
+Материк зоны — `continents` в `scripts/data/classic-map-regions.json`: зоны Калимдора перечислены там, остальные — в Восточных королевствах. Координаты двух материков пересекаются, поэтому к базе идём с номером карты: `game_map` в `scripts/build_quest_data.py`. Проверка: `scripts/test_continents.cjs`.
+
 Переходы между зонами — `src/quests/zone-links.json`: пары мест двух зон. Без `way` это две стороны одной границы (генератор сверяет их по настоящим координатам, `scripts/data/classic-map-regions.json`); с `way` — дорога через земли без файла зоны, её герой проходит по карте мира. У новой зоны должен быть хотя бы один переход, иначе сборка остановится.
 
 `classic` — **каждый** квест Classic зоны из снимка с решением (реестр покрытия, `ZONE-TEMPLATE.md`, раздел 2):
