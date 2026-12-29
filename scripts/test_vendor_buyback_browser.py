@@ -113,7 +113,7 @@ def run(browser, name, viewport, phone):
     pg.screenshot(path=str(OUT / f'{name}-sale.png'))
     # several things marked by hand and sold at once (owner 2026-12-28); «Отмена» sells nothing
     many, go, slots = pg.locator('[data-many]'), pg.locator('.az-mf-many'), pg.locator('.az-mf-slot')
-    many.click(); expect(go).to_be_disabled(); slots.nth(0).click(); slots.nth(1).click(); expect(go).to_contain_text('Продать выбранное за'); until(pg, lambda: pg.locator('.az-mf-slot[aria-pressed="true"]').count() == 2 and not pg.locator('.az-mf-tip').count())
+    many.click(); expect(go).to_be_disabled(); slots.nth(0).click(); slots.nth(1).click(); expect(go).to_contain_text('Продать выбранное за'); until(pg, lambda: pg.locator('.az-mf-slot[aria-pressed="true"]').count() == 2 and not pg.locator('.az-mf-tip').count()); settle(pg)  # the pressed button is smaller for a moment
     assert all(b[5] and b[4] >= 43.5 for b in pg.evaluate(BOX, '.az-mf-sale .btn')), pg.evaluate(BOX, '.az-mf-sale .btn'); pg.screenshot(path=str(OUT / f'{name}-many.png')); many.click(); assert hero(pg)['money'] == money
     button.click()
     expect(pg.locator('.az-mf-status')).to_contain_text('Хлам продан')
