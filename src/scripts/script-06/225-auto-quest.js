@@ -1,7 +1,7 @@
   /* «Авто» у одиночного или группового задания с врагами (владелец 2026-12-29: «выбираешь условия, при которых мы фармим этот квест, пока он не закончен»):
      бой за боем, пока цели не выполнены. Между боями герой делает то же, что сделал бы игрок, и теми же дорогами и окнами игры: ждёт здоровье и ману,
      идёт за едой и водой, после гибели бежит к телу. Условия — S.autoRules (список — AUTO_RULES, 060), одни на устройство. Само авто живёт до перезагрузки: autoQuest = { k, hero, note, ... }.
-     Любое касание экрана его выключает (autoTap), как и своя дорога и «Выйти» из боя. */
+     Любое касание экрана, кроме «Пулла», его выключает (autoTap), как и своя дорога и «Выйти» из боя. */
   const AUTO_LOOK = 3, AUTO_DEATHS = 3, AUTO_PACKS = 4; /* секунд на добычу; гибелей подряд до остановки; пачек по 5 за раз */
   let autoQuest = null;
   function cleanAutoRules(r) { const out = {}; AUTO_RULES.forEach(function (x) { out[x[0]] = r && typeof r[x[0]] === 'boolean' ? r[x[0]] : x[2]; }); return out; }
@@ -104,7 +104,7 @@
   const AUTO_PRESS = 'button, a, label, input, select, [role="button"]', AUTO_MOVE = 10;
   let autoDown = null;
   function autoTap(target) {
-    if (!autoQuest) return;
+    if (!autoQuest || target.closest('#pull')) return; /* «Пулл» — помощь автобою, а не отмена (владелец 2026-12-29) */
     autoOff('Автобой окончен'); tvToast('Автобой окончен', 3000); hearthStop();
     if (S.walk && S.walk.stop && !target.closest('[data-walkstop]')) S.walk.stop();
   }
