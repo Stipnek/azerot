@@ -1,9 +1,10 @@
 /* Fixed application shells; only the intended content panels scroll. */
 #create:not([hidden]),#select:not([hidden]){box-sizing:border-box;}
-#create>.wrap.screen-shell,#select>.wrap.screen-shell{width:100%;max-width:1180px;flex:1 1 0;margin:0 auto;}
-.screen-head{flex:none;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:36px}
+/* gap и размеры заголовков ниже — для браузеров без dvh (Chrome до 108): остальным их считает styles-19.css. */
+#create>.wrap.screen-shell,#select>.wrap.screen-shell{width:100%;max-width:1180px;flex:1 1 0;gap:8px;margin:0 auto;}
+.screen-head{padding-right:36px}
 #create .screen-head .brand,#select .screen-head .brand{display:none}
-#create .screen-head .cr-h,#select .screen-head .cr-h{display:block;line-height:1.2;padding:0}
+#create .screen-head .cr-h,#select .screen-head .cr-h{display:block;font-size:19px;line-height:1.2;padding:0}
 #create .screen-head .cr-steps{padding:0}
 #create .screen-head .stp{gap:5px;margin:0;padding:0}
 #create .screen-head .creator-stepnum{width:21px;height:21px;font-size:10px;flex:none}
@@ -34,7 +35,7 @@
 #create .screen-shell>.cr-bot{margin:0;border-top:1px solid #ffffff18}
 #create .screen-shell>.cr-bot>#cr-back,#create .screen-shell>.cr-bot>#cr-go{position:static;float:none;transform:none;box-sizing:border-box;max-width:none;width:100%;margin:0}
 #create #cr-msg{max-height:44px;overflow:auto;line-height:1.4;}
-#select .screen-shell>.sel{align-content:stretch;margin:0}
+#select .screen-shell>.sel{gap:12px;align-content:stretch;margin:0}
 #select .screen-shell>.sel>.cr-col{position:static;padding:0;}
 #select .screen-shell>.sel>.sel-fig{grid-template-rows:minmax(0,1fr) auto;gap:0;align-items:stretch;align-content:stretch}
 #select #sel-stage{flex:none;border-radius:10px 10px 0 0}
@@ -67,7 +68,6 @@
 #select .creator-empty h2{font-size:22px;line-height:1.2;margin:0 0 8px}
 #select .creator-empty p{font-size:11px;line-height:1.5;margin:0}
 @media(max-width:700px) and (orientation:portrait){
- .screen-head{align-items:center;flex-wrap:wrap;gap:7px;padding-right:35px}
  #create .screen-head .cr-steps{width:100%;}
  #create .screen-race{flex-direction:column;min-height:49px;font-size:10px}
  #create .screen-shell>.cr{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(85px,16dvh) minmax(0,1fr);gap:8px}
@@ -76,7 +76,9 @@
  #create .screen-classes{gap:6px}
  #create #cr-cap{display:none}
  #create .screen-shell>.cr>.cr-fig{grid-template-rows:minmax(0,1fr)}
- #select .screen-shell>.sel{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(110px,.65fr) minmax(165px,1.35fr);}
+ #create .screen-head .cr-h,#select .screen-head .cr-h{font-size:18px}
+ #create .screen-title{font-size:20px}
+ #select .screen-shell>.sel{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(110px,.65fr) minmax(165px,1.35fr);gap:9px}
  #select .screen-hero-summary{max-height:98px}
  #select .screen-hero-summary>#sel-name{font-size:21px;margin-bottom:3px}
  #select .screen-roster .ch{min-height:53px;padding:7px 10px}
@@ -93,7 +95,9 @@
  #create:has(#cr-name:focus) .cr-fig{display:none}
 }
 @media(orientation:landscape) and (max-height:540px){
- #create .screen-shell>.cr{gap:8px}
+ #create>.wrap.screen-shell,#select>.wrap.screen-shell{gap:5px}
+ #create .screen-head .cr-h,#select .screen-head .cr-h{font-size:16px}
+ #create .screen-shell>.cr,#select .screen-shell>.sel{gap:8px}
  #create .screen-shell>.cr>.screen-controls{padding:9px 11px}
  #create .screen-class{min-height:35px;padding:4px 8px;font-size:12px}
  #create .screen-classes{gap:5px}
