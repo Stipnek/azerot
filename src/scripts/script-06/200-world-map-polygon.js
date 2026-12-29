@@ -4,9 +4,8 @@
   const WM_ZONES = {
     'eastern-kingdoms': [
       ['Серебряный бор', '10–20', 22, 33, 'horde'], ['Западные Чумные земли', '51–58', 52, 22], ['Восточные Чумные земли', '53–60', 74, 22],
-      ['Внутренние земли', '40–50', 67, 31], ['Нагорье Арати', '30–40', 61, 38], ['Дун Морог', '1–10', 36, 54, 'alliance'], ['Лок Модан', '10–20', 71, 55, 'alliance'],
-      ['Бесплодные земли', '35–45', 66, 61], ['Тлеющее ущелье', '43–50', 47, 61], ['Пылающие степи', '50–58', 53, 66], ['Перевал Мёртвого Ветра', '55–60', 54, 78],
-      ['Болото Печали', '35–45', 67, 76], ['Выжженные земли', '45–55', 63, 82], ['Тернистая долина', '30–45', 45, 86]
+      ['Внутренние земли', '40–50', 67, 31], ['Тлеющее ущелье', '43–50', 47, 61], ['Пылающие степи', '50–58', 53, 66], ['Перевал Мёртвого Ветра', '55–60', 54, 78],
+      ['Болото Печали', '35–45', 67, 76], ['Выжженные земли', '45–55', 63, 82]
     ],
     kalimdor: [
       ['Лунная поляна', '55–60', 54, 21], ['Зимние Ключи', '53–60', 64, 27], ['Темные берега', '10–20', 36, 27, 'alliance'], ['Оскверненный лес', '48–55', 43, 31],
@@ -98,7 +97,7 @@
     if (leg.icon) { me.querySelectorAll('.me-form').forEach(function (el) { el.remove(); }); me.insertAdjacentHTML('beforeend', '<span class="me-flight">' + leg.icon + '</span>'); }
     if (!leg.link.len) for (let i = 1; i < way.length; i++) len.push(len[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], (way[i][1] - way[i - 1][1]) * 2));
     const x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
-    wmFocus(Math.max(1, Math.min(4, 70 / (x1 - x0 + 1), vp.clientHeight / vp.clientWidth * 35 / (y1 - y0 + 1))), [(x0 + x1) / 2, (y0 + y1) / 2]);
+    wmFocus(Math.max(1, Math.min(leg.zoom || 4, 70 / (x1 - x0 + 1), vp.clientHeight / vp.clientWidth * 35 / (y1 - y0 + 1))), [(x0 + x1) / 2, (y0 + y1) / 2]);
     $('wm-map').insertAdjacentHTML('beforeend', '<svg class="wm-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + way.join(' ') + '"/></svg>');
     vp.insertAdjacentHTML('beforeend', '<div class="wcap" id="wm-cap" role="status">' + esc(leg.link.name) + (leg.icon ? '<span id="wm-off"></span>' : ' <button type="button" class="btn wskip" data-walkstop>Повернуть назад</button>') + '</div>');
     let over = false, home = false, off = null, tick = 0, an = null;
@@ -129,7 +128,7 @@
     const sails = !leg.back ? leg.link.sails : leg.link.sails.slice().reverse().map(function (s) { const all = s.len[s.len.length - 1]; return { land: s.land, way: s.way.slice().reverse(), len: s.len.slice().reverse().map(function (l) { return all - l; }) }; });
     const next = function (i) {
       const s = sails[i]; if (!s) { done(); return; }
-      walkContinent({ land: s.land, speed: B.flights.SHIP, icon: gameIcon('ship'), link: { name: leg.link.name, yards: s.len[s.len.length - 1], way: s.way, len: s.len } }, function () { next(i + 1); });
+      walkContinent({ land: s.land, zoom: 2, speed: B.flights.SHIP, icon: gameIcon('ship'), link: { name: leg.link.name, yards: s.len[s.len.length - 1], way: s.way, len: s.len } }, function () { next(i + 1); });
     };
     next(0);
   }
