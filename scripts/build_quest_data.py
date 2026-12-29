@@ -303,7 +303,9 @@ def check_shape(g):
     return out
 
 
-CONTINENT_BOX = (331, 334, 1002)  # the cut of the continent picture (CONTINENT_LEFT, CONTINENT_WIDTH, WIDTH of scripts/build_classic_maps.py)
+REGIONS = ROOT / 'scripts/data/classic-map-regions.json'
+CONTINENT_CUT = {'eastern-kingdoms': 331, 'kalimdor': 355}  # the left edge of the continent picture, read by scripts/build_classic_maps.py
+CONTINENT_SIZE = (334, 1002)  # its width and the width of the whole Classic picture
 SAME_SPOT = 60  # yards: how far the two sides of one border crossing may lie apart
 
 
@@ -322,17 +324,27 @@ def explore_levels(places):
     return out
 
 
-def continent_point(regions, x, y):
-    """World position (yards) -> per cent of the continent picture."""
-    n0, w0, n1, w1 = regions['eastern-kingdoms']
-    left, width, full = CONTINENT_BOX
+def continent_of(classic, zone):
+    """The continent of a zone file (scripts/data/classic-map-regions.json)."""
+    return next((c for c, v in classic['continents'].items() if zone in v.get('zones', [])), 'eastern-kingdoms')
+
+
+def game_map(classic, zone):
+    """The map of the zone in the database: 0 the Eastern Kingdoms, 1 Kalimdor. The coordinates of the two overlap: ask for the map too."""
+    return classic['continents'][continent_of(classic, zone)]['map']
+
+
+def continent_point(regions, x, y, continent='eastern-kingdoms'):
+    """World position (yards) -> per cent of the picture of its continent."""
+    n0, w0, n1, w1 = regions[continent]
+    left, (width, full) = CONTINENT_CUT[continent], CONTINENT_SIZE
     return [round(((w1 - y) / (w1 - w0) * full - left) / width * 100, 2), round((n1 - x) / (n1 - n0) * 100, 2)]
 
 
 def world_links(zones, places):
     """Zones and roads on the continent map (scripts/data/classic-map-regions.json, yards): the box of every zone and the crossings
     (src/quests/zone-links.json) in percent of the continent picture, lengths in yards. Every zone must be reachable on foot."""
-    classic = json.loads((ROOT / 'scripts/data/classic-map-regions.json').read_text(encoding='utf-8'))
+    classic = json.loads(REGIONS.read_text(encoding='utf-8'))
     regions, sides = classic['regions'], classic['sides']
     links = json.loads((ROOT / 'src/quests/zone-links.json').read_text(encoding='utf-8'))['links']
     region_of = {zones[z]['map']['key']: z for z in ZONES}
@@ -341,15 +353,15 @@ def world_links(zones, places):
         r = regions[zone]
         return r[2] - y / 100 * (r[2] - r[0]), r[3] - x / 100 * (r[3] - r[1])
 
-    def picture(p):
-        return continent_point(regions, *p)
+    def picture(zone, p):
+        return continent_point(regions, *p, continent_of(classic, zone))
 
     def yards(a, b):
         return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
 
     boxes = {}
     for key, z in region_of.items():
-        a, b = picture(world(z, 0, 0)), picture(world(z, 100, 100))
+        a, b = picture(z, world(z, 0, 0)), picture(z, world(z, 100, 100))
         boxes[key] = [a[0], a[1], round(b[0] - a[0], 2), round(b[1] - a[1], 2)]
     out, errors, near = [], [], {key: set() for key in region_of}
     for link in links:
@@ -357,14 +369,18 @@ def world_links(zones, places):
         if a not in places or b not in places or places[a]['z'] == places[b]['z']:
             errors.append(f'link {a} - {b}: needs places of two zones')
             continue
-        pts = [world(region_of[places[k]['z']], places[k]['x'], places[k]['y']) for k in (a, b)]
+        ends = [region_of[places[k]['z']] for k in (a, b)]
+        if len({continent_of(classic, z) for z in [*ends, *(p[0] for p in link.get('way', []))]}) > 1:
+            errors.append(f'link {a} - {b}: leads from one continent to another')
+            continue
+        pts = [world(z, places[k]['x'], places[k]['y']) for z, k in zip(ends, (a, b))]
         way = [world(*p) for p in link.get('way', [])]
         if not way and yards(*pts) > SAME_SPOT:
             errors.append(f'link {a} - {b}: the two sides of the crossing are {yards(*pts):.0f} yards apart')
         d = {'a': a, 'b': b}
         if way:
             path = [pts[0], *way, pts[1]]
-            d.update(name=link['name'], yards=round(sum(yards(p, q) for p, q in zip(path, path[1:]))), way=[picture(p) for p in path])
+            d.update(name=link['name'], yards=round(sum(yards(p, q) for p, q in zip(path, path[1:]))), way=[picture(ends[0], p) for p in path])
         out.append(d)
         near[places[a]['z']].add(places[b]['z'])
         near[places[b]['z']].add(places[a]['z'])

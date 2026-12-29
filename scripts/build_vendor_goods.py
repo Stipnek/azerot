@@ -26,7 +26,7 @@ from loot_extract import TIP
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / 'scripts/data/classic-vendor-goods.json'
 OUT = ROOT / 'src/generated/vendor-goods.json'
-# Map 0, x and y from-to: the zones of the game (Stormwind is reached from Elwynn).
+# x and y from-to, game map (0, the Eastern Kingdoms, unless named; 1 is Kalimdor): the zones of the game (Stormwind is reached from Elwynn).
 AREAS = {'stormwind': (-9160, -8280, 280, 1200), 'elwynn': (-10300, -8300, -1700, 280), 'westfall': (-11500, -9600, 700, 2100), 'redridge': (-9900, -8700, -3400, -1700),
          'duskwood': (-11300, -9900, -1700, 700), 'lochmodan': (-6327, -4488, -4752, -1994), 'wetlands': (-4300, -2400, -3700, -600), 'hillsbrad': (-1200, 200, -1700, 300), 'arathi': (-2533, -133, -4467, -867),
          'stranglethorn': (-15423, -11168, -4160, 2221),
@@ -40,12 +40,12 @@ TOOLS = (14, 20)  # item_template.subclass of weapons: tools (mining pick, skinn
 def export(socket, spawns, cache):
     top = lambda t, a: f'{a}.patch = (select max(patch) from {t} x where x.entry = {a}.entry and x.patch <= {boss.PATCH})'
     vendors = {}
-    for zone, (x0, x1, y0, y1) in AREAS.items():
+    for zone, (x0, x1, y0, y1, *land) in AREAS.items():
         for v, name, title, item, count in sql(socket, f'''select distinct t.entry, t.name, t.subname, v.item, v.maxcount from {spawns}.creature c
             join creature_template t on t.entry = c.id and {top('creature_template', 't')}
             join (select entry, item, maxcount from npc_vendor union select ct.entry, nt.item, nt.maxcount from npc_vendor_template nt join creature_template ct on ct.vendor_id = nt.entry) v on v.entry = t.entry
             join item_template i on i.entry = v.item and {top('item_template', 'i')}
-            where c.map = 0 and c.position_x between {x0} and {x1} and c.position_y between {y0} and {y1} and t.faction in {FRIENDLY}
+            where c.map = {land[0] if land else 0} and c.position_x between {x0} and {x1} and c.position_y between {y0} and {y1} and t.faction in {FRIENDLY}
               and i.class in (2, 4) and not (i.class = 2 and i.subclass in {TOOLS}) and i.required_honor_rank = 0 order by t.entry, v.item'''):
             if int(v) not in LEFT_OUT:
                 vendors.setdefault(int(v), {'name': name, 'title': title, 'zone': zone, 'goods': {}})['goods'][int(item)] = int(count)

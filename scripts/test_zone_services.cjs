@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const ROOT = path.join(__dirname, '..'), json = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const NPCS = json('scripts/data/classic-town-services.json').npcs.map(([id, name, does, map, x, y]) => ({ id, name, does, map, x, y }));
-const REGIONS = json('scripts/data/classic-map-regions.json').regions, FLIGHTS = json('src/generated/flight-paths.json').points, SRC = 'src/quests/zones/';
+const { regions: REGIONS, continents: LANDS } = json('scripts/data/classic-map-regions.json'), FLIGHTS = json('src/generated/flight-paths.json').points, SRC = 'src/quests/zones/';
 const NEAR = 200, TOWN = 350, CITY = 1100; // yards: a merchant at a place; one of the houses of a town with a tavern; a capital
 const OUT = {
   844: 'walks the roads of Elwynn', 3537: 'walks the road of Hillsbrad',
@@ -16,8 +16,8 @@ for (const z of files) {
   const zone = json(SRC + z + '.json');
   assert.ok(REGIONS[z], z + ': no map region in scripts/data/classic-map-regions.json, nobody can be placed');
   if (zone.map && zone.map.side === 'horde') continue; // a zone of the Horde serves the Horde
-  const [north, west, top, left] = REGIONS[z];
-  for (const [k, p] of Object.entries(zone.places)) places.push({ k, z, p, map: 0, x: top - (top - north) * p.y / 100, y: left - (left - west) * p.x / 100 });
+  const [north, west, top, left] = REGIONS[z], map = (Object.values(LANDS).find(c => (c.zones || []).includes(z)) || LANDS['eastern-kingdoms']).map;
+  for (const [k, p] of Object.entries(zone.places)) places.push({ k, z, p, map, x: top - (top - north) * p.y / 100, y: left - (left - west) * p.x / 100 });
 }
 const yards = (a, b) => a.map === b.map ? Math.hypot(a.x - b.x, a.y - b.y) : Infinity;
 for (const n of NPCS) n.near = places.map(q => ({ q, d: yards(q, n) })).sort((a, b) => a.d - b.d)[0];
