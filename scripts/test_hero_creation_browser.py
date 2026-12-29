@@ -3,7 +3,7 @@ Checks in five phone sizes, portrait and landscape: every button of the three st
 another one, no word is cut; the Horde is grey and only says that it is in development; the gender and the look are kept in the save and stand
 on the hero screen; a hero made before the choice keeps the gallery of the class. Not covered: Safari, physical devices."""
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview, serve, settle
+from browser_test_page import light_preview, serve, settle, until
 
 KEY = 'azeroth-arms-hero-v1'
 SIZES = [(320, 568), (384, 740), (430, 932), (740, 360), (568, 320)]
@@ -40,6 +40,9 @@ try:
             horde = pg.locator('[data-faction=horde]'); assert horde.get_attribute('aria-disabled') == 'true'
             horde.tap(force=True); box = pg.locator('#cr-horde'); box.wait_for()
             assert 'Орда пока недоступна' in box.inner_text(); box.locator('button').tap(); assert not settle(pg).locator('#cr-horde').is_visible()
+            # the window about a people: the page under it does not scroll until it is closed
+            still = lambda: pg.evaluate("()=>document.body.classList.contains('skillinfo-open')&&getComputedStyle(document.body).overflowY==='hidden'")
+            pg.locator('#cr-page [data-skillinfo-kind=race]').tap(); pg.locator('#skillinfo-dialog').wait_for(); assert still(); pg.locator('[data-skillinfo-close]').tap(); until(pg, lambda: not still(), 'the page scrolls again')
             pg.locator('#cr-go').tap(); look('class')
             assert not pg.locator('#cr-factions').is_visible()
             pg.locator('[data-crcls=mage]').tap(); pg.locator('#cr-go').tap(); look('look and name')

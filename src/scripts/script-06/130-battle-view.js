@@ -73,7 +73,10 @@
   }
   function placeTake(t, f) {
     const now = performance.now(), c = t.tc.getBoundingClientRect(), e = t.el.getBoundingClientRect();
-    return (t.place = { at: now, beat: beat, still: !$('tokens').style.translate, x: c.left - f.left + c.width / 2, y: c.top - f.top + c.height / 2, r: c.width / 2, topX: e.left - f.left + e.width / 2, top: e.top - f.top - 3 });
+    const x = c.left - f.left + c.width / 2, y = c.top - f.top + c.height / 2, was = t.place;
+    /* Стоит — два замера подряд после конца движения на одном месте: на медленном телефоне движение кончается позже, чем по часам (goes), и цифры всплывали бы сбоку. */
+    const still = !$('tokens').style.translate && !!was && was.at >= (t.goes || 0) && was.at < now && was.beat !== beat && Math.abs(was.x - x) < .5 && Math.abs(was.y - y) < .5;
+    return (t.place = { at: now, beat: beat, still: still, x: x, y: y, r: c.width / 2, topX: e.left - f.left + e.width / 2, top: e.top - f.top - 3 });
   }
   function placeStill(t) { return !!t.place && t.place.still && t.place.at >= (t.goes || 0); }
   /* Идущая фигурка, чьё место спрашивали в прошлом кадре (над ней эффект или цифра): остальных мерить незачем. */
@@ -279,9 +282,10 @@ const SPR = {};
       /* владелец 2026-12-05: значки эффектов над фигурками — иконки WoW, как в карточке (cardEffIcon, 230-battle-cards.js); нет иконки — прежний значок */
       const foeMade = function (g) { const s = g[0].src && B.byId(st, g[0].src); return s && s.side !== u.side ? 0 : 1; };
       const auras = effAuras(efs).sort(function (a, b) { return foeMade(a) - foeMade(b); }); /* эффекты одного заклинания — один значок (230); первыми — от противника: их не прячет «+N» */
-      const most = foe ? auras.length : 3, shown = auras.slice(0, most).map(function (g) { const f = g[0]; return '<span class="bf">' + cardEffIcon(f) + (B.effTimeText(f) ? '<i>' + B.effTimeText(f).replace(/\s*мин/, 'м').replace(/\s*с$/, '') + '</i>' : '') + '</span>'; }).join(''); /* коротко, «2м» и «10», — подписи соседних значков не налезают */
+      const most = foe ? auras.length : 3, times = [], shown = auras.slice(0, most).map(function (g) { const f = g[0], s = B.effTimeText(f); if (s) times.push(s.replace(/\s*мин/, 'м').replace(/\s*с$/, '')); return '<span class="bf">' + cardEffIcon(f) + (s ? '<i></i>' : '') + '</span>'; }).join(''); /* коротко, «2м» и «10», — подписи соседних значков не налезают */
       const bfHtml = shown + (auras.length > most ? '<span class="bf">+' + (auras.length - most) + '</span>' : '');
-      if (t.bfHtml !== bfHtml) { t.bf.innerHTML = bfHtml; t.bfHtml = bfHtml; } /* не пересоздавать картинки иконок без изменений */
+      if (t.bfHtml !== bfHtml) { t.bf.innerHTML = bfHtml; t.bfHtml = bfHtml; t.bfTimes = t.bf.querySelectorAll('.bf > i'); } /* не пересоздавать картинки иконок без изменений: секунды идут отдельно */
+      times.forEach(function (s, i) { putText(t.bfTimes[i], s); });
       if (u.side === 'enemy') t.el.classList.toggle('warn', hp > 0 && u.eskills.some(function (s) { return !s.cond && (u.cd[s.id] || 0) <= 1; }));
       if (u.side === 'hero' && !u.pet && !u.dummy && hp > 0 && hp / u.maxHp < 0.25 && !saidLow[u.id]) { saidLow[u.id] = true; say(u, 'low'); }
     });

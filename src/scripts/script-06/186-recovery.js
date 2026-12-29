@@ -172,7 +172,7 @@
   }
   /* Идёт бой: полоски шапки — те же числа, что у героя в бою (владелец 2026-12-29: «хп и мана… не соответствует тому, что в бою»); зовёт paintTokens (130). */
   function vitalsLiveFight() {
-    const el = document.querySelector('#w-head [data-vitals="head"]'); if (!el || !el.offsetParent || !S.hero) return;
+    const el = document.querySelector('#w-head [data-vitals="head"]'); if (!el || !S.hero) return; /* видна ли шапка, не спрашивать: на каждой перерисовке боя это заставляет браузер считать всю страницу */
     const rest = !vitalsFighting() && run && run.carry && run.carry[run.party.findIndex(function (p) { return p.key === 'me'; })]; /* между комнатами подземелья */
     const h = rest || vitalsFighting() && st.heroes.find(function (x) { return x.pkey === 'me'; }); if (!h) return;
     const d = (h.effects || []).find(function (f) { return f.kind === 'drink' && f.sec > 0; });
