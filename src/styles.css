@@ -129,7 +129,6 @@ dialog, dialog::backdrop { touch-action: pan-x pan-y; }
 h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .brand { font-family: var(--ui-title); color: var(--gold); font-size: 16px; margin: 0; }
 .rot { display: none; background: var(--gold); color: var(--on-gold); text-align: center; padding: 6px 10px; font-size: 14px; }
-@media (orientation: portrait) { }
 
 /* prep */
 .wrap { max-width: 1100px; margin: 0 auto; padding: 10px max(12px, env(safe-area-inset-left)) 24px max(12px, env(safe-area-inset-right)); }
@@ -604,7 +603,6 @@ body.navon .w-head { padding-right: 50px; }
 #prep .slot-cell { position: relative; display: grid; min-width: 0; }
 #prep .slot-cell > .slot { margin: 0; }
 #prep .slot-cell > .ui-close { top: -7px; right: -3px; width: 32px; height: 32px; background-position: 5px 1px; background-size: 32px; } /* видно около 17 px в углу, касание — 32 */
-@media (prefers-reduced-motion: reduce) { }
 .holdring { position: fixed; width: 80px; height: 80px; margin: -40px 0 0 -40px; pointer-events: none; z-index: 300; opacity: 0; }
 .holdring[hidden] { display: none; }
 .holdring svg { width: 100%; height: 100%; display: block; }
