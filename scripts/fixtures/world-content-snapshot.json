@@ -10788,6 +10788,7 @@
    "englishName": "The Legend of Stalvan",
    "goalGate": true,
    "goals": [],
+   "home": "elwynn",
    "k": "cl_stalvan4",
    "minLevel": 22,
    "need": [
@@ -11100,6 +11101,7 @@
    "englishName": "Theocritus’ Retrieval",
    "goalGate": true,
    "goals": [],
+   "home": "elwynn",
    "k": "rr_eye1",
    "minLevel": 15,
    "need": [],
@@ -11128,6 +11130,7 @@
    "englishName": "The Price of Shoes",
    "goalGate": true,
    "goals": [],
+   "home": "elwynn",
    "k": "rr_shoes1",
    "minLevel": 14,
    "need": [],
@@ -11687,6 +11690,7 @@
    "englishName": "The Legend of Stalvan",
    "goalGate": true,
    "goals": [],
+   "home": "westfall",
    "k": "cl_stalvan2",
    "minLevel": 22,
    "need": [
@@ -11722,6 +11726,7 @@
   },
   {
    "d": "sentinel",
+   "home": "westfall",
    "k": "db2",
    "minLevel": 14,
    "need": [
@@ -11737,6 +11742,7 @@
    "englishName": "Messenger to Westfall",
    "goalGate": true,
    "goals": [],
+   "home": "westfall",
    "k": "rr_messenger3",
    "minLevel": 14,
    "need": [],
@@ -12236,6 +12242,7 @@
    "e": "lm_dam",
    "englishName": "A Dark Threat Looms",
    "goals": [],
+   "home": "lochmodan",
    "k": "lm_threat4",
    "minLevel": 16,
    "need": [
@@ -12912,6 +12919,7 @@
    "englishName": "Messenger to Darkshire",
    "goalGate": true,
    "goals": [],
+   "home": "redridge",
    "k": "rr_messenger6",
    "minLevel": 18,
    "need": [
@@ -13881,6 +13889,7 @@
    "englishName": "Lightforge Iron",
    "goalGate": true,
    "goals": [],
+   "home": "duskwood",
    "k": "cl_sven11",
    "minLevel": 20,
    "need": [
@@ -13906,6 +13915,7 @@
      "label": "Слиток светостали"
     }
    ],
+   "home": "duskwood",
    "k": "cl_sven12",
    "minLevel": 20,
    "need": [
@@ -13922,6 +13932,7 @@
    "englishName": "Armed and Ready",
    "goalGate": true,
    "goals": [],
+   "home": "duskwood",
    "k": "cl_sven14",
    "minLevel": 20,
    "need": [
@@ -14300,6 +14311,7 @@
      "label": "Рубака из клана Драконьей Пасти"
     }
    ],
+   "home": "wetlands_route",
    "k": "wt_gauntlet",
    "minLevel": 19,
    "need": [],
@@ -14798,6 +14810,7 @@
    "e": "hb_southshore",
    "englishName": "MacKreel's Moonshine",
    "goals": [],
+   "home": "hillsbrad",
    "k": "hb_moonshine",
    "minLevel": 28,
    "need": [],
@@ -14915,6 +14928,7 @@
      "label": "Голова барона Вардуса"
     }
    ],
+   "home": "alterac",
    "k": "al_baron",
    "minLevel": 30,
    "need": [
@@ -14943,6 +14957,7 @@
      "label": "Грязные бабки"
     }
    ],
+   "home": "alterac",
    "k": "al_bounty",
    "minLevel": 30,
    "need": [],
@@ -14987,6 +15002,7 @@
      "label": "Голова Нагаза"
     }
    ],
+   "home": "alterac",
    "k": "al_council",
    "minLevel": 30,
    "need": [
@@ -15042,6 +15058,7 @@
      "label": "Альтеракский перстень-печатка"
     }
    ],
+   "home": "alterac",
    "k": "al_rings",
    "minLevel": 26,
    "need": [
@@ -15068,6 +15085,7 @@
      "label": "Найденный фолиант"
     }
    ],
+   "home": "alterac",
    "k": "al_tomes",
    "minLevel": 20,
    "need": [],
@@ -15086,6 +15104,7 @@
      "label": "Солдат-наемник из клана Раздробленного Хребта"
     }
    ],
+   "home": "alterac",
    "k": "al_warmongers",
    "minLevel": 30,
    "need": [
@@ -15103,6 +15122,7 @@
     "originalCount": 1
    },
    "goals": [],
+   "home": "arathi",
    "k": "ar_cache",
    "minLevel": 28,
    "need": [
@@ -15116,6 +15136,7 @@
    "e": "ar_refuge",
    "englishName": "Plea To The Alliance",
    "goals": [],
+   "home": "arathi",
    "k": "ar_plea",
    "minLevel": 28,
    "need": [
@@ -15329,6 +15350,7 @@
    "e": "ar_quae",
    "englishName": "Hints of a New Plague?",
    "goals": [],
+   "home": "arathi",
    "k": "ar_plague1",
    "minLevel": 30,
    "need": [],
@@ -16337,6 +16359,7 @@
    "e": "st_booty",
    "englishName": "Ansirem's Key",
    "goals": [],
+   "home": "stranglethorn",
    "k": "st_anskey",
    "minLevel": 32,
    "need": [
@@ -16711,6 +16734,7 @@
    "e": "st_booty",
    "englishName": "Sunken Treasure",
    "goals": [],
+   "home": "stranglethorn",
    "k": "st_elven4",
    "minLevel": 35,
    "need": [
@@ -17436,6 +17460,7 @@
    "e": "dun_ironforge",
    "englishName": "Passing Word of a Threat",
    "goals": [],
+   "home": "badlands",
    "k": "bl_threat1",
    "minLevel": 35,
    "need": [
@@ -17449,6 +17474,7 @@
    "e": "dun_ironforge",
    "englishName": "Passing Word of a Threat",
    "goals": [],
+   "home": "badlands",
    "k": "bl_threat2",
    "minLevel": 35,
    "need": [
@@ -17470,6 +17496,7 @@
      "label": "Наруч посла Инфернуса"
     }
    ],
+   "home": "badlands",
    "k": "bl_infernus",
    "minLevel": 35,
    "need": [
@@ -17811,6 +17838,7 @@
    "e": "bl_theldurin",
    "englishName": "Theldurin the Lost",
    "goals": [],
+   "home": "badlands",
    "k": "bl_lost",
    "minLevel": 30,
    "need": [],
@@ -17909,6 +17937,7 @@
    "e": "lm_dig",
    "englishName": "Ironband Wants You!",
    "goals": [],
+   "home": "badlands",
    "k": "bl_ironband",
    "minLevel": 30,
    "need": [],
@@ -17920,6 +17949,7 @@
    "e": "bl_agmond",
    "englishName": "Find Agmond",
    "goals": [],
+   "home": "badlands",
    "k": "bl_agmond1",
    "minLevel": 30,
    "need": [],
@@ -17961,6 +17991,7 @@
     "originalCount": 4
    },
    "goals": [],
+   "home": "badlands",
    "k": "bl_urns",
    "minLevel": 30,
    "need": [
@@ -18027,6 +18058,7 @@
      "label": "Осколок каменного элементаля"
     }
    ],
+   "home": "badlands",
    "k": "bl_reagents",
    "minLevel": 36,
    "need": [],
@@ -18042,6 +18074,7 @@
     "originalCount": 12
    },
    "goals": [],
+   "home": "badlands",
    "k": "bl_caps",
    "minLevel": 38,
    "need": [
@@ -18059,6 +18092,7 @@
     "originalCount": 1
    },
    "goals": [],
+   "home": "badlands",
    "k": "bl_krom",
    "minLevel": 33,
    "need": [],
@@ -18973,6 +19007,7 @@
    "englishName": "Heeding the Call",
    "goals": [],
    "group": 5923,
+   "home": "teldrassil",
    "k": "td_heed_storm",
    "minLevel": 10,
    "need": [],
@@ -19334,6 +19369,7 @@
    "e": "ds_auberdine",
    "englishName": "Flight to Auberdine",
    "goals": [],
+   "home": "darkshore",
    "k": "ds_flight",
    "minLevel": 10,
    "need": [
@@ -19370,6 +19406,7 @@
      "label": "Лунокоготь"
     }
    ],
+   "home": "darkshore",
    "k": "ds_lunaclaw",
    "minLevel": 10,
    "need": [
