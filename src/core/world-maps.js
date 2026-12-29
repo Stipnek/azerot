@@ -14,7 +14,8 @@
     stranglethorn: { file: 'stranglethorn.png', uri: '__AZEROT_WORLD_MAP_STRANGLETHORN__', ratio: '__AZEROT_WORLD_RATIO_STRANGLETHORN__' },
     dunmorogh: { file: 'dun-morogh.png', uri: '__AZEROT_WORLD_MAP_DUNMOROGH__', ratio: '__AZEROT_WORLD_RATIO_DUNMOROGH__' },
     badlands: { file: 'badlands.png', uri: '__AZEROT_WORLD_MAP_BADLANDS__', ratio: '__AZEROT_WORLD_RATIO_BADLANDS__' },
-    teldrassil: { file: 'teldrassil.png', uri: '__AZEROT_WORLD_MAP_TELDRASSIL__', ratio: '__AZEROT_WORLD_RATIO_TELDRASSIL__' }
+    teldrassil: { file: 'teldrassil.png', uri: '__AZEROT_WORLD_MAP_TELDRASSIL__', ratio: '__AZEROT_WORLD_RATIO_TELDRASSIL__' },
+    darkshore: { file: 'darkshore.png', uri: '__AZEROT_WORLD_MAP_DARKSHORE__', ratio: '__AZEROT_WORLD_RATIO_DARKSHORE__' }
   };
   for (let i = WM_ZONES.length - 1; i >= 0; i--) {
     if (Object.keys(ZONES).some(function (key) { return ZONES[key].name === WM_ZONES[i][0]; })) WM_ZONES.splice(i, 1);

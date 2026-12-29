@@ -22,7 +22,7 @@
   /* Creature::RegeneratePower (Creature.cpp) каждые 2 с: энергия +20; мана в бою — Дух / 5 + 17 (у существ Дух 0) через 5 с после траты. */
   const FOE_REGEN = Object.freeze({ every: 2, mana: 17, manaWait: 5 });
   /* Иконки умений врагов для показа: по главному эффекту заклинания (данные Classic иконок не несут). */
-  const FOE_ICONS = Object.freeze({ stun: '💫', charm: '🧠', healTaken: '💔', statPct: '💢', parryPct: '⚔️', silence: '🤐', totem: '🗿', fear: '😱', schoolImmune: '🔥', critPct: '🎯', armorPct: '🛡️', armorFlat: '🛡️', dmgDone: '🐗', stance: '🛡️', dot: '🗡️', extraAttack: '⚔️', root: '🕸️', disarm: '🤚',
+  const FOE_ICONS = Object.freeze({ stun: '💫', charm: '🧠', healTaken: '💔', missPct: '🎯', statPct: '💢', parryPct: '⚔️', silence: '🤐', totem: '🗿', fear: '😱', schoolImmune: '🔥', critPct: '🎯', armorPct: '🛡️', armorFlat: '🛡️', dmgDone: '🐗', stance: '🛡️', dot: '🗡️', extraAttack: '⚔️', root: '🕸️', disarm: '🤚',
     hot: '💚', heal: '💚', leech: '🩸', manaBurn: '🔮', summon: '👥', resist: '🛡️', takenFlat: '🩸', apFlat: '📯', blockPct: '🛡️', proc: '🧪', weapon: '🗡️', damage: '🦶' });
   const FOE_SCHOOL_ICONS = Object.freeze({ fire: '🔥', frost: '❄️', holy: '✨', nature: '🧪', shadow: '🌑', arcane: '🔮' });
   /* Удар второй рукой (оружие в обеих руках — offhand генератора: Ван Клиф, Снид, Сталван…; Мистер Смайт с двумя топорами — по скрипту): половина урона через 0,2 с после первого (Creature.cpp
@@ -471,6 +471,7 @@
         case 'statPct': addEffect(t, { kind: 'statloss', stat: x.stat, pct: -pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, curse: sp.dispel === 'curse' || undefined, name: name, icon: '💢' });
           foeStatSync(t); emit(st, { t: 'debuff', tgt: t.id }); return; /* характеристики −N% (Мертвенный вой) */
         case 'healTaken': addEffect(t, { kind: 'healred', amt: -pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, curse: sp.dispel === 'curse' || undefined, name: name, icon: '💔' }); emit(st, { t: 'debuff', tgt: t.id }); return; /* получает меньше лечения (Пелена Тени) */
+        case 'missPct': addEffect(t, { kind: 'miss', amt: -pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🎯' }); emit(st, { t: 'debuff', tgt: t.id }); return; /* чаще промахивается (Проклятие банши) */
         case 'parryPct': addEffect(t, { kind: 'fparry', amt: pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '⚔️' }); emit(st, { t: 'buff', tgt: t.id }); return;
         case 'charm': if (foeCanCharm(st, e, t, sp, x)) heroCharmStart(st, e, t, { secs: x.secs, spell: spell, magic: magic, name: name }); return;
         case 'blockPct': addEffect(t, { kind: 'fblock', amt: pts(), sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return;
@@ -652,6 +653,7 @@
       case 'stat': return ({ str: 'сила', agi: 'ловкость', sta: 'выносливость', int: 'интеллект', spi: 'дух', all: 'все характеристики' })[x.stat] + ' ' + n + ' на ' + foeSecs(x.secs) + ' с';
       case 'statPct': return 'все характеристики ' + n + '% на ' + foeSecs(x.secs) + ' с';
       case 'healTaken': return 'цель получает на ' + (-p.min) + '% меньше лечения, ' + foeSecs(x.secs) + ' с';
+      case 'missPct': return 'цель на ' + (-p.min) + '% чаще промахивается, ' + foeSecs(x.secs) + ' с';
       case 'parryPct': return 'парирует удары вплотную на ' + n + '% чаще, ' + foeSecs(x.secs) + ' с';
       case 'charm': return 'подчиняет героя на ' + foeSecs(x.secs) + ' с: он бьёт своих';
       case 'fear': return 'страх ' + foeSecs(x.secs) + ' с';

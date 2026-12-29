@@ -83,7 +83,8 @@
   function gearOf(u, key) { return u.classic && u.classic.gear && u.classic.gear[key] || 0; }
   function weaponSkillOf(h, opt) { const c = h.classic; if (!c || !c.gear || !c.gear.weaponSkill || c.form) return 0; const w = (h.cls === 'hunter' ? hunterShoots(h, opt || {}) : c.shoots) ? c.ranged : disarmed(h) ? null : c.main; return w && w.skill || 0; }
   function missChance(src, tgt, type, opt) {
-    const hit = ((src.hitBonus || 0) + ((opt && opt.hitBonus) || 0)) * 100, victimIsPlayer = tgt.side === 'hero', sl = unitLevel(src), tl = unitLevel(tgt);
+    const hexed = type !== 'magic' && src.side === 'hero' && src.effects ? src.effects.reduce(function (a, f) { return a + (f.kind === 'miss' ? f.amt : 0); }, 0) : 0; /* Проклятие банши; промахи врагов от «miss» — в damage */
+    const hit = ((src.hitBonus || 0) + ((opt && opt.hitBonus) || 0) - hexed) * 100, victimIsPlayer = tgt.side === 'hero', sl = unitLevel(src), tl = unitLevel(tgt);
     if (type === 'magic') return 1 - CLASSIC.spellHitChance(sl, tl, { victimIsPlayer: victimIsPlayer, school: schoolOf(src, opt), hitBonus: hit }) / 100 + (tgt.spellMiss || 0); /* spellMiss — Обострённые чувства разбойника (240) */
     const dual = !!(opt && opt.auto && (src.foe ? src.foe.offhand : src.classic && src.classic.off && !src.classic.shoots)); /* foe.offhand: враг с оружием в обеих руках (165) */
     return CLASSIC.meleeMissChance(sl, tl, { victimIsPlayer: victimIsPlayer, dualWield: dual, hitBonus: hit + gearOf(src, 'hit'), weaponSkill: weaponSkillOf(src, opt), defense: gearOf(tgt, 'defense') }) / 100;

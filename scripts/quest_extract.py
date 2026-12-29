@@ -29,7 +29,9 @@ ID_FIX = {'Rest and Relaxation': 2158, 'An Unwelcome Guest': 34, 'Princess Must 
           "Krazek's Cookery": 210, 'Return to Corporal Kaleb': 622, 'Scaring Shaky': 606, 'Return to MacKinley': 607, 'Up to Snuff': 587,
           'Keep An Eye Out': 576, "The Captain's Chest (quest)": 8551, 'Hemet Nesingwary (quest)': 5762,
           # Teldrassil: since patch 1.1 the step of the Amethyst Phial is quest 7383; 934 is left without a goal and out of the chain (quest_template of VMaNGOS).
-          'Crown of the Earth (5)': 7383}
+          'Crown of the Earth (5)': 7383,
+          # Darkshore: the page carries the id of The Powers Below.
+          'Tools of the Highborne': 958}
 # Classic 1.12 quests that the zone page of the wiki does not list (found by their givers in the VMaNGOS 1.12 database): quest page titles.
 UNLISTED = {'elwynn': ['Quell The Uprising', 'The Color of Blood', 'The Stockade Riots'],  # Stormwind has no map in the game: the Stockade quests are given at its gate in Elwynn (owner 2026-12-24)
             'westfall': ['Collecting Memories', 'Oh Brother. . .', 'Underground Assault'],  # given in Stormwind too: in Moonbrook, at the entrance of the Deadmines (owner 2026-12-25)
@@ -49,6 +51,7 @@ ZONES = {
     'stranglethorn': ('Stranglethorn Vale', 'Stranglethorn Vale quests'),
     'badlands': ('Badlands', 'Badlands quests'),
     'teldrassil': ('Teldrassil', 'Teldrassil quests'),
+    'darkshore': ('Darkshore', 'Darkshore quests'),
 }
 
 

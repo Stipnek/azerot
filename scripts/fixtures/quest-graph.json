@@ -5049,7 +5049,7 @@
     {
      "enemy": "td_grell",
      "count": 8,
-     "foes": 8
+     "foes": 10
     }
    ]
   },
@@ -5062,7 +5062,7 @@
     {
      "enemy": "td_webspider",
      "count": 10,
-     "foes": 10
+     "foes": 13
     }
    ]
   },
@@ -5129,12 +5129,12 @@
     {
      "enemy": "td_grellkin",
      "count": 7,
-     "foes": 7
+     "foes": 9
     },
     {
      "enemy": "td_webspider",
      "count": 1,
-     "foes": 1
+     "foes": 2
     }
    ]
   },
@@ -5163,17 +5163,17 @@
     {
      "enemy": "td_saber",
      "count": 3,
-     "foes": 3
+     "foes": 4
     },
     {
      "enemy": "td_owl",
      "count": 3,
-     "foes": 3
+     "foes": 4
     },
     {
      "enemy": "td_lurker",
      "count": 3,
-     "foes": 3
+     "foes": 4
     }
    ]
   },
@@ -5295,7 +5295,7 @@
     {
      "enemy": "td_timberling",
      "count": 8,
-     "foes": 8
+     "foes": 10
     }
    ]
   },
@@ -5326,7 +5326,7 @@
     {
      "enemy": "td_trampler",
      "count": 5,
-     "foes": 5
+     "foes": 10
     }
    ]
   },
@@ -5422,7 +5422,7 @@
     {
      "enemy": "td_shaman",
      "count": 1,
-     "foes": 1
+     "foes": 7
     }
    ]
   },
@@ -5450,7 +5450,7 @@
     {
      "enemy": "td_harpy",
      "count": 6,
-     "foes": 6
+     "foes": 16
     }
    ]
   },
@@ -5519,6 +5519,236 @@
     "td_tears"
    ],
    "minLevel": 5,
+   "goals": []
+  },
+  {
+   "k": "td_nessa",
+   "z": "teldrassil",
+   "need": [],
+   "minLevel": 10,
+   "goals": []
+  },
+  {
+   "k": "td_bounty",
+   "z": "teldrassil",
+   "need": [
+    "td_nessa"
+   ],
+   "minLevel": 10,
+   "goals": []
+  },
+  {
+   "k": "ds_buzzbox",
+   "z": "darkshore",
+   "need": [],
+   "minLevel": 7,
+   "goals": [
+    {
+     "enemy": "ds_crab",
+     "count": 6,
+     "foes": 8
+    }
+   ]
+  },
+  {
+   "k": "ds_ashore",
+   "z": "darkshore",
+   "need": [],
+   "minLevel": 11,
+   "goals": []
+  },
+  {
+   "k": "ds_ashore2",
+   "z": "darkshore",
+   "need": [
+    "ds_ashore"
+   ],
+   "minLevel": 11,
+   "goals": []
+  },
+  {
+   "k": "ds_threat",
+   "z": "darkshore",
+   "need": [],
+   "minLevel": 10,
+   "goals": []
+  },
+  {
+   "k": "ds_threat2",
+   "z": "darkshore",
+   "need": [
+    "ds_threat"
+   ],
+   "minLevel": 10,
+   "goals": [
+    {
+     "enemy": "ds_pathfinder",
+     "count": 8,
+     "foes": 8
+    },
+    {
+     "enemy": "ds_windtalker",
+     "count": 5,
+     "foes": 5
+    }
+   ]
+  },
+  {
+   "k": "ds_thundris",
+   "z": "darkshore",
+   "need": [
+    "ds_threat"
+   ],
+   "minLevel": 11,
+   "goals": []
+  },
+  {
+   "k": "ds_cliffspring",
+   "z": "darkshore",
+   "need": [
+    "ds_thundris"
+   ],
+   "minLevel": 11,
+   "goals": []
+  },
+  {
+   "k": "ds_plagued",
+   "z": "darkshore",
+   "need": [],
+   "minLevel": 10,
+   "goals": [
+    {
+     "enemy": "ds_rabidbear",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "ds_cleansing",
+   "z": "darkshore",
+   "need": [
+    "ds_plagued"
+   ],
+   "minLevel": 10,
+   "goals": [
+    {
+     "enemy": "ds_rabidbear",
+     "count": 20,
+     "foes": 20
+    }
+   ]
+  },
+  {
+   "k": "ds_denmother",
+   "z": "darkshore",
+   "need": [
+    "ds_cleansing"
+   ],
+   "minLevel": 10,
+   "goals": [
+    {
+     "enemy": "ds_mother",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "ds_bashal1",
+   "z": "darkshore",
+   "need": [],
+   "minLevel": 7,
+   "goals": []
+  },
+  {
+   "k": "ds_bashal2",
+   "z": "darkshore",
+   "need": [
+    "ds_bashal1"
+   ],
+   "minLevel": 7,
+   "goals": [
+    {
+     "enemy": "ds_sprite",
+     "count": 8,
+     "foes": 20
+    }
+   ]
+  },
+  {
+   "k": "ds_bashal3",
+   "z": "darkshore",
+   "need": [
+    "ds_bashal2"
+   ],
+   "minLevel": 7,
+   "goals": [
+    {
+     "enemy": "ds_satyr",
+     "count": 1,
+     "foes": 3
+    }
+   ]
+  },
+  {
+   "k": "ds_bashal4",
+   "z": "darkshore",
+   "need": [
+    "ds_bashal3"
+   ],
+   "minLevel": 7,
+   "goals": []
+  },
+  {
+   "k": "ds_fall",
+   "z": "darkshore",
+   "need": [],
+   "minLevel": 9,
+   "goals": []
+  },
+  {
+   "k": "ds_tools",
+   "z": "darkshore",
+   "need": [],
+   "minLevel": 9,
+   "goals": [
+    {
+     "enemy": "ds_cursed",
+     "count": 7,
+     "foes": 18
+    }
+   ]
+  },
+  {
+   "k": "ds_anaya",
+   "z": "darkshore",
+   "need": [],
+   "minLevel": 11,
+   "goals": [
+    {
+     "enemy": "ds_anayaboss",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "ds_flight",
+   "z": "darkshore",
+   "need": [
+    "td_bounty"
+   ],
+   "minLevel": 10,
+   "goals": []
+  },
+  {
+   "k": "ds_nessa",
+   "z": "teldrassil",
+   "need": [
+    "ds_flight"
+   ],
+   "minLevel": 10,
    "goals": []
   }
  ]

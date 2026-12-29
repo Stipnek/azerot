@@ -1,6 +1,6 @@
 {
  "source": "quest_template of VMaNGOS 1.12 (scripts/data/classic-quest-numbers.json); nether.wowhead.com Classic tooltips (ruRU, enUS)",
- "retrieved": "2026-12-28",
+ "retrieved": "2026-12-29",
  "quests": {
   "5": {
    "title": "Jitters' Growling Gut"
@@ -2324,6 +2324,53 @@
     ]
    ]
   },
+  "953": {
+   "title": "The Fall of Ameth'Aran (quest)"
+  },
+  "954": {
+   "title": "Bashal'Aran (quest)"
+  },
+  "955": {
+   "title": "Bashal'Aran (2)"
+  },
+  "956": {
+   "title": "Bashal'Aran (3)"
+  },
+  "957": {
+   "title": "Bashal'Aran (4)",
+   "choice": [
+    7229,
+    5617,
+    5604
+   ]
+  },
+  "958": {
+   "title": "Tools of the Highborne",
+   "fixed": [
+    [
+     5612,
+     1
+    ]
+   ]
+  },
+  "963": {
+   "title": "For Love Eternal",
+   "fixed": [
+    [
+     5611,
+     1
+    ]
+   ]
+  },
+  "983": {
+   "title": "Buzzbox 827 (quest)"
+  },
+  "984": {
+   "title": "How Big a Threat?"
+  },
+  "985": {
+   "title": "How Big a Threat? (2)"
+  },
   "997": {
    "title": "Denalan's Earth"
   },
@@ -2350,6 +2397,19 @@
    "choice": [
     7606,
     7607
+   ]
+  },
+  "2118": {
+   "title": "Plagued Lands"
+  },
+  "2138": {
+   "title": "Cleansing of the Infected"
+  },
+  "2139": {
+   "title": "Tharnariun's Hope (quest)",
+   "choice": [
+    7738,
+    7739
    ]
   },
   "2158": {
@@ -2457,6 +2517,9 @@
     10656
    ]
   },
+  "3524": {
+   "title": "Washed Ashore"
+  },
   "3741": {
    "title": "Nida's Necklace (quest)"
   },
@@ -2476,6 +2539,20 @@
   "4495": {
    "title": "A Good Friend"
   },
+  "4681": {
+   "title": "Washed Ashore (2)",
+   "choice": [
+    15398,
+    15399,
+    15400
+   ]
+  },
+  "4761": {
+   "title": "Thundris Windweaver (quest)"
+  },
+  "4762": {
+   "title": "The Cliffspring River"
+  },
   "5261": {
    "title": "Eagan Peltskinner (quest)"
   },
@@ -2484,6 +2561,18 @@
   },
   "5545": {
    "title": "A Bundle of Trouble"
+  },
+  "6341": {
+   "title": "The Bounty of Teldrassil"
+  },
+  "6342": {
+   "title": "Flight to Auberdine"
+  },
+  "6343": {
+   "title": "Return to Nessa"
+  },
+  "6344": {
+   "title": "Nessa Shadowsong (quest)"
   },
   "7383": {
    "title": "Crown of the Earth (5)"
@@ -6468,6 +6557,22 @@
    "sellPrice": 141,
    "englishName": "Ashwood Bow"
   },
+  "5604": {
+   "name": "Эльфийский жезл",
+   "quality": 2,
+   "icon": "inv_staff_02",
+   "invType": "ranged",
+   "itemClass": "weapon",
+   "subtype": "wand",
+   "dmg": [
+    10,
+    20
+   ],
+   "speed": 1.6,
+   "bind": "pickup",
+   "sellPrice": 380,
+   "englishName": "Elven Wand"
+  },
   "5605": {
    "name": "Обрезной нож",
    "quality": 1,
@@ -6495,6 +6600,45 @@
    "bind": "pickup",
    "sellPrice": 23,
    "englishName": "Gardening Gloves"
+  },
+  "5611": {
+   "name": "Слеза Горя",
+   "quality": 2,
+   "icon": "inv_potion_17",
+   "invType": "offhand",
+   "itemClass": "armor",
+   "subtype": "misc",
+   "intellect": 5,
+   "spirit": -3,
+   "bind": "pickup",
+   "sellPrice": 452,
+   "englishName": "Tear of Grief"
+  },
+  "5612": {
+   "name": "Манжеты Плюща",
+   "quality": 1,
+   "icon": "inv_bracer_12",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 27,
+   "bind": "pickup",
+   "sellPrice": 72,
+   "englishName": "Ivy Cuffs"
+  },
+  "5617": {
+   "name": "Поножи босяка",
+   "quality": 2,
+   "icon": "inv_pants_02",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 57,
+   "agility": 1,
+   "strength": 2,
+   "bind": "pickup",
+   "sellPrice": 247,
+   "englishName": "Vagabond Leggings"
   },
   "5618": {
    "name": "Плащ разведчика",
@@ -6888,6 +7032,20 @@
    "sellPrice": 1858,
    "englishName": "Belt of the Stars"
   },
+  "7229": {
+   "name": "Жилет исследователя",
+   "quality": 2,
+   "icon": "inv_chest_chain_12",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 129,
+   "intellect": 1,
+   "stamina": 2,
+   "bind": "pickup",
+   "sellPrice": 285,
+   "englishName": "Explorer's Vest"
+  },
   "7344": {
    "name": "Факел Божественного пламени",
    "quality": 2,
@@ -6934,6 +7092,31 @@
    "bind": "pickup",
    "sellPrice": 1399,
    "englishName": "Sable Wand"
+  },
+  "7738": {
+   "name": "Вечнозеленые перчатки",
+   "quality": 2,
+   "icon": "inv_gauntlets_18",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 20,
+   "intellect": 3,
+   "spirit": 2,
+   "bind": "pickup",
+   "sellPrice": 211,
+   "englishName": "Evergreen Gloves"
+  },
+  "7739": {
+   "name": "Накидка лесов",
+   "quality": 2,
+   "icon": "inv_misc_cape_17",
+   "invType": "back",
+   "armor": 16,
+   "spirit": 3,
+   "bind": "pickup",
+   "sellPrice": 480,
+   "englishName": "Timberland Cape"
   },
   "9030": {
    "name": "Приводящее в сознание зелье",
@@ -7326,6 +7509,43 @@
    "bind": "pickup",
    "sellPrice": 182,
    "englishName": "Bingles' Flying Gloves"
+  },
+  "15398": {
+   "name": "Сапоги Пескохода",
+   "quality": 1,
+   "icon": "inv_boots_03",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 17,
+   "bind": "pickup",
+   "sellPrice": 108,
+   "englishName": "Sandcomber Boots"
+  },
+  "15399": {
+   "name": "Пояс из сухих водорослей",
+   "quality": 2,
+   "icon": "inv_belt_06",
+   "invType": "waist",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 38,
+   "intellect": 2,
+   "bind": "pickup",
+   "sellPrice": 151,
+   "englishName": "Dryweed Belt"
+  },
+  "15400": {
+   "name": "Наручи из раковины",
+   "quality": 1,
+   "icon": "inv_bracer_03",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 57,
+   "bind": "pickup",
+   "sellPrice": 109,
+   "englishName": "Clamshell Bracers"
   },
   "15455": {
    "name": "Пыльные одеяния",

@@ -1,11 +1,11 @@
 """Flight points of the game as in Classic 1.12 (plan 2.3): who keeps the gryphons of a place, which flights lead where and what they cost.
 
 Writes src/generated/flight-paths.json (one line, inlined into the engine by scripts/core_sources.py; script-05/056-flight-paths.js):
-  points  place of a zone file -> {npc, at: [x %, y %] of the continent picture, home?: races that know it from the start}
+  points  place of a zone file -> {npc, at: [x %, y %] of the picture of its continent, land: the continent, home?: races that know it from the start}
   paths   [from, to, yards, copper, curve], one row for every direct flight; yards: the straight line, by which a way with changes is chosen;
           curve: [x %, y %, yards flown so far] for every point of the flight
   turns   'from via to' -> [in, out]: a flight with a change does not land, it leaves the first curve at point in and joins the second at point out
-  percent yards in one per cent of the picture, across and down
+  percent continent -> yards in one per cent of its picture, across and down
 Points and prices are by hand in scripts/data/classic-flight-paths.json (the sources are there): the server reads the flights from TaxiPath.dbc of
 the client, the database has neither the flights nor their prices.
 
@@ -80,11 +80,12 @@ def export_curves(folder, mapping):
     rows = lambda table: csv.DictReader((folder / f'{table}.csv').open(encoding='utf-8'))
     ours = {(a, b) for a, b, *_ in mapping['paths']}
     paths = {int(r['ID']): [int(r['FromTaxiNode']), int(r['ToTaxiNode'])] for r in rows('TaxiPath') if (int(r['FromTaxiNode']), int(r['ToTaxiNode'])) in ours}
-    points = {i: {} for i in paths}
+    points, lands = {i: {} for i in paths}, {}
     for r in rows('TaxiPathNode'):
         if int(r['PathID']) in points:
-            if r['ContinentID'] != '0':
-                raise SystemExit(f'TaxiPath {r["PathID"]} leaves the Eastern Kingdoms')
+            lands.setdefault(r['PathID'], r['ContinentID'])
+            if r['ContinentID'] != lands[r['PathID']]:
+                raise SystemExit(f'TaxiPath {r["PathID"]} leaves its continent')
             points[int(r['PathID'])][int(r['NodeIndex'])] = [round(float(r[f'Loc_{k}']), 2) for k in range(3)]
     for i, p in points.items():
         if sorted(p) != list(range(len(p))) or len(p) < 2:
@@ -95,17 +96,20 @@ def export_curves(folder, mapping):
 
 
 def build(mapping, snap, curves):
-    regions, places = load(REGIONS)['regions'], {k: p for z in build_quest_data.load()[0].values() for k, p in z['places'].items()}
+    classic = load(REGIONS)
+    regions, land_of = classic['regions'], {c['map']: k for k, c in classic['continents'].items()}
+    land = lambda node: land_of[snap['nodes'][str(node)].get('map', 0)]
+    places = {k: p for z in build_quest_data.load()[0].values() for k, p in z['places'].items()}
     points, place_of, errors = {}, {}, []
     for place, p in mapping['points'].items():
         node = str(p['node'])
         if place not in places:
             errors.append(f'{place} is no place of a zone file')
         place_of[p['node']] = place
-        points[place] = {'npc': snap['masters'][node]['nameRu'], 'at': build_quest_data.continent_point(regions, snap['nodes'][node]['x'], snap['nodes'][node]['y']), **({'home': p['home']} if 'home' in p else {})}
+        points[place] = {'npc': snap['masters'][node]['nameRu'], 'at': build_quest_data.continent_point(regions, snap['nodes'][node]['x'], snap['nodes'][node]['y'], land(node)), 'land': land(node), **({'home': p['home']} if 'home' in p else {})}
     paths, seen, curve_of = [], set(), {tuple(c['flight']): c['points'] for k, c in curves.items() if k != 'source'}
     for a, b, cost, source in mapping['paths']:
-        if a not in place_of or b not in place_of or a == b or (a, b) in seen or not set(source) <= set(mapping['sources']) or cost is not None and not (isinstance(cost, int) and cost > 0):
+        if a not in place_of or b not in place_of or a == b or (a, b) in seen or not set(source) <= set(mapping['sources']) or cost is not None and not (isinstance(cost, int) and cost >= 0):
             errors.append(f'bad flight {[a, b, cost, source]}')
             continue
         seen.add((a, b))
@@ -116,11 +120,13 @@ def build(mapping, snap, curves):
             continue
         for i, p in enumerate(points3):
             flown += math.dist(points3[i - 1], p) if i else 0
-            curve.append([*build_quest_data.continent_point(regions, p[0], p[1]), round(flown)])
+            curve.append([*build_quest_data.continent_point(regions, p[0], p[1], land(a)), round(flown)])
         paths.append([place_of[a], place_of[b], round(math.dist(*((n['x'], n['y']) for n in ends))), cost, curve])
     errors += [f'TaxiPath {path}: {snap["nodes"][str(a)]["name"]} -> {snap["nodes"][str(b)]["name"]} is in the database but not in {MAPPING.name}' for path, a, b in snap['proven'] if (a, b) not in seen]
-    (x0, y0), (x1, y1) = (build_quest_data.continent_point(regions, *p) for p in ((0, 0), (-10000, -10000)))
-    percent = [round(10000 / (x1 - x0), 2), round(10000 / (y1 - y0), 2)]
+    percent = {}
+    for k in sorted({p['land'] for p in points.values()}):
+        (x0, y0), (x1, y1) = (build_quest_data.continent_point(regions, *p, k) for p in ((0, 0), (-10000, -10000)))
+        percent[k] = [round(10000 / (x1 - x0), 2), round(10000 / (y1 - y0), 2)]
     size = {(p[0], p[1]): len(p[4]) for p in paths}
     turns = {}
     for a, via, b, leave, join in snap['through']:

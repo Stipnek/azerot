@@ -16667,8 +16667,385 @@
     }
    ]
   },
+  "2164": {
+   "name": "Rabid Thistle Bear",
+   "unitClass": 1,
+   "spellListId": 21640,
+   "aiName": "",
+   "scriptName": "npc_rabid_thistle_bear",
+   "list": [
+    {
+     "spellId": 3150,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 25,
+     "delayInitialMax": 50,
+     "delayRepeatMin": 30,
+     "delayRepeatMax": 65,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
   "2166": {
    "name": "Oakenscowl",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "2167": {
+   "name": "Blackwood Pathfinder",
+   "unitClass": 2,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 216701,
+     "type": 9,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 13,
+     "params": [
+      0,
+      5,
+      7000,
+      10000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 3242,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 1,
+        "data_flags": 8,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 216702,
+     "type": 9,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 13,
+     "params": [
+      0,
+      30,
+      30000,
+      35000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 6950,
+        "datalong2": 33,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 1,
+        "data_flags": 8,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 216703,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2176": {
+   "name": "Cursed Highborne",
+   "unitClass": 1,
+   "spellListId": 21760,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 5884,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 5,
+     "delayInitialMax": 9,
+     "delayRepeatMin": 17,
+     "delayRepeatMax": 21,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "2177": {
+   "name": "Writhing Highborne",
+   "unitClass": 1,
+   "spellListId": 21770,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 5884,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 5,
+     "delayInitialMax": 9,
+     "delayRepeatMin": 17,
+     "delayRepeatMax": 21,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "2178": {
+   "name": "Wailing Highborne",
+   "unitClass": 1,
+   "spellListId": 21780,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 5884,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 5,
+     "delayInitialMax": 9,
+     "delayRepeatMin": 17,
+     "delayRepeatMax": 21,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "2189": {
+   "name": "Vile Sprite",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 218901,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2190": {
+   "name": "Wild Grell",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 219001,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 1,
+     "params": [
+      30,
+      0,
+      60000,
+      65000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 5915,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2201": {
+   "name": "Greymist Raider",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 220101,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2212": {
+   "name": "Deth'ryll Satyr",
+   "unitClass": 1,
+   "spellListId": 22120,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 6660,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 4,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 221201,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "2231": {
+   "name": "Pygmy Tide Crawler",
    "unitClass": 1,
    "spellListId": 0,
    "aiName": "",
@@ -17810,6 +18187,61 @@
    "list": [],
    "events": [],
    "offhand": true,
+   "weapon": true
+  },
+  "2324": {
+   "name": "Blackwood Windtalker",
+   "unitClass": 1,
+   "spellListId": 23240,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 6982,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 7,
+     "delayInitialMax": 11,
+     "delayRepeatMin": 16,
+     "delayRepeatMax": 21,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 232401,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
    "weapon": true
   },
   "2369": {
@@ -22583,6 +23015,60 @@
    "events": [],
    "weapon": true
   },
+  "3667": {
+   "name": "Anaya Dawnrunner",
+   "unitClass": 1,
+   "spellListId": 36670,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 5884,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 3,
+     "delayInitialMax": 5,
+     "delayRepeatMin": 14,
+     "delayRepeatMax": 17,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 366702,
+     "type": 6,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1224,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
   "3903": {
    "name": "Searing Totem III",
    "unitClass": 1,
@@ -23469,6 +23955,50 @@
    "aiName": "",
    "totemSpell": 8188,
    "list": [],
+   "events": []
+  },
+  "6788": {
+   "name": "Den Mother",
+   "unitClass": 1,
+   "spellListId": 67880,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 3242,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 5,
+     "delayInitialMax": 20,
+     "delayRepeatMin": 20,
+     "delayRepeatMax": 50,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "6789": {
+   "name": "Thistle Cub",
+   "unitClass": 1,
+   "spellListId": 67890,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 3242,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 5,
+     "delayInitialMax": 20,
+     "delayRepeatMin": 20,
+     "delayRepeatMax": 50,
+     "scriptId": 0
+    }
+   ],
    "events": []
   },
   "7234": {

@@ -26,11 +26,11 @@
   function flightRow(r) {
     const p = PLACES[r.place], over = r.route ? r.route.stops.slice(1, -1) : [], poor = r.route && r.route.cost > S.money;
     const note = !r.route ? 'не открыт: ' + hearthName(r.need) : poor ? 'не хватает денег' : over.length ? 'через ' + over.map(hearthName).join(', ') : '';
-    return '<button type="button" class="ui-card flight-row" data-fly="' + r.place + '"' + (r.route && !poor ? '' : ' disabled') + '><span><b>' + esc(hearthName(r.place)) + '</b><small>' + esc(ZONES[p.z].name + (note ? ' · ' + note : '')) + '</small></span>' + (r.route ? '<span class="flight-cost">' + moneyHtml(r.route.cost) + '</span>' : '') + '</button>';
+    return '<button type="button" class="ui-card flight-row" data-fly="' + r.place + '"' + (r.route && !poor ? '' : ' disabled') + '><span><b>' + esc(hearthName(r.place)) + '</b><small>' + esc(ZONES[p.z].name + (note ? ' · ' + note : '')) + '</small></span>' + (r.route ? '<span class="flight-cost">' + (r.route.cost ? moneyHtml(r.route.cost) : 'Бесплатно') + '</span>' : '') + '</button>';
   }
   function flightRender() {
     const from = flightFrom(), here = from === S.hero.at, known = flightKnown(), points = B.flightPaths.points;
-    const rows = B.flights.list(points, B.flightPaths.paths, known, from), rest = Object.keys(points).filter(function (k) { return !known[k] && k !== from; });
+    const rows = B.flights.list(points, B.flightPaths.paths, known, from), rest = Object.keys(points).filter(function (k) { return !known[k] && k !== from && points[k].land === points[from].land; });
     $('flightbody').innerHTML = '<h3>Полёты</h3><p class="hint">' + (here ? '' : 'Идти к: ') + esc(flightMaster(from)) + ' · ' + moneyHtml(S.money) + '</p>'
       + (rows.length ? '<div class="flight-list">' + rows.map(flightRow).join('') + '</div>' : '<p>Лететь некуда</p>')
       + (rest.length ? '<p class="hint">Не открыты: ' + rest.map(function (k) { return esc(hearthName(k)); }).join(', ') + '</p>' : '');

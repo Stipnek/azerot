@@ -311,7 +311,7 @@
       if (n.z === goal) todo.push({ end: true, len: n.len + inZone(pl), legs: n.legs });
       LINKS.forEach(function (l) {
         [[l.a, l.b, false], [l.b, l.a, true]].forEach(function (d) {
-          if (PLACES[d[0]].z !== n.z || d[0] === n.at) return;
+          if (PLACES[d[0]].z !== n.z || n.legs.length && n.legs[n.legs.length - 1].link === l) return; /* не назад тем же путём; с корабля на корабль — можно (Аубердин) */
           todo.push({ z: PLACES[d[1]].z, at: d[1], len: n.len + inZone(d[0]) + (l.yards || 0) / ELWYNN_YARDS * 400, legs: n.legs.concat({ from: d[0], to: d[1], link: l, back: d[2] }) });
         });
       });

@@ -1,5 +1,5 @@
 {
- "source": {"dump": {"repo": "https://github.com/brotalnia/database", "commit": "fc4af48", "file": "world_full_14_june_2021.7z", "sha256": "56040a3edecd9a9dabe328ba368f609933a2501a3ecabe68080892266f8c4212"}, "core": {"repo": "https://github.com/vmangos/core", "commit": "6ac8a74", "migrations": "sql/migrations/*_world.sql", "server": "src/game/AI/CreatureAI.cpp, CreatureEventAI.cpp, Maps/ScriptCommands.cpp, Objects/Creature.cpp, Spells/Spell.cpp"}, "table": "area_template, locales_area", "retrieved": "2026-12-28"},
+ "source": {"dump": {"repo": "https://github.com/brotalnia/database", "commit": "fc4af48", "file": "world_full_14_june_2021.7z", "sha256": "56040a3edecd9a9dabe328ba368f609933a2501a3ecabe68080892266f8c4212"}, "core": {"repo": "https://github.com/vmangos/core", "commit": "6ac8a74", "migrations": "sql/migrations/*_world.sql", "server": "src/game/AI/CreatureAI.cpp, CreatureEventAI.cpp, Maps/ScriptCommands.cpp, Objects/Creature.cpp, Spells/Spell.cpp"}, "table": "area_template, locales_area", "retrieved": "2026-12-29"},
  "areas": {
   "18": {"name": "Crystal Lake", "nameRu": "Озеро Хрустальное", "zone": 12, "level": 7},
   "20": {"name": "Moonbrook", "nameRu": "Луноречье", "zone": 40, "level": 14},
@@ -116,6 +116,20 @@
   "345": {"name": "Agmond's End", "nameRu": "Удел Эгмонда", "zone": 3, "level": 39},
   "346": {"name": "Hammertoe's Digsite", "nameRu": "Карьер Тяжелоступа", "zone": 3, "level": 36},
   "347": {"name": "Dustbelch Grotto", "nameRu": "Грот Гнилобрюхих", "zone": 3, "level": 43},
+  "442": {"name": "Auberdine", "nameRu": "Аубердин", "zone": 148, "level": 12},
+  "443": {"name": "Ruins of Mathystra", "nameRu": "Руины Матистры", "zone": 148, "level": 19},
+  "444": {"name": "Tower of Althalaxx", "nameRu": "Башня Алталакса", "zone": 148, "level": 16},
+  "445": {"name": "Cliffspring Falls", "nameRu": "Водопад Скалистый", "zone": 148, "level": 14},
+  "446": {"name": "Bashal'Aran", "nameRu": "Башал'Аран", "zone": 148, "level": 11},
+  "447": {"name": "Ameth'Aran", "nameRu": "Амет'Аран", "zone": 148, "level": 11},
+  "448": {"name": "Grove of the Ancients", "nameRu": "Роща Древних", "zone": 148, "level": 15},
+  "449": {"name": "The Master's Glaive", "nameRu": "Меч Властителя", "zone": 148, "level": 16},
+  "450": {"name": "Remtravel's Excavation", "nameRu": "Раскопки рассеянного геолога", "zone": 148, "level": 19},
+  "452": {"name": "Mist's Edge", "nameRu": "Туманный Предел", "zone": 148, "level": 0},
+  "453": {"name": "The Long Wash", "nameRu": "Длинный пролив", "zone": 148, "level": 0},
+  "454": {"name": "Wildbend River", "nameRu": "Петляющая река", "zone": 148, "level": 0},
+  "455": {"name": "Blackwood Den", "nameRu": "Берлога в Чернолесье", "zone": 148, "level": 0},
+  "456": {"name": "Cliffspring River", "nameRu": "Река Скалистая", "zone": 148, "level": 14},
   "477": {"name": "Ruins of Jubuwal", "nameRu": "Руины Жубуваля", "zone": 33, "level": 43},
   "478": {"name": "Pools of Arlithrien", "nameRu": "Пруды Арлитриэна", "zone": 141, "level": 8},
   "492": {"name": "Raven Hill Cemetery", "nameRu": "Кладбище Вороньего Холма", "zone": 10, "level": 26},
@@ -173,6 +187,8 @@
   "1878": {"name": "The Dustbowl", "nameRu": "Знойные Пески", "zone": 3, "level": 39},
   "1879": {"name": "Mirage Flats", "nameRu": "Маревые равнины", "zone": 3, "level": 40},
   "1897": {"name": "The Maker's Terrace", "nameRu": "Терраса Творца", "zone": 3, "level": 36},
-  "1898": {"name": "Dustwind Gulch", "nameRu": "Лощина Суховея", "zone": 3, "level": 39}
+  "1898": {"name": "Dustwind Gulch", "nameRu": "Лощина Суховея", "zone": 3, "level": 39},
+  "2077": {"name": "Twilight Vale", "nameRu": "Сумеречная долина", "zone": 148, "level": 0},
+  "2078": {"name": "Twilight Shore", "nameRu": "Сумеречная излучина", "zone": 148, "level": 0}
  }
 }

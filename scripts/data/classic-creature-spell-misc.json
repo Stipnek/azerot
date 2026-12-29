@@ -5378,6 +5378,92 @@
     }
    ]
   },
+  "5884": {
+   "name": "Banshee Curse",
+   "nameRu": "Проклятие банши",
+   "castMs": 2000,
+   "durationMs": 12000,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 32,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 2,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    1,
+    1,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 54,
+     "bp": -11,
+     "die": 1,
+     "perLevel": -0.5,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
+  "5915": {
+   "name": "Crazed",
+   "nameRu": "Обезумевший",
+   "castMs": 0,
+   "durationMs": 60000,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    0,
+    0,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 138,
+     "bp": 19,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
   "6016": {
    "name": "Pierce Armor",
    "nameRu": "Пронзенная броня",
@@ -7042,6 +7128,77 @@
     }
    ]
   },
+  "6950": {
+   "name": "Faerie Fire",
+   "nameRu": "Волшебный огонь",
+   "castMs": 2000,
+   "durationMs": 60000,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 8,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 15,
+   "powerType": 0,
+   "levels": [
+    1,
+    1,
+    60
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 22,
+     "bp": -25,
+     "die": 1,
+     "perLevel": -24.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 1,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 6,
+     "aura": 41,
+     "bp": -1,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 6,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 6,
+     "aura": 41,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 5,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
   "6951": {
    "name": "Decayed Strength",
    "nameRu": "Ослабление силы",
@@ -7212,6 +7369,50 @@
       6,
       0
      ]
+    }
+   ]
+  },
+  "6982": {
+   "name": "Gust of Wind",
+   "nameRu": "Порыв ветра",
+   "castMs": 2000,
+   "durationMs": 4000,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 8,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 12,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    13,
+    13,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 12,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      15
+     ],
+     "radius": 5.0
     }
    ]
   },

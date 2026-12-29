@@ -1830,6 +1830,62 @@
   "td_fury": {
    "entry": 2019,
    "basis": "name"
+  },
+  "ds_crab": {
+   "entry": 2231,
+   "basis": "name"
+  },
+  "ds_raider": {
+   "entry": 2201,
+   "basis": "name"
+  },
+  "ds_pathfinder": {
+   "entry": 2167,
+   "basis": "name"
+  },
+  "ds_windtalker": {
+   "entry": 2324,
+   "basis": "name"
+  },
+  "ds_rabidbear": {
+   "entry": 2164,
+   "basis": "name"
+  },
+  "ds_cub": {
+   "entry": 6789,
+   "basis": "name"
+  },
+  "ds_mother": {
+   "entry": 6788,
+   "basis": "named"
+  },
+  "ds_sprite": {
+   "entry": 2189,
+   "basis": "name"
+  },
+  "ds_grell": {
+   "entry": 2190,
+   "basis": "name"
+  },
+  "ds_satyr": {
+   "entry": 2212,
+   "basis": "name"
+  },
+  "ds_cursed": {
+   "entry": 2176,
+   "basis": "name"
+  },
+  "ds_writhing": {
+   "entry": 2177,
+   "basis": "name"
+  },
+  "ds_wailing": {
+   "entry": 2178,
+   "basis": "name"
+  },
+  "ds_anayaboss": {
+   "entry": 3667,
+   "basis": "named"
   }
  },
  "unmapped": {
