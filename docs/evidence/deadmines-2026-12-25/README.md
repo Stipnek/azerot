@@ -5,11 +5,11 @@
 ## Рендер: карта из ADT читается
 
 - **Карта:** WDT 780605 (`MAID` — номера квадратов), расстановка — `*_obj0.adt` (`MODF` — здания, `MDDF` — предметы). Здания копей: `az_deadmines_b.wmo` (108483) и `az_deadmines_d.wmo` (108538). Клиент 1.15.9.71313, wago.tools.
-- **Проверка:** точки врагов `creature` VMaNGOS (карта 36) легли на пол комнат — [план](plan.webp). Предметы сервера (плавильня, наковальни, сундук Каюка) — из `gameobject`.
-- **Пробы:** [шесть комнат](tries.webp), без затемнения; камеры ещё не выбраны.
+- **Проверка:** точки врагов `creature` VMaNGOS (карта 36) легли на пол комнат — [план](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/deadmines-2026-12-25/plan.webp). Предметы сервера (плавильня, наковальни, сундук Каюка) — из `gameobject`.
+- **Пробы:** [шесть комнат](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/deadmines-2026-12-25/tries.webp), без затемнения; камеры ещё не выбраны.
 - **Наше, не из клиента:** камера, дымка, свечение огней и свет корабля — у наружных частей здания запечённого света нет.
 - **Скалы и вода бухты:** `terrain.py` — высоты `MCNK`, текстуры слоёв `MCLY`/`MCAL`, вода `MH2O` (высота 0). Цвет воды и свет скал — наши.
-- **Кадры комнат:** камеры в `final.py` — [ПК](rooms-pc.webp), [телефон](rooms-phone.webp); у туннеля и Зеленямса на телефоне своя цель камеры.
+- **Кадры комнат:** камеры в `final.py` — [ПК](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/deadmines-2026-12-25/rooms-pc.webp), [телефон](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/deadmines-2026-12-25/rooms-phone.webp); у туннеля и Зеленямса на телефоне своя цель камеры.
 - **Запуск:** рядом положить `get.py`, `info.py`, `shot.py` из [рендера Тюрьмы](../dungeon-render-2026-12-24/README.md); список имён файлов — community-listfile.csv (wowdev/wow-listfile) в `../list/l.csv`; `r.html` и `three.js` (0.160) — в `out/`; `go.tsv` — выборка `gameobject` карты 36, `spawns.json` — точки `creature`. Порядок: `adt.py`, `world.py`, `plan.py`, `tries.py`.
 
 ## Кто стоит рядом с боссами (ярды, `creature` карты 36)

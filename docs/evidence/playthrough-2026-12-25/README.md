@@ -60,8 +60,8 @@
 | Копи 3 | 19→20 | 11 из 11 | около 13 мин | 0 | по одному в 3 комнатах | 10 053 | Разрушитель Ударра |
 | Тюрьма | 25, спутники 24–25 | 9 из 9, с Бругалом | 6 мин 47 с | 0 из 2 | никто | 8 445 | Взломанные кандалы |
 
-![Копи](deadmines.jpg)
-![Тюрьма](stockade.jpg)
+[снимок: Копи](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/playthrough-2026-12-25/deadmines.jpg)
+[снимок: Тюрьма](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/playthrough-2026-12-25/stockade.jpg)
 
 ## 2. Баги
 
@@ -80,9 +80,9 @@
 | 9 | **Таверна обещает не то:** «Каждая ★ и редкость: +1,25%» | Окно таверны, сверено с кодом | В коде +1% к комплекту за звезду после первой, редкость — другой комплект | `template.html:180`, `190:9-11` |
 
 Слева направо: 2, 5, 8, 3.
-![Баги 2, 5, 8, 3](bugs-1.jpg)
+[снимок: Баги 2, 5, 8, 3](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/playthrough-2026-12-25/bugs-1.jpg)
 Слева направо: 4 (Торбин удалён одним касанием), 7, 6, 1.
-![Баги 4, 7, 6, 1](bugs-2.jpg)
+[снимок: Баги 4, 7, 6, 1](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/playthrough-2026-12-25/bugs-2.jpg)
 
 ## 3. Неудобства, по силе раздражения
 
@@ -107,8 +107,8 @@
     - о чужой броне сказано дважды в одном окне.
 14. **Наезжает и рвётся:** переносы «Кровопускани/е»; плашка «Новый герой!» на портрете; «Зап. край» и «Сумеречный лес» на карте мира; значок героя на подписи (ПК).
 
-![Торговец](vendor.jpg)
-![ПК 1366×768](pc.jpg)
+[снимок: Торговец](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/playthrough-2026-12-25/vendor.jpg)
+[снимок: ПК 1366×768](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/playthrough-2026-12-25/pc.jpg)
 
 ## 4. Улучшения
 

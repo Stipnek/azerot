@@ -5,7 +5,7 @@
 - **Источник:** клиент Classic 1.15.9.71313, wago.tools. Здание Тюрьмы — `stormwindjail.wmo` (108631, 26 частей 108632–108657), 740 предметов, текстуры BLP. Свет запечён в вершинах здания (`MOCV`) и в цвете предметов (`MODD`).
 - **Место:** Хрупконог (1717) по `creature` VMaNGOS: карта 34, x 105,5, y −105,8, z −35,1. Модель повёрнута на 180°: координаты здания = (−x, −y, z).
 - **Наше, не из клиента:** точка и угол камеры, лёгкая дымка, общая яркость (×2 и 0,1 сверху), свечение у факелов вместо частиц огня.
-- **Кадры:** [телефон](hamhock-phone.webp), [ПК](hamhock-pc.webp). В бою (враги из Мёртвых копей, Тюрьмы в игре ещё нет): [телефон](battle-phone.webp), [ПК](battle-pc.webp).
+- **Кадры:** [телефон](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/dungeon-render-2026-12-24/hamhock-phone.webp), [ПК](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/dungeon-render-2026-12-24/hamhock-pc.webp). В бою (враги из Мёртвых копей, Тюрьмы в игре ещё нет): [телефон](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/dungeon-render-2026-12-24/battle-phone.webp), [ПК](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/dungeon-render-2026-12-24/battle-pc.webp).
 
 Запуск: пути к временной папке прописаны в `get.py` и `example.py`, поправить под себя. `r.html` и `three.module.js` (npm `three@0.160`, под именем `three.js`) кладут в `out/`; `export.py` качает модель и пишет `out/scene.json` и текстуры; `example.py` снимает кадры.
 
@@ -14,7 +14,7 @@
 ## Решение владельца (2026-12-24)
 
 - «Берём рендер»: фон боя в подземельях — рендер комнаты из модели клиента. Кадр темнее, чем в пробе («темнее может и правда для фона»).
-- Варианты яркости 75%, 60% и 45%: [телефон](dark-phone.webp), [ПК](dark-pc.webp). **Владелец выбрал 60%, 2026-12-25 после снимков боя — 45%** (`filter: brightness(.6)` на кадре, без общей затемняющей плёнки `.scene::after`).
+- Варианты яркости 75%, 60% и 45%: [телефон](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/dungeon-render-2026-12-24/dark-phone.webp), [ПК](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/dungeon-render-2026-12-24/dark-pc.webp). **Владелец выбрал 60%, 2026-12-25 после снимков боя — 45%** (`filter: brightness(.6)` на кадре, без общей затемняющей плёнки `.scene::after`).
 
 ## Модели других подземелий (WDT клиента 1.15.9.71313)
 
@@ -24,7 +24,7 @@
 
 ## Комнаты Тюрьмы (2026-12-24, ждут «да» владельца, в игру не вставлены)
 
-Кадры: [телефон](rooms-phone.webp), [ПК](rooms-pc.webp), яркость уже 60%. Комната каждого босса — та, где он стоит по `creature` VMaNGOS; точка и угол камеры наши.
+Кадры: [телефон](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/dungeon-render-2026-12-24/rooms-phone.webp), [ПК](https://github.com/Stipnek/azerot/blob/afea7c647757/docs/evidence/dungeon-render-2026-12-24/rooms-pc.webp), яркость уже 60%. Комната каждого босса — та, где он стоит по `creature` VMaNGOS; точка и угол камеры наши.
 
 - `plan.py` — план здания сверху с номерами частей и местами боссов;
 - `rooms.py` — камеры всех комнат и лист проб;
