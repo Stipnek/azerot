@@ -592,10 +592,10 @@
   "cast:main:druid:30:rake": "CLASS-TACTICS",
   "cast:companion:druid:30:catform": "CLASS-TACTICS",
   "cast:companion:druid:30:claw": "CLASS-TACTICS",
-  "cast:companion:druid:30:rake": "CLASS-TACTICS"
- },
+  "cast:companion:druid:30:rake": "CLASS-TACTICS",
   "cast:main:paladin:20:bprot": "FLEE-30",
   "cast:main:paladin:23:bfreedom": "FLEE-30",
   "cast:main:druid:23:catform": "FLEE-30",
   "cast:main:mage:frost:23:arcexplosion": "FLEE-30"
+ }
 }
