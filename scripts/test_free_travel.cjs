@@ -40,10 +40,10 @@ for(const from of all)for(const to of all){const legs=route(from,to);assert.ok(l
 const zonesOf=(a,b)=>Array.from(route(a,b),l=>data.places[l.to].z);
 assert.deepEqual(zonesOf('elwynn','westfall'),['westfall']);assert.deepEqual(zonesOf('westfall','redridge').length,2);
 assert.deepEqual(zonesOf('elwynn','alterac'),['dunmorogh','lochmodan','wetlands_route','arathi','hillsbrad','alterac']);assert.deepEqual(zonesOf('alterac','elwynn'),['hillsbrad','arathi','wetlands_route','lochmodan','dunmorogh','elwynn']);
-/* The ship: from the Eastern Kingdoms to Teldrassil and back only over Menethil and Rut'theran, both continents on the way. */
-{const there=route('elwynn','teldrassil'),back=route('teldrassil','elwynn'),sea=there[there.length-1];assert.deepEqual([sea.from,sea.to,sea.back],['wt_inn','td_ruttheran',false]);assert.equal(back[0].back,true);
+/* The ship: from the Eastern Kingdoms to Teldrassil and back only over Menethil, Auberdine and Rut'theran: two ships, as in Classic. */
+{const there=route('elwynn','teldrassil'),back=route('teldrassil','elwynn'),last=Array.from(there).slice(-2),sea=last[0];assert.deepEqual(last.map(l=>[l.from,l.to,!!l.back]),[['wt_inn','ds_auberdine',false],['ds_auberdine','td_ruttheran',false]]);assert.ok(back[0].back&&back[1].back);assert.deepEqual(Array.from(last[1].link.sails,s=>s.land),['kalimdor']);
  assert.deepEqual(Array.from(sea.link.sails,s=>s.land),['eastern-kingdoms','kalimdor']);assert.equal(sea.link.yards,sea.link.sails.reduce((a,s)=>a+s.len[s.len.length-1],0));
- assert.ok(all.filter(z=>z!=='teldrassil').every(z=>Z[z].land==='eastern-kingdoms')&&Z.teldrassil.land==='kalimdor');}
+ assert.ok(all.every(z=>Z[z].land===(['teldrassil','darkshore'].includes(z)?'kalimdor':'eastern-kingdoms')));}
 /* The portal Darnassus - Rut'theran: a step without a way; the road goes on from its other end. */
 {hero.zone='teldrassil';hero.at='td_darnassus';hero.pos={x:data.places.td_darnassus.x,y:data.places.td_darnassus.y};w.goal='td_ruttheran';assert.equal(vm.runInContext('routeLen(goal)',w),0);
  hero.at='td_ruttheran';hero.pos={x:data.places.td_ruttheran.x,y:data.places.td_ruttheran.y};w.goal='td_dolanaar';const line=Array.from(vm.runInContext('routeTo(goal)',w));assert.equal(line.filter(p=>p.jump).length,1);assert.equal(line[1].x,data.places.td_darnassus.x);}

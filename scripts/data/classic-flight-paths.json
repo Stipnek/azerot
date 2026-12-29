@@ -1,5 +1,5 @@
 {
- "note": "Flight points of the game as in Classic 1.12, by hand. points: place of a zone file -> taxi_nodes.id; home: races that know the point from the start (their capital, InitTaxiNodes of the server). paths: direct flights TaxiPath.dbc, columns FromTaxiNode, ToTaxiNode, Cost (copper); the price depends on the direction. Every row is read from the client table (source c) and all the direct flights between these points are here. A flight without a price is not offered.",
+ "note": "Flight points of the game as in Classic 1.12, by hand. points: place of a zone file -> taxi_nodes.id; home: races that know the point from the start (their capital, InitTaxiNodes of the server). paths: direct flights TaxiPath.dbc, columns FromTaxiNode, ToTaxiNode, Cost (copper); the price depends on the direction. Every row is read from the client table (source c) and all the direct flights between these points are here. A flight without a price (null) is not offered; the one between Auberdine and Rut'theran costs nothing. Night elves: ChrRaces of 1.12 is not served, both points are by quest 6342, which sends a night elf from Rut'theran to fly to Auberdine for the first time.",
  "sources": {
   "c": "TaxiPath of the Classic client 1.13.0.28211, https://wago.tools/db2/TaxiPath/csv?build=1.13.0.28211, 2026-12-26 (the oldest build there; 1.12.1.5875 is not served). Same rows in 1.13.2, 1.13.7, 1.14.0, 1.15.8; the 27 path ids VMaNGOS names for 1.12 are the same"
  },
@@ -13,7 +13,9 @@
   "dw_town": {"node": 12},
   "hb_southshore": {"node": 14},
   "ar_refuge": {"node": 16},
-  "st_booty": {"node": 19}
+  "st_booty": {"node": 19},
+  "ds_auberdine": {"node": 26, "home": ["nelf"]},
+  "td_ruttheran": {"node": 27, "home": ["nelf"]}
  },
  "paths": [
   [2, 4, 110, "c"], [2, 5, 210, "c"], [2, 6, 50, "c"], [2, 12, 330, "c"], [2, 19, 630, "c"],
@@ -25,6 +27,7 @@
   [12, 2, 330, "c"], [12, 4, 110, "c"], [12, 5, 210, "c"], [12, 19, 630, "c"],
   [14, 6, 330, "c"], [14, 7, 330, "c"], [14, 16, 530, "c"],
   [16, 6, 530, "c"], [16, 7, 330, "c"], [16, 8, 110, "c"], [16, 14, 330, "c"],
-  [19, 2, 630, "c"], [19, 4, 530, "c"], [19, 12, 330, "c"]
+  [19, 2, 630, "c"], [19, 4, 530, "c"], [19, 12, 330, "c"],
+  [26, 27, 0, "c"], [27, 26, 0, "c"]
  ]
 }

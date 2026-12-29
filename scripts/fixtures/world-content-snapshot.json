@@ -2013,6 +2013,272 @@
    "tip": "Подручный сильно бьёт танка, охотник из тыла: следи за ХП.",
    "type": "group"
   },
+  "ds_anaya": {
+   "classicXp": 880,
+   "enemies": [
+    "ds_anayaboss"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 16,
+   "name": "Во имя вечной любви",
+   "place": "Амет'Аран",
+   "size": 1,
+   "text": "Кириллиан тысячи лет помнит Анайю, погибшую в Амет'Аране, и недавно встретил там ее неупокоенный дух. Освободить ее должен кто-то другой: у него рука не поднимается.",
+   "type": "solo"
+  },
+  "ds_ashore": {
+   "classicXp": 680,
+   "enemies": [],
+   "level": 13,
+   "name": "Выброшенные на берег",
+   "place": "Длинный пролив",
+   "size": 1,
+   "text": "Огромные морские твари выбрасываются на пески и гибнут. Гвеннид прислали из Храма Луны выяснить почему, но к останкам ее не подпускают мурлоки. Одна такая тварь лежит чуть южнее Аубердина: принеси ее кости.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "ds_ashore2": {
+   "classicXp": 980,
+   "enemies": [],
+   "level": 14,
+   "name": "Выброшенные на берег",
+   "place": "Аубердин",
+   "size": 1,
+   "text": "Кости с берега — не единственные. По слухам, в воде прямо к западу от Аубердина, у затонувшего корабля, лежит скелет морской черепахи. Гвеннид просит осмотреть и его.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "ds_bashal1": {
+   "classicXp": 680,
+   "enemies": [],
+   "level": 12,
+   "name": "Башал'Аран",
+   "place": "Башал'Аран",
+   "size": 1,
+   "text": "В руинах Башал'Арана на востоке обосновались грелли и сатиры: их питает магия этого места. Но к одному святилищу на западе руин они не подходят, и над ним стоит странное синее свечение. Узнай, что это.",
+   "type": "talk"
+  },
+  "ds_bashal2": {
+   "classicXp": 910,
+   "enemies": [
+    "ds_sprite",
+    "ds_grell"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 12,
+   "name": "Башал'Аран",
+   "place": "Башал'Аран",
+   "size": 1,
+   "text": "Астерион веками томится здесь призраком: его держит какая-то печать. Если греллы бывали рядом с ней, след остался на их серьгах. Добудь их.",
+   "type": "solo"
+  },
+  "ds_bashal3": {
+   "classicXp": 910,
+   "enemies": [
+    "ds_satyr"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 13,
+   "name": "Башал'Аран",
+   "place": "Башал'Аран",
+   "size": 1,
+   "text": "Теперь Астерион знает: печать у сатиров, которые командуют греллями. Отними ее, и дверь его темницы почти открыта.",
+   "type": "solo"
+  },
+  "ds_bashal4": {
+   "classicXp": 680,
+   "enemies": [],
+   "level": 13,
+   "name": "Башал'Аран",
+   "place": "Амет'Аран",
+   "size": 1,
+   "text": "Печать ковал один из сильнейших высокорожденных, и разрушить ее может только древний синий огонь. Он до сих пор горит в Амет'Аране, в таких же руинах к югу.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "ds_buzzbox": {
+   "classicXp": 840,
+   "enemies": [
+    "ds_crab",
+    "ds_crab"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 10,
+   "name": "Жужжалка 827",
+   "place": "Длинный пролив",
+   "size": 1,
+   "text": "Бацбах Кривошип придумал Жужжалку: ящик с рычагами, через который можно говорить на расстоянии. Жужжалке 827, что чуть южнее Аубердина, для починки нужны ножки прибрежных крабов.",
+   "type": "solo"
+  },
+  "ds_cleansing": {
+   "classicXp": 1150,
+   "enemies": [
+    "ds_rabidbear",
+    "ds_rabidbear"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 16,
+   "name": "Избавление от зараженных",
+   "place": "Берлога медведицы",
+   "size": 1,
+   "text": "Средство не помогло. Тарнариуну горько приговаривать творения природы, но больных медведей надо остановить, иначе зараза пойдет дальше.",
+   "type": "solo"
+  },
+  "ds_cliffspring": {
+   "classicXp": 800,
+   "enemies": [],
+   "level": 15,
+   "name": "Река Скалистая",
+   "place": "Река Скалистая",
+   "size": 1,
+   "text": "Воды реки Скалистой отравлены, а течет она в Туманный Предел. Тандрис подозревает фурболгов в верховьях, но не думает, что начали они. Поднимись по реке до первого водопада и набери воды на пробу.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "ds_denmother": {
+   "classicXp": 1350,
+   "enemies": [
+    "ds_mother",
+    "ds_cub",
+    "ds_cub"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 18,
+   "name": "Надежда Тарнариуна",
+   "place": "Берлога медведицы",
+   "size": 1,
+   "text": "Последнее поручение Тарнариуна, и снова кровь. В пещере к северо-востоку отсюда, близ Башал'Арана, живет мать-медведица. Убей ее.",
+   "type": "solo"
+  },
+  "ds_fall": {
+   "classicXp": 910,
+   "enemies": [],
+   "level": 12,
+   "name": "Падение Амет'Арана",
+   "place": "Амет'Аран",
+   "size": 1,
+   "text": "Здесь слуги Азшары учились своей магии, а теперь бродят их духи. Тиша нашла две таблички с историей Амет'Арана, но призраки не дали ей дочитать. Прочти их за нее.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "ds_flight": {
+   "classicXp": 420,
+   "enemies": [],
+   "level": 10,
+   "name": "Полет в Аубердин",
+   "place": "Аубердин",
+   "size": 1,
+   "text": "В Аубердин из Рут'терана ведут два пути: паром и гиппогриф. Весприст советует лететь. Коллекцию Нессы ждет Лайрд, он торгует рыбой в Аубердине.",
+   "type": "talk"
+  },
+  "ds_nessa": {
+   "classicXp": 1050,
+   "enemies": [],
+   "level": 10,
+   "name": "Возвращение к Нессе",
+   "place": "Деревня Рут'теран",
+   "size": 1,
+   "text": "Здешняя рыба и правда отличается от той, что ловят у Тельдрассила. Лайрд написал Нессе ответ: отнеси его в Рут'теран. Туда ходит паром и летает гиппогриф.",
+   "type": "talk"
+  },
+  "ds_plagued": {
+   "classicXp": 980,
+   "enemies": [
+    "ds_rabidbear"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 14,
+   "name": "Зачумленные земли",
+   "place": "Берлога медведицы",
+   "size": 1,
+   "text": "Болезнь расползается по Темным берегам, и хуже всех приходится колючешерстным медведям. Тарнариун, возможно, нашел средство. Поймай бешеного медведя его ловушкой и приведи сюда.",
+   "type": "solo"
+  },
+  "ds_threat": {
+   "classicXp": 740,
+   "enemies": [],
+   "level": 14,
+   "name": "Насколько велика угроза?",
+   "place": "Лагерь Чернолесья",
+   "size": 1,
+   "text": "Терентис видел, что скверна сделала с фурболгами Тельдрассила, и боится увидеть то же здесь. Разыщи лагерь фурболгов Чернолесья и посмотри, есть ли на них следы порчи.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "ds_threat2": {
+   "classicXp": 980,
+   "enemies": [
+    "ds_pathfinder",
+    "ds_windtalker"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 14,
+   "name": "Насколько велика угроза?",
+   "place": "Лагерь Чернолесья",
+   "size": 1,
+   "text": "Следить за врагом ты умеешь. Терентис спрашивает, готов ли ты с ним биться: фурболги лагеря к югу от Аубердина сейчас опаснее всего.",
+   "type": "solo"
+  },
+  "ds_thundris": {
+   "classicXp": 105,
+   "enemies": [],
+   "level": 15,
+   "name": "Тандрис Ветропряд",
+   "place": "Аубердин",
+   "size": 1,
+   "text": "Терентис рассказал о порче Тандрису Ветропряду, и у того есть свои догадки. Поговори с ним: он здесь же, в Аубердине.",
+   "type": "talk"
+  },
+  "ds_tools": {
+   "classicXp": 910,
+   "enemies": [
+    "ds_cursed",
+    "ds_writhing"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 12,
+   "name": "Инструменты высокорожденных",
+   "place": "Амет'Аран",
+   "size": 1,
+   "text": "Духи Амет'Арана по-прежнему пользуются своими магическими орудиями. Тандрис хочет, чтобы эти реликвии не остались в их руках.",
+   "type": "solo"
+  },
   "dun_ammo": {
    "classicXp": 540,
    "enemies": [],
@@ -5276,6 +5542,16 @@
    "text": "Молодняка стало меньше, но этого мало. Теперь очередь зверей постарше: облезлых саблезубов и щетинистых вепрей.",
    "type": "solo"
   },
+  "td_bounty": {
+   "classicXp": 210,
+   "enemies": [],
+   "level": 10,
+   "name": "Изобилие Тельдрассила",
+   "place": "Деревня Рут'теран",
+   "size": 1,
+   "text": "Рыба у Тельдрассила крупная, и ее много. Несса хочет сравнить ее с рыбой материка и собрала для Лайрда из Аубердина коллекцию костей и чешуи. Отнеси ее Веспристу, укротителю гиппогрифов: он расскажет про полет.",
+   "type": "talk"
+  },
   "td_breeze": {
    "classicXp": 270,
    "enemies": [],
@@ -5560,6 +5836,16 @@
    "text": "Самка саблезуба с серым мехом тяжело ранена, но взгляд у нее ясный. Похоже, она хочет идти за тобой. Проводи ее к часовому Арании.",
    "type": "talk",
    "verb": "Проводить"
+  },
+  "td_nessa": {
+   "classicXp": 210,
+   "enemies": [],
+   "level": 10,
+   "name": "Несса Песня Теней",
+   "place": "Деревня Рут'теран",
+   "size": 1,
+   "text": "Подруга Мидраннула Несса торгует рыбой в деревне Рут'теран. Ей нужно переправить посылку на Темный берег, и она ищет, кто поможет. В деревню ведет портал в западной части Дарнасса.",
+   "type": "talk"
   },
   "td_oaken": {
    "classicXp": 980,
@@ -6798,6 +7084,7 @@
   "alterac": "Альтеракские горы. В руинах павшего королевства хозяйничают Синдикат и огры Раздробленного Хребта.",
   "arathi": "Нагорье Арати. Опорный пункт держится у развалин Стромгарда: город делят Синдикат и огры Тяжелого Кулака, в холмах ждут тролли Сухокожих.",
   "badlands": "Бесплодные земли. Рыжая сухая земля к югу от Лок Модана: дворфы из Кузни Теней роют у Ульдамана, огры Гнилобрюхи грабят обозы, а в долине Летлор гнездятся черные драконы.",
+  "darkshore": "Темные берега — узкая полоса леса между горами и Сокрытым морем. Из Аубердина уходят корабли, а в лесу неладно: звери бешеные, фурболги озлоблены, в руинах высокорожденных бродят духи.",
   "dunmorogh": "Дун Морог, заснеженная земля дворфов и гномов. В Холодной долине из-под земли лезут трогги, а в южной пещере засели тролли Мерзлогривов.",
   "duskwood": "Над Сумеречным лесом не рассеивается мрак. Ночной Дозор охраняет дороги, на Вороньем Холме поднимаются мертвецы, а в южной лощине собираются воргены. Алтея Чернодрев ждёт помощи в Темнолесье.",
   "elwynn": "Армия короля ушла на войну, и лес у стен Штормграда остался почти без защиты. Гноллы грабят фермы, кобольды заняли шахты, а в тенях орудует банда Дефиас. Стража Златоземья просит помощи.",
@@ -7076,7 +7363,26 @@
   "td_wellspring",
   "td_river",
   "td_darnassus",
-  "td_ruttheran"
+  "td_ruttheran",
+  "ds_auberdine",
+  "ds_longwash",
+  "ds_moonstone",
+  "ds_furbolgs",
+  "ds_ameth",
+  "ds_bashal",
+  "ds_cave",
+  "ds_mist",
+  "ds_river",
+  "ds_falls",
+  "ds_tower",
+  "ds_mathystra",
+  "ds_tshore",
+  "ds_wildbend",
+  "ds_grove",
+  "ds_vale",
+  "ds_glaive",
+  "ds_remtravel",
+  "ds_den"
  ],
  "places": {
   "abbey": {
@@ -7639,6 +7945,175 @@
    "x": 42,
    "y": 72,
    "z": "westfall"
+  },
+  "ds_ameth": {
+   "explore": 11,
+   "lx": 5.8,
+   "ly": 0,
+   "name": "Амет'Аран",
+   "x": 42.6,
+   "y": 60,
+   "z": "darkshore"
+  },
+  "ds_auberdine": {
+   "explore": 12,
+   "lx": 1,
+   "ly": 3.2,
+   "name": "Аубердин",
+   "rest": "inn",
+   "sellers": {
+    "food": "Хозяйка таверны Шосси",
+    "gear": "Харлон Терновый Страж"
+   },
+   "x": 37.6,
+   "y": 43.6,
+   "z": "darkshore"
+  },
+  "ds_bashal": {
+   "explore": 11,
+   "lx": 0,
+   "ly": 3.2,
+   "name": "Башал'Аран",
+   "x": 44.2,
+   "y": 36.6,
+   "z": "darkshore"
+  },
+  "ds_cave": {
+   "label": "Берлога медведицы",
+   "lx": 7,
+   "ly": 3.2,
+   "name": "Берлога Матери-медведицы",
+   "x": 51.5,
+   "y": 38.3,
+   "z": "darkshore"
+  },
+  "ds_den": {
+   "lx": 7.4,
+   "ly": 0,
+   "name": "Берлога в Чернолесье",
+   "x": 44.4,
+   "y": 85.4,
+   "z": "darkshore"
+  },
+  "ds_falls": {
+   "explore": 14,
+   "lx": 7.4,
+   "ly": 0,
+   "name": "Водопад Скалистый",
+   "x": 55,
+   "y": 33,
+   "z": "darkshore"
+  },
+  "ds_furbolgs": {
+   "lx": -6.8,
+   "ly": 0,
+   "name": "Лагерь Чернолесья",
+   "x": 39.6,
+   "y": 54.4,
+   "z": "darkshore"
+  },
+  "ds_glaive": {
+   "explore": 16,
+   "lx": -3,
+   "ly": 3.2,
+   "name": "Меч Властителя",
+   "x": 38.8,
+   "y": 86.6,
+   "z": "darkshore"
+  },
+  "ds_grove": {
+   "explore": 15,
+   "lx": 6.4,
+   "ly": 1.6,
+   "name": "Роща Древних",
+   "x": 43.5,
+   "y": 76.6,
+   "z": "darkshore"
+  },
+  "ds_longwash": {
+   "lx": -6.6,
+   "ly": 0,
+   "name": "Длинный пролив",
+   "x": 36.4,
+   "y": 50.9,
+   "z": "darkshore"
+  },
+  "ds_mathystra": {
+   "explore": 19,
+   "lx": 7.2,
+   "ly": 0,
+   "name": "Руины Матистры",
+   "x": 58.8,
+   "y": 21.3,
+   "z": "darkshore"
+  },
+  "ds_mist": {
+   "lx": -6.8,
+   "ly": 0,
+   "name": "Туманный Предел",
+   "x": 40.9,
+   "y": 31.4,
+   "z": "darkshore"
+  },
+  "ds_moonstone": {
+   "lx": 7.8,
+   "ly": 0,
+   "name": "Камень лунного совуха",
+   "x": 43.5,
+   "y": 46,
+   "z": "darkshore"
+  },
+  "ds_remtravel": {
+   "explore": 19,
+   "label": "Раскопки",
+   "lx": -6.2,
+   "ly": 0,
+   "name": "Раскопки рассеянного геолога",
+   "x": 35.7,
+   "y": 84.6,
+   "z": "darkshore"
+  },
+  "ds_river": {
+   "explore": 14,
+   "lx": 0,
+   "ly": -3.2,
+   "name": "Река Скалистая",
+   "x": 50.8,
+   "y": 25.6,
+   "z": "darkshore"
+  },
+  "ds_tower": {
+   "explore": 16,
+   "lx": 7.2,
+   "ly": 1.5,
+   "name": "Башня Алталакса",
+   "x": 56.3,
+   "y": 26.7,
+   "z": "darkshore"
+  },
+  "ds_tshore": {
+   "lx": -7.6,
+   "ly": 0,
+   "name": "Сумеречная излучина",
+   "x": 36.2,
+   "y": 60,
+   "z": "darkshore"
+  },
+  "ds_vale": {
+   "lx": -7.6,
+   "ly": 0,
+   "name": "Сумеречная долина",
+   "x": 40.6,
+   "y": 81,
+   "z": "darkshore"
+  },
+  "ds_wildbend": {
+   "lx": 6.8,
+   "ly": -1,
+   "name": "Петляющая река",
+   "x": 42.7,
+   "y": 73.8,
+   "z": "darkshore"
   },
   "dun_amberstill": {
    "explore": 7,
@@ -17550,7 +18025,12 @@
       "td_grellkin"
      ],
      "count": 8,
+     "drops": {
+      "td_grell": 80,
+      "td_grellkin": 80
+     },
      "enemy": "td_grell",
+     "icon": "inv_misc_herb_06",
      "kind": "collect",
      "label": "Мох Скверны"
     }
@@ -17570,7 +18050,9 @@
    "goals": [
     {
      "count": 10,
+     "drop": 80,
      "enemy": "td_webspider",
+     "icon": "inv_misc_organ_02",
      "kind": "collect",
      "label": "Ядовитая железа чащобного тенетника"
     }
@@ -17676,13 +18158,17 @@
    "goals": [
     {
      "count": 7,
+     "drop": 80,
      "enemy": "td_grellkin",
+     "icon": "inv_mushroom_09",
      "kind": "collect",
      "label": "Гиацинтовый гриб"
     },
     {
      "count": 1,
+     "drop": 80,
      "enemy": "td_webspider",
+     "icon": "inv_misc_slime_01",
      "kind": "collect",
      "label": "Лимфа чащобного тенетника"
     }
@@ -17726,19 +18212,25 @@
    "goals": [
     {
      "count": 3,
+     "drop": 80,
      "enemy": "td_saber",
+     "icon": "inv_misc_bone_08",
      "kind": "collect",
      "label": "Клык ночного саблезуба"
     },
     {
      "count": 3,
+     "drop": 80,
      "enemy": "td_owl",
+     "icon": "inv_feather_13",
      "kind": "collect",
      "label": "Перо островной совы"
     },
     {
      "count": 3,
+     "drop": 80,
      "enemy": "td_lurker",
+     "icon": "spell_nature_web",
      "kind": "collect",
      "label": "Паутина чащобного тенетника"
     }
@@ -17887,6 +18379,7 @@
     {
      "count": 1,
      "enemy": "td_melenas",
+     "icon": "inv_misc_head_elf_01",
      "kind": "collect",
      "label": "Голова Меленаса"
     }
@@ -17922,7 +18415,9 @@
    "goals": [
     {
      "count": 8,
+     "drop": 80,
      "enemy": "td_timberling",
+     "icon": "inv_misc_herb_08",
      "kind": "collect",
      "label": "Саженец древесника"
     }
@@ -17971,7 +18466,12 @@
       "td_mire"
      ],
      "count": 5,
+     "drops": {
+      "td_mire": 50,
+      "td_trampler": 50
+     },
      "enemy": "td_trampler",
+     "icon": "inv_misc_organ_02",
      "kind": "collect",
      "label": "Мшистая опухоль"
     }
@@ -18005,6 +18505,7 @@
     {
      "count": 1,
      "enemy": "td_oakenboss",
+     "icon": "inv_misc_organ_06",
      "kind": "collect",
      "label": "Гигантская опухоль"
     }
@@ -18123,7 +18624,9 @@
    "goals": [
     {
      "count": 1,
+     "drop": 15,
      "enemy": "td_shaman",
+     "icon": "inv_belt_13",
      "kind": "collect",
      "label": "Шаманский оберег Вуду"
     }
@@ -18164,7 +18667,12 @@
       "td_fury"
      ],
      "count": 6,
+     "drops": {
+      "td_fury": 36,
+      "td_harpy": 42
+     },
      "enemy": "td_harpy",
+     "icon": "inv_belt_07",
      "kind": "collect",
      "label": "Пояс Кровавых перьев"
     }
@@ -18207,6 +18715,7 @@
     {
      "count": 1,
      "enemy": "td_blackmoss",
+     "icon": "inv_misc_organ_02",
      "kind": "collect",
      "label": "Сердце, поросшее мхом"
     }
@@ -18249,6 +18758,7 @@
     {
      "count": 1,
      "enemy": "td_sathrah",
+     "icon": "inv_weapon_shortblade_16",
      "kind": "collect",
      "label": "Серебристые паутинные железы"
     }
@@ -18271,6 +18781,377 @@
    ],
    "npc": "Жрица А'моора",
    "t": "td_darnassus"
+  },
+  {
+   "d": "td_ruttheran",
+   "e": "td_ruttheran",
+   "englishName": "Nessa Shadowsong",
+   "goals": [],
+   "k": "td_nessa",
+   "minLevel": 10,
+   "need": [],
+   "npc": "Мидраннул",
+   "t": "td_darnassus"
+  },
+  {
+   "d": "td_ruttheran",
+   "e": "td_ruttheran",
+   "englishName": "The Bounty of Teldrassil",
+   "goals": [],
+   "k": "td_bounty",
+   "minLevel": 10,
+   "need": [
+    "td_nessa"
+   ],
+   "npc": "Несса Песня Теней",
+   "t": "td_ruttheran"
+  },
+  {
+   "d": "ds_longwash",
+   "e": "ds_auberdine",
+   "englishName": "Buzzbox 827",
+   "goals": [
+    {
+     "count": 6,
+     "drop": 80,
+     "enemy": "ds_crab",
+     "icon": "inv_misc_bone_06",
+     "kind": "collect",
+     "label": "Ножка краба"
+    }
+   ],
+   "k": "ds_buzzbox",
+   "minLevel": 7,
+   "need": [],
+   "npc": "Бацбах Кривошип",
+   "t": "ds_auberdine"
+  },
+  {
+   "d": "ds_longwash",
+   "e": "ds_auberdine",
+   "englishName": "Washed Ashore",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [],
+   "k": "ds_ashore",
+   "minLevel": 11,
+   "need": [],
+   "npc": "Гвеннид Блай'Леггонд",
+   "t": "ds_auberdine"
+  },
+  {
+   "d": "ds_auberdine",
+   "e": "ds_auberdine",
+   "englishName": "Washed Ashore",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [],
+   "k": "ds_ashore2",
+   "minLevel": 11,
+   "need": [
+    "ds_ashore"
+   ],
+   "npc": "Гвеннид Блай'Леггонд",
+   "t": "ds_auberdine"
+  },
+  {
+   "d": "ds_furbolgs",
+   "e": "ds_auberdine",
+   "englishName": "How Big a Threat?",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [],
+   "k": "ds_threat",
+   "minLevel": 10,
+   "need": [],
+   "npc": "Терентис",
+   "t": "ds_auberdine"
+  },
+  {
+   "d": "ds_furbolgs",
+   "e": "ds_auberdine",
+   "englishName": "How Big a Threat?",
+   "goals": [
+    {
+     "count": 8,
+     "enemy": "ds_pathfinder",
+     "kind": "kill",
+     "label": "Землепроходец из племени Чернолесья"
+    },
+    {
+     "count": 5,
+     "enemy": "ds_windtalker",
+     "kind": "kill",
+     "label": "Заклинатель ветра из племени Чернолесья"
+    }
+   ],
+   "k": "ds_threat2",
+   "minLevel": 10,
+   "need": [
+    "ds_threat"
+   ],
+   "npc": "Терентис",
+   "t": "ds_auberdine"
+  },
+  {
+   "d": "ds_auberdine",
+   "e": "ds_auberdine",
+   "englishName": "Thundris Windweaver",
+   "goals": [],
+   "k": "ds_thundris",
+   "minLevel": 11,
+   "need": [
+    "ds_threat"
+   ],
+   "npc": "Терентис",
+   "t": "ds_auberdine"
+  },
+  {
+   "d": "ds_river",
+   "e": "ds_auberdine",
+   "englishName": "The Cliffspring River",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [],
+   "k": "ds_cliffspring",
+   "minLevel": 11,
+   "need": [
+    "ds_thundris"
+   ],
+   "npc": "Тандрис Ветропряд",
+   "t": "ds_auberdine"
+  },
+  {
+   "d": "ds_cave",
+   "e": "ds_auberdine",
+   "englishName": "Plagued Lands",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "ds_rabidbear",
+     "kind": "collect",
+     "label": "Бешеный колючешерстный медведь пойман"
+    }
+   ],
+   "k": "ds_plagued",
+   "minLevel": 10,
+   "need": [],
+   "npc": "Тарнариун Исцелитель Деревьев",
+   "t": "ds_auberdine"
+  },
+  {
+   "d": "ds_cave",
+   "e": "ds_auberdine",
+   "englishName": "Cleansing of the Infected",
+   "goals": [
+    {
+     "count": 20,
+     "enemy": "ds_rabidbear",
+     "kind": "kill",
+     "label": "Бешеный колючешерстный медведь"
+    }
+   ],
+   "k": "ds_cleansing",
+   "minLevel": 10,
+   "need": [
+    "ds_plagued"
+   ],
+   "npc": "Тарнариун Исцелитель Деревьев",
+   "t": "ds_auberdine"
+  },
+  {
+   "d": "ds_cave",
+   "e": "ds_auberdine",
+   "englishName": "Tharnariun's Hope",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "ds_mother",
+     "kind": "kill",
+     "label": "Мать-медведица"
+    }
+   ],
+   "k": "ds_denmother",
+   "minLevel": 10,
+   "need": [
+    "ds_cleansing"
+   ],
+   "npc": "Тарнариун Исцелитель Деревьев",
+   "t": "ds_auberdine"
+  },
+  {
+   "d": "ds_bashal",
+   "e": "ds_bashal",
+   "englishName": "Bashal'Aran",
+   "goals": [],
+   "k": "ds_bashal1",
+   "minLevel": 7,
+   "need": [],
+   "npc": "Тандрис Ветропряд",
+   "t": "ds_auberdine"
+  },
+  {
+   "d": "ds_bashal",
+   "e": "ds_bashal",
+   "englishName": "Bashal'Aran",
+   "goals": [
+    {
+     "also": [
+      "ds_grell"
+     ],
+     "count": 8,
+     "drops": {
+      "ds_grell": 42,
+      "ds_sprite": 41
+     },
+     "enemy": "ds_sprite",
+     "icon": "inv_jewelry_ring_06",
+     "kind": "collect",
+     "label": "Серьга грелля"
+    }
+   ],
+   "k": "ds_bashal2",
+   "minLevel": 7,
+   "need": [
+    "ds_bashal1"
+   ],
+   "npc": "Астерион",
+   "t": "ds_bashal"
+  },
+  {
+   "d": "ds_bashal",
+   "e": "ds_bashal",
+   "englishName": "Bashal'Aran",
+   "goals": [
+    {
+     "count": 1,
+     "drop": 34,
+     "enemy": "ds_satyr",
+     "icon": "inv_misc_stonetablet_03",
+     "kind": "collect",
+     "label": "Древняя печать из лунного камня"
+    }
+   ],
+   "k": "ds_bashal3",
+   "minLevel": 7,
+   "need": [
+    "ds_bashal2"
+   ],
+   "npc": "Астерион",
+   "t": "ds_bashal"
+  },
+  {
+   "d": "ds_ameth",
+   "e": "ds_bashal",
+   "englishName": "Bashal'Aran",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [],
+   "k": "ds_bashal4",
+   "minLevel": 7,
+   "need": [
+    "ds_bashal3"
+   ],
+   "npc": "Астерион",
+   "t": "ds_bashal"
+  },
+  {
+   "d": "ds_ameth",
+   "e": "ds_ameth",
+   "englishName": "The Fall of Ameth'Aran",
+   "gather": {
+    "count": 2,
+    "originalCount": 2
+   },
+   "goals": [],
+   "k": "ds_fall",
+   "minLevel": 9,
+   "need": [],
+   "npc": "Часовой Тиша Лунный Клинок",
+   "t": "ds_ameth"
+  },
+  {
+   "d": "ds_ameth",
+   "e": "ds_auberdine",
+   "englishName": "Tools of the Highborne",
+   "goals": [
+    {
+     "also": [
+      "ds_writhing",
+      "ds_wailing"
+     ],
+     "count": 7,
+     "drops": {
+      "ds_cursed": 40,
+      "ds_wailing": 40,
+      "ds_writhing": 40
+     },
+     "enemy": "ds_cursed",
+     "icon": "inv_misc_stonetablet_05",
+     "kind": "collect",
+     "label": "Реликвия высокорожденных"
+    }
+   ],
+   "k": "ds_tools",
+   "minLevel": 9,
+   "need": [],
+   "npc": "Тандрис Ветропряд",
+   "t": "ds_auberdine"
+  },
+  {
+   "d": "ds_ameth",
+   "e": "ds_auberdine",
+   "englishName": "For Love Eternal",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "ds_anayaboss",
+     "icon": "inv_jewelry_amulet_04",
+     "kind": "collect",
+     "label": "Подвеска Анайи"
+    }
+   ],
+   "k": "ds_anaya",
+   "minLevel": 11,
+   "need": [],
+   "npc": "Кириллиан Белый Коготь",
+   "t": "ds_auberdine"
+  },
+  {
+   "d": "ds_auberdine",
+   "e": "ds_auberdine",
+   "englishName": "Flight to Auberdine",
+   "goals": [],
+   "k": "ds_flight",
+   "minLevel": 10,
+   "need": [
+    "td_bounty"
+   ],
+   "npc": "Весприст",
+   "t": "td_ruttheran"
+  },
+  {
+   "d": "td_ruttheran",
+   "e": "td_ruttheran",
+   "englishName": "Return to Nessa",
+   "goals": [],
+   "k": "ds_nessa",
+   "minLevel": 10,
+   "need": [
+    "ds_flight"
+   ],
+   "npc": "Лайрд",
+   "t": "ds_auberdine"
   }
  ],
  "roads": [
@@ -24597,6 +25478,253 @@
    "td_ruttheran",
    [],
    true
+  ],
+  [
+   "ds_auberdine",
+   "ds_longwash",
+   [
+    [
+     37.6,
+     46.2
+    ]
+   ]
+  ],
+  [
+   "ds_auberdine",
+   "ds_moonstone",
+   [
+    [
+     39.9,
+     45.7
+    ],
+    [
+     41.6,
+     46.4
+    ]
+   ]
+  ],
+  [
+   "ds_auberdine",
+   "ds_furbolgs",
+   [
+    [
+     39.9,
+     45.7
+    ],
+    [
+     40.9,
+     50.9
+    ]
+   ]
+  ],
+  [
+   "ds_longwash",
+   "ds_furbolgs",
+   []
+  ],
+  [
+   "ds_longwash",
+   "ds_tshore",
+   [
+    [
+     35.9,
+     55.2
+    ]
+   ]
+  ],
+  [
+   "ds_furbolgs",
+   "ds_ameth",
+   [
+    [
+     41.1,
+     56.9
+    ]
+   ]
+  ],
+  [
+   "ds_auberdine",
+   "ds_bashal",
+   [
+    [
+     39.9,
+     45.7
+    ],
+    [
+     41.9,
+     41.9
+    ],
+    [
+     42.9,
+     38.2
+    ]
+   ]
+  ],
+  [
+   "ds_auberdine",
+   "ds_mist",
+   [
+    [
+     38.6,
+     38
+    ],
+    [
+     39.8,
+     34.4
+    ]
+   ]
+  ],
+  [
+   "ds_bashal",
+   "ds_cave",
+   [
+    [
+     47.2,
+     37.4
+    ]
+   ]
+  ],
+  [
+   "ds_bashal",
+   "ds_mist",
+   [
+    [
+     43.4,
+     34
+    ]
+   ]
+  ],
+  [
+   "ds_bashal",
+   "ds_river",
+   [
+    [
+     42.9,
+     36.7
+    ],
+    [
+     46.1,
+     32.9
+    ],
+    [
+     46.9,
+     27.7
+    ],
+    [
+     49.9,
+     24.9
+    ]
+   ]
+  ],
+  [
+   "ds_river",
+   "ds_falls",
+   [
+    [
+     52.6,
+     28.6
+    ],
+    [
+     54.2,
+     31
+    ]
+   ]
+  ],
+  [
+   "ds_river",
+   "ds_tower",
+   [
+    [
+     53.4,
+     24.4
+    ],
+    [
+     55.8,
+     24
+    ]
+   ]
+  ],
+  [
+   "ds_tower",
+   "ds_mathystra",
+   [
+    [
+     57.4,
+     23.6
+    ]
+   ]
+  ],
+  [
+   "ds_ameth",
+   "ds_wildbend",
+   [
+    [
+     41.1,
+     59
+    ],
+    [
+     40.3,
+     64.4
+    ],
+    [
+     40.7,
+     70.4
+    ]
+   ]
+  ],
+  [
+   "ds_wildbend",
+   "ds_grove",
+   []
+  ],
+  [
+   "ds_grove",
+   "ds_vale",
+   [
+    [
+     41.4,
+     77.8
+    ]
+   ]
+  ],
+  [
+   "ds_vale",
+   "ds_glaive",
+   [
+    [
+     40.4,
+     84
+    ]
+   ]
+  ],
+  [
+   "ds_vale",
+   "ds_remtravel",
+   [
+    [
+     38,
+     82.4
+    ]
+   ]
+  ],
+  [
+   "ds_glaive",
+   "ds_remtravel",
+   []
+  ],
+  [
+   "ds_vale",
+   "ds_den",
+   [
+    [
+     40.9,
+     86.4
+    ],
+    [
+     42.8,
+     86.4
+    ]
+   ]
   ]
  ],
  "zoneKeys": [
@@ -24613,7 +25741,8 @@
   "stranglethorn",
   "dunmorogh",
   "badlands",
-  "teldrassil"
+  "teldrassil",
+  "darkshore"
  ],
  "zoneOrder": [
   "elwynn",
@@ -24629,7 +25758,8 @@
   "stranglethorn",
   "dunmorogh",
   "badlands",
-  "teldrassil"
+  "teldrassil",
+  "darkshore"
  ],
  "zones": {
   "alterac": {
@@ -24684,6 +25814,24 @@
    "wm": [
     65.6,
     60.5
+   ]
+  },
+  "darkshore": {
+   "box": [
+    8.86,
+    18.21,
+    53.4,
+    17.8
+   ],
+   "entry": "ds_auberdine",
+   "land": "kalimdor",
+   "lv": "10–20",
+   "name": "Темные берега",
+   "short": "Темные берега",
+   "side": "alliance",
+   "wm": [
+    31.29,
+    26.22
    ]
   },
   "dunmorogh": {

@@ -8,7 +8,7 @@ const KEYS = Object.keys(B.rares), HOUR = 3600000, T = 1.798e12;
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('ok ' + name); };
 ok('every enemy of the list: a zone of the game, places inside its map, a respawn time, a fight', () => {
   const zones = new Set(WORLD.zones.map(z => z.key)), listed = Object.values(MAP.zones).flatMap(z => Object.keys(z.enemies));
-  assert.deepEqual([...KEYS].sort(), listed.sort()); assert.equal(KEYS.length, 105); assert.ok(Object.keys(SNAP).length > 0);
+  assert.deepEqual([...KEYS].sort(), listed.sort()); assert.equal(KEYS.length, 114); assert.ok(Object.keys(SNAP).length > 0);
   for (const k of KEYS) {
     const r = B.rares[k], e = B.ENCOUNTERS[k], foe = B.ENEMIES[k];
     assert.ok(zones.has(r.zone), k); assert.ok(r.spots.length && r.spots.every(p => p.length === 2 && p.every(v => v > 0 && v < 100)), k);

@@ -55,7 +55,7 @@ AMBUSH = ROOT / 'src/scripts/script-06/300-ambush-quest-state-xp.js'
 DUNGEON_FIGHTS = ROOT / 'src' / 'scripts' / 'script-05' / '030-enemies-encounters.js'  # the rooms of the dungeons (no quest place): ENCOUNTERS of type dungeon
 OUT = ROOT / 'src' / 'generated' / 'classic-creature-spells.json'
 # Zones whose enemies use their Classic skills (one PR per zone, owner 2026-12-19): every quest zone; the dungeon rooms go with them.
-ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dunmorogh', 'badlands', 'teldrassil']
+ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dunmorogh', 'badlands', 'teldrassil', 'darkshore']
 NOT_CREATURES = {'trainingDummy'}  # the training enemy of the tutorial (scripts/data/classic-creatures.json unmapped)
 
 # creature_spells castTarget and script target_type (ScriptCommands.h ScriptTarget).
@@ -113,7 +113,7 @@ AREA_AURA_PARTY = 35
 # deals mana burned x it (Spell::EffectPowerBurn).
 MULTIPLE_VALUE = {9, 62}
 AURA_TYPES = {53: 'dot', 3: 'dot', 7: 'fear', 8: 'hot', 9: 'atkSpeed', 12: 'stun', 13: 'dmgDone', 14: 'takenFlat', 22: 'armorFlat', 23: 'dot', 26: 'root', 28: 'spellReflect', 29: 'stat',
-              34: 'maxHp', 36: 'stance', 39: 'immune', 42: 'proc', 43: 'proc', 51: 'blockPct', 52: 'critPct', 65: 'castSpeed', 67: 'disarm', 69: 'absorb', 79: 'dealtPct', 87: 'takenPct',
+              34: 'maxHp', 36: 'stance', 39: 'immune', 42: 'proc', 43: 'proc', 51: 'blockPct', 52: 'critPct', 54: 'missPct', 65: 'castSpeed', 67: 'disarm', 69: 'absorb', 79: 'dealtPct', 87: 'takenPct',
               27: 'silence', 6: 'charm', 47: 'parryPct', 60: 'stun', 118: 'healTaken', 137: 'statPct', 99: 'apFlat', 101: 'armorPct', 138: 'atkSpeed'}
 AURA_STEALTH = 16
 # SPELL_EFFECT_PERSISTENT_AREA_AURA: a burning spot on the ground (Flame Spike). Nobody walks in the fight, so its periodic damage stays on
@@ -166,6 +166,9 @@ SCRIPTED = {646: {'source': SMITE_CPP, 'skills': [
     {'spell': 3391, 'event': 'stepTimer', 'target': 'self', 'step': 1, 'init': [4, 4], 'repeat': [6, 16]},
     {'spell': 6436, 'event': 'swap', 'target': 'self', 'open': 6432, 'below': 33, 'step': 2, 'pause': 3 + 4 + 3 + 1},
     {'spell': 6435, 'event': 'stepTimer', 'target': 'victim', 'step': 2, 'init': [5, 5], 'repeat': [6, 15]}]}}
+
+# Server scripts that leave the fight to the ordinary list of spells: the trap of quest 2118 (src/scripts/kalimdor/darkshore/darkshore.cpp of the core).
+LIST_SCRIPTS = {'npc_rabid_thistle_bear'}
 
 
 def sql(socket, query):
@@ -515,7 +518,7 @@ def typed_effects(sid, d, snap):
         if e['effect'] in (6, AREA_AURA_PARTY, EFFECT_PERSISTENT_AREA):  # SPELL_EFFECT_APPLY_AURA; the party aura of a wild creature lands on itself (AREA_AURA_PARTY)
             if e['effect'] == AREA_AURA_PARTY and e['targets'][0] != TARGET_SELF:
                 raise SystemExit(f'spell {sid}: party aura not cast on the caster')
-            if e['aura'] in IGNORED_AURAS:
+            if e['aura'] in IGNORED_AURAS or e['aura'] == 41 and e['misc'] in (5, 6):  # SPELL_AURA_DISPEL_IMMUNITY to stealth and invisibility (Faerie Fire): neither in a fight with enemies
                 continue
             if e['aura'] == 79 and any(y['aura'] == AURA_STEALTH for y in d['effects']):  # Prowl: +N% until the first attack or damage ends the stealth (AuraInterruptFlags)
                 out.append(dict(pts, type='openerPct', secs=secs))
@@ -584,7 +587,7 @@ def typed_effects(sid, d, snap):
                     x['all'] = True
             elif kind == 'spellReflect':  # SPELL_AURA_REFLECT_SPELLS: chance (amount %) to reflect a spell cast at the bearer (Ward of the Eye)
                 x.update(pts)
-            elif kind in ('dmgDone', 'atkSpeed', 'dealtPct', 'takenPct', 'blockPct', 'critPct', 'castSpeed', 'maxHp', 'charm', 'parryPct', 'healTaken'):  # charm: the highest level of the target
+            elif kind in ('dmgDone', 'atkSpeed', 'dealtPct', 'takenPct', 'blockPct', 'critPct', 'castSpeed', 'maxHp', 'charm', 'parryPct', 'missPct', 'healTaken'):  # charm: the highest level of the target
                 if kind == 'healTaken' and e['misc'] & (ALL_SCHOOLS - 1) != ALL_SCHOOLS - 1:
                     raise SystemExit(f'spell {sid}: healing taken of school mask {e["misc"]} (only every school is handled)')
                 x.update(pts)
@@ -681,7 +684,7 @@ def zone_skills(db, creatures, snap, extra=()):
         c = db.get(str(entry))
         if not c:
             raise SystemExit(f'{key}: creature {entry} is not in {DB_SNAPSHOT.relative_to(ROOT)}: refresh it with --db')
-        if c.get('scriptName'):
+        if c.get('scriptName') and c['scriptName'] not in LIST_SCRIPTS:
             out[key] = (entry, scripted_skills(c, entry), None)
             continue
         skills = list_skills(c['list'])

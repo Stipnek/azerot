@@ -22,6 +22,7 @@ MAP_ASSETS = {
     'DUNMOROGH': 'dun-morogh.png',
     'BADLANDS': 'badlands.png',
     'TELDRASSIL': 'teldrassil.png',
+    'DARKSHORE': 'darkshore.png',
 }
 # Generated data literals (scripts/build_talent_window.py, build_spec_sound.py, build_level_sound.py, build_quest_sound.py, build_elite_frame.py write these files).
 DATA_PREFIX = b'__AZEROT_DATA_'

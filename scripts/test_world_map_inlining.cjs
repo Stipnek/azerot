@@ -10,7 +10,7 @@ assert.ok(!source.includes('__AZEROT_CORE_'));
 assert.ok(!source.includes('__AZEROT_WORLD_'));
 new vm.Script('(function(){' + source + '\n})');
 const images = [...source.matchAll(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/g)].map(match => Buffer.from(match[1], 'base64'));
-assert.equal(images.length, 16, 'all fourteen zone maps and the two continents must be embedded as their sharp WebP (scripts/sharpen_zone_maps.py)');
+assert.equal(images.length, 17, 'all fifteen zone maps and the two continents must be embedded as their sharp WebP (scripts/sharpen_zone_maps.py)');
 const files = [
   'elwynn.png',
   'redridge.png',
@@ -26,6 +26,7 @@ const files = [
   'dun-morogh.png',
   'badlands.png',
   'teldrassil.png',
+  'darkshore.png',
   'eastern-kingdoms.png',
   'kalimdor.png'
 ];
