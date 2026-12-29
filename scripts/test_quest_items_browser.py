@@ -11,7 +11,6 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview')); threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY, OUT = 'azeroth-arms-hero-v1', Path('test-results/quest-items'); OUT.mkdir(parents=True, exist_ok=True)
-SEED = "(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false,allQ:true}))}"
 
 def hero(state, have):
     return {'id': 'qi-1', 'name': 'Проверка', 'race': 'human', 'cls': 'mage', 'level': 20, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {'me': 'fire'}, 'items': {'118': 2}, 'gear': {}, 'money': 0,
@@ -22,8 +21,10 @@ with sync_playwright() as p:
     for kind, w, h in (('phone', 412, 915), ('pc', 1600, 900)):
         pg = b.new_context(viewport={'width': w, 'height': h}).new_page(); errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
         pg.goto(URL.replace('256', '4'), wait_until='load', timeout=90000); pg.set_default_timeout(15000)
+        XP = pg.evaluate('()=>Battle.xpAt(20)')
         def enter(state, have):
-            pg.evaluate(SEED, {'k': KEY, 'h': hero(state, have)}); pg.reload(wait_until='load'); pg.evaluate('()=>{Math.random=()=>0.3}')  # below the chance of the candle: every kobold drops one
+            pg.goto(URL.split('/combined')[0] + '/none'); pg.evaluate("(d)=>{const h=d.h;localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false,allQ:true}))}", {'k': KEY, 'h': dict(hero(state, have), hxp={'me': XP})}); pg.goto(URL.replace('256', '4'), wait_until='load');  # seeded on an empty page: the page with a running battle cannot save over it
+            pg.evaluate('()=>{Math.random=()=>0.3}')  # below the chance of the candle: every kobold drops one
             pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
         def bag():
             pg.locator('#bnav [data-tab="hero"]').click(); gear = pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True)

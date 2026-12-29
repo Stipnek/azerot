@@ -490,7 +490,7 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
  [data-fight-win] #battle>.ui-title{cursor:move}[data-fight-win] #stage{--u:max(5.2px,.7cqw);width:100%}
  [data-fight-win] #stage .res{box-sizing:border-box}[data-fight-win] #stage .hud.tr{--ui-btn-side:6px;top:8px;right:8px;gap:3px}[data-fight-win] #stage .hud.tr .btn{min-width:34px;min-height:32px;font-size:13px}[data-fight-win] #stage .hud.tr #pause{min-width:72px}[data-fight-win] #stage .hud.tr #quit{min-width:60px}
  @container (max-width:760px){[data-fight-win] .res-body>.az-loot-receipt{min-height:56px;margin-top:4px}[data-fight-win] .res-body>.az-loot-receipt>h3{display:none}[data-fight-win] .res-body>.res-more:has([open]){min-height:92px}}
- [data-fight-win] .res-body:has(.res-sum[open])>.az-loot-receipt{display:none} /* в маленьком окне место добычи — раскрытой статистике */
+ [data-fight-win] .res-body:has(.res-sum[open])>:not(.res-more){display:none} /* в маленьком окне середина — раскрытой статистике или журналу */
  [data-fight-win] #logbtn{bottom:74px;left:8px;min-width:72px;min-height:32px;font-size:13px}
  [data-fight-win] .bnav{opacity:.45}[data-fight-win] body.navon #w-map #qsheet:not([hidden]){display:none}
  /* экипировка, открытая из добычи и между боями, — такое же окно, как вкладка «Герой», а не на весь экран (владелец 2026-12-28) */
