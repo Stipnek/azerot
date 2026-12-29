@@ -86,7 +86,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 - What a new session must know:
   - Shared parts are the chapter «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» of `src/styles.css`; `scripts/test_ui_parts.cjs` stops a window that brings its own look. Where each part lives: [source-map.md](source-map.md).
   - The dark stone of all windows (`--ui-wall`, `scripts/build_window_stone.py`) is approved by the owner in this tone: do not change it.
-  - The game shows 3x copies of the 1.12 textures: `src/assets/ui/sharp`, `src/assets/talents/sharp`, `src/assets/icons/sharp` (portraits only), made by `scripts/sharpen_ui_textures.py` with the tool of the maps. A new texture, enemy or class icon needs its copy: the build stops without it. Slices of `border-image` are 3x the 1.12 numbers.
+  - The game shows 3x copies of the 1.12 textures: `src/assets/ui/sharp`, `src/assets/talents/sharp`, `src/assets/icons/sharp` (every icon since 2026-12-29; new ones: `--missing`), made by `scripts/sharpen_ui_textures.py` with the tool of the maps. A new texture or icon needs its copy: the build stops without it. Slices of `border-image` are 3x the 1.12 numbers.
   - Creation: race, class, then «Внешность и имя» (gender and five looks); the Horde is shown and answers «в разработке». Test: `scripts/test_hero_creation_browser.py`.
   - Checked by eye in Chromium only, 320 to 1366 wide, upright and on the side. Safari was not available.
 - Owner's decisions not to propose again: no city reputation; no warning before a fight with little health; no hero, party or pet frames in battle; the look of the battle field stays; no emoji; the small boss frame on phones; «Характеристики» window as it is.

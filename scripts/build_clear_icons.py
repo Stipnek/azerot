@@ -1,6 +1,6 @@
 """Icons that stand in a line of text and in the journal, without their black background (owner 2026-12-27: «зачистка иконок типа мечей от фона чёрного»).
 
-src/assets/icons/clear/<name>.png: the picture of src/assets/icons/<name>.jpg unchanged, only the black joined to the edge of the icon is transparent; a pixel at the
+src/assets/icons/clear/<name>.png: the sharp 3x picture of the icon (src/assets/icons/sharp/<name>.webp) unchanged, only the black joined to the edge of the icon is transparent; a pixel at the
 border of the drawing keeps its colour and gets a part of its opacity, so there is no dark rim. Black inside the drawing stays. In slots the icons keep their background, as in Classic.
 Names: SIGNS below and the quest things to gather (GATHER icons of src/quests/zones) that have such a background.
 Run: python3 scripts/build_clear_icons.py (needs Pillow). The build takes them by the name clear_<name> (scripts/icon_assets.py)."""
@@ -20,7 +20,7 @@ def clear(path):
     w, h = im.size
     px = im.load()
     light = [[max(px[x, y]) for x in range(w)] for y in range(h)]
-    todo = [(x, y) for x in range(w) for y in range(h) if (x in (0, w - 1) or y in (0, h - 1)) and (light[y][x] <= DARK or min(x, w - 1 - x) + min(y, h - 1 - y) < 3)]  # the corners of the icon are cut anyway
+    todo = [(x, y) for x in range(w) for y in range(h) if (x in (0, w - 1) or y in (0, h - 1)) and (light[y][x] <= DARK or min(x, w - 1 - x) + min(y, h - 1 - y) < 9)]  # the corners of the icon are cut anyway
     back = set(todo)
     near = lambda x, y: ((x + a, y + b) for a in (-1, 0, 1) for b in (-1, 0, 1) if (a or b) and 0 <= x + a < w and 0 <= y + b < h)
     while todo:
@@ -51,7 +51,7 @@ def main():
     for old in (ICONS / 'clear').glob('*.png'):
         old.unlink()
     for name in sorted(names - SKIP):
-        im, share = clear(ICONS / (name + '.jpg'))
+        im, share = clear(ICONS / 'sharp' / (name + '.webp'))
         if name in SIGNS or share > .08:
             im.save(ICONS / 'clear' / (name + '.png'), optimize=True)
             print(name, f'{share:.0%}')
