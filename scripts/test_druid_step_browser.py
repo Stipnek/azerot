@@ -13,9 +13,9 @@ URL, KEY = 'http://127.0.0.1:%d/combined.html' % srv.server_port, 'azeroth-arms-
 OUT = Path('test-results/druid-step'); OUT.mkdir(parents=True, exist_ok=True)
 hero = {'id': 'ds-1', 'name': 'Роща', 'race': 'nelf', 'cls': 'druid', 'level': 14, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {'me': 'balance', 'druid': 'balance'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {},
         'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
-# the training fight becomes two gnolls, the same every run; every 50 ms: who is rooted and how far each figure stands from its place
+# the training fight becomes two gnolls, the same every run, with light blows (the hero wears nothing: against full ones he would turn into a bear, druidRisk); every 50 ms: who is rooted and how far each figure stands from its place
 WATCH = """()=>{Battle.ENCOUNTERS.__two={name:'Двое',place:'Элвинн',type:'solo',size:1,level:14,enemies:['riverpawRunt','riverpawRunt']};const make=Battle.createBattle;
-  Battle.createBattle=function(a){const o=Object.assign({},a,{seed:SEED,encounter:'__two'});delete o.test;return window.__st=make.call(this,o)};window.__rows=[];
+  Battle.createBattle=function(a){const o=Object.assign({},a,{seed:SEED,encounter:'__two'});delete o.test;const st=window.__st=make.call(this,o);st.enemies.forEach(e=>{e.atk*=.3});return st};window.__rows=[];
   setInterval(()=>{const s=window.__st;if(!s)return;const c=e=>{const t=document.getElementById('t-'+e.id);if(!t)return null;const r=t.querySelector('.tc').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},me=c(s.heroes[0]);
     __rows.push({run:!!(s.heroes[0].running&&s.heroes[0].runStep),t:performance.now(),foes:s.enemies.map(e=>({hp:e.hp,root:e.effects.some(f=>f.kind==='root'),left:e.approach>0,at:(document.getElementById('t-'+e.id)||{dataset:{}}).dataset.approach||'0,0',d:me&&c(e)?Math.hypot(c(e)[0]-me[0],c(e)[1]-me[1]):0}))})},50)}"""
 try:

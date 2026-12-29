@@ -171,4 +171,8 @@ ok('weapon talents read the kind of the weapon: Sword and Mace Specialization pr
   const extra = k => { const st = mk(k), h = st.heroes[0], e = st.enemies[0]; let c = 0; tank(st); unhide(h); h.wt = { swordspec: 5, macespec: 5 }; for (let i = 0; i < 60; i++) { h.hp = h.maxHp; e.hp = e.maxHp; const ev = turn(st, h); c += ev.filter(x => x.fx === 'Специализация на владении мечами').length + (e.effects.some(f => f.name === 'Оглушение дробящим оружием') ? 1 : 0); e.effects = []; } return c; };
   assert.ok(extra('sword') > 0, 'sword'); assert.ok(extra('mace') > 0, 'mace'); assert.equal(extra('dagger'), 0, 'dagger: neither');
 });
+ok('Evasion: three attackers — at once, two — below 70% health', () => {
+  const at = (foes, share) => { const st = battle([rogue(24)], 1, Array(foes).fill('riverpawRunt')), h = st.heroes[0]; unhide(h); tank(st); h.cp = 0; const ev = turn(st, h, () => { h.hp = Math.round(h.maxHp * share); st.enemies.forEach(e => { e.aggro = h.id; e.effects = []; }); }); return used(ev).includes('evasion'); };
+  assert.ok(at(3, 1), 'three'); assert.ok(!at(2, 1), 'two, healthy'); assert.ok(at(2, 0.6), 'two, hurt'); assert.ok(!at(1, 0.6), 'one');
+});
 console.log(n + ' rogue 1.12 checks passed');

@@ -77,10 +77,26 @@ console.log('Last Stand once per dungeon run ok');
   B.setTestCap(0);
 }
 console.log('Toughness, Dual Wield Specialization and the main strike ok');
+{ // Death Wish does not wait for the rage of Bloodthirst
+  B.ENCOUNTERS.__dw = { name: 'dw', place: 'dw', type: 'solo', size: 1, level: 44, enemies: ['al_sentry', 'al_sentry'] };
+  const st = B.createBattle({ encounter: '__dw', level: 44, main: 'warrior', seed: 5, party: [{ cls: 'warrior', spec: 'fury', level: 44, main: true, outfit: 1, talents: plain(F.line(44)) }] }), h = st.heroes[0]; st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; e.atk = 0.01; });
+  let wish = false; for (let i = 0; i < 20 / B.TURN_SEC && !wish; i++) { h.hp = h.maxHp; h.rage = 15; h.cd.bloodrage = 99; wish = B.step(st).some(e => e.t === 'skill' && e.skill === 'deathwish'); }
+  assert.ok(h.skills.includes('bloodthirst') && wish, 'Death Wish at 15 rage');
+}
+console.log('Death Wish ok');
+{ // Classic party rotation of Fury: Bloodthirst and Whirlwind on one target, no Rend; alone Rend stays and Whirlwind waits for a second enemy
+  B.ENCOUNTERS.__fp = { name: 'fp', place: 'fp', type: 'solo', size: 1, level: 44, enemies: ['al_sentry'] };
+  const run = mates => { const st = B.createBattle({ encounter: '__fp', level: 44, main: 'warrior', seed: 5, party: [{ cls: 'warrior', spec: 'fury', level: 44, main: true, outfit: 1, talents: plain(F.line(44)) }].concat(mates) }), h = st.heroes[0], seen = {}; st.heroes.concat(st.enemies).forEach(x => { x.hp = x.maxHp = 1e6; });
+    for (let i = 0; (st.sec || 0) < 60 && i < 5000; i++) { h.rage = 60; B.step(st).forEach(e => { if (e.t === 'skill' && e.src === h.id) seen[e.skill] = (seen[e.skill] || 0) + 1; }); } return seen; };
+  const party = run([{ cls: 'warrior', spec: 'prot', level: 44, outfit: 1 }]), alone = run([]);
+  assert.ok(party.whirlwind > 2 && party.bloodthirst > 2 && !party.rend, JSON.stringify(party)); assert.ok(!alone.whirlwind && alone.rend > 0, JSON.stringify(alone));
+}
+console.log('Fury party rotation ok');
 { // Piercing Howl: an enemy running to a ranged ally comes a turn later
   B.ENCOUNTERS.__ph = { name: 'ph', place: 'ph', type: 'group', size: 3, level: 30, enemies: ['starvingDireWolf', 'starvingDireWolf', 'starvingDireWolf'] };
   let casts = 0; const F30 = plain(F.line(30)); assert.equal(F30.piercinghowl, 1);
   for (let s = 0; s < 100; s++) { const st = B.createBattle({ encounter: '__ph', level: 30, main: 'warrior', seed: s * 7919 + 13, party: [{ cls: 'warrior', spec: 'fury', level: 30, main: true, outfit: 1, talents: F30 }, { cls: 'mage', spec: 'frost', level: 30, outfit: 1 }] });
+    st.heroes[0].cd.retaliation = 999; /* three attackers: Retaliation comes first and takes the turn of the howl */
     let g = 0; while (!st.over && g++ < 800 / B.TURN_SEC) { B.step(st); if (st.events.some(e => e.t === 'skill' && e.skill === 'piercinghowl')) { casts++; assert.ok(st.enemies.filter(e => e.hp > 0).every(e => e.effects.some(f => f.kind === 'slow' && f.slowPct === 50) || st.events.some(x => x.t === 'dmg' && x.tgt === e.id && x.miss)), 'slowed, or the shout missed'); } st.events.length = 0; } }
   assert.ok(casts > 0, 'Piercing Howl used: ' + casts);
 }
