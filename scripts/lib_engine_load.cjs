@@ -50,7 +50,8 @@ function engineSource(sourcePath) {
 }
 module.exports = function loadEngine(sourcePath) {
   const m = { exports: {} };
-  vm.runInNewContext(engineSource(sourcePath), { module: m, console, Math, JSON, Object, Array, Number, String, Set, Map, Date });
+  /* As a function of this context, not runInNewContext: there every Math or Object of the engine goes through the sandbox, and the battles take a third longer. */
+  vm.runInThisContext('(function (module) {' + engineSource(sourcePath) + '\n})', { filename: 'engine.js' })(m);
   return m.exports;
 };
 module.exports.source = engineSource;

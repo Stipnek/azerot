@@ -52,10 +52,12 @@ path filters. This does not prevent a separately requested manual run.
 
 ### Source build and packaging
 
-The workflow runs source-edit checks, Node regression tests, the coin
-asset test, the base game build, and selected browser checks. It creates
+The workflow runs source-edit checks, the coin asset test, the base game
+build and selected browser checks. The Node tests run beside it in the job
+`node-tests` (two machines), and deploy waits for them too. It creates
 the combined entry-and-hero candidate with
-`scripts/build_combined_preview.py`.
+`scripts/build_combined_preview.py`. Every workflow installs the browser
+with `.github/actions/chromium`.
 
 The release payload is `preview/combined.html`, not the repository-root
 `game-1.txt` and `game-2.txt` concatenated directly by the packaging step.

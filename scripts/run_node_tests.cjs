@@ -1,11 +1,11 @@
 'use strict';
 // Every scripts/test_*.cjs, several at once (they do not depend on each other); the output of a test is printed whole when it ends. Exit 1 when any fails.
-// node scripts/run_node_tests.cjs [part of a name]
+// node scripts/run_node_tests.cjs [part of a name | --without part of a name]
 const { spawn } = require('node:child_process'), fs = require('node:fs'), path = require('node:path'), os = require('node:os');
-const LONG = 'test_class_rules.cjs', only = process.argv[2] || ''; // the longest one starts first
-const queue = fs.readdirSync(__dirname).filter(f => /^test_.*\.cjs$/.test(f) && f.includes(only)).sort((a, b) => (b === LONG) - (a === LONG) || (a < b ? -1 : 1));
+const LONG = 'test_class_rules.cjs', without = process.argv[2] === '--without', only = process.argv[without ? 3 : 2] || ''; // the longest one starts first
+const queue = fs.readdirSync(__dirname).filter(f => /^test_.*\.cjs$/.test(f) && f.includes(only) !== without).sort((a, b) => (b === LONG) - (a === LONG) || (a < b ? -1 : 1));
 const total = queue.length, failed = [], start = Date.now();
-if (!total) { console.error('No tests match ' + only); process.exit(1); }
+if (!total || without && !only) { console.error('No tests match ' + only); process.exit(1); }
 function next() {
   const f = queue.shift(); if (!f) return Promise.resolve();
   return new Promise(done => {

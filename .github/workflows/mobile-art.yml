@@ -2,9 +2,13 @@ name: Mobile portrait artwork layout
 on:
   pull_request:
     branches: ['main']
-    paths: ['src/**', 'scripts/**', '.github/workflows/mobile-art.yml']
+    paths: ['src/**', 'scripts/**', '.github/workflows/mobile-art.yml', '.github/actions/**']
 permissions:
   contents: read
+env:
+  # A download of the code that stands still for 30 seconds is cut off; actions/checkout then tries again (it once hung for 18 minutes).
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '30'
 jobs:
   portrait:
     runs-on: ubuntu-24.04
@@ -17,8 +21,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 scripts/build_game.py
-      - run: python -m pip install playwright==1.56.0
-      - run: python -m playwright install --with-deps chromium
+      - uses: ./.github/actions/chromium
       - run: python3 scripts/test_mobile_art.py
       - uses: actions/upload-artifact@v4
         if: always()

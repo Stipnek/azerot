@@ -1,10 +1,14 @@
 name: Hero layout regression
 on:
   pull_request:
-    paths: ['src/**', 'scripts/**', '.github/workflows/hero-layout.yml']
+    paths: ['src/**', 'scripts/**', '.github/workflows/hero-layout.yml', '.github/actions/**']
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  # A download of the code that stands still for 30 seconds is cut off; actions/checkout then tries again (it once hung for 18 minutes).
+  GIT_HTTP_LOW_SPEED_LIMIT: '1000'
+  GIT_HTTP_LOW_SPEED_TIME: '30'
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -26,11 +30,11 @@ jobs:
           - part: 5
             tests: test_party_of_three_browser test_battle_calm_browser test_deadmines_browser test_druid_step_browser test_hero_card_browser test_class_choices_browser test_enemy_icons_browser
           - part: 6
-            tests: test_live_battle_browser test_hero_layout test_loot_wear_browser test_consumable_slots_browser test_hero_stats_browser test_battle_summary_browser test_skill_sounds_play_browser test_skill_bar_unusable_browser
+            tests: test_live_battle_browser test_hero_layout test_loot_wear_browser test_consumable_slots_browser test_hero_stats_browser test_battle_summary_browser test_skill_sounds_play_browser test_skill_bar_unusable_browser test_battle_smooth_browser
           - part: 7
             tests: test_auto_quest_browser test_skill_icons_browser test_recovery_browser test_mail_browser test_rest_browser test_outside_skills_browser test_talent_activate_browser test_spell_fx_soft_browser
           - part: 8
-            tests: test_town_services_browser test_rare_enemies_browser test_summon_browser test_rogue_travel_browser test_spec_switch_browser test_battle_numbers_browser test_world_loot_browser test_fight_charges_browser
+            tests: test_town_services_browser test_rare_enemies_browser test_summon_browser test_rogue_travel_browser test_spec_switch_browser test_battle_numbers_browser test_world_loot_browser test_fight_charges_browser test_quest_group_foes_browser
           - part: 9
             tests: test_desktop_layout_browser test_sea_and_portal_browser test_dungeon_death_browser test_rogue_behind_browser test_polygon_targets_browser test_level_notify_browser test_redraw_browser test_warlock_sacrifice_browser
     name: test (${{ matrix.part }})
@@ -46,9 +50,7 @@ jobs:
           node-version: '22'
       - run: python3 scripts/check_source_edits.py
       - run: python3 scripts/build_combined_preview.py
-      - run: python -m pip install playwright==1.56.0
-      # Without --with-deps: the runner has Chrome and its libraries, and apt took 11 minutes once (2026-12-29).
-      - run: python -m playwright install chromium
+      - uses: ./.github/actions/chromium
       - name: Browser tests (${{ matrix.part }})
         run: |
           mkdir -p logs
