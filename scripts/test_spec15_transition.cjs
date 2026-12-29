@@ -39,7 +39,7 @@ const sandbox = {SUMMON:require('./lib_engine_load.cjs').core('summon'),B,S,LIMI
   beastOpen:()=>true,battleParty:()=>S.party,esc:x=>String(x),
   localStorage:{getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,String(v))}
 };
-const context = vm.createContext(sandbox);vm.runInContext(code,context);
+const context = vm.createContext(sandbox);vm.runInContext("let gearTrialSpec='';"+code,context);
 const call = expr => vm.runInContext(expr,context);
 assert.deepEqual(plain(call("cleanInventory({57001:'3',999:8})")),{'57001':3},'real inventory normalization, not a stub');
 function character(level,spec) {

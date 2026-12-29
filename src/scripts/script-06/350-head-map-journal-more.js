@@ -171,8 +171,14 @@
   function renderMore() { azMountZoneReset();
     $('lv-val').textContent = S.level;
     $('chk-allq').checked = S.allQ; $('chk-allspecs').checked = !!S.allSpecs; $('chk-amb').checked = !!S.ambTest; $('chk-comp').checked = S.compAll !== false; $('chk-test').checked = S.testClear; $('chk-snd').checked = S.sound !== false; $('chk-hardcore').checked = !!S.hardcore;
-    const c = S.hero;
+    gearRoleRender();
     renderHead();
+  }
+  /* «Подбирать вещи для» (владелец 2026-12-29): роль, под которую считаются стрелки (gearRole, 020). */
+  function gearRoleRender() {
+    const box = $('gear-role'), roles = gearRoles(), icon = function (k) { return prepIcon(specIcon(k, 32)); }; box.hidden = roles.length < 2; if (box.hidden) { box.innerHTML = ''; return; }
+    const own = prepOf('me').gear, on = roles.indexOf(own) === -1 ? 'now' : own; specSelectorStyle();
+    box.innerHTML = choicePanel('me', 'gear', 'Подбирать вещи для', [{ id: 'now', name: 'Как сейчас', icon: icon(specKey('me')), open: true }].concat(roles.map(function (k) { return { id: k, name: gearRoleName(k), icon: icon(k), open: true }; })), on, 'Стрелки на вещах', 3);
   }
   $('bnav').addEventListener('click', function (ev) { if (S.walk || S.amb) return; const b = ev.target.closest('[data-tab]'); if (b) showWorld(b.dataset.tab === S.tab ? 'map' : b.dataset.tab); /* второе нажатие закрывает (владелец 2026-12-28) */ });
   $('world').addEventListener('click', function (ev) {

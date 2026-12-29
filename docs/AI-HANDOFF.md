@@ -4,6 +4,9 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## State (2026-12-28)
 
+- **The role to collect for and three roads of Redridge, 2026-12-29** (branch `claude/happy-ramanujan-w8sfs6`, no PR yet, waits for the owner).
+  - «Ещё» → «Подбирать вещи для»: `hero.prep.me.gear` (no new save field), `gearRole`, `gearRoles`, `gearBeaten` (`script-06/020`), `gearRoleRender` (350). While things are compared `specKey('me')` answers `gearTrialSpec`. Arrows and the filter of the merchant follow the role; «Надеть» and the advice after a lost fight follow the present specialization; junk useful to either stays. For another role a thing worse than what lies in the bag is «down». Tests: `test_gear_role.cjs`, `test_gear_role_browser.py`.
+  - Roads corners–herb, bridge–herb (open shore on the map, no road drawn) and keep–rr_highway (the bridge and the dotted path of the Classic map); checked in `test_best_way.cjs`.
 - **Sound channels, no pauses, class quests, colours of the map marks, 2026-12-29** (branch `claude/brave-maxwell-31brw6`, one PR with the six items below; the owner: «Вольешь после чистки»).
   - `script-03` has two channels, `music` and `ambient`: one track is `live`, `join` starts the next one (or the same in a second element) `JOIN` seconds before its audible end, `PLACE.edges` from `scripts/data/sound-edges.json`. After new music or ambience run `scripts/build_track_edges.py`; `test_battle_sound_tables.cjs` fails without it.
   - Settings `ambienceEnabled`, `ambience`, `background` in `azeroth-ab-audio-v2`; `AzerothAudio.heard()` says whether sound may play now, `flight(on)` makes the music quieter in the air.

@@ -316,7 +316,7 @@
     const order = function (x, y) { return VENDOR_SLOTS.indexOf(x.slot) - VENDOR_SLOTS.indexOf(y.slot) || power(y) - power(x) || x.id - y.id; };
     return now.sort(order).concat(later.sort(function (x, y) { return x.requiredLevel - y.requiredLevel || order(x, y); }));
   }
-  function vendorBetter(hero, item) { return !!item.slot && gearBetterKeys(hero, item).length > 0; }
+  function vendorBetter(hero, item) { return !!item.slot && gearBetterKeys(hero, item).length > 0 && !gearBeaten(hero, item); }
   /* Витрина после отбора: то, что лучше надетого, — первым, остальное в прежнем порядке. */
   function vendorPicked(hero, goods) {
     const level = hLevel('me'), f = vendorFilter;
@@ -354,7 +354,8 @@
     if (item.requiredLevel) out.push('<span' + (item.requiredLevel > lv ? ' class="r"' : '') + '>Требуется уровень ' + item.requiredLevel + '</span>');
     if (!canEquipQuestGear(hero, item)) out.push('<span class="r">Не для вашего класса</span>');
     }
-    if (row.mark) out.push(row.mark === 'up' ? '<span class="g">Лучше надетого</span>' : row.mark === 'even' ? '<span class="cmp">≈ Примерно как надетое</span>' : '<span class="r">Хуже надетого</span>');
+    const role = gearRole(), as = role ? ' · ' + esc(gearRoleName(role)) : '';
+    if (row.mark) out.push(row.mark === 'up' ? '<span class="g">Лучше надетого' + as + '</span>' : row.mark === 'even' ? '<span class="cmp">≈ Примерно как надетое' + as + '</span>' : '<span class="r">' + (gearBetterKeys(hero, item).length ? 'Хуже, чем есть в сумке' : 'Хуже надетого') + as + '</span>');
     if (row.act === 'buy' && (bare || worn && worn.id !== item.id)) {
       const diff = gearDiff(item, worn || {}).map(function (d) { return '<span class="' + (d.up ? 'g' : 'r') + '">' + esc(d.label + ' ' + d.value) + '</span>'; }).join('');
       out.push('<span class="cmp">' + (bare ? 'Сейчас ячейка пуста:' : 'Вместо «' + esc(worn.name) + '»:') + '</span>' + (diff || '<span>без разницы</span>'));
@@ -489,7 +490,7 @@
     const frame=next.querySelector('.az-mf');
     frame.style.backgroundImage='url('+F.mfTL+'),url('+F.mfTR+'),url('+F.mfBL+'),url('+F.mfBR+')';
     const close=gearButton('',()=>vendorDialog.close());close.className='az-mf-close';close.setAttribute('aria-label','Закрыть');close.style.backgroundImage='url('+F.close+')';frame.append(close);
-    frame.querySelector('.az-mf-status').textContent=message||'';
+    frame.querySelector('.az-mf-status').textContent=message||(gearRole()?'Стрелки: '+gearRoleName(gearRole()):'');
     frame.querySelector('.az-mf-left').textContent='Камни призыва: '+(tavOf()?.st||0);
     frame.querySelector('.az-mf-money').innerHTML=moneyHtml(S.money);
     const tabs=frame.querySelector('.az-mf-tabs'); /* высота вкладки 32, но рамка текстуры кончается выше: внутри неактивной 2–23,7, активной 0–25,7 — поля .az-mf-tab ставят надпись посередине, у активной на 1 ниже */
