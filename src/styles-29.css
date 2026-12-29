@@ -8,7 +8,7 @@
 .az-review small{color:var(--muted);font-size:.82rem;line-height:1.3}
 .az-review .az-eyebrow{font-size:.72rem;font-weight:850;letter-spacing:.12em;color:var(--ui-gold);margin-bottom:.22rem}
 .az-review .az-chip{color:var(--muted);font-size:.79rem;font-weight:700}
-#az-services-toggle .i{color:#f2ca83;font-weight:800}
+#az-services-toggle .i{font-weight:800}
 #az-services-menu.az-review{position:fixed;inset:auto auto var(--svc-bottom,76px) max(8px,min(var(--svc-left,8px),100vw - 352px));margin:0;width:min(344px,calc(100vw - 16px));max-width:none;max-height:min(64dvh,calc(100dvh - var(--svc-bottom,76px) - 8px));overflow:auto;padding:0}
 #az-services-menu>header{padding:4px 6px 6px}
 .az-svc-list{display:grid;gap:.42rem;padding:.6rem}
@@ -267,7 +267,7 @@ li.az-card-cd .az-card-ei>:first-child{filter:grayscale(.8) brightness(.6)}
 /* owner 2026-12-05 (пулл): кнопка «Пулл» горит, когда можно подтянуть врага; выключенная — тусклая */
 /* 9-я ячейка справа на панели умений (владелец 2026-12-05); выключенная — затемнена, как недоступное умение */
 #skillbar .ab.pullc{cursor:pointer;margin-left:6px}
-@media (orientation: portrait){#skillbar .abrow.has-pull{gap:calc(.48 * var(--u))}#skillbar .abrow.has-pull .ab{width:calc(3.9 * var(--u));height:calc(3.9 * var(--u));font-size:calc(2.1 * var(--u));border-width:calc(.24 * var(--u))}#skillbar .abrow.has-pull .wico{width:calc(3.62 * var(--u));height:calc(3.62 * var(--u))}}
+@media (orientation: portrait){#skillbar .abrow.has-pull{gap:calc(.48 * var(--u))}#skillbar .abrow.has-pull .ab{width:calc(3.9 * var(--u));height:calc(3.9 * var(--u));font-size:calc(2.1 * var(--u));border-width:calc(.24 * var(--u))}}
 #skillbar .ab.pullc.unusable{cursor:default}
 
 /* Полоса босса = рамка цели элиты WoW Classic (владелец 2026-12-05: «хп бар как в вов»). Координаты — доли текстуры 256×128. */
