@@ -296,7 +296,8 @@
     }
     if (sk('multishot') && !(foes.length >= 2 && shackleUp(st))) { use(st, h, 'multishot'); [t].concat(foes.filter(function (e) { return e !== t && !heldOff(e); })).slice(0, 3).forEach(function (e) { shot('multishot', e); }); return; }
     if (sk('aimed') && (t.boss || pct(t) > 0.3)) { use(st, h, 'aimed'); shot('aimed', t); return; }
-    if (sk('arcshot')) { use(st, h, 'arcshot'); shot('arcshot', t, 1.2, { type: 'magic' }); if (T.imparcane) cdCut(h, 'arcshot', 0.2 * T.imparcane); return; }
+    /* В отряде с Прицельным выстрелом Чародейский не нужен (ротация Classic: автовыстрел, Прицельный, Залп, Укус змеи) — мана идёт на них. */
+    if (sk('arcshot') && !(has('aimed') && alive(st.heroes).some(function (x) { return x !== h && !x.pet && !x.dummy; }))) { use(st, h, 'arcshot'); shot('arcshot', t, 1.2, { type: 'magic' }); if (T.imparcane) cdCut(h, 'arcshot', 0.2 * T.imparcane); return; }
   }
   /* Узы духа (талант, Classic): пока питомец жив, он и охотник раз в 10 с восстанавливают 1% здоровья за ранг. Зовёт startTurn (120). */
   function hunterSpiritBond(st, u) {

@@ -229,7 +229,7 @@
       whites(); return;
     }
     /* Свои беды. */
-    const danger = attackers.length && pct(h) < (attackers.length > 1 ? 0.7 : 0.5);
+    const danger = attackers.length > 2 || (attackers.length && pct(h) < (attackers.length > 1 ? 0.7 : 0.5));
     if (danger && attackers.some(function (e) { return !enemyCaster(e) || hasEff(e, 'silence'); }) && sk('evasion') && !hasEff(h, 'dodge')) { go('evasion'); self('evasion', { kind: 'dodge', amt: R('evasion').dodge / 100, sec: R('evasion').secs }); return; }
     if (others.length && attackers.length && pct(h) < 0.5 && sk('vanish')) { /* в отряде: угроза сброшена, следующий удар — снова из незаметности; один — нет: бой кончился бы */
       go('vanish'); h.effects = h.effects.filter(function (f) { return f.kind !== 'root' && f.kind !== 'slow'; });

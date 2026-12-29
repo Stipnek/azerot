@@ -64,7 +64,7 @@ function probe({ party, L, enemies, n = 20, hpMul = 1, atkMul = 1, subject = 0, 
           if (x.t === 'auto' && x.src === h.id) { agg.autos++; last = '__auto';
             // A staff swing with mana to spare; a healer's free heal is also an 'auto' event and is not a swing, and a healer that had
             // nothing to heal and no damage spell (Restoration before 23) may swing.
-            if (!agg.autoRanged && x.name === agg.autoName && h.role !== 'heal' && h.maxMana > 0 && h.mana / h.maxMana > 0.2 && isCaster(h)) agg.autoMeleeWithMana++; }
+            if (!agg.autoRanged && !h.beast && x.name === agg.autoName && h.role !== 'heal' && h.maxMana > 0 && h.mana / h.maxMana > 0.2 && isCaster(h)) agg.autoMeleeWithMana++; }
           if (x.t === 'dmg' && x.src === h.id && last && !x.dot) agg.dmgBySkill[last] = (agg.dmgBySkill[last] || 0) + x.amt;
           if (x.t === 'eskill' && x.id === 'approach') agg.approach++;
           if (x.t === 'eskill' && x.id === 'stun') { agg.stunSkips++; for (const w of held[x.src] || []) w.skips++; }

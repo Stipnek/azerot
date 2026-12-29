@@ -67,17 +67,40 @@
      играет его роль. Порога здоровья нет, только гибель. Умения — тренера Classic его уровня, таланты и вещи остаются своими, поэтому в чужой
      роли он слабее. Облик медведя стоит маны и времени, выход из облика — нет (Classic). */
   const DRUID_BACKUP = Object.freeze({ tank: FERAL_CLASSIC.bearLevel, heal: 1 });
+  function druidLearn(h, beast) { DRUID_TRAINER.forEach(function (r) { const own = FERAL_CLASSIC.bear.indexOf(r[0]) !== -1; if (r[1] <= h.level && h.skills.indexOf(r[0]) === -1 && (beast ? own : !own && FERAL_CLASSIC.cat.indexOf(r[0]) === -1)) h.skills.push(r[0]); }); }
+  /* До конца боя — медведь, из любого спека; нет маны на облик или идёт каст — ложь, ждёт. */
+  function druidToBear(st, h) {
+    const form = druidFormSkill('bear', h.level); if (h.mana < druidManaCost(h, form) || castElse(h, form)) return false; /* начатый каст сначала кончается */
+    druidLearn(h, true); if (h.form) druidFormOff(st, h);
+    h.beast = 'bear'; h.role = 'tank'; h.cp = h.maxCp = 0; h.wantEnergy = 0; use(st, h, form); beastFormOn(st, h, form); emit(st, { t: 'buff', tgt: h.id }); return true;
+  }
+  /* Один и враги не по силам (владелец 2026-12-28: «чтобы он сам понимал по ситуации»): уходит в медведя — броня вещей +180% и здоровье облика.
+     Кошка — от двух врагов, заклинатель и лекарь — от трёх; при меньшем числе решает риск (элита, сильные удары, слабые вещи, мало здоровья). Первый удар
+     кошки из Крадущегося зверя остаётся. risk — порог по замеру (docs/evidence/class-tactics-2026-12-28): ниже побеждает и свой облик, выше — медведь. */
+  const DRUID_CROWD = Object.freeze({ cat: 2, caster: 3, risk: 1.2, catRisk: 1.5, rooted: 0.5 });
+  /* Риск: сколько нынешних запасов здоровья друид потеряет, пока убьёт всех по одному, слабых первыми (удары врагов — enemyHitGuess, 150; свой урон — лучшее
+     заклинание). Заклинателю ещё два поправочных: второго врага половину боя держат корни (rooted), а здоровье врагов против урона, на который хватит маны, — во
+     сколько раз бой длиннее или короче. */
+  function druidRisk(st, h, foes) {
+    const best = ['wrath', 'starfire'].filter(function (s) { return h.skills.indexOf(s) !== -1; }).map(function (s) { const r = druidSpellRate(h, s); return { rate: r, pool: h.mana / Math.max(1, druidManaCost(h, s)) * r * Math.max(1.5, castSeconds(h, s)) }; });
+    const top = function (k) { return Math.max.apply(null, [1].concat(best.map(function (b) { return b[k]; }))); }, held = !h.beast && h.skills.indexOf('entangle') !== -1 ? DRUID_CROWD.rooted : 1;
+    let hp = 0, hurt = 0;
+    foes.slice().sort(function (a, b) { return a.hp - b.hp; }).forEach(function (e, i) { hp += e.hp; hurt += enemyHitGuess(st, e, h) / CLASSIC.TURN_SECONDS * (i ? held : 1) * hp / top('rate'); });
+    return hurt / Math.max(1, h.hp) * (h.beast ? 1 : hp / top('pool'));
+  }
+  function druidCrowdBear(st, h) {
+    if (h.beast === 'bear' || h.level < FERAL_CLASSIC.bearLevel || h.neutralTraining || heroHidden(h) || st.heroes.some(function (x) { return x !== h && !x.pet && !x.dummy; })) return false;
+    const foes = alive(st.enemies); if (!foes.some(function (e) { return e.aggro === h.id; })) return false;
+    const crowd = foes.length >= (h.beast ? DRUID_CROWD.cat : DRUID_CROWD.caster);
+    if (!crowd && !(druidRisk(st, h, foes) > (h.beast ? DRUID_CROWD.catRisk : DRUID_CROWD.risk)) || !druidToBear(st, h)) return false;
+    log(st, h.name + ' уходит в облик медведя: ' + (crowd ? 'врагов ' + foes.length : 'бьют слишком сильно'), 'skill'); return true;
+  }
   function druidBackup(st, h) {
     const want = h.prep && h.prep.backup; if (!DRUID_BACKUP[want] || h.role === want || h.level < DRUID_BACKUP[want] || h.neutralTraining) return false;
     const peers = st.heroes.filter(function (x) { return x !== h && !x.pet && !x.dummy && x.role === want; });
     if (!peers.length || alive(peers).length) return false;
-    const learn = function (beast) { DRUID_TRAINER.forEach(function (r) { const own = FERAL_CLASSIC.bear.indexOf(r[0]) !== -1; if (r[1] <= h.level && h.skills.indexOf(r[0]) === -1 && (beast ? own : !own && FERAL_CLASSIC.cat.indexOf(r[0]) === -1)) h.skills.push(r[0]); }); };
-    if (want === 'tank') {
-      const form = druidFormSkill('bear', h.level), had = h.skills.slice(); learn(true);
-      if (h.mana < druidManaCost(h, form)) { h.skills = had; return false; } /* нет маны на облик — ждёт */
-      if (h.form) druidFormOff(st, h);
-      h.beast = 'bear'; h.role = 'tank'; h.cp = h.maxCp = 0; h.wantEnergy = 0; use(st, h, form); beastFormOn(st, h, form); emit(st, { t: 'buff', tgt: h.id });
-    } else { if (h.form) druidFormOff(st, h); h.beast = null; h.role = 'heal'; h.cp = h.maxCp = 0; h.wantEnergy = 0; learn(false); }
+    if (want === 'tank') { if (!druidToBear(st, h)) return false; }
+    else { if (h.form) druidFormOff(st, h); h.beast = null; h.role = 'heal'; h.cp = h.maxCp = 0; h.wantEnergy = 0; druidLearn(h, false); }
     log(st, h.name + ' подхватывает роль: ' + (want === 'tank' ? 'танк' : 'лекарь') + ' (погиб ' + peers[0].name + ')', 'skill');
     return want === 'tank';
   }

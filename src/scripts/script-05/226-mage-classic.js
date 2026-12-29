@@ -311,20 +311,22 @@
     /* Враг вплотную (не босс, ничем не удержан): Кольцо льда — все враги рядом скованы (корни 160); Кольцо не помогло — Конус холода или
        Взрывная волна (замедление), по замедленным — Скачок (враги снова бегут 20 ярдов, замедленные — дольше). Холодная хватка — Кольцо снова. */
     if (close.length) {
-      if (sk('frostnova') && !shackleUp(st)) {
+      if (sk('frostnova')) {
         const r = R('frostnova'); go('frostnova');
         nearMe.forEach(function (e) { hit('frostnova', e, P.frostnova.d); if (!e.boss && hitOk) { freeze(e, r.secs, SKILLS.frostnova.name, SKILLS.frostnova.icon, true); e.near = h.id; } }); /* «Damage caused may interrupt the effect» (Classic 122): прямой урон снимает, тики — нет (владелец 2026-12-18) */ /* скованный у мага — маг отходит, глобальная перезарядка идёт на бегу (distanceTurn, 160) */
         log(st, h.name + ': «' + SKILLS.frostnova.name + '» сковывает врагов', 'skill');
         return;
       }
       if (has('frostnova') && h.cd.frostnova && T.coldsnap && sk('coldsnap')) { go('coldsnap'); MAGE_CLASSIC.frost.forEach(function (s) { if (s !== 'iceblock') h.cd[s] = 0; }); emit(st, { t: 'buff', tgt: h.id }); return; }
-      const sl = !shackleUp(st) && close.some(function (e) { return !heldByHeroes(e); }) && (sk('cone') ? 'cone' : sk('blastwave') ? 'blastwave' : null);
+      const sl = close.some(function (e) { return !heldByHeroes(e); }) && (sk('cone') ? 'cone' : sk('blastwave') ? 'blastwave' : null);
       if (sl) { const r = R(sl); go(sl); nearMe.forEach(function (e) { hit(sl, e, P[sl].d); if (hitOk && !e.boss) { chill(e, sl, r.slow, r.secs); e.near = h.id; } }); return; }
       if (sk('blink')) { go('blink'); close.forEach(function (x) { x.near = null; x.walked = false; x.gap = APPROACH.blink; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «' + SKILLS.blink.name + '» — прочь от врагов', 'skill'); return; }
     }
     /* Пачка (владелец 2026-12-28: «в классике кач был аое на близзарде»): врагов MAGE_CLASSIC.aoe и больше, Снежная буря изучена — маг бьёт по площади:
        без Превращения (оно запрещает удары по площади) и без Ледяной стрелы по каждому, кто подходит, — сразу Снежная буря. */
-    const pack = foes.length >= MAGE_CLASSIC.aoe && has('blizzard');
+    const mates = alive(st.heroes).some(function (x) { return x !== h && !x.pet && !x.dummy; }); /* в отряде троих сперва берёт танк (угроза мага ниже половины его угрозы): буря по свежей пачке срывает врагов; сразу — от четырёх врагов или с «Улучшенной снежной бурей», которая их замедляет */
+    const tanked = function (e) { const a = byId(st, e.aggro), th = e.threat || {}; return !!a && a.role === 'tank' && (th[h.id] || 0) < 0.5 * (th[a.id] || 0); };
+    const pack = foes.length >= MAGE_CLASSIC.aoe && has('blizzard') && (!mates || T.impblizzard > 0 || foes.length > MAGE_CLASSIC.aoe || foes.every(tanked));
     /* Превращение (как Сковывание нежити, 225): врагов 2–3 — второй зверь или гуманоид (не босс, не цель отряда, без ДоТов героев — Х26)
        выключен на секунды ранга; одно за раз (Classic: «Only one target can be polymorphed at a time»). После Кольца льда: урон Кольца
        снял бы превращение, поэтому сначала Кольцо (враги вплотную скованы, маг отходит), потом овца. */
