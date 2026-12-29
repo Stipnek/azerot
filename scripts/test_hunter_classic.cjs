@@ -205,4 +205,10 @@ ok('Spirit Bond: every 10 s the hunter and the pet get 1% of their health a rank
   assert.deepEqual(healed(0, true).out, {}, 'not learned'); assert.deepEqual(healed(2, false).out, {}, 'the pet is dead');
 });
 
+ok('in a party a hunter with Aimed Shot leaves Arcane Shot out: Aimed, Multi-Shot, Serpent Sting (Classic rotation); alone Arcane Shot stays', () => {
+  const run = party => { const seen = {}, st = battle(party, 3, ['riverpawRunt']), h = st.heroes[0], tank = st.heroes.find(x => x.role === 'tank'); st.heroes.concat(st.enemies).forEach(x => { x.hp = x.maxHp = 1e6; });
+    for (let i = 0; (st.sec || 0) < 60 && i < 5000; i++) { h.mana = h.maxMana; if (tank) st.enemies.forEach(e => { e.threat[tank.id] = 1e7; }); B.step(st).forEach(x => { if (x.t === 'skill' && x.src === h.id) seen[x.skill] = (seen[x.skill] || 0) + 1; }); } return seen; };
+  const mm = hunter(30, { main: false }), group = run([mm, { cls: 'warrior', spec: 'prot', level: 30, race: 'human' }]), alone = run([mm]);
+  assert.ok(group.aimed > 2 && group.multishot > 2 && group.serpent > 0 && !group.arcshot, JSON.stringify(group)); assert.ok(alone.arcshot > 0, JSON.stringify(alone));
+});
 console.log('Hunter Classic passed:', n, 'groups');
