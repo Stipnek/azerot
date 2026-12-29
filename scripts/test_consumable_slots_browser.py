@@ -11,7 +11,7 @@ srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/consumable-slots'); OUT.mkdir(parents=True, exist_ok=True)
-SEED = "(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false,allQ:true}))}"
+SEED = "(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false,allQ:true}));Storage.prototype.setItem=()=>{}}"  # in one step: a battle still running must not write over the new save before the reload
 # The fight starts at a share of health: 20% — the first thing the hero does is drink; 'die' — he is all but dead.
 OBS = "(hp)=>{const o=Battle.createBattle;window.__arg=null;Battle.createBattle=function(a){const s=o.apply(this,arguments);if(a.encounter!=='test'){window.__arg=a.party[0].consumables;window.__enc=a.encounter;const h=s.heroes[0];if(hp==='die'){h.hp=1;h.items=[];s.enemies.forEach(e=>{e.maxHp=e.hp=99999;e.atk=9999});}else{h.hp=Math.round(h.maxHp*hp);s.enemies.forEach(e=>{e.atk*=0.05;e.meleeAP=0;e.foe=null});}}return s}}"
 
@@ -25,7 +25,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000); pg.set_default_timeout(8000)
     saved = lambda: pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0]", KEY)
     def enter(h=None, hp=0.2):
-        if h: pg.evaluate(SEED, {'k': KEY, 'h': h}); pg.evaluate('()=>{Storage.prototype.setItem=()=>{}}')  # a battle still running must not write over the new save before the reload
+        if h: pg.evaluate(SEED, {'k': KEY, 'h': h})
         pg.reload(wait_until='load'); pg.evaluate(OBS, hp); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
     def party():
         pg.locator('#bnav [data-tab="party"]').click(); pg.locator('.az-modes button', has_text='Состав').first.click(); pg.wait_for_timeout(200)
