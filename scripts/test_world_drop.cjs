@@ -3,7 +3,7 @@
 const vm = require('node:vm'), assert = require('node:assert/strict'), L = require('./lib_engine_load.cjs'), B = L();
 const source = L.source('src/scripts/script-06.txt'), W = B.WORLD_LOOT;
 const cut = (a, b) => { const i = source.indexOf(a), j = source.indexOf(b, i); assert.ok(i >= 0 && j > i, 'anchor ' + a); return source.slice(i, j); };
-const helper = cut('  const gearItems=', '  function hasMorbentsBane(') + cut('  function azItemReceiptHtml(', '  function turnIn(') + cut('  const worldDropReceipts', '  function creditBattleCoins(');
+const helper = cut('  const gearItems=', '  function hasMorbentsBane(') + cut('  function lootStacks(', '  function turnIn(') + cut('  const worldDropReceipts', '  function creditBattleCoins(');
 let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok ' + name); };
 function fixture(level) {

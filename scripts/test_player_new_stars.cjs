@@ -16,8 +16,6 @@ const paid = section('  function ' + paidName + '()', '  function tavReveal(');
 const core = require('./lib_engine_load.cjs').core('summon');
 const lines = section('  function tavLines()', '  function tavPullResolved()');
 const free = section('  function tutorialHire()', '  function completeTutorialParty(');
-const tier = source.match(/function tavTier\(g\) \{[^}]+\}/);
-assert.ok(tier);
 function setup(isFree, existing) {
   const table = {st:100,coll:existing ? {gexisting:existing} : {}};
   const math = Object.create(Math); math.random = () => 0;
@@ -31,7 +29,7 @@ function setup(isFree, existing) {
     tavReveal:(o)=>{ctx.reveal=o;}};
   ctx.S.hero.tav=table;
   vm.createContext(ctx);
-  vm.runInContext(lines+'\n'+paid+'\n'+free+'\n'+tier[0],ctx);
+  vm.runInContext(lines+'\n'+paid+'\n'+free,ctx);
   return {ctx,table};
 }
 let env=setup(false);
@@ -53,8 +51,4 @@ for (const rank of [0,1,3,4]) {
 const hero={cls:'warrior',sp:'prot',br:0,r:0,k:5,n:'Existing'};
 env=setup(false,hero);vm.runInContext(paidName+'()',env.ctx);
 assert.equal(hero.r,1);assert.equal(hero.k,1);
-assert.equal(vm.runInContext('tavTier({r:0,k:0})',env.ctx),0);
-for (let r=0;r<=4;r++) for(let k=1;k<=5;k++) {
-  assert.equal(vm.runInContext('tavTier({r:'+r+',k:'+k+'})',env.ctx),r*4+k-1);
-}
 console.log('PASS: paid/free zero-star grants and reveals; duplicates, existing rank bonuses and ascension preserved.');

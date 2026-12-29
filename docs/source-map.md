@@ -107,7 +107,7 @@
 | `125-battle-clock` | 1709–1746 (2026-12-18) | 3.6 | секунда боя: отметка `at` каждого события на общей шкале (тик готовности 0,6 с, начало хода с долей тика, часы хода героя, тики канала); бой не меняет | 080 110 120 130↓ | 120 130 170 250 |
 | `130-auto-use` | 1353–1458 | 7.4 | часы хода 0,5 с (каст через ходы — castHold, castRun, castCut) (время действия, ГКД, долг, перезарядки в секундах), автоатака, use, выбор целей, taunt/aoe/dot/hot | 010 020 100 120 150↓ | 060 090 100 150 160 170 220 250 |
 | `140-skill-book` | 1459–1607 | 22.1 | SKILL_BOOK_BEGIN…END: данные книги умений | — | 250 |
-| `150-hero-ai` | 1608–1870 | 32.7 | heroAct, heroActCore (ИИ героев всех классов), подлечивание медведя и кошки (`offHealAct`) | 010 020 100 120 130 160↓ 220↓ 240↓ | 130 170 |
+| `150-hero-ai` | 1608–1870 | 32.7 | heroAct (выбирает ИИ класса), подлечивание медведя и кошки (`offHealAct`) | 010 020 100 120 130 160↓ 220↓ 240↓ | 130 170 |
 | `160-enemy-ai` | 1871–2096 | 12.1 | цели врагов, сближение в ярдах (`APPROACH`, `setOff`, `runRate`), модель дистанции шага 3б (`DISTANCE`, `distanceTurn`, `e.near`), отход: дальник бежит (`runFrom`, `runTurn`, `pinned`, `heldByHeroes`), enemyAct, enrage | 030 090 110 120 130 | 170 250 |
 | `165-enemy-skills` | новый, 2026-12-19 | 21.5 | умения врагов из Classic (`CREATURE_SPELLS` ← `src/generated/classic-creature-spells.json`, `scripts/build_creature_spells.py`): враг Classic (`e.foe`, `foeState`), его часы и ход 6 с (`foeTurnBegin`, `foeTurn`), проверки списка 1,2 с и EventAI 0,5 с (`foeList`, `foeEvents`), удар за ударом по времени атаки (`foeSwing`, `foeBlow`), «на следующий замах», каст с `at`/`end`, эффекты на героях (`foeApply`: оглушение, броня −%, яд, замедление атаки, стойка, Взмах, корни, разоружение, сила −N, исцеление и броня союзника, срабатывания при ударе), каст доигрывается в своём ходу (`foeTurn`, долг `debt`), мана и цены (`foeCanPay`), дальний враг держит дистанцию (`foeKeepsRange`), блок щитом существа (`foeBlocks`), бегство с подмогой 50% (`foeFlee`, `foeReturn`), умения для панели и карточки (`foeSkillList`); полоса каста над врагом — `castFillFoe` в `script-06/130` | 060 110 120 125 160 | 110 120 130 160 170 220 229 250 |
 | `170-step` | 2097–2135 | 3.2 | step, checkEnd | 080 090 120 130 150 160 220 | 180 250 |
@@ -240,7 +240,7 @@
 | 06 `260` | `test_player_new_stars` (`tutorialHire`) |
 | 06 `280` | `test_free_travel` (`zoneSync`, `crossZone`), `test_world_travel_hint` (`worldTravelHint`, `polyBtn`) |
 | 06 `300` | `test_coin_display` (`Q_MARK`, `moneyParts`), `test_free_dungeon` (`giveXp`) |
-| 06 `310` | `test_quest_compact_receipt` (`azItemReceiptHtml`, `turnIn`), `test_world_drop`, `test_quest_receipts` (`questItemReceipt`), `test_free_dungeon` (`questRewardEncounter`) |
+| 06 `310` | `test_quest_compact_receipt` (`lootBoxHtml`, `turnIn`), `test_world_drop`, `test_quest_receipts` (`questItemReceipt`), `test_free_dungeon` (`questRewardEncounter`) |
 | 06 `320` | `test_quest_receipts` (`navOff`) |
 | 06 `360` | `test_inventory_comparison`, `test_inventory_layout` (`azGearStatRows`, `renderGearPanel`, `azGearTypeCount`), `test_vendor` |
 | 06, много участков | `test_spec15_transition` вырезает 35 функций из `010`, `020`, `050`, `060`, `070`, `080`, `180` |

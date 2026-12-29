@@ -8,7 +8,6 @@
     if (isRogue(h)) return rogueTurn(st, h); /* разбойник 1.12 (Э7): один ИИ на все спеки и учебный набор (224-rogue-classic.js) */
     if (druidClassic(h) && (druidBackup(st, h) || druidCrowdBear(st, h))) return; /* подстраховка и медведь против толпы (221) */
     if (druidClassic(h)) return h.beast ? feralTurn(st, h) : druidTurn(st, h); /* друид 1.12 (Э7): медведь и кошка — 221-druid-feral.js, заклинатель и лекарь — 223-druid-classic.js */
-    return heroActCore(st, h);
   }
   /* Подлечивание не-лекарем (владелец 2026-12-05: «если он не хил, но может хилить … видит, что кто-то проседает, накидывает на него хил,
      чтобы сохранить команду»). Как в Classic, Свет небес у паладина и Целительное прикосновение у друида — с 1 уровня в любом спеке.
@@ -51,74 +50,5 @@
       const p = opts.party[i] || {};
       h.healPow = heroStats(h.cls, OFF_HEAL.spec[h.cls], h.level, p.statBonuses).rawHeal * OFF_HEAL.ddHeal * (h.primaryMultiplier || 1);
     });
-  }
-  function heroActCore(st, h) {
-    const foes = alive(st.enemies);
-    if (!foes.length) return;
-    const multi = foes.length >= 2 && !shackleUp(st); /* площадь — не по оковам */
-    const low = lowestAlly(st);
-    const t = focusEnemy(st);
-    let dt = null; /* цель дота (dotTarget, мультидот) */
-    const sk = function (s) {
-      if (h.skills.indexOf(s) === -1 || h.cd[s]) return false;
-      const c = manaCostOf(h, s);
-      if (c && h.maxMana && h.mana < c) { h.oomHit = true; return false; }
-      return canPayRage(h, s) && canPayEnergy(h, s);
-    };
-
-    switch (h.ai) {
-      case 'paladin_holy':
-        if (sk('holylight') && low && pct(low) < 0.4) { use(st, h, 'holylight'); heal(st, h, low, h.healPow * 2.2); return; }
-        if (sk('divinefavor') && low && pct(low) < 0.6 && !hasEff(h, 'favor')) { use(st, h, 'divinefavor'); addEffect(h, { kind: 'favor', turns: 4, src: h.id, name: 'Божественное одобрение', icon: '🙌' }); emit(st, { t: 'buff', tgt: h.id }); return; }
-        const stunT = foes.filter(function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun'; }); }).sort(function (a, b) { return b.atk - a.atk; })[0];
-        if (sk('hoj') && stunT && low && pct(low) < 0.9) { use(st, h, 'hoj'); addEffect(stunT, { kind: 'stun', turns: 2, src: h.id, name: 'Молот правосудия', icon: '💫' }); emit(st, { t: 'debuff', tgt: stunT.id }); return; }
-        if (sk('hshock')) {
-          use(st, h, 'hshock');
-          if (low && pct(low) < 0.9) heal(st, h, low, h.healPow * 1.1);
-          else damage(st, h, t, 1.4, { type: 'magic' });
-          return;
-        }
-        return;
-      case 'paladin_prot': {
-        if (sk('holyshield') && pct(h) < 0.65 && !h.effects.some(function (f) { return f.kind === 'reflect' && !f.permanent; })) { use(st, h, 'holyshield'); mitig(h, 'holyshield', 0.7, 3); addEffect(h, { kind: 'reflect', amt: 0.3, turns: 3, src: h.id, name: 'Святой щит', icon: '🔰' }); return; }
-        if (sk('pjudgement')) { const jt = tankTarget(st, h); use(st, h, 'pjudgement'); damage(st, h, jt, 1.0, { type: 'magic', threatBonus: 1.5 }); if (jt.hp > 0) addEffect(jt, { kind: 'weak', turns: 3, src: h.id, name: 'Правосудие', icon: '⚖️' }); return; }
-        const stunT = foes.filter(function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun'; }); }).sort(function (a, b) { return b.atk - a.atk; })[0];
-        if (sk('hoj') && stunT) { use(st, h, 'hoj'); addEffect(stunT, { kind: 'stun', turns: 2, src: h.id, name: 'Молот правосудия', icon: '💫' }); emit(st, { t: 'debuff', tgt: stunT.id }); return; }
-        if (sk('pconsecrate') && !shackleUp(st)) { use(st, h, 'pconsecrate'); aoe(st, h, 0.5, { threatBonus: 1.5 }); return; }
-        return;
-      }
-      case 'paladin_ret': {
-        if (sk('hammer') && pct(t) < 0.2) { use(st, h, 'hammer'); damage(st, h, t, 2.8); return; }
-        if (sk('seal') && !hasEff(h, 'seal')) { use(st, h, 'seal'); addEffect(h, { kind: 'seal', turns: 4, src: h.id, name: 'Печать повиновения', icon: '📜' }); emit(st, { t: 'buff', tgt: h.id }); return; }
-        if (sk('judgement')) { const sl = h.effects.find(function (f) { return f.kind === 'seal'; }); use(st, h, 'judgement'); if (sl) { h.effects = h.effects.filter(function (f) { return f !== sl; }); damage(st, h, t, 1.6 * 1.6, { type: 'magic' }); } else damage(st, h, t, 1.6, { type: 'magic' }); return; }
-        const stunR = foes.filter(function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun'; }); }).sort(function (a, b) { return b.atk - a.atk; })[0];
-        if (sk('hoj') && stunR) { use(st, h, 'hoj'); addEffect(stunR, { kind: 'stun', turns: 2, src: h.id, name: 'Молот правосудия', icon: '💫' }); emit(st, { t: 'debuff', tgt: stunR.id }); return; }
-        if (sk('crusader')) { use(st, h, 'crusader'); damage(st, h, t, 1.0); return; }
-        return;
-      }
-      case 'priest_holy': {
-        const hurt85 = alive(st.heroes).filter(function (x) { return pct(x) < 0.85; }).length;
-        if (sk('prayer') && hurt85 >= 2) { use(st, h, 'prayer'); alive(st.heroes).forEach(function (x) { heal(st, h, x, h.healPow * 0.65); }); return; }
-        if (sk('holynova') && !shackleUp(st) && (hurt85 >= 2 || (multi && hurt85 >= 1))) { use(st, h, 'holynova'); alive(st.heroes).forEach(function (x) { heal(st, h, x, h.healPow * 0.4); }); alive(st.enemies).forEach(function (e) { damage(st, h, e, 0.5, { type: 'magic' }); }); return; }
-        if (sk('renew') && low && pct(low) < 0.85 && !hasEff(low, 'hot', h.id)) { use(st, h, 'renew'); hot(st, h, low, 'renew', h.healPow * 0.45, 3); heal(st, h, low, h.healPow * 0.45, { hot: true }); return; }
-        if (sk('holyfire') && (!low || pct(low) >= 0.7) && !t.effects.some(function (f) { return f.kind === 'dot' && f.name === 'Священный огонь'; })) { use(st, h, 'holyfire'); damage(st, h, t, 2.0, { type: 'magic' }); if (t.hp > 0) addEffect(t, { kind: 'dot', mult: 0.8, turns: 3, src: h.id, skill: 'holyfire', name: 'Священный огонь', icon: '🔥' }); return; }
-        return;
-      }
-      case 'priest_disc': {
-        const tank = mostTargeted(st) || low;
-        const fearN = foes.filter(function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun'; }); });
-        if (sk('pscream') && fearN.length && low && pct(low) < 0.6) { use(st, h, 'pscream'); fearN.forEach(function (e) { addEffect(e, { kind: 'stun', turns: 2, src: h.id, name: 'Ментальный крик', icon: '😱' }); }); emit(st, { t: 'debuff', tgt: fearN[0].id }); return; }
-        if (sk('pws') && tank && !hasEff(tank, 'shield') && !hasEff(tank, 'weakened')) { use(st, h, 'pws'); addEffect(tank, { kind: 'shield', amt: absorbOf(h, 'pws', Math.round(h.healPow * 1.9 * (h.impwps ? 1.15 : 1))), turns: 3, src: h.id, name: 'Щит', icon: '🔵' }); addEffect(tank, { kind: 'weakened', turns: 3, src: h.id, name: 'Ослабленная душа', icon: '💤' }); emit(st, { t: 'buff', tgt: tank.id }); return; }
-        if (sk('powerinf')) { const al = alive(st.heroes).filter(function (x) { return x !== h && x.role === 'dd'; }).sort(function (a, b) { return b.atk - a.atk; })[0] || alive(st.heroes).filter(function (x) { return x !== h; })[0]; if (al && !hasEff(al, 'pi')) { use(st, h, 'powerinf'); addEffect(al, { kind: 'pi', turns: 3, src: h.id, name: 'Придание сил', icon: '🌠' }); emit(st, { t: 'buff', tgt: al.id }); return; } }
-        if (sk('smiteh')) { use(st, h, 'smiteh'); damage(st, h, t, 1.2); return; }
-        return;
-      }
-      case 'priest_shadow':
-        if (sk('swp') && !t.effects.some(function (f) { return f.kind === 'dot' && f.src === h.id && f.name === 'Слово Тьмы: Боль'; })) { use(st, h, 'swp'); dot(st, h, t, 'swp', 0.5); emit(st, { t: 'debuff', tgt: t.id }); return; }
-        if (sk('vampembrace') && !hasEff(h, 'vemb')) { use(st, h, 'vampembrace'); addEffect(h, { kind: 'vemb', turns: 4, src: h.id, name: 'Объятия вампира', icon: '🧛' }); emit(st, { t: 'buff', tgt: h.id }); return; }
-        if (sk('mindblast')) { use(st, h, 'mindblast'); damage(st, h, t, 1.7); return; }
-        if (sk('mindflay')) { use(st, h, 'mindflay'); channel(st, h, 'mindflay', function (f) { if (t.hp <= 0) return false; damage(st, h, t, 1.2 * f); }); return; }
-        return;
-    }
   }
 

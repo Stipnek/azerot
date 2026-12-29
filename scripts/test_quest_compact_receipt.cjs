@@ -4,7 +4,7 @@
 const vm=require('node:vm'),assert=require('node:assert/strict');
 const source=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
 new vm.Script(source);
-const start=source.indexOf('  function azItemReceiptHtml('),end=source.indexOf('  function turnIn(',start);
+const start=source.indexOf('  function lootStacks('),end=source.indexOf('  function turnIn(',start);
 assert.ok(start>=0&&end>start);
 const c={B:require('./lib_engine_load.cjs')(),S:{hero:{}},mark:'',gearMark:()=>c.mark,gearWearKey:()=>null,azGearRemoving:()=>false,azItemIconHtml:()=>'<svg></svg>',itemRareHtml:()=>'',esc:s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))};
 vm.createContext(c);const at=source.indexOf('  const GEAR_MARK ='),to=source.indexOf('  /* Ячейка для кнопки',at);assert.ok(at>=0&&to>at);
@@ -15,7 +15,6 @@ assert.equal(box([]),'');assert.equal(c.lootBoxHtml([null]),'');
 for(const count of [1,2,12]){
  const row=box([{item,count}]);
  assert.ok(row.includes('data-loot="1" data-count="'+count+'"')&&row.includes('data-loot-open')&&row.includes(item.name)&&!row.includes('data-loot-wear')&&!/<details|Броня/.test(row));assert.equal(row.includes('<small>'+count+'</small>'),count>1);
- const full=c.azItemReceiptHtml(item,count);assert.ok(!full.includes('<details')&&full.includes('Броня +32'));
 }
 assert.ok(box([{item,count:1}]).includes('<h3>Добыча</h3>')&&box([{item,count:1}],'Награда').includes('<h3>Награда</h3>'));
 for(const [mark,sign,word] of [['up','▲',', лучше надетого'],['down','▼',', хуже надетого']]){c.mark=mark;const row=box([{item,count:1}]);assert.ok(row.includes('ui-cmp '+mark)&&row.includes(sign)&&row.includes(word));}

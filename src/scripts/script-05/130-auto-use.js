@@ -396,13 +396,6 @@
   function focusEnemy(st) { const f = freeFoes(st), tanks = pullTanks(st); f.sort(function (a, b) { return a.hp - b.hp; }); return tanks.length && f.find(function (e) { return tankStruck(e, tanks); }) || f[0]; } /* цель отряда: слабейший из тех, кого танк уже ударил (120) */
   function tankTarget(st, h) { const f = freeFoes(st), tanks = pullTanks(st); return f.find(function (e) { return e.aggro !== h.id; }) || (tanks.length && f.find(function (e) { return !tankStruck(e, tanks); })) || f.sort(function (a, b) { return a.hp - b.hp; })[0]; } /* сначала — кто бьёт других, потом — кого танк ещё не ударил */
   function lowestAlly(st) { const a = alive(st.heroes); a.sort(function (x, y) { return pct(x) - pct(y); }); return a[0]; }
-  function mostTargeted(st) {
-    const counts = {};
-    alive(st.enemies).forEach(function (e) { if (e.aggro) counts[e.aggro] = (counts[e.aggro] || 0) + (e.boss ? 3 : 1); });
-    let best = null, bestV = 0;
-    alive(st.heroes).forEach(function (h) { if ((counts[h.id] || 0) > bestV) { bestV = counts[h.id]; best = h; } });
-    return best;
-  }
 
   /* sec — длительность в секундах Classic (воин, Э4б); без неё — 3 хода игры (остальные классы, хвост Х17). */
   function doTaunt(st, h, skill, one, sec) {
@@ -423,5 +416,4 @@
   function hot(st, h, t, skill, amt, turns, secs) { const s = SKILLS[skill], p = spellPart(h, { skill: skill }, 'o'); if (p && h.healBase) amt = amt * p.ref / h.healBase; addEffect(t, { kind: 'hot', amt: secs ? amt * turns : amt, sec: secs, dur: secs, turns: turns || 3, src: h.id, name: s.name, icon: s.icon }); }
   /* Раздел 18: щит заклинания с рангом Classic — от числа ранга (amt идёт от силы опорного лечения). */
   function absorbOf(h, skill, amt) { const p = spellPart(h, { skill: skill }, 'a'); return p && h.healBase ? Math.round(amt * p.ref / h.healBase) : amt; }
-  function mitig(h, skill, mult, turns) { const s = SKILLS[skill]; addEffect(h, { kind: 'wall', mult, turns, src: h.id, name: s.name, icon: s.icon }); }
 

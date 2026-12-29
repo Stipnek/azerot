@@ -3,7 +3,7 @@
 const vm = require('node:vm'), assert = require('node:assert/strict'), load = require('./lib_engine_load.cjs'), heroPreview = require('./lib_hero_preview.cjs');
 const source = load.source('src/scripts/script-06.txt'), B = load();
 function section(a, b) { const x = source.indexOf(a), y = source.indexOf(b, x); assert.ok(x >= 0 && y > x, a); return source.slice(x, y); }
-const code = section('  const gearItems=', '  function hasMorbentsBane(') + section('  function azItemReceiptHtml(', '  function questRewardEncounter(') + section('  function gearClosed(', "  if(typeof document!=='undefined'&&document.addEventListener){document.addEventListener('click',lootTap)");
+const code = section('  const gearItems=', '  function hasMorbentsBane(') + section('  function lootStacks(', '  function questRewardEncounter(') + section('  function gearClosed(', "  if(typeof document!=='undefined'&&document.addEventListener){document.addEventListener('click',lootTap)");
 const gear = (id, slot, more) => Object.assign({ id, name: 'Вещь ' + id, slot, label: slot, kind: 'gear', classic: true, price: 1, color: '#ffffff' }, more);
 const blade = (id, dps, more) => gear(id, 'mainhand', Object.assign({ hand: 'Одноручное', weaponType: 'sword', dmg: [dps * 2, dps * 2], speed: 2 }, more));
 const THINGS = [blade(1, 5), blade(2, 3), blade(3, 6), blade(4, 9, { hand: 'Двуручное', twoHand: true }), blade(5, 4, { slot: 'offhand', hand: 'Левая рука' }), gear(6, 'offhand', { shield: true, armorFlat: 100 }),
