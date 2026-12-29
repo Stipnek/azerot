@@ -24,6 +24,8 @@ for (const z of places) {
     const m = (place.music[row.music] || {})[t] || []; assert.ok(m.length, z + ': no music, ' + t); m.forEach(f => assert.match(place.files[f] || '', /^data:audio\/mpeg;base64,/, z + ' ' + f));
   }
 }
+// No pause between tracks (owner 2026-12-29): every track has its audible start and end (scripts/build_track_edges.py), long enough for the crossing.
+for (const k of [...Object.keys(place.files), ...Object.values(own).flatMap(m => [...m.day, ...m.night]).map(i => 'az-a' + i), 'az-a0']) { const e = place.edges[k]; assert.ok(e && e[0] >= 0 && e[1] - e[0] > 20, k + ': run python3 scripts/build_track_edges.py'); }
 const foes = B.enemySkills.DATA.enemies, KIND = new Set([...Object.keys(D.weapons), 'shield', 'bow', 'gun', 'crossbow', 'thrown', 'wand']); let armed = 0;
 for (const [k, v] of Object.entries(W)) { assert.ok(B.ENEMIES[k], k); const { steps, ...hands } = v; [hands, ...Object.values(steps || {})].forEach(h => Object.values(h).forEach(x => assert.ok(KIND.has(x), k + ' ' + x))); if (v.main && foes[k]) { assert.ok(foes[k].weapon, k + ' holds a ' + v.main + ', the engine thinks it is unarmed'); armed++; } }
 // and back: whoever the engine arms has a weapon to hear (Cookie, Sneed and five more were lost once)

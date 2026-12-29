@@ -4,7 +4,7 @@
      земля и дождь, aura — если у попадания своего звука нет. Идут на шину эффектов (громкость эффектов, музыку не трогают).
      Владелец 2026-12-09: на x4 и x8 звуков нет — у 3–5 героев и мобов будет «галдёж». Разом — не больше SOUND_MAX. */
   const SPELL_SOUND = __AZEROT_DATA_SPELL_SOUND__;
-  const SOUND_GAIN = { precast: 0.3, cast: 0.45, missile: 0.25, impact: 0.5, channel: 0.35, area: 0.35, aura: 0.3, flap: 0.3, glide: 0.6,
+  const SOUND_GAIN = { precast: 0.3, cast: 0.45, missile: 0.25, impact: 0.5, channel: 0.35, area: 0.35, aura: 0.3, flap: 0.9, glide: 3 /* крылья: низкий звук, парение записано тихо — при прежних 0,3 и 0,6 их не слышно под музыкой */,
     paper: 0.5, queue: 0.4, bell: 0.45, reveal0: 2.4, reveal1: 0.6, reveal2: 0.5, reveal3: 0.6, reveal4: 0.5, star: 0.8, coin: 0.7 /* призыв в таверне (190); страница в клиенте записана тихо */ }, SOUND_MAX = 5, SOUND_SEC = 3.5, SOUND_LATE = 400;
   /* Удары без умения (владелец 2026-12-23: «найди звуки автоатак… они зависят от оружия»): scripts/data/classic-battle-sounds.json — взмах, попадание
      по материалу цели и крит, блок щитом, парирование — и оружие врагов, classic-creature-weapons.json. Ключ звука: 'blow:<оружие>' вблизи,
@@ -15,7 +15,7 @@
   const blowHand = {};
   const soundBufs = {}, soundHeld = {};
   let soundVoices = [];
-  function soundOn(key) { return S.sound !== false && !document.hidden && (speed < 4 || MAP_SOUND.test(key || '')) && !!(window.AzerothAudio && window.AzerothAudio.effectsOutput) && !!(window.AudioContext || window.webkitAudioContext); }
+  function soundOn(key) { return S.sound !== false && window.AzerothAudio && window.AzerothAudio.heard() && (speed < 4 || MAP_SOUND.test(key || '')) && !!(window.AudioContext || window.webkitAudioContext); }
   function isBlow(key) { return /^(blow|shot):/.test(key || ''); }
   function blowTable(key) { const k = key.split(':'); return k[0] === 'blow' ? BATTLE_SOUND.weapons[k[1]] : k[1] === 'wand' ? { fire: BATTLE_SOUND.shots.wand[k[2]] || BATTLE_SOUND.shots.wand.arcane } : BATTLE_SOUND.shots[k[1]]; }
   /* Оружие врага из данных Classic; steps — чем он бьёт после смены оружия (Мистер Смайт: сабля, два топора, молот), foe.step — шаг боя (165). */
@@ -59,7 +59,7 @@
     const blow = isBlow(key); if (blow && soundVoices.length >= SOUND_MAX - 1) return null; /* белый удар не перебивает умения */
     if (soundVoices.length >= SOUND_MAX) { if (event === 'missile' || event === 'aura' || event === 'area') return null; soundStop(soundVoices[0], 0.15); }
     try {
-      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') actx.resume();
       const ctx = actx, v = { ctx: ctx, off: false }, asked = performance.now(); soundVoices.push(v);
       soundBuf(ctx, list[Math.floor(Math.random() * list.length)]).then(function (buf) {
         if (v.off) return; if (performance.now() - asked > (event === 'precast' || event === 'channel' ? 1500 : SOUND_LATE)) { soundStop(v, 0); return; }

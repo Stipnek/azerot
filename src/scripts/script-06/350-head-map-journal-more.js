@@ -39,6 +39,9 @@
     return QUESTS.filter(function (q) { return !q.drop && !q.tutorial && qZone(q) === Z && qState(q.k) === 0 && !qDone(q.k) && !qNeedMet(q) && !S.allQ; })
       .sort(function (a, b) { return encOf(a.k).level - encOf(b.k).level || qIdx(a.k) - qIdx(b.k); });
   }
+  /* Метка классового задания — значок класса (classes — из базы Classic, RequiredClasses). */
+  function questClassIcon(q) { return gameIcon('', 'classicon_' + q.classes[0]); }
+  function questClassMark(q) { return '<span class="gm" title="Классовое задание">' + questClassIcon(q) + '</span>'; }
   function questWait(q) {
     const miss = (q.need || []).find(function (k) { return !qDone(k); }), low = q.minLevel && hLevel('me') < q.minLevel;
     return (low ? 'С ' + q.minLevel + ' уровня' : '') + (low && miss ? ', после ' : miss ? 'После ' : '') + (miss ? '«' + esc(encOf(miss).name) + '»' : '');
@@ -65,8 +68,11 @@
       S.qopen = false; $('qsheet').hidden = true; document.body.classList.remove('qlock');
       return;
     }
-    const jsort0 = function (a, b) { return encOf(a.k).level - encOf(b.k).level || qIdx(a.k) - qIdx(b.k); };
-    const jorder = jvis.filter(function (q) { return encOf(q.k).size === 1; }).sort(jsort0).concat(jvis.filter(function (q) { return encOf(q.k).size > 1; }).sort(jsort0), jaway.sort(jsort0), jlater);
+    /* Разделы журнала. Классовые — своим разделом с именем класса, как в журнале Classic (там у них вместо зоны заголовок «Друид»; владелец 2026-12-29: «выделить»). */
+    const jsort = function (a, b) { return encOf(a.k).level - encOf(b.k).level || qIdx(a.k) - qIdx(b.k); };
+    const jpart = function (fits) { return jvis.filter(function (q) { return (q.tutorial ? 'train' : q.classes ? 'class' : encOf(q.k).size > 1 ? 'group' : 'solo') === fits; }).sort(jsort); };
+    const jtrain = jpart('train'), jclass = jpart('class'), jsolo = jpart('solo'), jgrp = jpart('group'); jaway.sort(jsort);
+    const jorder = jtrain.concat(jclass, jsolo, jgrp, jaway, jlater);
     if (!S.qsel || qIdx(S.qsel) === -1 || !jorder.some(function (q) { return q.k === S.qsel; })) S.qsel = jorder[0].k; /* верхний в журнале */
     const byPl = {};
     vis.forEach(function (q) { if(isDungeon(q.k)||q.dungeon&&qState(q.k)===1)return;/* на входе стоит значок подземелья (220) */ const p = qPlace(q); (byPl[p] = byPl[p] || []).push(q); });
@@ -75,9 +81,11 @@
     MOTION.patch($('map'), MAP_SVG + towns + Object.keys(byPl).map(function (pl) {
       const L = byPl[pl], p = PLACES[pl], sts = L.map(function (q) { return qState(q.k); });
       const s = sts.indexOf(2) !== -1 ? 2 : sts.indexOf(0) !== -1 ? 0 : sts.indexOf(1) !== -1 ? 1 : 3;
-      const cls = ['avail', 'taken', 'done', 'turned'][s] + (L.some(function (q) { return encOf(q.k).size > 1; }) ? ' grp' : '') + (p.x < 22 ? ' lft' : p.x > 78 ? ' rgt' : '') + (townSign(pl) ? ' by' : '');
+      const lv = LV_NEAR.find(function (c) { return L.some(function (q) { return qState(q.k) === s && B.levelColor(S.level, encOf(q.k).level) === c; }); }); /* несколько заданий — цвет самого подходящего */
+      const own = L.find(function (q) { return q.classes; }); /* классовое задание */
+      const cls = ['avail', 'taken', 'done', 'turned'][s] + (L.some(function (q) { return encOf(q.k).size > 1; }) ? ' grp' : '') + (own ? ' cls' : '') + (p.x < 22 ? ' lft' : p.x > 78 ? ' rgt' : '') + (townSign(pl) ? ' by' : '');
       const nm = L.length === 1 ? encOf(L[0].k).name : p.name + ': ' + qCount(L.length);
-      return '<button class="qn ' + cls + '" style="left: ' + p.x + '%; top: ' + p.y + '%" data-pl="' + pl + '"' + (L.length === 1 ? ' data-q="' + L[0].k + '"' : '') + ' aria-pressed="' + (selPl === pl) + '" aria-label="' + esc(p.name + '. ' + (L.length === 1 ? encOf(L[0].k).name + ': ' + Q_WORD[sts[0]] : qCount(L.length))) + '"><span class="mk" aria-hidden="true">' + questMark(L[sts.indexOf(s)].k, s) + (cls.indexOf(' grp') !== -1 ? '<span class="grpb">' + gameIcon('group') + '</span>' : '') + '</span>' + (L.length > 1 ? '<span class="cnt" aria-hidden="true">' + L.length + '</span>' : '') + '<span class="nmx">' + esc(nm) + '</span></button>';
+      return '<button class="qn ' + cls + '" style="left: ' + p.x + '%; top: ' + p.y + '%; --lv: var(--lv-' + lv + ')" data-pl="' + pl + '"' + (L.length === 1 ? ' data-q="' + L[0].k + '"' : '') + ' aria-pressed="' + (selPl === pl) + '" aria-label="' + esc(p.name + '. ' + (L.length === 1 ? encOf(L[0].k).name + ': ' + Q_WORD[sts[0]] : qCount(L.length)) + ', ' + LV_WORD[lv]) + '"><span class="mk" aria-hidden="true">' + questMark(L[sts.indexOf(s)].k, s) + (cls.indexOf(' grp') !== -1 ? '<span class="grpb">' + gameIcon('group') + '</span>' : '') + (own ? '<span class="clsb">' + questClassIcon(own) + '</span>' : '') + '</span>' + (L.length > 1 ? '<span class="cnt" aria-hidden="true">' + L.length + '</span>' : '') + '<span class="nmx">' + esc(nm) + '</span></button>';
     }).join('') + polyBtn() + rareMarks() + meHtml());
     const jgo = function (q) { /* куда идти в другой зоне: сдать — когда всё сделано или осталось только поговорить */
       const p = PLACES[qPlace(q)], turn = qState(q.k) === 2 || encOf(q.k).type === 'talk' && !GATHER[q.k] && (q.e || q.d) === q.d;
@@ -86,14 +94,10 @@
     const jrow = function (q) {
       const e = encOf(q.k), s = qState(q.k), grp = e.size > 1;
       const later = jlater.includes(q);
-      return '<button class="jq ui-card' + (grp ? ' grp' : '') + (later ? ' lock' : '') + '" data-q="' + q.k + '" aria-pressed="' + (S.qsel === q.k) + '"><span class="st" aria-hidden="true">' + questMark(q.k, s) + '</span>' + (later ? '<span>' + esc(e.name) + '<small>' + questWait(q) + '</small></span>' : qZone(q) === Z ? esc(e.name) : '<span>' + esc(e.name) + jgo(q) + '</span>') + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e.level, e.elite) + '</button>';
+      return '<button class="jq ui-card' + (grp ? ' grp' : '') + (q.classes ? ' cls' : '') + (later ? ' lock' : '') + '" data-q="' + q.k + '" aria-pressed="' + (S.qsel === q.k) + '"><span class="st" aria-hidden="true">' + questMark(q.k, s) + '</span>' + (later ? '<span>' + esc(e.name) + '<small>' + questWait(q) + '</small></span>' : qZone(q) === Z ? esc(e.name) : '<span>' + esc(e.name) + jgo(q) + '</span>') + (q.classes ? questClassMark(q) : '') + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e.level, e.elite) + '</button>';
     };
-    const jsort = function (a, b) { return encOf(a.k).level - encOf(b.k).level || qIdx(a.k) - qIdx(b.k); };
-    const jtrain = jvis.filter(function (q) { return q.tutorial; }).sort(jsort);
-    const jsolo = jvis.filter(function (q) { return !q.tutorial && encOf(q.k).size === 1; }).sort(jsort);
-    const jgrp = jvis.filter(function (q) { return !q.tutorial && encOf(q.k).size > 1; }).sort(jsort);
     const jkeep = $('jl').scrollTop;
-    MOTION.patch($('jl'), (jtrain.length ? '<div class="jgh">Обучение</div>' + jtrain.map(jrow).join('') : '') + jsolo.map(jrow).join('') + (jgrp.length ? '<div class="jgh">Групповые квесты</div>' + jgrp.map(jrow).join('') : '') + (jaway.length ? '<div class="jgh">В других зонах</div>' + jaway.map(jrow).join('') : '') + (jlater.length ? '<div class="jgh">Пока закрыты</div>' + jlater.map(jrow).join('') : ''), '.jq');
+    MOTION.patch($('jl'), (jtrain.length ? '<div class="jgh">Обучение</div>' + jtrain.map(jrow).join('') : '') + (jclass.length ? '<div class="jgh cls">' + esc(B.CLASSES[jclass[0].classes[0]].name) + '</div>' + jclass.map(jrow).join('') + (jsolo.length ? '<div class="jgh">' + esc(ZONES[Z].name) + '</div>' : '') : '') + jsolo.map(jrow).join('') + (jgrp.length ? '<div class="jgh">Групповые квесты</div>' + jgrp.map(jrow).join('') : '') + (jaway.length ? '<div class="jgh">В других зонах</div>' + jaway.map(jrow).join('') : '') + (jlater.length ? '<div class="jgh">Пока закрыты</div>' + jlater.map(jrow).join('') : ''), '.jq');
     $('jl').scrollTop = jkeep;
     const jsel = $('jl').querySelector('[aria-pressed="true"]');
     if (jsel && (jsel.offsetTop < jkeep || jsel.offsetTop + jsel.offsetHeight > jkeep + $('jl').clientHeight)) $('jl').scrollTop = Math.max(0, jsel.offsetTop - ($('jl').clientHeight - jsel.offsetHeight) / 2);
@@ -122,7 +126,7 @@
       if (L.length > 1) {
         $('jd').innerHTML = '<h3>' + esc(PLACES[S.hub].name) + '</h3><div class="q-body hubl">' + L.map(function (q) {
           const e2 = encOf(q.k), grp = e2.size > 1;
-          return '<button class="jq ui-card' + (grp ? ' grp' : '') + '" data-q="' + q.k + '"><span class="st" aria-hidden="true">' + questMark(q.k, qState(q.k)) + '</span>' + esc(e2.name) + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e2.level, e2.elite) + '</button>';
+          return '<button class="jq ui-card' + (grp ? ' grp' : '') + (q.classes ? ' cls' : '') + '" data-q="' + q.k + '"><span class="st" aria-hidden="true">' + questMark(q.k, qState(q.k)) + '</span>' + esc(e2.name) + (q.classes ? questClassMark(q) : '') + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e2.level, e2.elite) + '</button>';
         }).join('') + '</div>';
         $('jmsg').textContent = ''; $('jmsg').classList.remove('ok'); $('runopts').hidden = true;
         return;
@@ -146,7 +150,7 @@
     const where = q.drop ? '<p class="qw"><i class="q-take"></i> Выпадает: гноллы из стаи Речной Лапы, ' + esc(PLACES[q.t].name) + '<br><i class="q-turn"></i> Сдать: ' + esc(PLACES[q.e || q.t].name) + (q.npc ? ', ' + esc(q.npc) : '') + '</p>' : q.t === q.d ? '<p class="qw"><i class="q-take"></i> Где: ' + tn + '</p>'
       : '<p class="qw"><i class="q-take"></i> Взять: ' + tn + '<br><i>' + questWork(k) + '</i> ' + (e.type === 'talk' ? 'Доложить: ' : 'Выполнить: ') + esc(pnz(q.d)) + (q.e && q.e !== q.d ? '<br><i class="q-turn"></i> Сдать: ' + esc(pnz(q.e)) : '') + '</p>';
     $('jd').innerHTML = '<h3>' + esc(e.name) + '</h3>' +
-      '<p class="q-sub"><span>Уровень ' + lvBadge(e.level, e.elite) + ' · ' + (q.rep && qRepN(k) ? 'Повтор №' + (qRepN(k) + 1) + ' (без камней) · ' : q.rep ? 'Повторяемое · ' : '') + esc(B.TYPE_NAMES[e.type]) + (e.type === 'talk' ? '' : ', ' + (solo ? '1 герой' : 'до ' + e.size + ' героев')) + ' · ' + (open ? Q_WORD[s] : 'пока закрыт') + '</span></p><div class="q-body">' + where + (solo || e.type === 'talk' || isDungeon(k) || q.dungeon || s === 2 ? '' : '<p class="qw" id="q-who"><i>' + gameIcon('group') + '</i> Пойдут: ' + fightersText(battleParty()) + '</p>') +
+      '<p class="q-sub"><span>' + (q.classes ? '<b class="q-cls">Классовое задание</b> · ' : '') + 'Уровень ' + lvBadge(e.level, e.elite) + ' · ' + (q.rep && qRepN(k) ? 'Повтор №' + (qRepN(k) + 1) + ' (без камней) · ' : q.rep ? 'Повторяемое · ' : '') + esc(B.TYPE_NAMES[e.type]) + (e.type === 'talk' ? '' : ', ' + (solo ? '1 герой' : 'до ' + e.size + ' героев')) + ' · ' + (open ? Q_WORD[s] : 'пока закрыт') + '</span></p><div class="q-body">' + where + (solo || e.type === 'talk' || isDungeon(k) || q.dungeon || s === 2 ? '' : '<p class="qw" id="q-who"><i>' + gameIcon('group') + '</i> Пойдут: ' + fightersText(battleParty()) + '</p>') +
       questStoryHtml(k, e.text) + questGoalsHtml(q) + undeadNote(e) +
 
       '<section class="az-quest-rewards" aria-label="Награда за задание"><h4>Награда</h4><p>' + (xp ? xp + ' опыта' : 'опыта нет') + (cu ? ', ' + moneyHtml(cu) : '') + (e.res ? ', ресурсы +' + e.res : '') + (qStones(k) ? ', ' + gameIcon('stone') + ' ' + qStones(k) + ' камней призыва' : '') + (s === 3 ? ' (уже получена)' : '') + '</p>' + (k==='cl_sven15'?'<p>Штаны Ночного Дозора · Ноги · один предмет.</p>':'') + '</section></div>' +

@@ -4,7 +4,7 @@
   --ink: #efe3c6; --muted: #a8977a; --gold: #d9b25c; --on-gold: #17130e;
   --hp: #35a835; --hp-track: #3a2b1d; --bad: #e8604d; --good: #72cf76; --yell: #f0a142; --hostile: #e8604d;
   --c-warrior: #c69b6d; --c-paladin: #f48cba; --c-priest: #f2efe8; --c-druid: #ff7c0a; --c-mage: #3fc7eb; --c-hunter: #aad372; --c-warlock: #9a9bf0;
-  --coin-g: #ffd75e; --coin-s: #cfcfcf; --coin-c: #e8914f; --lv-red: #ff5246; --lv-orange: #ff8a1f; --lv-yellow: #f0cf2e; --lv-green: #58d462; --lv-grey: #a3a3a3;
+  --coin-g: #ffd75e; --coin-s: #cfcfcf; --coin-c: #e8914f; --lv-red: #ff5246; --lv-orange: #ff8a1f; --lv-yellow: #f0cf2e; --lv-green: #58d462; --lv-grey: #a3a3a3; --quest-class: #ff7a1a;
   color-scheme: dark;
 }
 :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -49,6 +49,7 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); ou
 .box .box, .ui-panel .box { border: 0; background: none; }
 .ui-card { position: relative; border-width: 4px; border-image: var(--ui-panel) 48 / 11px / 2px round; border-radius: 4px; background: var(--ui-well); cursor: pointer; }
 .ui-card.ui-rare { border: 2px solid var(--rc, var(--line)); border-image: none; }
+.ui-card.cls { color: var(--quest-class); box-shadow: inset 3px 0 var(--quest-class); } /* классовое задание (владелец 2026-12-29) */
 .ui-card:is([aria-pressed="true"], [aria-checked="true"], [aria-current], .sel, .az-spec-picked, .az-book-new) { border-image: var(--ui-select) 18 / 6px; background: linear-gradient(#493810, #271c0a); }
 .ui-card:disabled { cursor: default; opacity: .6; }
 /* .ui-title — табличка с названием на верхней рамке окна; .ui-line — узор между частями окна; .ui-slot — ячейка вещи (.empty — пустая);
@@ -457,10 +458,9 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .wskip{margin-left: 8px;pointer-events: auto} /* «Остановиться» (подпись .wcap сама нажатия не ловит) */
 .map svg:not(.ui-sign, .line-ic) { position: absolute; inset: 0; width: 100%; height: 100%; }
 .qn { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px; background: none; border: 0; cursor: pointer; padding: 2px; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; font-size: 11.5px; font-weight: 700; width: 34px; text-align: center; line-height: 1.1; }
-.qn .mk { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 700; background: #2b2216; border: 2px solid #ffd75e; text-shadow: none; }
-.qn .mk { border-color: #ff9a1f; color: #ff9a1f; }
+.qn .mk { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 700; background: #2b2216; border: 2px solid var(--lv, #ff9a1f); color: var(--lv, #ff9a1f); text-shadow: none; } /* --lv — сложность для героя, цвета Classic (080); состояние говорит знак внутри: «!», дело, «?» */
 .qn.lock { opacity: .7; } .qn .nmx { pointer-events: none; display: none; position: absolute; top: calc(100% - 1px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 150px; font: max(16px, 1.3em)/1.05 var(--ui-map); color: #fff1cf; text-shadow: var(--ui-map-ink); padding: 1px 3px; } .qn.lft .nmx { transform: translateX(-12px); text-align: left; } .qn.rgt .nmx { left: auto; right: 50%; transform: translateX(12px); text-align: right; } .qn[aria-pressed="true"] { z-index: 3; } .qn[aria-pressed="true"] .nmx { display: block; } .qn.lock .mk { border-color: #999; color: #bbb; font-size: 14px; }
-.qn.taken .mk, .qn.rare .mk { border-color: #bbb; color: #ddd; }
+.qn.rare .mk { border-color: #bbb; color: #ddd; }
 .qn.rare .mk { position: relative; } /* портрет редкого врага (.az-crw) — в самом круге */
 /* Дракон редкого — кусок рамки цели (256x128): точки 138–256 по ширине и 0–100 по высоте, середина кольца 182, 44, просвет 60 = портрет; полосы рамки слева срезаны. */
 #map .qn.rare .mk { border: 0; }
@@ -679,9 +679,12 @@ body.navon #w-hero:not([hidden]) { flex: 1 1 auto; min-height: 0; overflow-y: au
 .qs-in { position: relative; width: 100%; max-height: 80dvh; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
 
 body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
-.qn.grp .mk { position: relative; } .qn.grp .grpb { position: absolute; right: -8px; bottom: -8px; width: 17px; height: 17px; box-sizing: border-box; overflow: hidden; border: 1px solid #ffd75e; border-radius: 50%; } .grpb .game-ic { display: block; width: 100%; height: 100%; }
+.qn.grp .mk { position: relative; } .clsb, .qn.grp .grpb { position: absolute; right: -8px; bottom: -8px; width: 17px; height: 17px; box-sizing: border-box; overflow: hidden; border: 1px solid #ffd75e; border-radius: 50%; } :is(.grpb, .clsb) .game-ic { display: block; width: 100%; height: 100%; } .qn .clsb { right: auto; left: -8px; }
 .mainspec { margin: 2px 0 6px; } .mainspec .specs { padding: 0; } .mainspec .sect { margin-bottom: 4px; }
 .jq .st { color: #d9780a; }
+/* Классовые задания — оранжевые (владелец 2026-12-29), со значком класса */
+/* сама карточка — .ui-card.cls в общих деталях */ .jq.cls .st, .jgh.cls, .q-cls { color: var(--quest-class); }
+.qn.cls .mk { position: relative; background: var(--quest-class); color: #2b1400; box-shadow: inset 0 0 0 1.5px #2b1400; }
 .xpbar { height: 20px; margin: 6px 4px 3px; }
 .xpbar i { position: absolute; inset: 0 auto 0 0; background: var(--az-sb) 0 0/100% 100%, #94008c; background-blend-mode: multiply; } /* цвет опыта 1.12 */
 /* Отдых (script-06/188): отдохнувший — синяя полоса 1.12, бледная — запас, метка — его конец */

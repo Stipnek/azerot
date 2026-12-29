@@ -57,8 +57,8 @@
       left--; timers = [setTimeout(next, x.ms)];
       ['flap', 'glide'].forEach(function (e) { (x[e] || []).forEach(function (ms) { timers.push(setTimeout(function () { voice = spellSound('mount:gryphon', e, 5) || voice; }, ms)); }); });
     };
-    next();
-    return function () { timers.forEach(clearTimeout); soundStop(voice, 0.4); };
+    window.AzerothAudio.flight(true); next();
+    return function () { timers.forEach(clearTimeout); soundStop(voice, 0.4); window.AzerothAudio.flight(false); };
   }
   /* next — перелет по пути в другую зону (link.flight, 280): даром, точку знать не нужно. */
   function flightTake(from, to, next) {
