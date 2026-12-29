@@ -237,7 +237,7 @@
     if(!vendorDialog.open){vendorMany=null;navIn(vendorDialog, true, function () { vendorFit(); });vendorDialog.showModal();}vendorRender('');
   }
   var vendorSavePending = false;
-  let vendorTab = 'equipment', vendorPick = null;
+  let vendorTab = 'equipment';
   /* Отбор снаряжения (владелец 2026-12-26: «нужны фильтры»), помнится до перезагрузки: wear — уровень уже позволяет (сначала видно всё, рано носить — красное: владелец 2026-12-27), better — лучше надетого, slot — ячейка. */
   const vendorFilter = { wear: false, better: false, slot: '' };
   /* LOOT-04 (владелец 2026-12-23): белое оружие и броня торговцев Classic из наших зон, цена 1.12 — scripts/build_vendor_goods.py. */
