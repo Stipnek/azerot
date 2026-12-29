@@ -2,7 +2,7 @@
 of the Stockade with five heroes, isolated synthetic save:
 - health, mana and cast bars change by transform only, never by width or left;
 - a figure that stands is measured once, not at every blow: few getBoundingClientRect calls for a frame;
-- numbers still come up over the figure they belong to, also after the page has been scrolled and the screen turned;
+- numbers still come up over the figure they belong to, also after the page has been scrolled and the screen turned, and when a busy browser begins a move late;
 - the skill bars of a new party are reckoned in small pieces while its window is open, not in one second-long piece at the start, and come out the same;
 - one who leaves at once waits only for the bar of the own hero: those of the companions are reckoned in the fight, in small pieces, and are the same too;
 - the icons of the skill bar are not made anew several times a second, nor those of the effects over the figures;
@@ -32,6 +32,7 @@ WATCH = """() => { const w = window.__w = {rects: 0, frames: 0, moved: {}, far: 
   const k = () => { w.frames++; drawn.push(places()); if (drawn.length > 3) drawn.shift(); requestAnimationFrame(k); }; requestAnimationFrame(k); }"""
 
 COUNT = "()=>{window.__s=0;const step=Battle.step;Battle.step=function(st){if(st.test)__s++;return step.apply(this,arguments)}}"
+LATE = "()=>{const own=Element.prototype.animate;Element.prototype.animate=function(){const a=own.apply(this,arguments);if(this.matches('.tok')){a.pause();setTimeout(()=>{if(a.playState==='paused')a.play()},400)}return a}}"
 BARS = "key=>JSON.stringify(JSON.parse(localStorage.getItem(key)).chars[0].skillBars)"
 
 with sync_playwright() as p:
@@ -63,5 +64,10 @@ with sync_playwright() as p:
     q.locator('#dm-map-entry').click(); q.wait_for_timeout(500); assert q.evaluate('()=>__s') == 0; q.locator('#dm-lobby [data-dm-start]').click(); q.locator('#battle').wait_for(state='visible', timeout=60000)
     start = q.evaluate('()=>__s'); assert 0 < start < ahead / 2, ('only the own hero holds the start', start, ahead); q.wait_for_function('n=>__s>=n', arg=ahead, timeout=60000); q.wait_for_timeout(200)
     assert q.evaluate('()=>__s') == ahead and json.loads(q.evaluate(BARS, KEY)) == json.loads(bars), 'the same bars'; assert set(json.loads(bars)) == set(PARTY); q.context.close(); print('ok bars reckoned ahead', ahead)
+    # a busy browser begins a move late: by the clock it is over, while the figure has not set off yet or stands at the end of its lunge
+    q = b.new_context(viewport={'width': 390, 'height': 844}).new_page(); q.route('https://**/*', lambda r: r.abort()); q.goto(pg.url, wait_until='domcontentloaded', timeout=90000); q.wait_for_function('!!window.Battle'); q.evaluate(SEED, {'key': KEY, 'hero': HERO}); q.reload(wait_until='domcontentloaded')
+    q.locator('#pa-enter').click(); q.locator('#sel-enter').click(); q.locator('#bnav [data-tab="map"]').click(); q.locator('#dm-map-entry').click(); q.locator('#dm-lobby [data-dm-start]').click(); q.locator('#battle').wait_for(state='visible', timeout=60000)
+    q.evaluate(WATCH); q.evaluate(LATE); q.wait_for_function("()=>__w.floats>=45||!document.getElementById('result').hidden", timeout=60000); r = q.evaluate('()=>__w')
+    assert r['floats'] >= 20 and not r['far'], ('numbers over their figures when a move begins late', r['floats'], r['far']); q.context.close(); print('ok late moves', r['floats'])
     assert not errors, errors; b.close()
 print('Smooth battle: bars by transform, figures measured once, numbers over their figures, icons stay')
