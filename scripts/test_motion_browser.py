@@ -4,21 +4,13 @@ Combined build, phone 390x844, isolated synthetic save:
 - a closed window is closed at once: it catches no touch, what lies under it answers while the window is still fading;
 - a touch is seen in less than 100 ms on everything that can be pressed, a touch shorter than a frame too, and no quick touch is lost;
 - with «reduce motion» nothing moves."""
-import functools, http.server, threading
-from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview, open_tab
+from browser_test_page import light_preview, open_tab, serve, until
 
 KEY = 'azeroth-arms-hero-v1'
 
 
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-
-
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=light_preview('combined.html')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve(light_preview('combined.html'))
 URL = f'http://127.0.0.1:{srv.server_port}/combined.html?testspeed=256'
 HERO = {'name': 'Ариан', 'race': 'human', 'cls': 'warrior', 'level': 21, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {'me': 'arms'}, 'talentsV': 2, 'items': {'1455': 1, '858': 7}, 'gear': {}, 'money': 28640, 'q': {},
         'zone': 'elwynn', 'at': 'ew_stormwind', 'explored': {'ew_stormwind': 1, 'goldshire': 1}, 'intro': {'elwynn': 1}, 'starterKit': 1, 'starterMeals': 1, 'onboarding': False, 'tav': {'st': 45, 'coll': {}}}
@@ -104,7 +96,7 @@ with sync_playwright() as p:
     # the quest under the window of a town changes when it closes: until it is gone the old list is seen
     pg.wait_for_timeout(300); pg.locator('#map .qn:has(.cnt)').first.click(); pg.wait_for_timeout(300)
     r = pg.evaluate("() => { const t = () => document.querySelector('#qsheet .jd:not([style*=none]) h3, #qsheet [inert] h3').textContent, a = t(); document.getElementById('qclose').click(); return [a, t(), document.querySelectorAll('#qsheet [inert]').length]; }")
-    assert r[0] == r[1] and r[2] == 1, r; pg.wait_for_timeout(300); assert pg.locator('#qsheet [inert]').count() == 0 and pg.evaluate("()=>document.getElementById('jd').style.display") == ''
+    assert r[0] == r[1] and r[2] == 1, r; until(pg, lambda: pg.locator('#qsheet [inert]').count() == 0 and pg.evaluate("()=>document.getElementById('jd').style.display") == '')
     # closed and opened again at once: the new page is there, not the fading old one
     r = pg.evaluate("() => { const go = q => document.querySelector('#journal [data-q=\"' + q + '\"], #map [data-q=\"' + q + '\"]').click(), all = [...new Set([...document.querySelectorAll('#journal [data-q]')].map(e => e.dataset.q))]; go(all[0]); const a = document.querySelector('#jd h3').textContent; document.getElementById('qclose').click(); go(all[1]); return Promise.resolve().then(() => [a !== document.querySelector('#jd h3').textContent, document.getElementById('jd').style.display, document.querySelectorAll('#qsheet [inert]').length]); }")
     assert r == [True, '', 0], r; pg.locator('#qclose').click(); pg.wait_for_timeout(300)

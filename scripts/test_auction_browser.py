@@ -3,13 +3,10 @@ middle, the clock of a closed game, a broken save, the filters, the speed.
 
 The combined build, the one that is published (preview/combined.html), synthetic isolated saves; the time of the page is set and moved by the test (Date.now). Screenshots in test-results/auction-browser/.
 """
-import functools
-import http.server
 import json
-import threading
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from browser_test_page import light_preview, settle
+from browser_test_page import light_preview, serve, settle
 
 OUT = Path('test-results/auction-browser')
 KEY = 'azeroth-arms-hero-v1'
@@ -17,13 +14,7 @@ SLOW_MS = 1000  # the longest a tap may take on a processor four times slower
 HOUR = 3600000
 
 
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-
-
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=light_preview('combined.html')))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve(light_preview('combined.html'))
 URL = f'http://127.0.0.1:{server.server_port}/combined.html?testspeed=256'
 # always the same moment, a minute after a tick of the auction: the rivals of a save with a seed do the same in every run
 CLOCK = "(() => { Date.now = () => 1800000060000 + Math.round(performance.now()) + (+localStorage.testShift || 0); })()"

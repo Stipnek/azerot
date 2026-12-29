@@ -6,16 +6,12 @@ Combined build, Chromium, isolated synthetic saves (no real save is touched), ph
 - the hint names the Classic buff of the chosen demon (Battle.warlockClassic.sacrificeBuff: the voidwalker's «Выносливость скверны»);
 - in a quest fight the demon does not come out and the warlock carries the buff; «Демон в бою» brings the demon back in the next fight.
 Screenshot of the block: test-results/warlock-sacrifice/phone-block.png. The engine rules are in scripts/test_warlock_classic.cjs."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 from lib_journal import pick_quest
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/warlock-sacrifice'); OUT.mkdir(parents=True, exist_ok=True)

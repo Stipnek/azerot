@@ -2,16 +2,12 @@
 Combined build, isolated synthetic saves, phone 412x915. «+» opens the bag over a dark page: consumables first, everything else red; a tap tells what the item
 does, «В расходники» puts it in. The choice survives a reload; a scroll starts with the battle, leaves the bag, shows its battles left, goes with the hero's death;
 a drunk potion leaves the bag at once; the dungeon takes all four. Frames: test-results/consumable-slots. Rules of the battle: test_consumables.cjs."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import settle
+from browser_test_page import serve, settle
 from lib_journal import pick_quest
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview')); threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/consumable-slots'); OUT.mkdir(parents=True, exist_ok=True)

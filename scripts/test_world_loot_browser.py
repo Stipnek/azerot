@@ -1,16 +1,13 @@
 """LOOT-05 in the combined build, Chromium, phone, isolated synthetic save: a won quest fight with fixed drops (cloth ×2, a green sword «со знаком медведя»).
 The result screen lists the drops, wearable first, with WoW icons; the item is in the bag after a reload and stays worn after another one.
 The rolls and the tables are in scripts/test_world_drop.cjs."""
-import functools, http.server, json, threading
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 from lib_journal import pick_quest
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY, SWORD = 'azeroth-arms-hero-v1', 118203196  # Наточенный полуторный меч (3196) со знаком медведя (1182)
 out = Path('test-results/world-loot'); out.mkdir(parents=True, exist_ok=True)

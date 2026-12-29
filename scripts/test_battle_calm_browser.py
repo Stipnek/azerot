@@ -6,15 +6,12 @@ Chromium, isolated synthetic saves, one engine event list against the screen:
 - a spell of an enemy is one action with its name in the log, not a second «Атака»;
 - the skill bar stays until the last blow;
 - «Журнал»: opens while the fight goes on, grows, «Пауза» works with it; the window after the fight has the whole log with seconds."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 from lib_journal import pick_quest
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 BASE = 'http://127.0.0.1:%d/' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/battle-calm'); out.mkdir(parents=True, exist_ok=True)

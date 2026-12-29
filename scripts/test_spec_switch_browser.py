@@ -2,10 +2,10 @@
 (owner 2026-12-04: not in «Герой», it made that tab shift on phones; no talents button there, the book has its «Таланты» tab)
 and the party tab (with the talents button); switching is a 2-second cast (В16) with a bar, cancellable, saved after it ends; each spec keeps its own talent build.
 Synthetic isolated save; Chromium only, not physical-device acceptance. Screenshots go to test-results/spec-switch/."""
-import functools, http.server, json, threading, time
+import json, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, open_tab  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import open_tab, page_dir, serve  # instrumented page served from disk, not through page.route (12 s a load)
 
 html = Path('preview/index.html').read_text(encoding='utf-8')
 out = Path('test-results/spec-switch'); out.mkdir(parents=True, exist_ok=True)
@@ -14,8 +14,7 @@ hero = {'id': 'ss-hero', 'talentsV': 2, 'name': 'Торвин', 'race': 'human',
         'tav': {'st': 0, 'coll': {}}, 'q': q, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': True, 'intro': {'elwynn': 1},
         'items': {}, 'gear': {}, 'money': 0, 'xpCurve': 2, 'armsTalents': {'imprend': 3}, 'specTalents': {'prot': {'shieldspec': 5, 'impbloodrage': 2, 'toughness': 1}}}
 KEY = 'azeroth-arms-hero-v1'
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve(page_dir(html))
 url = 'http://127.0.0.1:%d/?testspeed=256' % srv.server_port  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 def stored(pg):
     vals = pg.evaluate("Object.keys(localStorage).map(k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}).filter(v=>v&&Array.isArray(v.chars))")

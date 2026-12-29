@@ -3,15 +3,11 @@ isolated synthetic save. Polygon «Урон» at level 30 (Arcane mage, Balance 
 fills the yellow strip over the skill bar, a channel (Arcane Missiles) shows it green, draining as the ticks land, with the name and the
 seconds left; it stays while other units act. The strip has the spell icon, the full name, the frame of the 1.12 cast bar and the face of
 the target; the companions have no bars. Presentation only — channel ticks are in scripts/test_turn_budget.cjs."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=4' % srv.server_port  # battle at test speed (script-06/230)
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/cast-bar'); out.mkdir(parents=True, exist_ok=True)

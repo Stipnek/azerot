@@ -1,16 +1,12 @@
-import functools
-import http.server
 import json
 from pathlib import Path
-import threading
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview, settle
+from browser_test_page import light_preview, serve, settle
 from lib_journal import pick_quest
 
 out=Path('results/party-quest-ui')
 out.mkdir(parents=True,exist_ok=True)
-server=http.server.ThreadingHTTPServer(('127.0.0.1',8767),functools.partial(http.server.SimpleHTTPRequestHandler,directory=light_preview()))
-threading.Thread(target=server.serve_forever,daemon=True).start()
+server = serve(light_preview())
 checks=[]
 key='azeroth-arms-hero-v1'
 def setup_script(owned=True):
@@ -27,7 +23,7 @@ def saved_hero(page):
     return page.evaluate('key=>{const s=JSON.parse(localStorage.getItem(key));return s.chars.find(h=>h.id===s.cur);}',key)
 def enter(page,script):
     page.add_init_script(script)
-    page.goto('http://127.0.0.1:8767/?testspeed=256',wait_until='load',timeout=90000)
+    page.goto('http://127.0.0.1:%d/?testspeed=256' % server.server_port,wait_until='load',timeout=90000)
     page.locator('#sel-enter').click(timeout=30000)
     page.locator('#bnav [data-tab="party"]').wait_for(state='visible',timeout=30000)
 def open_quest(page,name):

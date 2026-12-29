@@ -1,13 +1,10 @@
 """Druid forms on the battle figure (owner 2026-12-23: frames first): the icon of the form replaces the class icon — Bear Form, Cat Form,
 Moonkin Form; the cat opens translucent (Prowl) and strikes from behind like the rogue; leaving the form to heal shows the class icon again."""
-import functools, http.server, json, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=4' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/druid-forms'); out.mkdir(parents=True, exist_ok=True)

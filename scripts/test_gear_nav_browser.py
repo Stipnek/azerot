@@ -1,14 +1,10 @@
 """The bottom buttons stay and work while the equipment window, the mail, the auction or a merchant is open (owner 2026-12-28: «чтобы нижние кнопки были и тут, как везде»): they stand where they
 stood, nothing of the window lies under them, a tab leads to its screen, the button of the open tab leads back to it, a cross and Escape give them back."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, serve
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=light_preview('combined.html')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve(light_preview('combined.html'))
 URL, KEY = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port, 'azeroth-arms-hero-v1'
 OUT = Path('test-results/gear-nav'); OUT.mkdir(parents=True, exist_ok=True)
 hero = {'id': 'gn-1', 'name': 'Роща', 'race': 'nelf', 'cls': 'druid', 'level': 9, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {'me': 'balance'}, 'items': {'858': 3, '1455': 1}, 'gear': {}, 'money': 500, 'q': {},

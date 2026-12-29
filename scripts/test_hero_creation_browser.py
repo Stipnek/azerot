@@ -2,14 +2,12 @@
 Checks in five phone sizes, portrait and landscape: every button of the three steps is on the screen, at least 44 px and not covered by
 another one, no word is cut; the Horde is grey and only says that it is in development; the gender and the look are kept in the save and stand
 on the hero screen; a hero made before the choice keeps the gallery of the class. Not covered: Safari, physical devices."""
-import functools, http.server, json, threading
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview, settle
+from browser_test_page import light_preview, serve, settle
 
 KEY = 'azeroth-arms-hero-v1'
 SIZES = [(320, 568), (384, 740), (430, 932), (740, 360), (568, 320)]
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve(light_preview())
 URL = 'http://127.0.0.1:%d/index.html?testspeed=256' % srv.server_port
 LOOK = '''()=>{const bad=[],seen=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'};
   for(const e of document.querySelectorAll('#create button,#create input,#select button,#fsb,#settings-open')){if(!seen(e))continue;

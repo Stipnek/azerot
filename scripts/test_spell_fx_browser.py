@@ -3,15 +3,11 @@ Three parties of five (all nine classes) against packs of five Classic enemies, 
 recipe, who, targets), the canvases really draw and are clean once nothing plays, the health bar drops together with the number and not before the
 missile lands, Consecration stays on the ground after the paladin has stepped back, no old flying icons or rings. Reduced motion: no
 effects, numbers stay. The five-a-side fight reports the cost of a frame (headless, no GPU: a number to compare, not a phone)."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port; KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/spell-fx'); out.mkdir(parents=True, exist_ok=True)
 PARTY = {'m': [('mage', 'frost', 'Джайна', 'human')],

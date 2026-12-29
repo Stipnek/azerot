@@ -1,16 +1,12 @@
 """The tavern: a legend at the latest on the 50th summon, the count is shown and saved, a hero at the limit does not come again, an old save works.
 The combined build, phone and desktop, isolated synthetic saves. Frames: test-results/summon."""
-import functools, http.server, json, threading
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-
-
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview')); threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/summon'); OUT.mkdir(parents=True, exist_ok=True)

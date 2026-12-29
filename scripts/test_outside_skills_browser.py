@@ -1,15 +1,11 @@
 """Class features on the map (owner 2026-12-08): the mage's teleport to Stormwind or Ironforge from 20 — «Телепорт» opens the cities, a tap goes at once, from any zone, no road and no ambush; the
 druid's Travel Form from 30 — the walk is 1.4 times faster and the hero's mark shows the form; both, and the resurrections, are in the skill book.
 Combined build, Chromium, isolated synthetic save.  python3 scripts/build_combined_preview.py && python3 scripts/test_outside_skills_browser.py"""
-import functools, http.server, threading
 from pathlib import Path
-from browser_test_page import open_tab
+from browser_test_page import open_tab, serve
 from playwright.sync_api import sync_playwright
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port; KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/outside-skills'); out.mkdir(parents=True, exist_ok=True)
 SAVED = "()=>{const d=JSON.parse(localStorage.getItem('%s'));return d.chars.find(c=>c.id===d.cur)}" % KEY

@@ -4,21 +4,13 @@ Combined build, phone 390x844, isolated synthetic save:
 - merchant, auction, mail, bag, book, journal: the pictures that stay are the same elements, so they do not blink; the list stays where it was;
 - a new row fades in, the rows under it slide, a tab fades, money and bars go to the new number, which is true in the page at once;
 - a touch on the name of a thing of the merchant opens it as a touch on its picture does; with «reduce motion» nothing moves."""
-import functools, http.server, threading
-from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview, settle
+from browser_test_page import light_preview, serve, settle
 
 KEY = 'azeroth-arms-hero-v1'
 
 
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-
-
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=light_preview('combined.html')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve(light_preview('combined.html'))
 URL = f'http://127.0.0.1:{srv.server_port}/combined.html?testspeed=256'
 HERO = {'id': 'a', 'name': 'Ариан', 'race': 'human', 'cls': 'warrior', 'level': 21, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {'me': 'arms'}, 'talentsV': 2, 'items': {'1455': 1, '3192': 1, '2954': 1, '858': 7, '2589': 30, '159': 12}, 'gear': {},
         'money': 28640, 'q': {}, 'zone': 'elwynn', 'at': 'ew_stormwind', 'explored': {'ew_stormwind': 1, 'goldshire': 1}, 'intro': {'elwynn': 1}, 'starterKit': 1, 'starterMeals': 1, 'onboarding': False, 'tav': {'st': 45, 'coll': {}},

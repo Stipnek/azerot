@@ -1,13 +1,10 @@
 """The rogue before the fight (owner 2026-12-08): the «Незаметно» toggle and the poison choice in «Отряд» are saved; on the road a hidden rogue
 walks slower and meets no ambush — he sees the enemy first and may rob, attack or leave; caught at stealing, he fights unhidden."""
-import functools, http.server, json, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256&ambush=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/rogue-travel'); out.mkdir(parents=True, exist_ok=True)

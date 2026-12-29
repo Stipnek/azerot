@@ -4,14 +4,11 @@ Hogger as a mage: the hand-in shows all three Classic choices (no class filter) 
 mail leggings are marked red; the turn-in button waits for a choice; the chosen item goes to the bag. Morbent Fel: a choice plus
 the fixed Torch of Holy Flame, both granted. The gear window: a cloak (slot «Спина» not in the game yet) cannot be put on and says
 why; the two-hand staff can be put on and frees the off hand. Screenshots in test-results/quest-loot-browser/."""
-import functools
-import http.server
 import json
-import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 from lib_journal import pick_quest
-from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import page_dir, serve  # instrumented page served from disk, not through page.route (12 s a load)
 
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/quest-loot-browser')
@@ -36,8 +33,7 @@ html = html.replace(anchor, hook + anchor, 1)
 hero = {'id': 'loot-browser', 'name': 'Проверка наград', 'race': 'human', 'cls': 'mage', 'level': 20, 'xpCurve': 2, 'hxp': {'me': 0}, 'party': ['me'],
         'specs': {'me': 'fire'}, 'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire',
         'onboarding': False, 'intro': {'elwynn': 1, 'duskwood': 1}, 'items': {'2562': 1}, 'gear': {'offhand': 2562}, 'money': 0}
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html, pictures_inline=True)))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve(page_dir(html, pictures_inline=True))
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 
 

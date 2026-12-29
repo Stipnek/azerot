@@ -1,15 +1,12 @@
 """The Deadmines on the screen (owner 2026-12-25): the lobby (route, Johnson's chance, loot by boss), all twelve rooms with their own client pictures at 45%
 brightness (dungeon_rooms_page.py), the entrance from level 10, and the quests given in Moonbrook. Rules and numbers: test_deadmines.cjs."""
-import functools, http.server, threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 from dungeon_rooms_page import KEY, VIEWS, check_rooms, enter
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 out = Path('test-results/deadmines'); out.mkdir(parents=True, exist_ok=True)
 HERO = {'id': 'dm-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 20, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'priest', 'mage', 'rogue', 'hunter'], 'specs': {'me': 'prot'}, 'items': {}, 'gear': {},

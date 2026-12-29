@@ -1,14 +1,10 @@
 """The training ground has one, three or five targets (owner 2026-12-27: five, as a group in a dungeon): with a party of five every target
 is on the screen and apart from the others, the results and the history name the number, an old record without it still opens."""
-import functools, http.server, json, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, serve
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=light_preview('combined.html')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve(light_preview('combined.html'))
 URL, KEY = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port, 'azeroth-arms-hero-v1'
 OUT = Path('test-results/polygon-targets'); OUT.mkdir(parents=True, exist_ok=True)
 mate = lambda cls, n, sp, race: {'cls': cls, 'n': n, 'sp': sp, 'br': 2, 'r': 2, 'k': 1, 'race': race, 't': 1}

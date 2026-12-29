@@ -1,15 +1,12 @@
 """The cloud save in the player's own secret Gist (owner 2026-12-27), two devices on the built game (preview/combined.html). GitHub is a fake in this file: no real key, no network.
 Checks: no key, no request; the first device makes a SECRET Gist; the second one takes it; a change goes there and back by itself; both changed: the question, nothing is lost;
 a public Gist is refused; a wrong key and no network change nothing; the key is in no save, copy or request body. Not covered: the real GitHub, Safari, physical phones."""
-import functools, http.server, json, threading
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve, until
 
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory='preview'))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY, STATE, TOKEN, FILE = 'azeroth-arms-hero-v1', 'azeroth-cloud-save', 'test-key-' + 'x' * 30, 'azerot-save.json'
 OUT = Path('test-results/cloud-save'); OUT.mkdir(parents=True, exist_ok=True)
@@ -69,7 +66,7 @@ try:
         assert phone.pg.locator('#pa-enter').is_visible() and phone.pg.evaluate('k=>!JSON.parse(localStorage.getItem(k)||"{}").chars?.length', KEY)
         phone.pg.locator('#pa-settings-open').click(); phone.pg.locator('#pa-settings #az-cloud-key').scroll_into_view_if_needed(); phone.pg.wait_for_timeout(300); phone.pg.screenshot(path=str(OUT / 'entry-phone.png'))
         assert phone.pg.evaluate("()=>{const d=document.getElementById('pa-settings');return d.scrollWidth<=d.clientWidth}") and phone.pg.locator('#pa-settings #az-save-import').is_visible()
-        phone.pg.locator('#pa-settings-close').click(); phone.pg.wait_for_timeout(600); assert phone.pg.evaluate("()=>!!document.querySelector('#w-more #az-save-backup')&&!!document.querySelector('#w-more #az-settings')"), 'back in «Ещё»'
+        phone.pg.locator('#pa-settings-close').click(); until(phone.pg, lambda: phone.pg.evaluate("()=>!!document.querySelector('#w-more #az-save-backup')&&!!document.querySelector('#w-more #az-settings')"), 'back in «Ещё»')
         phone.pg.locator('#pa-settings-open').click(); phone.pg.locator('#az-cloud-key').fill(TOKEN)
         with phone.pg.expect_navigation(wait_until='domcontentloaded'): phone.pg.locator('#az-cloud-on').click()
         phone.ready(); assert phone.money() == 11
@@ -87,7 +84,7 @@ try:
         hub.down = False; phone.play(55); phone.sync(); assert hub.money() == 55 and hub.rev > phone_rev
         pc.sync(); ask = pc.pg.locator('#az-cloud-ask'); assert ask.is_visible() and hub.money() == 55 and pc.money() == 44
         pc.pg.screenshot(path=str(OUT / 'ask-pc.png'))
-        ask.locator('#az-cloud-keep').click(); pc.pg.wait_for_timeout(800); assert hub.money() == 44 and pc.money() == 44 and ask.count() == 0
+        ask.locator('#az-cloud-keep').click(); until(pc.pg, lambda: hub.money() == 44 and pc.money() == 44 and ask.count() == 0)
         copies = pc.pg.evaluate("()=>Object.keys(localStorage).filter(k=>/^azeroth-backup-\\d{4}-/.test(k)).map(k=>JSON.parse(localStorage.getItem(k)))")
         assert [json.loads(c['data'])['chars'][0]['money'] for c in copies if c['why'] == 'cloud'] == [55], copies
         hub.down = True; phone.play(66); hub.down = False; phone.load(); phone.pg.wait_for_timeout(500)
@@ -105,7 +102,7 @@ try:
         for screen in ('select', 'create'):
             if screen == 'create': phone.pg.locator('#sel-new').click()
             gear.click(); assert phone.pg.locator('#pa-settings #az-master').is_visible() and phone.pg.locator('#pa-settings #az-cloud-sync').is_visible(), screen
-            phone.pg.keyboard.press('Escape'); phone.pg.wait_for_timeout(600); assert not phone.pg.locator('#pa-settings').is_visible() and phone.pg.locator('#' + screen).is_visible()
+            phone.pg.keyboard.press('Escape'); until(phone.pg, lambda: not phone.pg.locator('#pa-settings').is_visible() and phone.pg.locator('#' + screen).is_visible())
         phone.load(); phone.more(); assert not gear.is_visible(); phone.pg.screenshot(path=str(OUT / 'on-phone.png')); phone.pg.once('dialog', lambda d: d.accept()); phone.pg.locator('#az-cloud-off').click()
         assert phone.state() is None and phone.money() == 44; phone.pg.screenshot(path=str(OUT / 'off-phone.png'))
         assert phone.pg.evaluate("()=>document.getElementById('w-more').scrollWidth<=innerWidth")

@@ -2,12 +2,9 @@
 neither the abilities nor the pull button (owner 2026-12-05: «кнопка пула должна работать всегда»). Now the main hero's bar is drawn
 when the fight starts and stays as bright whoever acts (live battle, 2026-12-25); «Пулл» is there and lit; the bar is cleared after the fight.
 Built game (preview/index.html), synthetic save, test-only hooks; Chromium phone and desktop sizes."""
-import functools
-import http.server
 from pathlib import Path
-import threading
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import page_dir, serve  # instrumented page served from disk, not through page.route (12 s a load)
 
 KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -30,13 +27,7 @@ hero = {'id': 'skill-bar-start', 'name': 'Панель', 'race': 'human', 'cls':
         'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
 
 
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-
-
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=page_dir(html)))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve(page_dir(html))
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'
 Path('test-results/skill-bar-start').mkdir(parents=True, exist_ok=True)
 try:

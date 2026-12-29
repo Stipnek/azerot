@@ -3,10 +3,9 @@ name, health, portrait in the ring, level in the orb coloured by difficulty; tok
 Owner 2026-12-05 (texture revision): Classic textures — bars are UI-StatusBar tinted by the resource, the name background is
 LevelBackground, the level digit sits in the centre of the orb, a skull replaces the level when the boss is 10+ levels above,
 enemy portraits are WoW icons, and the portrait follows the boss from one battle to the next (enemy ids repeat between battles)."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import page_dir, serve  # instrumented page served from disk, not through page.route (12 s a load)
 KEY='azeroth-arms-hero-v1'
 html=Path('preview/index.html').read_text(encoding='utf-8')
 anchor='  if (S.chars.length) showSelect(); else openCreate();'
@@ -16,8 +15,7 @@ hook=r'''
 '''
 html=html.replace(anchor,hook+anchor,1)
 hero={'id':'boss-shot','name':'Тест','race':'human','cls':'warrior','level':6,'xpCurve':2,'hxp':{'me':3000},'party':['me'],'specs':{'me':'arms'},'tav':{'st':0,'coll':{}},'q':{'tutorial_team':3},'qprog':{},'zone':'elwynn','at':'goldshire','onboarding':False,'intro':{'elwynn':1},'items':{},'gear':{},'money':0}
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=page_dir(html, pictures_inline=True)))
-threading.Thread(target=srv.serve_forever,daemon=True).start()
+srv = serve(page_dir(html, pictures_inline=True))
 url='http://127.0.0.1:'+str(srv.server_port)+'/?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 with sync_playwright() as p:
     b=p.chromium.launch()

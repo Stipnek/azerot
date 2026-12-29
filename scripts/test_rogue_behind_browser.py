@@ -1,13 +1,10 @@
 """The rogue strikes from behind (owner 2026-12-23): before a blow from behind his figure walks around the enemy, stands behind it
 (on a phone — above it, on a desktop — to its right), lunges from there, stays there while he strikes from behind and is back in his place after it; hidden he is translucent."""
-import functools, http.server, json, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/rogue-behind'); out.mkdir(parents=True, exist_ok=True)

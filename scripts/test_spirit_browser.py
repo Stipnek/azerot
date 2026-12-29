@@ -2,16 +2,12 @@
 A lost fight leaves the body where the hero fell; the spirit runs from the graveyard of the zone over a grey map and rises at the body with half of health and mana.
 The music of the dead plays on the road, the music of the zone after it. The road can be skipped; a page closed on the results or on the road goes on; no «Ещё раз»: the next fight starts at the body with a half; a healer of the party and a win change nothing. A dungeon: test_dungeon_death_browser.py.
 Frames: test-results/spirit."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, serve
 from lib_journal import pick_quest
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=light_preview('combined.html'))); threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve(light_preview('combined.html'))
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/spirit'); OUT.mkdir(parents=True, exist_ok=True)

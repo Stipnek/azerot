@@ -3,13 +3,10 @@ guarded catapults (the first click on a catapult always fights its guard, a lost
 escorts Corporal Keeshan to Lakeshire through two waves of pursuers (a lost wave loses Keeshan, the quest stays taken).
 Built preview/index.html, synthetic save, test-only hooks injected into the served HTML (not into sources). Fights are ended
 through toPrep() with a forced result, so no combat balance is tested."""
-import functools
-import http.server
 import json
 from pathlib import Path
-import threading
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import page_dir, serve  # instrumented page served from disk, not through page.route (12 s a load)
 
 OUT = Path('test-results/quest-mechanics')
 OUT.mkdir(parents=True, exist_ok=True)
@@ -52,8 +49,7 @@ html = html.replace(anchor, hook + anchor, 1)
 COLL = {'gtestpriest':{'cls':'priest','sp':'holy','br':0,'r':0,'k':1,'n':'Лекарь','race':'human'},'gtestrogue':{'cls':'rogue','sp':'combat','br':0,'r':0,'k':1,'n':'Разбойник','race':'human'}}  # companions for the group guards
 hero = {'id':'qm-browser','name':'Проводник','race':'human','cls':'warrior','level':25,'xpCurve':2,'hxp':{'me':330000,'gtestpriest':330000,'gtestrogue':330000},'party':['me','gtestpriest','gtestrogue'],'specs':{'me':'prot','gtestpriest':'holy','gtestrogue':'combat'},'tav':{'st':0,'coll':COLL},'q':{'tutorial_team':3},'qprog':{},'zone':'elwynn','at':'goldshire','onboarding':False,'intro':{'elwynn':1,'westfall':1,'redridge':1,'wetlands':1},'items':{},'gear':{},'money':0}
 saved = {'chars':[hero],'cur':hero['id'],'hardcoreTold':True,'compAll':False,'allQ':False,'sound':False}
-server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=page_dir(html)))
-threading.Thread(target=server.serve_forever,daemon=True).start()
+server = serve(page_dir(html))
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 checks = []
 def T(page, expr):

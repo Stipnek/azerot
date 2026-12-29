@@ -3,12 +3,9 @@
 Built game (preview/index.html), synthetic save: paladin 40 with Lay on Hands charging (2 of 5). The WoW icon inside
 each .az-charge-ic frame must fill it (within 1 px), the dark sector must cover the same box. External HTTPS blocked.
 """
-import functools
-import http.server
-import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, serve
 
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/fight-charges-browser')
@@ -17,8 +14,7 @@ hero = {'id': 'charges-browser', 'name': 'Заряды', 'race': 'human', 'cls':
         'party': ['me'], 'specs': {'me': 'holy'}, 'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial_team': 3}, 'qprog': {}, 'zone': 'elwynn',
         'at': 'goldshire', 'onboarding': False, 'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0,
         'fightCharges': {'me': {'layhands': 2}}}
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve(light_preview())
 url = f'http://127.0.0.1:{server.server_port}/index.html?testspeed=256'
 try:
     with sync_playwright() as p:

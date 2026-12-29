@@ -1,9 +1,9 @@
 """Classic talent window in the built hero-mode game: open from the hero tab, allocate, persist after reload, view-only trees,
 fits the screen in portrait, landscape and desktop. Synthetic isolated save; not physical-device acceptance."""
-import functools, http.server, json, threading
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, settle  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import page_dir, serve, settle  # instrumented page served from disk, not through page.route (12 s a load)
 
 html = Path('preview/index.html').read_text(encoding='utf-8')
 q = {k: 3 for k in ['tutorial_train', 'tutorial_hire', 'tutorial_party', 'tutorial_team']}
@@ -12,8 +12,7 @@ hero = {'id': 'tw-hero', 'talentsV': 2, 'name': 'Проверка', 'race': 'hum
         'items': {}, 'gear': {}, 'money': 0, 'xpCurve': 2, 'armsTalents': {'imprend': 3, 'deflection': 5, 'impthunder': 3, 'deepwounds': 3, 'ihs': 2}}
 other = dict(hero, id='tw-other', name='Второй', armsTalents={'imprend': 1})
 saved = {'chars': [hero, other], 'cur': hero['id'], 'hardcoreTold': True, 'compAll': False, 'allQ': False, 'sound': False}
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve(page_dir(html))
 url = 'http://127.0.0.1:%d/?testspeed=256' % srv.server_port  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 def enter(pg):
     pg.locator('#sel-enter').click(timeout=30000)

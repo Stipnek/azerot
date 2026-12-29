@@ -1,14 +1,12 @@
 """Owner 2026-12-28 («окошки имба! то что надо»): on a computer the map stays on the screen, a tab is a window over it, an ordinary fight is a small window that opens to the
 whole screen; both move by the title; the second press of a tab closes it (a phone too); a dungeon takes the whole screen; during a fight the map only shows. A phone keeps its screens."""
-import functools, http.server, sys, threading
+import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve, until
 from lib_journal import pick_quest
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview')); threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=4' % srv.server_port
 KEY, OUT = 'azeroth-arms-hero-v1', Path('test-results/pc-windows'); OUT.mkdir(parents=True, exist_ok=True)
 SEED = "(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true,allQ:true}))}"
@@ -59,7 +57,7 @@ with sync_playwright() as p:
         assert pg.evaluate(MOVES) == [False, True, False], (w, pg.evaluate(MOVES)); pg.screenshot(path=str(OUT / f'result-loot-{w}.png'))
         pg.locator('.res-sum[data-log] summary').click(); pg.evaluate("()=>{document.querySelector('.res-log').innerHTML='<p>Удар</p>'.repeat(80)}"); r = pg.evaluate(MOVES); pg.screenshot(path=str(OUT / f'result-log-{w}.png')); assert not r[0] and r[2], (w, r); pg.locator('.res-sum[data-log] summary').click()
         pg.locator('#result button', has_text='карт').first.click(); assert pg.locator('#battle').is_hidden() and not pg.evaluate("()=>document.documentElement.hasAttribute('data-fight-win')||document.querySelector('#bnav').inert"); tab('hero').click(); assert win.is_visible()
-        pg.set_viewport_size({'width': 700, 'height': 900}); pg.wait_for_timeout(300); assert win.is_hidden() and pg.locator('#w-hero').is_visible() and pg.locator('#w-map').is_hidden(), 'a narrow window gets the phone layout'; pg.context.close()
+        pg.set_viewport_size({'width': 700, 'height': 900}); until(pg, lambda: win.is_hidden() and pg.locator('#w-hero').is_visible() and pg.locator('#w-map').is_hidden(), 'a narrow window gets the phone layout'); pg.context.close()
     pg = start(412, 915); pg.locator('#bnav [data-tab="hero"]').click(); assert pg.locator('#tabwin').is_hidden() and pg.locator('#w-map').is_hidden(); pg.locator('#bnav [data-tab="hero"]').click(); assert pg.locator('#w-map').is_visible(), 'a phone: the second press goes back to the map'
     fight(pg); assert pg.locator('#world').is_hidden() and pg.locator('#fight-size').is_hidden() and pg.evaluate(BOX, '#stage')[2] == 412
     assert not errors, errors; b.close()

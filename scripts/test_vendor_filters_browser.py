@@ -4,27 +4,17 @@ in the list, the name of the innkeeper by the zone.
 The built game (preview/index.html), synthetic isolated saves, a phone and a computer. Opening the gear and every filter are timed with the processor
 slowed down four times. Screenshots in test-results/vendor-filters-browser/.
 """
-import functools
-import http.server
-import json
 import re
-import threading
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from browser_test_page import light_preview
+from browser_test_page import light_preview, serve
 
 OUT = Path('test-results/vendor-filters-browser')
 KEY = 'azeroth-arms-hero-v1'
 SLOW_MS = 1000  # the longest a tap may take on a processor four times slower
 
 
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-
-
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=light_preview()))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve(light_preview())
 URL = f'http://127.0.0.1:{server.server_port}/index.html?testspeed=256'
 ROWS = """() => [...document.querySelectorAll('.az-mf-item')].map(e => { const b = e.querySelector('.az-mf-slot'), l = e.querySelector('.az-mf-lvl'); return { name: e.querySelector('.az-mf-name').textContent, label: b.getAttribute('aria-label'),
   level: l ? +l.textContent.replace('ур. ', '') : 1, better: !!e.querySelector('.ui-cmp.up'), red: b.classList.contains('red') }; })"""

@@ -1,14 +1,11 @@
 """Druid, one «Сила зверя» (owner 2026-12-27: a druid has three specializations, as in Classic): three cards; the form (bear tank, cat damage) is a button under them,
 changed at once and saved; one talent build for both forms, also for an old save that had two; the window at level 10 offers three cards.
 Synthetic isolated saves, Chromium, phone and desktop."""
-import functools, http.server, json, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve, until
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/druid-feral'); out.mkdir(parents=True, exist_ok=True)
@@ -45,11 +42,11 @@ try:
             enter(hero(30, 'balance', specTalents={})); pg.locator('#bnav [data-tab="book"]').click(); pg.wait_for_timeout(300)
             assert box.locator('[data-feral-form]').count() == 0
             box.locator('[data-spec-pick="cat"]').click(); form('bear').click(); assert saved(pg)['specs']['me'] == 'balance' and box.locator('[data-spec-pick]').count() == 3
-            box.locator('[data-spec-activate="bear"]').click(); pg.wait_for_timeout(2500); assert saved(pg)['specs']['me'] == 'bear'
+            box.locator('[data-spec-activate="bear"]').click(); until(pg, lambda: saved(pg)['specs']['me'] == 'bear')
             # level 10: three cards
             enter(hero(10, 'cat', specTalents={}, autoSpec15={'version': 1, 'roll': .3, 'chosen': None})); win = pg.locator('#az-specpick'); win.locator('[data-spec-first]').first.wait_for(timeout=9000)
             assert win.locator('[data-spec-first]').count() == 3; pg.screenshot(path=str(out / (name + '-level10.png'))); win.locator('[data-spec-first="cat"]').click()
-            pg.locator('#bnav [data-tab="book"]').click(); pg.wait_for_timeout(300); assert 'с 20 уровня' in box.inner_text(), box.inner_text()
+            pg.locator('#bnav [data-tab="book"]').click(); until(pg, lambda: 'с 20 уровня' in box.inner_text())
             assert form('cat').is_disabled() and form('cat').get_attribute('aria-pressed') == 'false' and form('bear').get_attribute('aria-pressed') == 'true', 'no cat before 20 (owner 2026-12-28)'; box.screenshot(path=str(out / (name + '-level10-forms.png')))
             assert not errors, errors; print('ok', name); pg.close()
         b.close()

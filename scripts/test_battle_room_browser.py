@@ -1,12 +1,9 @@
 """Enemies on a wide screen never stand on each other (found by test_battle_calm on 2026-12-27, once in several runs): one steps beside his
 left neighbour, the neighbour goes back to his place (fear, regroup) — the one on the right gives the room back.
 Built game (preview/index.html), synthetic save, test-only hooks."""
-import functools
-import http.server
-import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir
+from browser_test_page import page_dir, serve
 
 KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -25,13 +22,7 @@ hero = {'id': 'room-1', 'name': 'Ряд', 'race': 'human', 'cls': 'warrior', 'le
         'q': {'tutorial_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': False, 'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
 
 
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-
-
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=page_dir(html)))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve(page_dir(html))
 url = 'http://127.0.0.1:%d/?testentry=1' % server.server_port
 with sync_playwright() as p:
     b = p.chromium.launch()

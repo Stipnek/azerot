@@ -1,15 +1,11 @@
 """A quest for three with a party of five, the advice after a lost group fight, what the consumables gave and the notice with two buttons.
 The combined build, phone 390x844 and desktop 1366x768, isolated synthetic saves. Frames: test-results/party-of-three."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from lib_journal import pick_quest
-from browser_test_page import settle
+from browser_test_page import serve, settle
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview')); threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/party-of-three'); OUT.mkdir(parents=True, exist_ok=True)

@@ -2,15 +2,12 @@
 Polygon fight of a level-20 Arms warrior: the hero's bar has at most 7 skill cells (6 main + 1 situational), no auto-attack cell and no
 passive row; the skill about to be used gets the gold frame; the start bar is simulated from the build and saved (skillBars); the polygon
 does not add to the history. Rules (+20%, last 10 battles) are in test_skill_bar.cjs; real-fight history is checked by the new player path."""
-import functools, http.server, json, threading
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=8' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/skill-bar'); out.mkdir(parents=True, exist_ok=True)

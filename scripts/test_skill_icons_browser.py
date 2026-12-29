@@ -1,12 +1,9 @@
 """Owner 2026-12-02: every skill, passive and auto-attack has a Classic WoW icon, always and for everyone.
 Combined build, Chromium, isolated synthetic saves: for every class and spec at levels 10 and 30 open the skill book (all sections)
 the hero tab and the pet and trap choice in «Отряд», and fail on any tile or row without an image (emoji or ✦ placeholders). Not a check of which icon is right."""
-import functools, http.server, json, threading
 from playwright.sync_api import sync_playwright
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self,*a): pass
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory='preview'))
-threading.Thread(target=srv.serve_forever,daemon=True).start()
+from browser_test_page import serve
+srv = serve()
 URL='http://127.0.0.1:%d/combined.html?testspeed=256'%srv.server_port  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 RACE={'warrior':'human','paladin':'dwarf','druid':'nelf','hunter':'dwarf','rogue':'gnome','priest':'human','mage':'gnome','warlock':'human'}
 SCAN="""()=>{const out=[];for(const t of ['main','passive','race']){const b=document.querySelector('#w-book [data-book-tab="'+t+'"]');if(!b)continue;b.click();

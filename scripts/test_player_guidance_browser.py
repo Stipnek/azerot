@@ -2,15 +2,13 @@
 In «Отряд» a tap on a companion shows his card and the cross takes him out; taken quests of other zones stay at the foot of the journal;
 the advice after a lost solo fight is about the hero; food and potions that ran out are replaced from the bag, and a short notice adds them when health is low; the skip of a
 dungeon run is not offered to a player; the marks of the map stay under the open journal; the card of a companion names the bonus of his stars. Frames: test-results/player-guidance."""
-import functools, http.server, re, threading
+import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve, until
 from lib_journal import pick_quest
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview')); threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/player-guidance'); OUT.mkdir(parents=True, exist_ok=True)
@@ -92,7 +90,7 @@ with sync_playwright() as p:
         r = toast.bounding_box(); assert r['x'] >= 0 and r['x'] + r['width'] <= w and all(x.bounding_box()['height'] >= 44 for x in toast.locator('button').all())
         toast.locator('button').last.click(); assert bag.is_visible() and toast.count() == 0; bag.locator('[data-con-item="%d"]' % POTION).click(); bag.locator('[data-con-put]').click(); assert saved()['slots'][0] == POTION
         hidden = pg.locator('#gtoast'); assert hidden.evaluate("(e)=>e.inert&&getComputedStyle(e).pointerEvents==='none'"); pg.wait_for_timeout(1500); assert toast.count() == 0, 'once for a fall'
-        enter(hero(meals=[BREAD, 0]), {'me': {'hp': 0.2, 'mana': 1}}); toast.wait_for(); assert acts() == ['К торговцу за едой']; pg.wait_for_timeout(7000); assert toast.count() == 0, 'it leaves by itself'
+        enter(hero(meals=[BREAD, 0]), {'me': {'hp': 0.2, 'mana': 1}}); toast.wait_for(); assert acts() == ['К торговцу за едой']; until(pg, lambda: toast.count() == 0, 'it leaves by itself', 15)
         enter(hero(meals=[BREAD, 0]), {'me': {'hp': 0.2, 'mana': 1}}); toast.locator('button').click(); assert pg.locator('dialog.az-mf-dialog').is_visible()
         enter(hero(meals=[0, 0], party=['me', 'g4']), {'me': {'hp': 0.2, 'mana': 1}}); pg.wait_for_timeout(1500); assert toast.count() == 0, 'the mage of the party feeds everybody'
         enter(hero(meals=[BREAD, 0], q={'gold_dust': 1}), {'me': {'hp': 0.2, 'mana': 1}}, FAST); toast.wait_for(); pick_quest(pg, 'gold_dust'); pg.locator('#q-fight').click(); pg.locator('#battle').wait_for(state='visible'); assert toast.count() == 0, 'not over a fight'

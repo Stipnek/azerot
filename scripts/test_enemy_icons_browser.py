@@ -4,13 +4,10 @@ Owner 2026-12-09: pets show their WoW summon icon, the bosses' «Ярость» 
 Morganth — the human male portrait achievement_character_human_male.
 Built game (preview/index.html), test-only hook; the icon is a vendored data: URI (no load from Wowhead)."""
 import base64
-import functools
-import http.server
 import re
-import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import page_dir, serve  # instrumented page served from disk, not through page.route (12 s a load)
 
 html = Path('preview/index.html').read_text(encoding='utf-8')
 anchor = '  if (S.chars.length) showSelect(); else openCreate();'
@@ -25,8 +22,7 @@ src = Path('src/scripts/script-06/100-icons-registry.js').read_text(encoding='ut
 table = src[src.index('const ENEMY_WOW_ICON = {'):]
 table = table[:table.index('};')]
 assert 'inv_misc_head_' not in table, 'no severed heads as enemy icons (owner 2026-12-05)'
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html, pictures_inline=True)))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve(page_dir(html, pictures_inline=True))
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'
 try:
     with sync_playwright() as p:

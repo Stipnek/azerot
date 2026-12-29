@@ -1,18 +1,14 @@
-import functools
-import http.server
 import json
 import os
-import threading
 import traceback
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-from browser_test_page import light_preview
+from browser_test_page import light_preview, serve
 
 OUT = Path('test-results/equipment-browser')
 KEY = 'azeroth-arms-hero-v1'
 ITEMS = {'1433': 2, '1427': 1, '2954': 1}
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
-threading.Thread(target=server.serve_forever, daemon=True).start()
+server = serve(light_preview())
 URL = f'http://127.0.0.1:{server.server_port}/index.html?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 
 

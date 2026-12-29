@@ -1,14 +1,11 @@
 """Bear Form by the Classic quests (owner 2026-12-28: «просто так не давать»): a new druid has a lock on it, a tap leads to the quest; the chain is played through: the spell
 to Moonglade with the first quest, the Great Bear Spirit, the flight of Silva Fil'naveth to Rut'theran, Lunaclaw and the form. A druid who had the form keeps it, and
 there is no way to Moonglade for others. Synthetic isolated saves, Chromium, phone."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?ambush=0&testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/bear-form'); out.mkdir(parents=True, exist_ok=True)

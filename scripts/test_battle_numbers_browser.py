@@ -2,15 +2,11 @@
 Polygon «Танк» fight at level 20 (Protection warrior, Holy priest, Fire mage, Affliction warlock): numbers over the target are white for damage,
 yellow for crits, green for heals and red for damage taken by own heroes; every action plays its canvas effect (src/core/spell-fx.js)
 (physical for auto-attacks, fire, shadow, holy…); parries never float «щит 0»; the stage does not jump on a pet's turn (bar height and padding stay fixed). Presentation only — combat rules are in the Node tests."""
-import functools, http.server, json, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=16' % srv.server_port  # battle at test speed (script-06/230)
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/battle-numbers'); out.mkdir(parents=True, exist_ok=True)

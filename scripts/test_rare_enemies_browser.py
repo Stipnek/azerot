@@ -2,15 +2,12 @@
 the test, fights with a fixed seed. The mark stands only while the enemy is there, covers no quest and no other mark; its window, the walk, the fight, the experience and
 the Classic loot; after the win it is gone for the whole respawn, through a reload; a lost fight changes nothing; quests and an old save stay as they were.
 Rules and data: test_rare_enemies.cjs. Frames: test-results/rare-enemies."""
-import functools, http.server, json, threading
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import settle
+from browser_test_page import serve, settle
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256&testwalk=8' % srv.server_port
 KEY, OUT = 'azeroth-arms-hero-v1', Path('test-results/rare-enemies'); OUT.mkdir(parents=True, exist_ok=True)
 WORLD = json.loads(Path('src/generated/quest-data.json').read_text(encoding='utf-8'))

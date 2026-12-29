@@ -1,11 +1,8 @@
 """The skill book shows every skill once (owner 2026-12-27: «почему 2 раза?» — Mark of the Wild came both as a skill and as a permanent effect).
 Every class and specialization, levels 1-60, the training kit before the specialization too."""
-import functools
-import http.server
-import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir
+from browser_test_page import page_dir, serve
 
 html = Path('preview/index.html').read_text(encoding='utf-8')
 anchor = '  if (S.chars.length) showSelect(); else openCreate();'
@@ -23,13 +20,7 @@ html = html.replace(anchor, '''  window.__bookTwice = function () {
 ''' + anchor, 1)
 
 
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-
-
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=page_dir(html)))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve(page_dir(html))
 KEY = 'azeroth-arms-hero-v1'
 HERO = {'id': 'book-1', 'name': 'Книга', 'race': 'human', 'cls': 'warrior', 'level': 1, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {}, 'tav': {'st': 0, 'coll': {}}, 'q': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': False, 'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
 try:

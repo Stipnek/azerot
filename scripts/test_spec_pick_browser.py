@@ -6,16 +6,12 @@ A) A level-9 warrior one experience point short of 10 turns in a finished quest:
 B) Rollout on live saves: an old level-12 hero without a spec (the random spec used to come at 15) and with a build under
    the old rules sees the window on entering the world; its talents are reset and 3 points are free (1 per level from 10).
 C) An old level-20 hero keeps its spec, gets no window, its old build is reset and 11 points are free."""
-import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import serve
 from lib_journal import pick_quest
 
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/spec-pick'); out.mkdir(parents=True, exist_ok=True)
