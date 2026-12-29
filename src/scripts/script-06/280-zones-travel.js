@@ -155,13 +155,16 @@
   /* Герой стоит ровно в месте и идёт ровно по дороге (координаты карты). Чтобы не закрывать маркер места, стоящий кружок сдвинут
      на постоянные пиксели в CSS (.me), а не в процентах карты: на увеличенной карте процентный сдвиг уводил его далеко от места. */
   function spot(pl) { const p = PLACES[pl]; return { x: p.x, y: p.y }; }
+  /* Дороги места, в том же порядке, что в ROADS (список после загрузки не меняется): путь спрашивает о них тысячи раз. */
+  const roadsBy = new Map();
+  function roadsOf(u) { if (!roadsBy.size) ROADS.forEach(function (r) { [r[0], r[1]].forEach(function (k) { if (!roadsBy.has(k)) roadsBy.set(k, []); roadsBy.get(k).push(r); }); }); return roadsBy.get(u) || []; }
   /* Точки дороги от места u к месту v (по настоящей дороге Classic, src/quests/zones/*.json roads), без самих мест. */
   function roadWay(u, v) {
-    for (let i = 0; i < ROADS.length; i++) { const r = ROADS[i]; if (r[0] === u && r[1] === v) return r[2]; if (r[0] === v && r[1] === u) return r[2].slice().reverse(); }
+    const near = roadsOf(u); for (let i = 0; i < near.length; i++) { const r = near[i]; if (r[0] === u && r[1] === v) return r[2]; if (r[0] === v && r[1] === u) return r[2].slice().reverse(); }
     return [];
   }
   /* Портал Classic между местами одной зоны (дорога portal в файле зоны: Дарнасс и Рут'теран): шаг без пути. Точка за ним — с пометкой jump. */
-  function isPortal(u, v) { return ROADS.some(function (r) { return r[3] && (r[0] === u && r[1] === v || r[0] === v && r[1] === u); }); }
+  function isPortal(u, v) { return roadsOf(u).some(function (r) { return r[3] && (r[0] === u && r[1] === v || r[0] === v && r[1] === u); }); }
   function stepLen(a, b) { return b.jump ? 0 : pdist(a, b); }
   function legLen(u, v) { if (isPortal(u, v)) return 0; const pts = [PLACES[u]].concat(roadWay(u, v).map(function (w) { return { x: w[0], y: w[1] }; }), [PLACES[v]]); let l = 0; for (let i = 1; i < pts.length; i++) l += pdist(pts[i - 1], pts[i]); return l; }
   function roadPath(a, b) {
@@ -171,7 +174,7 @@
     while (todo.length) {
       todo.sort(function (x, y) { return dist[x] - dist[y]; });
       const u = todo.shift(); if (u === b || dist[u] === Infinity) break;
-      ROADS.forEach(function (r) { const v = r[0] === u ? r[1] : r[1] === u ? r[0] : null; if (!v) return; const nd = dist[u] + legLen(u, v); if (nd < dist[v]) { dist[v] = nd; prev[v] = u; } });
+      roadsOf(u).forEach(function (r) { const v = r[0] === u ? r[1] : r[1] === u ? r[0] : null; if (!v) return; const nd = dist[u] + legLen(u, v); if (nd < dist[v]) { dist[v] = nd; prev[v] = u; } });
     }
     const out = [b]; let c = b; while (prev[c]) { c = prev[c]; out.unshift(c); }
     return out[0] === a ? out : [a, b];

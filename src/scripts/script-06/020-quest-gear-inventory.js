@@ -205,8 +205,8 @@
      Вещь с тем же id, что уже была в игре (Кюлоты Ночного Дозора 2954), получает данные Classic и остаётся на своём месте. */
   (function questLootItems(){
     if(typeof QUEST_DATA==='undefined'||!QUEST_DATA||!QUEST_DATA.items)return;
-    for(const id of Object.keys(QUEST_DATA.items)){const item=Object.assign({},QUEST_DATA.items[id],{id:Number(id)}),at=gearItems.findIndex(x=>x.id===item.id);
-      if(at>=0){const old=gearItems[at];delete old.iconPath;gearItems[at]=Object.assign(old,item);}else gearItems.push(item);}
+    for(const id of Object.keys(QUEST_DATA.items)){const item=Object.assign({},QUEST_DATA.items[id],{id:Number(id)}),old=gearById(item.id); /* не поиском по каталогу: это четверть запуска игры на телефоне */
+      if(old){delete old.iconPath;Object.assign(old,item);}else gearItems.push(item);}
   })();
   /* LOOT-05: вещь со случайным свойством Classic («Меч … со знаком медведя»). Её id — обычное число SUFFIX_ID × свойство + id вещи, поэтому вид
      сохранения прежний; запись появляется в gearItems, когда вещь выпала или нашлась в сохранении. Неизвестная вещь или свойство — null. */
@@ -275,7 +275,7 @@
   /* SLOT-01: снятие, если вещь надета и запасной копии нет; иначе — надевание в ячейку по умолчанию (свободную или первую). */
   function azGearRemoving(hero,item){return gearWornKeys(hero,item).length>0&&!bagItemCount(hero,item);}
   function addInventoryItem(hero, id, count) {
-    if (!hero || !gearItems.some(function (item) { return item.id === id; }) || !Number.isSafeInteger(count) || count <= 0) return false;
+    if (!hero || !gearById(id) || !Number.isSafeInteger(count) || count <= 0) return false;
     const total = inventoryCount(hero.items, id) + count;
     if (!Number.isSafeInteger(total)) return false;
     if (!hero.items || typeof hero.items !== 'object' || Array.isArray(hero.items)) hero.items = {};
@@ -285,7 +285,7 @@
   /* Продажа count штук из сумки (владелец 2026-12-12: из стака продаётся сразу сколько нужно, не по одной). Надетые копии не продаются. */
   function sellInventoryItem(hero, id, count) {
     if (typeof vendorSavePending === 'boolean' && vendorSavePending) return false;
-    const item = gearItems.find(function (entry) { return entry.id === id; }), n = count === undefined ? 1 : count;
+    const item = gearById(id), n = count === undefined ? 1 : count;
     if (!hero || S.hero !== hero || !item || !Number.isSafeInteger(item.price) || item.price <= 0 || !Number.isSafeInteger(n) || n < 1 || n > bagItemCount(hero, item)) return false;
     const money = S.money + item.price * n;
     if (!Number.isSafeInteger(money)) return false;
@@ -442,9 +442,9 @@
      класс её носит и копий хватает на все ячейки с ней. */
   function cleanGear(h){
     const items=cleanInventory(h.items),out={},used={},src=h&&h.gear&&typeof h.gear==='object'&&!Array.isArray(h.gear)?h.gear:{};
-    for(const key of GEAR_SLOT_KEYS){const id=src[key],item=gearItems.find(i=>i.id===id);if(!item||!items[item.id]||!gearKeyAllowed(h,item,key)||!canEquipQuestGear(h,item))continue;
+    for(const key of GEAR_SLOT_KEYS){const id=src[key],item=gearById(id);if(!item||!items[item.id]||!gearKeyAllowed(h,item,key)||!canEquipQuestGear(h,item))continue;
       if((used[item.id]||0)+1>items[item.id])continue;used[item.id]=(used[item.id]||0)+1;out[key]=item.id;}
-    if(out.offhand&&gearItems.find(i=>i.id===out.mainhand)?.twoHand)delete out.offhand;return out;
+    if(out.offhand&&gearById(out.mainhand)?.twoHand)delete out.offhand;return out;
   }
   /* Надетые вещи главного героя, которые действуют (ячейка и класс подходят): [ячейка, вещь]. */
   function wornGear(){return GEAR_SLOT_KEYS.map(key=>[key,gearItemIn(S.hero,key)]).filter(([key,i])=>i&&gearKeyAllowed(S.hero,i,key)&&canEquipQuestGear(S.hero,i));}

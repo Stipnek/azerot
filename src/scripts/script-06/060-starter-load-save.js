@@ -9,12 +9,12 @@
   const OLD_STARTER = function (id) { return Number(id) >= 920001 && Number(id) <= 920084; };
   Object.keys(START_OUTFITS).forEach(function (race) {
     Object.keys(START_OUTFITS[race]).forEach(function (cls) {
-      START_OUTFITS[race][cls].forEach(function (item) { if (!gearItems.some(function (x) { return x.id === item.id; })) gearItems.push(Object.assign({ starterKit: true }, item)); });
+      START_OUTFITS[race][cls].forEach(function (item) { if (!gearById(item.id)) gearItems.push(Object.assign({ starterKit: true }, item)); });
     });
   });
   function starterKitItems(hero) {
     const kit = hero && START_OUTFITS[hero.race] && START_OUTFITS[hero.race][hero.cls] || [];
-    return kit.map(function (k) { return gearItems.find(function (x) { return x.id === k.id; }); }).filter(Boolean);
+    return kit.map(function (k) { return gearById(k.id); }).filter(Boolean);
   }
   function withStarterKit(hero, raw) {
     if (!hero || !B.CLASSES[hero.cls]) return hero;
