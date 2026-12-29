@@ -365,10 +365,10 @@ body.navon #w-book:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;over
 /* SLOT-01: the equipment window (script-06/360 renderGearPanel, dialog of script-16): CharacterFrame 1.12 with the hero and the stats in
    the middle, ContainerFrame bag of 8 cells in a row. --cf and --cb are the scales of the two frames (azGearFit); only the bag scrolls. */
 html.az-gear-lock,html.az-gear-lock body{overflow:hidden!important}
-dialog.az-full-gear{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;padding:8px!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important;flex-direction:column;gap:6px;overflow:hidden!important;overscroll-behavior:contain;background:rgba(0,0,0,.82)!important;color:#fff;border:0!important;border-radius:0}
+dialog.az-full-gear{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;padding:8px!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important;flex-direction:column;gap:6px;overflow:hidden!important;overscroll-behavior:contain}
+.az-full-black{background:rgba(0,0,0,.82)!important;color:#fff;border:0!important;border-radius:0}.az-full-black::backdrop{background:#000b}
 dialog.az-full-gear[open]{display:flex!important}
 dialog.az-full-gear.az-with-nav{padding-bottom:calc(var(--mobile-nav,60px) + 8px)!important}
-dialog.az-full-gear::backdrop{background:#000b}
 dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-align:center;color:#ffd100}
 .az-full-body{flex:1 1 0;min-width:0;min-height:0}
 .az-gv{--cf:1;--cb:1;--u:calc(1px*var(--cb));height:100%;display:flex;flex-direction:column;align-items:center;gap:4px;font:12px/1.15 var(--ui-text);color:#fff}
@@ -485,6 +485,8 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
  [data-fight-win] #stage .res{box-sizing:border-box}[data-fight-win] #stage .hud.tr{--ui-btn-side:6px;top:8px;right:8px;gap:3px}[data-fight-win] #stage .hud.tr .btn{min-width:34px;min-height:32px;font-size:13px}[data-fight-win] #stage .hud.tr #pause{min-width:72px}[data-fight-win] #stage .hud.tr #quit{min-width:60px}
  [data-fight-win] #logbtn{bottom:74px;left:8px;min-width:72px;min-height:32px;font-size:13px}
  [data-fight-win] .bnav{opacity:.45}[data-fight-win] body.navon #w-map #qsheet:not([hidden]){display:none}
+ /* экипировка, открытая из добычи и между боями, — такое же окно, как вкладка «Герой», а не на весь экран (владелец 2026-12-28) */
+ dialog.az-full-gear{--ww:min(1000px*var(--pc) + 40px,100vw - 24px);--wh:min(745px*var(--pc) + 30px,100dvh - 60px*var(--pc) - 40px);inset:calc((100dvh - 60px*var(--pc) - var(--wh))/2 + 16px) auto auto calc((100vw - var(--ww))/2)!important;width:var(--ww)!important;height:var(--wh)!important;padding:12px 8px 6px!important;zoom:1!important}
  /* окна — в середине экрана, а не у нижнего края */
  .qsheet{align-items:center}
  .qs-in{zoom:var(--pc);max-height:calc((100dvh - 32px)/var(--pc))}

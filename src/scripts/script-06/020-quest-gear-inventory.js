@@ -240,6 +240,17 @@
     });
     return out;
   }
+  /* Уничтожить вещь в сумке, как в Classic — всю ячейку и навсегда (владелец 2026-12-28); надетое остаётся. Вещь задания снимается со счёта его цели:
+     задание снова не выполнено, собирать надо заново. */
+  function dropItem(h, item) {
+    if (!item.questItem) { const n = bagItemCount(h, item); if (!n) return false; takeInventoryItem(h, item.id, n); return true; }
+    const k = item.questKey, q = QUESTS.find(function (x) { return x.k === k; });
+    if (h.items && h.items[item.id]) { delete h.items[item.id]; if (h.qprog && h.qprog[k + ':gather']) h.qprog[k + ':gather'] = [0, 0].concat(h.qprog[k + ':gather'].slice(2)); }
+    else if (q && h.qprog && h.qprog[k]) h.qprog[k] = h.qprog[k].map(function (n, i) { const g = q.goals[i]; return g && g.icon && g.label === item.name ? 0 : n; });
+    else return false;
+    if (h.q && h.q[k] === 2) h.q[k] = 1;
+    return true;
+  }
   function cleanInventory(items) {
     Object.keys(items && typeof items === 'object' ? items : {}).forEach(function (id) { suffixItem(Number(id)); });
     return Object.fromEntries(gearItems.concat(worldQuestItems()).map(function (item) { return [item.id, inventoryCount(items, item.id)]; }).filter(function (entry) { return entry[1] > 0; }));
