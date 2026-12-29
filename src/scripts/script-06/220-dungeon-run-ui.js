@@ -15,7 +15,7 @@
     const bosses = function (rooms) { return rooms.filter(function (k) { return B.DUNGEON_LOOT[k]; }).length; };
     const loot = lootStacks(run.loot.map(function (l) { return { item: questLootItem(l.itemId), count: l.count }; }));
     return ['<div class="ui-line"></div><h3>' + (run.state === 'cleared' ? 'Подземелье пройдено' : run.state === 'exit' ? 'Отряд вышел с добычей' : 'Забег окончен') + '</h3><p>Боссов убито: ' + bosses(run.rooms.slice(0, run.kills)) + ' из ' + bosses(run.rooms) + ' · опыт: ' + run.xp + ' · отдыхов: ' + run.usedRest + '</p>' +
-      (loot.length ? '<h3>' + (run.dmLootReady ? 'Добыча с боссов' : 'Трофеи боссов (не в сумке)') + '</h3><div class="ui-items">' + loot.map(function (l) { return run.dmLootReady ? lootRowHtml(l.item, l.count) : azItemReceiptHtml(l.item, l.count, true); }).join('') + '</div>' : ''),
+      (loot.length ? '<h3>' + (run.dmLootReady ? 'Добыча с боссов' : 'Трофеи боссов (не в сумке)') + '</h3><div class="ui-items">' + loot.map(function (l) { return run.dmLootReady ? lootRowHtml(l.item, l.count) : questLootRow(S.hero, l.item, l.count, null).outerHTML; }).join('') + '</div>' : ''),
       '<button class="btn" id="again">Новый забег</button><button class="btn" id="back">На карту</button>'];
   }
   /* После победы цели задания ещё не выполнены: следующий бой сразу, без карты (владелец 2026-12-24: «кнопку „Следующий бой“ делай»). */

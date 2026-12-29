@@ -1,19 +1,19 @@
 'use strict';
-// The hearthstone (owner 2026-12-26): src/core/hearth.js in the built engine and the places that may be a home. Classic: a 10 second cast, once an hour, the time runs
+// The hearthstone (owner 2026-12-26): src/core/hearth.js in the built engine and the places that may be a home. A 10 second cast as in Classic, once in 15 minutes (Classic: an hour; owner 2026-12-28), the time runs
 // with the game closed, the home is set at an innkeeper. Sources: docs/evidence/hearthstone-2026-12-26/README.md.
 const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm');
-const B = require('./lib_engine_load.cjs')(), H = B.hearth, HOUR = 3600000, T = 1.7e12;
+const B = require('./lib_engine_load.cjs')(), H = B.hearth, WAIT = 900000, T = 1.7e12;
 const read = p => fs.readFileSync(__dirname + '/../' + p, 'utf8');
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('ok ' + name); };
-ok('10 seconds and an hour', () => { assert.equal(H.CAST, 10000); assert.equal(H.COOLDOWN, HOUR); });
-ok('once an hour: a new stone is ready, a used one waits', () => {
-  const h = H.clean(null); assert.equal(H.left(h, T), 0); assert.ok(H.use(h, T)); assert.equal(H.left(h, T), HOUR); assert.ok(!H.use(h, T + HOUR - 1)); assert.equal(h.used, T); assert.ok(H.use(h, T + HOUR));
+ok('10 seconds and 15 minutes', () => { assert.equal(H.CAST, 10000); assert.equal(H.COOLDOWN, WAIT); });
+ok('once in 15 minutes: a new stone is ready, a used one waits', () => {
+  const h = H.clean(null); assert.equal(H.left(h, T), 0); assert.ok(H.use(h, T)); assert.equal(H.left(h, T), WAIT); assert.ok(!H.use(h, T + WAIT - 1)); assert.equal(h.used, T); assert.ok(H.use(h, T + WAIT));
 });
-ok('the clock back: an hour from now at most, never a longer wait', () => {
-  const h = { home: null, used: T }; assert.equal(H.left(h, T - 500 * HOUR), HOUR); assert.equal(H.left(h, T - 499 * HOUR), 0);
+ok('the clock back: 15 minutes from now at most, never a longer wait', () => {
+  const h = { home: null, used: T }; assert.equal(H.left(h, T - 500 * WAIT), WAIT); assert.equal(H.left(h, T - 499 * WAIT), 0);
 });
-ok('the clock forward: one use however far it went, and back again an hour', () => {
-  const h = { home: null, used: T }; assert.ok(H.use(h, T + 900 * HOUR)); assert.ok(!H.use(h, T + 900 * HOUR)); assert.ok(!H.use(h, T + 1000)); assert.equal(H.left(h, T + 1000), HOUR);
+ok('the clock forward: one use however far it went, and back again 15 minutes', () => {
+  const h = { home: null, used: T }; assert.ok(H.use(h, T + 900 * WAIT)); assert.ok(!H.use(h, T + 900 * WAIT)); assert.ok(!H.use(h, T + 1000)); assert.equal(H.left(h, T + 1000), WAIT);
 });
 ok('an old or a broken save: no home yet, the stone is ready', () => {
   for (const bad of [undefined, null, 5, 'x', [], {}, { home: 7, used: NaN }, { home: null, used: -3 }, { used: '1' }]) assert.deepEqual({ ...H.clean(bad) }, { home: null, used: 0 });

@@ -365,10 +365,10 @@ body.navon #w-book:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;over
 /* SLOT-01: the equipment window (script-06/360 renderGearPanel, dialog of script-16): CharacterFrame 1.12 with the hero and the stats in
    the middle, ContainerFrame bag of 8 cells in a row. --cf and --cb are the scales of the two frames (azGearFit); only the bag scrolls. */
 html.az-gear-lock,html.az-gear-lock body{overflow:hidden!important}
-dialog.az-full-gear{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;padding:8px!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important;flex-direction:column;gap:6px;overflow:hidden!important;overscroll-behavior:contain;background:rgba(0,0,0,.82)!important;color:#fff;border:0!important;border-radius:0}
+dialog.az-full-gear{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;padding:8px!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important;flex-direction:column;gap:6px;overflow:hidden!important;overscroll-behavior:contain}
+.az-full-black{background:rgba(0,0,0,.82)!important;color:#fff;border:0!important;border-radius:0}.az-full-black::backdrop{background:#000b}
 dialog.az-full-gear[open]{display:flex!important}
 dialog.az-full-gear.az-with-nav{padding-bottom:calc(var(--mobile-nav,60px) + 8px)!important}
-dialog.az-full-gear::backdrop{background:#000b}
 dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-align:center;color:#ffd100}
 .az-full-body{flex:1 1 0;min-width:0;min-height:0}
 .az-gv{--cf:1;--cb:1;--u:calc(1px*var(--cb));height:100%;display:flex;flex-direction:column;align-items:center;gap:4px;font:12px/1.15 var(--ui-text);color:#fff}
@@ -421,6 +421,11 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
 :root{--pc:1}
 @media (min-width:1600px) and (min-height:820px) and (min-resolution:1.5dppx){:root{--pc:.625}}
 @media (min-width:2400px) and (min-height:1200px) and (min-resolution:1.5dppx){:root{--pc:.75}}
+/* --pick — выбор и создание героя: там только два окна, поэтому они не уменьшаются с остальными, а растут с экраном: около 70 % его высоты (владелец 2026-12-28) */
+:root{--pick:1}
+@media (min-width:2100px) and (min-height:1150px){:root{--pick:1.15}}
+@media (min-width:2400px) and (min-height:1300px){:root{--pick:1.35}}
+@media (min-width:3400px) and (min-height:1800px){:root{--pick:1.9}}
 /* Компьютер: своя раскладка, телефон и планшет ниже не меняются. --pc — размер окон и текста: на большом мониторе с плотными точками (4K, масштаб Windows от 150%)
    вдвое меньше прежнего увеличения (владелец 2026-12-27: «слишком большое все… уменьшить все на 50%»), на обычном — 1: мельче там не прочесть.
    Масштабируются (zoom) окна и панели; карта, экипировка, таланты и торговец считают свой размер сами. Высоты в dvh внутри делятся на --pc. */
@@ -431,6 +436,7 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
  body.navon .bnav button,body.navon .bnav .big{flex:0 1 170px;max-width:190px;min-width:110px;flex-direction:row;justify-content:center;gap:10px;padding:8px 20px;font-size:15px;border-radius:6px}
  body.navon .bnav .i,body.navon .bnav .big .i{font-size:21px}
  #fsb{zoom:var(--pc)}
+ :is([data-screen="create"],[data-screen="select"]) :is(#fsb,#settings-open){zoom:var(--pick)}
  body.navon #fsb{top:6px;bottom:auto;right:18px}
  [data-screen="party"] #fsb{display:none}
  body.navon .w-head{zoom:var(--pc);font-size:15px;gap:7px 16px;margin:0;padding:0;flex:0 0 auto}
@@ -442,7 +448,7 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
  body.navon #w-map .journal::before{content:'Журнал заданий';display:block;font:24px/1.1 var(--ui-title);color:var(--gold);padding-bottom:8px;border-bottom:1px solid var(--line)}
  body.navon #w-map .jl{display:grid;gap:7px;flex:1 1 auto;overflow:auto;max-height:none;align-content:start;min-height:0}
  body.navon #w-map .jq{min-height:42px;font-size:15px;padding:8px 10px;gap:12px}
- body.navon #w-map #qsheet:not([hidden]){position:relative;inset:auto;grid-column:1;grid-row:1;z-index:8;display:flex;align-items:center;justify-content:flex-start;padding:8px 8px 8px calc(64px*var(--pc));background:none;min-height:0;pointer-events:none} /* задание — на карте, правее кнопок масштаба; журнал остаётся целым */
+ body.navon #w-map #qsheet{position:relative;inset:auto;grid-column:1;grid-row:1;z-index:8;align-items:center;justify-content:flex-start;padding:8px 8px 8px calc(64px*var(--pc));background:none;min-height:0;pointer-events:none} /* задание — на карте, правее кнопок масштаба; журнал остаётся целым */
  body.navon #qsheet .qs-in{zoom:var(--pc);width:min(100%,460px);max-height:100%;min-height:min(560px,100%);margin:0;pointer-events:auto}
  body.navon #map :is(.town,.inn){font-size:calc(20px*var(--pc))}
  body.navon #map .qn{width:calc(42px*var(--pc));font-size:calc(13px*var(--pc))}
@@ -483,8 +489,12 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
  [data-fight-win] #battle .castbar{width:max(32*var(--u),260px)}
  [data-fight-win] #battle>.ui-title{cursor:move}[data-fight-win] #stage{--u:max(5.2px,.7cqw);width:100%}
  [data-fight-win] #stage .res{box-sizing:border-box}[data-fight-win] #stage .hud.tr{--ui-btn-side:6px;top:8px;right:8px;gap:3px}[data-fight-win] #stage .hud.tr .btn{min-width:34px;min-height:32px;font-size:13px}[data-fight-win] #stage .hud.tr #pause{min-width:72px}[data-fight-win] #stage .hud.tr #quit{min-width:60px}
+ @container (max-width:760px){[data-fight-win] .res-body>.az-loot-receipt{min-height:56px;margin-top:4px}[data-fight-win] .res-body>.az-loot-receipt>h3{display:none}[data-fight-win] .res-body>.res-more:has([open]){min-height:92px}}
+ [data-fight-win] .res-body:has(.res-sum[open])>:not(.res-more){display:none} /* в маленьком окне середина — раскрытой статистике или журналу */
  [data-fight-win] #logbtn{bottom:74px;left:8px;min-width:72px;min-height:32px;font-size:13px}
  [data-fight-win] .bnav{opacity:.45}[data-fight-win] body.navon #w-map #qsheet:not([hidden]){display:none}
+ /* экипировка, открытая из добычи и между боями, — такое же окно, как вкладка «Герой», а не на весь экран (владелец 2026-12-28) */
+ dialog.az-full-gear{--ww:min(1000px*var(--pc) + 40px,100vw - 24px);--wh:min(745px*var(--pc) + 30px,100dvh - 60px*var(--pc) - 40px);inset:calc((100dvh - 60px*var(--pc) - var(--wh))/2 + 16px) auto auto calc((100vw - var(--ww))/2)!important;width:var(--ww)!important;height:var(--wh)!important;padding:12px 8px 6px!important;zoom:1!important}
  /* окна — в середине экрана, а не у нижнего края */
  .qsheet{align-items:center}
  .qs-in{zoom:var(--pc);max-height:calc((100dvh - 32px)/var(--pc))}
@@ -496,5 +506,5 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
  #az-services-menu.az-review{inset:0;margin:auto;height:fit-content}
  #dm-lobby.az-review{zoom:var(--pc)}#dm-lobby .az-dm-layout{max-height:calc((100dvh - 60px)/var(--pc))}
  /* создание и выбор героя: панели не растягиваются на всю высоту монитора */
- #create>.wrap.screen-shell,#select>.wrap.screen-shell{zoom:var(--pc);max-height:760px!important;margin-block:auto!important}
+ #create>.wrap.screen-shell,#select>.wrap.screen-shell{zoom:var(--pick);max-height:760px!important;margin-block:auto!important}
 }

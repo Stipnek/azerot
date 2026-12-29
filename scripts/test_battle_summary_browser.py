@@ -68,8 +68,8 @@ try:
             sizes = pg.evaluate("()=>[...document.querySelectorAll('#result .btns>button, #result summary.btn')].map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.height),getComputedStyle(b).fontSize,Math.round(r.width)]})")
             assert len({(h, f) for h, f, _ in sizes}) == 1, ('the buttons of the results are of one size', sizes)
             assert name != 'phone' or len({w for _, _, w in sizes if w > 200}) == 1, ('and of one width', sizes)
-            assert pg.locator('.res-sum:has(#az-sum)').evaluate('d=>d.open') == (d['result'] != 'win'), 'the bars are open after a defeat, one tap away after a victory'
-            if d['result'] == 'win':
+            shown = pg.locator('.res-sum:has(#az-sum)').evaluate('d=>d.open'); assert shown == (d['result'] != 'win' and name == 'phone'), 'the bars are open after a defeat, one tap away after a victory and in the small window'
+            if not shown:
                 pg.locator('.res-sum:has(#az-sum) > summary').click()
             for k in ('dmg', 'heal', 'taken'):
                 pg.locator('[data-bdtab="%s"]' % k).click()
