@@ -5,8 +5,8 @@
 
 /* Feedback pass 1: party picker only; no combat or save changes. */
 .compbag-pick{scrollbar-width:thin;scrollbar-color:#9f865c #211e19;overscroll-behavior:contain}
-.compbag-pick .az-buttons:has([data-picker-sort]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-block:12px}
-.compbag-pick label:has(select){display:grid;gap:6px;min-width:0;font-size:.9rem}
+.compbag-pick .az-buttons:has([data-picker-sort]){display:grid;}
+.compbag-pick label:has(select){display:grid;min-width:0;}
 .compbag-pick select{width:100%;min-width:0}
 .compbag-pick select:focus-visible,.compbag-pick [data-role]:focus-visible{outline:2px solid #b27a25;outline-offset:2px}
 .compbag-pick [data-candidate]{color:#fff1d5!important;text-shadow:none!important}
@@ -15,7 +15,6 @@
 .compbag-pick::-webkit-scrollbar{width:10px;height:10px}
 
 
-@media(max-width:600px){.compbag-pick .az-buttons:has([data-picker-sort]){grid-template-columns:minmax(0,1fr)}}
 
 /* Feedback pass 2: quest reward heading stays top-left. */
 .az-quest-rewards{display:block!important;text-align:left!important}

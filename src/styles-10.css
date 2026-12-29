@@ -8,7 +8,6 @@
   margin:0!important; padding:0!important; border:0!important;
   object-fit:cover; transform:none!important; transform-origin:center!important;
 }
-#sel-stage:has(.az-badge), #cr-stage:has(.az-badge) { container-type:size; }
 #sel-stage:has(.az-badge) > .ph {
   width:min(110px,calc(100cqh - 18px),calc(100cqw - 18px))!important;
   height:min(110px,calc(100cqh - 18px),calc(100cqw - 18px))!important;

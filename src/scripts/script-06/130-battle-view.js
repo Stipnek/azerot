@@ -74,8 +74,9 @@
   function placeTake(t, f) {
     const now = performance.now(), c = t.tc.getBoundingClientRect(), e = t.el.getBoundingClientRect();
     const x = c.left - f.left + c.width / 2, y = c.top - f.top + c.height / 2, was = t.place;
-    /* Стоит — два замера подряд после конца движения на одном месте: на медленном телефоне движение кончается позже, чем по часам (goes), и цифры всплывали бы сбоку. */
-    const still = !$('tokens').style.translate && !!was && was.at >= (t.goes || 0) && was.at < now && was.beat !== beat && Math.abs(was.x - x) < .5 && Math.abs(was.y - y) < .5;
+    /* Стоит — два замера подряд после конца движения на одном месте: на медленном телефоне движение кончается позже, чем по часам (goes), и цифры всплывали бы сбоку.
+       Начатое с опозданием в это время ещё не тронулось или замерло на выпаде, поэтому и само движение должно кончиться (getAnimations). */
+    const still = !$('tokens').style.translate && !!was && was.at >= (t.goes || 0) && was.at < now && was.beat !== beat && Math.abs(was.x - x) < .5 && Math.abs(was.y - y) < .5 && !(t.el.getAnimations && t.el.getAnimations().length);
     return (t.place = { at: now, beat: beat, still: still, x: x, y: y, r: c.width / 2, topX: e.left - f.left + e.width / 2, top: e.top - f.top - 3 });
   }
   function placeStill(t) { return !!t.place && t.place.still && t.place.at >= (t.goes || 0); }

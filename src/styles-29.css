@@ -142,7 +142,6 @@ button.pt-model { width:100%; font:inherit; cursor:pointer; padding:0; }
 
 /* The card in battle (hero, enemy, skill; showCard 230): one window. The head, the bars and «Умения» stay, only the list scrolls. */
 #card{position:absolute;z-index:12;right:1.4cqw;top:max(8cqw,54px);width:clamp(290px,46cqw,360px);max-height:calc(100% - max(8cqw,54px) - 8px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:2px 6px;font-size:14px;line-height:1.3}
-#card[hidden]{display:none}
 #card>*{flex:none}
 #card h3{font-size:22px;line-height:1.15;margin:0;padding-right:34px}
 #card .sb{font-size:13px;color:#c9bda0}
@@ -235,7 +234,7 @@ li.az-card-cd .az-card-ei>:first-child{filter:grayscale(.8) brightness(.6)}
 .az-st-row{display:flex;align-items:baseline;gap:6px;font-size:14px;line-height:1.55}
 .az-st-l{flex:1;color:#ffd100}
 .az-st-row.main .az-st-l{font-weight:800;text-shadow:0 0 6px rgba(255,209,0,.45)}
-.az-st-v{font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.az-st-v{color:#fff;font-variant-numeric:tabular-nums}
 .az-st-v.up,.az-st-d.up{color:#1eff00}
 .az-st-v.down,.az-st-d.down{color:#ff2020}
 .az-st-d{font-size:12px;font-variant-numeric:tabular-nums}
@@ -473,7 +472,7 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
  #w-book>.az-book-side{align-self:start;max-height:100%;box-sizing:border-box;padding:12px 14px;overflow-y:auto}
  #w-book .az-book-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
  /* «Отряд»: герои столбцом слева, выбранный справа */
- body.navon #prep>.wrap{max-width:none;padding:0}
+ body.navon #prep>.wrap{max-width:none;}
  body.navon #prep .pt>*{zoom:var(--pc);width:100%;max-width:1180px!important;margin-inline:auto}
  #prep .az-team:not([hidden]){display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:repeat(4,auto) minmax(0,1fr);gap:8px 14px;align-content:start}
  #prep .az-team>*{grid-column:1}
