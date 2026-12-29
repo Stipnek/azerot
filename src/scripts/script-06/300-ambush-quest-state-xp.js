@@ -64,7 +64,12 @@
   }
   /* Значок задания по его ходу; у взятого — что делать: мечи — только где бой, что собрать — у сбора, записка — разговор и посылка (владелец 2026-12-27). */
   function questWork(k) { const g = GATHER[k], q = QUESTS[qIdx(k)]; return g && !(qState(k) === 1 && !questKillsDone(q)) ? gameIcon('gather', g.icon) : gameIcon(encOf(k).type === 'talk' ? 'talk' : 'fight'); }
-  function questMark(k, s) { return s === 1 ? questWork(k) : ['!', '', '?', '✓'][s]; }
+  /* Знак задания — «!» и «?» клиента Classic (GossipFrame, там 16×16 точек), обведённые линиями: чёткие в любом размере (владелец 2026-12-29: «вововские», «почётче»).
+     Цвет — сложность: серый, зелёный, жёлтый, оранжевый, красный. */
+  const Q_DOT = 'M4.8 12.7C6 11.2 7 11 8 11s2 .2 3.2 1.7C10 14.3 9 14.9 8 14.9s-2-.6-3.2-2.2z';
+  const Q_SIGN = { take: 'M4.9 3.6C4.9 1.6 6 .9 8 .9s3.1.7 3.1 2.7C11.1 6 9.6 8.6 9 10q-1 .8-2 0C6.4 8.6 4.9 6 4.9 3.6z' + Q_DOT,
+    turn: 'M3.8 4.6C3.8 2 5.4.9 7.9.9c3.1 0 4.6 1.4 4.6 3.7 0 2.9-2.9 3.4-3.4 5.4q-1 .8-2.1 0C6.6 7.5 9.3 6.6 9.3 4.9 9.3 4 8.7 3.8 7.9 3.8 7 3.8 7.1 5 6.4 5.2 5.4 5.6 3.8 5.4 3.8 4.6z' + Q_DOT };
+  function questMark(k, s) { return s === 1 ? questWork(k) : s === 3 ? '✓' : '<svg class="q-sign q-' + B.levelColor(S.level, encOf(k).level) + '" viewBox="0 0 16 16"><path d="' + Q_SIGN[s ? 'turn' : 'take'] + '"/></svg>'; }
   const Q_WORD = ['можно взять', 'взят', 'выполнен, сдай', 'сдан'];
   function qState(k) { return (S.hero && S.hero.q && S.hero.q[k]) || 0; }
   function setQ(k, v) { if (!S.hero) return; S.hero.q[k] = v; save(); }

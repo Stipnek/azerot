@@ -452,8 +452,8 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
  body.navon #w-map #qsheet{position:relative;inset:auto;grid-column:1;grid-row:1;z-index:8;align-items:center;justify-content:flex-start;padding:8px 8px 8px calc(64px*var(--pc));background:none;min-height:0;pointer-events:none} /* задание — на карте, правее кнопок масштаба; журнал остаётся целым */
  body.navon #qsheet .qs-in{zoom:var(--pc);width:min(100%,460px);max-height:100%;min-height:min(560px,100%);margin:0;pointer-events:auto}
  body.navon #map :is(.town,.inn){font-size:calc(20px*var(--pc))}
- body.navon #map .qn{width:calc(42px*var(--pc));font-size:calc(13px*var(--pc))}
- body.navon #map .qn .mk{width:calc(35px*var(--pc));height:calc(35px*var(--pc));font-size:calc(20px*var(--pc))}
+ body.navon #map .qn{width:calc(29px*var(--pc));font-size:calc(13px*var(--pc))}
+ body.navon #map .qn .mk{width:calc(24.5px*var(--pc));height:calc(24.5px*var(--pc));font-size:calc(20px*var(--pc))}
  .map-ui>*{zoom:var(--pc)}
  .az-cf-tip{width:calc(256px*var(--pc));font-size:calc(12px*var(--pc))}.az-cf-tip b{font-size:calc(16px*var(--pc))}
 
