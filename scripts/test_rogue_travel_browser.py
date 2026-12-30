@@ -35,7 +35,7 @@ try:
         pg = page(); enter(pg, hero(), ambTest=True); pg.locator('#bnav [data-tab="party"]').click()
         # «Отряд»: the way across the map and the poisons
         pg.locator('[data-csneak="on"]').click(); pg.locator('[data-cpoison="main"]').select_option('cripplingpoison'); pg.locator('[data-cpoison="off"]').select_option('mindpoison')
-        assert pg.locator('[data-cpoison="off"] option[value="deadlypoison"]').is_disabled(), 'Deadly Poison from 30'
+        assert pg.locator('[data-cpoison="off"] option[value="deadlypoison"]').evaluate('e=>e.disabled'), 'Deadly Poison from 30'
         assert 'Скорость −' in pg.locator('[data-prep="sneak"] .hint').inner_text()
         assert pg.locator('[data-csneak="on"]').get_attribute('aria-checked') == 'true' and [pg.locator('[data-cpoison="%s"]' % x).input_value() for x in ('main', 'off')] == ['cripplingpoison', 'mindpoison']
         pg.locator('[data-prep="sneak"]').scroll_into_view_if_needed(); pg.screenshot(path=str(out / 'party.png'))
