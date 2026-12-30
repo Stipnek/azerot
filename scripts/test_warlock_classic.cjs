@@ -350,7 +350,7 @@ ok('Destruction at 60: Shadow Bolt is the main spell with Improved Searing Pain 
   B.setTestCap(60);
   const run = immune => { const k = {}; for (let s = 1; s <= 3; s++) { const st = battle([warlock(60, { spec: 'destro', talents: B.specTalents.rules('warlock', 'destro').line(60) })], s), h = st.heroes[0], e = st.enemies[0]; e.maxHp *= 60; e.hp = e.maxHp; h.hp = h.maxHp *= 30; if (immune) e.immune = { shadow: true };
     let g = 0; while (!st.over && g++ < 120 / B.TURN_SEC * ROUND) { h.mana = h.maxMana; B.step(st).forEach(x => { if (x.t === 'skill' && x.src === h.id) k[x.skill] = (k[x.skill] || 0) + 1; }); } } return k; };
-  try { const a = run(false), b = run(true); assert.ok(a.shadowbolt >= a.searing && a.shadowbolt > 10, JSON.stringify(a)); assert.ok(b.searing > 0 && !b.shadowbolt, JSON.stringify(b)); } finally { B.setTestCap(0); }
+  try { const a = run(false), b = run(true); assert.ok(!a.searing && a.shadowbolt > 10, 'Searing Pain only against an enemy immune to Shadow: ' + JSON.stringify(a)); assert.ok(b.searing > 0 && !b.shadowbolt, JSON.stringify(b)); } finally { B.setTestCap(0); }
 });
 
 ok('three enemies alone: no Rain of Fire under blows, Agony on each of them (in a party only on the main target); in a party rain when nobody hits the warlock; Seduction is not broken', () => {

@@ -41,7 +41,7 @@ function encounter(L, enemies, hpMul) {
 }
 
 // Run N battles; `subject` is the party index whose events are aggregated.
-function probe({ party, L, enemies, n = 20, hpMul = 1, atkMul = 1, subject = 0, seed0 = 13 }) {
+function probe({ party, L, enemies, n = 20, hpMul = 1, atkMul = 1, subject = 0, seed0 = 13, immune = null }) {
   const enc = encounter(L, enemies, hpMul);
   const agg = { fights: 0, wins: 0, hpLost: 0, turns: 0, casts: {}, autos: 0, autoMeleeWithMana: 0, autoName: null, autoRanged: null,
     startEffects: {}, longEffects: {}, pids: null, skills: null, approach: 0, stunApplied: {}, stunSkips: 0, stunSkipBy: {}, stunExpect: {}, dmgBySkill: {}, atk: 0 };
@@ -49,6 +49,7 @@ function probe({ party, L, enemies, n = 20, hpMul = 1, atkMul = 1, subject = 0, 
     for (let s = 0; s < n; s++) {
       const st = B.createBattle({ encounter: enc.key, level: L, main: party[0].cls, seed: s * 7919 + seed0, party: JSON.parse(JSON.stringify(party)) });
       if (hpMul !== 1) st.enemies.forEach(e => { e.maxHp = Math.round(e.maxHp * hpMul); e.hp = e.maxHp; });
+      if (immune) st.enemies.forEach(e => { e.immune = Object.assign({}, e.immune, { [immune]: true }); });
       if (atkMul !== 1) st.enemies.forEach(e => { e.atk *= atkMul; });
       const h = st.heroes[subject];
       if (agg.skills === null) { agg.skills = h.skills.slice(); agg.pids = (h.pids || []).slice(); agg.atk = h.atk;
@@ -98,6 +99,8 @@ function contexts(cls, spec, L, role, n) {
     out.hard = probe({ party, L: L + 3, enemies: [mob, mob, mob, mob], n: Math.max(4, n >> 1), hpMul: 2.5, atkMul: 1.5, subject: at });
     if (undead(mob)) out.livingHard = probe({ party, L: L + 3, enemies: Array(4).fill(LIVING), n: Math.max(4, n >> 1), hpMul: 2.5, atkMul: 1.5, subject: at });
   }
+  // Searing Pain is only for an enemy immune to Shadow (owner 2026-12-30).
+  if (cls === 'warlock' && L >= 10) out.noShadow = probe({ party: [me], L, enemies: [mob], n: Math.max(4, n >> 2), hpMul: 6, immune: 'shadow' });
   if (undead(mob)) out.living = probe({ party: [me], L, enemies: [LIVING, LIVING, LIVING], n: Math.max(4, n >> 1) });
   return out;
 }
