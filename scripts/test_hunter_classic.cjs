@@ -117,6 +117,26 @@ ok('shots and stings need a ranged weapon (Classic «Requires Ranged Weapon»): 
   while (!st.over && g++ < 120 / B.TURN_SEC) { B.step(st); for (const ev of st.events) if (ev.t === 'skill' && ev.src === h.id) assert.ok(!H.CONFIG.needRanged.includes(ev.skill), ev.skill); }
 });
 
+ok('every spec shoots (Classic: no hunter fights in melee by choice); Aspect of the Hawk for each of them', () => {
+  for (const spec of ['mm', 'bm', 'surv']) { const h = battle([hunter(20, { spec })]).heroes[0]; assert.ok(h.classic.shoots, spec); assert.ok(h.effects.some(f => f.kind === 'aspect' && f.rap === 35), spec); }
+});
+
+ok('Deterrence of a shooting Survival hunter: when an enemy beats him below half of the health', () => {
+  const st = battle([hunter(30, { spec: 'surv', pet: null, talents: { humanoidslaying: 3, monsterslaying: 2, savagestrikes: 2, impwingclip: 3, survivalist: 5, deterrence: 1 } })]), h = st.heroes[0]; let used = false, g = 0;
+  st.enemies.forEach(e => { e.maxHp = e.hp = 1e6; });
+  while (!st.over && g++ < 40 / B.TURN_SEC && !used) { h.hp = Math.round(h.maxHp * 0.45); B.step(st); used = st.events.some(ev => ev.t === 'skill' && ev.src === h.id && ev.skill === 'deterrence'); st.events.length = 0; }
+  assert.ok(used);
+});
+
+ok('Scorpid Sting only on a boss, Serpent Sting on the others; Arcane Shot only above half of the mana', () => {
+  const used = (prep, key) => { const st = battle([hunter(24)], 5), h = st.heroes[0], seen = new Set(); h.maxHp = h.hp = 1e7; st.enemies.forEach(e => { e.maxHp = e.hp = 1e6; }); let g = 0;
+    while (!st.over && g++ < 40 / B.TURN_SEC) { prep(st, h); B.step(st); for (const ev of st.events) if (ev.t === 'skill' && ev.src === h.id) seen.add(ev.skill); st.events.length = 0; } return key.map(k => seen.has(k)); };
+  const full = h => { h.mana = h.maxMana; }, keys = ['scorpid', 'serpent', 'arcshot'];
+  assert.deepEqual(used((st, h) => full(h), keys), [false, true, true], 'ordinary enemies');
+  assert.equal(used((st, h) => { full(h); st.enemies.forEach(e => { e.boss = true; }); }, keys)[0], true, 'a boss');
+  assert.equal(used((st, h) => { h.mana = Math.round(h.maxMana * 0.45); }, keys)[2], false, 'the mana is kept for the stings and Multi-Shot');
+});
+
 ok('talent trees: the three Classic tabs, companion lines valid at every level', () => {
   const snap = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'classic-hunter-talents.json'), 'utf8'));
   for (const spec of ['bm', 'mm', 'surv']) {

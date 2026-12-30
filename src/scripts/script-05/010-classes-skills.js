@@ -91,12 +91,12 @@
         frost: { name: 'Лёд', role: 'dd', hp: 800, atk: 115, armor: 0.06, spd: 106, crit: 0.12, threat: 1, type: 'magic', skills: MAGE_TRAINER.map(function (r) { return r[0]; }) },
       } },
     /* Охотник 1.12 (Э7): умения тренера Classic одинаковы у всех спеков и в учебном наборе — HUNTER_TRAINER (ниже, до SKILLS); пассивки спеков
-       заменены талантами Classic (240-spec-talents.js), ИИ и числа рангов — 228-hunter-classic.js. Выживание дерётся вплотную (решение прежних сессий). */
+       заменены талантами Classic (240-spec-talents.js), ИИ и числа рангов — 228-hunter-classic.js. Все три спека стреляют, как в Classic; вплотную — Удар ящера, Укус мангуста, Контратака (владелец 2026-12-30: «полностью придерживаемся классики»). */
     hunter: { name: 'Охотник', icon: '🏹', def: 'mm',
       specs: {
         mm: { name: 'Стрельба', role: 'dd', hp: 920, atk: 95, armor: 0.15, spd: 115, crit: 0.12, threat: 1, type: 'phys', skills: HUNTER_TRAINER.map(function (r) { return r[0]; }) },
         bm: { name: 'Повелитель зверей', role: 'dd', hp: 940, atk: 118, armor: 0.15, spd: 112, crit: 0.12, threat: 1, type: 'phys', skills: HUNTER_TRAINER.map(function (r) { return r[0]; }) },
-        surv: { name: 'Выживание', role: 'dd', hp: 980, atk: 95, armor: 0.18, spd: 110, crit: 0.12, threat: 1, type: 'phys', auto: { name: AUTO_NAME.melee, icon: '🗡️', type: 'phys' }, skills: HUNTER_TRAINER.map(function (r) { return r[0]; }) },
+        surv: { name: 'Выживание', role: 'dd', hp: 980, atk: 95, armor: 0.18, spd: 110, crit: 0.12, threat: 1, type: 'phys', skills: HUNTER_TRAINER.map(function (r) { return r[0]; }) },
       } },
     /* Разбойник 1.12 (Э7): умения тренера Classic одинаковы у всех спеков и до 10 ур. без спека — ROGUE_TRAINER (выше); придуманные пассивки
        заменены талантами Classic (240), ИИ и числа рангов — 224-rogue-classic.js. */
