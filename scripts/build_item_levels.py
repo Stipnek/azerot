@@ -1,6 +1,6 @@
 """The Classic 1.12 item level of every weapon and piece of armour of the game: src/generated/item-levels.json, {id: level}, one line, inlined by scripts/core_sources.py.
 
-The average item level of what the main hero wears is the ceiling of the companions' outfits (gearRatio, src/scripts/script-05/060-primary-stats.js).
+The average item level of what the main hero wears with their colour is how the companions are dressed (gearLevel, gearRatio, src/scripts/script-05/060-primary-stats.js).
 Source: item_template.ItemLevel of the MaNGOS Zero file pinned in scripts/build_classic_data.py. Run after scripts/build_quest_data.py when a thing is new.
 
   python3 scripts/build_item_levels.py [--raw DIR]   (DIR keeps the downloaded file)

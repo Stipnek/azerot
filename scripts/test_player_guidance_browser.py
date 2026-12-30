@@ -111,7 +111,7 @@ with sync_playwright() as p:
         enter(hero(level=8, q={'fargo': 1}, at='fargo')); open_journal(); pg.locator('.az-gather').first.wait_for(state='attached')
         over = pg.evaluate("()=>{const j=document.querySelector('#journal').getBoundingClientRect(),g=document.querySelector('.az-gather').getBoundingClientRect(),x=g.x+g.width/2,y=g.y+g.height/2;return [x>j.left&&x<j.right&&y>j.top&&y<j.bottom,!!document.elementFromPoint(x,y)?.closest('#journal')]}")
         assert over[0] == over[1] and over[0] == (name == 'phone'), over
-        enter(hero(party=['me', 'g2'], tav={'st': 0, 'coll': dict(MATES, g2=dict(MATES['g2'], k=2))})); tab('party'); pg.locator('#slots [data-sel="g2"]').click(); assert '+1% к комплекту' in pg.locator('.pt-card:visible').inner_text(), 'the second star'
+        enter(hero(party=['me', 'g2'], tav={'st': 0, 'coll': dict(MATES, g2=dict(MATES['g2'], k=2))})); tab('party'); pg.locator('#slots [data-sel="g2"]').click(); assert 'одет как вы, +2%' in pg.locator('.pt-card:visible').inner_text(), 'the second star'
         print('ok', name); c.close()
     assert not errors, errors
     b.close()
