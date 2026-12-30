@@ -14,7 +14,6 @@
   function lootRowHtml(item, count, fail) {
     const key = gearWearKey(S.hero, item), old = key && gearReplaced(S.hero, key), on = !key && azGearRemoving(S.hero, item), mark = gearMark(S.hero, item);
     const gives = key ? gearDiff(item, old || {}) : [];
-    if (key && !old && itemDps(item)) gives.unshift({ label: 'Урон в секунду', value: '+' + itemDps(item).toFixed(1).replace('.', ',') }); /* в пустую ячейку: сравнивать не с чем */
     const note = fail ? '<small class="r" role="alert">' + esc(fail) + '</small>' : on ? '<small class="g">Надето</small>' : !key ? '' :
       gives.length ? '<small>' + gives.map(function (d) { return esc(d.label.replace('Урон в секунду', 'Урон/с') + ' ' + d.value).replace(/ /g, '\u00a0'); }).join(' · ') + '</small>' : '';
     return '<div class="ui-item' + (key || on ? ' ui-item-act' : '') + '" data-loot="' + item.id + '" data-count="' + count + '"><button type="button" class="ui-item-row" data-loot-open aria-label="' + esc(item.name) + (count > 1 ? ', ' + count + ' шт.' : '') + (on ? ', надето' : '') + (GEAR_MARK[mark] || '') + ': открыть в сумке">' +

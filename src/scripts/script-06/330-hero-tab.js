@@ -69,6 +69,7 @@
       + '.tw-side{display:flex;flex-direction:column;gap:8px;width:min(340px,100%)}.tw-col .tw-side{width:min(384px,100%)}'
       + '.tw-tabs,.tw-bar{display:flex;gap:6px}.tw-tabs button,.tw-bar button{flex:1}'
       + ''
+      + '.az-talents>.tw-body{height:100%}.az-talents.tw-win{background:none;height:calc(100dvh - var(--mobile-nav,60px))}.az-talents.tw-win::backdrop{background:#000a}' /* компьютер: окно поверх игры, как остальные, с нижними кнопками (владелец 2026-12-30) */
       + '.az-talents:has(.tw-wide){align-items:center}.az-talents[open]:has(.tw-wide){display:grid}.tw-wide{height:auto}.tw-wide .tw-side{zoom:var(--pc,1)}'
       + '.tw-info{box-sizing:border-box;padding:10px 12px;font:13px/1.45 var(--ui-text)}'
       + '.tw-col .tw-info{position:fixed;left:8px;right:8px;bottom:8px;z-index:2;max-height:45dvh;overflow:auto}'
@@ -106,7 +107,7 @@
         + (s0.live && !sel.baseline ? '<div class="tw-acts"><button type="button" class="btn" data-tw-add aria-disabled="' + !add + '">Добавить ранг</button><button type="button" class="btn" data-tw-del aria-disabled="' + !del + '">Убрать ранг</button><button type="button" class="btn" data-tw-hide>Скрыть</button></div>' : '<div class="tw-acts"><button type="button" class="btn" data-tw-hide>Скрыть</button></div>') + '</div>';
     }
     const status = s0.live ? (s0.level < SPEC_LEVEL ? 'Таланты откроются на ' + SPEC_LEVEL + ' уровне' : 'Свободно очков: ' + Math.max(0, s0.budget - s0.spent)) : d.view ? 'С ' + SPEC_LEVEL + ' уровня' : '';
-    MOTION.patch(d, '<div class="tw-wrap"><div class="tw-main"><div class="tw-box"><div class="tw-frame"><h2 class="tw-title">' + esc(tree.name) + '</h2><p class="tw-status">' + esc(status) + '</p>'
+    MOTION.patch(d.querySelector('.tw-body'), '<div class="tw-wrap"><div class="tw-main"><div class="tw-box"><div class="tw-frame"><h2 class="tw-title">' + esc(tree.name) + '</h2><p class="tw-status">' + esc(status) + '</p>'
       + '<div class="tw-portrait" aria-hidden="true">' + (d.view ? classBadge(d.view) : classBadge(S.main, specKey('me'))) + '</div>'
       + '<button type="button" class="ui-close tw-x" data-tw-close aria-label="Закрыть таланты">✕</button>'
       + '<div class="tw-tree" style="background-image:url(' + tree.bg + ')"><svg aria-hidden="true">' + arrows + '</svg>' + nodes.map(cell).join('') + '</div>'
@@ -120,7 +121,7 @@
   function talentFit() {
     const d = talentDlg; if (!d) return;
     const box = d.querySelector('.tw-box'), side = d.querySelector('.tw-side'), wrap = d.querySelector('.tw-wrap'); if (!box) return;
-    const W = Math.max(200, innerWidth - 16), H = Math.max(200, innerHeight - 16), col = W < 700 && W / H < 1.15, wide = !col && H >= 560;
+    const W = Math.max(200, innerWidth - 16), H = Math.max(200, d.classList.contains('tw-win') ? d.clientHeight - 16 : innerHeight - 16), col = W < 700 && W / H < 1.15, wide = !col && H >= 560;
     /* владелец 2026-12-04: на компьютере (wide) ветки и кнопки — под окном, справа — только описание таланта; телефон вертикально (col) и боком — как раньше */
     const tabs = d.querySelector('.tw-tabs'), bar = d.querySelector('.tw-bar'), main = d.querySelector('.tw-main');
     if (wide && tabs.parentNode !== main) { main.appendChild(tabs); main.appendChild(bar); }
@@ -162,7 +163,7 @@
   function openTalentWindow(id, trigger, view) {
     if (view ? !TALENT_WINDOW.classes[view] : !S.hero || !talentTrees().length) return; /* bug hunt 1.4: classes without talent data have no tree window yet */
     if (!talentDlg) {
-      talentDlg = document.createElement('dialog'); talentDlg.className = 'az-talents'; talentDlg.setAttribute('aria-label', 'Таланты');
+      talentDlg = document.createElement('dialog'); talentDlg.className = 'az-talents'; talentDlg.setAttribute('aria-label', 'Таланты'); talentDlg.innerHTML = '<div class="tw-body"></div>';
       document.body.append(talentDlg); talentStyle();
       talentDlg.addEventListener('click', talentClick);
       talentDlg.addEventListener('close', function () { talentDlg.view = ''; const ret = talentDlg.ret, launch = ret && ret.closest && ret.closest('[data-tw-launch]'); if (talentDlg.changed) { talentDlg.changed = false; renderHero(); if (S.tab === 'book') renderBook(); if (S.tab === 'party') renderPrep(); } const back = ret && ret.isConnected ? ret : document.querySelector(launch ? '#w-book [data-tw-launch] [data-tree-view], #w-hero [data-tw-launch] [data-tree-view], #prep [data-tw-launch] [data-tree-view]' : '#w-hero [data-tree-view], #w-book [data-tree-view]'); if (back) setTimeout(function () { if (back.isConnected) back.focus({ preventScroll: true }); }, 0); });
@@ -171,7 +172,7 @@
     talentDlg.view = view || '';
     const trees = talentTrees();
     talentDlg.tree = trees.some(function (t) { return t.id === id; }) ? id : trees[0].id; talentDlg.sel = null; talentDlg.msg = '';
-    if (!talentDlg.open) { talentDlg.ret = trigger; talentDlg.showModal(); }
+    if (!talentDlg.open) { const pc = innerWidth >= 1000 && innerHeight >= 600; talentDlg.classList.toggle('tw-win', pc); if (pc) navIn(talentDlg); talentDlg.ret = trigger; talentDlg.showModal(); }
     talentRender();
   }
   function talentLauncher() {

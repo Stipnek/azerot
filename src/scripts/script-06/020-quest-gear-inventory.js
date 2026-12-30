@@ -66,6 +66,12 @@
   let bindIds=null;
   function gearUnique(item){return ITEM_BINDS.unique.includes(item.baseId||item.id);}
   function gearBinds(item){bindIds=bindIds||new Set(B.auctionGoods.gear.concat(ITEM_BINDS.equip));return bindIds.has(item.baseId||item.id);}
+  /* Строка привязки подсказки 1.12: у вещи героя — персональная ли она (такую не продать на аукционе), у чужой — когда станет. */
+  function gearBindLine(hero,item){
+    const have=inventoryCount(hero.items,item.id);
+    if(ITEM_BINDS.pickup.includes(item.baseId||item.id))return have?'Персональный предмет':'Становится персональным при получении';
+    return !gearBinds(item)?'':have&&boundCount(hero,item)>=have?'Персональный предмет':'Становится персональным при надевании';
+  }
   function boundCount(hero,item){return Math.min(inventoryCount(hero.items,item.id),Math.max(hero.bound&&hero.bound[item.id]||0,gearWornKeys(hero,item).length));}
   function cleanBound(h){
     const raw=h.bound&&typeof h.bound==='object'&&!Array.isArray(h.bound)?h.bound:{},hero={items:cleanInventory(h.items),gear:cleanGear(h),bound:{}},out={};
@@ -160,7 +166,9 @@
     const name=document.createElement('b');name.textContent=item.name;name.style.color=item.color;text.append(name);
     const worn=item.slot&&gearItemIn(hero,gearDefaultKey(hero,item));
     for(const [line,cls] of questLootLines(hero,item)){const node=document.createElement('small');node.className=cls||'';node.textContent=line;text.append(node);}
-    if(worn&&worn.id!==item.id&&wear)for(const d of gearDiff(item,worn)){const node=document.createElement('small');node.className=d.up?'g compbag-up':'r compbag-down';node.textContent=d.label+' '+d.value+' к надетому';text.append(node);}
+    const say=(line,cls)=>{const node=document.createElement('small');node.className=cls;node.textContent=line;text.append(node);};
+    if(worn&&wear){const diff=worn.id===item.id?[]:gearDiff(item,worn);for(const d of diff)say(d.label+' '+d.value+' к надетому',d.up?'g compbag-up':'r compbag-down');
+      if(!diff.length)say(worn.id===item.id?'Такая же вещь надета':'Числа те же, что у надетой','n');} /* молчание читалось как ошибка (владелец 2026-12-30) */
     row.append(icon,text);return row;
   }
   function renderQuestGear(key) { if(S.hero?.qprog?.['az_test_paid:'+key]?.[0]===1)return;
@@ -388,7 +396,7 @@
     const own = hero.gear, wear = hero.wear, bag = hero.items, items = bagItemCount(hero, item) ? bag : Object.assign({}, bag, { [item.id]: inventoryCount(bag, item.id) + 1 });
     let beastForm = false;
     const force = function (gear) { hero.gear = gear; hero.items = items; hero.wear = null; /* сломанную вещь починят: сравнение — с целой */ try { const u = partyHeroes(['me'])[0]; beastForm = /cat|bear/.test(u.classic.form || ''); return heroForce(u); } finally { hero.gear = own; hero.items = bag; hero.wear = wear; } };
-    const of = JSON.stringify([hero.id, own, classicHeroLevel(hero), specKey('me'), armsLoadout('me'), prepArg('me'), liveBuffs().map(function (b) { return b.id; })]) /* всё, от чего зависит прогноз (partyHeroes): без баффов «сейчас» и «если надеть» считались при разных, и такая же вещь выходила лучше */, id = item.id + ':' + key;
+    const of = JSON.stringify([hero.id, own, classicHeroLevel(hero), specKey('me'), armsLoadout('me'), prepArg('me'), liveBuffs('me').map(function (b) { return b.id; })]) /* всё, от чего зависит прогноз (partyHeroes): без баффов «сейчас» и «если надеть» считались при разных, и такая же вещь выходила лучше */, id = item.id + ':' + key;
     let trials = gearTrials[gearTrialSpec];
     if (!trials || trials.of !== of) trials = gearTrials[gearTrialSpec] = { of: of, now: force(own), form: beastForm, by: new Map() };
     if (trials.by.has(id)) return trials.by.get(id);
