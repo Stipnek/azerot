@@ -2,7 +2,7 @@
 // Class audit REPORT (not a regression gate): every specialization alone, in a party and in the dungeons, on the way 1-35.
 // Run: node scripts/sim_class_audit.cjs [N=10] [--only solo,two,party,dungeon,pairs,bad] [--cls druid,mage] [--levels 5,10,15,20,25,30,35] [--json out.json]   (a worker per processor core)
 // Everybody is dressed (scripts/lib_sim_party.cjs): the hero in the full green set of the level, companions in green outfits;
-//   --gear quest: the poor case - the hero in what quests and vendors gave (scripts/lib_reference_gear.cjs), common companions. --rarity 0-4: the companions' outfit.
+//   --gear quest: the poor case - the hero in what quests and vendors gave (scripts/lib_reference_gear.cjs), green companions. --rarity 0-4: the companions' outfit.
 //   --without blink,scorch: the hero does not know these abilities, the seeds are the same: is the ability worth its use.
 //   solo    - the hero alone in the solo quest fights of the level (quest level within one of it, up to 6, one enemy as the game starts them).
 //   two     - two at once (a pull), only the ordinary enemies the quest wants five of or more, of the hero's level.
@@ -19,7 +19,7 @@ const args = isMainThread ? process.argv.slice(2) : workerData.args, opt = (k, d
 const N = +(args[0] && /^\d+$/.test(args[0]) ? args[0] : 10), ONLY = opt('--only', 'solo,two,party,dungeon,pairs,bad').split(','), LEVELS = opt('--levels', '5,10,15,20,25,30,35').split(',').map(Number);
 const B = require('./lib_engine_load.cjs')(), G = require('./fixtures/quest-graph.json');
 const SIM = require('./lib_sim_party.cjs')(B), POOR = opt('--gear', 'green') === 'quest', GEAR = POOR ? require('./lib_reference_gear.cjs')(B) : SIM.green;
-const CLS = opt('--cls', Object.keys(B.CLASSES).join()).split(','), RARITY = +opt('--rarity', POOR ? 0 : 1), WITHOUT = opt('--without', '').split(','), OOM = 0.1, GUARD = 60000;
+const CLS = opt('--cls', Object.keys(B.CLASSES).join()).split(','), RARITY = +opt('--rarity', 1), WITHOUT = opt('--without', '').split(','), OOM = 0.1, GUARD = 60000;
 const DUNGEON_LEVELS = { deadmines: [19, 21, 24], stockade: [25, 27, 30] };
 const seedOf = s => s * 7919 + 13;
 

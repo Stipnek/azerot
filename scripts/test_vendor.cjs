@@ -4,7 +4,8 @@ let source=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
 new vm.Script(source);
 function section(start,end){const a=source.indexOf(start),b=source.indexOf(end,a);assert.ok(a>=0&&b>a,start);return source.slice(a,b);}
 const code=section('  const gearItems=','  function equipmentStats(')+section('  var vendorSavePending','  function vendorSaleRender(');
-function fixture(money=10000){const h={cls:'warrior',level:20,money,items:{},gear:{},tav:{st:5,coll:{}}},env={fail:false,saved:[]},c={h,env,S:{hero:h},tavOf:()=>h.tav,save:()=>{env.saved.push(JSON.stringify(h));return !env.fail;}};Object.defineProperty(c.S,'money',{get:()=>h.money,set:n=>{h.money=n;}});vm.createContext(c);vm.runInContext(code,c);return c;}
+const B={durability:vm.runInThisContext(fs.readFileSync('src/core/durability.js','utf8'))(require('../src/generated/durability.json'))};
+function fixture(money=10000){const h={cls:'warrior',level:20,money,items:{},gear:{},tav:{st:5,coll:{}}},env={fail:false,saved:[]},c={h,env,B,S:{hero:h},tavOf:()=>h.tav,save:()=>{env.saved.push(JSON.stringify(h));return !env.fail;}};Object.defineProperty(c.S,'money',{get:()=>h.money,set:n=>{h.money=n;}});vm.createContext(c);vm.runInContext(code,c);return c;}
 function call(c,expression){return vm.runInContext(expression,c);}
 let c=fixture();let r=call(c,'buyVendorItem(h,847)');assert.equal(r.ok,true);assert.equal(r.saved,true);assert.equal(c.h.money,8251);assert.equal(c.h.items[847],1);assert.equal(c.h.gear.chest,undefined);let stored=JSON.parse(c.env.saved[0]);assert.equal(stored.money,8251);assert.equal(stored.items[847],1);
 r=call(c,'buyVendorStones(h,10)');assert.equal(r.ok,true);assert.equal(c.h.money,7251);assert.equal(c.h.tav.st,15);stored=JSON.parse(c.env.saved.at(-1));assert.equal(stored.money,7251);assert.equal(stored.tav.st,15);

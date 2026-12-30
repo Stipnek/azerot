@@ -115,7 +115,7 @@
   function rareRooms(D, seed) { const rnd = makeRng(seed); return (D.optional || []).filter(function (k) { return !D.rare || D.rare[k] === undefined || rnd() * 100 < D.rare[k]; }); }
   function newRun(dk, party, main, level, seed) {
     const D = DUNGEONS[dk], rests = dungeonRests(dk, party);
-    return { dk: dk, D: D, party: party, main: main, level: level, rooms: D.rooms.slice(), idx: 0, rests: rests, restsMax: rests, found: rareRooms(D, (seed || 1) + 17), carry: null, aid: [], state: 'room', loot: [], xp: 0, kills: 0, seed: seed || 1, rnd: makeRng((seed || 1) + 99), usedRest: 0, wipes: 0, left: {} /* комната → кто в ней остался, когда отряд погиб */ };
+    return { dk: dk, D: D, party: party, main: main, level: level, rooms: D.rooms.slice(), idx: 0, rests: rests, restsMax: rests, found: rareRooms(D, (seed || 1) + 17), carry: null, aid: [], falls: [], state: 'room', loot: [], xp: 0, kills: 0, seed: seed || 1, rnd: makeRng((seed || 1) + 99), usedRest: 0, wipes: 0, left: {} /* комната → кто в ней остался, когда отряд погиб */ };
   }
   function roomKey(run) { return run.rooms[run.idx]; }
   function startRoom(run, seed) {
@@ -126,6 +126,7 @@
   function endRoom(run, st) {
     const key = roomKey(run);
     let drop = null;
+    st.heroes.forEach(function (h, i) { run.falls[i] = (run.falls[i] || 0) + (h.falls || 0); });
     if (st.result === 'win') {
       run.kills++;
       run.xp += xpFor(run.level, ENCOUNTERS[key]);

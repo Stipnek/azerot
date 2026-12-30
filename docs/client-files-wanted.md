@@ -24,7 +24,7 @@
 | 9 | Рамка редкого врага `UI-TargetingFrame-Rare` | wago.tools | окно врага в бою; сначала показать владельцу |
 | 11 | **33 значка для вещей аукциона** (54 вещи пока со знаком вопроса; имена уже найдены в базе) | wow.zamimg.com | ветка `auction-items`: `python3 scripts/build_auction_items.py` печатает готовую команду `icon_assets.py --fetch …`; скачать и запустить ту же команду ещё раз — `quest-data.json` обновится сам |
 | 10 | Звук крыльев грифона, звук камня возвращения | wago.tools | полёт и чтение камня |
-| 12 | **Цена ремонта**: `DurabilityCosts.dbc` и `DurabilityQuality.dbc` 1.12 | wago.tools | прочность и ремонт (PLAN, «Деньги и траты»); формула — VMaNGOS `Player::DurabilityRepair` |
+| 12 | ~~**Цена ремонта**: `DurabilityCosts.dbc` и `DurabilityQuality.dbc` 1.12~~ — найдены 2026-12-30, `scripts/data/classic-durability-costs.json` | wago.tools | прочность и ремонт (PLAN, «Деньги и траты»); формула — VMaNGOS `Player::DurabilityRepair` |
 
 Значки: `python3 scripts/icon_assets.py --fetch <имя>`.
 

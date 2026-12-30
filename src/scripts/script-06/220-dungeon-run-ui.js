@@ -4,11 +4,11 @@
   }
   function lobbyParty() { return S.party.map(function (k) { return { cls: clsOf(k), level: hLevel(k) }; }); }
   /* Итог забега и экран между комнатами: [середина окна, кнопки] для resultShow. */
-  function runSummaryHtml() {
+  function runSummaryHtml(worn) {
     if (run.state === 'cleared') setCleared(run.dk);
     const bosses = function (rooms) { return rooms.filter(function (k) { return B.DUNGEON_LOOT[k]; }).length; };
     const loot = lootStacks(run.loot.map(function (l) { return { item: questLootItem(l.itemId), count: l.count }; }));
-    return ['<div class="ui-line"></div><h3>' + (run.state === 'cleared' ? 'Подземелье пройдено' : run.state === 'exit' ? 'Отряд вышел с добычей' : 'Забег окончен') + '</h3><p>Боссов убито: ' + bosses(run.rooms.slice(0, run.kills)) + ' из ' + bosses(run.rooms) + ' · опыт: ' + run.xp + ' · отдыхов: ' + run.usedRest + '</p>' +
+    return ['<div class="ui-line"></div><h3>' + (run.state === 'cleared' ? 'Подземелье пройдено' : run.state === 'exit' ? 'Отряд вышел с добычей' : 'Забег окончен') + '</h3><p>Боссов убито: ' + bosses(run.rooms.slice(0, run.kills)) + ' из ' + bosses(run.rooms) + ' · опыт: ' + run.xp + ' · отдыхов: ' + run.usedRest + '</p>' + (worn ? '<p class="hint">' + esc(worn) + '</p>' : '') +
       (loot.length ? '<h3>' + (run.dmLootReady ? 'Добыча с боссов' : 'Трофеи боссов (не в сумке)') + '</h3><div class="ui-items">' + loot.map(function (l) { return run.dmLootReady ? lootRowHtml(l.item, l.count) : questLootRow(S.hero, l.item, l.count, null).outerHTML; }).join('') + '</div>' : ''),
       '<button class="btn" id="again">Новый забег</button><button class="btn" id="back">На карту</button>'];
   }
@@ -140,18 +140,18 @@
   }
   function skipRun() { if (!autoAllowed()) return;
     run = newDungeonRun();
-    B.simulateRun(run); vitalsAfterRun();
+    B.simulateRun(run); const worn = gearFall(S.hero, run.falls[run.party.findIndex(function (p) { return p.key === 'me'; })] || 0); vitalsAfterRun();
     runScreen();
     const ok = run.state === 'cleared';
     if (ok && qState(S.enc) === 1) setQ(S.enc, 2);
-    resultShow(ok ? 'Победа' : run.state === 'exit' ? 'Вы вышли' : 'Поражение', ...runSummaryHtml());
+    resultShow(ok ? 'Победа' : run.state === 'exit' ? 'Вы вышли' : 'Поражение', ...runSummaryHtml(worn));
   }
 
   function toPrep() {
     S.polyOn = false;
     const amb = S.amb, won = !!(st && st.result === 'win');
     if (S.hero && run && run.state !== 'wipe') S.hero.dungeon = null; /* ушёл из похода сам */
-    if (vitalsFighting()) vitalsAfterBattle(st); else if (run && run.state === 'between') vitalsAfterRun(); /* ушёл посреди боя или похода */
+    if (vitalsFighting()) { battleWear(st); vitalsAfterBattle(st); } else if (run && run.state === 'between') vitalsAfterRun(); /* ушёл посреди боя или похода */
     clearTimeout(timer); clearTimeout(autoTimer); st = null; run = null; S.amb = null; playing = false;
     showWorld('map');
     if (amb && won && amb.resume) amb.resume();

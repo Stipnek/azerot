@@ -4,7 +4,8 @@ let source=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
 new vm.Script(source);
 const start=source.indexOf('  function inventoryCount('),end=source.indexOf('  function equipmentStats(',start);assert.ok(start>=0&&end>start);
 const catalog=source.slice(source.indexOf('  const gearItems='),start),helper=source.slice(start,end);
-function fixture(items={},gear={}){const h={items,gear,money:100},c={S:{hero:h},h};Object.defineProperty(c.S,'money',{get:()=>h.money,set:n=>{h.money=n;}});vm.createContext(c);vm.runInContext(catalog+helper,c);return c;}
+const B={durability:vm.runInThisContext(fs.readFileSync('src/core/durability.js','utf8'))(require('../src/generated/durability.json'))};
+function fixture(items={},gear={}){const h={items,gear,money:100},c={S:{hero:h},h,B};Object.defineProperty(c.S,'money',{get:()=>h.money,set:n=>{h.money=n;}});vm.createContext(c);vm.runInContext(catalog+helper,c);return c;}
 let c=fixture({1433:3,2954:1});
 let clean=vm.runInContext('cleanInventory(h.items)',c);assert.equal(clean[1433],3);assert.equal(clean[2954],1);
 c.h.items=JSON.parse(JSON.stringify(clean));assert.equal(vm.runInContext('cleanInventory(h.items)[1433]',c),3);

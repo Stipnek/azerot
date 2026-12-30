@@ -26,7 +26,7 @@ UI = ROOT / 'src/assets/ui'
 FILES = {'frame': 'target-elite.png', 'frameRare': 'target-rare.png', 'bar': 'status-bar.png', 'nameBg': 'name-background.png', 'skull': 'skull.png', 'resist': 'resistance-icons.png',
          # merchant window, 1.12 MerchantFrame.xml (owner 2026-12-06)
          'mfTL': 'merchant-topleft.png', 'mfTR': 'merchant-topright.png', 'mfBL': 'merchant-botleft.png', 'mfBR': 'merchant-botright.png',
-         'mfLabel': 'merchant-labelslots.png', 'mfSlot': 'empty-slot.png', 'tabOn': 'tab-active.png', 'tabOff': 'tab-inactive.png',
+         'mfLabel': 'merchant-labelslots.png', 'mfSlot': 'empty-slot.png', 'repairAll': 'repair-all.png', 'tabOn': 'tab-active.png', 'tabOff': 'tab-inactive.png',
          'pageBg': 'page-button-bg.png', 'pagePrev': 'page-prev.png', 'pageNext': 'page-next.png', 'pagePrevOff': 'page-prev-off.png', 'pageNextOff': 'page-next-off.png', 'close': 'close-button.png',
          # shared interface parts (owner 2026-12-24): red button, tab, bar border; cut to the area the 1.12 XML uses
          'btnUp': 'panel-button-up.png', 'btnDown': 'panel-button-down.png', 'btnOff': 'panel-button-disabled.png',

@@ -54,6 +54,7 @@ DATA_FILES = {
     'AUCTION_GOODS': 'auction-goods.json',  # scripts/build_auction_goods.py (LOOT-02: what the auction trades)
     'ITEM_BINDS': 'item-binds.json',  # scripts/build_item_binds.py (what Classic binds when picked up: the mail and the auction do not take it)
     'ITEM_LEVELS': 'item-levels.json',  # scripts/build_item_levels.py (Classic item levels: the ceiling of the companions' outfits)
+    'DURABILITY': 'durability.json',  # scripts/build_durability.py (Classic durability of weapons and armour, the price of a lost point)
     'CLASSIC_CREATURE_SPELLS': 'classic-creature-spells.json',  # scripts/build_creature_spells.py (Slice 1 step 5: Classic skills of the enemies)
 }
 
@@ -140,7 +141,7 @@ def inline_data(data, root):
 
 def inline_core(data, root):
     data = inline_data(data, root)
-    modules = {MARKER: 'ability-progression.js', b'__AZEROT_CORE_TALENTS__': 'talents.js', b'__AZEROT_CORE_WORLD_MAPS__': 'world-maps.js', b'__AZEROT_CORE_ENEMIES__': 'enemies.js', b'__AZEROT_CORE_CLASSIC_STATS__': 'classic-stats.js', b'__AZEROT_CORE_SPELL_FX__': 'spell-fx.js', b'__AZEROT_CORE_RECOVERY__': 'recovery.js', b'__AZEROT_CORE_REST__': 'rest.js', b'__AZEROT_CORE_HEARTH__': 'hearth.js', b'__AZEROT_CORE_ITEM_BONUSES__': 'item-bonuses.js', b'__AZEROT_CORE_RARE_SPAWNS__': 'rare-spawns.js', b'__AZEROT_CORE_SPIRIT__': 'spirit.js', b'__AZEROT_CORE_FLIGHTS__': 'flights.js', b'__AZEROT_CORE_TRAVEL__': 'travel.js', b'__AZEROT_CORE_AUCTION__': 'auction.js', b'__AZEROT_CORE_MAIL__': 'mail.js', b'__AZEROT_CORE_SUMMON__': 'summon.js', b'__AZEROT_CORE_MOTION__': 'motion.js', b'__AZEROT_CORE_DUNGEON_RUN__': 'dungeon-run.js', b'__AZEROT_CORE_QUEST_FOES__': 'quest-foes.js'}
+    modules = {MARKER: 'ability-progression.js', b'__AZEROT_CORE_TALENTS__': 'talents.js', b'__AZEROT_CORE_WORLD_MAPS__': 'world-maps.js', b'__AZEROT_CORE_ENEMIES__': 'enemies.js', b'__AZEROT_CORE_CLASSIC_STATS__': 'classic-stats.js', b'__AZEROT_CORE_SPELL_FX__': 'spell-fx.js', b'__AZEROT_CORE_RECOVERY__': 'recovery.js', b'__AZEROT_CORE_REST__': 'rest.js', b'__AZEROT_CORE_HEARTH__': 'hearth.js', b'__AZEROT_CORE_ITEM_BONUSES__': 'item-bonuses.js', b'__AZEROT_CORE_RARE_SPAWNS__': 'rare-spawns.js', b'__AZEROT_CORE_SPIRIT__': 'spirit.js', b'__AZEROT_CORE_DURABILITY__': 'durability.js', b'__AZEROT_CORE_FLIGHTS__': 'flights.js', b'__AZEROT_CORE_TRAVEL__': 'travel.js', b'__AZEROT_CORE_AUCTION__': 'auction.js', b'__AZEROT_CORE_MAIL__': 'mail.js', b'__AZEROT_CORE_SUMMON__': 'summon.js', b'__AZEROT_CORE_MOTION__': 'motion.js', b'__AZEROT_CORE_DUNGEON_RUN__': 'dungeon-run.js', b'__AZEROT_CORE_QUEST_FOES__': 'quest-foes.js'}
     for marker, filename in modules.items():
         if marker not in data:
             continue
