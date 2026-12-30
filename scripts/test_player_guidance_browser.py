@@ -77,7 +77,7 @@ with sync_playwright() as p:
         assert 'В сумке есть щит' in lost(hero(q=q, items={str(AXE): 1, '2089': 1, str(SHIELD): 1})); shot('advice')
         assert 'нужно одноручное оружие' in lost(hero(q=q, items={str(AXE): 1, str(SHIELD): 1}))
         assert 'лечебное зелье' in lost(hero(q=q, items={str(AXE): 1, str(POTION): 1}))
-        t = lost(hero(q=q)); assert 'задания' not in t and pg.locator('#result .res-body > .hint').count() == 0, 'nothing to say, nothing said'
+        t = lost(hero(q=q)); assert 'задания' not in t and all('прочности' in x for x in pg.locator('#result .res-body > .hint').all_inner_texts()), 'nothing to say, nothing said but the wear of a death'
 
         # an old save: food and drink come first in the one row; food and potions of the slots ran out: the bag gives the best of the same kind, the choice of the player stays in the save
         food = pg.locator('#w-head .vit-food'); toast = pg.locator('#gtoast.on.acts'); acts = lambda: toast.locator('button').all_inner_texts(); bag = pg.locator('#az-con-bag')

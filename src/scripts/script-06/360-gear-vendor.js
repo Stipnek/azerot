@@ -39,7 +39,8 @@
   function azTipPlace(gv){
     const tip=gv.querySelector('.az-cf-tip'),cell=gv.querySelector('.az-cf-slot[aria-pressed=true],.az-cb-slot[aria-pressed=true]');if(!tip||!cell&&!tip.classList.contains('pick')||gv.dataset.only)return;
     if(tip.classList.contains('pick')){const f=gv.querySelector('.az-cf-wrap').getBoundingClientRect();tip.style.left=(f.left+f.right-tip.offsetWidth)/2+'px';tip.style.top=Math.max(8,(f.top+f.bottom-tip.offsetHeight)/2)+'px';return;} /* выбор — над фигурой: сумка остаётся открытой */
-    const s=cell.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,W=window.innerWidth,H=window.innerHeight,low=s.bottom>H/2&&s.top-h-8>=8;
+    const nav=document.getElementById('bnav')?.getBoundingClientRect(),foot=nav&&nav.height&&nav.top>window.innerHeight/2?nav.top:window.innerHeight; /* нижнее меню телефона лежит поверх окна: кнопки подсказки — над ним */
+    const s=cell.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,W=window.innerWidth,H=foot,low=s.bottom>H/2&&s.top-h-8>=8;
     const y=Math.max(8,Math.min(H-h-8,low?s.top-h-8:s.top)),fit=[...gv.querySelectorAll('.az-cf-slot.fit')].map(b=>b.getBoundingClientRect()),frame=gv.querySelector('.az-cf-wrap').getBoundingClientRect();
     const hides=x=>fit.reduce((sum,r)=>sum+Math.max(0,Math.min(r.right,x+w)-Math.max(r.left,x))*Math.max(0,Math.min(r.bottom,y+h)-Math.max(r.top,y)),0);
     const at=[low?s.left:s.left>W/2?s.left-w-6:s.right+6,(frame.left+frame.right-w)/2,8,W-w-8].map(x=>Math.max(8,Math.min(W-w-8,x))),best=Math.min(...at.map(hides));
