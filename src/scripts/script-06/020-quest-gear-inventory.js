@@ -423,16 +423,16 @@
     trials.by.set(id, out); return out;
   }
   /* Сравнить вещи заранее, по нескольку мс между кадрами, пока игрок выбирает в меню «Город» (362): ответы помнит gearTrials, окно берёт готовые.
-     Герой изменился или не успели — окно досчитает само. */
+     Герой изменился или не успели — окно досчитает само. done — окно уже открыто и ждёт ответов (аукцион, 365): без паузы, порции больше. */
   let gearWalk = 0;
-  function gearAhead(goods) {
+  function gearAhead(goods, done) {
     const turn = ++gearWalk, hero = S.hero; let list = null;
     const slice = function () {
       if (turn !== gearWalk || !hero || S.hero !== hero) return;
-      if (!list) list = goods(hero); else { const until = performance.now() + 4; do { if (!list.length) return; gearMark(hero, list.shift()); } while (performance.now() < until); }
-      setTimeout(slice, 10);
+      if (!list) list = goods(hero); else { const until = performance.now() + (done ? 12 : 4); do { if (!list.length) { if (done) done(); return; } gearMark(hero, list.shift()); } while (performance.now() < until); }
+      setTimeout(slice, done ? 0 : 10);
     };
-    setTimeout(slice, 200); /* меню уже открылось */
+    setTimeout(slice, done ? 0 : 200); /* меню уже открылось */
   }
   /* Ячейки, где вещь лучше надетой: кнопка «Надеть» у добычи; unsure — и те, где она хоть что-то прибавит: «Продать весь хлам» такое не продаёт. */
   function gearBetterKeys(hero, item, unsure, now) {
@@ -440,13 +440,17 @@
     const keys = gearEquipKeys(hero, item), two = (gearItemIn(hero, 'mainhand') || {}).twoHand; /* одноручное вместо двуручного — в правую руку */
     return keys.filter(function (key) { if (key === 'offhand' && two && keys.length > 1) return false; const v = gearVerdict(hero, item, key, now); return v.is === 'better' || !!unsure && v.keep; });
   }
+  /* Снаряжение, которое есть у героя (в сумке и надетое): по сумке, а не по каталогу. */
+  function bagGear(hero) {
+    return Object.keys(hero.items || {}).map(function (id) { return suffixItem(+id); }).filter(function (i) { return i && i.slot && inventoryCount(hero.items, i.id) > 0; });
+  }
   /* Собирая вещи на другую роль, герой их не носит: вещь хуже тех, что уже лежат в сумке, не нужна, даже если она лучше надетой. */
   function gearBeaten(hero, item) {
     if (!gearRole()) return false;
     const keys = gearEquipKeys(hero, item), gain = function (i, at) { return Math.max.apply(null, at.map(function (key) { return gearVerdict(hero, i, key).gain; })); }, mine = gain(item, keys);
     let better = 0;
-    gearItems.forEach(function (i) {
-      if (better >= keys.length || i === item || !i.slot || !inventoryCount(hero.items, i.id)) return;
+    bagGear(hero).forEach(function (i) { /* только сумка: каталог растёт с игрой */
+      if (better >= keys.length || i === item) return;
       const count = bagItemCount(hero, i), at = count > 0 && canEquipQuestGear(hero, i) && (i.requiredLevel || 0) <= classicHeroLevel(hero) ? gearEquipKeys(hero, i).filter(function (key) { return keys.indexOf(key) !== -1; }) : [];
       if (at.length && gain(i, at) > mine + 1e-9) better += count;
     });

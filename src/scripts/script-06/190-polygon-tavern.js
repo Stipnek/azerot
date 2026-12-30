@@ -20,7 +20,7 @@
     $('tav-pull').innerHTML=pullLabel();
     if (!keep) $('tav-result').innerHTML = res || '<div class="tav-idle ui-panel"><div class="tv-shaker tav-ready-card" aria-label="Закрытая карта призыва Альянса"><div class="tv-card" role="button" tabindex="0" aria-label="Призвать героя"><div class="tv-face tv-back"><img class="alliance-crest" src="data:image/png;base64,__AZEROT_HTML_ASSET_fbdeb4e6c8e2dd3de8587c81a9248dfa42c6fae811dd0c3e27a9d12c057f7506__" alt="Золотой лев Альянса на синем щите" width="1149" height="1464" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(&quot;crest-unavailable&quot;)"><span class="faction-name">АЛЬЯНС</span></div></div></div></div>';
     const sure = SUMMON.left(tavLines(), tavOwned(t), t.since || 0), ten = sure % 10, word = sure > 10 && sure < 15 || ten === 0 || ten > 4 ? 'призывов' : ten === 1 ? 'призыв' : 'призыва';
-    $('tav-coll').textContent = 'Героев в коллекции: ' + Object.keys(t.coll).length + (sure ? ' · Легенда — за ' + sure + ' ' + word : '');
+    $('tav-coll').textContent = 'Героев в коллекции: ' + Object.keys(t.coll).length + (sure ? ' · Легенда: ' + RAR[4].w + '% в каждом призыве, наверняка — за ' + sure + ' ' + word : '');
   }
   /* ---- Анимация призыва: переворот карты, эффекты по редкости, итог, звук, уведомления ---- */
   const TV_SUSP = [800, 1000, 1350, 1950, 2700];

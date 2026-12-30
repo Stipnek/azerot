@@ -54,12 +54,21 @@
     level: ['По уровню', function (a, b) { return (auctionItem(a.id).requiredLevel || 1) - (auctionItem(b.id).requiredLevel || 1); }] };
   const AUCTION_TIME = ['Мало', 'Средне', 'Долго', 'Очень долго']; /* слова Classic; сколько это на часах игрока — time в src/core/auction.js */
   const AUCTION_ASK = ['Дешевле', 'Обычная', 'Дороже'];
+  /* Стрелки списка. Сравнение вещи — сотня прогнозов боя, поэтому окно рисуется сразу: что посчитано за AUCTION_FAST мс — со стрелкой, остальное считается
+     порциями между кадрами (gearAhead, 020), и список обновляется один раз. auctionMarks — последние известные ответы, чтобы стрелки не мигали;
+     auctionLate — вещи, которые ещё ждут. Время окна не зависит ни от числа лотов, ни от размера каталога (владелец 2026-12-30). */
+  const AUCTION_FAST = 20, auctionMarks = new Map(), auctionLate = new Set();
+  let auctionUntil = 0;
+  function auctionMark(hero, item) {
+    if (performance.now() < auctionUntil) auctionMarks.set(item.id, gearMark(hero, item)); else if (item.slot) auctionLate.add(item);
+    return auctionMarks.get(item.id) || '';
+  }
   function auctionWeapon(i) { return !!i.weaponType && !i.shield; }
   function auctionShown(hero, item) {
     const f = auctionFilter, k = f.kind;
     if (k && !(k === 'use' ? !item.slot : k === 'weapon' ? auctionWeapon(item) : k === 'armor' ? !!item.slot && !auctionWeapon(item) : item.slot === k)) return false;
     if (f.wear && (itemRed(hero, item) || item.consumable && consumableWhy(item))) return false;
-    return !f.better || vendorBetter(hero, item);
+    return !f.better || auctionMark(hero, item) === 'up';
   }
   /* Что герой может выставить: то, что можно отдать (tradeBag, 020), если этим торгует аукцион. */
   function auctionBag(hero) {
@@ -76,7 +85,7 @@
       ['В сумке', auctionBag(hero).map(function (i) { const n = tradePart(hero, i); return { key: 'bag:' + i.id, item: i, n: n, note: '', buy: B.auction.pay(i, n, auctionAsk), bag: i }; })], ['Итоги', ended(['sold', 'back'])]];
   }
   function auctionRowHtml(hero, row) {
-    const i = row.item, need = i.requiredLevel || 1, mark = row.mark = gearMark(hero, i), high = need > hLevel('me');
+    const i = row.item, need = i.requiredLevel || 1, mark = row.mark = row.key && row.key === auctionPick ? gearMark(hero, i) : auctionMark(hero, i), high = need > hLevel('me');
     const inside = '<span class="ui-slot' + (itemRed(hero, i) || i.consumable && consumableWhy(i) ? ' red' : '') + '">' + azItemIconHtml(i) + (need > 1 ? '<i class="auction-lvl' + (high ? ' r' : '') + '">' + need + '</i>' : '') + gearMarkHtml(mark) + (row.n > 1 ? '<small>' + row.n + '</small>' : '') + '</span>' +
       '<span class="auction-name"><b style="color:' + esc(i.color) + '">' + esc(i.name) + '</b>' + (row.note ? '<small class="' + (row.cls || '') + '">' + row.note + '</small>' : '') + '</span>' +
       '<span class="auction-price">' + (row.bid ? '<span>' + moneyHtml(row.bid) + '</span>' : '') + (row.buy ? '<b>' + moneyHtml(row.buy) + '</b>' : '') + '</span>';
@@ -94,7 +103,8 @@
   }
   /* Окно шире телефона — подробности справа от списка, иначе — под строкой. */
   function auctionWide() { return matchMedia('(min-width: 700px)').matches; }
-  function auctionDraw(say) {
+  function auctionDraw(say, whole) { /* whole — всё уже посчитано порциями */
+    auctionUntil = whole ? Infinity : performance.now() + AUCTION_FAST; auctionLate.clear();
     const hero = S.hero, d = auctionDialog, list = d.querySelector('.auction-list'), side = d.querySelector('.auction-side'), wide = auctionWide(), top = list.scrollTop, a = hero.auction;
     const groups = auctionRows(hero), rows = groups.flatMap(function (g) { return g[1]; }); let info = '';
     if (!rows.some(function (r) { return r.key && r.key === auctionPick; })) auctionPick = wide ? (rows.find(function (r) { return r.key; }) || {}).key || '' : '';
@@ -103,13 +113,16 @@
         const html = auctionRowHtml(hero, r); if (!r.key || r.key !== auctionPick) return html;
         info = auctionInfoHtml(hero, r); return html + (wide ? '' : info);
       }).join('') : '';
-    }).join('') || '<p class="auction-empty">' + (auctionTab === 'lots' && auctionFilter.better ? 'Лучше надетого нет' : 'Пусто') + '</p>', '[data-auction-row], .auction-info, h3');
-    list.scrollTop = top; MOTION.patch(side, wide ? info : ''); d.classList.toggle('sided', wide && !!info);
+    }).join('') || '<p class="auction-empty">' + (auctionLate.size ? 'Сравниваю…' : auctionTab === 'lots' && auctionFilter.better ? 'Лучше надетого нет' : 'Пусто') + '</p>', '[data-auction-row], .auction-info, h3');
+    if (top) list.scrollTop = top; MOTION.patch(side, wide ? info : ''); d.classList.toggle('sided', wide && !!info);
     const count = { bids: a.lots.filter(function (l) { return l.who === 2 || l.was; }).length, sell: a.sales.length };
     d.querySelectorAll('[data-auction-tab]').forEach(function (b) { const k = b.dataset.auctionTab, on = k === auctionTab; b.setAttribute('aria-selected', String(on)); b.textContent = { lots: 'Торги', bids: 'Ставки', sell: 'Продать' }[k] + (count[k] ? ' · ' + count[k] : ''); });
     d.querySelector('.auction-filter').hidden = auctionTab !== 'lots';
     d.querySelector('.auction-say').innerHTML = vendorSavePending ? 'Не сохранено' : say || '';
     MOTION.patch(d.querySelector('.auction-money'), moneyHtml(S.money));
+    list.setAttribute('aria-busy', String(!!auctionLate.size)); if (!auctionLate.size) return;
+    const wait = [...auctionLate];
+    gearAhead(function () { return wait; }, function () { if (d.open) auctionDraw(d.querySelector('.auction-say').innerHTML, true); });
   }
   function auctionAct(act, sum) {
     const hero = S.hero, no = +auctionPick.split(':')[1]; let say = '';
@@ -150,6 +163,6 @@
   function auctionOpen() { townOpen('Аукцион', auctionShow); }
   function auctionShow() {
     const news = auctionSettle(); auctionDialog = auctionDialog || auctionWindow(); auctionDialog.setAttribute('aria-label', 'Аукцион: ' + PLACES[S.hero.at].auctioneer);
-    auctionPick = ''; auctionGot = null; if (!auctionDialog.open) { navIn(auctionDialog, true); auctionDialog.showModal(); }
-    auctionDraw(news.map(auctionLine).pop());
+    auctionPick = ''; auctionGot = null; auctionMarks.clear(); auctionDraw(news.map(auctionLine).pop()); /* сначала список, потом окно: раскладка страницы считается один раз */
+    if (!auctionDialog.open) { navIn(auctionDialog, true); auctionDialog.showModal(); }
   }

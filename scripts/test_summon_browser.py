@@ -35,25 +35,25 @@ with sync_playwright() as p:
 
         # An old save has no count: fifty summons are left. The next one never is the hero at the limit.
         enter({'st': 10000, 'coll': {'g1': MATE, 'g2': FULL}})
-        assert 'Легенда — за 50 призывов' in line(), line()
+        assert 'наверняка — за 50 призывов' in line(), line()
         pull = pg.locator('#tav-pull')
         pg.evaluate("Math.random=()=>0")  # the first line of the first rarity: the full hero, if he could come
         pull.click(); pg.wait_for_function("!document.querySelector('#tav-pull').textContent.includes('Пропустить')")
         assert tav()['since'] == 1 and tav()['coll']['g2']['k'] == 5 and tav()['st'] == 9950, tav()
-        assert 'Легенда — за 49 призывов' in line(), line()
+        assert 'наверняка — за 49 призывов' in line(), line()
         for i in range(48):
             pull.click()
         assert tav()['since'] == 49 and not any(g['br'] == 4 for g in tav()['coll'].values()), tav()
-        assert 'Легенда — за 1 призыв' in line() and 'призывов' not in line(), line()
+        assert 'наверняка — за 1 призыв' in line() and 'призывов' not in line(), line()
         pg.screenshot(path=str(OUT / ('before-%s.png' % name)))
         # The count survives a reload; the fiftieth summon is a legend and the count starts again.
         enter()
-        assert 'Легенда — за 1 призыв' in line(), line()
+        assert 'наверняка — за 1 призыв' in line(), line()
         pg.evaluate("Math.random=()=>0")
         pull.click()
         got = [g for g in tav()['coll'].values() if g['br'] == 4]
         assert len(got) == 1 and tav()['since'] == 0 and tav()['st'] == 7500, tav()
-        assert 'Легенда — за 50 призывов' in line(), line()
+        assert 'наверняка — за 50 призывов' in line(), line()
         pg.screenshot(path=str(OUT / ('legend-%s.png' % name)))
         assert pg.evaluate("document.querySelector('#tavsheet .tav-in').scrollWidth<=document.querySelector('#tavsheet .tav-in').clientWidth"), 'fits the width'
         c.close()

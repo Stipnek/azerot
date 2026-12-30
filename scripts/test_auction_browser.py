@@ -73,9 +73,15 @@ def service(pg):
     return pg.locator('#az-services-menu .az-svc-action', has_text='Аукцион')
 
 
+def ready(pg):
+    """The arrows of the list are counted between frames, after the window is drawn."""
+    pg.wait_for_selector('#auction .auction-list[aria-busy="false"]')
+
+
 def open_auction(pg):
     service(pg).click()
     pg.wait_for_selector('#auction[open] .auction-row, #auction[open] .auction-empty')
+    ready(pg)
 
 
 def tab(pg, key):
@@ -294,9 +300,11 @@ def filters(browser):
     labels = lambda: pg.evaluate("() => [...document.querySelectorAll('.auction-row')].map(r => ({ label: r.getAttribute('aria-label'), up: !!r.querySelector('.ui-cmp.up'), early: !!r.querySelector('.auction-lvl.r') }))")
     assert not flt(pg, 'wear').is_checked()
     flt(pg, 'wear').check()
+    ready(pg)
     can = labels()
     assert can and not any(r['early'] for r in can), can
     flt(pg, 'better').check()
+    ready(pg)
     assert labels() == [r for r in can if r['up']]
     flt(pg, 'better').uncheck()
     flt(pg, 'wear').uncheck()
@@ -393,6 +401,7 @@ def speed(browser):
         cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
         times = {}
         for step, node in (('open', button), ('wear', flt(pg, 'wear')), ('better', flt(pg, 'better'))):
+            ready(pg) if step != 'open' else None
             times[step] = node.evaluate("async e => { const start = performance.now(); e.click(); await new Promise(r => requestAnimationFrame(() => setTimeout(r))); return Math.round(performance.now() - start); }")
         cdp.send('Emulation.setCPUThrottlingRate', {'rate': 1})
         print('speed ×4', cls, level, times)
