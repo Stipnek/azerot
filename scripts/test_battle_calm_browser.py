@@ -15,13 +15,13 @@ srv = serve()
 BASE = 'http://127.0.0.1:%d/' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/battle-calm'); out.mkdir(parents=True, exist_ok=True)
-WATCH = """()=>{const w=window.__c={ev:[],st:null,n:0,nums:[],bad:new Set(),low:1,rings:0,lit:0,bar:0,rows:0},o=Battle.step,$=i=>document.getElementById(i),me='h0';
+WATCH = """()=>{const w=window.__c={ev:[],st:null,n:0,nums:[],bad:new Set(),low:1,ring:[],lit:0,bar:0,rows:0},o=Battle.step,$=i=>document.getElementById(i),me='h0';
   Battle.step=function(s){const r=o.apply(this,arguments);if(!s.test){if(!w.st)w.st=s;if(s===w.st){w.n++;r.forEach(e=>w.ev.push(e))}}return r};
   const mine=e=>{const p=w.st.pets.find(x=>x.id===e.src);return e.src===me||e.tgt===me||p&&p.owner===me};
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(x=>{const v=/[0-9]+/.exec(x.textContent);if(v&&x.classList.contains('ffct'))w.nums.push(+v[0])}))).observe($('fx'),{childList:true});
   const t0=performance.now();setInterval(()=>{if(!w.st||$('battle').hidden)return;const over=!$('result').hidden,toks=[...document.querySelectorAll('#tokens .tok')];if(over)return;
     if(!$('skillbar').querySelector('.ab'))w.bad.add('empty skill bar'); w.rows++;
-    const ring=toks.filter(t=>t.classList.contains('aim'));if(ring.length>1)w.bad.add('two rings');if(ring.length)w.rings++;
+    const ring=toks.filter(t=>t.classList.contains('aim'));if(ring.length>1)w.bad.add('two rings');w.ring.push([w.st.sec,ring.length]);
     toks.forEach(t=>{if(t.dataset.id!==me&&!t.classList.contains('foe')&&t.querySelector('.bfs').children.length)w.bad.add('badges over '+t.dataset.id);
       if(t.classList.contains('pet')&&!t.classList.contains('dead')){const c=t.querySelector('.tc'),k=c.getBoundingClientRect().width/c.offsetWidth;if(k>.66)w.bad.add('pet size '+k.toFixed(2))}});
     const lit=toks.filter(t=>t.classList.contains('foe')&&!t.classList.contains('dead')&&t.querySelector('.bfs').children.length);w.lit=Math.max(w.lit,lit.length);if(lit.some(t=>/\\+\\d/.test(t.querySelector('.bfs').textContent)))w.bad.add('hidden badges of an enemy');
@@ -54,7 +54,22 @@ def fight(b, vp, hero, room, speed):
 
 def result(pg):
     pg.locator('#result').wait_for(state='visible', timeout=150000)
-    return pg.evaluate("()=>({bad:[...__c.bad],low:__c.low,rings:__c.rings,lit:__c.lit,rows:__c.rows,nums:__c.nums,ev:__c.ev.map(e=>Object.assign({mine:__c.mine(e)},e)),deaths:__c.ev.filter(e=>e.t==='death').length})")
+    return pg.evaluate("()=>({bad:[...__c.bad],low:__c.low,ring:__c.ring,lit:__c.lit,rows:__c.rows,nums:__c.nums,ev:__c.ev.map(e=>Object.assign({mine:__c.mine(e)},e)),deaths:__c.ev.filter(e=>e.t==='death').length})")
+
+
+def ring_rows(r):
+    """The red ring in every moment when the enemies of the hero's last blow (not a tick) are all alive; a second of room on both sides: the engine is ahead of the
+    screen. Between the death of a target and the next blow (an Evocation of 8 seconds) there is no target and no ring."""
+    hits, dead = {}, {e['id']: e['at'] for e in r['ev'] if e['t'] == 'death'}
+    for e in r['ev']:
+        if e['t'] == 'dmg' and e['src'] == 'h0' and not e.get('dot') and not e.get('chan') and str(e['tgt']).startswith('e'):
+            hits.setdefault(e['at'], set()).add(e['tgt'])
+    out = []
+    for sec, n in r['ring']:
+        near = [t for t in hits if abs(t - sec) < 1]; last = max((t for t in hits if t <= sec - 1), default=None)
+        if last is not None and not near and all(dead.get(x, 1e9) > sec + 1 for x in hits[last]):
+            out.append(n)
+    return out
 
 
 try:
@@ -75,7 +90,7 @@ try:
             r = result(pg)
             assert not r['bad'], (name, r['bad'])
             assert r['low'] > 0.97, (name, 'health sinks before the first blow', r['low'])
-            assert r['rings'] > r['rows'] * 0.4, (name, 'the ring of the target', r['rings'], r['rows'])
+            held = ring_rows(r); assert len(held) > 60 and sum(held) > len(held) * 0.9, (name, 'the ring stays on the living target of the hero', sum(held), len(held))
             assert r['lit'] >= 2, (name, 'badges over several enemies at once', r['lit'])
             # every number on the screen is one of the hero's (periodic damage is shown in sums, so only values of direct hits of others count)
             own = {round(e['amt']) for e in r['ev'] if e['t'] in ('dmg', 'heal') and e.get('amt') and e['mine']}

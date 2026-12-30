@@ -40,7 +40,7 @@ try:
             assert all(abs(x) <= 4 for x in fit), fit
             assert 'раз в 5 боёв' in lay.inner_text() and 'заряд 2/5' in lay.inner_text(), lay.inner_text()
             assert 'раз в 2 боя' in prot.inner_text() and 'аряж' not in prot.inner_text() and not prot.locator('i.az-ch').count(), prot.inner_text()
-            lay.click(); info = pg.locator('dialog[open]').last; info.wait_for(state='visible'); said = info.inner_text()
+            lay.click(); info = pg.locator('.az-book-side' if label == 'desktop' else 'dialog[open]').last; info.wait_for(state='visible'); said = info.inner_text()
             assert '2 из 5 боёв' in said and 'Заряжается 5 боёв' in said and 'Перезарядка 1 ч' in said, said
             pg.screenshot(path=str(OUT / f'{label}.png'))
             assert not errors, errors
