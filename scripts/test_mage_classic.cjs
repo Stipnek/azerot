@@ -357,4 +357,12 @@ ok('in a party the tank takes three enemies first and only then comes Blizzard; 
   assert.ok(!loose.blizzard, 'the tank does not lead by half: ' + JSON.stringify(loose)); assert.ok(held.blizzard > 0, 'held: ' + JSON.stringify(held));
   assert.ok(four.blizzard > 0, 'four: ' + JSON.stringify(four)); assert.ok(slow.blizzard > 0, 'Improved Blizzard: ' + JSON.stringify(slow));
 });
+ok('Scorch: the stacks of Improved Scorch on a boss, alone on any long target; in a party Fireball on the others, Scorch only finishes', () => {
+  const run = (boss, alone, hp) => { const party = [mage(30, { spec: 'fire' })].concat(alone ? [] : [{ cls: 'warrior', spec: 'prot', level: 30, race: 'human' }]), st = battle(party, 3), h = st.heroes[0], seen = {};
+    h.wt = Object.assign({}, h.wt, { impscorch: 3 }); h.skills = h.skills.filter(s => !['fireblast', 'polymorph', 'frostnova', 'pyroblast'].includes(s)); st.heroes.forEach(x => { x.hp = x.maxHp = 1e6; }); st.enemies.forEach(e => { e.boss = boss; e.maxHp = 1e6; });
+    for (let i = 0; (st.sec || 0) < 20 && i < 5000 && !st.over; i++) { h.mana = h.maxMana; st.enemies.forEach(e => { e.hp = hp; }); B.step(st).forEach(x => { if (x.t === 'skill' && x.src === h.id) seen[x.skill] = (seen[x.skill] || 0) + 1; }); } return seen; };
+  const trash = run(false, false, 1e6), boss = run(true, false, 1e6), solo = run(false, true, 1e6), low = run(false, false, 20);
+  assert.ok(!trash.scorch && trash.fireball > 2, 'party: ' + JSON.stringify(trash)); assert.ok(boss.scorch >= 5 && boss.fireball > 0, 'boss: ' + JSON.stringify(boss));
+  assert.ok(solo.scorch >= 3, 'alone: ' + JSON.stringify(solo)); assert.ok(low.scorch > 0 && !low.fireball, 'finishes: ' + JSON.stringify(low));
+});
 console.log('mage classic passed: ' + n);
