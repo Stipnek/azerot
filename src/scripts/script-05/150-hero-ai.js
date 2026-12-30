@@ -16,7 +16,7 @@
      который успеет ходить (не оглушён, не подходит), бьёт свою цель на оценку удара (атака, слабость, броня, стойка, разница уровней, ×margin
      на разброс и криты); тики вражеских DoT на героях. Лечить нужно, если по прогнозу союзник окажется ниже HEAL_AI.pct ХП (щит учтён);
      иначе лекарь бьёт или контролит (жрец, паладин, друид). Порог 50% — вариант по умолчанию (владелец 2026-12-10, «да»). */
-  const HEAL_AI = { pct: 0.5, margin: 1.15, look: 24 * ROUND_TURNS, dpsMana: 0.5 }; /* dpsMana: в отряде лекарь бьёт, только пока маны не меньше половины — остальное бережёт на лечение */
+  const HEAL_AI = { pct: 0.5, margin: 1.15, look: 24 * ROUND_TURNS };
   function enemyHitGuess(st, e, t) {
     const phys = (e.type || 'phys') !== 'magic';
     let a = e.atk * HEAL_AI.margin;
@@ -42,6 +42,16 @@
   /* Доля ХП союзника к следующему ходу лекаря по прогнозу (щит поглощает). */
   function healAfter(x, inc) { const sh = x.effects.reduce(function (a, f) { return a + (f.kind === 'shield' ? f.amt || 0 : 0); }, 0); return (x.hp + sh - Math.max(0, (inc[x.id] || 0))) / x.maxHp; }
   function healNeedy(st, h, list) { const inc = healForecast(st, h); return list.filter(function (x) { return x.hp > 0 && healAfter(x, inc) < HEAL_AI.pct; }).sort(function (a, b) { return healAfter(a, inc) - healAfter(b, inc); }).map(function (x) { return { x: x, after: healAfter(x, inc), inc: inc[x.id] || 0 }; }); }
+  /* Лекарь, пока танк жив (владелец 2026-12-30: «раскидывать хотки, сначала смотреть, как идёт отхил», «танка держать главное… потерять дд — терпимо»): лечить —
+     когда здоровье уже ниже R.big, а прогноз вместе с идущим лечением по времени (R.look секунд) ниже порога: танк и сам лекарь — R.tank, остальные — R.other и
+     только при запасе маны R.spare; маны почти полный запас (R.dps) — бойца раньше, чем бить (HEAL_AI.pct). Первым танк, потом лекарь. Числа — у класса (heal). */
+  function tankOf(list) { return list.find(function (a) { return a.role === 'tank' && a.hp > 0 && !a.pet && !a.dummy; }); }
+  function tankNeedy(st, h, list, R) {
+    const inc = healForecast(st, h), tank = tankOf(list), main = function (x) { return x === tank ? 2 : x === h ? 1 : 0; };
+    const soon = function (x) { return healAfter(x, inc) + x.effects.reduce(function (a, f) { return a + (f.kind === 'hot' ? f.perSec * Math.min(f.sec, R.look) : 0); }, 0) / x.maxHp; };
+    return list.filter(function (x) { return x.hp > 0 && x.hp / x.maxHp < R.big && (main(x) || h.mana > h.maxMana * R.spare); }).map(function (x) { return { x: x, after: soon(x), inc: inc[x.id] || 0 }; })
+      .filter(function (n) { return n.after < (main(n.x) ? R.tank : h.mana >= h.maxMana * R.dps ? HEAL_AI.pct : R.other); }).sort(function (a, b) { return main(b.x) - main(a.x) || a.after - b.after; });
+  }
   const OFF_HEAL = { pct: 0.4, ddHeal: 0.7, spec: { paladin: 'holy' }, mul: { holylight: 2.2 } };
   function offHealSetup(st, opts) {
     st.heroes.forEach(function (h, i) {

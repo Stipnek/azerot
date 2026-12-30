@@ -6,7 +6,7 @@
      «Слово силы: Стойкость» — первый ход жреца в бою (В23: баффы на отряд — видимый каст, бафф всем, не складывается);
      «Внутренний огонь» (12) — бафф на себя на весь бой без хода (адаптация: в Classic его вешают до боя). */
   const PRIEST_TRAINER = [["lesserheal", 1], ["smiteh", 1], ["pwf", 1], ["swp", 4], ["pws", 6], ["renew", 8], ["fade", 8], ["mindblast", 10], ["curedisease", 14], ["pscream", 14], ["pheal", 16], ["dispelmagic", 18], ["flashheal", 20], ["holyfire", 20], ["shackle", 20], ["prayer", 30], ["mindcontrol", 30], ["abolishdisease", 32], ["greatheal", 40]];
-  const PRIEST_CLASSIC = { innerFireLevel: 12, fade: 0.4, renew: 0.55, shield: 1.9, ddHeal: 0.7, spiritTapCast: 0.5,
+  const PRIEST_CLASSIC = { heal: { tank: 0.5, other: 0.2, big: 0.7, spare: 0.3, look: 4, dps: 0.85, flash: 0.5 }, innerFireLevel: 12, fade: 0.4, renew: 0.55, shield: 1.9, ddHeal: 0.7, spiritTapCast: 0.5,
     /* Расовые заклинания жреца Альянса (Classic, раздел 3а CLASS-01): Отчаянная молитва — человек и дварф, 10; Звёздные осколки — ночной эльф, 10;
        Благодать Элуны — ночной эльф, 20. Ответная реакция (человек 20) и Защита от страха (дварф 20) — нет: у врагов нет маны и страха. */
     racial: { desperate: { races: ['human', 'dwarf'], level: 10 }, starshards: { races: ['nelf'], level: 10 }, elunegrace: { races: ['nelf'], level: 20 } },
@@ -271,7 +271,8 @@
     /* Один против 1–2 врагов щит — сразу (Classic: щит до боя); против трёх его пробивают раньше, чем он окупится, — ниже 60% ХП. */
     if (attackers.length && (pct(h) < 0.6 || (!others.length && foes.length < 3)) && shieldOn(h)) return finish();
     /* Снятие недугов (владелец 2026-12-10): болезнь — Излечение (14), с 32 — Устранение (ещё 3 хода болезни не ложатся); магия — Рассеивание (18). */
-    const dirtyOf = function (x) { return x.effects.find(function (f) { return String(f.src || '').charAt(0) !== 'h' && ((f.disease && (has('curedisease') || has('abolishdisease'))) || (f.magic && !f.disease && worthDispel(f) && has('dispelmagic'))); }); };
+    /* Лекарь в отряде не тратит ману на замедления (Окоченение и т. п.), пока её меньше HEAL.dps. */
+    const dirtyOf = function (x) { return x.effects.find(function (f) { return String(f.src || '').charAt(0) !== 'h' && ((f.disease && (has('curedisease') || has('abolishdisease'))) || (f.magic && !f.disease && worthDispel(f) && !(healer && others.length && (f.kind === 'slow' || f.kind === 'atkslow') && h.mana < h.maxMana * PRIEST_CLASSIC.heal.dps) && has('dispelmagic'))); }); };
     const cleanse = function () {
       const x = allies.find(function (a) { return !a.dummy && dirtyOf(a); }); if (!x) return false;
       const f = dirtyOf(x), id = f.disease ? (has('abolishdisease') ? 'abolishdisease' : 'curedisease') : 'dispelmagic';
@@ -291,9 +292,11 @@
     if (!healer && attackers.length && pct(h) < 0.8 && sk('renew') && !hasEff(h, 'hot', h.id)) { go('renew'); hot(st, h, h, 'renew', h.healPow * PRIEST_CLASSIC.renew * (1 + 0.05 * (T.imprenew || 0)) * healMul('renew'), 3, classicRankOf(h, 'renew').dur); emit(st, { t: 'buff', tgt: h.id }); return finish(); }
     if (healer) {
       /* Владелец 2026-12-09/10: лечит, если по прогнозу до следующего хода жреца кто-то окажется ниже 50% ХП (healNeedy, 150);
-         иначе — баффы, контроль и урон. Самому слабому по прогнозу: ниже 25% — щит или быстрое лечение, групповое — когда в беде двое-трое. */
-      const need = healNeedy(st, h, allies), n = need.length, x = n ? need[0].x : null, after = n ? need[0].after : 1;
-      if (n && after < 0.25 && (shieldOn(x) || bestHeal(x, true))) return finish();
+         иначе — баффы, контроль и урон. Танк жив — tankNeedy (150): сначала он; Обновление первым жрецу не в прок (замер 2026-12-30). Самому слабому по прогнозу: ниже 25% — щит или быстрое лечение, групповое — когда в беде двое-трое. */
+      const HEAL = PRIEST_CLASSIC.heal, tank = tankOf(allies);
+      const need = tank ? tankNeedy(st, h, allies, HEAL) : healNeedy(st, h, allies), n = need.length, x = n ? need[0].x : null, after = n ? need[0].after : 1;
+      if (tank && n && pct(x) < HEAL.flash && sk('flashheal')) { go('flashheal'); healCast('flashheal', x, 0.9); return finish(); } /* уже на грани: долгое лечение может не успеть */
+      if (n && after < 0.25 && (shieldOn(x) || bestHeal(x, true, tank ? Math.max(0, (0.8 - after) * x.maxHp) : null))) return finish();
       if (cleanse()) return finish();
       if (n) {
         if (sk('prayer') && n >= 3) { go('prayer'); allies.forEach(function (a) { healCast('prayer', a, 0.65); }); return finish(); }
@@ -305,8 +308,8 @@
         if (bestHeal(x, after < 0.35 || need[0].inc >= x.maxHp * 0.25, Math.max(0, (0.8 - after) * x.maxHp))) return finish(); /* срочно: ниже 35% по прогнозу или удары на четверть ХП; заклинание — по ране (bestHeal) */
       }
       if (sk('powerinf')) { const al = allies.filter(function (a) { return a !== h && a.role === 'dd'; }).sort(function (a, b) { return b.atk - a.atk; })[0]; if (al && !hasEff(al, 'pi')) { go('powerinf'); addEffect(al, { kind: 'pi', sec: classicRankOf(h, 'powerinf').secs, src: h.id, name: SKILLS.powerinf.name, icon: SKILLS.powerinf.icon }); emit(st, { t: 'buff', tgt: al.id }); return finish(); } }
-      /* Маны меньше трети в отряде — жрец бережёт её для лечения. */
-      if (h.maxMana && h.mana < h.maxMana * HEAL_AI.dpsMana && others.length) return finish();
+      /* В отряде урон — только с почти полной маной: остальное для лечения. */
+      if (h.maxMana && h.mana < h.maxMana * HEAL.dps && others.length) return finish();
     }
     if (!healer && cleanse()) return finish();
     /* Контроль над разумом (владелец 2026-12-10: «может работать, если имеет смысл»): самый полезный гуманоид (charmWorth; не босс, не выше уровня жреца).

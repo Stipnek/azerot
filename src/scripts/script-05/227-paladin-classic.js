@@ -18,6 +18,7 @@
      Сколько боёв нужно после применения; счётчик ведёт интерфейс (запись персонажа), в бой приходит party[i].fightCharges. */
   const PALADIN_FIGHT_CHARGE = Object.freeze({ layhands: 5, divprot: 2, divshield: 2 });
   const PALADIN_CLASSIC = {
+    heal: { tank: 0.5, other: 0.2, big: 0.8, spare: 0.3, look: 4, dps: 0.85 }, /* tankNeedy (150) */
     parry: 0.05, parryLevel: 8, block: 0.05,
     /* Числа Ауры благочестия и воздаяния, благословений, печатей, Правосудий и Святого щита — ранги Classic (CLASSIC_SPELLS, build_classic_data.py). */
     conc: 0.35, sanct: 0.10,
@@ -387,10 +388,12 @@
       if (id) { go(id); addEffect(h, { kind: 'divine', noAttack: true, turns: id === 'divshield' ? 2 : 1, src: h.id, name: SKILLS[id].name, icon: SKILLS[id].icon }); addEffect(h, { kind: 'forbear', turns: C.forbear, src: h.id, name: 'Воздержанность', icon: '⏳' }); emit(st, { t: 'buff', tgt: h.id }); log(st, h.name + ': «' + SKILLS[id].name + '»', 'skill'); return done(); }
     }
     /* Возложение рук: союзник (или сам паладин) ниже 20% ХП. */
-    if (sk('layhands') && low && pct(low) < 0.2) {
-      go('layhands'); heal(st, h, low, h.maxHp, { noCrit: true, exact: true }); if (h.maxMana) h.mana = 0; /* Classic: вся мана паладина */
-      if (T.implayhands) addEffect(low, { kind: 'armorup', items: true, amt: 0.15 * T.implayhands, sec: C.secs.layhands, src: h.id, name: 'Улучшенное возложение рук', icon: '🤲' });
-      log(st, h.name + ': «Возложение рук» — ' + low.name + ' здоров', 'skill'); return done();
+    /* Лекарь при живом танке бережёт его для танка и себя: раз за бой и вся мана (владелец 2026-12-30: «танка держать главное»). */
+    const guard = healer && tankOf(people), dying = guard ? [guard, h].find(function (a) { return pct(a) < 0.2; }) : low && pct(low) < 0.2 ? low : null;
+    if (sk('layhands') && dying) {
+      go('layhands'); heal(st, h, dying, h.maxHp, { noCrit: true, exact: true }); if (h.maxMana) h.mana = 0; /* Classic: вся мана паладина */
+      if (T.implayhands) addEffect(dying, { kind: 'armorup', items: true, amt: 0.15 * T.implayhands, sec: C.secs.layhands, src: h.id, name: 'Улучшенное возложение рук', icon: '🤲' });
+      log(st, h.name + ': «Возложение рук» — ' + dying.name + ' здоров', 'skill'); return done();
     }
     /* Благословение защиты: не танку ниже 30% ХП, которого бьют физически. */
     if (sk('bprot')) {
@@ -439,10 +442,10 @@
     };
     if (healer) {
       /* Владелец 2026-12-09/10: лечит, если по прогнозу до следующего хода паладина кто-то окажется ниже 50% ХП (healNeedy, 150), иначе бьёт и контролит. */
-      const need = healNeedy(st, h, people), x = need.length ? need[0].x : null, after = need.length ? need[0].after : 1;
+      const need = tankOf(people) ? tankNeedy(st, h, people, C.heal) : healNeedy(st, h, people), x = need.length ? need[0].x : null, after = need.length ? need[0].after : 1;
       if (x && sk('hshock') && after < 0.35) { go('hshock'); healCast('hshock', x, C.hshockHeal); return done(); }
       if (x && bestHeal(x, after < 0.35)) return done();
-      if (sk('pconsecrate') && foes.length >= 2 && !shackleUp(st) && h.maxMana && h.mana >= h.maxMana * 0.5 && !paladinNoAttack(h)) { go('pconsecrate'); consecrate(); return done(); }
+      if (sk('pconsecrate') && foes.length >= 2 && !shackleUp(st) && h.maxMana && h.mana >= h.maxMana * (others.length ? C.heal.dps : 0.5) && !paladinNoAttack(h)) { go('pconsecrate'); consecrate(); return done(); }
     } else if (hasEff(h, 'divine') || !h.offHealAt || h.offHealAt <= h.paTurn - C.offHealGap) {
       const x = people.filter(function (a) { return a !== h; }).sort(function (a, b) { return pct(a) - pct(b); })[0];
       if (x && pct(x) < OFF_HEAL.pct && bestHeal(x, true)) { h.offHealAt = h.paTurn; return done(); }
@@ -468,7 +471,7 @@
     if (sk('hoj') && hammer) { go('hoj'); if (T.imphoj) cdCut(h, 'hoj', 5 * T.imphoj); addEffect(hammer, { kind: 'stun', sec: stunSecs(hammer, rankAt(C.secs.hoj, h.level), 'control'), src: h.id, name: SKILLS.hoj.name, icon: SKILLS.hoj.icon }); emit(st, { t: 'debuff', tgt: hammer.id }); return done(); }
     /* Благословение жертвенности: союзник ниже 50% ХП под ударами, паладин здоров. */
     if (sk('bsacrifice') && pct(h) > 0.7) { const x = others.filter(function (a) { return pct(a) < 0.5 && !hasEff(a, 'bsac') && foes.some(function (e) { return e.aggro === a.id; }); })[0]; if (x) { go('bsacrifice'); const br = classicRankOf(h, 'bsacrifice'); addEffect(x, { kind: 'bsac', amt: br.share, sec: br.secs, src: h.id, name: SKILLS.bsacrifice.name, icon: SKILLS.bsacrifice.icon }); emit(st, { t: 'buff', tgt: x.id }); return done(); } }
-    if (healer && h.maxMana && h.mana < h.maxMana * HEAL_AI.dpsMana && others.length) return done(); /* владелец 2026-12-10: бьёт, когда лечить не нужно (прогноз выше); маны меньше трети в отряде — бережёт */
+    if (healer && h.maxMana && h.mana < h.maxMana * C.heal.dps && others.length) return done(); /* владелец 2026-12-10: бьёт, когда лечить не нужно; в отряде — только с почти полной маной */
     /* Урон Светом: Экзорцизм и Гнев небес по нежити и демонам, Молот гнева — добивание. */
     const undeadFoes = foes.filter(paladinUndead);
     if (sk('holywrath') && undeadFoes.length >= 2 && !shackleUp(st)) { go('holywrath'); undeadFoes.forEach(function (e) { holyHit('holywrath', e, C.holywrath, { threatBonus: tank ? 1.5 : 1 }); }); return done(); }
