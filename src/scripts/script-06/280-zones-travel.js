@@ -31,7 +31,7 @@
     $('mapui').innerHTML=mapZoomButtons()+go+worldMapButton()+(S.hero?'<div class="map-side">'+mapSideHtml()+'</div>'+hearthCastHtml():'');
     return dmEntranceHtml()+places;
   }
-  function mapSideHtml(){return teleportButton()+(S.tport?'':hearthButton());} /* переносы: столбик под «Картой мира» */
+  function mapSideHtml(){return sprintButton()+teleportButton()+(S.tport?'':hearthButton());} /* переносы: столбик под «Картой мира» */
   /* Зум карты зоны (2026-12-11). Оригинальная карта Classic на телефоне слишком мала для маркеров:
      слой #map растягивается в MAP_ZOOM раз внутри прокручиваемого окна #mapsc, маркеры остаются своего размера.
      Двигать: пальцем (обычная прокрутка) или мышью; кнопки «+»/«−»/«◎» (к герою) в #mapui. Уровень по умолчанию зависит от ширины окна.
@@ -303,7 +303,7 @@
       if (lost) elwynnGatherMsg(lost.msg.lost, true); /* бросил спутника посреди дороги: задание можно начать заново */
     };
     S.walk = { stop: tp.caption ? null : stop }; barAhead();
-    if (me && me.animate && !tp.still) { an = mapWalk(me, kf, ms); an.onfinish = fin; }
+    if (me && me.animate && !tp.still) { an = mapWalk(me, kf, ms); an.onfinish = fin; S.walk.an = an; sprintPace(); /* 305 */ }
     else setTimeout(fin, tp.still ? 1500 : 300);
   }
   /* Путь между зонами пешком (владелец 2026-12-23): по переходам LINKS (src/quests/zone-links.json) — кратчайший в ярдах.

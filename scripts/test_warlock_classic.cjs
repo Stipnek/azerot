@@ -19,7 +19,7 @@ const run = (st, turns) => { const ev = []; for (let i = 0; i < turns && !st.ove
 
 ok('trainer list: Classic levels (MaNGOS npc_trainer), the same for every spec; talent abilities only from talents', () => {
   const want = { shadowbolt: 1, demonskin: 1, immolate: 1, corruption: 4, weakness: 4, lifetap: 6, agony: 8, fear: 8, drainsoul: 10, healthstone: 10, healthfunnel: 12,
-    creckless: 14, drainlife: 14, searing: 18, soulstone: 18, demonarmor: 20, rainfire: 20, drainmana: 24, banish: 28, hellfire: 30, elements: 32, shadowward: 32,
+    creckless: 14, drainlife: 14, searing: 18, soulstone: 18, demonarmor: 20, rainfire: 20, drainmana: 24, banish: 28, firestone: 28, hellfire: 30, elements: 32, shadowward: 32, spellstone: 36,
     howl: 40, deathcoil: 42, cshadow: 44, soulfire: 48, doom: 60 };
   assert.deepEqual(Object.fromEntries(plainOf(W.TRAINER)), want);
   for (const spec of ['aff', 'demo', 'destro']) assert.deepEqual([...B.CLASSES.warlock.specs[spec].skills], Object.keys(want), spec);

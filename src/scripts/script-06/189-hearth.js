@@ -75,6 +75,6 @@
     tvToast('Новый дом: ' + esc(hearthName(S.hero.at)) );
   }
   document.addEventListener('click', function (ev) {
-    if (S.hearth && ev.target.closest('button, a, input, select, summary') && !ev.target.closest('[data-hearth], [data-hearth-stop], [data-teleport], [data-teleport-list], [data-mz]')) hearthStop();
+    if (S.hearth && ev.target.closest('button, a, input, select, summary') && !ev.target.closest('[data-hearth], [data-hearth-stop], [data-teleport], [data-teleport-list], [data-sprint], [data-mz]')) hearthStop();
   }, true);
   setInterval(function () { if (S.hero && !S.walk && !document.hidden && mapShown()) hearthDraw(); }, 5000); /* остаток времени на кнопке */

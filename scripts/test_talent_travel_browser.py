@@ -1,5 +1,5 @@
-"""Owner 2026-12-30: Pursuit of Justice and Pathfinding speed up the way on the map (Classic 4/8% and +3/6% to Aspect of the Cheetah); a closed
-talent tells its reason in the talent window. Synthetic save."""
+"""Owner 2026-12-30: Pursuit of Justice and Pathfinding speed up the way on the map (Classic 4/8% and +3/6% to Aspect of the Cheetah); a talent
+adapted by the owner (Improved Eyes of the Beast) is open in the talent window. Synthetic save."""
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -30,11 +30,11 @@ try:
         pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tw-launch] [data-tree-view]').click()
         pg.locator('dialog.az-talents[open]').wait_for(); settle(pg)
         pg.locator('[data-tw-node="impeyes"]').click(); text = pg.locator('.tw-info').inner_text()
-        assert 'Недоступно: звериного глаза в игре пока нет' in text, text
+        assert 'Питомец реже промахивается' in text and 'Недоступно' not in text, text
         pg.locator('[data-tw-node="pathfinding"]').click(); text = pg.locator('.tw-info').inner_text()
         assert 'Дух гепарда ускоряет путь' in text and 'Недоступно' not in text, text
         assert not errors, errors
         b.close()
 finally:
     srv.shutdown()
-print('Talent travel browser test passed: map speed of Pursuit of Justice and Pathfinding, the reason of a closed talent')
+print('Talent travel browser test passed: map speed of Pursuit of Justice and Pathfinding, the adapted talent is open')

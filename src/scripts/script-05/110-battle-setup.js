@@ -97,11 +97,13 @@
     (opts.enemies || ENCOUNTERS[opts.encounter].enemies).forEach(function (key) { spawnEnemy(st, key).first = true; }); /* enemies — кто остался в комнате подземелья, где отряд уже погибал (180) */
     if (opts.enemies) st.fallen = DUNGEON_RUN.fallen(ENCOUNTERS[opts.encounter].enemies, opts.enemies);
     meldSetup(st); /* Слияние с тенью ночных эльфов (090) */
+    warlockHeldStone(st); /* камень огня или чар — по врагам начала боя (229) */
     mageMagicSetup(st); /* Ослабление и Усиление магии — по врагам начала боя (226) */
     if (opts.test) setupTest(st, opts.test);
     st.enemies.forEach(function (e) { tankMeets(st, e); });
     tanksFirst(st); /* танк начинает бой (120) */
     st.enemies.forEach(function (e) { refreshAggro(st, e); });
+    rogueSpotted(st); /* враг может заметить разбойника (224) */
     hiddenFirst(st); /* бой из незаметности: один разбойник (или Ошеломление) ходит первым (224) */
     return st;
   }
@@ -121,6 +123,7 @@
     const role = h.neutralTraining ? CLASSES[p.cls].specs[spec].role : h.role, power = outfit ? outfit.power : null, own = outfit ? null : p.statBonuses || {};
     const sp = h.maxMana ? classicSpells(p.cls, role, h.level, power || ITEM_BONUSES.spellPower(own)) : null; /* вещи героя: h.atk и h.healPow уже с ними (heroStats) */
     if (sp && power) { const bare = classicSpells(p.cls, role, h.level); h.atk *= sp.dmg.ref / bare.dmg.ref; if (sp.heal) h.healPow *= sp.heal.ref / bare.heal.ref; } /* сила заклинаний комплекта */
+    h.spellPow = power || ITEM_BONUSES.spellPower(own); /* для камня огня (229) */
     if (sp) { h.maxMana = h.mana = Math.round(ch.mana * sp.manaUnit * (h.primaryMultiplier || 1)); h.spiritMana = ch.spiritMana * sp.manaUnit; h.spellSpread = sp.dmg.spread; h.healSpread = sp.heal ? sp.heal.spread : 0;
       h.spellBook = sp.book; h.manaUnit = sp.manaUnit; h.atkBase = sp.dmg.ref; h.healBase = sp.heal ? sp.heal.ref : 0; } /* раздел 18: ранг каждого заклинания */
     h.classic = { ap: ch.meleeAP, rap: ch.rangedAP, main: ch.main, off: ch.off, ranged: ch.ranged, form: ch.form, itemArmor: ch.armor - CLASSIC.armorFromAgility(ch.stats.agi), shoots: !!a.ranged && a.type === 'phys', stats: ch.stats, race: ch.race, shield: ch.shield, blockValue: ch.blockValue, gear: own || {} };

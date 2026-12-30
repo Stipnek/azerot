@@ -1,0 +1,46 @@
+"""Owner 2026-12-30: in a battle a pet hangs on its target — stands at the side of the enemy, no token lies on another; when the enemy dies it goes
+to the next one. The imp stays by its master (Classic: it casts from afar). Synthetic save."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from browser_test_page import serve
+
+srv = serve()
+URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
+out = Path('test-results/pet-beside'); out.mkdir(parents=True, exist_ok=True)
+coll = {'g1': {'cls': 'warrior', 'n': 'Вариан', 'sp': 'prot', 'br': 2, 'r': 2, 'k': 1, 'race': 'human', 't': 1},
+        'g2': {'cls': 'hunter', 'n': 'Рексар', 'sp': 'bm', 'br': 2, 'r': 2, 'k': 1, 'race': 'dwarf', 't': 2},
+        'g3': {'cls': 'warlock', 'n': 'Вилфред', 'sp': 'demo', 'br': 2, 'r': 2, 'k': 1, 'race': 'gnome', 't': 3}}
+hero = {'id': 'pb-1', 'name': 'Стрелок', 'race': 'dwarf', 'cls': 'hunter', 'level': 30, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'g1', 'g2', 'g3'],
+        'specs': {'me': 'mm', 'hunter': 'mm', 'g1': 'prot', 'g2': 'bm', 'g3': 'demo'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {}, 'zone': 'elwynn',
+        'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
+# the circles that stand still: no lunge, no step; the overlap of every pet beside an enemy with every living token
+LOOK = """()=>{const live=[...document.querySelectorAll('.tok:not(.dead):not([hidden])')].filter(e=>e.querySelector('.tc')&&e.offsetWidth),c=e=>{const b=e.querySelector('.tc').getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2,b.width/2]};
+ const still=e=>!e.getAnimations().some(a=>a.playState==='running');const pets=live.filter(e=>e.dataset.beside&&still(e));
+ return{n:live.filter(e=>e.dataset.beside).length,w:innerWidth,bad:pets.flatMap(p=>live.filter(e=>e!==p&&still(e)).map(e=>{const a=c(p),b=c(e);return[p.id,e.id,Math.hypot(a[0]-b[0],a[1]-b[1])-a[2]-b[2]]})).filter(x=>x[2]<-3),
+ off:pets.map(p=>c(p)).filter(a=>a[0]-a[2]<-1||a[0]+a[2]>innerWidth+1),far:pets.map(p=>{const f=document.getElementById('t-'+p.dataset.beside);if(!f||!still(f))return 0;const a=c(p),b=c(f);return Math.hypot(a[0]-b[0],a[1]-b[1])-a[2]-b[2]}).filter(x=>x>14)}}"""
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for name, vp, motion in (('phone', {'width': 412, 'height': 915}, 'no-preference'), ('phone-three', {'width': 412, 'height': 915}, 'no-preference'), ('desktop-three', {'width': 1280, 'height': 800}, 'no-preference'), ('desktop', {'width': 1280, 'height': 800}, 'no-preference'), ('calm', {'width': 412, 'height': 915}, 'reduce')):
+            c = b.new_context(viewport=vp, reduced_motion=motion, device_scale_factor=2); pg = c.new_page(); errors = []
+            pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
+            pg.goto(URL, wait_until='load', timeout=180000)
+            pg.evaluate("(h)=>{for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem('azeroth-arms-hero-v1',JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", hero)
+            pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
+            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
+            pg.locator('[data-pmode="%s"]' % ('dps' if 'three' in name else 'tank')).click()
+            if 'three' in name: pg.locator('[data-pcount="3"]').click()
+            pg.evaluate("()=>{const make=Battle.createBattle;Battle.createBattle=function(a){const st=make.call(this,Object.assign({seed:7},a));window.__st=st;return st}}")
+            pg.locator('#poly-go').click(); pg.wait_for_function('()=>document.querySelector(".tok[data-beside]")', timeout=60000)
+            most, looks = 0, 0
+            for i in range(24):
+                pg.wait_for_timeout(250); r = pg.evaluate(LOOK); most = max(most, r['n']); looks += 1
+                assert not r['bad'], (name, 'a pet lies on another token', r); assert not r['off'], (name, 'off the screen', r); assert not r['far'], (name, 'not at the side of its enemy', r)
+                if i == 12: pg.screenshot(path=str(out / (name + '.png')))
+            pets = pg.evaluate("()=>__st.pets.map(p=>[p.id,p.spec,(document.getElementById('t-'+p.id)||{dataset:{}}).dataset.beside||null])")
+            assert most >= 2 and all(x[2] is None for x in pets if x[1] == 'imp'), (name, most, pets)
+            assert not errors, errors; print('ok', name, 'pets beside', most, pets, 'enemies', pg.evaluate('()=>__st.enemies.length')); c.close()
+        b.close()
+finally:
+    srv.shutdown()
+print('Pet beside browser test passed')

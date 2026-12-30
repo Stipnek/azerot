@@ -102,6 +102,8 @@
       if (T.ferocity) pet.crit += 0.03 * T.ferocity;
       if (T.bestialdisc) pet.focusMul = 1 + 0.10 * T.bestialdisc;
       if (T.frenzy) pet.frenzy = 0.20 * T.frenzy;
+      if (T.impeyes) pet.hitBonus = 0.025 * T.impeyes; /* Улучшенный звериный глаз — «Адаптации Classic» (владелец 2026-12-30): меткость питомца */
+      if (T.bestialswift) pet.dash = true; /* Звериная стремительность (19596): без задержки на новую цель (petAct, 090) */
     });
     /* Аура меткого выстрела (талант Стрельбы): сила атаки ближнего и дальнего боя отряда; у двух охотников не складывается — сильнейшая. */
     const aura = st.heroes.filter(function (h) { return h.cls === 'hunter' && !h.pet && h.skills.indexOf('trueshot') !== -1; }).map(function (h) { return { h: h, r: hunterRank(h, 'trueshot') }; }).sort(function (a, b) { return b.r.ap - a.r.ap; })[0];
@@ -227,8 +229,10 @@
     /* Свои беды. Притвориться мёртвым: бьют охотника, здоровья меньше половины и есть кому держать (питомец или отряд). */
     const keeper = petUp || alive(st.heroes).some(function (x) { return x !== h && !x.pet && !x.dummy; });
     if (attackers.length && pct(h) < HUNTER_CLASSIC.feignPct && keeper && sk('feign')) {
-      use(st, h, 'feign'); foes.forEach(function (e) { if (e.threat) e.threat[h.id] = 0; refreshAggro(st, e); });
-      emit(st, { t: 'buff', tgt: h.id }); log(st, h.name + ': «' + SKILLS.feign.name + '» — враги теряют его из виду', 'skill'); return;
+      /* Каждый враг может раскусить притворство — бросок сопротивления Classic; Улучшенная симуляция смерти (19286, 19287) −2% за ранг. */
+      use(st, h, 'feign'); const seen = foes.filter(function (e) { return !skillLands(st, h, e, 'magic', 'feign', 0.02 * (T.impfeign || 0)); });
+      foes.forEach(function (e) { if (seen.indexOf(e) !== -1) return; if (e.threat) e.threat[h.id] = 0; refreshAggro(st, e); });
+      emit(st, { t: 'buff', tgt: h.id }); log(st, h.name + ': «' + SKILLS.feign.name + '» — ' + (seen.length ? 'раскусили: ' + seen.map(function (e) { return e.name; }).join(', ') : 'враги теряют его из виду'), 'skill'); return;
     }
     if (attackers.length && pct(h) < HUNTER_CLASSIC.deterPct && sk('deterrence') && !hasEff(h, 'deter')) {
       const r = R('deterrence'); use(st, h, 'deterrence');
@@ -275,8 +279,18 @@
       foes.forEach(function (e) { e.effects = e.effects.filter(function (f) { return !(f.kind === 'hmark' && f.src === h.id); }); });
       addEffect(t, { kind: 'hmark', rap: Math.round(r.rap * (1 + 0.03 * (T.impmark || 0))), sec: r.secs, src: h.id, name: SKILLS.huntersmark.name, icon: SKILLS.huntersmark.icon }); emit(st, { t: 'debuff', tgt: t.id }); return;
     }
+    /* Жало скорпида (3043…): сильный враг, который бьёт вплотную. Сила −N — это −2N к силе атаки (demoShare, 220); Улучшенное жало скорпида —
+       ещё и выносливость, 10/20/30% от этого числа, по 10 здоровья за единицу, раз на врага. Одно жало охотника на враге (Classic). */
+    if (sk('scorpid') && (t.boss || foeKill({}, t.key).elite) && t.meleeAP > 0 && !enemyCaster(t) && !hasEff(t, 'scorpid') && pct(t) > 0.25) {
+      const r = R('scorpid'); use(st, h, 'scorpid'); if (!skillLands(st, h, t, 'phys', 'scorpid')) return;
+      t.effects = t.effects.filter(function (f) { return !(f.kind === 'dot' && f.src === h.id && f.skill === 'serpent'); });
+      addEffect(t, { kind: 'scorpid', ap: 2 * r.stat, sec: r.secs, src: h.id, name: SKILLS.scorpid.name, icon: SKILLS.scorpid.icon, desc: '−' + 2 * r.stat + ' к силе атаки' }); emit(st, { t: 'debuff', tgt: t.id });
+      if (T.impscorpid && !t.staLost) { t.staLost = Math.min(t.hp - 1, Math.round(r.stat * 0.10 * T.impscorpid) * 10); t.maxHp -= t.staLost; t.hp -= t.staLost; }
+      return;
+    }
     /* Укус змеи: мультидот (dotTarget), не на почти мёртвую цель. */
-    const sting = sk('serpent') ? dotTarget(st, h, SKILLS.serpent.name, 3 * ROUND_TURNS) : null;
+    let sting = sk('serpent') ? dotTarget(st, h, SKILLS.serpent.name, 3 * ROUND_TURNS) : null;
+    if (sting && sting.effects.some(function (f) { return f.kind === 'scorpid' && f.src === h.id; })) sting = null;
     if (sting && pct(sting) > 0.25) {
       const r = R('serpent') || CLASSIC.spellRank(CLASSIC_SPELLS.serpent.ranks, h.level); use(st, h, 'serpent'); if (!skillLands(st, h, sting, 'phys', 'serpent')) return;
       addEffect(sting, { kind: 'dot', mult: 1, sec: r.dur, dur: r.dur, src: h.id, skill: 'serpent', name: SKILLS.serpent.name, icon: SKILLS.serpent.icon }); emit(st, { t: 'debuff', tgt: sting.id }); return;

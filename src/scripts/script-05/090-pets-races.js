@@ -147,9 +147,9 @@
     /* Таланты чернокнижника на демона (229, warlockClassicSetup): skillMul — сила умения, castCut и cdCut — секунды каста и перезарядки. */
     const M = function (s) { return (p.skillMul && p.skillMul[s]) || 1; };
     const usep = function (s, r) {
-      const cast = r ? Math.max(0, r.cast - ((p.castCut && p.castCut[s]) || 0)) : 0, t = Math.max(PET_GCD, cast); if (left <= 1e-9) return false;
+      const cast = r ? Math.max(0, r.cast - ((p.castCut && p.castCut[s]) || 0)) : 0, t = Math.max(PET_GCD, cast) / (1 + (p.haste || 0)); if (left <= 1e-9) return false; /* haste — Улучшенное порабощение демона (229) */
       if (r) { const c = petCost(p, r); if (p.pw < c) return false; p.pw -= c; }
-      left -= t; if (cast) casting += cast;
+      left -= t; if (cast) casting += cast / (1 + (p.haste || 0));
       const cut = p.cdCut && p.cdCut[s]; p.cd[s] = cut && r && r.cd ? Math.ceil(Math.max(0, r.cd - cut) / CLASSIC.TURN_SECONDS) : SKILLS[s].cd; emit(st, { t: 'skill', src: p.id, skill: s }); return true;
     };
     const target = function () { return focusEnemy(st) || alive(st.enemies)[0]; };
@@ -229,7 +229,9 @@
       }
     }
     settle();
-    const sh = p.effects.find(function (f) { return f.shell; }), every = p.attackTime * (sh ? sh.shell : 1); /* Панцирный щит: удары реже */
+    const sh = p.effects.find(function (f) { return f.shell; }), every = p.attackTime * (sh ? sh.shell : 1) / (1 + (p.haste || 0)); /* Панцирный щит: удары реже; haste — чаще */
+    const next = target(); if (p.dash && next && p.foeId && p.foeId !== next.id) p.swingIn = 0; /* Звериная стремительность (228): на новую цель питомец бросается сразу */
+    p.foeId = next ? next.id : null;
     p.swingIn = (p.swingIn || 0) + Math.min(CLASSIC.TURN_SECONDS, casting);
     for (; p.swingIn < CLASSIC.TURN_SECONDS - 1e-9; p.swingIn += every) { const t = target(); if (!t || t.hp <= 0) break; swingMark(p, p.swingIn, 0); /* целый удар на своё время атаки */ emit(st, { t: 'auto', src: p.id, name: d.auto.name, icon: d.auto.icon }); damage(st, p, t, prowl(), { type: 'phys', auto: true, secs: p.attackTime }); }
     p.swingIn = Math.max(0, p.swingIn - CLASSIC.TURN_SECONDS);

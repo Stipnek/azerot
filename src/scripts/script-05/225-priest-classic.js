@@ -82,6 +82,15 @@
     alive(st.heroes).filter(function (x) { return x !== h && !x.dummy; }).sort(function (a, b) { return pct(a) - pct(b); }).slice(0, 2).forEach(function (x) { heal(st, h, x, h.healPow * 1.2, { noCrit: true }); });
   }
   /* После удара заклинанием Тьмы: Затмение (оглушение), Плетение теней (уязвимость к Тьме). */
+  /* Улучшенное сожжение маны — «Адаптации Classic» (владелец 2026-12-30): отдельного каста нет, урон заклинанием с шансом 5% за ранг сжигает
+     врагу ману — число ранга Сожжения маны (8129…), 0,5 урона Тьмой за единицу. У кого маны нет, того не касается. */
+  function priestManaBurn(st, h, x) {
+    if (!(x.mana > 0) || x.hp <= 0 || st.rnd() >= 0.05 * h.wt.impmanaburn) return;
+    const r = CLASSIC.spellRank(CLASSIC_SPELLS.manaburn.ranks, h.level).drain, lo = CLASSIC.rankAmount(r.min, h.level), hi = CLASSIC.rankAmount(r.max, h.level);
+    const gone = Math.min(Math.floor(x.mana), Math.round(lo + st.rnd() * (hi - lo))); if (!gone) return;
+    x.mana -= gone; log(st, h.name + ': «Сожжение маны» — ' + x.name + ' теряет ' + gone + ' маны', 'skill');
+    damage(st, h, x, 1, { type: 'magic', school: 'shadow', flat: gone * 0.5, noCrit: true, noMiss: true, fx: 'Сожжение маны' });
+  }
   function priestShadowHit(st, h, t) {
     const T = h.wt || {};
     if (!t || t.hp <= 0) return;
@@ -191,6 +200,7 @@
     const hit = function (s, x, mult, opt) {
       const r = damage(st, h, x, mult, Object.assign({ type: 'magic', skill: s, critBonus: crit(s), threatBonus: PRIEST_CLASSIC.shadow.indexOf(s) !== -1 && T.shadowaffinity ? 1 - [0.08, 0.16, 0.25][T.shadowaffinity - 1] : 1 }, opt || {}));
       if (PRIEST_CLASSIC.shadow.indexOf(s) !== -1) priestShadowHit(st, h, x);
+      if (r > 0 && T.impmanaburn && s !== 'starshards') priestManaBurn(st, h, x);
       return r;
     };
     const lands = function (s, x) { return skillLands(st, h, x, 'magic', s); };
