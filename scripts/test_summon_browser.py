@@ -94,7 +94,8 @@ with sync_playwright() as p:
         pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').click(); pg.locator('#tavsheet').wait_for(state='visible')
         pg.evaluate("()=>{Math.random=()=>0;window.__asked=[]}"); pg.locator('#tav-pull10').click(); assert pg.locator('.tv-mini.flip').count() == 0 and pg.locator('#tav-pull5').is_disabled()
         pg.wait_for_function("()=>document.querySelectorAll('.tv-mini.done.flip').length===10"); pg.wait_for_timeout(300); got = {url[u] for u in pg.evaluate('()=>window.__asked') if u in url}
-        pg.locator('#tav-pull10').click(); pg.locator('#tavclose').click(); assert pg.locator('#tavsheet').is_hidden() and 'Призвано героев: 10' in pg.locator('#gtoast').inner_text()
+        pg.evaluate("()=>{document.getElementById('tav-pull10').click();document.getElementById('tavclose').click()}")  # in one step: on a slow machine the cards open before a second click
+        assert 'Призвано героев: 10' in pg.locator('#gtoast').inner_text(); pg.locator('#tavsheet').wait_for(state='hidden')  # the window fades
         assert pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].tav.st", KEY) == 0; return got
 
     met = {}
