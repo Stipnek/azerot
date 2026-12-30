@@ -34,9 +34,8 @@
     return { dk: r.dk, rooms: r.rooms.slice(), idx: r.idx, left: still, found: Array.isArray(r.found) ? r.found.filter(function (k) { return more.indexOf(k) !== -1; }) : [], used: r.used, max: r.max, xp: r.xp, kills: r.idx,
       loot: (Array.isArray(r.loot) ? r.loot : []).filter(function (l) { return Array.isArray(l) && r.rooms.indexOf(l[0]) !== -1 && count(l[1], 1e12) && count(l[2], 1e6); }).map(function (l) { return l.slice(0, 3); }), cd: cd };
   }
-  /* Новый поход run того же подземелья продолжает записанный: отдыхов не больше, чем было, еда из сумки — только если она и была вторым отдыхом. */
+  /* Новый поход run того же подземелья продолжает записанный: отдыхов не больше, чем было. */
   function resume(run, r, vitals) {
-    if (run.restsMax > r.max) run.supplies = null;
     run.restsMax = Math.min(run.restsMax, r.max); run.usedRest = r.used; run.rests = Math.max(0, run.restsMax - r.used);
     run.rooms = r.rooms.slice(); run.idx = r.idx; run.left = Object.assign({}, r.left); run.found = r.found.slice(); run.xp = r.xp; run.kills = r.kills;
     run.loot = r.loot.map(function (l) { return { room: l[0], itemId: l[1], count: l[2] }; });

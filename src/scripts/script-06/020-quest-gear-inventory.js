@@ -31,11 +31,14 @@
     return [item.slot];
   }
   /* Оружие в левой руке (одноручное или «Левая рука» с типом оружия) требует боя двумя руками; щит и предметы «для левой руки» — нет. */
-  function gearKeyAllowed(hero,item,key){
+  function gearKeyFits(hero,item,key){
     if(!gearSlotKeysFor(item).includes(key))return false;
     if(key==='offhand'&&item.weaponType&&!item.shield&&!canDualWield(hero))return false;
     return true;
   }
+  /* Уникальную вещь Classic («Уникальный») второй раз не надеть (владелец 2026-12-30: «одинаковые айтемы носить нельзя»). */
+  function gearTwin(hero,item,key){return gearUnique(item)&&GEAR_SLOT_KEYS.some(k=>k!==key&&hero?.gear?.[k]===item.id);}
+  function gearKeyAllowed(hero,item,key){return gearKeyFits(hero,item,key)&&!gearTwin(hero,item,key);}
   function gearEquipKeys(hero,item){return gearSlotKeysFor(item).filter(key=>gearKeyAllowed(hero,item,key));}
   function gearWornKeys(hero,item){return item&&hero?.gear?GEAR_SLOT_KEYS.filter(key=>hero.gear[key]===item.id):[];}
   /* Вещь по номеру без поиска по всему каталогу: о надетых спрашивают сотни раз за одно окно. Каталог только растёт (вещи со свойством, стартовый набор). */
@@ -58,9 +61,10 @@
   }
   /* Привязка Classic (владелец 2026-12-26): вещь «при надевании» после первого надевания персональная, на аукцион её не выставить.
      hero.bound — { вещь: сколько штук уже надевали }; одинаковые вещи неразличимы, надевается сначала привязанная. Проданная торговцу и выкупленная остаётся персональной. */
-  /* ITEM_BINDS (scripts/build_item_binds.py): pickup — персональные при получении, equip — «при надевании», которых нет среди вещей аукциона. */
+  /* ITEM_BINDS (scripts/build_item_binds.py): pickup — персональные при получении, equip — «при надевании», которых нет среди вещей аукциона; unique — уникальные кольца, аксессуары и одноручное оружие. */
   const ITEM_BINDS=__AZEROT_DATA_ITEM_BINDS__;
   let bindIds=null;
+  function gearUnique(item){return ITEM_BINDS.unique.includes(item.baseId||item.id);}
   function gearBinds(item){bindIds=bindIds||new Set(B.auctionGoods.gear.concat(ITEM_BINDS.equip));return bindIds.has(item.baseId||item.id);}
   function boundCount(hero,item){return Math.min(inventoryCount(hero.items,item.id),Math.max(hero.bound&&hero.bound[item.id]||0,gearWornKeys(hero,item).length));}
   function cleanBound(h){
@@ -462,7 +466,7 @@
      владелец 2026-12-26); сырьё, которое в Classic просит ещё не сданное задание игры (quests), остаётся. Серое снаряжение лучше надетого остаётся (владелец 2026-12-26), спорное — тоже, столько штук, сколько ячеек. Надетое (bagItemCount), вещи заданий (их нет в gearItems) и стоящее в ячейках остаются. */
   const JUNK_COLOR = '#9d9d9d';
   /* Вещь ещё нужна герою: стоит в ячейке или её просит ещё не сданное задание. Торговец, аукцион и почта её не берут. */
-  function itemKept(hero, item) { return [].concat(hero.slots || [], hero.meals || []).indexOf(item.id) !== -1 || !(item.quests || []).every(function (k) { return !!hero.q && hero.q[k] === 3; }); }
+  function itemKept(hero, item) { return (hero.slots || []).indexOf(item.id) !== -1 || !(item.quests || []).every(function (k) { return !!hero.q && hero.q[k] === 3; }); }
   /* Что герой может отдать другому (аукцион 365, почта 366): вещи из сумки без персональных (hero.bound, ITEM_BINDS), надетых, стоящих в ячейках и нужных
      заданию. tradePart — сколько штук уходит за раз: пачка Classic. */
   function tradeFree(hero, item) {
@@ -484,7 +488,7 @@
      класс её носит и копий хватает на все ячейки с ней. */
   function cleanGear(h){
     const items=cleanInventory(h.items),out={},used={},src=h&&h.gear&&typeof h.gear==='object'&&!Array.isArray(h.gear)?h.gear:{};
-    for(const key of GEAR_SLOT_KEYS){const id=src[key],item=gearById(id);if(!item||!items[item.id]||!gearKeyAllowed(h,item,key)||!canEquipQuestGear(h,item))continue;
+    for(const key of GEAR_SLOT_KEYS){const id=src[key],item=gearById(id);if(!item||!items[item.id]||!gearKeyFits(h,item,key)||!canEquipQuestGear(h,item)||gearUnique(item)&&used[item.id])continue;
       if((used[item.id]||0)+1>items[item.id])continue;used[item.id]=(used[item.id]||0)+1;out[key]=item.id;}
     if(out.offhand&&gearById(out.mainhand)?.twoHand)delete out.offhand;return out;
   }

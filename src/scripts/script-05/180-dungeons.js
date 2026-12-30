@@ -4,13 +4,13 @@
     deadmines: { name: 'Мёртвые копи', place: 'Западный край', type: 'dungeon', size: 5, level: 19, minLevel: 10, elite: true, rests: 1, xpNote: true, /* владелец, 27 ноября: пока один отдых за заход (отдых обновляет «Ни шагу назад») */
       rooms: ['dm_mine', 'dm_rhahk', 'dm_sneed', 'dm_mast', 'dm_gilnid', 'dm_tunnel', 'dm_deck', 'dm_smite', 'dm_green', 'vancleef'], optional: ['dm_johnson', 'dm_cookie'], rare: { dm_johnson: 20 }, /* Джонсон стоит в 20% походов (pool_creature VMaNGOS) */
       at: 'deadm', into: 'В Мёртвые копи',
-      detours: { dm_johnson: { button: 'Напасть на Джонсона перед ван Клифом', next: 'К Джонсону', name: 'Шахтер Джонсон' }, dm_cookie: { button: 'Зайти к Пирожку перед ван Клифом', next: 'К Пирожку', name: 'Пирожок' } },
+      detours: { dm_johnson: { button: 'Напасть на Джонсона перед ван Клифом', name: 'Шахтер Джонсон' }, dm_cookie: { button: 'Зайти к Пирожку перед ван Клифом', name: 'Пирожок' } },
       text: 'Десять комнат, шесть боссов, ХП и мана переносятся, отдохнуть можно один раз, с магом — два' },
     /* rare — шанс необязательной комнаты в процентах за поход: Бругал стоит в Classic с шансом 20% (pool_creature VMaNGOS). minLevel — вход Classic (areatrigger_teleport). */
     stockade: { name: 'Тюрьма Штормграда', place: 'Штормград', type: 'dungeon', size: 5, level: 25, minLevel: 15, elite: true, rests: 1, xpNote: true, at: 'ew_stockade', /* дверь Тюрьмы на карте Элвинна — areatrigger_teleport 503 VMaNGOS (19,9; 35,6), ниже — чтобы не лечь на значок полигона */
       rooms: ['stock_hall', 'stock_targorr', 'stock_north', 'stock_ward', 'stock_south', 'stock_kam', 'stock_passage', 'stock_hamhock', 'stock_cells', 'stock_thredd'], optional: ['stock_bruegal'], rare: { stock_bruegal: 20 },
       into: 'В Тюрьму Штормграда',
-      detours: { stock_bruegal: { button: 'Напасть на Бругала перед Треддом', next: 'К Бругалу', name: 'Бругал Железный Кулак' } },
+      detours: { stock_bruegal: { button: 'Напасть на Бругала перед Треддом', name: 'Бругал Железный Кулак' } },
       text: 'Десять комнат, пять боссов, ХП и мана переносятся, отдохнуть можно один раз, с магом — два' },
   };
   /* LOOT-03 (владелец 2026-12-22): добыча боссов — таблицы Classic 1.12 (VMaNGOS), scripts/build_dungeon_loot.py: комната → боссы → деньги и таблица. */
@@ -64,11 +64,8 @@
     const from = MAGE_TRAINER.find(function (r) { return r[0] === 'conjurewater'; })[1];
     return party.some(function (p) { return p.cls === 'mage' && p.level >= from; });
   }
-  /* Второй отдых — всем (владелец 2026-12-23: «другие должны соответствовать… мага не берёшь — не проходишь, это тупо»): маг кормит и поит отряд
-     бесплатно, без мага — еда и вода из сумки, по одной на героя, вода — тем, у кого есть мана. supplies — запас из сумки ({ items: [[id, штук]], give: { health, mana } — сколько даёт каждая штука, null — всё })
-     или null; больше одного лишнего отдыха не бывает. */
-  function dungeonRests(dk, party, supplies) { return DUNGEONS[dk].rests + (hasWaterMage(party) || supplies ? 1 : 0); }
-  function dungeonMeals(party) { return { food: party.length, water: party.filter(function (p) { return CLASSIC.mana(p.cls, p.level, 0) > 0; }).length }; }
+  /* Второй отдых — с магом. Без мага, как и с ним, отряд ест и пьёт между боями из ячеек героя (script-06, 186; владелец 2026-12-30), а не отдельным «отдыхом с едой». */
+  function dungeonRests(dk, party) { return DUNGEONS[dk].rests + (hasWaterMage(party) ? 1 : 0); }
   /* Помощь отряду между комнатами (владелец 2026-12-08, 2026-12-23): жрец и паладин воскрешают павших, жрец, друид и паладин лечат живых до 100%.
      Порядок: живые уже восстановились (RECOVERY); затем воскрешения за ману — ранг Classic по уровню (redemption, resurrection в classic-spells.json),
      павший встаёт с его здоровьем и маной и отдыхает со всеми (RECOVERY); первыми поднимают тех, кто сам воскрешает (жреца раньше паладина), воскрешает тот, чей ранг даёт больше
@@ -116,9 +113,9 @@
   }
   /* Необязательные комнаты этого похода: обычная есть всегда, редкая (rare) — со своим шансом. Свой счёт случайных чисел: добычу и бои он не сдвигает. */
   function rareRooms(D, seed) { const rnd = makeRng(seed); return (D.optional || []).filter(function (k) { return !D.rare || D.rare[k] === undefined || rnd() * 100 < D.rare[k]; }); }
-  function newRun(dk, party, main, level, seed, supplies) {
-    const D = DUNGEONS[dk], own = hasWaterMage(party) ? null : supplies || null, rests = dungeonRests(dk, party, own);
-    return { dk: dk, D: D, party: party, main: main, level: level, rooms: D.rooms.slice(), idx: 0, rests: rests, restsMax: rests, supplies: own, /* еда и вода из сумки: used — съедены на отдыхе */ found: rareRooms(D, (seed || 1) + 17), carry: null, aid: [], state: 'room', loot: [], xp: 0, kills: 0, seed: seed || 1, rnd: makeRng((seed || 1) + 99), usedRest: 0, wipes: 0, left: {} /* комната → кто в ней остался, когда отряд погиб */ };
+  function newRun(dk, party, main, level, seed) {
+    const D = DUNGEONS[dk], rests = dungeonRests(dk, party);
+    return { dk: dk, D: D, party: party, main: main, level: level, rooms: D.rooms.slice(), idx: 0, rests: rests, restsMax: rests, found: rareRooms(D, (seed || 1) + 17), carry: null, aid: [], state: 'room', loot: [], xp: 0, kills: 0, seed: seed || 1, rnd: makeRng((seed || 1) + 99), usedRest: 0, wipes: 0, left: {} /* комната → кто в ней остался, когда отряд погиб */ };
   }
   function roomKey(run) { return run.rooms[run.idx]; }
   function startRoom(run, seed) {
@@ -162,16 +159,8 @@
   }
   function restRun(run) {
     if (run.rests <= 0 || !run.carry) return false;
-    if (run.supplies && run.rests === 1) run.supplies.used = true; /* сначала обычный отдых, запас из сумки — последним */
-    const give = run.supplies && run.rests === 1 && run.supplies.give, after = run.carry.map(function (x) { return { hp: x.maxHp, mana: x.maxMana }; });
-    /* старая еда восстанавливает своё число Classic: лучшая штука — тому, кому не хватает больше всех */
-    const portions = function (list, key, max, unit) {
-      run.carry.map(function (x, i) { return i; }).filter(function (i) { return run.carry[i][max] > 0; }).sort(function (a, b) { return run.carry[b][max] - run.carry[b][key] - run.carry[a][max] + run.carry[a][key] || a - b; })
-        .forEach(function (i, n) { const x = run.carry[i]; if (list[n] != null) after[i][key] = Math.min(x[max], x[key] + list[n] * unit(x)); });
-    };
-    if (give) { portions(give.health, 'hp', 'maxHp', function () { return 1; }); portions(give.mana, 'mana', 'maxMana', function (x) { return x.unit || 1; }); }
     run.rests--; run.usedRest++;
-    run.carry = run.carry.map(function (x, i) { return { hp: after[i].hp, maxHp: x.maxHp, unit: x.unit, mana: after[i].mana, maxMana: x.maxMana, lastStandUsed: false, soulstoneUsed: false, felDomUsed: false, iceBlockUsed: false, evocUsed: false, sacrificed: !!x.sacrificed }; }); /* отдых обновляет «Ни шагу назад» (владелец, 27 ноября), камень души и Господство Скверны (то же правило, Э7); бафф жертвы держится весь заход */
+    run.carry = run.carry.map(function (x) { return { hp: x.maxHp, maxHp: x.maxHp, unit: x.unit, mana: x.maxMana, maxMana: x.maxMana, lastStandUsed: false, soulstoneUsed: false, felDomUsed: false, iceBlockUsed: false, evocUsed: false, sacrificed: !!x.sacrificed }; }); /* отдых обновляет «Ни шагу назад» (владелец, 27 ноября), камень души и Господство Скверны (то же правило, Э7); бафф жертвы держится весь заход */
     return true;
   }
   function autoDecide(run) {

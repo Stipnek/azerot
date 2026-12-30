@@ -1,0 +1,38 @@
+"""Food and water between the rooms of a dungeon (owner 2026-12-30: «в подземелье воду не могу вставить»): script-06/184, 186 and 220 on the combined build, isolated synthetic saves.
+The party eats and drinks from the hero's slots in real time, the hero's bag pays, water goes on into the next fight; the button is «Дальше»; food can be put into a slot right there.
+And two unique rings of Classic are never worn together (020). Frames: test-results/dungeon-meals."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from browser_test_page import light_preview, serve
+
+srv = serve(light_preview('combined.html')); URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
+KEY = 'azeroth-arms-hero-v1'; OUT = Path('test-results/dungeon-meals'); OUT.mkdir(parents=True, exist_ok=True)
+SEED = "(d)=>{const h=d.h;['me'].concat(h.party).forEach(k=>h.hxp[k]=Battle.xpAt(h.level));localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true}))}"
+# Every room is won at the first blow; its end leaves the party with a tenth of health and mana.
+OBS = """()=>{const B=Battle,make=B.createBattle,end=B.endRoom;window.__starts=[];B.createBattle=function(o){const s=make.call(this,Object.assign({seed:7},o));if(o.party.length===5&&!o.preview&&B.ENCOUNTERS[o.encounter].room){__starts.push(o.carry&&o.carry.map(c=>({hp:c.hp/c.maxHp,mana:c.maxMana?c.mana/c.maxMana:1,drink:c.drink})));s.enemies.forEach(e=>{e.hp=1})}return s};
+B.endRoom=function(run,st){const r=end.apply(this,arguments);if(run.carry)run.carry.forEach(c=>{c.hp=c.maxHp*.1;c.mana=c.maxMana*.1});return r}}"""
+RING, MILK, BREAD, POTION = 1156, 1179, 4541, 858
+def hero(**more):
+    return dict({'id': 'dm-1', 'name': 'Проверка', 'race': 'nelf', 'cls': 'druid', 'level': 18, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'warrior', 'priest', 'rogue', 'hunter'], 'specs': {'me': 'resto'}, 'items': {str(MILK): 20, str(BREAD): 20, str(POTION): 2, str(RING): 2},
+                 'slots': [POTION, MILK, 0, 0, 0, 0], 'starterMeals': 1, 'gear': {'finger1': RING, 'finger2': RING}, 'money': 500, 'q': {}, 'zone': 'westfall', 'at': 'deadm', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}, **more)
+
+with sync_playwright() as p:
+    b = p.chromium.launch(); pg = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2).new_page(); errors = []
+    pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000); pg.set_default_timeout(15000)
+    saved = lambda: pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0]", KEY); shot = lambda n: (pg.wait_for_timeout(400), pg.screenshot(path=str(OUT / (n + '.png'))))
+    pg.evaluate(SEED, {'h': hero(), 'k': KEY}); pg.reload(wait_until='load'); pg.evaluate(OBS); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
+    # two unique rings of an old save: one is taken off and stays in the bag; the other finger does not take it
+    pg.locator('#bnav [data-tab="hero"]').click(); pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click(); pg.locator('.az-cb-slot:visible[aria-label*="Щедро"]').click(); tip = pg.locator('.az-cf-tip:visible')
+    assert 'Уникальный' in tip.inner_text() and 'второе носить нельзя' in tip.inner_text() and tip.get_by_role('button', name='Надеть', exact=True).is_disabled(), tip.inner_text(); shot('ring')
+    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby'); assert lobby.locator('[data-con-slot]').count() == 6; pg.wait_for_timeout(500); at = [x.bounding_box() for x in lobby.locator('[data-con-slot]').all()]; assert len({round(x['y']) for x in at}) == 1 and all(x['height'] >= 43.5 for x in at), at; shot('lobby'); lobby.locator('[data-dm-start]').click()
+    res = pg.locator('#result:not([hidden])'); res.wait_for(timeout=60000); assert res.locator('#rnext').inner_text() == 'Дальше'
+    # only water is in the slots: those with mana drink, nobody eats
+    pg.locator('#runvitals .vit-buff').first.wait_for(); milk = saved()['items'][str(MILK)]; assert milk < 20 and saved()['items'][str(BREAD)] == 20, saved()['items']; assert saved()['gear'] == {'finger1': RING}, saved()['gear']
+    mana = lambda: int(pg.locator('#runvitals .vit-row').first.locator('.vit-mp').get_attribute('aria-label').split()[1]); was = mana(); pg.wait_for_timeout(4500); assert mana() > was, (was, mana()); shot('between')
+    # bread goes into a free slot on the spot, the wounded start at once
+    res.locator('[data-con-slot="2"]').click(); bag = pg.locator('#az-con-bag'); bag.locator('[data-con-item="%d"]' % BREAD).click(); bag.locator('[data-con-put]').click(); pg.wait_for_timeout(1500); assert saved()['items'][str(BREAD)] < 20; shot('bread')
+    res.locator('#rnext').click(); pg.wait_for_function('()=>__starts.length===2'); c = pg.evaluate('()=>__starts[1]'); assert max(x['hp'] for x in c) > .1 and any(x.get('drink') for x in c), c
+    res.wait_for(timeout=60000); assert not errors, errors
+    b.close()
+srv.shutdown()
+print('Dungeon meals passed: one row of slots, water and bread between the rooms, the drink goes on into the fight, «Дальше», one unique ring.')

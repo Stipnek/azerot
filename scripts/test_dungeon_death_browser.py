@@ -24,7 +24,7 @@ near = lambda a, b, d=0.2: all(abs(x - y) <= d for x, y in zip(a, b))
 PLAN = {'phone': dict(dk='deadmines', zone='westfall', at='deadm', door=[42, 72], yard=[51.7, 49.7], first='dm_rhahk', name='Крошшер Снида', second='dm_sneed', won=2, left=['shredder'], next='dm_mast'),
         'pc': dict(dk='stockade', zone='elwynn', at='ew_stockade', door=[18.5, 46], yard=[39.5, 60.5], first='stock_targorr', name='Декстрен Вард', second='stock_ward', won=3, left=['dextrenWard'], next='stock_south')}
 def hero(p, **more):
-    return dict({'id': 'dd-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 24, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'priest', 'mage', 'rogue', 'hunter'], 'specs': {'me': 'prot'}, 'items': {'4541': 6}, 'meals': [4541, 0], 'starterMeals': 1, 'gear': {}, 'money': 500,
+    return dict({'id': 'dd-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 24, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'priest', 'mage', 'rogue', 'hunter'], 'specs': {'me': 'prot'}, 'items': {'4541': 6}, 'slots': [], 'starterMeals': 1, 'gear': {}, 'money': 500,
                  'q': {}, 'zone': p['zone'], 'at': p['at'], 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}, **more)
 
 def page(b, **ctx):

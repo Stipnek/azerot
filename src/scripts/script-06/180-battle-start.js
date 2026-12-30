@@ -158,32 +158,9 @@
     if (changed) save();
   }
   function settleDungeonRoom(state){if(!run||!state||state.test||!['win','lose'].includes(state.result))return null;if(dungeonRoomReceipts.has(state))return dungeonRoomReceipts.get(state);if(state.encounter!==B.roomKey(run))return null;const ledger=run.dmReceipts||(run.dmReceipts=new Map()),key=run.idx+':'+state.encounter;if(ledger.has(key))return ledger.get(key);questDungeonSync(state);const receipt={xp:0,saved:true,loot:null,money:0};ledger.set(key,receipt);dungeonRoomReceipts.set(state,receipt);const before=run.loot.length,drop=B.endRoom(run,state);if(state.result==='win'){receipt.loot=dmGrant(drop.items);receipt.money=drop.money;run.dmLootReady=true;run.loot.splice(before);for(const got of receipt.loot.items)run.loot.push({room:state.encounter,itemId:got.item.id,count:got.count});const reward=giveXp(B.ENCOUNTERS[state.encounter]);receipt.xp=reward.main;syncLevel();if(S.hero)S.hero.dungeon=null;try{receipt.saved=save()===true;}catch(_){receipt.saved=false;}}else if(S.hero)S.hero.dungeon=B.dungeonRun.keep(run);/* отряд погиб: поход ждёт его (187); сохранит vitalsAfterBattle */return receipt;}
-  /* Еда и вода для второго отдыха в подземелье (B.dungeonRests): по одной на героя, сначала лучшая. Лучшая ступень торговца по уровню
-     героя восстанавливает всё, старая — своё число из Classic (владелец 2026-12-25: «использовать старое, просто оно восстанавливает меньше»). */
+  /* Еда и вода, доступные герою по уровню, от слабой к сильной. */
   function mealGoods(restores) { return gearItems.filter(function (i) { return i.kind === 'food' && i.restores === restores && (i.requiredLevel || 1) <= hLevel('me'); }).sort(function (a, b) { return (a.requiredLevel || 1) - (b.requiredLevel || 1) || a.price - b.price || a.id - b.id; }); }
-  function mealBest(restores) { return mealGoods(restores).filter(function (i) { return i.buy; }).pop(); }
-  function dungeonSupplies(party) {
-    const need = B.dungeonMeals(party), items = [], give = { health: [], mana: [] }; /* give — сколько даёт каждая штука, null — всё */
-    if (!S.hero || !party.length) return null;
-    for (const [restores, count] of [['health', need.food], ['mana', need.water]]) {
-      let left = count; const from = count && mealBest(restores).requiredLevel || 1;
-      const lv = function (i) { return i.requiredLevel || 1; };
-      for (const i of mealGoods(restores).sort(function (a, b) { return lv(b) - lv(a) || a.price - b.price || a.id - b.id; })) {
-        const n = Math.min(left, inventoryCount(S.hero.items, i.id)); if (!n) continue;
-        items.push([i.id, n]); left -= n; for (let k = 0; k < n; k++) give[restores].push(lv(i) < from ? i.meal[0] : null);
-      }
-      if (left) return null;
-    }
-    return { items: items, give: give, weak: give.health.concat(give.mana).some(function (x) { return x !== null; }) };
-  }
-  /* Отряд съел запас на отдыхе — вещи уходят из сумки сразу и один раз. */
-  function paySupplies() {
-    const s = run && run.supplies; if (!s || !s.used || s.paid || !S.hero) return;
-    s.paid = true;
-    s.items.forEach(function (x) { const left = inventoryCount(S.hero.items, x[0]) - x[1]; if (left > 0) S.hero.items[x[0]] = left; else delete S.hero.items[x[0]]; });
-    save();
-  }
-  function newDungeonRun() { const party = partyArg().map(function (p) { return Object.assign(p, { consumables: undefined }); }); /* пропуск забега расходников не тратит; бой комнаты берёт их сам (beginBattle) */ return B.newRun(S.enc.slice(8), party, S.main, S.level, (Math.random() * 1e9) >>> 0, dungeonSupplies(party)); }
+  function newDungeonRun() { const party = partyArg().map(function (p) { return Object.assign(p, { consumables: undefined }); }); /* пропуск забега расходников не тратит; бой комнаты берёт их сам (beginBattle) */ return B.newRun(S.enc.slice(8), party, S.main, S.level, (Math.random() * 1e9) >>> 0); }
   function startBattle() {
     clearTimeout(autoTimer);
     if (S.amb) { run = null; beginBattle('ambush', null); return; }

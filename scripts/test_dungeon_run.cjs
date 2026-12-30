@@ -31,10 +31,10 @@ ok('the save: the same run after a reload; the rests, the long cooldowns and an 
   assert.equal(B.roomKey(back), 'vancleef'); assert.equal(back.state, 'between'); assert.equal(back.rests, run.rests); assert.equal(back.usedRest, 1); same(back.loot.map(l => [l.room, l.itemId, l.count]), plain(rec.loot)); same(R.keep(back), plain(rec));
   const next = B.startRoom(back); same(next.enemies.map(e => e.key), ['vancleef', 'vcBlackguard']); assert.equal(next.heroes[0].lastStandUsed, true); assert.ok(next.heroes[3].cd.evasion > 0); assert.equal(next.heroes[0].hp, 50);
 });
-ok('no rest out of nothing: food found on the way is not a second one, and the food eaten is not eaten twice', () => {
-  const run = B.newRun('stockade', party(24).filter(p => p.cls !== 'mage'), 'warrior', 24, 5), food = { items: [[1, 4]], give: { health: [], mana: [] } }, vit = () => ({ hp: 1, maxHp: 2, mana: 0, maxMana: 0 }); lose(run, []); assert.equal(run.restsMax, 1);
-  const own = () => B.newRun('stockade', run.party, 'warrior', 24, 6, food); let back = R.resume(own(), clean(plain(R.keep(run))), vit); assert.equal(back.rests, 1); assert.equal(back.supplies, null);
-  const fed = own(); lose(fed, []); B.restRun(fed); back = R.resume(own(), clean(plain(R.keep(fed))), vit); assert.equal(back.rests, 1); assert.ok(back.supplies); B.restRun(fed); assert.equal(R.resume(own(), clean(plain(R.keep(fed))), vit).rests, 0);
+ok('no rest out of nothing: a mage who joined after the wipe adds none, a rest taken is not given back', () => {
+  const vit = () => ({ hp: 1, maxHp: 2, mana: 0, maxMana: 0 }), run = B.newRun('stockade', party(24).filter(p => p.cls !== 'mage'), 'warrior', 24, 5); lose(run, []); assert.equal(run.restsMax, 1);
+  const own = () => B.newRun('stockade', party(24), 'warrior', 24, 6); assert.equal(own().rests, 2); assert.equal(R.resume(own(), clean(plain(R.keep(run))), vit).rests, 1);
+  B.restRun(run); assert.equal(R.resume(own(), clean(plain(R.keep(run))), vit).rests, 0);
 });
 ok('a broken record or other rooms after an update: no run, and nothing falls', () => {
   const run = at('deadmines', 'dm_sneed'); lose(run, []); const rec = plain(R.keep(run));

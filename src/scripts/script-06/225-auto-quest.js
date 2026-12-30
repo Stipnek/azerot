@@ -40,15 +40,16 @@
   }
   /* Самая сильная еда или вода торговца по уровню и деньгам; null — купить нечего или не на что. */
   function autoGoods(kind) { return mealGoods(kind).filter(function (i) { return i.buy && i.buy[1] <= S.money; }).pop() || null; }
+  function autoCell() { return heroSlots().findIndex(function (id) { return !id || !inventoryCount(S.hero.items, id) && !liveBuffs().some(function (b) { return b.id === id; }); }); }
   function autoNeeds() {
     const me = partyHeroes(['me'])[0], mage = mageLevel();
-    return MEAL_KINDS.filter(function (kind) { return (kind !== 'mana' || me.maxMana) && !mealSpare(kind) && !(mage && B.recovery.conjured(mage, kind, hLevel('me'))) && autoGoods(kind); });
+    return MEAL_KINDS.filter(function (kind) { return (kind !== 'mana' || me.maxMana) && !mealSpare(kind) && !(mage && B.recovery.conjured(mage, kind, hLevel('me'))) && (mealOf(kind) || autoCell() !== -1) && autoGoods(kind); }); /* некуда поставить — не покупает */
   }
   function autoBuy() {
     autoNeeds().forEach(function (kind) {
       const i = autoGoods(kind); if (!i) return;
       for (let n = 0; n < AUTO_PACKS && S.money >= i.buy[1]; n++) if (!buyVendorItem(S.hero, i.id).ok) break;
-      if (!mealSlots().some(function (id) { return id && mealItem(id).restores === kind; })) { const n = mealSlots().findIndex(function (id) { return !id || !inventoryCount(S.hero.items, id); }); if (n !== -1) putInSlot(MEAL_SLOTS[n], i.id); }
+      if (!mealOf(kind)) putInSlot(autoCell(), i.id);
     });
     renderHead(); slotRefresh();
   }
