@@ -18,7 +18,7 @@
      Сколько боёв нужно после применения; счётчик ведёт интерфейс (запись персонажа), в бой приходит party[i].fightCharges. */
   const PALADIN_FIGHT_CHARGE = Object.freeze({ layhands: 5, divprot: 2, divshield: 2 });
   const PALADIN_CLASSIC = {
-    heal: { tank: 0.5, other: 0.2, big: 0.8, spare: 0.3, look: 4, dps: 0.85 }, /* tankNeedy (150) */
+    heal: { tank: 0.3, other: 0.2, big: 0.95, spare: 0.3, look: 4, dps: 0.85 }, /* tankNeedy (150) */
     parry: 0.05, parryLevel: 8, block: 0.05,
     /* Числа Ауры благочестия и воздаяния, благословений, печатей, Правосудий и Святого щита — ранги Classic (CLASSIC_SPELLS, build_classic_data.py). */
     conc: 0.35, sanct: 0.10,
