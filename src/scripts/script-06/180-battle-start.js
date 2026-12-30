@@ -144,7 +144,7 @@
     const hero = S.hero;
     travel(dungeon.at, function () {
       if (S.hero !== hero) return;
-      S.enc = 'dungeon:' + dk; S.pick = null; S.auto = false;
+      S.enc = 'dungeon:' + dk; S.pick = null; S.auto = !!autoQuest; /* авто забег за забегом (225) */
       startBattle();
     });
     return true;

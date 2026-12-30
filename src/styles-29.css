@@ -71,7 +71,8 @@
 @media(max-height:320px),(max-width:19rem){.az-dm-layout{max-height:none;display:block}.az-dm-scroll{overflow:visible}}
 #az-services-toggle .i{display:inline-flex;color:#775426}
 #az-services-toggle .i svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:19rem){.az-dm-footer{grid-template-columns:1fr}}
+.az-dm-footer.az-dm-two{grid-template-columns:minmax(0,1fr) auto minmax(5.75rem,auto)}
+@media (max-width:19rem){.az-dm-footer,.az-dm-footer.az-dm-two{grid-template-columns:1fr}}
 @media (max-height:450px){#az-services-menu.az-review{max-height:min(78dvh,calc(100dvh - var(--svc-bottom,76px) - 8px))}}
 /* Slice 1 step 3 sector 1: six-button bottom menu with WoW icons (В39). */
 #bnav .i img{display:block;width:26px;height:26px;border-radius:5px;border:1px solid #0006;box-shadow:0 1px 2px #0004}

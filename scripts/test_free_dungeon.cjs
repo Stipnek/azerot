@@ -8,7 +8,7 @@ const code=section('  const gearItems=','  function equipmentStats(')+section(' 
 function fixture(status=3){
  const key='dungeon:deadmines',hero={q:{[key]:status},hxp:{me:B.xpAt(20),g1:0,g2:B.xpAt(30)}},events={begins:[],travel:[],saved:[],buttons:[]},nodes={battle:{hidden:true}};
  const q={k:key,d:'deadm',rep:true};
- const c={B,S:{hero,chars:[hero],party:['me','g1'],main:'warrior',level:20,enc:'hogger',auto:false,amb:null,walk:null},run:null,st:null,playing:false,tavBusy:null,autoTimer:null,lines:[],QUESTS:[q],PLACES:{deadm:{z:'westfall'}},ZONES:{},
+ const c={B,S:{hero,chars:[hero],party:['me','g1'],main:'warrior',level:20,enc:'hogger',auto:false,amb:null,walk:null},run:null,st:null,playing:false,tavBusy:null,autoQuest:null,autoTimer:null,lines:[],QUESTS:[q],PLACES:{deadm:{z:'westfall'}},ZONES:{},
  document:{getElementById:id=>id==='hero-services'?{append:b=>events.buttons.push(b)}:null},
  gearButton:(text,fn)=>({textContent:text,onclick:fn}),$:id=>nodes[id],travel:(place,fn)=>{events.travel.push(place);fn();},vitalsLevelUp(){},restSpend:()=>0,clearTimeout(){},setTimeout(){},partyArg:()=>[],
  isDungeon:key=>key.startsWith('dungeon:'),questDungeonSync:()=>[],beginBattle:(key,carry)=>events.begins.push({key,carry}),rosterKeys:()=>['g1','g2'],learnedSkillIds:()=>null,bookNew:{},hLevel:key=>B.levelOf(hero.hxp[key]||0),
@@ -23,6 +23,7 @@ for(const key of B.DUNGEONS.deadmines.rooms){f.c.room={encounter:key,result:'win
 assert.equal(f.c.run.state,'cleared');assert.equal(f.hero.hxp.me-initial,B.dungeonXp(20,'deadmines'));assert.ok(f.hero.hxp.g1>0);assert.equal(f.hero.hxp.g2,B.xpAt(30),'Classic XP (2026-12-10): Deadmines mobs are gray for a level-30 companion');
 f.c.run=null;assert.equal(vm.runInContext("enterDungeon('deadmines')",f.c),true);assert.notEqual(f.c.run,first);assert.equal(f.c.run.idx,0);assert.equal(f.c.run.kills,0);assert.equal(f.c.run.xp,0);assert.equal(f.c.run.carry,null);
 f.c.room={encounter:B.roomKey(f.c.run),result:'lose',heroes:[]};const before=f.hero.hxp.me;vm.runInContext('settleDungeonRoom(room)',f.c);assert.equal(f.c.run.state,'wipe');assert.equal(f.hero.hxp.me,before);
+for(const auto of [false,true]){f=fixture();f.c.autoQuest=auto?{}:null;f.c.S.auto=!auto;vm.runInContext("enterDungeon('deadmines')",f.c);assert.equal(f.c.S.auto,auto,'run after run goes by itself, a run by hand does not');}
 f=fixture();f.c.S.walk={};assert.equal(vm.runInContext("enterDungeon('deadmines')",f.c),false);f.c.S.walk=null;f.nodes.battle.hidden=false;assert.equal(vm.runInContext("enterDungeon('deadmines')",f.c),false);
 f=fixture();const bonus=vm.runInContext("questRewardEncounter('dungeon:deadmines')",f.c);assert.equal(bonus.rooms,null);assert.equal(B.xpFor(20,bonus),Math.round(2600*B.XP_GAIN),'Deadmines quest turn-in gives the Classic 2600 XP and the owner\'s 10%');
 assert.ok(source.includes('  settleRepeatedDungeonQuests();'));assert.ok(source.includes('id="again">Новый забег'));
