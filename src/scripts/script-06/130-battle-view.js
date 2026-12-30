@@ -123,7 +123,7 @@ const SPR = {};
     const spr = false;
     return '<div class="tok' + (foe ? ' foe' : ' hero') + (u.pet ? ' pet' : '') + (spr ? ' hasspr' : '') + (u.boss ? ' boss' : '') + '" id="t-' + u.id + '" data-id="' + u.id + '" style="left: ' + p[0] + '%; top: ' + p[1] + '%;' + (foe ? '' : ' --tc: var(--c-' + (u.pet ? u.ownerCls : u.cls) + ');') + '">' +
       '<div class="bfs"></div><div class="bars"><div class="hp"><i></i><b></b></div>' + (u.maxMana ? '<div class="mp"><i></i></div>' : '') + (u.maxRage ? '<div class="mp rage" role="meter" aria-label="Ярость" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Ярость 0 / 100 — накапливается от ударов, расходуется умениями"><i></i></div>' : '') + (u.maxEnergy ? '<div class="mp energy" role="meter" aria-label="Энергия" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" title="Энергия 100 / 100 — тратится на умения"><i></i></div>' : '') + (u.maxCp ? '<div class="cpp"></div>' : '') + '</div>' +
-      '<div class="tc' + (spr ? ' spr' : '') + '"' + (spr ? ' data-pose="idle"' : '') + (spr && u.race && RACES[u.race] ? ' style="--rx: ' + RACES[u.race].rx + '; --ry: ' + RACES[u.race].ry + '"' : '') + ' role="button" aria-label="' + esc(u.name) + '">' + (spr ? sprHtml(u.cls) : unitBadge(u)) + (u.isMain ? '<span class="crown" aria-hidden="true">★</span>' : '') + '<span class="warnb" aria-hidden="true">!</span></div><div class="shadow"></div>' + (u.foe && !u.dummy ? '<div class="cb" hidden><span class="cb-ic" aria-hidden="true"></span><div class="az-spec-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i><b></b></div></div>' : '') + '</div>';
+      '<div class="tc' + (spr ? ' spr' : '') + '"' + (spr ? ' data-pose="idle"' : '') + (spr && u.race && RACES[u.race] ? ' style="--rx: ' + RACES[u.race].rx + '; --ry: ' + RACES[u.race].ry + '"' : '') + ' role="button" aria-label="' + esc(u.name) + '">' + (spr ? sprHtml(u.cls) : unitBadge(u)) + (u.isMain ? '<span class="crown" aria-hidden="true">★</span>' : '') + '<span class="warnb" aria-hidden="true">!</span></div><div class="shadow"></div>' + (u.foe && !u.dummy || u.legend ? '<div class="cb' + (u.legend ? ' ult' : '') + '" hidden><span class="cb-ic" aria-hidden="true"></span><div class="az-spec-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i><b></b></div></div>' : '') + '</div>';
   }
   function bindTok(u) {
     if (u.ghost) return;
@@ -144,7 +144,7 @@ const SPR = {};
     if (box.getAttribute('aria-valuenow') !== now) box.setAttribute('aria-valuenow', now); if (box.title !== title) box.title = title;
   }
   function castBarStart(u, skill, from, end, chan, name, icon) {
-    const t = toks[u.id], d = B.SKILLS[skill]; if (!t || !t.cb || !(end > from)) return;
+    const t = toks[u.id], d = B.SKILLS[skill]; if (!t || !t.cb || !(end > from) || u.legend && skill !== (B.ultimate(u.cls, u.spec) || {}).skill) return; /* у легенды отряда — только каст ульты (05/237) */
     t.bar = { from: from, end: end, chan: chan, name: d ? d.name : name || '' };
     t.cb.querySelector('.cb-ic').innerHTML = icon !== undefined ? icon : wowIcon(d || {});
     if (u === meHero()) castFace(null);

@@ -1,6 +1,6 @@
 """Ultimates of the named legendary companions on the screen (owner 2026-12-30, rules: scripts/test_ultimates.cjs). Combined build, phone and
 desktop, isolated synthetic save, a room of the Stockade with Uther and Hemet: the three beasts step out with their own names and pictures and stay
-apart, a fallen companion stands up again and is no longer drawn as dead; the book of the legend shows the ultimate, of a common hero does not."""
+apart, Uther casts under a bar, a fallen companion stands up again and is no longer drawn as dead; the book of the legend shows the ultimate, of a common hero does not."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from browser_test_page import serve
@@ -39,6 +39,8 @@ with sync_playwright() as p:
         pg.wait_for_function("()=>window.__u.st&&__u.st.pets.filter(p=>p.called&&document.getElementById('t-'+p.id)).length===3", timeout=60000); pg.wait_for_timeout(600)
         beasts = pg.evaluate(BEASTS); pg.screenshot(path=str(OUT / (name + '-beasts.png')))
         assert all(x['seen'] and x['label'] == x['name'] for x in beasts) and len({x['pic'] for x in beasts}) == 3, beasts
+        pg.wait_for_function("()=>{const u=__u.st.heroes.find(h=>h.cls==='paladin'),c=document.querySelector('#t-'+u.id+' .cb');return c&&!c.hidden&&c.textContent.includes('Воскрешение')}", timeout=60000)
+        pg.wait_for_timeout(400); pg.screenshot(path=str(OUT / (name + '-cast.png')))
         pg.wait_for_function("()=>__u.ev.some(e=>e.t==='revive')", timeout=60000); pg.wait_for_timeout(1500)
         up = pg.evaluate("()=>{const id=__u.ev.find(e=>e.t==='revive').id;return [id,document.getElementById('t-'+id).classList.contains('dead'),__u.st.heroes.find(h=>h.id===id).hp>0,__u.ev.filter(e=>e.t==='death'&&e.id===id).length]}")
         pg.screenshot(path=str(OUT / (name + '-raised.png'))); assert up[3] > 1 or up[1] is False and up[2], up
