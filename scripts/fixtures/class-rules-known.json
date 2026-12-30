@@ -576,7 +576,6 @@
   "cast:main:paladin:23:bfreedom": "FLEE-30",
   "cast:main:druid:23:catform": "FLEE-30",
   "cast:main:mage:frost:23:arcexplosion": "FLEE-30",
-  "cast:main:warrior:20:mockingblow": "HEALER-MANA",
   "cast:main:warrior:25:mockingblow": "HEALER-MANA",
   "cast:main:priest:20:holynova": "HEALER-MANA",
   "cast:main:priest:23:holynova": "HEALER-MANA",

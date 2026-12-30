@@ -6,7 +6,7 @@
      «Слово силы: Стойкость» — первый ход жреца в бою (В23: баффы на отряд — видимый каст, бафф всем, не складывается);
      «Внутренний огонь» (12) — бафф на себя на весь бой без хода (адаптация: в Classic его вешают до боя). */
   const PRIEST_TRAINER = [["lesserheal", 1], ["smiteh", 1], ["pwf", 1], ["swp", 4], ["pws", 6], ["renew", 8], ["fade", 8], ["mindblast", 10], ["curedisease", 14], ["pscream", 14], ["pheal", 16], ["dispelmagic", 18], ["flashheal", 20], ["holyfire", 20], ["shackle", 20], ["prayer", 30], ["mindcontrol", 30], ["abolishdisease", 32], ["greatheal", 40]];
-  const PRIEST_CLASSIC = { heal: { tank: 0.5, other: 0.2, big: 0.7, spare: 0.3, look: 4, dps: 0.85, flash: 0.5 }, innerFireLevel: 12, fade: 0.4, renew: 0.55, shield: 1.9, ddHeal: 0.7, spiritTapCast: 0.5,
+  const PRIEST_CLASSIC = { heal: { tank: 0.5, other: 0.2, big: 0.7, spare: 0.3, look: 4, dps: 0.85, flash: 0.5, dying: 0.65 }, innerFireLevel: 12, fade: 0.4, renew: 0.55, shield: 1.9, ddHeal: 0.7, spiritTapCast: 0.5,
     /* Расовые заклинания жреца Альянса (Classic, раздел 3а CLASS-01): Отчаянная молитва — человек и дварф, 10; Звёздные осколки — ночной эльф, 10;
        Благодать Элуны — ночной эльф, 20. Ответная реакция (человек 20) и Защита от страха (дварф 20) — нет: у врагов нет маны и страха. */
     racial: { desperate: { races: ['human', 'dwarf'], level: 10 }, starshards: { races: ['nelf'], level: 10 }, elunegrace: { races: ['nelf'], level: 20 } },
@@ -295,7 +295,7 @@
          иначе — баффы, контроль и урон. Танк жив — tankNeedy (150): сначала он; Обновление первым жрецу не в прок (замер 2026-12-30). Самому слабому по прогнозу: ниже 25% — щит или быстрое лечение, групповое — когда в беде двое-трое. */
       const HEAL = PRIEST_CLASSIC.heal, tank = tankOf(allies);
       const need = tank ? tankNeedy(st, h, allies, HEAL) : healNeedy(st, h, allies), n = need.length, x = n ? need[0].x : null, after = n ? need[0].after : 1;
-      if (tank && n && pct(x) < HEAL.flash && sk('flashheal')) { go('flashheal'); healCast('flashheal', x, 0.9); return finish(); } /* уже на грани: долгое лечение может не успеть */
+      if (tank && n && (pct(x) < HEAL.flash || after <= 0 && pct(x) < HEAL.dying) && sk('flashheal')) { go('flashheal'); healCast('flashheal', x, 0.9); return finish(); } /* на грани или по прогнозу умрёт до конца долгого лечения */
       if (n && after < 0.25 && (shieldOn(x) || bestHeal(x, true, tank ? Math.max(0, (0.8 - after) * x.maxHp) : null))) return finish();
       if (cleanse()) return finish();
       if (n) {

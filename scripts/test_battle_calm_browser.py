@@ -3,6 +3,7 @@ Chromium, isolated synthetic saves, one engine event list against the screen:
 - a party in the Stockade: numbers only of the main hero (and his pet) and at him, badges over him and over every enemy, all of them (owner 2026-12-27), one red ring, arrows
   only from enemies that attack him, a pet keeps its size when it strikes, figures do not cover each other on a wide screen;
 - the health bars do not sink when the start-of-battle buffs raise the maximum;
+- the enemy with the ring falls inside the hero's Blizzard: the ring moves to an enemy the channel still strikes;
 - a spell of an enemy is one action with its name in the log, not a second «Атака»;
 - the skill bar stays until the last blow;
 - «Журнал»: opens while the fight goes on, grows, «Пауза» works with it; the window after the fight has the whole log with seconds."""
@@ -16,12 +17,12 @@ BASE = 'http://127.0.0.1:%d/' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/battle-calm'); out.mkdir(parents=True, exist_ok=True)
 WATCH = """()=>{const w=window.__c={ev:[],st:null,n:0,nums:[],bad:new Set(),low:1,rings:0,lit:0,bar:0,rows:0},o=Battle.step,$=i=>document.getElementById(i),me='h0';
-  Battle.step=function(s){const r=o.apply(this,arguments);if(!s.test){if(!w.st)w.st=s;if(s===w.st){w.n++;r.forEach(e=>w.ev.push(e))}}return r};
+  Battle.step=function(s){const r=o.apply(this,arguments);if(!s.test){if(!w.st)w.st=s;if(s===w.st){w.n++;r.forEach(e=>w.ev.push(e));const c=s.heroes[0].chan,t=document.querySelector('#tokens .tok.aim'),x=t&&s.enemies.find(e=>e.id===t.dataset.id);if(!w.cut&&c&&c.skill==='blizzard'&&x&&x.hp>1&&s.enemies.filter(e=>e.hp>0).length>2){w.cut=x.id;x.hp=1}}}return r};
   const mine=e=>{const p=w.st.pets.find(x=>x.id===e.src);return e.src===me||e.tgt===me||p&&p.owner===me};
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(x=>{const v=/[0-9]+/.exec(x.textContent);if(v&&x.classList.contains('ffct'))w.nums.push(+v[0])}))).observe($('fx'),{childList:true});
-  const t0=performance.now();setInterval(()=>{if(!w.st||$('battle').hidden)return;const over=!$('result').hidden,toks=[...document.querySelectorAll('#tokens .tok')];if(over)return;
+  const foesLive=()=>document.querySelectorAll('#tokens .tok.foe:not(.dead)').length;const t0=performance.now();setInterval(()=>{if(!w.st||$('battle').hidden)return;const over=!$('result').hidden,toks=[...document.querySelectorAll('#tokens .tok')];if(over)return;
     if(!$('skillbar').querySelector('.ab'))w.bad.add('empty skill bar'); w.rows++;
-    const ring=toks.filter(t=>t.classList.contains('aim'));if(ring.length>1)w.bad.add('two rings');if(ring.length)w.rings++;
+    const ring=toks.filter(t=>t.classList.contains('aim'));if(ring.length>1)w.bad.add('two rings');if(ring.length)w.rings++;const h0=w.st.heroes[0],ch=w.ev.filter(e=>e.t==='dmg'&&e.chan&&e.src===me).pop(),end=w.ev[w.ev.length-1];if(h0.chan&&ch&&end.at-ch.at<1.6&&foesLive()>0){w.noRing=ring.length?0:(w.noRing||0)+1;w.noRingMax=Math.max(w.noRingMax||0,w.noRing)}else w.noRing=0;
     toks.forEach(t=>{if(t.dataset.id!==me&&!t.classList.contains('foe')&&t.querySelector('.bfs').children.length)w.bad.add('badges over '+t.dataset.id);
       if(t.classList.contains('pet')&&!t.classList.contains('dead')){const c=t.querySelector('.tc'),k=c.getBoundingClientRect().width/c.offsetWidth;if(k>.66)w.bad.add('pet size '+k.toFixed(2))}});
     const lit=toks.filter(t=>t.classList.contains('foe')&&!t.classList.contains('dead')&&t.querySelector('.bfs').children.length);w.lit=Math.max(w.lit,lit.length);if(lit.some(t=>/\\+\\d/.test(t.querySelector('.bfs').textContent)))w.bad.add('hidden badges of an enemy');
@@ -54,7 +55,7 @@ def fight(b, vp, hero, room, speed):
 
 def result(pg):
     pg.locator('#result').wait_for(state='visible', timeout=150000)
-    return pg.evaluate("()=>({bad:[...__c.bad],low:__c.low,rings:__c.rings,lit:__c.lit,rows:__c.rows,nums:__c.nums,ev:__c.ev.map(e=>Object.assign({mine:__c.mine(e)},e)),deaths:__c.ev.filter(e=>e.t==='death').length})")
+    return pg.evaluate("()=>({bad:[...__c.bad],low:__c.low,rings:__c.rings,lit:__c.lit,rows:__c.rows,noRing:__c.noRingMax||0,cut:__c.cut||'',nums:__c.nums,ev:__c.ev.map(e=>Object.assign({mine:__c.mine(e)},e)),deaths:__c.ev.filter(e=>e.t==='death').length})")
 
 
 try:
@@ -75,6 +76,8 @@ try:
             r = result(pg)
             assert not r['bad'], (name, r['bad'])
             assert r['low'] > 0.97, (name, 'health sinks before the first blow', r['low'])
+            assert r['cut'], (name, 'the enemy with the ring falls inside Blizzard')
+            assert r['noRing'] < 40, (name, 'Blizzard goes on after the target fell: the ring moves to an enemy it strikes', r['noRing'])
             assert r['rings'] > r['rows'] * 0.4, (name, 'the ring of the target', r['rings'], r['rows'])
             assert r['lit'] >= 2, (name, 'badges over several enemies at once', r['lit'])
             # every number on the screen is one of the hero's (periodic damage is shown in sums, so only values of direct hits of others count)
