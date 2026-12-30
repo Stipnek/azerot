@@ -62,7 +62,7 @@ module.exports = function referenceGear(B, opts) {
     const avail = sources.filter(s => s.level <= level && (byId.get(s.id).requiredLevel || 0) <= level);
     const hero = { cls, level, spec, items: {}, gear: {} };
     for (const s of avail) hero.items[s.id] = s.quest === 'vendor' ? 2 : 1; // quest rewards come once; a vendor item can be bought twice (dual wield)
-    const shieldOnly = cls === 'warrior' && spec === 'prot' && level >= B.specTalents.CONFIG.specLevel && avail.some(x => byId.get(x.id).shield && vm.runInContext('canEquipQuestGear', c)(hero, byId.get(x.id)));
+    const shieldOnly = (cls === 'warrior' || cls === 'paladin') && spec === 'prot' && level >= B.specTalents.CONFIG.specLevel && avail.some(x => byId.get(x.id).shield && vm.runInContext('canEquipQuestGear', c)(hero, byId.get(x.id)));
     const groupOf = id => { const s = avail.find(x => x.id === id && x.group); return s ? s.group : null; };
     const prices = new Map(avail.filter(s => s.price).map(s => [s.id, s.price])), cost = gear => Object.values(gear).reduce((a, id) => a + (prices.get(id) || 0), 0), purse = earned(level) * SPEND;
     let best = value(cls, spec, level, hero.gear), changed = true, guard = 0;
@@ -90,5 +90,6 @@ module.exports = function referenceGear(B, opts) {
   const gearOf = (cls, spec, level) => { const g = {}; for (const r of set(cls, spec, level)) g[r.key] = r.id; return g; };
   function bonuses(cls, spec, level) { return statsOf(gearOf(cls, spec, level)); }
   function weapons(cls, spec, level) { return weaponsOf(gearOf(cls, spec, level)); }
-  return { set, bonuses, weapons, sources, items: byId };
+  const level = (cls, spec, l) => B.gearLevel(set(cls, spec, l).map(x => byId.get(x.id)));
+  return { set, bonuses, weapons, level, sources, items: byId };
 };
