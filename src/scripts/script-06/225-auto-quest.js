@@ -61,6 +61,9 @@
   }
   function autoBlocked() {
     const ns = $('az-newskill'); if (ns && !ns.hidden && ++autoQuest.look > 2 * AUTO_LOOK) { ns.hidden = true; autoQuest.look = 0; } /* новое умение показано — дальше */
+    return autoBusy();
+  }
+  function autoBusy() {
     return !!document.querySelector('dialog[open], .qsheet:not([hidden]), #pop:not([hidden]), #lvup.on, #az-newskill:not([hidden]), #az-hardcore:not([hidden]), #az-specpick:not([hidden])');
   }
   function autoTick() {
@@ -103,9 +106,11 @@
      Перетаскивание карты — не касание. Safari не шлёт click с пустого места, поэтому там — отпущенный палец (pointerup); с кнопки — click: раньше него
      «Остановить авто» стала бы «Следующим боем». */
   const AUTO_PRESS = 'button, a, label, input, select, [role="button"]', AUTO_MOVE = 10;
+  const AUTO_KEEP = '#pull, [data-speed]'; /* помощь автобою, а не отмена (владелец 2026-12-29): «Пулл» и скорость боя */
   let autoDown = null;
   function autoTap(target) {
-    if (!autoQuest || target.closest('#pull')) return; /* «Пулл» — помощь автобою, а не отмена (владелец 2026-12-29) */
+    if (S.auto && run && !target.closest('#rauto, ' + AUTO_KEEP)) { autoSet(false); tvToast('Автобой окончен', 3000); } /* авто похода (220) */
+    if (!autoQuest || target.closest(AUTO_KEEP)) return;
     autoOff('Автобой окончен'); tvToast('Автобой окончен', 3000); hearthStop();
     if (S.walk && S.walk.stop && !target.closest('[data-walkstop]')) S.walk.stop();
   }

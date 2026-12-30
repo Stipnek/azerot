@@ -187,6 +187,8 @@
   function foeSwapStart(st, e, k, now) {
     const f = e.foe; f.swap = { k: k, end: now + k.pause }; e.flags['cs' + k.spell] = true; f.queued = null; f.cast = null; f.off = 0;
     foeCast(st, e, { spell: k.open, target: 'self' }, 0);
+    /* Полосой над ним: пока отряд оглушён, а он без ударов, бой выглядел зависшим (владелец 2026-12-30). */
+    emit(st, { t: 'eskill', src: e.id, id: 'chest', spell: k.spell, name: 'Меняет оружие', end: Math.round((st.secHold + k.pause * (e.secRate || 1)) * 1000) / 1000 });
     log(st, e.name + ' идёт к сундуку за новым оружием', 'yell');
   }
   function foeSwapEnd(st, e, now) {

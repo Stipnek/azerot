@@ -18,7 +18,7 @@
   function encOf(key) {
     if (typeof key === 'string' && key.indexOf('dungeon:') === 0) {
       const d = B.DUNGEONS[key.slice(8)]; if (!d) return null;
-      return { name: d.name, place: d.place, type: 'dungeon', size: d.size, level: d.level, elite: d.elite !== false, xp: d.rooms.reduce(function (a, r) { return a + B.ENCOUNTERS[r].xp; }, 0), text: d.text, rooms: d.rooms, rests: d.rests };
+      return { name: d.name, place: d.place, type: 'dungeon', size: d.size, level: d.level, elite: d.elite !== false, xp: d.rooms.reduce(function (a, r) { return a + B.ENCOUNTERS[r].xp; }, 0), text: d.text, rooms: d.rooms };
     }
     return B.ENCOUNTERS[key] && !B.ENCOUNTERS[key].room ? B.ENCOUNTERS[key] : null;
   }
@@ -28,9 +28,7 @@
   function autoAllowed() { return isDungeon(S.enc) && S.testClear === true; }
   function updateRunOpts() {
     const box = $('runopts');
-    box.hidden = !autoAllowed(); /* автопробег и пропуск — только для проверок, галочка — «Ещё» → «Тест» (renderMore, 350) */
-    if (box.hidden) { if (isDungeon(S.enc)) S.auto = false; return; }
-    $('chk-auto').checked = S.auto;
+    box.hidden = !autoAllowed(); /* пропуск — только для проверок, галочка — «Ещё» → «Тест» (renderMore, 350) */
   }
 
 

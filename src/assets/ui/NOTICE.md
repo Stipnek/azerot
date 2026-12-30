@@ -21,6 +21,7 @@ collection the owner found; chosen by the owner on 2026-12-05. Each file is used
 - Merchant window (owner 2026-12-06, «как в WoW»), layout from 1.12 `MerchantFrame.xml`:
   - `merchant-topleft.png`, `merchant-topright.png`, `merchant-botleft.png`, `merchant-botright.png` — `MerchantFrame/UI-Merchant-TopLeft`, `-TopRight`, `UI-MERCHANT-BOTLEFT`, `UI-MERCHANT-BOTRIGHT`;
   - `merchant-labelslots.png` — `MerchantFrame/UI-MERCHANT-LABELSLOTS`, the name plate of an item;
+  - `repair-all.png` — `MerchantFrame/UI-Merchant-RepairIcons`, the button that repairs everything (36×36 at 36, 0), added 2026-12-30;
   - `empty-slot.png` — `Buttons/UI-EmptySlot`, the item slot;
   - `tab-active.png`, `tab-inactive.png` — `PaperDollInfoFrame/UI-Character-ActiveTab`, `-InActiveTab`;
   - `page-button-bg.png`, `page-prev.png`, `page-next.png`, `page-prev-off.png`, `page-next-off.png` — `Buttons/UI-PageButton-Background`, `UI-SpellbookIcon-PrevPage-Up`, `-NextPage-Up`, `-PrevPage-Disabled`, `-NextPage-Disabled`;

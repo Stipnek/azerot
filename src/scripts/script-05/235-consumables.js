@@ -3,7 +3,7 @@
      вещи, числа Classic 1.12 из её описания (scripts/build_quest_data.py). Виды:
      potion — здоровья или маны меньше 35% (как камень здоровья и самоцвет маны, 229 и 226), восстановление Classic 2 минуты на все зелья сразу;
      use — вещь для трудного боя (consumableHard), у каждой своё восстановление Classic; рыбий жир делит его с зельями;
-     buff — свиток, эликсир, еда с сытостью: действуют с начала боя, срок в боях считает игра (script-06, 184).
+     buff — свиток, эликсир, еда с сытостью: действуют с начала боя, срок в боях и на ком свиток считает игра (script-06, 184).
      h.given — что расходники дали за бой, для итогов (script-06, 160): [{ id, name, n — сколько раз, hp, mana, dmg — от взрыва, stats — у баффа }].
      За ход — одна вещь; хода не тратит. Часы — секунды боя (st.sec). */
   const CONSUMABLES = Object.freeze({ slots: 6, buffBattles: 10, below: 0.35, hurt: 0.6, potionCd: 120 });
@@ -22,6 +22,22 @@
       if (h.primary) h.primary = Object.assign({}, h.primary, { values: Object.keys(h.primary.values).reduce(function (o, k) { o[k] = h.primary.values[k] + (s[{ strength: 'str', agility: 'agi', intellect: 'int' }[k]] || 0); return o; }, {}) }); /* лист характеристик (330) */
       h.effects.push({ kind: 'item', turns: 999, permanent: true, src: h.id, name: b.name, icon: '📜', item: b.id, scroll: scroll ? s : undefined, desc: consumableStats(b.use) });
     });
+  }
+  /* Кому свиток нужнее (владелец 2026-12-30: «на хила инту или дух, на танка манускрипт выносливости»): в Classic его читают и на союзника. Поровну — герою,
+     никому не подходит — тоже ему: вещь в ячейку поставил игрок. Еда с сытостью и эликсиры — только себе, как в Classic. Возвращает номер бойца. */
+  function scrollTarget(group, heroes) {
+    const stat = group.indexOf('scroll:') === 0 ? group.slice(7) : '', mine = heroes.findIndex(function (h) { return h.isMain; });
+    const worth = function (h) {
+      const tank = h.role === 'tank', key = h.primary && h.primary.key, melee = h.type === 'phys' && !(h.classic && h.classic.shoots);
+      if (stat === 'sta' || stat === 'armor') return tank ? 1 : 0;
+      if (stat === 'int' || stat === 'spi') return !h.maxMana ? 0 : h.role === 'heal' ? 3 : key === 'intellect' ? 2 : 1;
+      if (stat === 'str') return key === 'strength' ? tank ? 2 : 3 : melee ? 1 : 0;
+      if (stat === 'agi') return key === 'agility' ? tank ? 2 : 3 : h.type === 'phys' ? 1 : 0;
+      return 0;
+    };
+    let best = mine, top = mine === -1 ? -1 : worth(heroes[mine]);
+    heroes.forEach(function (h, i) { const w = worth(h); if (w > top) { top = w; best = i; } });
+    return best;
   }
   /* Свиток и бафф класса на ту же характеристику не складываются, действует сильнейший: сколько даёт бафф класса сверх свитка. */
   function overScroll(h, stat, amount) { return (h.effects || []).reduce(function (a, f) { return f.scroll && f.scroll[stat] ? Math.max(0, a - f.scroll[stat]) : a; }, amount); }

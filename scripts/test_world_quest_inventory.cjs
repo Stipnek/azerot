@@ -6,8 +6,9 @@ const gs=source.indexOf('  const gearItems='),start=source.indexOf('  function i
 assert.ok(gs>=0&&start>gs&&end>start,'Inventory dependency slices');
 const code=source.slice(gs,start)+source.slice(start,end);
 const id='quest:ef_bundle:wood';
+const B={durability:vm.runInThisContext(fs.readFileSync('src/core/durability.js','utf8'))(require('../src/generated/durability.json'))};
 function fixture(items={},gear={}){
-  const h={cls:'warrior',level:20,items,gear,money:100},context={S:{hero:h},h};
+  const h={cls:'warrior',level:20,items,gear,money:100},context={S:{hero:h},h,B};
   Object.defineProperty(context.S,'money',{get:()=>h.money,set:n=>{h.money=n;}});
   vm.createContext(context);vm.runInContext(code,context);return context;
 }

@@ -34,10 +34,13 @@
   }
   /* Чужая зона открыта с карты мира: видны и задания, до которых герой ещё не дошёл, — чтобы решить, идти ли туда (владелец 2026-12-28). */
   function lookZone(z) { S.view = z; S.qopen = false; S.hub = null; S.qsel = null; renderMap(); }
+  /* Порядок заданий в списках: лёгкие выше; в списке места — сначала одиночные, потом групповые (владелец 2026-12-30). */
+  function questByLevel(a, b) { return encOf(a.k).level - encOf(b.k).level || qIdx(a.k) - qIdx(b.k); }
+  function questSoloFirst(a, b) { return (encOf(a.k).size > 1) - (encOf(b.k).size > 1) || questByLevel(a, b); }
   function zoneLater(Z) {
     if (!S.hero || Z === heroZone() || S.hero.onboarding) return [];
     return QUESTS.filter(function (q) { return !q.drop && !q.tutorial && qZone(q) === Z && qState(q.k) === 0 && !qDone(q.k) && !qNeedMet(q) && !S.allQ; })
-      .sort(function (a, b) { return encOf(a.k).level - encOf(b.k).level || qIdx(a.k) - qIdx(b.k); });
+      .sort(questByLevel);
   }
   /* Метка классового задания — значок класса (classes — из базы Classic, RequiredClasses). */
   function questClassIcon(q) { return gameIcon('', 'classicon_' + q.classes[0]); }
@@ -70,9 +73,8 @@
     }
     /* Разделы журнала. Классовые — своим разделом с именем класса, как в журнале Classic (там у них вместо зоны заголовок «Друид»; владелец 2026-12-29: «выделить»).
        Задание другой зоны, у которого здесь следующий шаг («Братство Справедливости» сдают в Приозерье), — под именем своей зоны, выше местных. */
-    const jsort = function (a, b) { return encOf(a.k).level - encOf(b.k).level || qIdx(a.k) - qIdx(b.k); };
-    const jpart = function (fits) { return jvis.filter(function (q) { return (q.tutorial ? 'train' : q.classes ? 'class' : encOf(q.k).size > 1 ? 'group' : qHome(q) !== Z ? 'guest' : 'solo') === fits; }).sort(jsort); };
-    const jtrain = jpart('train'), jclass = jpart('class'), jguest = jpart('guest').sort(function (a, b) { return Object.keys(ZONES).indexOf(qHome(a)) - Object.keys(ZONES).indexOf(qHome(b)); }), jsolo = jpart('solo'), jgrp = jpart('group'); jaway.sort(jsort);
+    const jpart = function (fits) { return jvis.filter(function (q) { return (q.tutorial ? 'train' : q.classes ? 'class' : encOf(q.k).size > 1 ? 'group' : qHome(q) !== Z ? 'guest' : 'solo') === fits; }).sort(questByLevel); };
+    const jtrain = jpart('train'), jclass = jpart('class'), jguest = jpart('guest').sort(function (a, b) { return Object.keys(ZONES).indexOf(qHome(a)) - Object.keys(ZONES).indexOf(qHome(b)); }), jsolo = jpart('solo'), jgrp = jpart('group'); jaway.sort(questByLevel);
     const jorder = jtrain.concat(jclass, jguest, jsolo, jgrp, jaway, jlater);
     if (!S.qsel || qIdx(S.qsel) === -1 || !jorder.some(function (q) { return q.k === S.qsel; })) S.qsel = jorder[0].k; /* верхний в журнале */
     const byPl = {};
@@ -124,7 +126,7 @@
   }
   function legacyGatherRenderJournal() {
     if (S.hub && PLACES[S.hub]) {
-      const L = placeQuests(S.hub);
+      const L = placeQuests(S.hub).sort(questSoloFirst);
       if (L.length > 1) {
         $('jd').innerHTML = '<h3>' + esc(PLACES[S.hub].name) + '</h3><div class="q-body hubl">' + L.map(function (q) {
           const e2 = encOf(q.k), grp = e2.size > 1;
@@ -216,8 +218,8 @@
     if (ev.target.closest('#q-party')) { pickParty(); return; }
     if (ev.target.closest('#q-fight')) { questFight(); return; }
     if (ev.target.closest('#q-auto')) { autoSheet(k); return; }
-    if (ev.target.closest('#tosel')) { showSelect(); return; }
   });
+  $('tosel').addEventListener('click', showSelect); /* на компьютере «Ещё» — отдельное окно вне #world */
   $('chk-hardcore').addEventListener('change', function () { S.hardcore = $('chk-hardcore').checked; S.hardcoreTold = true; save(); }); /* soloPack (030) */
   /* Подсказка о «Хардкоре» (владелец 2026-12-24: «после 10-го показываем игроку, что есть такая штука»): один раз на устройство, на карте, после выбора
      специализации. Поверх другого окна, пути или засады не выходит — ждёт следующего показа карты (showWorld 320). */

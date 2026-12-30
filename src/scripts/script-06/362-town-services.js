@@ -28,7 +28,7 @@
   document.addEventListener('click', function (ev) {
     if (!S.hero || !ev.target.closest('#az-services-toggle')) return;
     gearAhead(function (h) {
-      const lots = townHere('Аукцион') && h.auction ? (auctionShop(), h.auction.lots.map(function (l) { return auctionItem(l.id); })) : [];
+      const lots = townHere('Аукцион') && auctionShop() && h.auction ? (h.auction.lots.map(function (l) { return auctionItem(l.id); })) : [];
       return vendorGoods(h).concat(gearItems.filter(function (i) { return i.slot && inventoryCount(h.items, i.id) > 0; }), lots);
     });
     document.querySelectorAll('#az-services-menu .az-svc-action').forEach(function (b) {

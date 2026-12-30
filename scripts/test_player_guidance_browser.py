@@ -77,12 +77,12 @@ with sync_playwright() as p:
         assert 'В сумке есть щит' in lost(hero(q=q, items={str(AXE): 1, '2089': 1, str(SHIELD): 1})); shot('advice')
         assert 'нужно одноручное оружие' in lost(hero(q=q, items={str(AXE): 1, str(SHIELD): 1}))
         assert 'лечебное зелье' in lost(hero(q=q, items={str(AXE): 1, str(POTION): 1}))
-        t = lost(hero(q=q)); assert 'задания' not in t and pg.locator('#result .res-body > .hint').count() == 0, 'nothing to say, nothing said'
+        t = lost(hero(q=q)); assert 'задания' not in t and all('прочности' in x for x in pg.locator('#result .res-body > .hint').all_inner_texts()), 'nothing to say, nothing said but the wear of a death'
 
-        # an old save: food and drink come first in the one row; food and potions of the slots ran out: the bag gives the best of the same kind, the choice of the player stays in the save
+        # an old save: food and drink come first in the one row; food and potions of the slots ran out: the best of the same kind from the bag takes the slot for good (owner 2026-12-30)
         food = pg.locator('#w-head .vit-food'); toast = pg.locator('#gtoast.on.acts'); acts = lambda: toast.locator('button').all_inner_texts(); bag = pg.locator('#az-con-bag')
         enter(hero(meals=[BREAD, 0], slots=[POTION, 0, 0, 0], items={str(AXE): 1, str(MUFFIN): 4, '4540': 2, str(POTION2): 2}), {'me': {'hp': 0.2, 'mana': 1}})
-        food.locator('.vit-buff').wait_for(); s = saved(); assert s['items'][str(MUFFIN)] == 3 and s['items']['4540'] == 2 and s['slots'] == [BREAD, 0, POTION, 0, 0, 0] and 'meals' not in s, s
+        food.locator('.vit-buff').wait_for(); s = saved(); assert s['items'][str(MUFFIN)] == 3 and s['items']['4540'] == 2 and s['slots'] == [MUFFIN, 0, POTION2, 0, 0, 0] and 'meals' not in s, s
         pg.wait_for_timeout(1500); assert toast.count() == 0, 'food and a potion work'
         tab('party'); pg.locator('.az-modes button', has_text='Состав').first.click(); assert 'в сумке 2' in pg.locator('.pt-card:visible [data-con-slot="2"]').get_attribute('aria-label')
         # nothing in the slots: no lasting button on the map; below 35% of health a short notice adds food and a potion, once for a fall

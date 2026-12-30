@@ -90,12 +90,12 @@
     }).join('');
     return '<div class="az-sum-tabs" role="group" aria-label="Итоги">' + tabs + '</div><div class="meter az-sum-meter">' + (list || '<p class="hint">—</p>') + '</div>';
   }
-  /* Что дали расходники героя: одной строкой, только из боя (h.given, B: 235). */
+  /* Что дали расходники отряду: одной строкой, только из боя (h.given, B: 235); на ком свиток — если не на герое. */
   function givenHtml(state) {
-    const me = state.heroes.find(function (h) { return h.isMain; }), list = me && me.given || []; if (!list.length) return '';
+    const list = state.heroes.reduce(function (a, h) { return a.concat((h.given || []).map(function (g) { return Object.assign({ on: h.isMain ? '' : h.name }, g); })); }, []); if (!list.length) return '';
     return '<p class="res-given">Расходники: ' + list.map(function (g) {
       const got = [g.hp ? '+' + g.hp + ' здоровья' : '', g.mana ? '+' + g.mana + ' маны' : '', g.dmg ? 'взрыв ' + g.dmg + ' урона' : '', g.stats || ''].filter(Boolean).join(', ');
-      return '«' + esc(g.name) + '»' + (g.n > 1 ? ' ×' + g.n : '') + (got ? ' <b>' + esc(got) + '</b>' : '');
+      return '«' + esc(g.name) + '»' + (g.on ? ' → ' + esc(g.on) : '') + (g.n > 1 ? ' ×' + g.n : '') + (got ? ' <b>' + esc(got) + '</b>' : '');
     }).join(' · ') + '</p>';
   }
   /* SLICE1_SUMMARY_END */

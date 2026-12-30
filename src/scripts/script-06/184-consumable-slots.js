@@ -3,8 +3,8 @@
      надо или нет и в каком контексте»): один ряд, в любую ячейку — еда, вода, зелье, свиток; работают везде, и в подземелье. Игрок решает, что можно тратить, игра — когда.
      hero.slots = [id ×B.CONSUMABLES.slots], 0 — пусто; запас ячейки — вся стопка вещи в сумке, кончилась — ячейка ждёт такую же. До 2026-12-30 еда и вода лежали
      в hero.meals: старое сохранение ставит их первыми. Еда и вода — 186.
-     hero.buffs = [{ id, left }] — свитки и еда: left — на сколько ещё боёв хватит. Бой считается, когда начался; засады не считаются и новых баффов
-     не начинают; гибель героя снимает всё (владелец 2026-12-12). hero.charges = { id: истрачено } — вещи с зарядами (мешок шариков).
+     hero.buffs = [{ id, left, who }] — свитки и еда: left — на сколько ещё боёв хватит, who — на ком из отряда (B.scrollTarget), нет — на герое. Бой считается,
+     когда начался и боец в нём; засады не считаются и новых баффов не начинают; гибель бойца снимает его баффы (владелец 2026-12-12). hero.charges = { id: истрачено } — вещи с зарядами (мешок шариков).
      Что вещи делают в бою — B: 235. На полигоне и в пропуске забега расходники не действуют и не тратятся. */
   function consumableItem(id) { return id ? gearItems.find(function (i) { return i.id === id && i.consumable; }) || null : null; }
   function supplyItem(id) { return consumableItem(id) || mealItem(id); }
@@ -15,18 +15,19 @@
   function cleanBuffs(list) {
     const seen = {};
     return (Array.isArray(list) ? list : []).filter(function (b) {
-      const i = b && consumableItem(b.id), g = i && i.consumable.type === 'buff' && i.consumable.group;
-      if (!g || seen[g] || !Number.isInteger(b.left) || b.left < 0 || b.left > B.CONSUMABLES.buffBattles) return false;
+      const i = b && consumableItem(b.id), g = i && i.consumable.type === 'buff' && i.consumable.group + ':' + buffOn(b);
+      if (!g || seen[g] || b.who !== undefined && typeof b.who !== 'string' || !Number.isInteger(b.left) || b.left < 0 || b.left > B.CONSUMABLES.buffBattles) return false;
       return (seen[g] = true);
-    }).map(function (b) { return { id: b.id, left: b.left }; });
+    }).map(function (b) { return Object.assign({ id: b.id, left: b.left }, buffOn(b) === 'me' ? null : { who: b.who }); });
   }
+  function buffOn(b) { return b.who || 'me'; }
   function cleanCharges(c) { const out = {}; Object.keys(c && typeof c === 'object' ? c : {}).forEach(function (id) { const i = consumableItem(+id), n = c[id]; if (i && i.consumable.charges && Number.isInteger(n) && n > 0 && n < i.consumable.charges) out[id] = n; }); return out; }
-  /* Кончилась вещь ячейки — вместо неё работает лучшая такая же по действию из сумки, которой нет в других ячейках; выбор игрока в hero.slots остаётся
-     и вернётся, когда вещь снова появится. Действующий свиток или еда свою ячейку держат. */
+  /* Кончилась вещь ячейки — её место насовсем занимает лучшая такая же по действию из сумки, которой нет в других ячейках. Прежняя сама не вернётся: иначе
+     найденное молоко выгоняло из ячейки сок, которого ещё 25 (владелец 2026-12-30). Действующий свиток или еда свою ячейку держат. */
   function consumableKind(i) { const u = i.consumable; return !u ? 'meal:' + i.restores : u.type === 'potion' ? 'potion' + (u.health ? ':health' : '') + (u.mana ? ':mana' : '') : u.group || u.effect; }
   function heroSlots() {
     const own = cleanSlots(S.hero), has = function (id) { return inventoryCount(S.hero.items, id) > 0; }, on = liveBuffs().map(function (b) { return b.id; }), taken = own.filter(function (id) { return id && has(id); });
-    return own.map(function (id) {
+    const now = own.map(function (id) {
       if (!id || has(id) || on.indexOf(id) !== -1) return id;
       const kind = consumableKind(supplyItem(id));
       const spare = gearItems.filter(function (i) { return has(i.id) && taken.indexOf(i.id) === -1 && supplyItem(i.id) && consumableKind(i) === kind && !consumableWhy(i); })
@@ -34,6 +35,8 @@
       if (!spare) return id;
       taken.push(spare.id); return spare.id;
     });
+    if (now.some(function (id, n) { return id !== own[n]; })) S.hero.slots = now;
+    return now;
   }
   /* Почему вещь нельзя вставить; пусто — можно. */
   function consumableWhy(i) {
@@ -52,7 +55,8 @@
     return { bomb: 'Против двоих и больше', haste: 'В трудном бою, вблизи', acid: 'В трудном бою', blur: 'При здоровье ниже ' + hurt }[u.effect] + (u.charges ? ' · зарядов ' + (u.charges - (cleanCharges(S.hero.charges)[i.id] || 0)) + ' из ' + u.charges : '');
   }
   function battlesWord(n) { return n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'бой' : [2, 3, 4].indexOf(n % 10) !== -1 && [12, 13, 14].indexOf(n % 100) === -1 ? 'боя' : 'боёв'); }
-  function liveBuffs() { return cleanBuffs(S.hero && S.hero.buffs).filter(function (b) { return b.left > 0; }); }
+  /* Действующие: k — на этом бойце, без k — все. */
+  function liveBuffs(k) { return cleanBuffs(S.hero && S.hero.buffs).filter(function (b) { return b.left > 0 && (!k || buffOn(b) === k); }); }
 
   /* Ряд ячеек: «Отряд», окно подземелья и между комнатами — везде один и тот же. */
   function slotButtons() {
@@ -64,12 +68,12 @@
     }).join('');
   }
   function slotRow() { return S.hero ? '<div class="az-con"><p class="sect">Расходники</p><div class="az-con-row" role="group" aria-label="Расходники">' + slotButtons() + '</div><p class="hint">Герой сам решает, когда тратить</p></div>' : ''; }
-  function slotPanel(k) { return k !== 'me' || !S.hero ? '' : '<div class="az-spec az-spec-party" data-prep="consumables">' + slotRow() + '</div>'; }
+  function slotPanel(k) { return !S.hero ? '' : k !== 'me' ? buffLine(k) : '<div class="az-spec az-spec-party" data-prep="consumables">' + slotRow() + '</div>'; }
   function slotRefresh() { document.querySelectorAll('.az-con-row').forEach(function (d) { MOTION.patch(d, slotButtons()); }); }
-  /* Что сейчас действует — линия над характеристиками героя. */
-  function buffLine() {
-    const list = liveBuffs(); if (!list.length) return '';
-    return '<div class="az-con-buffs" aria-label="Действуют на героя">' + list.map(function (b) { const i = consumableItem(b.id); return '<span><img src="' + esc(azItemIconSrc(i.icon)) + '" alt=""><span><b>' + esc(i.name) + '</b><small>' + esc(B.consumableStats(i.consumable)) + ' · ещё ' + battlesWord(b.left) + '</small></span></span>'; }).join('') + '</div>';
+  /* Что сейчас действует — линия над характеристиками героя и в карточке спутника. */
+  function buffLine(k) {
+    const list = liveBuffs(k || 'me'); if (!list.length) return '';
+    return '<div class="az-con-buffs" aria-label="Действуют">' + list.map(function (b) { const i = consumableItem(b.id); return '<span><img src="' + esc(azItemIconSrc(i.icon)) + '" alt=""><span><b>' + esc(i.name) + '</b><small>' + esc(B.consumableStats(i.consumable)) + ' · ещё ' + battlesWord(b.left) + '</small></span></span>'; }).join('') + '</div>';
   }
 
   /* Окно сумки для ячейки: сначала расходники, остальное — красное. */
@@ -132,20 +136,21 @@
   /* Начало боя: действующие баффы теряют бой, свободные виды начинают действовать из ячеек. */
   function startBuffs(test) {
     if (!S.hero || test) return;
-    const had = cleanBuffs(S.hero.buffs).filter(function (b) { return b.left > 0; }), amb = !!S.amb;
-    const now = amb ? had : had.map(function (b) { return { id: b.id, left: b.left - 1 }; }), busy = now.map(function (b) { return consumableItem(b.id).consumable.group; });
+    const had = liveBuffs(), amb = !!S.amb, go = battleParty(), here = function (b) { return go.indexOf(buffOn(b)) !== -1; }; let team = null;
+    const now = amb ? had : had.map(function (b) { return here(b) ? Object.assign({}, b, { left: b.left - 1 }) : b; }), busy = now.filter(here).map(function (b) { return consumableItem(b.id).consumable.group; });
     if (!amb) heroSlots().forEach(function (id) {
       const i = consumableItem(id); if (!i || i.consumable.type !== 'buff' || busy.indexOf(i.consumable.group) !== -1 || !inventoryCount(S.hero.items, id) || consumableWhy(i)) return;
-      busy.push(i.consumable.group); now.push({ id: id, left: B.CONSUMABLES.buffBattles - 1 }); spendItem(id);
+      const group = i.consumable.group, who = group.indexOf('scroll:') === 0 && go.length > 1 ? go[B.scrollTarget(group, team = team || partyHeroes(go))] || 'me' : 'me';
+      busy.push(group); now.push(Object.assign({ id: id, left: B.CONSUMABLES.buffBattles - 1 }, who === 'me' ? null : { who: who })); spendItem(id);
     });
     S.hero.buffs = now; save();
   }
-  function endBuffs(state) { if (!S.hero || !state || state.test) return; const me = state.heroes.find(function (h) { return h.isMain; }); if (me && me.hp <= 0 && (S.hero.buffs || []).length) { S.hero.buffs = []; save(); } }
+  function endBuffs(state) { if (!S.hero || !state || state.test) return; const dead = state.heroes.filter(function (h) { return h.hp <= 0 && !h.dummy; }).map(function (h) { return h.isMain ? 'me' : h.pkey; }), left = cleanBuffs(S.hero.buffs).filter(function (b) { return dead.indexOf(buffOn(b)) === -1; }); if (left.length < (S.hero.buffs || []).length) { S.hero.buffs = left; save(); } }
   function spendItem(id) { const left = inventoryCount(S.hero.items, id) - 1; if (left > 0) S.hero.items[id] = left; else delete S.hero.items[id]; }
   function consumablesArg(k) {
-    if (k !== 'me' || !S.hero || S.polyOn) return undefined;
-    const arg = function (i) { return { id: i.id, name: i.name, use: i.consumable }; };
-    return { buffs: cleanBuffs(S.hero.buffs).map(function (b) { return arg(consumableItem(b.id)); }),
+    if (!S.hero || S.polyOn) return undefined;
+    const arg = function (i) { return { id: i.id, name: i.name, use: i.consumable }; }, buffs = cleanBuffs(S.hero.buffs).filter(function (b) { return buffOn(b) === k; }).map(function (b) { return arg(consumableItem(b.id)); });
+    return k !== 'me' ? buffs.length ? { buffs: buffs } : undefined : { buffs: buffs,
       items: heroSlots().map(consumableItem).filter(function (i) { return i && i.consumable.type !== 'buff' && !consumableWhy(i); }).map(function (i) { return Object.assign(arg(i), { count: inventoryCount(S.hero.items, i.id) }); }) };
   }
   /* Истраченное уходит из сумки сразу, даже если бой проигран или брошен. */

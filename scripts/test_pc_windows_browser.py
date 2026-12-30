@@ -1,5 +1,6 @@
 """Owner 2026-12-28 («окошки имба! то что надо»): on a computer the map stays on the screen, a tab is a window over it, an ordinary fight is a small window that opens to the
 whole screen; both move by the title; the second press of a tab closes it (a phone too); a dungeon takes the whole screen; during a fight the map only shows. A phone keeps its screens."""
+import json
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -58,7 +59,17 @@ with sync_playwright() as p:
         pg.locator('[data-fight-more="log"]').click(); pg.wait_for_timeout(200); pg.screenshot(path=str(OUT / f'result-log-{w}.png')); assert pg.evaluate(MOVES) == [False, True]; pg.mouse.click(5, 450); pg.locator('#fightsheet').wait_for(state='hidden', timeout=2000); assert pg.locator('#result').is_visible(), 'a tap outside closes only the journal'
         pg.locator('#result button', has_text='карт').first.click(); assert pg.locator('#battle').is_hidden() and not pg.evaluate("()=>document.documentElement.hasAttribute('data-fight-win')||document.querySelector('#bnav').inert"); tab('hero').click(); assert win.is_visible()
         pg.set_viewport_size({'width': 700, 'height': 900}); until(pg, lambda: win.is_hidden() and pg.locator('#w-hero').is_visible() and pg.locator('#w-map').is_hidden(), 'a narrow window gets the phone layout'); pg.context.close()
+    # the window of the hero grows with the bag (owner 2026-12-30): on a big monitor the whole bag is seen, on a small one the window stays on the screen
+    gear = [i['id'] for i in json.loads(Path('src/generated/quest-data.json').read_text(encoding='utf-8'))['items'].values() if i.get('kind') == 'gear' and (i.get('requiredLevel') or 0) <= 20][:40]
+    for w, h in ((2560, 1300), (1366, 768)):
+        tall = []
+        for n in (8, 40):
+            pg = start(w, h); pg.evaluate(SEED, {'k': KEY, 'h': dict(HERO, items={str(i): 1 for i in gear[:n]})}); enter(pg); pg.locator('#bnav [data-tab="hero"]').click(); pg.locator('.az-cb-slot').nth(n - 1).wait_for(state='attached')
+            r = pg.evaluate(BOX, '#tabwin'); assert r[1] >= 20 and r[3] <= pg.evaluate(BOX, '#bnav')[1] + 2, (w, n, r); tall.append(r[3] - r[1]); seen = pg.evaluate("()=>{const e=document.querySelector('.az-cb-scroll');return e.clientHeight+1>=e.scrollHeight}")
+            assert seen or w < 2000, (w, n, 'the bag is cut'); pg.screenshot(path=str(OUT / f'bag-{w}-{n}.png')); pg.context.close()
+        assert tall[1] >= tall[0] and (w < 2000 or tall[1] > tall[0] + 40), (w, tall)
     pg = start(412, 915); pg.locator('#bnav [data-tab="hero"]').click(); assert pg.locator('#tabwin').is_hidden() and pg.locator('#w-map').is_hidden(); pg.locator('#bnav [data-tab="hero"]').click(); assert pg.locator('#w-map').is_visible(), 'a phone: the second press goes back to the map'
     fight(pg); assert pg.locator('#world').is_hidden() and pg.locator('#fight-size').is_hidden() and pg.evaluate(BOX, '#stage')[2] == 412
+    pg = start(1600, 900); pg.locator('#bnav [data-tab="more"]').click(); pg.locator('#tosel').click(); pg.locator('#select').wait_for(timeout=5000); assert pg.locator('#w-more').is_hidden(), '«К выбору персонажа» works from the window too'; pg.context.close()
     assert not errors, errors; b.close()
 print('PC windows passed: tabs and fights are windows over the map on three monitors, a phone keeps its screens.')

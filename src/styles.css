@@ -272,6 +272,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .tok .cb .az-spec-bar i, .castbar .az-spec-bar i { width: 100%; transform-origin: 0 50%; }
 .tok .cb.chan .az-spec-bar i { background: #00b400; }
 .tok.foe .cb { top: auto; bottom: 100%; margin: 0 0 calc(.3 * var(--u)); }
+.tok.boss .cb { width: calc(14 * var(--u)); z-index: 2; } /* название действия босса читается целиком */
 .tok.dead .cb { display: none; }
 .tc.spr { width: calc(9 * var(--u)); height: calc(15 * var(--u) * var(--ry, 1)); border: 0; border-radius: 0; background: none; box-shadow: none; display: block; overflow: visible; }
 .tc.spr .spi { position: absolute; left: 50%; bottom: 0; width: auto; transform: translateX(-50%) scale(var(--rx, 1), var(--ry, 1)); transform-origin: 50% 100%; opacity: 0; pointer-events: none; -webkit-user-drag: none; }
@@ -754,6 +755,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .me-form { display: none; position: absolute; inset: 0; }
 .me-form .game-ic { width: 100%; height: 100%; border-radius: 50%; }
 .me.mw .me-form, .wmsheet.walking .me-form { display: block; }
+@media (prefers-reduced-motion: no-preference) { .me.turn .me-form { animation: me-form .38s ease-out; } } @keyframes me-form { from { transform: scaleX(0); filter: brightness(2.2); } } /* смена облика — как у фигурки в бою (155) */
 .me-flight { position: absolute; right: -35%; bottom: -35%; width: 70%; height: 70%; } .me-flight .game-ic { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 1px #000; } /* в полёте (308) */
 #flightbody h3, #autobody h3 { margin: 4px 44px 4px 0; } #autosheet .qs-in { max-width: 420px; } #autobody .go { width: 100%; } #flightbody p { margin: 4px 0; } .flight-list { display: grid; gap: 6px; margin: 8px 0; }
 .flight-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 52px; padding: 4px 8px; font: inherit; text-align: left; }
@@ -769,7 +771,7 @@ dialog.az-mf-dialog.az-with-nav { inset: 0 0 var(--mobile-nav); }
 .auction-filter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; } .auction-filter select { width: 100%; min-width: 0; }
 .auction-filter label { display: flex; align-items: center; gap: 5px; min-height: 44px; color: var(--ui-gold); cursor: pointer; } .auction-filter input { flex: none; }
 .auction-list { grid-row: 3; display: grid; grid-auto-rows: max-content; align-content: start; gap: 5px; overflow-y: auto; overscroll-behavior: contain; padding: 3px; } .auction-list h3 { margin: 4px 0 0; font-size: 18px; } .auction-list .ui-items { display: block; }
-.auction-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 9px; align-items: center; width: 100%; min-height: 54px; padding: 3px 6px 3px 5px; font: inherit; text-align: left; box-sizing: border-box; } div.auction-row { padding-inline: 9px 10px; }
+.auction-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 9px; align-items: center; width: 100%; min-height: 54px; padding: 3px 6px 3px 5px; content-visibility: auto; contain-intrinsic-size: auto 54px; font: inherit; text-align: left; box-sizing: border-box; } div.auction-row { padding-inline: 9px 10px; }
 .auction-name b, .auction-name small { display: block; } .auction-name b { line-height: 1.15; overflow-wrap: anywhere; } .auction-name small { font-size: 12.5px; color: var(--muted); }
 .auction-name .g, .auction-info .g { color: #1eff00; } .auction-name .r, .auction-info .r, .auction-lvl.r { color: #ff6a5a; }
 .auction-price { display: grid; gap: 3px; justify-items: end; font-size: 13px; white-space: nowrap; }
@@ -879,6 +881,9 @@ body.navon #prep .pt { overflow: hidden; }
 .pt-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; }
 .pt-info .nm { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pt-info .ln { color: var(--muted); }
+.pt-poisons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
+.pt-poison { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 4px 6px; align-items: center; align-content: start; padding: 6px; }
+.pt-poison .az-spec-icon { width: 32px; height: 32px; } .pt-poison > span { display: contents; } .pt-poison select, .pt-poison small { grid-column: 1 / -1; width: 100%; min-width: 0; } .pt-poison select { text-overflow: ellipsis; }
 .pt-info .ln .it { white-space: nowrap; }
 .pt-info .ts { color: #e0a800; letter-spacing: 1px; }
 .pt-info .xpb { height: 4px; background: rgba(0,0,0,.18); border-radius: 2px; overflow: hidden; } .pt-info .xpb i { display: block; height: 100%; background: var(--gold); }

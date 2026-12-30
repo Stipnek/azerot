@@ -14,8 +14,8 @@ HERO = {'id': 'ult-1', 'name': 'Аэлин', 'race': 'human', 'cls': 'mage', 'le
         'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'party': ['me', 'g3', 'g1', 'rogue', 'g2'], 'specs': {'me': 'fire'},
         'tav': {'st': 0, 'coll': {'g1': mate('paladin', 'holy', 'Утер Светоносный', 4), 'g2': mate('hunter', 'mm', 'Хеминг Эрнестуэй', 4), 'g3': mate('warrior', 'prot', 'Торбин', 0)}}}
 SEED = "(h)=>{h.party.forEach(k=>{h.hxp[k]=Battle.xpAt(h.level)});localStorage.clear();localStorage.setItem('azeroth-arms-hero-v1',JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true,allQ:true,speed:1}))}"
-# one room; after five seconds the enemies turn on the rogue, who has one health left (Uther may not save him with Blessing of Protection: the scene needs a fallen one), and nobody else is in danger
-WATCH = """()=>{const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=['stock_hall'];return r};const w=window.__u={ev:[],st:null},o=Battle.step;
+# one room and always the same fight (with chance, in 2 of 400 the enemies died before the rogue fell and there was nobody to raise); after five seconds the enemies turn on the rogue, who has one health left (Uther may not save him with Blessing of Protection: the scene needs a fallen one), and nobody else is in danger
+WATCH = """()=>{const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=['stock_hall'];return r};const c=Battle.createBattle;Battle.createBattle=function(o){return c.call(this,o.preview?o:Object.assign({},o,{seed:7919}))};const w=window.__u={ev:[],st:null},o=Battle.step;
   Battle.step=function(s){if(s.test)return o.apply(this,arguments);w.st=s;const r=s.heroes.find(h=>h.cls==='rogue');s.heroes.find(h=>h.cls==='paladin').cd.bprot=99;
     if(s.sec>5&&!w.hit&&r.hp>0){r.hp=1;r.dodgeBase=0;s.enemies.forEach(e=>{e.threat=e.threat||{};e.threat[r.id]=1e6})}if(r.hp<=0)w.hit=1;
     const e=o.apply(this,arguments);e.forEach(x=>w.ev.push(x));return e}}"""

@@ -206,7 +206,7 @@
           at(s, function () { if (p.held) castBarDone(actor.id, p.applyAt); show(actor, actEv, p.evs); });
         });
       }
-      const c = actor.casting || actor.foe && actor.foe.cast || actor.running, castEnd = actor.casting && !evs.some(function (e) { return e.t === 'cast'; }) ? till + actor.casting.end * (actor.secRate || 1) : 0; /* каст, начатый раньше; его часы — от начала следующего хода */
+      const c = actor.casting || actor.foe && (actor.foe.cast || actor.foe.swap) || actor.running, castEnd = actor.casting && !evs.some(function (e) { return e.t === 'cast'; }) ? till + actor.casting.end * (actor.secRate || 1) : 0; /* каст, начатый раньше; его часы — от начала следующего хода */
       if (castEnd) put(t0, function () { const t = toks[actor.id]; if (t && t.bar && !t.bar.chan) t.bar.end = castEnd; }); /* удар задержал каст: полоса отходит назад, как в Classic */
       evs.forEach(function (e) { const u = e.tgt && B.byId(st, e.tgt); if (u && sim[u.id] !== undefined) move(sim, e, u); });
       units().forEach(function (u) { if (sim[u.id] === undefined) hp[u.id] = u.hp; else if (Math.abs(u.hp - sim[u.id]) > 0.01) fix[u.id] = u.hp - sim[u.id]; });

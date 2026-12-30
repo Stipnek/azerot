@@ -1,5 +1,5 @@
 """Food and water between the rooms of a dungeon (owner 2026-12-30: «в подземелье воду не могу вставить»): script-06/184, 186 and 220 on the combined build, isolated synthetic saves.
-The party eats and drinks from the hero's slots in real time, the hero's bag pays, water goes on into the next fight; the button is «Дальше»; food can be put into a slot right there.
+The party eats and drinks from the hero's slots at the rest only (owner 2026-12-30: «кнопка отдыха бесконечная, мы её нажимаем и тратится вода»), the hero's bag pays, «Авто» rests by itself and goes on, a touch stops it, scrolls go to the tank and the healer, water goes on into the next fight; the button is «Дальше»; food can be put into a slot right there.
 And two unique rings of Classic are never worn together (020). Frames: test-results/dungeon-meals."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -11,9 +11,9 @@ SEED = "(d)=>{const h=d.h;['me'].concat(h.party).forEach(k=>h.hxp[k]=Battle.xpAt
 # Every room is won at the first blow; its end leaves the party with a tenth of health and mana.
 OBS = """()=>{const B=Battle,make=B.createBattle,end=B.endRoom;window.__starts=[];B.createBattle=function(o){const s=make.call(this,Object.assign({seed:7},o));if(o.party.length===5&&!o.preview&&B.ENCOUNTERS[o.encounter].room){__starts.push(o.carry&&o.carry.map(c=>({hp:c.hp/c.maxHp,mana:c.maxMana?c.mana/c.maxMana:1,drink:c.drink})));s.enemies.forEach(e=>{e.hp=1})}return s};
 B.endRoom=function(run,st){const r=end.apply(this,arguments);if(run.carry)run.carry.forEach(c=>{c.hp=c.maxHp*.1;c.mana=c.maxMana*.1});return r}}"""
-RING, MILK, BREAD, POTION = 1156, 1179, 4541, 858
+RING, MILK, BREAD, POTION, STAMINA = 1156, 1179, 4541, 858, 1180
 def hero(**more):
-    return dict({'id': 'dm-1', 'name': 'Проверка', 'race': 'nelf', 'cls': 'druid', 'level': 18, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'warrior', 'priest', 'rogue', 'hunter'], 'specs': {'me': 'resto'}, 'items': {str(MILK): 20, str(BREAD): 20, str(POTION): 2, str(RING): 2},
+    return dict({'id': 'dm-1', 'name': 'Проверка', 'race': 'nelf', 'cls': 'druid', 'level': 18, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'warrior', 'priest', 'rogue', 'hunter'], 'specs': {'me': 'resto'}, 'items': {str(MILK): 20, str(BREAD): 20, str(POTION): 2, str(RING): 2, str(STAMINA): 1},
                  'slots': [POTION, MILK, 0, 0, 0, 0], 'starterMeals': 1, 'gear': {'finger1': RING, 'finger2': RING}, 'money': 500, 'q': {}, 'zone': 'westfall', 'at': 'deadm', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}, **more)
 
 with sync_playwright() as p:
@@ -26,13 +26,18 @@ with sync_playwright() as p:
     assert 'Уникальный' in tip.inner_text() and 'второе носить нельзя' in tip.inner_text() and tip.get_by_role('button', name='Надеть', exact=True).is_disabled(), tip.inner_text(); shot('ring')
     pg.locator('#bnav [data-tab="map"]').click(); pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby'); assert lobby.locator('[data-con-slot]').count() == 6; pg.wait_for_timeout(500); at = [x.bounding_box() for x in lobby.locator('[data-con-slot]').all()]; assert len({round(x['y']) for x in at}) == 1 and all(x['height'] >= 43.5 for x in at), at; shot('lobby'); lobby.locator('[data-dm-start]').click()
     res = pg.locator('#result:not([hidden])'); res.wait_for(timeout=60000); assert res.locator('#rnext').inner_text() == 'Дальше'
-    # only water is in the slots: those with mana drink, nobody eats
-    pg.locator('#runvitals .vit-buff').first.wait_for(); milk = saved()['items'][str(MILK)]; assert milk < 20 and saved()['items'][str(BREAD)] == 20, saved()['items']; assert saved()['gear'] == {'finger1': RING}, saved()['gear']
-    mana = lambda: int(pg.locator('#runvitals .vit-row').first.locator('.vit-mp').get_attribute('aria-label').split()[1]); was = mana(); pg.wait_for_timeout(4500); assert mana() > was, (was, mana()); shot('between')
-    # bread goes into a free slot on the spot, the wounded start at once
-    res.locator('[data-con-slot="2"]').click(); bag = pg.locator('#az-con-bag'); bag.locator('[data-con-item="%d"]' % BREAD).click(); bag.locator('[data-con-put]').click(); pg.wait_for_timeout(1500); assert saved()['items'][str(BREAD)] < 20; shot('bread')
-    res.locator('#rnext').click(); pg.wait_for_function('()=>__starts.length===2'); c = pg.evaluate('()=>__starts[1]'); assert max(x['hp'] for x in c) > .1 and any(x.get('drink') for x in c), c
+    # nobody drinks before the rest; at the rest only those with mana, nobody eats: only water is in the slots
+    full = lambda: pg.wait_for_function('()=>document.querySelector("#rrest").textContent==="Отдохнуть"', timeout=60000)
+    pg.wait_for_timeout(1500); assert not pg.locator('#runvitals .vit-buff').count() and saved()['items'][str(MILK)] == 20; assert saved()['gear'] == {'finger1': RING}, saved()['gear']; shot('between')
+    pg.locator('#rrest').click(); pg.locator('#runvitals .vit-buff').first.wait_for(); shot('rest'); full(); milk = saved()['items'][str(MILK)]; assert milk < 20 and saved()['items'][str(BREAD)] == 20, saved()['items']
+    # bread and a scroll go into free slots on the spot; the next rest uses the bread
+    def put(slot, item): res.locator('[data-con-slot="%d"]' % slot).click(); bag = pg.locator('#az-con-bag'); bag.locator('[data-con-item="%d"]' % item).click(); bag.locator('[data-con-put]').click(); pg.wait_for_timeout(300)
+    put(2, BREAD); put(3, STAMINA); assert saved()['items'][str(BREAD)] == 20; res.locator('#rnext').click(); pg.wait_for_function('()=>__starts.length===2'); c = pg.evaluate('()=>__starts[1]'); assert max(x['mana'] for x in c) > .9, c
+    res.locator('#rnext').wait_for(timeout=60000); assert [b['who'] for b in saved()['buffs']] == ['warrior'], saved()['buffs']; pg.locator('#rrest').click(); full(); assert saved()['items'][str(BREAD)] < 20; shot('bread')
+    # «Авто»: rests and goes on by itself; a touch stops it
+    pg.locator('#rauto').click(); pg.wait_for_function('()=>__starts.length>=4', timeout=90000); assert min(x['mana'] for x in pg.evaluate('()=>__starts[3]')) > .7, pg.evaluate('()=>__starts[3]')
+    pg.locator('#rauto').wait_for(timeout=60000); pg.locator('#rnextname').click(); assert pg.locator('#rauto').inner_text() == 'Авто'; n = pg.evaluate('()=>__starts.length'); pg.wait_for_timeout(4000); assert pg.evaluate('()=>__starts.length') == n, 'it stands'
     res.wait_for(timeout=60000); assert not errors, errors
     b.close()
 srv.shutdown()
-print('Dungeon meals passed: one row of slots, water and bread between the rooms, the drink goes on into the fight, «Дальше», one unique ring.')
+print('Dungeon meals passed: one row of slots, water and bread at the rest, «Авто», the scroll on the tank, «Дальше», one unique ring.')

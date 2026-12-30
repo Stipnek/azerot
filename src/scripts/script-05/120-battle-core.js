@@ -417,7 +417,7 @@
     log(st, u.name + (u.totem ? ' — тотем разбит' : ' погибает'), u.side === 'hero' ? 'bad' : 'good');
     totemsGone(st, u); /* тотемы гибнут с хозяином (165) */
     if (u.foe) foeDeath(st, u); /* события EventAI «смерть»: Снид из Крошилки, исступление Вожака Дробящего Хребта (165) */
-    if (u.side === 'hero') st.enemies.forEach(function (e) { delete e.threat[u.id]; });
+    if (u.side === 'hero') { u.falls = (u.falls || 0) + 1; st.enemies.forEach(function (e) { delete e.threat[u.id]; }); } /* falls — сколько раз погиб: износ вещей (src/core/durability.js) */
     heroCharmCheck(st); /* Господство над разумом кончается (165) */
   }
 

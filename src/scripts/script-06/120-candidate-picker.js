@@ -110,8 +110,7 @@
   function setAllLevels(l) { if (!S.hero) return; l = Math.max(1, Math.min(B.XPC.cap, l)); Object.keys(B.CLASSES).concat(Object.keys((S.hero.tav && S.hero.tav.coll) || {})).forEach(function (k) { S.hero.hxp[k] = B.xpAt(l); }); S.hero.hxp.me = B.xpAt(l); syncLevel(); save(); }
   $('lv-minus').addEventListener('click', function () { setAllLevels(S.level - 1); renderMore(); });
   $('lv-plus').addEventListener('click', function () { setAllLevels(S.level + 1); renderMore(); });
-  $('chk-auto').addEventListener('change', function () { S.auto = $('chk-auto').checked; save(); });
-  $('chk-test').addEventListener('change', function () { S.testClear = $('chk-test').checked; if (!S.testClear) { S.auto = false; clearTimeout(autoTimer); } save(); updateRunOpts(); });
+  $('chk-test').addEventListener('change', function () { S.testClear = $('chk-test').checked; save(); updateRunOpts(); });
   $('skipbtn').addEventListener('click', function () {
     if (battleParty().length > encOf(S.enc).size) { $('jmsg').textContent = B.DUNGEONS[S.enc.slice(8)].into + ' идёт до ' + encOf(S.enc).size + ' героев.'; return; }
     skipRun();

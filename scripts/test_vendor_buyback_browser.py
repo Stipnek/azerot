@@ -67,7 +67,7 @@ def run(browser, name, viewport, phone):
     pg.wait_for_function('!!window.Battle')
     items = {'5194': 1, '1819': 1, '1433': 3, '2589': 20, '728': 1, '723': 3, '1537': 1, '804': 1, **{i: 2 for i in JUNK}}
     pg.evaluate("""({key, items}) => { const h = {id: 'buyback', name: 'Проверка', race: 'human', cls: 'warrior', level: 19, xpCurve: 2, hxp: {me: Battle.xpAt(19)}, party: ['me'], specs: {me: 'arms'},
-        talentsV: 2, items, gear: {mainhand: 5194, chest: 1433}, money: 1000, q: {}, zone: 'elwynn', at: 'goldshire', intro: {elwynn: 1}, starterKit: 1, starterMeals: 1, onboarding: false, tav: {st: 3, coll: {}}};
+        talentsV: 2, items, gear: {mainhand: 5194, chest: 1433}, wear: {5194: 80}, money: 1000, q: {}, zone: 'elwynn', at: 'goldshire', intro: {elwynn: 1}, starterKit: 1, starterMeals: 1, onboarding: false, tav: {st: 3, coll: {}}};
         localStorage.setItem(key, JSON.stringify({chars: [h], cur: h.id, sound: false, compAll: false, hardcoreTold: true})); }""", {'key': KEY, 'items': items})
     pg.reload(wait_until='domcontentloaded')
 
@@ -154,6 +154,28 @@ def run(browser, name, viewport, phone):
     vendor(pg, 'buyback')
     expect(cells).to_have_count(0)
     expect(pg.locator('.az-mf-empty')).to_contain_text('Пусто')
+
+    # the anvil of 1.12: the broken weapon, its price, everything repaired at once (owner 2026-12-30)
+    before, anvil = hero(pg), pg.locator('.az-mf-repair')
+    assert before['wear'] == {'5194': 80} and before['money'] >= 900, before
+    top, status, first_cell = (pg.evaluate(BOX, s)[0] for s in ('.az-mf-repair', '.az-mf-status', '.az-mf-slot, .az-mf-empty'))
+    assert top[0] >= status[2] and top[2] <= 342 and top[3] <= 76 and top[1] >= 34, ('the anvil stands beside the message, above the cells', top, status, first_cell)
+    anvil.click()
+    expect(cells).to_have_count(1)
+    assert 'сломано' in slots.nth(0).get_attribute('aria-label') and 'red' in slots.nth(0).get_attribute('class').split()
+    slots.nth(0).click()
+    expect(tip).to_contain_text('Прочность: 0 / 80')
+    expect(tip.locator('.az-mf-btn')).to_contain_text('Починить за')
+    settle(pg)
+    pg.screenshot(path=str(OUT / f'{name}-repair.png'))
+    slots.nth(0).click()
+    all_things = pg.locator('[data-repair-all]')
+    expect(all_things).to_contain_text('Починить все вещи за')
+    assert all(b[5] and b[4] >= 43.5 for b in pg.evaluate(BOX, '[data-repair-all]')), pg.evaluate(BOX, '[data-repair-all]')
+    all_things.click()
+    expect(pg.locator('.az-mf-empty')).to_contain_text('Все вещи целы')
+    after = hero(pg)
+    assert after['money'] == before['money'] - 900 and not after.get('wear'), (before['money'], after['money'], after.get('wear'))
     assert not errors, errors
     pg.context.close()
     print('ok', name)
@@ -167,4 +189,4 @@ try:
         b.close()
 finally:
     server.shutdown()
-print('Merchant buyback browser check passed: bags of an old save, weapon comparison, all junk at once, twelve cells of buyback.')
+print('Merchant buyback browser check passed: bags of an old save, weapon comparison, all junk at once, twelve cells of buyback, repair.')

@@ -77,25 +77,32 @@
   function poisonPanel(k) {
     if (clsOf(k) !== 'rogue') return '';
     const R = B.rogueClassic, lv = hLevel(k), on = R.coat(lv, poisonsFor(k));
-    const row = function (hand, title) {
-      const opts = R.POISONS.map(function (t) { return { id: hand + ':' + t, name: B.SKILLS[t].name.replace(' яд', ''), icon: prepIcon(wowIcon(B.SKILLS[t])), open: lv >= R.level(t), from: R.level(t) }; });
-      return '<div class="az-spec-head"><p class="sect" style="margin:0">' + title + '</p>' + (lv >= R.level('instantpoison') ? '<button type="button" class="sp" data-cpoison="' + hand + ':none" data-pk="' + esc(k) + '" aria-pressed="' + !on[hand] + '">Без яда</button>' : '') + '</div>'
-        + prepCards(title, 'data-cpoison', k, opts, hand + ':' + on[hand]) + (on[hand] ? '<p class="hint">' + esc(R.poisonText({ level: lv, wt: {} }, on[hand])) + '.</p>' : '');
+    const cell = function (hand, title) {
+      const id = on[hand];
+      return '<label class="pt-poison ui-card">' + (id ? prepIcon(wowIcon(B.SKILLS[id])) : '<i class="az-spec-icon"></i>') + '<span><b>' + title + '</b><select data-cpoison="' + hand + '" data-pk="' + esc(k) + '" aria-label="Яд: ' + title.toLowerCase() + '"><option value="none">Без яда</option>'
+        + R.POISONS.map(function (t) { const open = lv >= R.level(t); return '<option value="' + t + '"' + (t === id ? ' selected' : '') + (open ? '' : ' disabled') + '>' + esc(B.SKILLS[t].name.replace(' яд', '')) + (open ? '' : ' — с ' + R.level(t) + ' ур.') + '</option>'; }).join('')
+        + '</select></span>' + (id ? '<small>' + esc(R.poisonText({ level: lv, wt: {} }, id)) + '.</small>' : '') + '</label>';
     };
-    return '<div class="az-spec az-spec-party" data-prep="poison">' + row('main', 'Яд: основная рука') + row('off', 'Яд: вторая рука') + '</div>';
+    return '<div class="az-spec az-spec-party" data-prep="poison"><p class="sect" style="margin:0">Яды</p><div class="pt-poisons">' + cell('off', 'Левая рука') + cell('main', 'Правая рука') + '</div></div>';
   }
   function prepPanels(k) { return petPanel(k) + sacPanel(k) + trapPanel(k) + sneakPanel(k) + poisonPanel(k) + classChoices(k) + slotPanel(k); } /* sneakPanel — 305, classChoices — 182, slotPanel — 184 */
-  function setPoison(k, v) { if (!S.hero) return; const x = v.split(':'); if (!S.hero.poisons) S.hero.poisons = {}; S.hero.poisons[k] = Object.assign({}, S.hero.poisons[k]); S.hero.poisons[k][x[0]] = x[1]; save(); }
+  function setPoison(k, hand, id) { if (!S.hero) return; if (!S.hero.poisons) S.hero.poisons = {}; S.hero.poisons[k] = Object.assign({}, S.hero.poisons[k]); S.hero.poisons[k][hand] = id; save(); }
   function setPet(k, v) { if (!S.hero) return; if (!S.hero.pets) S.hero.pets = {}; S.hero.pets[k] = v; save(); }
   function setSac(k, v) { if (!S.hero) return; if (!S.hero.sacrifices) S.hero.sacrifices = {}; if (v) S.hero.sacrifices[k] = true; else delete S.hero.sacrifices[k]; save(); }
   function setTrap(k, v) { if (!S.hero) return; if (!S.hero.traps) S.hero.traps = {}; S.hero.traps[k] = v; save(); }
+  /* Выбор в окне просмотра спутника (каталог) перерисовывает и это окно, не только «Состав». */
+  function prepInspect(el) { const card = el.closest('.pt-card'); if (card && card.id !== 'pt-card') azInspectFill(card, el.dataset.pk); return card; }
+  document.addEventListener('change', function (ev) {
+    const el = ev.target.closest('[data-cpoison]'); if (!el) return;
+    setPoison(el.dataset.pk, el.dataset.cpoison, el.value); const card = prepInspect(el); renderPrep();
+    const now = card && card.querySelector('[data-cpoison="' + el.dataset.cpoison + '"]'); if (now) now.focus({ preventScroll: true });
+  });
   document.addEventListener('click', function (ev) {
     const sk = ev.target.closest('[data-prep-skill]'); if (sk) { openPrepSkill(sk); return; }
-    const pb = ev.target.closest('[data-cpet], [data-ctrap], [data-csac], [data-cpoison], [data-csneak], [data-cprep]'); if (!pb || pb.disabled) return;
-    if (pb.dataset.cprep) pickPrep(pb.dataset.pk, pb.dataset.cprep, pb.dataset.v); else if (pb.dataset.cpoison) setPoison(pb.dataset.pk, pb.dataset.cpoison); else if (pb.dataset.csneak) setSneak(pb.dataset.csneak === 'on');
+    const pb = ev.target.closest('[data-cpet], [data-ctrap], [data-csac], [data-csneak], [data-cprep]'); if (!pb || pb.disabled) return;
+    if (pb.dataset.cprep) pickPrep(pb.dataset.pk, pb.dataset.cprep, pb.dataset.v); else if (pb.dataset.csneak) setSneak(pb.dataset.csneak === 'on');
     else if (pb.dataset.cpet) setPet(pb.dataset.pk, pb.dataset.cpet); else if (pb.dataset.csac) setSac(pb.dataset.pk, pb.dataset.csac === 'sacrifice'); else setTrap(pb.dataset.pk, pb.dataset.ctrap);
-    /* Выбор в окне просмотра спутника (каталог) перерисовывает и это окно, не только «Состав». */
-    const card = pb.closest('.pt-card'); if (card && card.id !== 'pt-card') azInspectFill(card, pb.dataset.pk);
+    prepInspect(pb);
     if (pb.dataset.cprep === 'gear') { gearRoleRender(); $('gear-role').querySelector('[data-v="' + pb.dataset.v + '"]').focus({ preventScroll: true }); return; }
     renderPrep();
   });
@@ -115,7 +122,7 @@
   function compFilter() { if (!S.hero) return; const ok = rosterKeys(); S.party = ['me'].concat(S.party.filter(function (k, i, a) { return k !== 'me' && ok.indexOf(k) !== -1 && a.indexOf(k) === i; })).slice(0, LIMIT); }
   function renderRoom() {
     showFightGoals(questFightGoals(st));
-    $('room').textContent = run ? 'Комната ' + (run.idx + 1) + ' из ' + run.rooms.length + ': ' + B.ENCOUNTERS[B.roomKey(run)].name + ' · отдыхов: ' + run.rests : '';
+    $('room').textContent = run ? 'Комната ' + (run.idx + 1) + ' из ' + run.rooms.length + ': ' + B.ENCOUNTERS[B.roomKey(run)].name : '';
   }
   const dungeonRoomReceipts = new WeakMap();
   /* LOOT-03: добыча боссов Classic (бросок — B.endRoom) падает в сумку без фильтра по классу, как в Classic. */

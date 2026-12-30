@@ -64,6 +64,7 @@
   function killXp(enc) { return !!enc && !enc.explore && !!(enc.kills || enc.room); }
   const REST = __AZEROT_CORE_REST__; /* src/core/rest.js: отдых в таверне */
   const HEARTH = __AZEROT_CORE_HEARTH__; /* src/core/hearth.js: камень возвращения */
+  const DURABILITY = __AZEROT_CORE_DURABILITY__(__AZEROT_DATA_DURABILITY__); /* src/core/durability.js: прочность вещей и цена ремонта */
   const SPIRIT = __AZEROT_CORE_SPIRIT__(__AZEROT_DATA_GRAVEYARDS__); /* src/core/spirit.js: дух бежит от кладбища к телу */
   const DUNGEON_RUN = __AZEROT_CORE_DUNGEON_RUN__; /* src/core/dungeon-run.js: поход после гибели отряда */
   /* кто сколько получил за квест: мейн 100%, компаньон в бою 125% (пока ниже мейна), остальной ростер 100% */

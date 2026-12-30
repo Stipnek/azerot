@@ -1,17 +1,17 @@
   /* Всё, чем одно подземелье отличается от другого, — здесь, код общий. at — место входа (PLACES);
      into — «куда» для фразы об отряде; detours — кнопка и имя необязательной комнаты перед последним боссом. */
   const DUNGEONS = {
-    deadmines: { name: 'Мёртвые копи', place: 'Западный край', type: 'dungeon', size: 5, level: 19, minLevel: 10, elite: true, rests: 1, xpNote: true, /* владелец, 27 ноября: пока один отдых за заход (отдых обновляет «Ни шагу назад») */
+    deadmines: { name: 'Мёртвые копи', place: 'Западный край', type: 'dungeon', size: 5, level: 19, minLevel: 10, elite: true, xpNote: true,
       rooms: ['dm_mine', 'dm_rhahk', 'dm_sneed', 'dm_mast', 'dm_gilnid', 'dm_tunnel', 'dm_deck', 'dm_smite', 'dm_green', 'vancleef'], optional: ['dm_johnson', 'dm_cookie'], rare: { dm_johnson: 20 }, /* Джонсон стоит в 20% походов (pool_creature VMaNGOS) */
       at: 'deadm', into: 'В Мёртвые копи',
       detours: { dm_johnson: { button: 'Напасть на Джонсона перед ван Клифом', name: 'Шахтер Джонсон' }, dm_cookie: { button: 'Зайти к Пирожку перед ван Клифом', name: 'Пирожок' } },
-      text: 'Десять комнат, шесть боссов, ХП и мана переносятся, отдохнуть можно один раз, с магом — два' },
+      text: 'Десять комнат, шесть боссов, ХП и мана переносятся, между боями отряд отдыхает со своей едой и водой' },
     /* rare — шанс необязательной комнаты в процентах за поход: Бругал стоит в Classic с шансом 20% (pool_creature VMaNGOS). minLevel — вход Classic (areatrigger_teleport). */
-    stockade: { name: 'Тюрьма Штормграда', place: 'Штормград', type: 'dungeon', size: 5, level: 25, minLevel: 15, elite: true, rests: 1, xpNote: true, at: 'ew_stockade', /* дверь Тюрьмы на карте Элвинна — areatrigger_teleport 503 VMaNGOS (19,9; 35,6), ниже — чтобы не лечь на значок полигона */
+    stockade: { name: 'Тюрьма Штормграда', place: 'Штормград', type: 'dungeon', size: 5, level: 25, minLevel: 15, elite: true, xpNote: true, at: 'ew_stockade', /* дверь Тюрьмы на карте Элвинна — areatrigger_teleport 503 VMaNGOS (19,9; 35,6), ниже — чтобы не лечь на значок полигона */
       rooms: ['stock_hall', 'stock_targorr', 'stock_north', 'stock_ward', 'stock_south', 'stock_kam', 'stock_passage', 'stock_hamhock', 'stock_cells', 'stock_thredd'], optional: ['stock_bruegal'], rare: { stock_bruegal: 20 },
       into: 'В Тюрьму Штормграда',
       detours: { stock_bruegal: { button: 'Напасть на Бругала перед Треддом', name: 'Бругал Железный Кулак' } },
-      text: 'Десять комнат, пять боссов, ХП и мана переносятся, отдохнуть можно один раз, с магом — два' },
+      text: 'Десять комнат, пять боссов, ХП и мана переносятся, между боями отряд отдыхает со своей едой и водой' },
   };
   /* LOOT-03 (владелец 2026-12-22): добыча боссов — таблицы Classic 1.12 (VMaNGOS), scripts/build_dungeon_loot.py: комната → боссы → деньги и таблица. */
   const DUNGEON_LOOT = __AZEROT_DATA_DUNGEON_LOOT__;
@@ -56,21 +56,11 @@
     return out;
   }
 
-  const RECOVERY = { hp: 0.4, mana: 0.8 };
-  const RESTAT = { hp: 0.6, mana: 0.5 };
   function dungeonXp(level, key) { return DUNGEONS[key].rooms.reduce(function (a, r) { return a + xpFor(level, ENCOUNTERS[r]); }, 0); }
-  /* Вода мага (владелец 2026-12-08): маг, умеющий Сотворение воды, даёт отряду ещё один отдых за заход; второй маг ничего не добавляет. */
-  function hasWaterMage(party) {
-    const from = MAGE_TRAINER.find(function (r) { return r[0] === 'conjurewater'; })[1];
-    return party.some(function (p) { return p.cls === 'mage' && p.level >= from; });
-  }
-  /* Второй отдых — с магом. Без мага, как и с ним, отряд ест и пьёт между боями из ячеек героя (script-06, 186; владелец 2026-12-30), а не отдельным «отдыхом с едой». */
-  function dungeonRests(dk, party) { return DUNGEONS[dk].rests + (hasWaterMage(party) ? 1 : 0); }
-  /* Помощь отряду между комнатами (владелец 2026-12-08, 2026-12-23): жрец и паладин воскрешают павших, жрец, друид и паладин лечат живых до 100%.
-     Порядок: живые уже восстановились (RECOVERY); затем воскрешения за ману — ранг Classic по уровню (redemption, resurrection в classic-spells.json),
-     павший встаёт с его здоровьем и маной и отдыхает со всеми (RECOVERY); первыми поднимают тех, кто сам воскрешает (жреца раньше паладина), воскрешает тот, чей ранг даёт больше
-     здоровья; последним — лечение. Кого не воскресили, тот добегает сам, как дух от кладбища, к
-     самому бою: половина здоровья и маны (RETURN), вылечить его не успевают (владелец 2026-12-23: встают все, но с жрецом или паладином лучше). carry меняется на месте; возвращает, кто что сделал. */
+  /* Помощь отряду между комнатами и после боя в мире (владелец 2026-12-08, 2026-12-23): жрец и паладин воскрешают павших за ману — ранг Classic по уровню
+     (redemption, resurrection в classic-spells.json); первыми поднимают тех, кто сам воскрешает (жреца раньше паладина), воскрешает тот, чей ранг даёт больше
+     здоровья. Кого не воскресили, тот добегает сам, как дух от кладбища: половина здоровья и маны (RETURN); поднятый — с половиной и числами ранга сверх неё
+     (встают все, но с жрецом или паладином лучше). Живых это не лечит и маны не даёт: лечение и еда — ниже. carry меняется на месте; возвращает, кто что сделал. */
   const AID_HEALERS = Object.freeze(['priest', 'druid', 'paladin']);
   const RECOVERY_WORLD = __AZEROT_CORE_RECOVERY__(CLASSIC, __AZEROT_DATA_RECOVERY__); /* src/core/recovery.js: здоровье и мана вне боя */
   const RETURN = Object.freeze({ hp: 0.5, mana: 0.5 });
@@ -83,7 +73,7 @@
     const cost = h.cls === 'priest' ? priestManaCost(h, s) : h.cls === 'paladin' ? paladinManaCost(h, s) : druidManaCost(h, s);
     return { skill: s, sec: castSeconds(h, s), cost: cost, amount: Math.round(h.spellBook[s].h.ref * CLASSIC_SPELL_PARTS[s].h * mul) };
   }
-  function partyAid(heroes, carry, rooms) {
+  function partyAid(heroes, carry) {
     const did = [], up = function (i) { return carry[i].hp > 0; }, order = ['priest', 'paladin'];
     const rezOf = function (h) {
       const d = CLASSIC_SPELLS[RESURRECT[h.cls]], r = d && CLASSIC.spellRank(d.ranks, h.level);
@@ -99,53 +89,47 @@
       if (by === undefined) return;
       const c = carry[i], r = rez[by];
       carry[by].mana -= r.cost;
-      c.hp = Math.min(c.maxHp, r.hp + c.maxHp * RECOVERY.hp); c.mana = c.maxMana ? Math.min(c.maxMana, r.mana * heroes[i].manaUnit + c.maxMana * RECOVERY.mana) : 0;
+      c.hp = Math.min(c.maxHp, r.hp + c.maxHp * RETURN.hp); c.mana = c.maxMana ? Math.min(c.maxMana, r.mana * heroes[i].manaUnit + c.maxMana * RETURN.mana) : 0;
       did.push({ act: 'raise', spell: r.name, by: by, target: i });
     });
-    const healer = all.filter(function (i) { return up(i) && AID_HEALERS.indexOf(heroes[i].cls) !== -1; }).sort(function (a, b) { return (heroes[b].role === 'heal') - (heroes[a].role === 'heal') || AID_HEALERS.indexOf(heroes[a].cls) - AID_HEALERS.indexOf(heroes[b].cls); })[0];
-    /* Лечат только между комнатами (rooms): вне подземелья лекарь читает заклинания за ману (mendSpell, 186; владелец 2026-12-28). */
-    if (rooms && healer !== undefined && carry.some(function (c) { return c.hp > 0 && c.hp < c.maxHp; })) {
-      carry.forEach(function (c) { if (c.hp > 0) c.hp = c.maxHp; });
-      did.push({ act: 'heal', by: healer });
-    }
     carry.forEach(function (c, i) { if (c.hp > 0) return; c.hp = c.maxHp * RETURN.hp; c.mana = (c.maxMana || 0) * RETURN.mana; did.push({ act: 'return', target: i }); });
     return did;
   }
   /* Необязательные комнаты этого похода: обычная есть всегда, редкая (rare) — со своим шансом. Свой счёт случайных чисел: добычу и бои он не сдвигает. */
   function rareRooms(D, seed) { const rnd = makeRng(seed); return (D.optional || []).filter(function (k) { return !D.rare || D.rare[k] === undefined || rnd() * 100 < D.rare[k]; }); }
   function newRun(dk, party, main, level, seed) {
-    const D = DUNGEONS[dk], rests = dungeonRests(dk, party);
-    return { dk: dk, D: D, party: party, main: main, level: level, rooms: D.rooms.slice(), idx: 0, rests: rests, restsMax: rests, found: rareRooms(D, (seed || 1) + 17), carry: null, aid: [], state: 'room', loot: [], xp: 0, kills: 0, seed: seed || 1, rnd: makeRng((seed || 1) + 99), usedRest: 0, wipes: 0, left: {} /* комната → кто в ней остался, когда отряд погиб */ };
+    const D = DUNGEONS[dk];
+    return { dk: dk, D: D, party: party, main: main, level: level, rooms: D.rooms.slice(), idx: 0, found: rareRooms(D, (seed || 1) + 17), carry: null, aid: [], falls: [], state: 'room', loot: [], xp: 0, kills: 0, seed: seed || 1, rnd: makeRng((seed || 1) + 99), usedRest: 0, wipes: 0, left: {} /* комната → кто в ней остался, когда отряд погиб */ };
   }
   function roomKey(run) { return run.rooms[run.idx]; }
   function startRoom(run, seed) {
     return createBattle({ party: run.party, main: run.main, encounter: roomKey(run), level: run.level, seed: seed || ((run.seed + run.idx * 7919 + run.wipes * 104729) >>> 0), carry: run.carry, enemies: run.left[roomKey(run)] });
   }
-  /* Потраченное раз за заход: переживает и комнату, и гибель отряда; обновляет отдых. */
+  /* Потраченное раз за заход: переживает и комнату, и гибель отряда, и отдых. */
   function usedOf(h) { return { lastStandUsed: !!h.lastStandUsed, soulstoneUsed: !!h.soulstoneUsed, felDomUsed: !!h.felDomUsed, iceBlockUsed: !!h.iceBlockUsed, evocUsed: !!h.evocUsed, longUsed: longUsedOf(h) }; }
   function endRoom(run, st) {
     const key = roomKey(run);
     let drop = null;
+    st.heroes.forEach(function (h, i) { run.falls[i] = (run.falls[i] || 0) + (h.falls || 0); });
     if (st.result === 'win') {
       run.kills++;
       run.xp += xpFor(run.level, ENCOUNTERS[key]);
       drop = rollRoomLoot(key, run.rnd);
       drop.items.forEach(function (d) { run.loot.push({ room: key, itemId: d[0], count: d[1], suffix: d[2] }); });
-      const rc = RECOVERY;
       st.heroes.forEach(function (h) { const ls = (h.effects || []).find(function (f) { return f.kind === 'laststand'; }); if (ls) { lastStandOff(h, ls); h.effects = h.effects.filter(function (f) { return f !== ls; }); } }); /* Последний рубеж спадает до следующей комнаты */
       run.carry = st.heroes.map(function (h) {
         const alive = h.hp > 0;
-        return Object.assign(usedOf(h), { hp: alive ? Math.min(h.maxHp, h.hp + h.maxHp * rc.hp) : 0, maxHp: h.maxHp, unit: h.manaUnit, mana: !alive ? h.mana : h.maxMana ? Math.min(h.maxMana, h.mana + h.maxMana * rc.mana) : 0, maxMana: h.maxMana, sacrificed: !!warlockSacrificeOf(h) });
+        return Object.assign(usedOf(h), { hp: alive ? h.hp : 0, maxHp: h.maxHp, unit: h.manaUnit, mana: h.maxMana ? h.mana : 0, maxMana: h.maxMana, sacrificed: !!warlockSacrificeOf(h) });
       });
-      run.aid = run.idx + 1 < run.rooms.length ? partyAid(st.heroes, run.carry, true) : [];
-      run.idx++;
+      run.aid = run.idx + 1 < run.rooms.length ? partyAid(st.heroes, run.carry) : [];
+      run.idx++; run.rested = false;
       run.state = run.idx >= run.rooms.length ? 'cleared' : 'between';
     } else {
       /* Отряд погиб (core/dungeon-run.js): убитые враги мертвы, встают все с половиной здоровья и маны (RETURN). */
       const up = DUNGEON_RUN.left(st); if (up.length) run.left[key] = up;
       run.wipes++;
       run.carry = st.heroes.map(function (h) { return Object.assign(usedOf(h), { hp: Math.max(0, h.hp), maxHp: h.maxHp, unit: h.manaUnit, mana: h.mana, maxMana: h.maxMana, sacrificed: false }); });
-      run.aid = partyAid(st.heroes, run.carry, true);
+      run.aid = partyAid(st.heroes, run.carry);
       run.state = 'wipe';
     }
     return drop; /* добыча победы: { items, money }; поражение — null */
@@ -157,18 +141,58 @@
     const mana = c.filter(function (x) { return x.maxMana > 0; }).map(function (x) { return x.mana / x.maxMana; });
     return { avgHp: avgHp, dead: c.filter(function (x) { return x.hp <= 0; }).length, minMana: mana.length ? Math.min.apply(null, mana) : null };
   }
-  function restRun(run) {
-    if (run.rests <= 0 || !run.carry) return false;
-    run.rests--; run.usedRest++;
-    run.carry = run.carry.map(function (x) { return { hp: x.maxHp, maxHp: x.maxHp, unit: x.unit, mana: x.maxMana, maxMana: x.maxMana, lastStandUsed: false, soulstoneUsed: false, felDomUsed: false, iceBlockUsed: false, evocUsed: false, sacrificed: !!x.sacrificed }; }); /* отдых обновляет «Ни шагу назад» (владелец, 27 ноября), камень души и Господство Скверны (то же правило, Э7); бафф жертвы держится весь заход */
-    return true;
+  /* Отдых между комнатами, как в Classic (владелец 2026-12-30: «зачем вообще ставить воду и отдых, если и так всё восстанавливается», «кнопка отдыха бесконечная,
+     мы её нажимаем и тратится вода»): после боя у отряда то, что осталось. Лекари лечат за ману и дух капает сами, а едят и пьют только на отдыхе — каждый своё, до
+     полного: берут следующую штуку, когда не хватает REST_PART; остаток добирает дух, пока отряд сидит. Долгие перезарядки отдых не обновляет.
+     pantry(m, kind) и eat(id) — как в RECOVERY_WORLD.pass; без pantry (замеры, пропуск забега) вода и еда — ранги мага, числа которых равны товару торговца. */
+  const REST_PART = 0.1, AUTO_REST = 0.8;
+  function restUnit(h) {
+    const spi = h.classic.stats.spi, g = h.classic.gear || {}, per = CLASSIC.TICK_SECONDS / 5, gear = (g.manaPer5 || 0) * per, rest = CLASSIC.spiritManaPerTick(h.cls, spi) + gear; /* g — «за 5 с» от вещей */
+    return { level: h.level, mend: mendSpell(h), hpTick: CLASSIC.spiritHealthPerTick(h.cls, spi) + (g.healthPer5 || 0) * per, manaGear: gear, manaRest: rest, manaTick: rest };
   }
+  function restReady(run) {
+    if (run.restOf === run.carry) return;
+    const heroes = createBattle({ party: run.party, main: run.main, encounter: 'test', level: run.level, seed: 1, preview: true }).heroes;
+    run.carry.forEach(function (c, i) { Object.assign(c, restUnit(heroes[i]), { key: run.party[i].key || 'p' + i, meal: {} }); });
+    run.restOf = run.carry; run.restClock = { at: 0, now: 0, casts: {}, free: {}, spent: {} };
+  }
+  function restStock(m, kind) { const f = RECOVERY_WORLD.conjured(CLASSIC.MAX_LEVEL, kind, m.level); return f && { id: 'mage', amount: f.amount, secs: f.secs, level: f.level, count: 1 }; }
+  function restLeast(m, kind) { return kind === 'health' ? m.maxHp * REST_PART : m.maxMana * REST_PART / (m.unit || 1); }
+  /* Прошло seconds секунд: pantry — отряд отдыхает, null — просто стоит. */
+  function restStep(run, seconds, pantry, eat) {
+    restReady(run); const who = run.carry, clock = run.restClock; clock.now += seconds * 1000;
+    RECOVERY_WORLD.mend(who, clock, clock.now, 0, function (s) {
+      return RECOVERY_WORLD.pass(who, s, function (m, kind) {
+        if (!pantry || kind === 'health' && RECOVERY_WORLD.mending(who, clock)) return null; /* пока лекарь может лечить, еду не тратят */
+        const f = pantry(m, kind); return f && Object.assign({}, f, { least: restLeast(m, kind) });
+      }, eat || function () {});
+    });
+  }
+  /* Даст ли отдых ещё что-нибудь: кто-то ест, лечит, может взять еду или воду либо добирает последнее духом. */
+  function restMore(run, pantry) {
+    restReady(run); const who = run.carry;
+    return RECOVERY_WORLD.mending(who, run.restClock) || who.some(function (m) {
+      return RECOVERY_WORLD.KINDS.some(function (kind) {
+        const n = RECOVERY_WORLD.lack(m, kind); if (n <= 0) return false; if (m.meal[kind]) return true;
+        if (n < restLeast(m, kind)) return (kind === 'health' ? m.hpTick : m.manaTick) > 0;
+        const f = pantry(m, kind); return !!f && f.count > 0 && f.level <= m.level;
+      });
+    });
+  }
+  function restStart(run) { run.usedRest++; run.rested = true; }
+  /* Весь отдых сразу; возвращает, сколько секунд отряд просидел. */
+  function restRun(run, pantry, eat) {
+    const from = pantry || restStock; if (!run.carry) return 0;
+    run.rested = true; if (!restMore(run, from)) return 0; /* взять нечего — авто не спрашивает второй раз */
+    let secs = 0; restStart(run); restStep(run, 0, from, eat);
+    while (restMore(run, from) && secs < 3600) { restStep(run, CLASSIC.TICK_SECONDS, from, eat); secs += CLASSIC.TICK_SECONDS; }
+    return secs;
+  }
+  /* Авто: отдыхать, когда хоть кому-то не хватает; один раз между комнатами. */
+  function restNeed(run) { return run.carry.some(function (m) { return m.hp < m.maxHp * AUTO_REST || m.maxMana > 0 && m.mana < m.maxMana * AUTO_REST; }); }
   function autoDecide(run) {
-    const s = runStatus(run);
-    const weak = s.avgHp < RESTAT.hp || s.dead > 0 || (s.minMana !== null && s.minMana < RESTAT.mana);
-    if (!weak) return 'next';
-    if (run.rests > 0) return 'rest';
-    return (s.avgHp < 0.35 || s.dead >= 2) ? 'exit' : 'next';
+    if (restNeed(run) && !run.rested) return 'rest';
+    const s = runStatus(run); return s.avgHp < 0.35 || s.dead >= 2 ? 'exit' : 'next';
   }
   /* retries — сколько раз отряд возвращается после гибели (для замеров; пропуск забега не возвращается). */
   function simulateRun(run, retries) {

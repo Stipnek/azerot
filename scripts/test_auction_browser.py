@@ -73,9 +73,15 @@ def service(pg):
     return pg.locator('#az-services-menu .az-svc-action', has_text='Аукцион')
 
 
+def ready(pg):
+    """The arrows of the list are counted between frames, after the window is drawn."""
+    pg.wait_for_selector('#auction .auction-list[aria-busy="false"]')
+
+
 def open_auction(pg):
     service(pg).click()
     pg.wait_for_selector('#auction[open] .auction-row, #auction[open] .auction-empty')
+    ready(pg)
 
 
 def tab(pg, key):
@@ -92,6 +98,7 @@ def flt(pg, key):
 
 def fits(pg, name):
     """Everything to touch is as large as a finger needs, inside the window, and no text is cut."""
+    pg.add_style_tag(content='.auction-row { content-visibility: visible !important; }')  # rows out of sight are not laid out until scrolled to: measure all of them
     bad = settle(pg).evaluate("""() => { const d = document.querySelector('#auction'), w = d.getBoundingClientRect(), list = d.querySelector('.auction-list'), out = [];
       if (w.left < 0 || w.right > innerWidth || w.top < 0 || w.bottom > innerHeight) out.push(['window', w.left, w.top, w.right, w.bottom]);
       if (d.querySelector('.ui-title').getBoundingClientRect().top < 0 || d.querySelector('.ui-close').getBoundingClientRect().right > innerWidth) out.push(['title or cross']);
@@ -112,7 +119,7 @@ def screens(browser):
         pg = enter(browser, {'width': w, 'height': h}, items=bag, gear={'mainhand': 3192})
         open_auction(pg)
         rows = pg.locator('.auction-row')
-        assert 70 <= rows.count() <= 80, rows.count()
+        assert 148 <= rows.count() <= 156, rows.count()
         assert pg.evaluate("() => [...document.querySelectorAll('.auction-row')].every(r => !r.querySelector('.auction-lvl.r') || r.querySelector('.ui-slot').classList.contains('red'))"), 'what the hero cannot use is red'
         fits(pg, name)
         pg.wait_for_timeout(150)
@@ -230,7 +237,7 @@ def trade(browser):
     assert (hero(pg)['items']['858'], hero(pg)['money'], hero(pg).get('mail')) == (h['items']['858'], h['money'], None)
     open_auction(pg)
     flt(pg, 'wear').uncheck()
-    assert 70 <= pg.locator('.auction-row').count() <= 80
+    assert 148 <= pg.locator('.auction-row').count() <= 156
     assert not pg.errors, pg.errors
     pg.context.close()
     print('ok trade')
@@ -294,9 +301,11 @@ def filters(browser):
     labels = lambda: pg.evaluate("() => [...document.querySelectorAll('.auction-row')].map(r => ({ label: r.getAttribute('aria-label'), up: !!r.querySelector('.ui-cmp.up'), early: !!r.querySelector('.auction-lvl.r') }))")
     assert not flt(pg, 'wear').is_checked()
     flt(pg, 'wear').check()
+    ready(pg)
     can = labels()
     assert can and not any(r['early'] for r in can), can
     flt(pg, 'better').check()
+    ready(pg)
     assert labels() == [r for r in can if r['up']]
     flt(pg, 'better').uncheck()
     flt(pg, 'wear').uncheck()
@@ -367,7 +376,7 @@ def broken(browser):
         assert h['money'] == 28640 and h['items'] == {'1455': 1}, (auction, h['money'], h['items'])
         open_auction(pg)
         flt(pg, 'wear').uncheck()
-        assert 70 <= pg.locator('.auction-row').count() <= 80, auction
+        assert 148 <= pg.locator('.auction-row').count() <= 156, auction
         assert not pg.errors, (auction, pg.errors)
         pg.context.close()
     # nothing can be saved: the window says so and takes no second action
@@ -393,6 +402,7 @@ def speed(browser):
         cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
         times = {}
         for step, node in (('open', button), ('wear', flt(pg, 'wear')), ('better', flt(pg, 'better'))):
+            ready(pg) if step != 'open' else None
             times[step] = node.evaluate("async e => { const start = performance.now(); e.click(); await new Promise(r => requestAnimationFrame(() => setTimeout(r))); return Math.round(performance.now() - start); }")
         cdp.send('Emulation.setCPUThrottlingRate', {'rate': 1})
         print('speed ×4', cls, level, times)

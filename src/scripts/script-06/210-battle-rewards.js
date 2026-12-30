@@ -160,12 +160,18 @@
     if (own) questPickSet(keys); else { S.party = keys; if (fix.out) azLeft(fix.out); save(); }
     return (own ? 'На это задание пойдут: ' : 'Теперь в отряде: ') + fightersText(battleParty()) + '.';
   }
+  /* Гибели героя в этом бою изнашивают надетое один раз: в итогах или когда ушли посреди боя (220). */
+  function battleWear(state) {
+    const me = state && !state.test && S.hero && state.heroes.find(function (h) { return h.pkey === 'me'; }), falls = me && me.falls || 0; if (!falls) return '';
+    me.falls = 0; const text = gearFall(S.hero, falls); if (text) save(); return text;
+  }
   function finish() {
     clearTimeout(timer);
     barFinish(); renderPull();
     if (st.test) { finishTest(); return; }
     endBuffs(st); /* гибель героя снимает свитки и еду (184) */
     const win = st.result === 'win', xpBefore = S.hero && S.hero.hxp.me || 0;
+    const worn = battleWear(st);
     const dungeonRoom = run ? settleDungeonRoom(st) : null;
     if (!run || run.state !== 'between') vitalsAfterBattle(st); /* здоровье и мана остаются (186) */
     if (typeof settleFightCharges === 'function' && settleFightCharges(st)) { try { save(); } catch (_) {} }
@@ -188,7 +194,7 @@
     resultShow(win ? 'Победа' : 'Поражение',
       '<p>' + [fight ? esc(fight.name) : '', all < 2 ? '' : aliveN === all ? 'все живы' : aliveN ? 'выжили ' + aliveN + ' из ' + all : 'никто не выжил', 'бой ' + secTxt(Math.round(st.sec || 0))].filter(Boolean).join(' · ') + '</p>' +
       (gain ? '<div class="res-gain">' + gain + '</div>' : '') + (run && run.state === 'between' ? '' : vitalsHtml('after') + mendPlace()) +
-      givenHtml(st) + [ambTxt, tip && tip.text, qDone ? 'Задание выполнено' : '', dungeonQuestText(st), dropTxt].filter(Boolean).map(function (x) { return '<p class="hint">' + esc(x) + '</p>'; }).join('') + (tip && tip.fix ? '<div class="row res-fix"><button type="button" class="btn" id="teamfix">' + esc(tip.fix.text) + '</button></div>' : '') +
+      givenHtml(st) + [ambTxt, worn, tip && tip.text, qDone ? 'Задание выполнено' : '', dungeonQuestText(st), dropTxt].filter(Boolean).map(function (x) { return '<p class="hint">' + esc(x) + '</p>'; }).join('') + (tip && tip.fix ? '<div class="row res-fix"><button type="button" class="btn" id="teamfix">' + esc(tip.fix.text) + '</button></div>' : '') +
       lootBoxHtml([dmReceipt(st), worldDrop]) + bdDeathsHtml() +
       '<div class="res-more"><button type="button" class="btn" data-fight-more="stats">Статистика</button><button type="button" class="btn" data-fight-more="log">Журнал боя</button></div>' + tail[0], tail[1]);
     if (tip && tip.fix) $('teamfix').onclick = function () { const p = document.createElement('p'); p.className = 'hint'; p.setAttribute('role', 'status'); p.innerHTML = teamFixDo(tip.fix); this.parentElement.replaceWith(p); };

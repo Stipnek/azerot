@@ -144,7 +144,7 @@ ok('Ice Block: below 20% health under blows — 10 s invulnerable, once a fight;
   const r2 = B.createBattle({ party: run.party, main: run.main, encounter: B.roomKey(run), level: 30, seed: 1, carry: [{ hp: 100, maxHp: 1e9, mana: 10, maxMana: 100, iceBlockUsed: true, evocUsed: true }] });
   assert.equal(r2.heroes[0].iceBlockUsed, true); assert.equal(r2.heroes[0].evocUsed, true);
   run.carry = [{ hp: 10, maxHp: 100, mana: 0, maxMana: 100, iceBlockUsed: true, evocUsed: true }]; B.restRun(run);
-  assert.equal(run.carry[0].iceBlockUsed, false); assert.equal(run.carry[0].evocUsed, false);
+  assert.equal(run.carry[0].iceBlockUsed, true); assert.equal(run.carry[0].evocUsed, true, 'a rest does not renew them'); assert.equal(run.carry[0].mana, 100, 'he drank');
 });
 
 ok('Evocation: below 20% mana, nobody in melee — an 8 s channel at 1500% spirit regeneration, once a fight', () => {

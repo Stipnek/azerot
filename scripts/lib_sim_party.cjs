@@ -1,7 +1,7 @@
 'use strict';
 // The party of the balance simulators, one for all of them: built as the game builds it (partyArg, src/scripts/script-06/180-battle-start.js).
 // The main hero wears a set of its level with its weapons and the type of the weapon in hand; below 10 the training kit, from 10 the talent
-// line of the companions. A companion always has an `outfit` (its rarity, 0 - common): without it the engine takes a naked fighter without a weapon.
+// line of the companions. A companion always has an `outfit` (its rarity; green when not said: nobody plays with a grey party, owner 2026-12-30): without it the engine takes a naked fighter without a weapon.
 // Usage: const P = require('./lib_sim_party.cjs')(B); P.hero(cls, spec, level, gear) and P.companion(cls, spec, level, rarity), gear - a set of lib_reference_gear (what quests and vendors gave) or P.green (the full green set of the level).
 module.exports = function simParty(B) {
   const S10 = B.specTalents.CONFIG.specLevel, RACE = { druid: 'nelf', hunter: 'dwarf' }, PET = { hunter: 'wolf', warlock: 'imp' };
@@ -22,7 +22,7 @@ module.exports = function simParty(B) {
   // The set of another specialization of the class: a healer in the leather of the bear.
   const wornAs = (gear, other) => ({ bonuses: (c, s, L) => gear.bonuses(c, other, L), weapons: (c, s, L) => gear.weapons(c, other, L), level: (c, s, L) => gear.level(c, other, L) });
   function companion(cls, spec, L, rarity) {
-    return Object.assign({ cls, spec, level: L, main: false, outfit: rarity || 0, race: RACE[cls] || 'human', pet: PET[cls] }, cls === 'warrior' && spec === 'arms' ? { proto: 'arms', integratedArms: true } : {});
+    return Object.assign({ cls, spec, level: L, main: false, outfit: rarity === undefined ? 1 : rarity, race: RACE[cls] || 'human', pet: PET[cls] }, cls === 'warrior' && spec === 'arms' ? { proto: 'arms', integratedArms: true } : {});
   }
   // A party of `size` around the hero: a tank and a healer when the hero is neither, then damage dealers.
   function party(cls, spec, L, size, gear, rarity) {

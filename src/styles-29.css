@@ -227,6 +227,7 @@ li.az-card-cd .az-card-ei>:first-child{filter:grayscale(.8) brightness(.6)}
 .az-locked .az-spec-icon{filter:grayscale(1);opacity:.55}.btn.az-locked{opacity:.6}
 .az-form-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.az-form-pick .btn{min-height:44px}
 @media (max-width:350px){#az-specpick .az-ns-in{padding-left:8px;padding-right:8px}.pt-card .pt-info{display:contents}.pt-card .pt-info>*{grid-column:2}.pt-card .pt-model{grid-row:1/span 5;align-self:start}.pt-card .pt-info>.az-spec{grid-column:1/-1}}
+@media (max-width:600px){.pt-card:has(.pt-poisons) .pt-info{display:contents}.pt-card:has(.pt-poisons) .pt-info>*{grid-column:2}.pt-card:has(.pt-poisons) .pt-model{grid-row:1/span 5;align-self:start}.pt-card:has(.pt-poisons) .pt-info>.az-spec{grid-column:1/-1}}
 
 /* Hero stats (step 3 sector 8, В43–В44): Classic character sheet — gold labels, white values, green above base, red below, difference in brackets. */
 #w-hero .hstats.az-stsheet { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 12px; align-items:start; margin:6px 0 0; padding:10px 12px; font-size:14px; }
@@ -404,7 +405,10 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
 .az-cb-grid{position:relative;overflow:hidden;width:calc(360*var(--u));height:calc((41*var(--rows) + 1)*var(--u));background:var(--ui-bag-row) 0 calc(4*var(--u))/calc(360*var(--u)) calc(41*var(--u)) repeat-y}
 .az-cb-slot{left:calc((17 + 42*var(--x))*var(--u));top:calc((5 + 41*var(--y))*var(--u));width:calc(36*var(--u));height:calc(36*var(--u))}
 .az-cb-foot{flex:none;height:calc(6*var(--u));background:var(--ui-bag-foot) 0 100%/100% calc(10*var(--u)) no-repeat}
-:is(.az-cb-slot,.az-mf-slot,.auction-row .ui-slot).red img{filter:sepia(1) saturate(4) hue-rotate(-50deg) brightness(.75)}
+:is(.az-cb-slot,.az-cf-slot,.az-mf-slot,.auction-row .ui-slot).red img{filter:sepia(1) saturate(4) hue-rotate(-50deg) brightness(.75)}
+/* кнопка ремонта у торговца (1.12): наковальня 36×36 справа от строки состояния */
+.az-mf-repair{position:absolute;left:300px;top:37px;width:36px;height:36px;padding:0;border:0;background:none center/100% no-repeat;cursor:pointer}.az-mf-repair::before{content:"";position:absolute;inset:-4px}
+.az-mf-repair:disabled{filter:grayscale(1) brightness(.6);cursor:default}.az-mf-repair[aria-pressed=true]{box-shadow:0 0 0 2px #ffd100,0 0 8px #ffd100}
 .az-cb-cnt{position:absolute;right:2px;bottom:1px;font:700 calc(13*var(--u))/1 var(--ui-text);color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;z-index:1;pointer-events:none}
 .az-cb-quest{display:grid;place-items:center;width:100%;height:100%;font-size:9px;line-height:1;text-align:center;color:#ffd100;overflow:hidden}
 /* the gold frame of a chosen cell of the bag stands inside it: the scroll box would cut an outer one */
@@ -492,7 +496,9 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
  [data-fight-win] #logbtn{bottom:74px;left:8px;min-width:72px;min-height:32px;font-size:13px}
  [data-fight-win] .bnav{opacity:.45}[data-fight-win] body.navon #w-map #qsheet:not([hidden]){display:none}
  /* экипировка, открытая из добычи и между боями, — такое же окно, как вкладка «Герой», а не на весь экран (владелец 2026-12-28) */
- dialog.az-full-gear{--ww:min(1000px*var(--pc) + 40px,100vw - 24px);--wh:min(745px*var(--pc) + 30px,100dvh - 60px*var(--pc) - 40px);inset:calc((100dvh - 60px*var(--pc) - var(--wh))/2 + 16px) auto auto calc((100vw - var(--ww))/2)!important;width:var(--ww)!important;height:var(--wh)!important;padding:12px 8px 6px!important;zoom:1!important}
+ /* высота окна героя — по рядам сумки (--bag-rows, azGearFit в script-06/360): фигура и вся сумка, пока хватает экрана */
+ .tabwin[data-win=hero],dialog.az-full-gear{--wh:min(max(745px*var(--pc) + 30px,1.5px*var(--pc)*(499 + 41*var(--bag-rows,1)) + 46px),100dvh - 60px*var(--pc) - 40px)}
+ dialog.az-full-gear{--ww:min(1000px*var(--pc) + 40px,100vw - 24px);inset:calc((100dvh - 60px*var(--pc) - var(--wh))/2 + 16px) auto auto calc((100vw - var(--ww))/2)!important;width:var(--ww)!important;height:var(--wh)!important;padding:12px 8px 6px!important;zoom:1!important}
  /* окна — в середине экрана, а не у нижнего края */
  .qsheet{align-items:center}
  .qs-in{zoom:var(--pc);max-height:calc((100dvh - 32px)/var(--pc))}

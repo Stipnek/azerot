@@ -43,9 +43,9 @@ try:
         # Menethil - Auberdine, to the town itself
         seen = sail(pg, 'kalimdor', 'darkshore', 'auberdine'); assert [z for z, _ in seen] == ['eastern-kingdoms', 'kalimdor'], [z for z, _ in seen]; assert pg.evaluate(SAVED) == ['darkshore', 'ds_auberdine'], pg.evaluate(SAVED)
         seen = sail(pg, 'eastern-kingdoms', 'wetlands_route', 'menethil'); assert [z for z, _ in seen] == ['kalimdor', 'eastern-kingdoms'], [z for z, _ in seen]
-        # Menethil - Auberdine - Rut'theran - the portal - Dolanaar: from ship to ship
+        # Menethil - Auberdine - Rut'theran - the portal - Dolanaar: by ship, then by air
         seen = sail(pg, 'kalimdor', 'teldrassil', 'there'); assert [z for z, _ in seen] == ['eastern-kingdoms', 'kalimdor', 'teldrassil'], [z for z, _ in seen]
-        assert pg.evaluate(SAVED) == ['teldrassil', 'td_dolanaar'], pg.evaluate(SAVED); assert all(s['ship'] and 'Корабль' in s['cap'] and 'Повернуть' not in s['cap'] for _, pts in seen[:2] for s in pts)
+        assert pg.evaluate(SAVED) == ['teldrassil', 'td_dolanaar'], pg.evaluate(SAVED); caps = [s for _, pts in seen[:2] for s in pts]; assert all(s['ship'] and 'Повернуть' not in s['cap'] for s in caps) and all('Корабль' in s['cap'] for s in seen[0][1]) and any('Летим' in s['cap'] for s in seen[1][1]), {s['cap'] for s in caps}  # a night elf knows the flight Auberdine - Rut'theran (owner 2026-12-30: he flies)
         steps = [((q['x'] - r['x']) ** 2 + (q['y'] - r['y']) ** 2) ** .5 for r, q in zip(seen[2][1], seen[2][1][1:])]; assert sum(d > 20 for d in steps) <= 1, 'only the portal is a jump: ' + str(sorted(steps)[-3:])
         assert all(s['y'] < 80 for s in seen[2][1][3:]), "the hero does not walk from Rut'theran over the crown"
         # and back
