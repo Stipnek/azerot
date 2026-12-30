@@ -1,7 +1,7 @@
-"""Владелец 2026-12-09: на вкладке «Отряд» иконки Возложения рук и щита меньше своих рамок — растянуть на всю рамку.
+"""The abilities that charge by fights (Lay on Hands 5, Divine Protection 2): the party tab says nothing about them (owner 2026-12-30), the book of skills does.
 
-Built game (preview/index.html), synthetic save: paladin 40 with Lay on Hands charging (2 of 5). The WoW icon inside
-each .az-charge-ic frame must fill it (within 1 px), the dark sector must cover the same box. External HTTPS blocked.
+Built game (preview/index.html), synthetic save: paladin 40 with Lay on Hands charging (2 of 5). In the book the dark sector covers
+the icon (owner 2026-12-09), the tile and the window name the term and the fights; a ready ability has no mark. External HTTPS blocked.
 """
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -29,21 +29,23 @@ try:
             pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='domcontentloaded'); pg.locator('#sel-enter').click(timeout=30000)
             pg.locator('#bnav [data-tab="party"]').click()
-            pg.locator('#az-charges .az-charge-ic').first.wait_for(state='visible', timeout=20000)
-            boxes = pg.evaluate("""() => [...document.querySelectorAll('#az-charges .az-charge-ic')].map(f => {
-                const r = f.getBoundingClientRect(), ic = f.querySelector('.az-skill-icon').getBoundingClientRect(), sh = f.querySelector('i').getBoundingClientRect();
-                const bw = parseFloat(getComputedStyle(f).borderLeftWidth);
-                return {frame: [r.width - 2 * bw, r.height - 2 * bw], icon: [ic.width, ic.height], shade: [sh.width, sh.height], title: f.parentElement.title}; })""")
-            assert len(boxes) == 2, boxes  # Lay on Hands, Divine Protection (Divine Shield comes later)
-            for x in boxes:
-                for a, c in zip(x['icon'], x['frame']):
-                    assert abs(a - c) <= 1, f'{label}: иконка {x["icon"]} не на всю рамку {x["frame"]} ({x["title"]})'
-                assert x['shade'] == x['icon'], x
-            assert any('2 из 5' in x['title'] for x in boxes), boxes
-            pg.locator('#az-charges').screenshot(path=str(OUT / f'{label}.png'))
+            pg.locator('#slots [data-sel="me"]').wait_for(state='visible', timeout=20000)
+            assert not pg.locator('#az-charges').count(), 'no row about charges in the party'
+            for word in ('аряжен', 'аряжает', 'рисковать'):
+                assert word not in pg.locator('body').inner_text(), word
+            pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="all"]').click()
+            lay, prot = (pg.locator(f'#w-book [data-book-skill="{x}"]') for x in ('layhands', 'divprot'))
+            lay.scroll_into_view_if_needed()
+            fit = lay.evaluate("(n)=>{const r=e=>e.getBoundingClientRect(),i=r(n.querySelector('.az-book-ic')),s=r(n.querySelector('i.az-ch'));return [s.width-i.width,s.height-i.height]}")
+            assert all(abs(x) <= 4 for x in fit), fit
+            assert 'раз в 5 боёв' in lay.inner_text() and 'заряд 2/5' in lay.inner_text(), lay.inner_text()
+            assert 'раз в 2 боя' in prot.inner_text() and 'аряж' not in prot.inner_text() and not prot.locator('i.az-ch').count(), prot.inner_text()
+            lay.click(); info = pg.locator('.az-book-side' if label == 'desktop' else 'dialog[open]').last; info.wait_for(state='visible'); said = info.inner_text()
+            assert '2 из 5 боёв' in said and 'Заряжается 5 боёв' in said and 'Перезарядка 1 ч' in said, said
+            pg.screenshot(path=str(OUT / f'{label}.png'))
             assert not errors, errors
             ctx.close()
         b.close()
 finally:
     server.shutdown()
-print('Fight charge icons fill their frames on the party tab (phone and desktop); Lay on Hands shows 2 of 5.')
+print('No charge row on the party tab; the book of skills shows Lay on Hands 2 of 5 and its terms (phone and desktop).')

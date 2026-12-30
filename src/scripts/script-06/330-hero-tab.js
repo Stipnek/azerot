@@ -188,15 +188,15 @@
   function statBase(k) {
     try {
       const g = tavRec(k), unit = { ...armsLoadout(k), cls: clsOf(k), spec: specKey(k), level: hLevel(k), main: S.hero ? k === 'me' : k === S.main,
-        race: k === 'me' ? S.hero && S.hero.race : g && g.race, statBonuses: {}, rb: tavBonus(g), pet: null };
+        race: k === 'me' ? S.hero && S.hero.race : g && g.race, statBonuses: {}, pet: null };
       return B.createBattle({ party: [unit], main: S.main, encounter: 'test', level: S.level, seed: 1 }).heroes[0];
     } catch (e) { return null; }
   }
   /* Показатели героя — один список для листа «Характеристики» и окна экипировки (360): [название, сейчас, без вещей и отряда, единица, главная]. */
   function statText(v) { return String(v).replace('.', ','); }
   function heroStatRows(k, view, base) {
-    const u = view.unit, bs = base || u, pct = function (v) { return Math.round((v || 0) * 1000) / 10; }, rb = 1 + tavBonus(tavRec(k)), mainKey = u.primary && u.primary.key;
-    const prim = function (h, key) { const m = h.primary && key === h.primary.key ? h.primaryMultiplier || 1 : rb; return Math.round(((h.primary && h.primary.values[key]) || 0) * m); };
+    const u = view.unit, bs = base || u, pct = function (v) { return Math.round((v || 0) * 1000) / 10; }, mainKey = u.primary && u.primary.key;
+    const prim = function (h, key) { const m = h.primary && key === h.primary.key ? h.primaryMultiplier || 1 : 1; return Math.round(((h.primary && h.primary.values[key]) || 0) * m); };
     return {
       main: Object.keys(B.PRIMARY_NAMES).map(function (key) { return [B.PRIMARY_NAMES[key], prim(u, key), prim(bs, key), '', key === mainKey]; }),
       attack: [u.role === 'heal' ? ['Сила лечения', Math.round(u.healPow), Math.round(bs.healPow)] : null, [u.type === 'magic' ? 'Сила заклинаний' : 'Сила атаки', Math.round(physAp(u)), Math.round(physAp(bs))],

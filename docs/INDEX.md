@@ -11,6 +11,7 @@ The single catalogue of project documentation. Contents with line ranges: `pytho
 | AI assistant rules and the current state | [CLAUDE.md](../CLAUDE.md), [AI handoff](AI-HANDOFF.md) |
 | Slice 1 step details with code addresses (reference, not the queue) | [slice-1-work-map.md](slice-1-work-map.md) |
 | How we work: branches, PRs, checks, release | [Workflow](WORKFLOW.md) |
+| The rules of the game in plain words, for a player (never as text inside the game, owner 2026-12-30) | [Player guide](player-guide.md) |
 | Build, source layout, release pipeline | [Development guide](../DEVELOPMENT.md), [reading the effective source](reading-source.md), [source map](source-map.md) |
 | Requirements register (IDs, decisions, status) | [Open work](OPEN-WORK.md) |
 | Where code and tests live | [Review map](REVIEW-MAP.md), [source map](source-map.md) |

@@ -22,7 +22,7 @@ try {
 } finally { B.setTestCap(0); }
 /* UI helpers */
 const src = load.source('src/scripts/script-06.txt');
-const a = src.indexOf('  function fightChargeCfg()'), b = src.indexOf('  /* Иконка с сектором заряда', a);
+const a = src.indexOf('  function fightChargeCfg()'), b = src.indexOf('  function fightChargeText(', a);
 assert.ok(a > 0 && b > a, 'fight charge helpers');
 const c = { B: { paladinClassic: B.paladinClassic }, S: { hero: {} } }; vm.createContext(c); vm.runInContext(src.slice(a, b) + src.slice(src.indexOf('  function fightChargeRule('), src.indexOf('  function fightChargeStyle(')), c);
 const run = x => vm.runInContext(x, c);
