@@ -44,23 +44,24 @@ try:
             pg.locator('#bnav [data-tab="map"]').click(); pg.evaluate(SHORT, lost)
             pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby[open]'); lobby.wait_for()
             meta = ' '.join(lobby.locator('.az-dm-meta').text_content().split()); pg.screenshot(path=str(out / (shot + '-lobby.png')))
-            lobby.locator('nav button', has_text='Правила').click(); assert 'Живые: не ниже 40% здоровья, 80% маны' in lobby.inner_text() and 'Павшие: 50%' in lobby.inner_text(); pg.screenshot(path=str(out / (shot + '-rules.png')))
+            lobby.locator('nav button', has_text='Правила').click(); assert 'Здоровье и мана — сколько осталось' in lobby.inner_text() and 'Павшие: 50%' in lobby.inner_text() and 'сколько угодно' in lobby.inner_text(); pg.screenshot(path=str(out / (shot + '-rules.png')))
             pg.evaluate('()=>{Math.random=()=>0.99}'); lobby.locator('[data-dm-start]').click()
             pg.locator('#rnext').wait_for(timeout=120000); pg.locator('#rnext').scroll_into_view_if_needed(); pg.wait_for_timeout(300); pg.screenshot(path=str(out / (shot + '-between.png')))
             aid = pg.evaluate('()=>window.__aid'); assert 'лечит' not in pg.locator('#result').inner_text()  # who helped is not told: only the numbers
             if shot == 'priest': details(pg)
             print('ok', shot, '|', meta, '|', aid); return pg, meta, aid
         pg, meta, aid = room(['priest', 'mage', 'rogue'], [2, 3], 'priest')
-        assert '2 полных отдыха' in meta and 'С водой мага' in meta, meta
-        assert aid == [['raise', 'Воскрешение', 1, 2], ['raise', 'Воскрешение', 1, 3], ['heal', '', 1, -1]], aid
-        assert '(2)' in pg.locator('#rrest').inner_text()
+        assert '∞ воды' in meta and '∞ еды' in meta and 'Кормит маг' in meta, meta
+        assert aid == [['raise', 'Воскрешение', 1, 2], ['raise', 'Воскрешение', 1, 3]], aid
+        assert pg.locator('#rrest').inner_text() == 'Отдохнуть'
         pg.locator('#rnext').click(); pg.wait_for_function('()=>window.__starts.length===2', timeout=30000)
         assert all(x > 0 for x in pg.evaluate('()=>window.__starts[1]')), 'everybody fights the next room'
         pg, meta, aid = room(['paladin'], [0], 'paladin')
-        assert '1 полный отдых' in meta and [a[:2] for a in aid] == [['raise', 'Искупление'], ['heal', '']], aid
+        assert '0 воды' in meta and [a[:2] for a in aid] == [['raise', 'Искупление']], (meta, aid)
         pg, meta, aid = room(['rogue'], [1], 'nobody', items={'4541': 9}, meals=[4541, 0], vitals={'at': 9e12, 'who': {'me': {'hp': 0.1, 'mana': 1}}})
-        assert aid[-1] == ['return', '', -1, 1] and '1 полный отдых' in meta, (aid, meta) # the second rest comes with a mage only
-        eaten = "()=>JSON.parse(localStorage.getItem('%s')).chars[0].items['4541']" % KEY; assert pg.locator('#runvitals .vit-buff').count() and pg.evaluate(eaten) < 9, 'the wounded eat between the rooms'
+        assert aid[-1] == ['return', '', -1, 1] and '9 еды' in meta, (aid, meta)
+        eaten = "()=>JSON.parse(localStorage.getItem('%s')).chars[0].items['4541']" % KEY; assert not pg.locator('#runvitals .vit-buff').count() and pg.evaluate(eaten) == 9, 'nobody eats before the rest'
+        pg.locator('#rrest').click(); pg.wait_for_function('()=>document.querySelector("#rrest").textContent==="Отдохнуть"', timeout=30000); assert pg.evaluate(eaten) < 9, 'the wounded eat at the rest'
         # no mage: bread and water from the merchant go into the slots and are eaten between the rooms
         SAVED = "()=>{const h=JSON.parse(localStorage.getItem('%s')).chars[0];return [h.items,h.money]}" % KEY
         def shop(pg):
@@ -71,8 +72,8 @@ try:
                 go = pg.locator('.az-mf-tip .az-mf-btn'); assert 'Купить 5 шт.' in go.inner_text(), go.inner_text(); go.click()
             pg.screenshot(path=str(out / 'vendor-bought.png')); assert pg.evaluate(SAVED) == [{'422': 5, '1205': 5}, 0], pg.evaluate(SAVED); pg.locator('.az-mf-close').click()
         pg, meta, aid = room(['rogue', 'warlock'], [1], 'bag', shop, money=1000)
-        assert '1 полный отдых' in meta and pg.evaluate(SAVED)[0] == {'422': 5, '1205': 5} and not pg.locator('#runvitals .vit-buff').count(), 'out of the slots nobody eats'
-        pg.locator('#rrest').click(); assert pg.locator('#rrest').is_disabled() and not pg.locator('#runvitals .vit-row').count(), 'the rest is full'
+        assert pg.evaluate(SAVED)[0] == {'422': 5, '1205': 5} and not pg.locator('#runvitals .vit-buff').count(), 'out of the slots nobody eats'
+        assert pg.locator('#rrest').is_disabled() and 'нет еды' in pg.locator('#runstat').inner_text(), 'nothing to eat: no rest'
         assert not errors, errors
         b.close()
 finally:

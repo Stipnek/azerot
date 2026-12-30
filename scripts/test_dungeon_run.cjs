@@ -24,17 +24,16 @@ ok('who is left: the enemies of the room; else the one that came out in the figh
   const run = at('deadmines', 'dm_sneed'), st = B.startRoom(run); st.enemies[0].hp = 0; st.enemies.push(e('sneed', 9)); st.heroes.forEach(h => { h.hp = 0; }); st.result = 'lose'; B.endRoom(run, st); same(B.startRoom(run).enemies.map(x => x.key), ['sneed']);
 });
 ok('the save: the same run after a reload; the rests, the long cooldowns and an extra room stay', () => {
-  const run = at('deadmines', 'vancleef'); run.rooms.splice(run.idx, 0, 'dm_cookie'); win(run); B.restRun(run); const st = B.startRoom(run); st.heroes[0].lastStandUsed = true; st.heroes[3].longUsed = { evasion: true };
+  const run = at('deadmines', 'vancleef'); run.rooms.splice(run.idx, 0, 'dm_cookie'); win(run); run.carry[0].hp = 1; B.restRun(run); assert.equal(run.usedRest, 1); const st = B.startRoom(run); st.heroes[0].lastStandUsed = true; st.heroes[3].longUsed = { evasion: true };
   st.heroes.forEach(h => { h.hp = 0; }); st.enemies[2].hp = 0; st.result = 'lose'; B.endRoom(run, st);
   const rec = R.keep(run), read = clean(plain(rec)); same(read, plain(rec)); assert.equal(read.idx, 10); same(read.cd, { me: ['lastStandUsed'], rogue: ['evasion'] });
   const back = R.resume(B.newRun('deadmines', party(24), 'warrior', 24, 77), read, () => ({ hp: 50, maxHp: 100, mana: 0, maxMana: 0, unit: 1 }));
-  assert.equal(B.roomKey(back), 'vancleef'); assert.equal(back.state, 'between'); assert.equal(back.rests, run.rests); assert.equal(back.usedRest, 1); same(back.loot.map(l => [l.room, l.itemId, l.count]), plain(rec.loot)); same(R.keep(back), plain(rec));
+  assert.equal(B.roomKey(back), 'vancleef'); assert.equal(back.state, 'between'); assert.equal(back.usedRest, run.usedRest); same(back.loot.map(l => [l.room, l.itemId, l.count]), plain(rec.loot)); same(R.keep(back), plain(rec));
   const next = B.startRoom(back); same(next.enemies.map(e => e.key), ['vancleef', 'vcBlackguard']); assert.equal(next.heroes[0].lastStandUsed, true); assert.ok(next.heroes[3].cd.evasion > 0); assert.equal(next.heroes[0].hp, 50);
 });
-ok('no rest out of nothing: a mage who joined after the wipe adds none, a rest taken is not given back', () => {
-  const vit = () => ({ hp: 1, maxHp: 2, mana: 0, maxMana: 0 }), run = B.newRun('stockade', party(24).filter(p => p.cls !== 'mage'), 'warrior', 24, 5); lose(run, []); assert.equal(run.restsMax, 1);
-  const own = () => B.newRun('stockade', party(24), 'warrior', 24, 6); assert.equal(own().rests, 2); assert.equal(R.resume(own(), clean(plain(R.keep(run))), vit).rests, 1);
-  B.restRun(run); assert.equal(R.resume(own(), clean(plain(R.keep(run))), vit).rests, 0);
+ok('a record of before 2026-12-30, with a number of rests: the run goes on; long cooldowns stay after a rest', () => {
+  const run = B.newRun('stockade', party(24), 'warrior', 24, 5); lose(run, []); const old = clean({ ...plain(R.keep(run)), used: 1, max: 2, cd: { me: ['lastStandUsed'] } }); assert.ok(old); assert.equal(old.max, undefined);
+  const back = R.resume(B.newRun('stockade', party(24), 'warrior', 24, 6), old, () => ({ hp: 1, maxHp: 2, mana: 0, maxMana: 0 })); B.restRun(back); assert.equal(back.usedRest, 2); assert.equal(B.startRoom(back).heroes[0].lastStandUsed, true);
 });
 ok('a broken record or other rooms after an update: no run, and nothing falls', () => {
   const run = at('deadmines', 'dm_sneed'); lose(run, []); const rec = plain(R.keep(run));

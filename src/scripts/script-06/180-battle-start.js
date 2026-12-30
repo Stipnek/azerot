@@ -115,7 +115,7 @@
   function compFilter() { if (!S.hero) return; const ok = rosterKeys(); S.party = ['me'].concat(S.party.filter(function (k, i, a) { return k !== 'me' && ok.indexOf(k) !== -1 && a.indexOf(k) === i; })).slice(0, LIMIT); }
   function renderRoom() {
     showFightGoals(questFightGoals(st));
-    $('room').textContent = run ? 'Комната ' + (run.idx + 1) + ' из ' + run.rooms.length + ': ' + B.ENCOUNTERS[B.roomKey(run)].name + ' · отдыхов: ' + run.rests : '';
+    $('room').textContent = run ? 'Комната ' + (run.idx + 1) + ' из ' + run.rooms.length + ': ' + B.ENCOUNTERS[B.roomKey(run)].name : '';
   }
   const dungeonRoomReceipts = new WeakMap();
   /* LOOT-03: добыча боссов Classic (бросок — B.endRoom) падает в сумку без фильтра по классу, как в Classic. */

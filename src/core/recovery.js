@@ -2,7 +2,7 @@
   /* Здоровье и мана вне боя (владелец 2026-12-25: «хп так же как в классике… ставить еду в слот», «она как бафом на тебя вешается и тикает…
      реальное время»). Числа Classic 1.12: восстановление духом — CLASSIC (spiritHealthPerTick, spiritManaPerTick), порция — вещь (meal: сколько и за
      сколько секунд), еда мага и новичка — src/generated/recovery.json. Наше: едят на ходу, следующую штуку берут сами, когда не хватает хотя бы
-     половины порции; остальное добирает дух.
+     половины порции (или least — своё у того, кто дал); остальное добирает дух.
      Боец: { level, hp, maxHp, mana, maxMana, unit (маны игры в единице Classic), hpTick, manaTick, meal: { health, mana } — что ест: { id, left (тиков), per } }.
      Время — тики по 2 секунды, как на сервере Classic. */
   const TICK = CLASSIC.TICK_SECONDS, KINDS = Object.freeze(['health', 'mana']), PART = 0.5;
@@ -12,9 +12,9 @@
   /* Взять следующую штуку. pantry(m, kind) → { id, amount, secs, level, count } или null; eat(id) — списать. */
   function serve(m, pantry, eat) {
     KINDS.forEach(function (kind) {
-      if (m.meal[kind] && lack(m, kind) <= 0) m.meal[kind] = null;
+      if (lack(m, kind) <= 0) { m.meal[kind] = null; return; } /* полон или маны нет совсем */
       if (m.meal[kind]) return;
-      const f = pantry(m, kind); if (!f || !(f.count > 0) || f.level > m.level || lack(m, kind) < f.amount * PART) return;
+      const f = pantry(m, kind); if (!f || !(f.count > 0) || f.level > m.level || lack(m, kind) < (f.least === undefined ? f.amount * PART : f.least)) return;
       const ticks = Math.round(f.secs / TICK); m.meal[kind] = { id: f.id, left: ticks, per: f.amount / ticks }; eat(f.id);
     });
   }
@@ -74,11 +74,12 @@
       step(TICK);
     }
     step(Math.max(0, now - clock.at) / 1000);
+    if (!who.some(function (m) { return !m.away && lack(m, 'health') > 0; })) clock.casts = {}; /* раны закрылись раньше чтения: лечить больше некого */
   }
   /* Что маг отряда сотворил для бойца уровня level: лучший ранг по уровню мага, который боец может есть; нет — null. */
   function conjured(mageLevel, kind, level) {
     return DATA.conjured[kind].filter(function (r) { return r.from <= mageLevel && r.level <= level; }).pop() || null;
   }
   function starter(race, cls) { return (DATA.start[race] && DATA.start[race][cls] || []).map(function (x) { return x.slice(); }); }
-  return Object.freeze({ TICK: TICK, KINDS: KINDS, PART: PART, pass: pass, full: full, mend: mend, mending: mending, conjured: conjured, starter: starter });
+  return Object.freeze({ TICK: TICK, KINDS: KINDS, PART: PART, lack: lack, pass: pass, full: full, mend: mend, mending: mending, conjured: conjured, starter: starter });
 })

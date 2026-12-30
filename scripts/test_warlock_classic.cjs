@@ -183,13 +183,13 @@ ok('soulstone after a wipe (owner 2026-12-26, as in Classic): nobody is left sta
   }
 });
 
-ok('soulstone in a dungeon: once a run, carried between rooms; a rest renews it (as Last Stand)', () => {
+ok('soulstone in a dungeon: once a run, carried between rooms and through a rest (owner 2026-12-30)', () => {
   const party = [warlock(30, { main: true }), { cls: 'priest', spec: 'holy', level: 30, race: 'human' }];
   const run0 = B.newRun('deadmines', party, 'warlock', 30, 11), st = B.startRoom(run0);
   assert.ok(st.heroes[1].soulstone); st.heroes[0].soulstoneUsed = true; st.result = 'win'; st.enemies.forEach(e => { e.hp = 0; });
   B.endRoom(run0, st); assert.equal(run0.carry[0].soulstoneUsed, true);
   const st2 = B.startRoom(run0); assert.ok(!st2.heroes[1].soulstone, 'used this run');
-  run0.rests = 1; B.restRun(run0); assert.ok(B.startRoom(run0).heroes[1].soulstone, 'a rest renews it');
+  B.restRun(run0); assert.ok(!B.startRoom(run0).heroes[1].soulstone, 'a rest does not renew it');
 });
 
 ok('dead demon: summoned again in combat at full health (a 10 s cast over the turns); Fel Domination −5.5 s and half the mana once a fight; Master Summoner', () => {
@@ -242,10 +242,10 @@ ok('Demonic Sacrifice in a dungeon: the buff holds the whole run (owner 2026-12-
   assert.equal(r.carry[0].sacrificed, true, 'carried');
   const st2 = B.startRoom(r); assert.equal(st2.pets.length, 0); assert.ok(st2.heroes[0].effects.some(f => f.sacrifice && f.sec === 1800));
   assert.ok(st2.log.some(l => /держится с начала захода/.test(l.text || l)), 'no new sacrifice in the log');
-  r.rests = 1; B.restRun(r); assert.equal(r.carry[0].sacrificed, true, 'rest keeps it');
+  B.restRun(r); assert.equal(r.carry[0].sacrificed, true, 'rest keeps it');
 });
 
-ok('Fel Domination: one fast summon — the next summons in the fight take the full cast; in a dungeon once a run (carry), rest renews it', () => {
+ok('Fel Domination: one fast summon — the next summons in the fight take the full cast; in a dungeon once a run (carry), a rest does not renew it', () => {
   const tal = { impimp: 3, demonicembrace: 5, felintellect: 5, felstamina: 5, unholypower: 5, impsuccubus: 3, feldom: 1, mastersummoner: 2, imphealthstone: 2 };
   const st = battle([warlock(40, { spec: 'demo', pet: 'voidwalker', talents: tal })], 2), h = st.heroes[0], p = st.pets[0];
   const sk = []; for (let k = 0; k < 2; k++) { p.hp = 0; p.dead = true; h.mana = h.maxMana; for (let i = 0; i < 12 * ROUND && p.hp <= 0; i++) sk.push(...run(st, 1).filter(e => e.t === 'skill' && e.src === h.id).map(e => e.skill)); assert.ok(p.hp > 0, 'summoned ' + k); }
@@ -253,7 +253,7 @@ ok('Fel Domination: one fast summon — the next summons in the fight take the f
   const run2 = B.newRun('deadmines', [warlock(40, { spec: 'demo', pet: 'voidwalker', talents: tal })], 'warlock', 40, 1);
   run2.carry = [{ hp: 1e6, maxHp: 1e6, mana: 1e6, maxMana: 1e6, felDomUsed: true }];
   assert.ok(B.startRoom(run2).heroes[0].felDomUsed, 'carried to the next room');
-  B.restRun(run2); assert.equal(run2.carry[0].felDomUsed, false, 'rest renews it');
+  B.restRun(run2); assert.equal(run2.carry[0].felDomUsed, true);
 });
 
 ok('Banish: a demon or elemental (not the party target) acts no more and takes no damage; one at a time', () => {

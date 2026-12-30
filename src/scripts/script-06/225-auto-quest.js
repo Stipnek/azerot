@@ -61,6 +61,9 @@
   }
   function autoBlocked() {
     const ns = $('az-newskill'); if (ns && !ns.hidden && ++autoQuest.look > 2 * AUTO_LOOK) { ns.hidden = true; autoQuest.look = 0; } /* новое умение показано — дальше */
+    return autoBusy();
+  }
+  function autoBusy() {
     return !!document.querySelector('dialog[open], .qsheet:not([hidden]), #pop:not([hidden]), #lvup.on, #az-newskill:not([hidden]), #az-hardcore:not([hidden]), #az-specpick:not([hidden])');
   }
   function autoTick() {
@@ -105,6 +108,7 @@
   const AUTO_PRESS = 'button, a, label, input, select, [role="button"]', AUTO_MOVE = 10;
   let autoDown = null;
   function autoTap(target) {
+    if (S.auto && run && !target.closest('#pull, #rauto')) { autoSet(false); tvToast('Автобой окончен', 3000); } /* авто похода (220) */
     if (!autoQuest || target.closest('#pull')) return; /* «Пулл» — помощь автобою, а не отмена (владелец 2026-12-29) */
     autoOff('Автобой окончен'); tvToast('Автобой окончен', 3000); hearthStop();
     if (S.walk && S.walk.stop && !target.closest('[data-walkstop]')) S.walk.stop();

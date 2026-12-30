@@ -1,8 +1,7 @@
 'use strict';
-// Class features between dungeon rooms (owner 2026-12-08, 2026-12-23): the mage's water (+1 rest), Redemption and Resurrection by the
-// Classic ranks for the caster's mana, whom nobody raised comes back by himself with half health and mana, a living priest, druid or paladin heals the living to 100%; without a mage the second rest is
-// the food and water of the bag (owner 2026-12-23). Numbers come from the snapshot of
-// Wowhead Classic (scripts/data/classic-out-of-combat-spells.json), not from the engine.
+// Between dungeon rooms (owner 2026-12-08, 2026-12-23, 2026-12-30): what is left after a fight stays; Redemption and Resurrection by the Classic ranks for the caster's mana,
+// whom nobody raised comes back by himself with half health and mana; healers heal for mana; the rest has no limit, everybody eats and drinks his own piece until full. Numbers of the
+// spells come from the snapshot of Wowhead Classic (scripts/data/classic-out-of-combat-spells.json), not from the engine.
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const B = require('./lib_engine_load.cjs')();
 const RAW = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/classic-out-of-combat-spells.json'), 'utf8')).spells;
@@ -25,46 +24,50 @@ for (const k of ['redemption', 'resurrection']) {
   assert.equal(g.ru, RAW[k].ru);
   assert.deepEqual(JSON.parse(JSON.stringify(g.ranks.map(r => [r.level, r.spell, r.hp, r.resMana, r.manaPct]))), RAW[k].ranks.map(r => [r.level, r.spell, r.hp, r.resMana, RAW[k].manaPct]));
 }
-// Water: from the trainer level of Conjure Water (4), once however many mages.
-assert.equal(B.newRun('deadmines', party(20, 'warrior', 'priest'), 'warrior', 20, 1).rests, 1);
-assert.equal(B.newRun('deadmines', party(20, 'warrior', 'mage'), 'warrior', 20, 1).rests, 2);
-assert.equal(B.newRun('deadmines', party(20, 'mage', 'mage'), 'mage', 20, 1).rests, 2, 'a second mage adds nothing');
-assert.equal(B.newRun('deadmines', party(3, 'warrior', 'mage'), 'warrior', 3, 1).rests, 1, 'no water before 4');
-{ const r = won(party(20, 'warrior', 'mage'), 20, [[0.1, 0], [0.1, 0.1]]).run;
-  assert.equal(B.restRun(r), true); assert.equal(B.restRun(r), true); assert.equal(B.restRun(r), false); assert.equal(r.usedRest, 2); }
+// The rest: water and food of the pantry, each his own, until full; as often as one likes; nobody eats without it.
+{ const FOOD = { health: { id: 'bread', amount: 552, secs: 24, level: 15 }, mana: { id: 'juice', amount: 835, secs: 24, level: 15 } }, eat = []; let left = 99;
+  const pantry = (m, kind) => ({ ...FOOD[kind], count: left }), bite = id => { eat.push(id); left--; };
+  const { run, h, c } = won(party(20, 'warrior', 'mage', 'rogue'), 20, [[0.1, 0], [0.1, 0.1], [1, 0]]);
+  h.forEach((x, i) => { near(c[i].hp, x.hp, 'nothing free: health'); near(c[i].mana, x.mana, 'nothing free: mana'); });
+  B.restStep(run, 4, null); assert.equal(eat.length, 0); assert.ok(c[1].mana > h[1].mana && c[1].mana < h[1].maxMana / 2, 'the spirit alone is slow');
+  const secs = B.restRun(run, pantry, bite); assert.ok(secs >= 8 && secs <= 90, secs + ' s'); c.forEach(x => { assert.equal(x.hp, x.maxHp); assert.equal(x.mana, x.maxMana); });
+  const n = k => eat.filter(x => x === k).length; assert.equal(n('juice'), Math.ceil(n('juice'))); assert.ok(n('juice') >= 1 && n('juice') <= 3 && n('bread') >= 2, eat.join());
+  const was = eat.length; assert.equal(B.restRun(run, pantry, bite), 0, 'all are full'); assert.equal(eat.length, was); assert.equal(run.usedRest, 1);
+  for (let i = 2; i < 6; i++) { c[1].mana = 0; assert.ok(B.restRun(run, pantry, bite) > 0); assert.equal(run.usedRest, i, 'no limit'); }
+  c[1].mana = 0; left = 0; assert.equal(B.restRun(run, pantry, bite), 0, 'the bag is empty'); assert.equal(c[1].mana, 0); assert.equal(B.autoDecide(run), 'next', 'the automatic run does not ask twice'); }
+// A healer heals for mana and food is not touched while he can.
+{ const { run, c } = won(party(20, 'warrior', 'priest'), 20, [[0.5, 0], [1, 1]]), full = c[1].mana, eat = [];
+  B.restRun(run, (m, kind) => kind === 'health' ? { id: 'bread', amount: 552, secs: 24, level: 15, count: 9 } : null, id => eat.push(id)); assert.equal(c[0].hp, c[0].maxHp); assert.ok(c[1].mana < full); assert.equal(eat.length, 0, 'food'); }
 const back = (run, c, i) => { near(c[i].hp, c[i].maxHp * 0.5, 'half health'); near(c[i].mana, c[i].maxMana * 0.5, 'half mana'); assert.ok(run.aid.some(a => a.act === 'return' && a.target === i)); };
-// Nobody to help: the fallen come back at 50%, the living get the usual recovery.
+// Nobody to help: the fallen come back at 50%, the living keep what they have.
 { const { run, c } = won(party(20, 'warrior', 'rogue'), 20, [[0.1, 0], [0, 0]]);
-  near(c[0].hp, c[0].maxHp * 0.5, 'recovery 40%'); back(run, c, 1); assert.equal(run.aid.length, 1); }
-// Priest at 22: rank 2 of Resurrection, mana paid, then everybody alive at 100%.
-{ const { run, h, c } = won(party(22, 'warrior', 'priest', 'mage'), 22, [[0.1, 0], [0.3, 0.2], [0, 0.5]]);
-  assert.deepEqual(JSON.parse(JSON.stringify(run.aid)), [{ act: 'raise', spell: 'Воскрешение', by: 1, target: 2 }, { act: 'heal', by: 1 }]);
-  c.forEach(x => assert.equal(x.hp, x.maxHp));
+  near(c[0].hp, c[0].maxHp * 0.1, 'as he was'); back(run, c, 1); assert.equal(run.aid.length, 1); }
+// Priest at 22: rank 2 of Resurrection, mana paid; a half and the numbers of the rank for the raised.
+{ const { run, h, c } = won(party(22, 'warrior', 'priest', 'mage'), 22, [[0.1, 0], [0.3, 1], [0, 0.5]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(run.aid)), [{ act: 'raise', spell: 'Воскрешение', by: 1, target: 2 }]);
+  near(c[0].hp, h[0].hp, 'no free healing'); assert.ok(c[2].hp > c[2].maxHp / 2);
   near(c[1].mana, h[1].maxMana - baseCost(h[1], 75), '75% of base mana');
-  near(c[2].mana, Math.min(h[2].maxMana, 300 * h[2].manaUnit + 0.8 * h[2].maxMana), 'mana of rank 2 and the recovery of the living'); assert.ok(c[2].mana > c[2].maxMana * 0.8, 'better than coming back alone'); }
-// Paladin at 24: rank 2 of Redemption, then he heals too (owner 2026-12-23).
-{ const { run, h, c } = won(party(24, 'warrior', 'paladin'), 24, [[0, 0], [0.2, 0.5]]);
-  assert.deepEqual(JSON.parse(JSON.stringify(run.aid)), [{ act: 'raise', spell: 'Искупление', by: 1, target: 0 }, { act: 'heal', by: 1 }]);
-  c.forEach(x => assert.equal(x.hp, x.maxHp)); assert.equal(c[0].mana, 0, 'a warrior has no mana');
+  near(c[2].mana, Math.min(h[2].maxMana, 300 * h[2].manaUnit + 0.5 * h[2].maxMana), 'mana of rank 2 over the half'); assert.ok(c[2].mana > c[2].maxMana * 0.5, 'better than coming back alone'); }
+// Paladin at 24: rank 2 of Redemption.
+{ const { run, h, c } = won(party(24, 'warrior', 'paladin'), 24, [[0, 0], [0.2, 1]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(run.aid)), [{ act: 'raise', spell: 'Искупление', by: 1, target: 0 }]);
+  assert.ok(c[0].hp > c[0].maxHp / 2); assert.equal(c[0].mana, 0, 'a warrior has no mana');
   near(c[1].mana, h[1].maxMana - baseCost(h[1], 80), '80% of base mana'); }
 // Levels: Redemption from 12, Resurrection from 10.
 for (const [cls, from] of [['paladin', 12], ['priest', 10]]) for (const l of [from - 1, from]) assert.equal(won(party(l, 'warrior', cls), l, [[0, 0], [1, 1]]).run.aid.some(a => a.act === 'raise'), l === from, cls + ' ' + l);
-// A druid heals the living and raises nobody; a dead one does nothing.
+// A druid raises nobody.
 { const { run, c } = won(party(20, 'warrior', 'druid', 'rogue'), 20, [[0.1, 0], [0.5, 0.5], [0, 0]]);
-  assert.deepEqual(JSON.parse(JSON.stringify(run.aid)), [{ act: 'heal', by: 1 }, { act: 'return', target: 2 }]); assert.equal(c[0].hp, c[0].maxHp); back(run, c, 2);
-  assert.equal(won(party(20, 'warrior', 'druid'), 20, [[0.1, 0], [0, 0.5]]).run.aid.map(a => a.act).join(), 'return'); }
-// The second rest comes with a mage; everybody eats and drinks between the rooms from the hero's slots (test_dungeon_meals_browser.py).
-assert.equal(B.newRun('deadmines', party(20, 'warrior', 'rogue'), 'warrior', 20, 1).rests, 1); assert.equal(B.newRun('deadmines', party(20, 'warrior', 'mage'), 'warrior', 20, 1).rests, 2);
-// The paladin raises the priest first; the priest then heals the living.
+  assert.deepEqual(JSON.parse(JSON.stringify(run.aid)), [{ act: 'return', target: 2 }]); back(run, c, 2); }
+// The paladin raises the priest first.
 { const { run, c } = won(party(20, 'warrior', 'paladin', 'priest'), 20, [[0, 0], [0.5, 1], [0, 0]]);
-  assert.equal(run.aid[0].by, 1); assert.equal(run.aid[0].target, 2); assert.equal(run.aid[run.aid.length - 1].act, 'heal'); assert.equal(c[2].hp, c[2].maxHp); }
-// A dead priest neither raises nor heals.
+  assert.equal(run.aid[0].by, 1); assert.equal(run.aid[0].target, 2); assert.ok(c[2].hp > c[2].maxHp / 2); }
+// A dead priest raises nobody.
 { const { run, c } = won(party(20, 'warrior', 'priest'), 20, [[0.1, 0], [0, 0.9]]);
   assert.equal(run.aid.length, 1); back(run, c, 1); assert.ok(c[0].hp < c[0].maxHp); }
 // Mana is the limit: as many as the caster can pay for, the rest come back alone.
 { const p = party(20, 'priest', 'warrior', 'warrior', 'warrior', 'warrior'), { run, h, c } = won(p, 20, [[1, 1], [0, 0], [0, 0], [0, 0], [0, 0]]);
   const can = Math.min(4, Math.floor(h[0].maxMana / baseCost(h[0], 75)));
-  assert.equal(run.aid.filter(a => a.act === 'raise').length, can); assert.equal(run.aid.filter(a => a.act === 'return').length, 4 - can); c.forEach((x, i) => { if (run.aid.some(a => a.act === 'return' && a.target === i)) back(run, c, i); else assert.equal(x.hp, x.maxHp); }); assert.ok(c[0].mana >= 0); }
+  assert.equal(run.aid.filter(a => a.act === 'raise').length, can); assert.equal(run.aid.filter(a => a.act === 'return').length, 4 - can); c.forEach((x, i) => { if (run.aid.some(a => a.act === 'return' && a.target === i)) back(run, c, i); else assert.ok(i === 0 || x.hp > x.maxHp / 2); }); assert.ok(c[0].mana >= 0); }
 // What is used once a run stays used after a resurrection.
 { const run = B.newRun('deadmines', party(22, 'mage', 'priest'), 'mage', 22, 5), st = B.startRoom(run);
   st.heroes[0].hp = 0; st.heroes[0].evocUsed = true; st.result = 'win'; B.endRoom(run, st);
@@ -82,4 +85,4 @@ for (let seed = 1; seed <= 4; seed++) {
   }
   assert.deepEqual([a.state, a.kills, a.usedRest, JSON.stringify(a.carry)], [b.state, b.kills, b.usedRest, JSON.stringify(b.carry)]);
 }
-console.log('Dungeon aid: water, Redemption, Resurrection, priest healing, mana, order and manual = simulated runs passed.');
+console.log('Dungeon aid: the rest without a limit, Redemption, Resurrection, healing for mana, order and manual = simulated runs passed.');

@@ -121,7 +121,7 @@
   function warlockPet(st, h) { return (st.pets || []).find(function (p) { return p.owner === h.id && !p.gone && !p.called; }) || null; } /* called — инфернал ульты (237) */
   /* Камни до боя (часть 2). Камень здоровья (Create Healthstone, ранг уровня): каждому герою отряда, число ранга × Улучшенный камень
      здоровья (+10% за ранг, 18692…); у нескольких чернокнижников — лучший. Камень души (Create Soulstone): на лекаря, без лекаря — на себя;
-     в подземелье — раз за заход (soulstoneUsed в carry, 180; отдых обновляет, как «Ни шагу назад»). */
+     в подземелье — раз за заход (soulstoneUsed в carry, 180), как «Ни шагу назад». */
   function warlockStones(st) {
     const party = st.heroes.filter(function (x) { return !x.pet && !x.dummy && x.hp > 0; });
     party.forEach(function (h) {
@@ -393,7 +393,7 @@
     /* Погибший демон: призыв в бою (каст 10 с — эффект сразу, время в долг хода); Господство Скверны — раз за бой. */
     const sum = pet && !petUp ? WARLOCK_CLASSIC.summon[pet.spec] : null; /* после жертвы до боя демона нет — не призывает */
     /* Господство Скверны — один быстрый призыв (владелец 2026-12-18): раз за бой, в подземелье — раз за заход (felDomUsed в carry, 180;
-       отдых обновляет, как «Ни шагу назад»); остальные призывы — полный каст. */
+       как «Ни шагу назад»); остальные призывы — полный каст. */
     if (sum && !castElse(h, sum)) { /* дочитывает начатое — призыв после */
       if (has('feldom') && !h.cd.feldom && !h.felDomUsed && !h.felDomNow && !h.castReady) { use(st, h, 'feldom'); h.felDomNow = true; h.felDomUsed = true; }
       const c = warlockManaCost(h, sum);
