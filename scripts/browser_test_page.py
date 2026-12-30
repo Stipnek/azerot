@@ -42,6 +42,12 @@ def settle(page):
     return page
 
 
+def still(element):
+    """Wait for the end of the movement of one element and of all inside it (a notice that slides in), before it is measured or photographed."""
+    element.evaluate("(e)=>Promise.all(e.getAnimations({subtree:true}).filter(a=>a.effect.getComputedTiming().endTime<1e5).map(a=>a.finished.catch(()=>0))).then(()=>0)")
+    return element
+
+
 def open_tab(page, name):
     """Bring a tab to the screen: a press on the one already open would close it (owner 2026-12-28)."""
     tab = page.locator('#bnav [data-tab="%s"]' % name)
@@ -67,6 +73,32 @@ def serve(folder=PREVIEW, handler=Quiet):
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(handler, directory=str(folder)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
+
+
+# The game's own clock. After game_clock(page) (before the page is opened) the timers, frames and dates of the page belong to the test: later(page, ms)
+# plays so many milliseconds of the game at once, every timer in its order. Ten seconds of a cast take half a second, and as many on a slow machine.
+# Real time stays with the movements of CSS (settle), pictures and sound.
+def game_clock(page, seed=7):
+    """seed: the same «random» numbers after every load, so a fight goes the same way every time; None leaves the chance."""
+    page.clock.install()
+    if seed is not None:
+        page.add_init_script('{let a=%d;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}' % seed)
+    return page
+
+
+def later(page, ms):
+    page.clock.run_for(ms)
+    return page
+
+
+def play_until(page, check, what='', seconds=120, step=250):
+    """Play the game on until check() is true; seconds are of the game, so the answer does not depend on the machine. Gives the milliseconds played."""
+    for ms in range(0, int(seconds * 1000), step):
+        if check():
+            return ms
+        later(page, step)
+    assert check(), what or 'did not come in %s s of the game' % seconds
+    return int(seconds * 1000)
 
 
 def until(page, check, what='', seconds=10):

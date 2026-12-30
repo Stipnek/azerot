@@ -3,7 +3,7 @@ The combined build, phone 390x844 and desktop 1366x768, isolated synthetic saves
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from lib_journal import pick_quest
-from browser_test_page import serve, settle
+from browser_test_page import game_clock, play_until, serve, settle, still
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
@@ -30,7 +30,7 @@ def hero(**more):
 with sync_playwright() as p:
     b = p.chromium.launch(); errors = []
     for name, w, h in (('phone', 390, 844), ('desktop', 1366, 768)):
-        c = b.new_context(viewport={'width': w, 'height': h}); pg = c.new_page(); pg.set_default_timeout(8000)
+        c = b.new_context(viewport={'width': w, 'height': h}); pg = game_clock(c.new_page()); pg.set_default_timeout(8000)
         pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
         saved = lambda: pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0]", KEY)
         shot = lambda n: pg.screenshot(path=str(OUT / ('%s-%s.png' % (n, name))))
@@ -43,13 +43,13 @@ with sync_playwright() as p:
         def fight(how, quest='hogger'):
             pg.evaluate(HOOK, how); who() if settle(pg).locator('#q-who').is_visible() else pick_quest(pg, quest); pg.locator('#q-fight').click(); done()
         def done():
-            pg.locator('#result').wait_for(state='visible', timeout=60000); return pg.locator('#result').inner_text().replace('\xa0', ' ')
+            play_until(pg, pg.locator('#result').is_visible, 'the end of the fight', step=500); return pg.locator('#result').inner_text().replace('\xa0', ' ')
         def quest(k='hogger'):
             if not settle(pg).locator('#q-who').is_visible(): pick_quest(pg, k)
             return who().strip()
         def back():
             pg.locator('#back').click(); pg.locator('#w-map').wait_for(state='visible')
-            pg.wait_for_function("()=>!document.querySelector('#mapui .wcap')") # a lost fight: the spirit runs to the body (script-06/187)
+            play_until(pg, lambda: not pg.locator('#mapui .wcap').count(), 'the way to the body') # a lost fight: the spirit runs to the body (script-06/187)
         def again(): # the same quest from the body
             back(); quest(); pg.locator('#q-fight').click()
         def shut():
@@ -59,7 +59,7 @@ with sync_playwright() as p:
 
         # five go to a quest for three: the hero, the tank and the healer fight at once, the whole party stays in the save
         five = ['me', MAGE, PRIEST, ROGUE, TANK]; three = ['me', PRIEST, TANK]
-        enter(hero()); assert quest() == 'Пойдут: Проверка, Мирелла — лекарь, Торбин — танк', who(); pg.wait_for_timeout(300); shot('quest')
+        enter(hero()); assert quest() == 'Пойдут: Проверка, Мирелла — лекарь, Торбин — танк', who(); settle(pg); shot('quest')
         shut(); fight({'win': 1}); assert fights() == [three], fights(); assert saved()['party'] == five
         assert 'лекар' not in pg.locator('#result .hint').all_inner_texts().__str__() and pg.locator('#teamfix').count() == 0, 'no advice after a victory'
         if pg.locator('#nextfight').count(): pg.locator('#nextfight').click(); done(); assert fights() == [three, three], fights()
@@ -74,7 +74,7 @@ with sync_playwright() as p:
         pg.locator('#slots [data-leave="%s"]' % PRIEST).click(); pg.locator('#slots [data-empty-slot="2"]').click(); pg.locator('.compbag-pick [data-candidate="%s"]' % PALADIN).click(); pg.locator('#pick-ok').click()
         assert 'Альрик' in quest() and 'Мирелла' not in who(), who(); shut(); fight({}); mine = ['me', TANK, PALADIN]; assert fights() == [mine], fights()
         assert saved()['party'] == five and PALADIN in saved()['vitals']['who'], 'the one taken for the quest is hurt like the others'
-        again(); pg.wait_for_function('window.__fights.length===2'); done(); assert fights() == [mine, mine]; back(); assert 'Альрик' in quest(); pg.locator('#qclose').click()
+        again(); play_until(pg, lambda: len(fights()) == 2, 'the second fight'); done(); assert fights() == [mine, mine]; back(); assert 'Альрик' in quest(); pg.locator('#qclose').click()
         tab('party'); pg.locator('#slots [data-leave="%s"]' % ROGUE).click(); tab('map'); assert 'Мирелла' in quest(), 'the party changed: the game chooses again'
         # the hero is a tank: a healer and a fighter; a healer: a tank and a fighter; a party that fits goes whole
         enter(hero(specs={'me': 'prot'}, party=['me', PALADIN, MAGE, TANK])); assert 'Торбин' not in quest() and 'Альрик — лекарь' in who() and 'Ианта' in who(), who()
@@ -85,7 +85,7 @@ with sync_playwright() as p:
         def lost(hr, how, who=None, low=()):
             enter(hr, who, low); fight(how); t = done(); assert 'Поражение' in t; return ' '.join(t.split())
         t = lost(hero(party=['me', MAGE, TANK, ROGUE], tav=only(MAGE, TANK, ROGUE, PRIEST)), {}); assert 'Не было лекаря' in t, t; b1 = pg.locator('#teamfix'); assert 'Взять: Мирелла' in b1.inner_text() and 'Торбин' not in b1.inner_text(), b1.inner_text(); b1.scroll_into_view_if_needed(); shot('advice')
-        assert b1.bounding_box()['height'] >= 44; b1.click(); assert 'На это задание пойдут' in done() and saved()['party'] == ['me', MAGE, TANK, ROGUE]; again(); pg.wait_for_function('window.__fights.length===2'); assert PRIEST in fights()[1] and TANK in fights()[1] and len(fights()[1]) == 3, fights()
+        assert b1.bounding_box()['height'] >= 44; b1.click(); assert 'На это задание пойдут' in done() and saved()['party'] == ['me', MAGE, TANK, ROGUE]; again(); play_until(pg, lambda: len(fights()) == 2, 'the second fight'); assert PRIEST in fights()[1] and TANK in fights()[1] and len(fights()[1]) == 3, fights()
         t = lost(hero(party=['me', MAGE, TANK], tav=only(MAGE, TANK)), {}); assert 'Не было лекаря' in t and pg.locator('#teamfix').count() == 0
         t = lost(hero(party=['me', PRIEST, MAGE]), {}); assert 'Не было танка' in t and 'Взять: Торбин' in t, t
         t = lost(hero(party=['me', PRIEST, TANK]), {'first': PRIEST}); assert 'Первым погиб лекарь' in t, t
@@ -98,7 +98,7 @@ with sync_playwright() as p:
         enter(hero(party=['me', MAGE, TANK], tav=only(MAGE, TANK, PRIEST), zone='westfall', at='moonbrook', q={'db4': 3})); pg.evaluate(HOOK, {}); pg.locator('[data-dungeon-entry="deadmines"]').click()
         pg.locator('#dm-lobby [data-dm-slot="1"]').click(); assert pg.locator('.compbag-pick [data-remove]').is_visible(); pg.locator('.compbag-pick [data-close]').click()
         pg.locator('#dm-lobby [data-dm-start]').click(); t = done(); assert 'Не было лекаря' in t and 'Вместо' not in t, t
-        pg.locator('#teamfix').click(); assert 'Теперь в отряде' in done() and saved()['party'] == ['me', MAGE, TANK, PRIEST]; back(); pg.locator('#rnext').click(); pg.wait_for_function('window.__fights.length===2'); assert fights()[1] == ['me', MAGE, TANK, PRIEST], fights()
+        pg.locator('#teamfix').click(); assert 'Теперь в отряде' in done() and saved()['party'] == ['me', MAGE, TANK, PRIEST]; back(); pg.locator('#rnext').click(); play_until(pg, lambda: len(fights()) == 2, 'the second fight'); assert fights()[1] == ['me', MAGE, TANK, PRIEST], fights()
 
         # what the consumables gave, in one line
         enter(hero(slots=[SCROLL, POTION, 0, 0], items={str(AXE): 1, str(SCROLL): 1, str(POTION): 3}, party=['me'], q={'gold_dust': 1}, at='goldshire')); fight({'items': 1}, 'gold_dust'); line = pg.locator('.res-given').inner_text(); assert 'Расходники: ' in line and '+4 к интеллекту' in line and 'здоровья' in line, line
@@ -106,7 +106,7 @@ with sync_playwright() as p:
 
         # the notice with two buttons: one row
         for vw in ((360, 390) if name == 'phone' else (w,)):
-            pg.set_viewport_size({'width': vw, 'height': h}); enter(hero(party=['me'], meals=[0, 0], items={str(AXE): 1, '4542': 1, str(POTION): 1}), {'me': {'hp': 0.2, 'mana': 1}}); t = pg.locator('#gtoast.on.acts'); t.wait_for(); pg.wait_for_timeout(500)
+            pg.set_viewport_size({'width': vw, 'height': h}); enter(hero(party=['me'], meals=[0, 0], items={str(AXE): 1, '4542': 1, str(POTION): 1}), {'me': {'hp': 0.2, 'mana': 1}}); t = pg.locator('#gtoast.on.acts'); t.wait_for(); still(t)
             r = [x.bounding_box() for x in t.locator('button').all()]; assert len(r) == 2 and abs(r[0]['y'] - r[1]['y']) < 2 and min(x['height'] for x in r) >= 44 and t.bounding_box()['x'] >= 0 and t.bounding_box()['height'] < 125, (vw, r, t.bounding_box(), t.inner_text())
         shot('notice'); print('ok', name); c.close()
     assert not errors, errors
