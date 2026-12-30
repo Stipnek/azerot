@@ -10,16 +10,17 @@ module.exports = function simParty(B) {
   function hero(cls, spec, L, gear) {
     if (L < S10) spec = B.CLASSES[cls].def;
     const weapons = gear.weapons(cls, spec, L);
-    return Object.assign({ cls, spec, level: L, main: true, race: RACE[cls] || 'human', pet: PET[cls], statBonuses: gear.bonuses(cls, spec, L), weapons, weapon: weapons.main ? weapons.main.weaponType : null }, L < S10 ? { neutralTraining: true } : talentsOf(cls, spec, L));
+    return Object.assign({ cls, spec, level: L, main: true, race: RACE[cls] || 'human', pet: PET[cls], statBonuses: gear.bonuses(cls, spec, L), gearLevel: gear.level(cls, spec, L), weapons, weapon: weapons.main ? weapons.main.weaponType : null }, L < S10 ? { neutralTraining: true } : talentsOf(cls, spec, L));
   }
   // The full green Classic set of the level, given to the main hero as his own items (so the engine compares the companions' outfits with it), power of spells included.
   const greenOf = (cls, spec, L) => B.companionOutfit(cls, spec, L, 1, 1, null);
   const green = {
     bonuses(cls, spec, L) { const o = greenOf(cls, spec, L); return Object.assign({}, o.bonuses, o.power ? { spellDamage: { all: o.power.dmg }, healing: o.power.heal } : {}); },
     weapons(cls, spec, L) { return Object.fromEntries(Object.entries(greenOf(cls, spec, L).weapons).filter(x => x[1])); },
+    level: (cls, spec, L) => L / B.gearRatio(L, L), // the item level of the greens of the level
   };
   // The set of another specialization of the class: a healer in the leather of the bear.
-  const wornAs = (gear, other) => ({ bonuses: (c, s, L) => gear.bonuses(c, other, L), weapons: (c, s, L) => gear.weapons(c, other, L) });
+  const wornAs = (gear, other) => ({ bonuses: (c, s, L) => gear.bonuses(c, other, L), weapons: (c, s, L) => gear.weapons(c, other, L), level: (c, s, L) => gear.level(c, other, L) });
   function companion(cls, spec, L, rarity) {
     return Object.assign({ cls, spec, level: L, main: false, outfit: rarity || 0, race: RACE[cls] || 'human', pet: PET[cls] }, cls === 'warrior' && spec === 'arms' ? { proto: 'arms', integratedArms: true } : {});
   }

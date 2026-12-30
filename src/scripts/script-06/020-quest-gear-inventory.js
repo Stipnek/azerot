@@ -500,6 +500,8 @@
   /* STAT-01 Э2а: числа надетого оружия главного героя (урон, скорость, тип) — движок считает удары Classic (classicWeapon, script-05/060).
      У спутников вещей нет; у вещи без чисел (стартовый комплект, оружие торговца) — null, движок бьёт без оружия, как в Classic. */
   function equippedWeapons(k){return k!=='me'||!S.hero?undefined:B.itemBonuses.weapons(Object.fromEntries(wornGear()));}
+  /* Средний уровень предмета надетых вещей — потолок комплектов спутников (движок, gearRatio). */
+  function equippedLevel(k){return k!=='me'||!S.hero?undefined:B.gearLevel(wornGear().map(x=>x[1]));}
   /* STAT-01 Э2а шаг 3: спутник одет в полный комплект Classic своего качества (редкость таверны, 0 — обычный); у главного героя — свои вещи. */
   function companionRarity(k){if(!S.hero||k==='me')return undefined;const g=tavRec(k);return g&&Number.isInteger(g.r)?g.r:0;}
   function hasMorbentsBane(){return !!S.hero&&[1,2].includes(qState('cl_sven15'));}

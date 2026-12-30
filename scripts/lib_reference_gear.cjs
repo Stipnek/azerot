@@ -90,5 +90,6 @@ module.exports = function referenceGear(B, opts) {
   const gearOf = (cls, spec, level) => { const g = {}; for (const r of set(cls, spec, level)) g[r.key] = r.id; return g; };
   function bonuses(cls, spec, level) { return statsOf(gearOf(cls, spec, level)); }
   function weapons(cls, spec, level) { return weaponsOf(gearOf(cls, spec, level)); }
-  return { set, bonuses, weapons, sources, items: byId };
+  const level = (cls, spec, l) => B.gearLevel(set(cls, spec, l).map(x => byId.get(x.id)));
+  return { set, bonuses, weapons, level, sources, items: byId };
 };

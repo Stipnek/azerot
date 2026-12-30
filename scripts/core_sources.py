@@ -53,6 +53,7 @@ DATA_FILES = {
     'FLIGHT_PATHS': 'flight-paths.json',  # scripts/build_flight_paths.py (gryphons: flight points, direct flights, prices)
     'AUCTION_GOODS': 'auction-goods.json',  # scripts/build_auction_goods.py (LOOT-02: what the auction trades)
     'ITEM_BINDS': 'item-binds.json',  # scripts/build_item_binds.py (what Classic binds when picked up: the mail and the auction do not take it)
+    'ITEM_LEVELS': 'item-levels.json',  # scripts/build_item_levels.py (Classic item levels: the ceiling of the companions' outfits)
     'CLASSIC_CREATURE_SPELLS': 'classic-creature-spells.json',  # scripts/build_creature_spells.py (Slice 1 step 5: Classic skills of the enemies)
 }
 
