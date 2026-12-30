@@ -16,20 +16,8 @@ const B = require('./lib_engine_load.cjs')(), lib = require('./lib_reference_gea
 const args = process.argv.slice(2), opt = (k, d) => args.includes(k) ? args[args.indexOf(k) + 1] : d;
 const N = +(args[0] && /^\d+$/.test(args[0]) ? args[0] : 12), AHEAD = +opt('--ahead', 0), GUARD = 20000, SOLO_PACK = args.includes('--hardcore') ? [2, 3] : [1], RUNS = +opt('--runs', 3), S10 = B.specTalents.CONFIG.specLevel;
 const GEAR = lib(B), DUNGEON_GEAR = lib(B, { dungeons: true });
-const RACE = { druid: 'nelf', hunter: 'dwarf' }, PET = { hunter: 'wolf', warlock: 'imp' };
+const { party } = require('./lib_sim_party.cjs')(B);
 const CLS = opt('--cls', Object.keys(B.CLASSES).join()).split(',');
-const talentsOf = (cls, spec, L) => cls === 'warrior' && spec === 'arms' ? { proto: 'arms', integratedArms: true, talents: B.armsIntegrated.line(L) } : (r => r ? { talents: r.line(L) } : {})(B.specTalents.rules(cls, spec));
-function hero(cls, spec, L, gear) {
-  if (L < S10) spec = B.CLASSES[cls].def;
-  return Object.assign({ cls, spec, level: L, main: true, race: RACE[cls] || 'human', pet: PET[cls], statBonuses: gear.bonuses(cls, spec, L), weapons: gear.weapons(cls, spec, L) }, L < S10 ? { neutralTraining: true } : talentsOf(cls, spec, L));
-}
-function party(cls, spec, L, size, gear) {
-  const role = L < S10 ? 'dd' : B.CLASSES[cls].specs[spec].role, out = [hero(cls, spec, L, gear)], add = (c, s) => out.push({ cls: c, spec: s, level: L, outfit: 0, race: RACE[c] || 'human', pet: PET[c] });
-  if (size > 1 && role !== 'tank') add('warrior', 'prot');
-  if (size > 1 && role !== 'heal') add('priest', 'holy');
-  for (const [c, s] of [['mage', 'fire'], ['rogue', 'combat'], ['hunter', 'mm']]) if (out.length < size) add(c, s); // a tank or a healer brings three damage dealers
-  return out;
-}
 const goalList = (q, cap, solo) => { // prepareQuestEnemies: solo takes the kinds in turn, a group quest asks B.questFoes
   const left = q.goals.map(g => g.foes), a = [], e = B.ENCOUNTERS[q.k];
   if (!solo) return B.questFoes.group(e, e.enemies, q.goals.map(g => [g.enemy]), left, kinds => kinds[0]);

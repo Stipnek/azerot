@@ -2,18 +2,18 @@
 // BAL-04/05/06 balance REPORT (not a regression gate). Follows the real early-game path instead of putting the hero at each quest's level.
 // Run: node scripts/sim_campaign.cjs [N=60] [--json out.json] [--only feel,campaign,group]
 // Pre-BAL-04 numbers: docs/evidence/bal-04/sim-before-2026-11-26.md (made with the --old-curve mode of commit af18574).
-// Section 1 (feel): hero alone, ' + (REF ? 'reference gear' : 'no gear') + ', own level = enemy level, vs 1/2/3 typical zone enemies, levels 1-35 (zone content) and 40/50/60 (no content yet,
+// Section 1 (feel): hero alone, reference gear, own level = enemy level, vs 1/2/3 typical zone enemies, levels 1-35 (zone content) and 40/50/60 (no content yet,
 //   Duskwood enemies scaled by level as stand-ins); owner targets 2026-11-26, extended to every level by BAL-05 (2026-11-27):
 //   1 enemy dies in 3-5 hits; 2 enemies cost about half HP (45-60%) and stay winnable; 3 enemies need gear or level (win <=60%, +2 levels >=75%).
 // Section 2 (campaign): quest graph scripts/fixtures/quest-graph.json (runtime QUESTS dump), greedy lowest-level-first, every fight won,
 //   own XP via the engine's xpShares, goal quests as repeated fights of the remaining goal enemies, one at a time (solo goal fights start with one, soloPack),
 //   group quests with main + free companion (warrior main: holy priest, otherwise prot warrior) at the companion's own level;
 //   goal fights spawn at most 3 enemies in solo quests, in group quests what B.questFoes says (prepareQuestEnemies).
-// Section 4 (Deadmines): full runs with a party of five at levels 18-30, without gear, with the main's best gear, with rare companions.
-// Section 3 (BAL-06 group quests, owner 2026-11-27): every group quest at its own level, no gear unless stated, enemies as the game spawns them.
+// Section 4 (Deadmines): full runs with a party of five at levels 18-30: quest gear, boss loot, rare companions.
+// Section 3 (BAL-06 group quests, owner 2026-11-27): every group quest at its own level, reference gear, enemies as the game spawns them.
 //   Size 3: short = main + one companion (better of tank or healer), full = main + tank + healer. Size 5 (owner 2026-11-27: more than three):
-//   short = 3 heroes, four, full = + fire mage + combat rogue. Strong short = main 2 levels above the quest with gear, companions legendary (rb 0.20)
-//   or epic (0.15). Targets: short party win <=15%; full party >=80% (worst class >=60%); strong short with legendary >=50%.
+//   short = 3 heroes, four, full = + fire mage + combat rogue. Strong short = main 2 levels above the quest with gear, companions legendary
+//   or epic. Targets: short party win <=15%; full party >=80% (worst class >=60%); strong short with legendary >=50%.
 //   Deadmines fills gaps: when the lowest open quest is above the main's level and the main is 17+, a full run is simulated
 //   (main + prot warrior + holy priest + fire mage + combat rogue at the main's level) and its XP is added if cleared.
 //   Not modelled: ambush XP, gear and tavern bonuses (both make the party stronger), parties larger than two.
@@ -31,33 +31,17 @@ const groupFights = q => { const e = B.ENCOUNTERS[q.k], left = q.goals.map(g => 
   return out; };
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : ['feel', 'campaign', 'group', 'dungeon'];
 const CLS = ['warrior', 'paladin', 'druid', 'priest', 'mage', 'hunter', 'rogue', 'warlock'];
-const PET = { hunter: 'wolf', warlock: 'imp' };
 const DD = { warrior: 'arms', paladin: 'ret', druid: 'cat', priest: 'shadow', mage: 'fire', hunter: 'mm', rogue: 'combat', warlock: 'aff' };
 const FEEL_MOBS = { 1: ['timberWolf', 'defiasThug'], 2: ['koboldVermin', 'timberWolf'], 3: ['koboldVermin', 'stonetuskBoar'], 4: ['koboldVermin', 'defiasThug'], 5: ['koboldVermin', 'riverpawRunt'], 6: ['murloc', 'stonetuskBoar'], 7: ['murloc', 'koboldVermin'],
   8: ['murloc', 'timberWolf'], 9: ['defiasThug', 'murloc'], 10: ['youngGoretusk', 'riverpawRunt'], 11: ['looter', 'harvester'], 12: ['looter', 'riverpawMiner'], 13: ['murlocWarrior', 'looter'], 14: ['murlocWarrior', 'pillager'],
   15: ['riverpawMiner', 'tarantula'], 16: ['blackrockGrunt', 'murlocWarrior'], 17: ['riverpawRunt', 'tarantula'], 18: ['blackrockGrunt', 'riverpawMiner'], 20: ['pygmyVenomSpider', 'riverpawRunt'], 21: ['starvingDireWolf', 'murlocWarrior'],
   23: ['riverpawMiner', 'pygmyVenomSpider'], 25: ['starvingDireWolf', 'skeletalHorror'], 28: ['pygmyVenomSpider', 'skeletalHorror'], 30: ['starvingDireWolf', 'skeletalHorror'], 35: ['pygmyVenomSpider', 'starvingDireWolf'], 40: ['starvingDireWolf'], 50: ['skeletalHorror'], 60: ['pygmyVenomSpider'] };
-// PLAY-18 (owner 2026-11-27): every main hero starts in the Classic white starter set (chest 3 + legs 3 + feet 2 armour, weapon +1 stamina +1 primary);
-// «without gear» in the targets now means «in the starter set». Companions have no gear in the game.
-const starter = cls => ({ armorFlat: 8, stamina: 1, [B.primaryKey(cls, B.CLASSES[cls].def)]: 1 });
-// SLOT-01 PR 2 (owner 2026-12-11): --ref-gear puts the main hero in the reference «full set of the level» (scripts/lib_reference_gear.cjs:
-// the best LOOT-01 quest rewards + vendor gear + starter set the class can wear at that level) instead of the starter set; the targets above then apply to that set.
-const REF = args.includes('--ref-gear') ? require('./lib_reference_gear.cjs')(B) : null;
-const mainGear = (cls, spec, L) => REF ? REF.bonuses(cls, spec, L) : starter(cls);
-// TALENT-03: from 10 (step 3b) the main fights as in the game: integrated Arms for the warrior, and the companion talent line as its build.
-const hero = (cls, L) => { const S10 = B.specTalents.CONFIG.specLevel, spec = L < S10 ? B.CLASSES[cls].def : DD[cls], u = { cls, spec, level: L, main: true, neutralTraining: L < S10, race: 'human', pet: PET[cls], statBonuses: mainGear(cls, spec, L) };
-  if (L >= S10 && cls === 'warrior' && spec === 'arms' && L <= B.levelCap()) Object.assign(u, { proto: 'arms', integratedArms: true, talents: B.armsIntegrated.line(L) });
-  const R = L >= S10 && B.specTalents && B.specTalents.rules(cls, spec); if (R) u.talents = R.line(L);
-  return u; };
-const freeComp = (cls, L) => cls === 'warrior' ? { cls: 'priest', spec: 'holy', level: L } : { cls: 'warrior', spec: 'prot', level: L };
-// Group companions: prot warrior tank (Protection paladin tanks far worse: 15% vs 60% wins in the same party, see docs/evidence/bal-05-06) and holy priest
-// (resto druid for a priest main).
-const tankOf = (cls, L, rb) => ({ cls: 'warrior', spec: 'prot', level: L, rb: rb || 0 });
-const healOf = (cls, L, rb) => cls === 'priest' ? { cls: 'druid', spec: 'resto', level: L, rb: rb || 0 } : { cls: 'priest', spec: 'holy', level: L, rb: rb || 0 };
-// Best main gear in the game: Elwynn quest gear below 17 (chest+feet+legs); from 17 the reference set of the level with the best Classic item
-// of every Deadmines boss (LOOT-03), weapons with their Classic damage.
-const DUNGEON_REF = require('./lib_reference_gear.cjs')(B, { dungeons: true });
-const gear = (cls, L) => { const k = B.primaryKey(cls, L < 15 ? B.CLASSES[cls].def : DD[cls]); return L < 17 ? { statBonuses: { armorFlat: 60, stamina: 7, [k]: 2 } } : { statBonuses: DUNGEON_REF.bonuses(cls, DD[cls], L), weapons: DUNGEON_REF.weapons(cls, DD[cls], L) }; };
+// Everybody is dressed (scripts/lib_sim_party.cjs): the main hero in the reference set of the level with its weapons, companions in the outfit of their rarity (0 common ... 3 epic, 4 legendary).
+const REF = require('./lib_reference_gear.cjs')(B), DUNGEON_REF = require('./lib_reference_gear.cjs')(B, { dungeons: true }), SIM = require('./lib_sim_party.cjs')(B);
+const hero = (cls, L, best) => SIM.hero(cls, L < SIM.S10 ? B.CLASSES[cls].def : DD[cls], L, best ? DUNGEON_REF : REF); // best: with the loot of the dungeon bosses
+const freeComp = (cls, L) => cls === 'warrior' ? SIM.companion('priest', 'holy', L) : SIM.companion('warrior', 'prot', L);
+const tankOf = (cls, L, rarity) => SIM.companion('warrior', 'prot', L, rarity);
+const healOf = (cls, L, rarity) => cls === 'priest' ? SIM.companion('druid', 'resto', L, rarity) : SIM.companion('priest', 'holy', L, rarity);
 const avg = (xs, f) => xs.reduce((s, x) => s + f(x), 0) / xs.length;
 const pct = x => Math.round(x * 100) + '%';
 
@@ -91,8 +75,8 @@ if (only.includes('feel')) for (const L of FEEL_LEVELS) for (const mob of FEEL_M
   feel.push(row);
 }
 delete B.ENCOUNTERS.__sim_feel;
-console.log((REF ? 'Main hero in the reference gear of the level (--ref-gear). ' : '') + 'Enemies on Classic creature numbers (STAT-01 Э3), at most ' + SOLO_CAP + ' enemies per solo fight, XP curve v' + B.XP_CURVE.version + ' (quests per level ' + B.XP_CURVE.quests.first + ' + ' + B.XP_CURVE.quests.perLevel + '/level); N=' + N + ' per class\n');
-if (only.includes('feel')) console.log('## 1. Fight feel: hero alone, ' + (REF ? 'reference gear' : 'no gear') + ', own level = enemy level (avg over 8 classes; * = outside target)\n');
+console.log(('Main hero in the reference gear of the level, companions in their outfits. ') + 'Enemies on Classic creature numbers (STAT-01 Э3), at most ' + SOLO_CAP + ' enemies per solo fight, XP curve v' + B.XP_CURVE.version + ' (quests per level ' + B.XP_CURVE.quests.first + ' + ' + B.XP_CURVE.quests.perLevel + '/level); N=' + N + ' per class\n');
+if (only.includes('feel')) console.log('## 1. Fight feel: hero alone, reference gear, own level = enemy level (avg over 8 classes; * = outside target)\n');
 if (only.includes('feel')) console.log('| lvl | enemy | 1: hits to kill | 1: HP lost | 2: HP lost | 2: worst class win | 3: win | 3 at +2 lvl: win |');
 if (only.includes('feel')) console.log('|---|---|---|---|---|---|---|---|');
 const mark = (v, ok) => v + (ok ? '' : ' *');
@@ -106,8 +90,8 @@ for (let guard = 0; guard < 200 && only.includes('campaign'); guard++) {
   const open = Q.filter(q => !done.has(q.k) && q.need.every(n => done.has(n) || !Q.some(x => x.k === n)) && (!q.minLevel || Lm >= q.minLevel));
   open.sort((a, b) => B.ENCOUNTERS[a.k].level - B.ENCOUNTERS[b.k].level || a.k.localeCompare(b.k));
   if ((!open.length || B.ENCOUNTERS[open[0].k].level > Lm) && dk && Lm < B.XPC.cap) { // a dungeon run fills the gap
-    const runs = [], mk = (cls, spec, main) => ({ cls, spec, level: Lm, main, race: 'human', pet: cls === 'hunter' ? 'wolf' : cls === 'warlock' ? 'imp' : undefined });
-    for (const cls of CLS) { let c = 0; for (let s = 0; s < Math.max(4, N >> 2); s++) { const run = B.newRun(dk, [mk(cls, DD[cls], true), mk('warrior', 'prot'), mk('priest', 'holy'), mk('mage', 'fire'), mk('rogue', 'combat')], cls, Lm, s * 7919 + 13); B.simulateRun(run); if (run.state === 'cleared') c++; } runs.push(c / Math.max(4, N >> 2)); }
+    const runs = [];
+    for (const cls of CLS) { let c = 0; for (let s = 0; s < Math.max(4, N >> 2); s++) { const run = B.newRun(dk, SIM.party(cls, DD[cls], Lm, 5, REF), cls, Lm, s * 7919 + 13); B.simulateRun(run); if (run.state === 'cleared') c++; } runs.push(c / Math.max(4, N >> 2)); }
     const clear = avg(runs, x => x), xp = B.dungeonXp(Lm, dk);
     route.push({ k: dk + ' run', zone: dk, type: 'dungeon', size: 5, encLevel: B.DUNGEONS[dk].level, mainLevel: Lm, compLevel: B.levelOf(xpComp), dungeon: { clear, xp }, fights: [] });
     if (clear < 0.2) { route[route.length - 1].dungeon.stuck = true; break; } // below 20% clears the path is stuck; 20-50% means retries (owner: the Deadmines should be hard)
@@ -117,12 +101,12 @@ for (let guard = 0; guard < 200 && only.includes('campaign'); guard++) {
   const q = open[0], e = B.ENCOUNTERS[q.k], Lc = B.levelOf(xpComp);
   const step = { k: q.k, zone: q.z, type: e.type, size: e.size, encLevel: e.level, mainLevel: Lm, compLevel: Lc, fights: [] };
   const share = (enc, fights) => { const x = B.xpShares(enc, [{ cls: 'me', level: B.levelOf(xpMain), main: true, fights: true }, { cls: 'c', level: B.levelOf(xpComp), fights }]); xpMain += x[0].xp; xpComp += x[1].xp; };
-  if (q.goals) { // repeated fights of up to 3 remaining goal enemies, 0.12 XP per kill
+  if (q.goals) { // repeated fights of up to 3 remaining goal enemies, Classic XP per kill
     const left = q.goals.map(g => g.foes), group = e.size === 1 ? null : groupFights(q);
     while (group ? group.length : left.some(n => n > 0)) { const en = group ? group.shift() : []; if (!group) q.goals.forEach((g, i) => { const n = Math.min(left[i], SOLO_CAP - en.length); for (let j = 0; j < n; j++) en.push(g.enemy); left[i] -= n; });
       const prev = step.fights[step.fights.length - 1];
       if (prev && prev.enemies.join() === en.join() && prev.mainLevel === B.levelOf(xpMain)) prev.count++; else step.fights.push({ enemies: en, count: 1, mainLevel: B.levelOf(xpMain) });
-      share(Object.assign({}, e, { xpMult: 0.12 * en.length }), false); }
+      share(SIM.kills(e, en), false); }
   } else if (e.type !== 'talk' && e.enemies.length) step.fights.push({ enemies: e.enemies.slice(), count: 1, mainLevel: Lm });
   share(e, e.size !== 1); done.add(q.k); step.levelAfter = B.levelOf(xpMain); route.push(step);
 }
@@ -152,21 +136,21 @@ if (only.includes('group')) {
   const worstOf = rs => rs.reduce((a, x) => x.win < a.win ? x : a);
   // Size 3: full = main + tank + healer; short = main + the better of tank or healer (2 heroes).
   // Size 5 (owner 2026-11-27: needs more than three): full = main + tank + healer + fire mage + combat rogue; short = main + tank + healer (3 heroes); four = full minus the rogue.
-  const mainOf = (cls, L, geared) => Object.assign(hero(cls, L), geared ? gear(cls, L) : {});
-  const dps = (L, rb) => [{ cls: 'mage', spec: 'fire', level: L, rb: rb || 0 }, { cls: 'rogue', spec: 'combat', level: L, rb: rb || 0 }];
+  const mainOf = (cls, L, geared) => hero(cls, L, geared);
+  const dps = (L, rb) => [SIM.companion('mage', 'fire', L, rb), SIM.companion('rogue', 'combat', L, rb)];
   const fullRate = (k, en, L, size) => rate(k, en, cls => [hero(cls, L), tankOf(cls, L), healOf(cls, L)].concat(size >= 5 ? dps(L) : []));
   const fourRate = (k, en, L) => rate(k, en, cls => [hero(cls, L), tankOf(cls, L), healOf(cls, L), dps(L)[0]]);
   const shortRate = (k, en, L, size, rb, geared) => {
     if (size >= 5) return rate(k, en, cls => [mainOf(cls, L, geared), tankOf(cls, L, rb), healOf(cls, L, rb)]);
     const t = rate(k, en, cls => [mainOf(cls, L, geared), tankOf(cls, L, rb)]), h = rate(k, en, cls => [mainOf(cls, L, geared), healOf(cls, L, rb)]); return t.map((x, i) => x.win >= h[i].win ? x : h[i]); };
   console.log('\n## 3. Group quests at the quest level (BAL-06; avg win over 8 main classes, worst class; main HP lost avg for the full party; * = outside target)\n');
-  console.log('Size 3: full = 3 heroes, short = 2. Size 5: full = 5 heroes, short = 3, four = 4. Strong short: main 2 levels above with gear, companions legendary (rb 0.20) or epic (0.15).\n');
+  console.log('Size 3: full = 3 heroes, short = 2. Size 5: full = 5 heroes, short = 3, four = 4. Strong short: main 2 levels above with gear, companions legendary or epic.\n');
   console.log('| quest | size | lvl | enemies per fight | short: win | four: win | full: win (worst) | full: HP lost | strong short, legendary: win | strong short, epic: win |');
   console.log('|---|---|---|---|---|---|---|---|---|---|');
   for (const q of GQ) { const e = B.ENCOUNTERS[q.k], L = e.level, Ls = Math.min(60, L + 2);
     for (const en of fightsOf(q)) {
       const two = shortRate(q.k, en, L, e.size, 0, false), three = fullRate(q.k, en, L, e.size), four = e.size >= 5 ? fourRate(q.k, en, L) : null;
-      const leg = shortRate(q.k, en, Ls, e.size, 0.20, true), epic = shortRate(q.k, en, Ls, e.size, 0.15, true);
+      const leg = shortRate(q.k, en, Ls, e.size, 4, true), epic = shortRate(q.k, en, Ls, e.size, 3, true);
       const row = { k: q.k, size: e.size, level: L, enemies: en, two: avg(two, x => x.win), four: four ? avg(four, x => x.win) : null, three: avg(three, x => x.win), threeWorst: worstOf(three), threeLost: avg(three, x => x.lost), leg: avg(leg, x => x.win), epic: avg(epic, x => x.win) };
       row.remainder = isRemainder(q, en);
       row.ok = row.remainder ? { two: true, three: true, leg: true } : { two: row.two <= 0.15, three: row.three >= 0.8 && row.threeWorst.win >= 0.6, leg: row.leg >= 0.5 };
@@ -181,13 +165,13 @@ if (only.includes('group')) {
 const dungeon = [];
 if (only.includes('dungeon')) for (const [dk, D] of Object.entries(B.DUNGEONS)) {
   const run = (L, rb, geared) => { let c = 0, n = 0; const M = Math.max(4, N >> 2);
-    for (const cls of CLS) for (let s = 0; s < M; s++) { const mk = (c2, sp, main, ex) => Object.assign({ cls: c2, spec: sp, level: L, main, race: 'human', pet: c2 === 'hunter' ? 'wolf' : c2 === 'warlock' ? 'imp' : undefined }, ex || {});
-      const r = B.newRun(dk, [mk(cls, DD[cls], true, geared ? gear(cls, L) : {}), mk('warrior', 'prot', false, { rb }), mk('priest', 'holy', false, { rb }), mk('mage', 'fire', false, { rb }), mk('rogue', 'combat', false, { rb })], cls, L, s * 7919 + 13);
+    for (const cls of CLS) for (let s = 0; s < M; s++) {
+      const r = B.newRun(dk, SIM.party(cls, DD[cls], L, 5, geared ? DUNGEON_REF : REF, rb), cls, L, s * 7919 + 13);
       B.simulateRun(r); n++; if (r.state === 'cleared') c++; } return c / n; };
   const levels = [-1, 0, 1, 2, 5, 11].map(d => D.level + d);
   console.log(`\n## 4. ${dk} full run (party of 5; cleared share over 8 main classes; Classic creatures)\n`);
   console.log(`| party | ${levels.join(' | ')} |`); console.log('|---' + '|---'.repeat(levels.length) + '|');
-  for (const [name, rb, geared] of [['no gear, common companions', 0, false], ['main in the best gear', 0, true], ['main geared, rare companions (rb 0.08)', 0.08, true]]) {
+  for (const [name, rb, geared] of [['quest gear, common companions', 0, false], ['main with boss loot', 0, true], ['main with boss loot, rare companions', 2, true]]) {
     const row = { dungeon: dk, name, rates: levels.map(L => run(L, rb, geared)) }; dungeon.push(row);
     console.log(`| ${name} | ${row.rates.map(pct).join(' | ')} |`); }
 }
