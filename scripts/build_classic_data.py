@@ -281,7 +281,7 @@ def build_creatures(texts, mapping):
     creatures, unit_classes = {}, set()
     if set(mapping['creatures']) & set(mapping['unmapped']):
         raise SystemExit('an enemy is both mapped and unmapped: ' + ', '.join(sorted(set(mapping['creatures']) & set(mapping['unmapped']))))
-    for key, link in sorted(mapping['creatures'].items()):
+    for key, link in sorted({**mapping['creatures'], **mapping['called']}.items()):
         entry, basis = link['entry'], link['basis']
         t = templates.get(entry)
         if t is None:

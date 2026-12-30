@@ -174,7 +174,7 @@ const SPR = {};
   function castBarDone(id, at) { const t = toks[id]; if (t && t.bar && !t.bar.chan && t.bar.from < at - 1e-6) castBarOff(t); }
   function foeSlots() { return st.enemies.some(function (e) { return e.boss; }) ? FOE_X_BOSS : FOE_X; }
   /* Звери ульты (05/237) — своим рядом перед отрядом: на телефоне между героями и врагами, на широком экране между местами героев. */
-  function calledPos(p) { const i = st.pets.filter(function (x) { return x.called; }).indexOf(p), R = portraitRows(); return PORTRAIT_MQ.matches ? [[50, 24, 76][i % 3], (R.hero[1] + R.foe[0]) / 2] : [[40.2, 32.7, 25.2][i % 3], GROUND + 9]; }
+  function calledPos(p) { const i = st.pets.filter(function (x) { return x.called; }).indexOf(p), R = portraitRows(); return PORTRAIT_MQ.matches ? [[50, 24, 76, 37, 63, 11, 89][i % 7], (R.hero[1] + R.foe[0]) / 2] : [[40.2, 32.7, 25.2, 36.4, 29, 21.5, 17.7][i % 7], GROUND + 9]; }
   function petPos(hs, p) { if (p.called) return calledPos(p); const i = Math.max(0, hs.findIndex(function (h) { return h.id === p.owner; })), q = heroPos(i); return PORTRAIT_MQ.matches ? [q[0] + (q[0] < 50 ? -1 : 1) * (q[0] > 30 && q[0] < 70 && q[0] !== 50 ? 22 : 12), q[1] - 1] : [q[0], q[1] + 9]; }
   /* Двое врагов без босса встают поровну по сторонам — места 1 и 2 (на телефоне слева и справа), а не «посередине и слева» (владелец
      2026-12-23). Место 0 свободно: туда встаёт первый подтянутый или призванный. */

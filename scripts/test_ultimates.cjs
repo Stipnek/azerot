@@ -10,6 +10,7 @@ function fight(seed, uther, hemet, each) {
 const slay = (i, sec) => st => { const h = st.heroes[i]; if (st.sec > sec && !h.slain && h.hp > 0) { h.hp = 1; h.dodgeBase = 0; st.enemies.forEach(e => { e.threat = e.threat || {}; e.threat[h.id] = 1e6; }); } if (h.hp <= 0) h.slain = true; };
 
 assert.equal(B.ultimate('paladin', 'holy').skill, 'ultraise'); assert.equal(B.ultimate('hunter', 'mm').skill, 'ulthunt'); assert.equal(B.ultimate('mage', 'fire'), null);
+assert.deepEqual([['mage', 'frost'], ['priest', 'holy'], ['warlock', 'destro']].map(x => B.ultimate(...x).skill), ['ultstorm', 'ultstars', 'ultinfernal']);
 for (let seed = 1; seed <= 12; seed++) {
   const plain = fight(seed, undefined, undefined, slay(3, 5));
   assert.ok(!plain.of('revive').length && !plain.of('call').length && plain.st.pets.length === 1, 'no ultimate without legend');
@@ -50,4 +51,26 @@ for (let seed = 1; seed <= 12; seed++) {
   assert.ok(stunned && at('castEnd').some(e => e.cut), 'the stun breaks the cast'); assert.equal(at('cast').length, 2, 'he begins again'); assert.ok(up && up.id === st.heroes[3].id, 'and raises');
   const from = ev.indexOf(at('cast')[1]), to = ev.indexOf(up); assert.ok(!ev.slice(from + 1, to).some(e => e.t === 'skill' && e.id === uther.id && e.skill !== 'ultraise'), 'nothing else while he reads');
 }
-console.log('Ultimates passed: Uther raises the first fallen once by a cast that can be broken, Hemet calls three beasts to the end of the fight, nothing without legend.');
+// Jaina, Tyrande, Gul'dan: storm and stars hit every enemy by a channel, the storm holds them only while it lasts; the infernal of Classic falls, stuns and serves
+for (let seed = 1; seed <= 6; seed++) {
+  const party = legend => [SIM.hero('rogue', 'combat', 25, SIM.green), C('warrior', 'prot'), C('mage', 'frost', { legend }), C('warlock', 'destro', { legend }), C('priest', 'holy', { legend })];
+  const run = legend => { const st = B.createBattle({ encounter: 'stock_hall', level: 25, main: 'rogue', seed, party: party(legend) }), ev = [], held = { on: 0, off: 0 }; let n = 0;
+    while (!st.over && n++ < 50000) { B.step(st).forEach(e => ev.push(e)); const j = st.heroes[2], on = j.chan && j.chan.skill === 'ultstorm' && j.chan.k > 0; if (st.enemies.some(e => e.hp > 0 && e.effects.some(f => f.name === B.SKILLS.ultstorm.name))) held[on ? 'on' : 'off']++; }
+    return { st, ev, held }; };
+  const plain = run(undefined), f = run(true), used = (e, k) => e.filter(x => x.t === 'skill' && x.skill === k);
+  for (const k of ['ultstorm', 'ultstars', 'ultinfernal']) { assert.equal(used(plain.ev, k).length, 0); assert.equal(used(f.ev, k).length, 1, `${k} once a fight, seed ${seed}`); }
+  for (const k of ['ultstorm', 'ultstars']) assert.ok(new Set(f.ev.filter(e => e.t === 'dmg' && e.chan === k).map(e => e.tgt)).size >= 3, k + ' hits all enemies');
+  assert.ok(used(f.ev, 'ultstorm')[0].at >= 4, 'the tank gathers the enemies first'); assert.ok(f.held.on > 0, 'held while the storm lasts');
+  assert.ok(!f.ev.some(e => e.t === 'immune'), 'no word of immunity on every tick');
+  const c = B.classicStats ? B.classicStats.creatureInFight('infernal', 25) : null, inf = f.st.pets.find(p => p.called === 'infernal');
+  assert.ok(inf && inf.stats.dmg > 0 && !inf.skills.length && f.st.pets.filter(p => !p.called).length === 1, 'the infernal fights beside the demon'); if (c) assert.equal(inf.maxHp, c.health);
+  assert.ok(f.ev.some(e => e.t === 'debuff' && f.st.enemies.some(x => x.id === e.tgt)));
+}
+// a stun cuts the storm: the ultimate is spent and the enemies are free again soon
+{
+  const st = B.createBattle({ encounter: 'stock_hall', level: 25, main: 'rogue', seed: 4, party: [SIM.hero('rogue', 'combat', 25, SIM.green), C('warrior', 'prot'), C('mage', 'frost', { legend: true }), C('priest', 'holy')] });
+  st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; }); const j = st.heroes[2], ev = []; let n = 0; const go = until => { while (!st.over && n++ < 5000 && !until()) { st.heroes.forEach(h => { h.hp = h.maxHp; }); B.step(st).forEach(e => ev.push(e)); } };
+  go(() => j.chan && j.chan.skill === 'ultstorm' && j.chan.k >= 2); j.effects.push({ kind: 'stun', turns: 2, name: 'x', icon: '' }); const at = st.sec; go(() => st.sec > at + 3);
+  assert.ok(ev.some(e => e.t === 'chanEnd' && e.skill === 'ultstorm' && e.cut)); assert.ok(!st.enemies.some(e => e.effects.some(f => f.name === B.SKILLS.ultstorm.name)), 'free when the storm is cut');
+}
+console.log('Ultimates passed: Uther raises the first fallen once by a cast that can be broken, Hemet calls three beasts to the end of the fight, Jaina and Tyrande rain on all enemies, the infernal falls and serves, nothing without legend.');
