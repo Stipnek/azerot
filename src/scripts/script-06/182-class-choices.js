@@ -57,7 +57,7 @@
   function prepArg(k) { const p = prepOf(k), c = clsOf(k); return c === 'priest' ? { mc: p.mc !== false } : c === 'warrior' ? { style: styleOf(k) } : c === 'druid' ? { backup: p.backup, ...(k === 'me' && !bearKnown() ? { nobear: true } : {}) } : c === 'paladin' ? { aura: p.aura } : undefined; }
   function pickPrep(k, id, v) {
     if (id === 'style' && k === 'me') { const it = styleItems(v); if (!it) return; delete S.hero.gear.offhand; equipGear(S.hero, it[0], 'mainhand'); if (it[1]) equipGear(S.hero, it[1], 'offhand'); save(); if (typeof renderHero === 'function') renderHero(); return; }
-    setPrep(k, id, id === 'mc' ? v === 'on' : id === 'backup' && prepOf(k).backup === v ? 'none' : v);
+    setPrep(k, id, id === 'mc' ? v === 'on' : id === 'gear' && v === gearRoleOf(specKey('me')) ? 'now' /* роль, которой играет: дальше — вслед за специализацией */ : id === 'backup' && prepOf(k).backup === v ? 'none' : v);
   }
   /* Карточка задания: нежить и демоны — цели Экзорцизма и Гнева небес паладина. */
   function undeadNote(e) { return (e.enemies || []).some(function (x) { return B.ENEMIES[x] && B.ENEMIES[x].creature === 'undead'; }) ? '<p class="hint" data-undead>Нежить: паладин сильнее</p>' : ''; }
