@@ -473,9 +473,9 @@
   function gearMarkHtml(mark) { return mark ? '<i class="ui-cmp ' + mark + '" aria-hidden="true">' + (mark === 'up' ? '▲' : mark === 'down' ? '▼' : '≈') + '</i>' : ''; }
   /* Ячейка для кнопки «Надеть» у добычи: из тех, где вещь лучше, пустая, а если пустой нет — с худшей вещью (оружие — по урону в секунду, остальное — где
      прирост больше). Где надевание сняло бы ещё и вещь другой руки (двуручное — щит или левое оружие, левая рука — двуручное), кнопки нет: это игрок
-     решает в карточке вещи. */
+     решает в карточке вещи. Стрелка вниз (для роли, на которую игрок собирает) — тоже без кнопки (владелец 2026-12-30: «шмотка хуже, но предлагает надеть»). */
   function gearWearKey(hero, item) {
-    if (!hero || bagItemCount(hero, item) < 1) return null;
+    if (!hero || bagItemCount(hero, item) < 1 || gearMark(hero, item) === 'down') return null;
     const worth = function (key) { const old = gearItemIn(hero, key); return !old ? -Infinity : old.weaponType && !old.shield ? itemDps(old) : -gearVerdict(hero, item, key, true).gain; };
     return gearBetterKeys(hero, item, false, true).filter(function (key) { return key === 'offhand' ? !(gearItemIn(hero, 'mainhand') || {}).twoHand : !(key === 'mainhand' && item.twoHand && gearItemIn(hero, 'offhand')); })
       .map(function (key) { return [key, worth(key)]; }).sort(function (a, b) { return a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0; }).map(function (x) { return x[0]; })[0] || null;
