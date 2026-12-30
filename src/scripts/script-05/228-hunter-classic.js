@@ -113,6 +113,7 @@
     h.openerDone = true;
     const T = h.wt || {}, foes = alive(st.enemies), t = focusEnemy(st), has = function (s) { return h.skills.indexOf(s) !== -1; };
     if (!foes.length) return;
+    const trapHit = 0.05 * (T.trapmastery || 0); /* Мастерство в установке ловушек (19376, 19377) */
     const free = function (e) { return !e.boss && !heldOff(e) && !hasEff(e, 'stun'); };
     const other = foes.filter(function (e) { return e !== t && free(e); }).sort(function (a, b) { return b.atk - a.atk; })[0];
     const mark = function (s, e) { emit(st, { t: 'skill', src: h.id, skill: s }); emit(st, { t: 'debuff', tgt: e.id }); log(st, h.name + ': «' + SKILLS[s].name + '» — ' + e.name, 'skill'); };
@@ -132,24 +133,24 @@
       : HUNTER_TRAPS.indexOf(h.trapPick) !== -1 && has(h.trapPick) ? h.trapPick : null;
     if (pick === 'freezetrap') { /* Замораживающая (1499…): первый подошедший враг — лучше не цель отряда: урон снимает */
       const e = ice || t, r = hunterRank(h, 'freezetrap'); if (!e) return;
-      if (skillLands(st, h, e, 'magic', 'freezetrap')) addEffect(e, { kind: 'stun', freeze: true, brk: true, sec: dur(r.secs), src: h.id, name: SKILLS.freezetrap.name, icon: SKILLS.freezetrap.icon });
+      if (skillLands(st, h, e, 'magic', 'freezetrap', trapHit)) addEffect(e, { kind: 'stun', freeze: true, brk: true, sec: dur(r.secs), src: h.id, name: SKILLS.freezetrap.name, icon: SKILLS.freezetrap.icon });
       return mark('freezetrap', e);
     }
     if (pick === 'frosttrap') { /* Ледяная (13809): ледяная корка на 30 с, все враги в ней на 60% медленнее — в автобое подходят на ход позже */
       const r = hunterRank(h, 'frosttrap');
-      foes.filter(function (e) { return !e.boss && !heldOff(e) && skillLands(st, h, e, 'magic', 'frosttrap'); }).forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0, move: true, slowPct: r.slow, sec: dur(r.secs), src: h.id, name: SKILLS.frosttrap.name, icon: SKILLS.frosttrap.icon }); emit(st, { t: 'debuff', tgt: e.id }); });
+      foes.filter(function (e) { return !e.boss && !heldOff(e) && skillLands(st, h, e, 'magic', 'frosttrap', trapHit); }).forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0, move: true, slowPct: r.slow, sec: dur(r.secs), src: h.id, name: SKILLS.frosttrap.name, icon: SKILLS.frosttrap.icon }); emit(st, { t: 'debuff', tgt: e.id }); });
       emit(st, { t: 'skill', src: h.id, skill: 'frosttrap' });
       return log(st, h.name + ': «' + SKILLS.frosttrap.name + '»', 'skill');
     }
     if (pick === 'explotrap') {
       const r = hunterRank(h, 'explotrap'), lo = hunterNum(h, r.min), hi = hunterNum(h, r.max);
       emit(st, { t: 'skill', src: h.id, skill: 'explotrap' });
-      foes.filter(function (e) { return !heldOff(e); }).forEach(function (e) { if (damage(st, h, e, 1, { type: 'magic', skill: 'explotrap', flat: lo + st.rnd() * (hi - lo) }) > 0 && e.hp > 0) addEffect(e, { kind: 'dot', flat: hunterNum(h, r.over), mult: 1, sec: r.overSecs, dur: r.overSecs, src: h.id, skill: 'explotrap', name: SKILLS.explotrap.name, icon: SKILLS.explotrap.icon }); entrap(e); }); /* спящего Жалом виверны не задевает */
+      foes.filter(function (e) { return !heldOff(e); }).forEach(function (e) { if (damage(st, h, e, 1, { type: 'magic', skill: 'explotrap', hitBonus: trapHit, flat: lo + st.rnd() * (hi - lo) }) > 0 && e.hp > 0) addEffect(e, { kind: 'dot', flat: hunterNum(h, r.over), mult: 1, sec: r.overSecs, dur: r.overSecs, src: h.id, skill: 'explotrap', name: SKILLS.explotrap.name, icon: SKILLS.explotrap.icon }); entrap(e); }); /* спящего Жалом виверны не задевает */
       return log(st, h.name + ': «' + SKILLS.explotrap.name + '»', 'skill');
     }
     if (pick === 'immotrap' && t) {
       const r = hunterRank(h, 'immotrap');
-      if (skillLands(st, h, t, 'magic', 'immotrap')) addEffect(t, { kind: 'dot', flat: hunterNum(h, r.over), mult: 1, sec: r.overSecs, dur: r.overSecs, src: h.id, skill: 'immotrap', name: SKILLS.immotrap.name, icon: SKILLS.immotrap.icon });
+      if (skillLands(st, h, t, 'magic', 'immotrap', trapHit)) addEffect(t, { kind: 'dot', flat: hunterNum(h, r.over), mult: 1, sec: r.overSecs, dur: r.overSecs, src: h.id, skill: 'immotrap', name: SKILLS.immotrap.name, icon: SKILLS.immotrap.icon });
       entrap(t); mark('immotrap', t);
     }
   }

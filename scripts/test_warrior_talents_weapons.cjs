@@ -12,7 +12,7 @@ const run = (st, f) => { let g = 0; while (!st.over && g++ < 4000) { B.step(st);
 ok('no closed warrior node left among the talents with a mechanic in the game', () => {
   assert.deepEqual(plain(B.armsIntegrated.CONFIG.unavailable), []);
   const closed = ['fury', 'prot'].flatMap(s => B.specTalents.rules('warrior', s).TREE.filter(x => x.unavailable).map(x => x.id)).sort();
-  assert.deepEqual(closed, ['ironwill'], 'only Iron Will waits for its mechanic (Improved Berserker Rage opened with Berserker Rage 32, owner 2026-12-10)');
+  assert.deepEqual(closed, [], 'every warrior talent works (Iron Will opened by the owner 2026-12-30)');
 });
 ok('Improved Sunder Armor: −1/2/3 rage', () => {
   const t = { shieldspec: 5, toughness: 5, defiance: 5, impsunder: 3 };

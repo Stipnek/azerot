@@ -37,7 +37,7 @@
     return tree.nodes.map(function (n) {
       const e = P && P.TREE.find(function (x) { return x.id === n.id; });
       return { id: n.id, row: n.row, col: n.col, icon: n.icon, max: e ? e.max : n.max, name: e ? e.ru : n.name, req: e ? e.req : n.req, baseline: n.baseline || 0,
-        unavailable: !!(e && (e.unavailable || P.CONFIG.unavailable.indexOf(n.id) !== -1)) };
+        why: e && e.unavailable && e.note || '', unavailable: !!(e && (e.unavailable || P.CONFIG.unavailable.indexOf(n.id) !== -1)) };
     });
   }
   function talentState(tree) {
@@ -96,7 +96,7 @@
     if (sel) {
       const r = rankOf(sel), need = sel.baseline ? 0 : s0.perTier * (sel.row - 1), above = nodes.filter(function (n) { return n.row < sel.row; }).reduce(function (t, n) { return t + (s0.alloc[n.id] || 0); }, 0);
       const req = sel.req && nodes.find(function (n) { return n.id === sel.req; });
-      const desc = sel.baseline ? (B.SKILLS[sel.id] ? B.SKILLS[sel.id].text + '. ' : '') + 'Изучается на ' + sel.baseline + ' уровне' : !s0.P || sel.unavailable ? 'Недоступно' : talentEffect(tree, sel.id);
+      const desc = sel.baseline ? (B.SKILLS[sel.id] ? B.SKILLS[sel.id].text + '. ' : '') + 'Изучается на ' + sel.baseline + ' уровне' : !s0.P || sel.unavailable ? 'Недоступно' + (sel.why ? ': ' + sel.why.charAt(0).toLowerCase() + sel.why.slice(1) : '') : talentEffect(tree, sel.id);
       const add = !sel.baseline && s0.live && s0.P.change(s0.alloc, sel.id, 1, s0.level).ok, del = !sel.baseline && s0.live && s0.P.change(s0.alloc, sel.id, -1, s0.level).ok;
       info = '<div class="tw-info ui-panel" role="dialog" aria-label="' + esc(sel.name) + '"><h3>' + esc(sel.name) + '</h3><p>Ранг ' + r + '/' + sel.max + '</p><p class="tw-desc">' + esc(desc) + '</p>'
         + (!sel.baseline && s0.P && !s0.live && !d.view ? '<p class="tw-need">Требуется специализация «' + esc(tree.name) + '»</p>' : '')

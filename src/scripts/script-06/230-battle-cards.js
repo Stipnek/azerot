@@ -91,7 +91,7 @@
    ['vengeance', 'Отмщение', 'ability_racial_avatar'], ['implay', 'Улучшенное возложение рук', 'spell_holy_layonhands'], ['remorseless', 'Беспощадные атаки', 'ability_fiegndead'],
    ['quickshots', 'Скорострельность', 'ability_warrior_innerrage'], ['petfrenzy', 'Эффект бешенства', 'inv_misc_monsterclaw_03'], ['impwingclip', 'Улучшенная подрезка крыльев', 'ability_rogue_trip'],
    ['entrapment', 'Удержание', 'spell_nature_stranglevines'], ['impconcussive', 'Улучшенный контузящий выстрел', 'spell_frost_stun'], ['pyroclasm', 'Огнесдвиг', 'spell_fire_volcano'],
-   ['isb', 'Тень', 'spell_shadow_shadowbolt'], ['redoubt', 'Непоколебимость', 'ability_defend'], ['shadowtrance', 'Транс Тьмы', 'spell_shadow_twilight'], ['macestun', 'Специализация на дробящем оружии', 'spell_frost_stun'], ['flee', 'Убегает', 'ability_rogue_sprint'],
+   ['isb', 'Тень', 'spell_shadow_shadowbolt'], ['aftermath', 'Последствия', 'spell_fire_fire'], ['redoubt', 'Непоколебимость', 'ability_defend'], ['shadowtrance', 'Транс Тьмы', 'spell_shadow_twilight'], ['macestun', 'Специализация на дробящем оружии', 'spell_frost_stun'], ['flee', 'Убегает', 'ability_rogue_sprint'],
    /* владелец 2026-12-09, вариант №1: «Ярость» Брака и Хоггера (эффект enrage, 160-enemy-ai.js) */
    ['enrage', 'Ярость', 'ability_racial_bloodrage']].forEach(function (a) {
     if (!AZ_ASSET_REGISTRY.assets['effect:' + a[0]]) AZ_ASSET_REGISTRY.assets['effect:' + a[0]] = { name: a[1], icon: a[2], url: 'https://wow.zamimg.com/images/wow/icons/large/' + a[2] + '.jpg', category: 'passive', verified: false };

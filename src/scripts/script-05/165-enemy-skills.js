@@ -393,6 +393,13 @@
     if (r) emit(st, { t: 'dmg', src: e.id, tgt: t.id, amt: 0, absorbed: 0, crit: false, dot: false, miss: r === 'miss', dodge: r === 'dodge', parry: r === 'parry', fx: sp.nameRu || sp.name });
     return !!r;
   }
+  /* Сопротивление контролю (h.shrug, 240: Железная воля, Несгибаемая воля, Непоколебимая вера): шанс, что оглушение, страх, немота или подчинение врага
+     не подействует. Вид — механика заклинания Classic; сон, овца, изгнание и паралич Парализующего удара — другие механики. */
+  function controlKind(x) { return x.type !== 'stun' ? x.type : x.group === 'fear' ? 'fear' : x.group === 'control' || !x.group && !x.breakOnDamage ? 'stun' : ''; }
+  function controlShrugged(st, t, x, name) {
+    const p = t.shrug && t.shrug[controlKind(x)]; if (!p || st.rnd() >= p) return false;
+    emit(st, { t: 'immune', tgt: t.id, name: name }); log(st, t.name + ' сопротивляется: «' + name + '»', 'good'); return true;
+  }
   /* Эффекты заклинания на цели (spell — id: его аура на цели). */
   function foeApply(st, e, sp, t, spell, share) { /* share — доля урона следующей цели цепи (dmgMultiplier заклинания) */
     if (!sp || !t || t.hp <= 0) return;
@@ -422,7 +429,7 @@
     if (charm && hostile) t.mcAgg = e.id;
     sp.effects.forEach(function (x) {
       const pts = function () { return foeAmount(st, e, sp, x); };
-      if (t.hp <= 0) return;
+      if (t.hp <= 0 || hostile && controlShrugged(st, t, x, name)) return;
       switch (x.type) {
         case 'stun': {
           /* убывание: оглушение — у всех, паралич Парализующего удара, сон, страх и Изгнание — у игроков; группа по механике заклинания (group, SpellEntry.cpp DRTYPE_ALL / DRTYPE_PLAYER) */

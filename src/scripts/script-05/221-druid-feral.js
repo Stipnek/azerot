@@ -36,9 +36,12 @@
     h.form = form; c.form = kind; c.ap += m.ap; h.maxHp += m.hp; h.hp = Math.max(1, Math.round(share * h.maxHp));
     h.armorValue = (h.armorValue || 0) + m.armor; h.crit += m.crit; h.dodgeBase = (h.dodgeBase || 0) + m.dodge; h.threatMult *= m.threat;
     h.resource = kind === 'cat' ? 'energy' : 'rage'; h.maxEnergy = kind === 'cat' ? ENERGY_CFG.max : 0; h.energy = start ? h.maxEnergy : 0; h.maxRage = kind === 'cat' ? 0 : RAGE_CFG.max; h.rage = RAGE_CFG.start;
+    if (T.furor && !start && st.rnd() < FUROR.chance * T.furor) { if (kind === 'cat') h.energy = Math.min(h.maxEnergy, h.energy + FUROR.energy); else gainRage(h, FUROR.rage, 'furor'); }
     addEffect(h, { kind: 'form', form: form, mods: m, armor: m.armor, turns: 999, permanent: true, src: h.id, name: SKILLS[form].name, icon: SKILLS[form].icon, desc: beastFormText(kind, m) });
     if (T.leaderpack) st.heroes.forEach(function (x) { if (x.pet || x.dummy || hasEff(x, 'leaderpack')) return; x.crit += FERAL_PACK; x.effects.push({ kind: 'leaderpack', turns: 999, permanent: true, src: h.id, name: 'Вожак стаи', icon: SKILLS[form].icon, desc: 'крит ударов и выстрелов +3%' }); });
   }
+  /* Гнев (17056…, ветка Исцеления): вход в облик с шансом 20% за ранг даёт 10 ярости медведю, 40 энергии кошке. */
+  const FUROR = Object.freeze({ chance: 0.2, rage: 10, energy: 40 });
   const FERAL_PACK = 0.03; /* Вожак стаи 17007 */
   function beastFormText(kind, m) { return '+' + Math.round(m.ap) + ' к силе атаки' + (m.hp ? ', +' + Math.round(m.hp) + ' к здоровью' : '') + (m.armor ? ', +' + m.armor + ' к броне' : '') + ', угроза ' + (m.threat < 1 ? '−' : '+') + Math.abs(Math.round((m.threat - 1) * 100)) + '%; обычные заклинания недоступны'; }
   /* Выход из облика зверя (druidFormOff, 223): снимает всё, что облик дал (f.mods); ярость и энергия пропадают. */
@@ -161,7 +164,7 @@
     const attackers = foes.filter(function (e) { return e.aggro === h.id && !heldOff(e); }), loose = foes.filter(function (e) { return e.aggro && e.aggro !== h.id && !e.mcAgg && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; });
     if (sk('regen') && attackers.length && pct(h) < FERAL_CLASSIC.regenHp && h.rage >= 20) { const r = R('regen'), f = { kind: 'furyregen', perSec: r.perSec, heal: r.heal, sec: r.secs, desc: 'ярость переходит в здоровье' }; use(st, h, 'regen'); K.self('regen', f); druidRegenTick(st, h, Object.assign({ name: SKILLS.regen.name }, f), turnLeft(h)); return; }
     if (sk('bearenrage') && h.rage < 20 && pct(h) > FERAL_CLASSIC.enrageHp && K.lives(t)) { /* 5229: 20 ярости за 10 с, броня −27% (лютый медведь −16%) */
-      const r = R('bearenrage'), per = r.gain / r.secs; use(st, h, 'bearenrage'); gainRage(h, per * turnLeft(h), 'enrage');
+      const r = R('bearenrage'), per = r.gain / r.secs; use(st, h, 'bearenrage'); gainRage(h, per * turnLeft(h) + 5 * (T.impenrage || 0), 'enrage'); /* Улучшенное исступление (17079, 17082): +5/10 сразу */
       K.self('bearenrage', { kind: 'ragegen', per: per, sec: r.secs }); K.self('bearenrage', { kind: 'armorpct', amt: -(h.form === 'direbear' ? r.cutDire : r.cut) / 100, sec: r.secs, name: SKILLS.bearenrage.name + ': броня' }); return;
     }
     if (tank && loose.length > 2 && sk('challroar')) { use(st, h, 'challroar'); (h.longUsed = h.longUsed || {}).challroar = true; doTaunt(st, h, 'challroar', null, R('challroar').secs); return; }

@@ -239,7 +239,7 @@
     /* Ложный выпад (1966…): угроза −N, когда разбойника бьют, а в отряде есть танк. */
     if (attackers.length && others.some(function (x) { return x.role === 'tank'; }) && sk('feint')) { const x = attackers[0]; go('feint'); if (strike('feint', x)) x.threat[h.id] = Math.max(0, (x.threat[h.id] || 0) + R('feint').threat * (1 + 0.10 * T('sleight'))); return; }
     const caster = foes.filter(function (e) { return !e.boss && enemyCaster(e) && !hasEff(e, 'silence') && !hasEff(e, 'stun') && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; })[0];
-    if (caster && sk('kick')) { go('kick'); if (strike('kick', caster) && caster.hp > 0) { addEffect(caster, { kind: 'silence', sec: R('kick').secs, src: h.id, name: SKILLS.kick.name, icon: SKILLS.kick.icon }); emit(st, { t: 'debuff', tgt: caster.id }); } return; }
+    if (caster && sk('kick')) { go('kick'); if (strike('kick', caster) && caster.hp > 0) { addEffect(caster, { kind: 'silence', sec: R('kick').secs, src: h.id, name: SKILLS.kick.name, icon: SKILLS.kick.icon }); lockSilence(st, h, caster, T('impkick'), R('kick').secs, 2); /* Улучшенный пинок (13754, 13867) */ emit(st, { t: 'debuff', tgt: caster.id }); } return; }
     /* Ослепление (2094): второй враг бьёт разбойника — 10 с вне боя, урон снимает. */
     const second = attackers.length > 1 && attackers.filter(function (e) { return e !== t && !e.boss && !heroDotted(e); }).sort(function (a, b) { return b.atk - a.atk; })[0];
     if (second && pct(h) < 0.8 && sk('blind')) { go('blind'); if (strike('blind', second)) meleeStun(st, h, second, R('blind').secs, 'blind', SKILLS.blind.name, SKILLS.blind.icon, { brk: true }); return; }
