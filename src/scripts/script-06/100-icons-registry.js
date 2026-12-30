@@ -24,7 +24,7 @@
      но не отрубленные головы (inv_misc_head_* — для квестовых предметов «принеси голову»): кобольды — свеча, мурлоки — Оракулы мурлоков,
      огры — Огры (репутация), гноллы — гиена, воргены — чёрный лютоволк, нежить — «Воскрешение мёртвых»/портреты нежити. Манекены — эмодзи. */
   const ENEMY_WOW_ICON = {
-    infernal: 'spell_shadow_summoninfernal', /* позванные ультами (05/237) */ treant: 'spell_nature_forceofnature',
+    infernal: 'spell_shadow_summoninfernal', /* позванные ультами (05/237) */ treant: 'spell_nature_naturetouchgrow',
     defiasThug: 'inv_leather_a_03defias', defiasBandit: 'inv_leather_a_03defias', defiasSmuggler: 'inv_leather_a_03defias', looter: 'inv_leather_a_03defias', pillager: 'inv_leather_a_03defias', trapper: 'inv_leather_a_03defias', courier: 'inv_leather_a_03defias',
     garrick: 'achievement_character_human_male', morgan: 'achievement_character_human_male', defiasHenchman: 'achievement_character_human_male',
     koboldVermin: 'inv_misc_candle_01', koboldWorker: 'inv_misc_candle_01', koboldLaborer: 'inv_misc_candle_01', koboldTunneler: 'inv_misc_candle_01', koboldMiner: 'inv_misc_candle_01', goldtooth: 'inv_misc_candle_01',
