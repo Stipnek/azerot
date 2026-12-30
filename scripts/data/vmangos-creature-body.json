@@ -2730,6 +2730,29 @@
     }
    }
   },
+  "5806": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 1.0,
+   "levels": {
+    "22": {
+     "health": 562,
+     "mana": 0,
+     "minDamage": 32,
+     "maxDamage": 41,
+     "armor": 923,
+     "meleeAP": 100
+    },
+    "23": {
+     "health": 605,
+     "mana": 0,
+     "minDamage": 32,
+     "maxDamage": 41,
+     "armor": 923,
+     "meleeAP": 100
+    }
+   }
+  },
   "8996": {
    "unitClass": 1,
    "attackTime": 2000,

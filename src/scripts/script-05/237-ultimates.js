@@ -11,7 +11,11 @@
     stars: 2, starsHurt: 0.7, /* Тиранда: во сколько раз звезда сильнее «Звёздных осколков»; пока кто-то ниже этой доли здоровья — лечит */
     /* Инфернал (1122, 22703, 19483, 20153 — spell_template VMaNGOS 1.12): каст 2 с, при падении 200 урона огнём и оглушение 2 с, затем 25 огнём всем вокруг раз в 2 с.
        Урон — для 50 уровня существа 89; на уровне боя — во столько же раз меньше, во сколько меньше его удар. */
-    infernal: Object.freeze({ cast: 2, fall: 200, stun: 2, burn: 25, every: 2, level: 50 })
+    infernal: Object.freeze({ cast: 2, fall: 200, stun: 2, burn: 25, every: 2, level: 50 }),
+    /* Магни: «Avatar» Classic (19135): урон и броня +50% на 15 с, рост больше; получаемый урон — как у «Глухой обороны» (871): −75%. */
+    avatar: Object.freeze({ secs: 15, dealt: 1.5, armor: 0.5, taken: 0.25, hurt: 0.7 }),
+    shade: Object.freeze({ blow: 4, wait: 4 }), /* Матиас: удар — «Внезапный удар» (Ambush) его уровня, во столько раз сильнее и всегда крит */
+    grove: Object.freeze({ count: 3, secs: 20 }) /* Фандрал: три древня-союзника (5806; «Summon Treant Allies» 20702 зовёт двух) на 20 с (владелец) */
   });
   /* soundLike — своих звуков у ульт в Classic нет: звук ближайшего умения (script-06/175). */
   Object.assign(SKILLS, {
@@ -19,7 +23,10 @@
     ulthunt: { name: 'Большая охота', icon: '🐅', cd: 0, soundLike: 'pgrowl', text: 'Тигр, пантера и ящер из Тернистой долины дерутся за отряд до конца боя.' },
     ultstorm: { name: 'Ледяная буря', icon: '🌨️', cd: 0, rankOf: 'blizzard', soundLike: 'blizzard', text: 'Лед бьет всех врагов втрое сильнее «Снежной бури», пока она идет, они заморожены. Кроме боссов.' },
     ultstars: { name: 'Звездопад', icon: '🌠', cd: 0, rankOf: 'starshards', soundLike: 'starshards', text: 'Звезды 6 секунд падают на всех врагов.' },
-    ultinfernal: { name: 'Инфернал', icon: '☄️', cd: 0, cast: ULTIMATE.infernal.cast, soundLike: 'rainfire', text: 'Инфернал падает с неба, оглушает врагов, потом дерется за отряд и обжигает всех вокруг.' }
+    ultinfernal: { name: 'Инфернал', icon: '☄️', cd: 0, cast: ULTIMATE.infernal.cast, soundLike: 'rainfire', text: 'Инфернал падает с неба, оглушает врагов, потом дерется за отряд и обжигает всех вокруг.' },
+    ultavatar: { name: 'Аватара', icon: '🗿', cd: 0, soundLike: 'wall', text: 'На 15 с урон и броня +50%, а получаемый урон меньше на 75%.' },
+    ultshade: { name: 'Удар из тени', icon: '🗡️', cd: 0, soundLike: 'ambush', text: 'Исчезает и бьет самого крепкого врага вчетверо сильнее «Внезапного удара», всегда крит.' },
+    ultgrove: { name: 'Сила природы', icon: '🌳', cd: 0, soundLike: 'entangle', text: 'Три древня дерутся за отряд 20 с.' }
   });
   Object.assign(SKILL_SCHOOL, { ultstorm: 'frost', ultstars: 'arcane', ultinfernal: 'shadow' });
   SKILL_SCHOOL.ultraise = 'holy'; /* немота и прерывание врага (165) сбивают каст, как любое заклинание Света */
@@ -33,7 +40,13 @@
     'priest:holy': { skill: 'ultstars', when: function (st) { return ultPack(st) && !alive(st.heroes).some(function (u) { return !u.dummy && pct(u) < ULTIMATE.starsHurt; }) || null; }, run: ultStars,
       say: 'Против двух и больше врагов или босса, пока никого не надо лечить. Удары по ней укорачивают звездопад, оглушение и немота обрывают.', classic: '«Звездные осколки» жрицы ночных эльфов: тайная магия по одной цели 6 секунд.' },
     'warlock:destro': { skill: 'ultinfernal', when: function (st) { return alive(st.enemies).length ? true : null; }, run: ultInfernal,
-      say: 'В начале боя. Читает 2 секунды; оглушение и немота сбивают заклинание, тогда начинает заново.', classic: '«Инфернал» чернокнижника с 50 уровня: падает, оглушает врагов на 2 секунды и служит 5 минут, раз в час.' }
+      say: 'В начале боя. Читает 2 секунды; оглушение и немота сбивают заклинание, тогда начинает заново.', classic: '«Инфернал» чернокнижника с 50 уровня: падает, оглушает врагов на 2 секунды и служит 5 минут, раз в час.' },
+    'warrior:prot': { skill: 'ultavatar', when: function (st, h) { return alive(st.enemies).length && (pct(h) < ULTIMATE.avatar.hurt || alive(st.enemies).some(function (e) { return e.boss && e.aggro === h.id; })) || null; }, run: ultAvatar,
+      say: 'Когда у него меньше 70% здоровья или его бьет босс.', classic: '«Аватара» есть у существ: урон и броня +50% на 15 секунд.' },
+    'rogue:subt': { skill: 'ultshade', when: function (st, h) { return st.sec >= ULTIMATE.shade.wait && alive(st.enemies).filter(function (e) { return !heldOff(e) && !foeOutOfReach(h, e, {}, 'phys'); }).sort(function (a, b) { return !!b.boss - !!a.boss || b.hp - a.hp; })[0] || null; }, run: ultShade,
+      say: 'Когда танк уже держит врагов: по боссу или самому крепкому.', classic: '«Исчезновение» и «Внезапный удар» разбойника — два разных умения.' },
+    'druid:balance': { skill: 'ultgrove', when: function (st) { return alive(st.enemies).length ? true : null; }, run: ultGrove,
+      say: 'В начале боя.', classic: '«Призыв древней-союзников» есть у существ: двое дерутся за призвавшего.' }
   };
   function ultimateOf(cls, spec) { return ULTIMATES[cls + ':' + spec] || null; }
   function ultimateUse(st, h) {
@@ -79,14 +92,39 @@
   function ultStars(st, h) { log(st, h.name + ': «' + SKILLS.ultstars.name + '» — звёзды падают на всех врагов', 'good'); ultRain(st, h, 'ultstars', ULTIMATE.stars); }
   /* Инфернал — существо 89 Classic на уровне хозяина (CLASSIC.creatureInFight: здоровье, броня и удар), без умений питомцев; служит до конца боя (Classic — 5 минут). */
   function ultInfernal(st, h) {
-    const N = ULTIMATE.infernal, c = CLASSIC.creatureInFight('infernal', h.level), top = CLASSIC.creatureInFight('infernal', N.level), k = c.perTurn / top.perTurn, p = createPet(st, h, 'voidwalker');
-    Object.assign(p, { called: 'infernal', name: SKILLS.ultinfernal.name, icon: SKILLS.ultinfernal.icon, skills: [], maxHp: c.health, hp: c.health, armorValue: c.armor, atk: c.perTurn, attackTime: c.attackTime,
-      spellSpread: (c.maxDamage - c.minDamage) / (c.maxDamage + c.minDamage), burn: { amt: N.burn * k, every: N.every, left: N.every } });
+    const N = ULTIMATE.infernal, k = CLASSIC.creatureInFight('infernal', h.level).perTurn / CLASSIC.creatureInFight('infernal', N.level).perTurn;
+    callCreature(st, h, 'infernal', SKILLS.ultinfernal.name, SKILLS.ultinfernal.icon).burn = { amt: N.burn * k, every: N.every, left: N.every };
     emit(st, { t: 'call', src: h.id }); log(st, h.name + ': «' + SKILLS.ultinfernal.name + '» падает на врагов', 'good');
     alive(st.enemies).forEach(function (e) {
       if (heldOff(e)) return; damage(st, h, e, 1, { type: 'magic', skill: 'ultinfernal', flat: N.fall * k, school: 'fire', noCrit: true });
       if (e.hp > 0 && !e.boss) { addEffect(e, { kind: 'stun', sec: stunSecs(e, N.stun, 'control'), src: h.id, name: SKILLS.ultinfernal.name, icon: SKILLS.ultinfernal.icon }); emit(st, { t: 'debuff', tgt: e.id }); }
     });
+  }
+  function ultAvatar(st, h) {
+    const N = ULTIMATE.avatar, s = SKILLS.ultavatar, base = { sec: N.secs, src: h.id, name: s.name, icon: s.icon };
+    addEffect(h, Object.assign({ kind: 'avatar', amt: N.dealt }, base)); addEffect(h, Object.assign({ kind: 'armorup', amt: N.armor }, base)); addEffect(h, Object.assign({ kind: 'wall', mult: N.taken }, base));
+    emit(st, { t: 'buff', tgt: h.id }); log(st, h.name + ': «' + s.name + '»', 'good');
+  }
+  /* Исчез (угрозы нет), ударил из незаметности и снова не на виду, пока не ударит. */
+  function ultShade(st, h, t) {
+    const before = t.hp; heroHide(h, 'vanish'); log(st, h.name + ': «' + SKILLS.ultshade.name + '» — ' + t.name, 'good');
+    damage(st, h, t, ULTIMATE.shade.blow, { type: 'phys', skill: 'ambush', critBonus: 1, noMiss: true, noDodge: true });
+    st.enemies.forEach(function (e) { if (e.threat) e.threat[h.id] = 0; }); if (t.hp < before) heroHide(h, 'vanish'); alive(st.enemies).forEach(function (e) { refreshAggro(st, e); });
+  }
+  /* Существо Classic на уровне хозяина вместо тела питомца: здоровье, броня и удар — CLASSIC.creatureInFight, без умений питомцев. */
+  function callCreature(st, h, key, name, icon) {
+    const c = CLASSIC.creatureInFight(key, h.level), p = createPet(st, h, 'voidwalker');
+    return Object.assign(p, { called: key, name: name, icon: icon, skills: [], maxHp: c.health, hp: c.health, armorValue: c.armor, atk: c.perTurn, attackTime: c.attackTime, spellSpread: (c.maxDamage - c.minDamage) / (c.maxDamage + c.minDamage) });
+  }
+  function ultGrove(st, h) {
+    for (let i = 0; i < ULTIMATE.grove.count; i++) callCreature(st, h, 'treant', 'Древень', SKILLS.ultgrove.icon).leaves = ULTIMATE.grove.secs;
+    emit(st, { t: 'call', src: h.id }); log(st, h.name + ': «' + SKILLS.ultgrove.name + '» — три древня вступают в бой', 'good');
+  }
+  /* Ход позванного после его ударов: инфернал жжёт, древень уходит, когда вышло его время. */
+  function calledTurn(st, p) {
+    if (p.burn) calledBurn(st, p);
+    if (p.leaves === undefined || p.hp <= 0) return; p.leaves -= TURN_SEC; if (p.leaves > 1e-9) return;
+    p.hp = 0; p.gone = p.dead = true; emit(st, { t: 'death', id: p.id }); log(st, p.name + ' уходит', 'info');
   }
   function calledBurn(st, p) {
     const b = p.burn; if (p.hp <= 0 || stunned(p)) return; b.left -= TURN_SEC; if (b.left > 1e-9) return; b.left += b.every;

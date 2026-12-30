@@ -1896,6 +1896,11 @@
   "infernal": {
    "entry": 89,
    "basis": "named"
+  },
+  "treant": {
+   "entry": 5806,
+   "basis": "named",
+   "body": "vmangos"
   }
  },
  "unmapped": {
