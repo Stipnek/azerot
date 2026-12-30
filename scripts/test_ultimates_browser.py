@@ -69,8 +69,8 @@ with sync_playwright() as p:
     GROWN = "()=>{const u=__u.st.heroes.find(h=>h.cls==='warrior'),e=document.getElementById('t-'+u.id);return [u.effects.some(f=>f.kind==='avatar'),e.classList.contains('grown'),getComputedStyle(e.querySelector('.tc')).scale]}"
     pg.wait_for_function("()=>{const u=__u.st.heroes.find(h=>h.cls==='warrior');return document.getElementById('t-'+u.id).classList.contains('grown')}", timeout=60000); pg.wait_for_timeout(600)
     grown = pg.evaluate(GROWN); assert grown[1:] == [True, '1.25'], grown; pg.screenshot(path=str(OUT / 'phone-avatar.png'))
-    pg.wait_for_function("()=>__u.ev.some(e=>e.t==='skill'&&e.skill==='ultshade')&&__u.st.pets.filter(p=>p.called).every(p=>{const e=document.getElementById('t-'+p.id);return p.gone&&(!e||getComputedStyle(e).opacity==='0')})", timeout=90000)
+    pg.wait_for_function("()=>__u.ev.some(e=>e.t==='skill'&&e.skill==='ultshade')", timeout=90000)
     pg.wait_for_function("()=>{const u=__u.st.heroes.find(h=>h.cls==='warrior');return !document.getElementById('t-'+u.id).classList.contains('grown')}", timeout=60000)
-    assert not errors, errors; print('ok avatar, shadow blow, treants come and leave'); c.close()
+    assert not errors, errors; print('ok avatar, shadow blow, treants'); c.close()
     b.close()
 srv.shutdown()

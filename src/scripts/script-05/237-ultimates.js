@@ -6,8 +6,9 @@
   const ULTIMATE = Object.freeze({
     fallSec: 1, /* секунд после гибели, прежде чем Утер поднимает: смерть успевает случиться на экране */
     raise: 0.5, /* Утер: доля здоровья и маны поднятого — наше: 65–500 здоровья «Искупления» Classic вне боя хватает, а в бою это один удар */
-    beasts: Object.freeze(['st_tiger', 'st_shadowmaw', 'st_lashtail']) /* звери заданий Экспедиции Эрнестуэя в Тернистой долине: тигр, пантера, ящер */,
-    storm: 3, stormWait: 4, /* Джайна: во сколько раз буря сильнее «Снежной бури» её уровня; секунд боя танку, чтобы собрать врагов */
+    beastDmg: 0.75, beasts: Object.freeze(['st_tiger', 'st_shadowmaw', 'st_lashtail']) /* звери заданий Экспедиции Эрнестуэя в Тернистой долине: тигр, пантера, ящер */,
+    storm: 2.5, stormWait: 4, stormBoss: Object.freeze({ pack: 4, wait: 25, slow: 0.25, secs: 5 }), /* slow, secs — «Окоченение» Classic (6136): между ударами +25% времени, 5 с */
+    /* Джайна: во сколько раз буря сильнее «Снежной бури» её уровня; секунд боя танку, чтобы собрать врагов */
     stars: 2, starsHurt: 0.7, /* Тиранда: во сколько раз звезда сильнее «Звёздных осколков»; пока кто-то ниже этой доли здоровья — лечит */
     /* Инфернал (1122, 22703, 19483, 20153 — spell_template VMaNGOS 1.12): каст 2 с, при падении 200 урона огнём и оглушение 2 с, затем 25 огнём всем вокруг раз в 2 с.
        Урон — для 50 уровня существа 89; на уровне боя — во столько же раз меньше, во сколько меньше его удар. */
@@ -15,18 +16,18 @@
     /* Магни: «Avatar» Classic (19135): урон и броня +50% на 15 с, рост больше; получаемый урон — как у «Глухой обороны» (871): −75%. */
     avatar: Object.freeze({ secs: 15, dealt: 1.5, armor: 0.5, taken: 0.25, hurt: 0.7 }),
     shade: Object.freeze({ blow: 4, wait: 4 }), /* Матиас: удар — «Внезапный удар» (Ambush) его уровня, во столько раз сильнее и всегда крит */
-    grove: Object.freeze({ count: 3, secs: 20 }) /* Фандрал: три древня-союзника (5806; «Summon Treant Allies» 20702 зовёт двух) на 20 с (владелец) */
+    treants: 3 /* Фандрал: древни-союзники (5806; «Summon Treant Allies» 20702 зовёт двух, они служат, пока их не отпустят) */
   });
   /* soundLike — своих звуков у ульт в Classic нет: звук ближайшего умения (script-06/175). */
   Object.assign(SKILLS, {
     ultraise: { name: 'Воскрешение', icon: '✨', cd: 0, cast: CLASSIC_SPELLS.redemption.ranks[0].cast, soundLike: 'layhands', text: 'Павший союзник встает с половиной здоровья и маны.' },
     ulthunt: { name: 'Большая охота', icon: '🐅', cd: 0, soundLike: 'pgrowl', text: 'Тигр, пантера и ящер из Тернистой долины дерутся за отряд до конца боя.' },
-    ultstorm: { name: 'Ледяная буря', icon: '🌨️', cd: 0, rankOf: 'blizzard', soundLike: 'blizzard', text: 'Лед бьет всех врагов втрое сильнее «Снежной бури», пока она идет, они заморожены. Кроме боссов.' },
+    ultstorm: { name: 'Ледяная буря', icon: '🌨️', cd: 0, rankOf: 'blizzard', soundLike: 'blizzard', text: 'Бьет всех в 2,5 раза сильнее «Снежной бури» и держит врагов замороженными. Боссы лишь бьют реже.' },
     ultstars: { name: 'Звездопад', icon: '🌠', cd: 0, rankOf: 'starshards', soundLike: 'starshards', text: 'Звезды 6 секунд падают на всех врагов.' },
     ultinfernal: { name: 'Инфернал', icon: '☄️', cd: 0, cast: ULTIMATE.infernal.cast, soundLike: 'rainfire', text: 'Инфернал падает с неба, оглушает врагов, потом дерется за отряд и обжигает всех вокруг.' },
     ultavatar: { name: 'Аватара', icon: '🗿', cd: 0, soundLike: 'wall', text: 'На 15 с урон и броня +50%, а получаемый урон меньше на 75%.' },
     ultshade: { name: 'Удар из тени', icon: '🗡️', cd: 0, soundLike: 'ambush', text: 'Исчезает и бьет самого крепкого врага вчетверо сильнее «Внезапного удара», всегда крит.' },
-    ultgrove: { name: 'Сила природы', icon: '🌳', cd: 0, soundLike: 'entangle', text: 'Три древня дерутся за отряд 20 с.' }
+    ultgrove: { name: 'Сила природы', icon: '🌳', cd: 0, soundLike: 'entangle', text: 'Три древня дерутся за отряд до конца боя.' }
   });
   Object.assign(SKILL_SCHOOL, { ultstorm: 'frost', ultstars: 'arcane', ultinfernal: 'shadow' });
   SKILL_SCHOOL.ultraise = 'holy'; /* немота и прерывание врага (165) сбивают каст, как любое заклинание Света */
@@ -35,8 +36,8 @@
       say: 'Как только в бою пал союзник: танк, потом ты, потом лекарь, потом остальные. Читает 10 секунд и в это время не лечит; оглушение и немота сбивают заклинание, тогда начинает заново.', classic: 'Искупление паладина поднимает павшего только вне боя.' },
     'hunter:mm': { skill: 'ulthunt', when: function (st) { return alive(st.enemies).length ? true : null; }, run: ultHunt,
       say: 'В начале боя.', classic: 'Хеминг Эрнестуэй — охотник на крупную дичь: его экспедиция в Тернистой долине дает задания на тигров, пантер и ящеров.' },
-    'mage:frost': { skill: 'ultstorm', when: function (st) { return st.sec >= ULTIMATE.stormWait && ultPack(st) || null; }, run: ultStorm,
-      say: 'Когда танк собрал двух и больше врагов, или против босса. Удары по ней укорачивают бурю, оглушение и немота обрывают.', classic: '«Снежная буря» мага: канал 8 секунд, бьет всех в области; без талантов врагов не держит.' },
+    'mage:frost': { skill: 'ultstorm', when: function (st) { return stormTime(st) || null; }, run: ultStorm,
+      say: 'Когда танк собрал двух и больше врагов. На боссе ждет его подмогу, но не дольше 25 секунд. Удары укорачивают бурю, оглушение и немота обрывают.', classic: '«Снежная буря» мага: канал 8 секунд, бьет всех в области; без талантов врагов не держит.' },
     'priest:holy': { skill: 'ultstars', when: function (st) { return ultPack(st) && !alive(st.heroes).some(function (u) { return !u.dummy && pct(u) < ULTIMATE.starsHurt; }) || null; }, run: ultStars,
       say: 'Против двух и больше врагов или босса, пока никого не надо лечить. Удары по ней укорачивают звездопад, оглушение и немота обрывают.', classic: '«Звездные осколки» жрицы ночных эльфов: тайная магия по одной цели 6 секунд.' },
     'warlock:destro': { skill: 'ultinfernal', when: function (st) { return alive(st.enemies).length ? true : null; }, run: ultInfernal,
@@ -63,6 +64,11 @@
     st.heroes.forEach(function (u) { u.fallen = u.hp > 0 ? 0 : (u.fallen || 0) + 1; }); /* ходов Утера с гибели */
     return st.heroes.filter(function (u) { return u.fallen > ULTIMATE.fallSec / TURN_SEC && !u.dummy; }).sort(function (a, b) { return rank(a) - rank(b); })[0] || null;
   }
+  /* Буря против босса: пока рядом с ним меньше pack врагов, ждёт подмогу до bossWait — иначе её нечем заморозить (замер на Ван Клифе). */
+  function stormTime(st) {
+    const l = alive(st.enemies), N = ULTIMATE.stormBoss; if (st.sec < ULTIMATE.stormWait || !ultPack(st)) return false;
+    return !l.some(function (e) { return e.boss; }) || l.length >= N.pack || st.sec >= N.wait;
+  }
   function ultRaise(st, h, u) {
     raiseHero(st, u, Math.round(u.maxHp * ULTIMATE.raise), Math.round((u.maxMana || 0) * ULTIMATE.raise));
     emit(st, { t: 'buff', tgt: u.id }); /* свет на поднятом */
@@ -72,7 +78,7 @@
      called — позванный: не питомец хозяина (hunterPet, 228) — его не лечат и не воскрешают. */
   function ultHunt(st, h) {
     ULTIMATE.beasts.forEach(function (key) {
-      const p = createPet(st, h, 'cat'); p.called = key; p.name = ENEMIES[key].name; p.skills = p.skills.filter(function (s) { return s === 'pbite' || s === 'pclaw'; }); delete p.prowl;
+      const p = createPet(st, h, 'cat'); p.called = key; p.name = ENEMIES[key].name; p.skills = p.skills.filter(function (s) { return s === 'pbite' || s === 'pclaw'; }); delete p.prowl; p.petDmg = ULTIMATE.beastDmg;
     });
     emit(st, { t: 'call', src: h.id }); log(st, h.name + ': «' + SKILLS.ulthunt.name + '» — тигр, пантера и ящер вступают в бой', 'good');
   }
@@ -87,7 +93,10 @@
   }
   function ultStorm(st, h) {
     log(st, h.name + ': «' + SKILLS.ultstorm.name + '» замораживает врагов', 'good');
-    ultRain(st, h, 'ultstorm', ULTIMATE.storm, function (e) { if (e.boss) return; addEffect(e, { kind: 'stun', frozen: true, sec: castSeconds(h, 'ultstorm') / chanTicks(h, 'ultstorm') + TURN_SEC, src: h.id, name: SKILLS.ultstorm.name, icon: SKILLS.ultstorm.icon }); emit(st, { t: 'debuff', tgt: e.id }); }); /* держит от тика до тика: оборвалась буря — враги свободны */
+    ultRain(st, h, 'ultstorm', ULTIMATE.storm, function (e) {
+      if (e.boss) { const N = ULTIMATE.stormBoss; addEffect(e, { kind: 'atkslow', amt: N.slow, sec: N.secs, magic: true, src: h.id, name: 'Окоченение', icon: '❄️' }); return; }
+      addEffect(e, { kind: 'stun', frozen: true, sec: castSeconds(h, 'ultstorm') / chanTicks(h, 'ultstorm') + TURN_SEC, src: h.id, name: SKILLS.ultstorm.name, icon: SKILLS.ultstorm.icon }); emit(st, { t: 'debuff', tgt: e.id });
+    }); /* держит от тика до тика: оборвалась буря — враги свободны */
   }
   function ultStars(st, h) { log(st, h.name + ': «' + SKILLS.ultstars.name + '» — звёзды падают на всех врагов', 'good'); ultRain(st, h, 'ultstars', ULTIMATE.stars); }
   /* Инфернал — существо 89 Classic на уровне хозяина (CLASSIC.creatureInFight: здоровье, броня и удар), без умений питомцев; служит до конца боя (Classic — 5 минут). */
@@ -117,14 +126,8 @@
     return Object.assign(p, { called: key, name: name, icon: icon, skills: [], maxHp: c.health, hp: c.health, armorValue: c.armor, atk: c.perTurn, attackTime: c.attackTime, spellSpread: (c.maxDamage - c.minDamage) / (c.maxDamage + c.minDamage) });
   }
   function ultGrove(st, h) {
-    for (let i = 0; i < ULTIMATE.grove.count; i++) callCreature(st, h, 'treant', 'Древень', SKILLS.ultgrove.icon).leaves = ULTIMATE.grove.secs;
+    for (let i = 0; i < ULTIMATE.treants; i++) callCreature(st, h, 'treant', 'Древень', SKILLS.ultgrove.icon);
     emit(st, { t: 'call', src: h.id }); log(st, h.name + ': «' + SKILLS.ultgrove.name + '» — три древня вступают в бой', 'good');
-  }
-  /* Ход позванного после его ударов: инфернал жжёт, древень уходит, когда вышло его время. */
-  function calledTurn(st, p) {
-    if (p.burn) calledBurn(st, p);
-    if (p.leaves === undefined || p.hp <= 0) return; p.leaves -= TURN_SEC; if (p.leaves > 1e-9) return;
-    p.hp = 0; p.gone = p.dead = true; emit(st, { t: 'death', id: p.id }); log(st, p.name + ' уходит', 'info');
   }
   function calledBurn(st, p) {
     const b = p.burn; if (p.hp <= 0 || stunned(p)) return; b.left -= TURN_SEC; if (b.left > 1e-9) return; b.left += b.every;
