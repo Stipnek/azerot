@@ -39,6 +39,8 @@
   }
   /* Убитый враг для опыта (enc.kills): уровень в этом бою; элитный ×2 — по рангу существа Classic, а не по пометке «босс» (владелец 2026-12-24: «сделать как в классике»).
      На отряд опыт не делится (в Classic делится) — решение 2026-12-10. */
+  /* Сильный враг: босс или элита Classic (ранг существа). */
+  function eliteFoe(e) { return !!e.boss || foeKill({}, e.key).elite; }
   function foeKill(enc, key) { const c = CLASSIC.creature(key); return { level: foeLevel(enc, key), elite: !!c && /elite|boss/.test(c.rank) }; }
   /* Открытие места: опыт один раз, по уровню области Classic (места зон, explore в quest-data.json). Таблица exploration_basexp и правило
      Player::CheckAreaExploreAndOutdoor (VMaNGOS): область на 6+ уровней выше героя — как на 5 выше; на 6+ ниже — минус 5% за каждый уровень сверх пяти. */

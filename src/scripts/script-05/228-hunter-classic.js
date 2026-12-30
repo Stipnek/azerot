@@ -281,7 +281,7 @@
     }
     /* Жало скорпида (3043…): сильный враг, который бьёт вплотную. Сила −N — это −2N к силе атаки (demoShare, 220); Улучшенное жало скорпида —
        ещё и выносливость, 10/20/30% от этого числа, по 10 здоровья за единицу, раз на врага. Одно жало охотника на враге (Classic). */
-    if (sk('scorpid') && (t.boss || foeKill({}, t.key).elite) && t.meleeAP > 0 && !enemyCaster(t) && !hasEff(t, 'scorpid') && pct(t) > 0.25) {
+    if (sk('scorpid') && eliteFoe(t) && t.meleeAP > 0 && !enemyCaster(t) && !hasEff(t, 'scorpid') && pct(t) > 0.25) {
       const r = R('scorpid'); use(st, h, 'scorpid'); if (!skillLands(st, h, t, 'phys', 'scorpid')) return;
       t.effects = t.effects.filter(function (f) { return !(f.kind === 'dot' && f.src === h.id && f.skill === 'serpent'); });
       addEffect(t, { kind: 'scorpid', ap: 2 * r.stat, sec: r.secs, src: h.id, name: SKILLS.scorpid.name, icon: SKILLS.scorpid.icon, desc: '−' + 2 * r.stat + ' к силе атаки' }); emit(st, { t: 'debuff', tgt: t.id });
