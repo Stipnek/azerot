@@ -478,9 +478,8 @@
     if (myImo && sk('conflag')) { go('conflag'); t.effects = t.effects.filter(function (f) { return f !== myImo; }); hit('conflag', t, P.conflag.d); return; }
     const sf = R('soulfire');
     if (sk('soulfire') && sf && t.hp > warlockNum(h, sf.direct.max) * 1.5) { go('soulfire'); hit('soulfire', t, P.soulfire.d); pyro(t); return; }
-    /* Основное заклинание — Стрела Тьмы. Жгучая боль — только в остаток хода, куда Стрела не помещается, или цель невосприимчива к Тьме. */
-    const sbCast = castSeconds(h, 'shadowbolt'), shortTurn = h.castReady ? h.castReady === 'searing' : clocked(h) && roundLeft(h) < sbCast - 1e-9;
-    if (sk('searing') && (shortTurn || !has('shadowbolt') || immuneTo(t, 'shadow'))) { go('searing'); hit('searing', t, P.searing.d); return; } /* «Causes a high amount of threat»: числа нет ни в spell_threat MaNGOS Zero, ни в SpellEffect клиента — угроза обычная (вопрос владельцу) */
+    /* Основное заклинание — Стрела Тьмы. Жгучая боль — только по цели, невосприимчивой к Тьме: в Classic она слабее и собирает угрозу (владелец 2026-12-30). */
+    if (sk('searing') && (!has('shadowbolt') || immuneTo(t, 'shadow'))) { go('searing'); hit('searing', t, P.searing.d); return; } /* «Causes a high amount of threat»: числа нет ни в spell_threat MaNGOS Zero, ни в SpellEffect клиента — угроза обычная (вопрос владельцу) */
     /* «Улучшенное похищение жизни» взято — под ударами вместо Стрелы Тьмы тянет жизнь (drain tank Classic); Транс Тьмы — всегда Стрела. */
     if (T.impdrainlife >= WARLOCK_CLASSIC.drainTalent && attackers.length && pct(h) < WARLOCK_CLASSIC.drainFull && !hasEff(h, 'trance') && sk('drainlife') && !h.chan) { drainLife(t); return; }
     if (sk('shadowbolt')) { go('shadowbolt'); hit('shadowbolt', t, P.shadowbolt.d); }
