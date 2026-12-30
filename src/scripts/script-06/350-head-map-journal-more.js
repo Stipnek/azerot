@@ -264,8 +264,8 @@
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('pop').hidden) $('pop').hidden = true; if (ev.key === 'Escape' && !$('sel-delbox').hidden) closeDel(); if (ev.key === 'Escape' && !$('wmsheet').hidden) wmClose(); if (ev.key === 'Escape' && !$('tavsheet').hidden) tavClose(); });
   $('tavclose').addEventListener('click', tavClose);
   $('tavsheet').addEventListener('click', function (ev) { if (ev.target === $('tavsheet')) tavClose(); });
-  $('tav-pull').addEventListener('click', tavPull); document.addEventListener('az-tavern-pull', tavPull);
-  $('tav-result').addEventListener('click',function(event){if(event.target.closest('.tv-card'))tavPull();});
+  $('tav-pull').addEventListener('click', tavPull); PULL_MANY.forEach(function (n) { $('tav-pull' + n).addEventListener('click', function () { tavPullMany(n); }); }); document.addEventListener('az-tavern-pull', tavPull);
+  $('tav-result').addEventListener('click',function(event){if(event.target.closest('.tv-many')){if(tavBusy)tavBusy.skip();}else if(event.target.closest('.tv-card'))tavPull();}); /* касание одной из нескольких карт открывает все, но нового призыва не платит */
   $('tav-result').addEventListener('keydown',function(event){if((event.key==='Enter'||event.key===' ')&&!event.repeat&&event.target.closest('.tv-card')){event.preventDefault();tavPull();}});
   $('wmsheet').addEventListener('click', function (ev) {
     if (S.walk) { if (S.walk.stop && ev.target.closest('[data-walkstop]')) S.walk.stop(); return; } /* герой идёт по карте мира (walkContinent) */

@@ -10,6 +10,13 @@
   function tavBonus(g) { return g ? B.companionBonus(g.r, g.k) : 0; }
   function tavBonusText(g) { return 'Снаряжение +' + Math.round(tavBonus(g) * 100) + '%'; } /* правило словами — в docs/player-guide.md, не в игре (владелец 2026-12-30) */
   function starsTxt(k) { return '★★★★★'.slice(0, k) + '☆☆☆☆☆'.slice(0, 5 - k); }
+  const TV_BACK = '<div class="tv-face tv-back"><img class="alliance-crest" src="data:image/png;base64,__AZEROT_HTML_ASSET_fbdeb4e6c8e2dd3de8587c81a9248dfa42c6fae811dd0c3e27a9d12c057f7506__" alt="Золотой лев Альянса на синем щите" width="1149" height="1464" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(&quot;crest-unavailable&quot;)"><span class="faction-name">АЛЬЯНС</span></div>';
+  function tvFront(o, ribbon, about) {
+    const lion = '<img class="az-lion-front" src="data:image/png;base64,__AZEROT_HTML_ASSET_fbdeb4e6c8e2dd3de8587c81a9248dfa42c6fae811dd0c3e27a9d12c057f7506__" alt="">';
+    return '<div class="tv-face tv-front">' + lion + '<i class="tv-ribbon">' + ribbon + '</i><div class="tv-ico">' + classBadge(o.cls, o.sp) + '</div><div class="tn">' + esc(o.nm) + '</div>' +
+      '<small>' + esc(about) + '</small><div class="tv-rar">' + RAR[o.rar].n + '</div>' +
+      '<div class="tv-stars">' + tvStars(o.kind === 'ascend' ? 5 : o.k1, o.kind === 'merge' ? o.k1 - 1 : o.kind === 'ascend' ? 4 : -1) + '</div></div>';
+  }
   function tavOpen() { if (!S.hero) return; $('tavsheet').hidden = false; document.body.classList.add('qlock'); tavRender(); }
   function tavClose() { cancelTavReverse(); if (tavBusy) tavBusy.skip(true); tvHush(); $('tavsheet').hidden = true; document.body.classList.remove('qlock'); renderHead(); }
   function tavRender(res, hl, keep) {
@@ -18,7 +25,9 @@
     $('tav-stones').innerHTML = stonesHtml(t.st);
     $('tav-pull').disabled = !tavernCanFree()&&t.st<PULL_COST;
     $('tav-pull').innerHTML=pullLabel();
-    if (!keep) $('tav-result').innerHTML = res || '<div class="tav-idle ui-panel"><div class="tv-shaker tav-ready-card" aria-label="Закрытая карта призыва Альянса"><div class="tv-card" role="button" tabindex="0" aria-label="Призвать героя"><div class="tv-face tv-back"><img class="alliance-crest" src="data:image/png;base64,__AZEROT_HTML_ASSET_fbdeb4e6c8e2dd3de8587c81a9248dfa42c6fae811dd0c3e27a9d12c057f7506__" alt="Золотой лев Альянса на синем щите" width="1149" height="1464" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(&quot;crest-unavailable&quot;)"><span class="faction-name">АЛЬЯНС</span></div></div></div></div>';
+    $('tav-many').hidden = tavernCanFree();
+    PULL_MANY.forEach(function (n) { const b = $('tav-pull' + n); b.disabled = t.st < n * PULL_COST; b.innerHTML = 'Сразу ' + n + ' · ' + stonesHtml(n * PULL_COST); });
+    if (!keep) $('tav-result').innerHTML = res || '<div class="tav-idle ui-panel"><div class="tv-shaker tav-ready-card" aria-label="Закрытая карта призыва Альянса"><div class="tv-card" role="button" tabindex="0" aria-label="Призвать героя">' + TV_BACK + '</div></div></div>';
     const sure = SUMMON.left(tavLines(), tavOwned(t), t.since || 0), ten = sure % 10, word = sure > 10 && sure < 15 || ten === 0 || ten > 4 ? 'призывов' : ten === 1 ? 'призыв' : 'призыва';
     $('tav-coll').textContent = 'Героев в коллекции: ' + Object.keys(t.coll).length + (sure ? ' · Легенда: ' + RAR[4].w + '% в каждом призыве, наверняка — за ' + sure + ' ' + word : '');
   }
@@ -26,6 +35,7 @@
   const TV_SUSP = [800, 1000, 1350, 1950, 2700];
   const TV_BUZZ = [0, 0, 25, [40, 40, 70], [60, 40, 60, 40, 160]];
   const TV_KIND = { new: 'Новый герой!', merge: 'Дубль: +1 ★', ascend: 'Новая редкость!', maxmerge: 'Предел' };
+  const PULL_MANY = [5, 10]; /* владелец 2026-12-29: «5 и 10, чтобы открывалось сразу» */
   let tavBusy = null, tvRaf = 0, tvToastTm = 0;
   function pullLabel() { return tavernCanFree() ? 'Бесплатный призыв' : 'Призыв героя · ' + stonesHtml(PULL_COST); }
   function tavReady() { const t = tavOf(); return !!t && (tavernCanFree()||t.st>=PULL_COST); }
@@ -111,6 +121,25 @@
     const s0 = t.st;
     t.st -= PULL_COST;
     renderHead();
+    const o = summonOne(t);
+    save();
+    tavReveal(o, s0, t);
+    if (S.tab === 'party') renderPrep();
+  }
+  /* Несколько призывов разом: те же призывы один за другим (гарант, дубли, возврат камней), открываются вместе. */
+  function tavPullMany(n) {
+    const t = tavOf(); if (tavBusy || tavReversePending || !t || tavernCanFree()) return;
+    if (t.st < n * PULL_COST) { tvToast('Не хватает камней призыва', 2400); return; }
+    const s0 = t.st, list = [];
+    t.st -= n * PULL_COST;
+    renderHead();
+    for (let i = 0; i < n; i++) list.push(summonOne(t));
+    save();
+    tavRevealMany(list, s0, t);
+    if (S.tab === 'party') renderPrep();
+  }
+  /* Один оплаченный призыв: кто вышел и что с ним стало; хранит и рисует тот, кто зовёт. */
+  function summonOne(t) {
     const line = SUMMON.roll(RAR.map(function (r) { return r.w; }), tavLines(), tavOwned(t), t.since || 0, Math.random), rar = line.br, cls = line.cls, sp = line.sp;
     t.since = rar === 4 ? 0 : SUMMON.clean((t.since || 0) + 1);
     const nm = heroNameFor(cls, sp, rar), id0 = tavLineId(t, line);
@@ -130,9 +159,7 @@
       S.hero.hxp[id] = 0; /* Новый спутник начинает с 1-го уровня. */
       o.id = id; o.kind = 'new';
     }
-    save();
-    tavReveal(o, s0, t);
-    if (S.tab === 'party') renderPrep();
+    return o;
   }
   function tavReveal(o, s0, t) {
     const R = RAR[o.rar], cc = B.CLASSES[o.cls], g = t.coll[o.id], s1 = s0 - (o.free?0:PULL_COST);
@@ -145,10 +172,8 @@
     }
     const raceT = g && g.race ? raceName(g.race) + ' · ' : '';
     const stage = '<div class="tv-stage ui-panel" id="tv-stage" data-r="' + o.rar + '" style="--rc:' + R.c + '"><div class="tv-glow"></div><div class="tv-rays"></div>' +
-      '<div class="tv-shaker"><div class="tv-card" role="button" tabindex="0" aria-label="Пропустить открытие или призвать следующего героя"><div class="tv-face tv-back"><img class="alliance-crest" src="data:image/png;base64,__AZEROT_HTML_ASSET_fbdeb4e6c8e2dd3de8587c81a9248dfa42c6fae811dd0c3e27a9d12c057f7506__" alt="Золотой лев Альянса на синем щите" width="1149" height="1464" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(&quot;crest-unavailable&quot;)"><span class="faction-name">АЛЬЯНС</span></div>' +
-      '<div class="tv-face tv-front"><img class="az-lion-front" src="data:image/png;base64,__AZEROT_HTML_ASSET_fbdeb4e6c8e2dd3de8587c81a9248dfa42c6fae811dd0c3e27a9d12c057f7506__" alt=""><i class="tv-ribbon">' + TV_KIND[o.kind] + '</i><div class="tv-ico">' + classBadge(o.cls, o.sp) + '</div><div class="tn">' + esc(o.nm) + '</div>' +
-      '<small>' + esc(raceT + cc.name) + ' · ' + esc(B.specOf(o.cls, o.sp).name) + '</small><div class="tv-rar">' + R.n + '</div>' +
-      '<div class="tv-stars">' + tvStars(o.kind === 'ascend' ? 5 : o.k1, o.kind === 'merge' ? o.k1 - 1 : o.kind === 'ascend' ? 4 : -1) + '</div></div></div></div>' + parts + '<i class="tv-flash"></i></div>';
+      '<div class="tv-shaker"><div class="tv-card" role="button" tabindex="0" aria-label="Пропустить открытие или призвать следующего героя">' + TV_BACK + '' +
+      tvFront(o, TV_KIND[o.kind], raceT + cc.name + ' · ' + B.specOf(o.cls, o.sp).name) + '</div></div>' + parts + '<i class="tv-flash"></i></div>';
     /* Итог — на самой карте (лента, звёзды); чего на ней нет — всплывающей надписью: строка под картой двигала окно (владелец 2026-12-27). */
     const news = { new: '', merge: '★ ' + o.k0 + ' → ' + o.k1, ascend: RAR[o.r0].n + ' → ' + RAR[o.r1].n, maxmerge: stonesHtml('+' + o.gain) }[o.kind] + (o.msg ? '<br>' + o.msg : '');
     host.innerHTML = stage;
@@ -194,5 +219,36 @@
     later(function () { st.classList.add('done'); $('tav-pull').innerHTML = pullLabel(); if (o.kind === 'merge' || o.up) tvSfx('star'); }, T + 650);
     later(function () { showOut(false); }, T + 900);
     later(function () { finish(false); }, T + (o.up ? 2500 : 1900));
+  }
+  /* Карты лежат рубашкой и переворачиваются вместе; ожидание, звук и вспышка — по лучшей из них. */
+  function tavRevealMany(list, s0, t) {
+    const best = list.reduce(function (a, o) { return o.rar > a.rar ? o : a; }), gain = list.reduce(function (s, o) { return s + o.gain; }, 0), s1 = s0 - list.length * PULL_COST;
+    const ribbon = function (o) { return { new: 'Новый', merge: '+1 ★', ascend: 'Редкость +1', maxmerge: '+' + o.gain }[o.kind]; };
+    $('tav-result').innerHTML = '<div class="tv-many ui-panel" data-n="' + list.length + '">' + list.map(function (o) {
+      return '<div class="tv-stage tv-mini" data-r="' + o.rar + '" style="--rc:' + RAR[o.rar].c + '"><div class="tv-glow"></div><div class="tv-shaker"><div class="tv-card">' + TV_BACK + tvFront(o, ribbon(o), B.CLASSES[o.cls].name) + '</div></div></div>';
+    }).join('') + '</div>';
+    const cards = Array.from(document.querySelectorAll('.tv-many .tv-mini')), all = function (cls) { cards.forEach(function (c) { c.classList.add(cls); }); };
+    const timers = [], later = function (fn, ms) { timers.push(setTimeout(fn, ms)); };
+    function finish(instant, early) {
+      timers.forEach(clearTimeout); tavBusy = null; cancelAnimationFrame(tvRaf);
+      all('done');
+      tavRender(null, null, true); renderMap();
+      if (early) { tvToast(gameIcon('tavern') + ' Призвано героев: ' + list.length + '. ' + RAR[best.rar].n + ': ' + esc(best.nm), 3600); return; }
+      if (gain) tvFloat(stonesHtml('+' + gain), 'up');
+      if (!instant && list.some(function (o) { return o.kind === 'merge' || o.kind === 'ascend'; })) tvSfx('star');
+    }
+    tavBusy = { skip: function (early) { tvHush(); if (!early) tvReveal(best.rar); cards.forEach(function (c) { c.classList.remove('shake', 'tell'); }); all('skip'); all('flip'); finish(true, early); } };
+    $('tav-pull').textContent = 'Пропустить'; $('tav-pull').disabled = false;
+    PULL_MANY.forEach(function (n) { $('tav-pull' + n).disabled = true; });
+    tvFloat('−' + list.length * PULL_COST, 'dn');
+    if (reduced) { tvCount(s0, s1, 0); tavBusy.skip(false); return; }
+    const T = TV_SUSP[best.rar];
+    tvCount(s0, s1, 350);
+    tvHush(); tvSfx(best.rar < 2 ? 'paper' : 'queue', T / 1000);
+    if (best.rar === 4) later(function () { tvSfx('bell'); }, T - 900);
+    later(function () { all('shake'); }, 30);
+    later(function () { all('tell'); }, T - 450);
+    later(function () { all('flip'); tvReveal(best.rar); tvBuzz(TV_BUZZ[best.rar]); }, T);
+    later(function () { finish(false); }, T + 650);
   }
   function polyClose() { $('polysheet').hidden = true; document.body.classList.remove('qlock'); }

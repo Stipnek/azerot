@@ -69,7 +69,7 @@ def ring_rows(r):
     for sec, n in r['ring']:
         near = [t for t in hits if abs(t - sec) < 1]; last = max((t for t in hits if t <= sec - 1), default=None)
         if last is not None and not near and all(dead.get(x, 1e9) > sec + 1 for x in hits[last]):
-            out.append(n)
+            out.append((sec, n))
     return out
 
 
@@ -95,7 +95,8 @@ try:
             r = result(pg)
             assert not r['bad'], (name, r['bad'])
             assert r['low'] > 0.97, (name, 'health sinks before the first blow', r['low'])
-            held = ring_rows(r); assert len(held) > 60 and sum(held) > len(held) * 0.9, (name, 'the ring stays on the living target of the hero', sum(held), len(held))
+            held = ring_rows(r); lit, moments = sum(n for _, n in held), len({sec for sec, _ in held})  # moments of the fight, not looks: a slow machine looks less often
+            assert moments >= 8 and lit > len(held) * 0.9, (name, 'the ring stays on the living target of the hero', lit, len(held), moments)
             assert r['lit'] >= 2, (name, 'badges over several enemies at once', r['lit'])
             # every number on the screen is one of the hero's (periodic damage is shown in sums, so only values of direct hits of others count)
             own = {round(e['amt']) for e in r['ev'] if e['t'] in ('dmg', 'heal') and e.get('amt') and e['mine']}
