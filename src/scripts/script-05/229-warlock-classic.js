@@ -143,6 +143,32 @@
     if (u.stats) u.stats.heal += eff;
     emit(st, { t: 'heal', src: u.id, tgt: u.id, amt: eff, crit: false, hot: false, fx: 'Камень здоровья' }); log(st, u.name + ': «Камень здоровья» — +' + eff + ' здоровья', 'good');
   }
+  /* Камень в левой руке (Classic: держать можно один): камень чар — если среди врагов есть заклинатель или спек Колдовство, иначе камень огня.
+     Камень огня (6366…): +N к урону заклинаний огня — как сила заклинаний вещей; камень чар (2362…): +1% крита заклинаний и раз за бой
+     применение (warlockSpellstoneUse). Таланты — +15% за ранг (18767, 18768; 18774, 18775). */
+  function warlockHeldStone(st) {
+    st.heroes.forEach(function (h) {
+      if (h.cls !== 'warlock' || h.pet || h.dummy || h.neutralTraining || h.hp <= 0) return;
+      const T = h.wt || {}, has = function (s) { return h.skills.indexOf(s) !== -1; }, eff = function (s, desc) { h.stoneEff = { kind: 'stone', permanent: true, turns: 999, src: h.id, name: SKILLS[s].name, icon: SKILLS[s].icon, desc: desc }; h.effects.push(h.stoneEff); };
+      if (has('spellstone') && (!has('firestone') || h.spec === 'aff' || alive(st.enemies).some(enemyCaster))) {
+        const r = warlockRank(h, 'spellstone'); h.spellCrit = (h.spellCrit || 0) + r.crit / 100; h.spellstone = Math.round(r.absorb * (1 + 0.15 * (T.impspellstone || 0)));
+        eff('spellstone', '+' + r.crit + '% к критическому удару заклинаний; раз за бой поглощает ' + h.spellstone + ' урона магией');
+      } else if (has('firestone')) {
+        const n = Math.round(warlockRank(h, 'firestone').fire * (1 + 0.15 * (T.impfirestone || 0))), pw = h.spellPow || {}, school = Object.assign({}, pw.school);
+        school.fire = (school.fire || 0) + n; h.spellBook = classicSpells(h.cls, h.role, h.level, Object.assign({}, pw, { school: school })).book;
+        eff('firestone', '+' + n + ' к урону от заклинаний огня');
+      }
+    });
+  }
+  /* Применение камня чар в ход героя (step, 170; предмет, хода не тратит): снимает вредную магию и минуту поглощает урон магией. */
+  function warlockSpellstoneUse(st, u) {
+    if (!(u.spellstone > 0) || u.hp <= 0 || stunned(u)) return;
+    const bad = function (f) { return f.magic && !f.disease && String(f.src || '').charAt(0) !== 'h'; };
+    if (!u.effects.some(bad) && !(pct(u) < 0.7 && alive(st.enemies).some(function (e) { return e.aggro === u.id && enemyCaster(e); }))) return;
+    u.effects = u.effects.filter(function (f) { return !bad(f); });
+    addEffect(u, { kind: 'shield', school: 'magic', amt: u.spellstone, sec: warlockRank(u, 'spellstone').secs, src: u.id, name: 'Камень чар', icon: SKILLS.spellstone.icon, desc: 'Поглощает урон магией' }); u.spellstone = 0;
+    emit(st, { t: 'buff', tgt: u.id }); log(st, u.name + ': «Камень чар»', 'good');
+  }
   /* Камень души: погибший герой встаёт в конце хода, в котором погиб (step, 170) — здоровье и мана ранга (мана — в единицах игры героя).
      Погибли все — враги ушли, бой проигран, камень цел: встать с ним или отпустить дух, игрок решает в итогах (187; владелец 2026-12-26). */
   function warlockSoulstones(st) {
@@ -165,6 +191,7 @@
     const p = warlockPet(st, h); if (h.soulLink) warlockUnlink(h, p); /* бафф жертвы ушёл с эффектами (kill) */
     const id = h.skills.indexOf('demonarmor') !== -1 ? 'demonarmor' : h.skills.indexOf('demonskin') !== -1 ? 'demonskin' : null;
     if (id) h.effects.push(warlockArmorEffect(h, id));
+    if (h.stoneEff) h.effects.push(h.stoneEff);
   }
   function warlockArmorEffect(h, id) {
     const r = warlockRank(h, id), armor = warlockNum(h, r.armor), regen = warlockNum(h, r.regen);
@@ -209,6 +236,7 @@
       const p = warlockPet(st, h); if (!p || h.neutralTraining) return;
       if (T.felstamina) p.maxHp = p.hp = Math.round(p.maxHp * (1 + 0.03 * T.felstamina));
       if (T.felintellect) p.maxPw = p.pw = Math.round(p.maxPw * (1 + 0.03 * T.felintellect));
+      if (T.impsubjugate) p.haste = 0.02 * T.impsubjugate; /* Улучшенное порабощение демона — «Адаптации Classic» (владелец 2026-12-30): демон быстрее бьёт и читает заклинания */
       if (T.unholypower && p.spec !== 'imp') p.meleeMul = 1 + 0.04 * T.unholypower;
       const mul = {}, cast = {}, cd = {};
       if (T.impimp) mul.pfireball = mul.pfireshield = 1 + 0.10 * T.impimp;

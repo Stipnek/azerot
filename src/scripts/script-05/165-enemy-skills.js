@@ -559,7 +559,7 @@
   }
   /* Ближний бой героя не достаёт врага в бегстве, пока его не поймали (дальний бой, заклинания, ДоТ и питомцы — достают). */
   function foeOutOfReach(src, tgt, opt, type) {
-    return foeFleeing(tgt) && src.side === 'hero' && !src.pet && !rangedHero(src) && type !== 'magic' && !opt.dot && !opt.refl && !heldByHeroes(tgt);
+    return foeFleeing(tgt) && src.side === 'hero' && !src.pet && !rangedHero(src) && type !== 'magic' && !opt.dot && !opt.refl && !heldByHeroes(tgt) && !hasEff(src, 'sprint'); /* sprint — разбойник догоняет (224) */
   }
   /* Заклинатель для прерываний героев (Удар щитом, Зуботычина, Антимагия, Молчание; 220–226): старые ИИ заклинателей или враг Classic с
      заклинанием со временем произнесения не физической школы (Огненный шар, Божественная кара, Летучая зараза). */

@@ -3030,6 +3030,10 @@
    "bytes": 1907,
    "sha256": "d7e522a377850eddddfc91febfadcd5b18a0d29fd696ce59257456f98fb80cac"
   },
+  "inv_misc_gem_bloodstone_02": {
+   "bytes": 1821,
+   "sha256": "7a392a5d78caaf8a961aff507fdf01ae0cb452546ef247352bbb6e6521de2cc7"
+  },
   "inv_misc_gem_crystal_01": {
    "bytes": 1810,
    "sha256": "c3bcb19aa25ecac81b03e5032f6c1d853682ebb333602f5829f42fed31ded268"

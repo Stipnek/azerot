@@ -90,7 +90,7 @@
       { id: 'meditation', tier: 3, max: 3, ru: 'Медитация', en: 'Meditation', text: '5/10/15% маны от духа восстанавливается и в первые 5 с после траты маны.', note: 'Classic: 5/10/15% восстановления маны продолжается во время чтения заклинаний (правило пяти секунд — решение 8 STAT-01).' },
       { id: 'impinnerfire', tier: 4, max: 3, ru: 'Улучшенный внутренний огонь', en: 'Improved Inner Fire', text: 'Внутренний огонь даёт на 10/20/30% больше брони.', note: 'Броня от Внутреннего огня +10/20/30% (Classic).' },
       { id: 'mentalagility', tier: 4, max: 5, ru: 'Ментальная ловкость', en: 'Mental Agility', text: 'Мгновенные заклинания стоят на 2/4/6/8/10% маны меньше.', note: 'Мгновенные заклинания стоят на 2% маны меньше за ранг (Classic).' },
-      { id: 'impmanaburn', tier: 4, max: 2, ru: 'Улучшенное сожжение маны', en: 'Improved Mana Burn', unavailable: true, note: 'Сожжения маны у жреца пока нет' },
+      { id: 'impmanaburn', tier: 4, max: 2, ru: 'Улучшенное сожжение маны', en: 'Improved Mana Burn', text: 'Урон заклинаниями с шансом 5/10% сжигает врагу ману и наносит за неё урон Тьмой.', note: 'Classic 14750, 14772: Сожжение маны быстрее на 0,25/0,5 с. Здесь — срабатывание вместо отдельного каста.' },
       { id: 'mentalstrength', tier: 5, max: 5, ru: 'Ментальная стойкость', en: 'Mental Strength', text: 'Запас маны +2/4/6/8/10%.', note: 'Максимум маны +2% за ранг (Classic).' },
       { id: 'divinespirit', tier: 5, max: 1, ru: 'Божественный дух', en: 'Divine Spirit', active: 'divinespirit', req: 'meditation', text: 'Дух союзников с маной +17 (с 40 ур. +23, с 50 +33, с 60 +40) до конца боя.', note: 'Открывает «Божественный дух» (Classic 14752…27841: +17/23/33/40 к духу на 30 мин).' },
       { id: 'forceofwill', tier: 6, max: 5, ru: 'Сила воли', en: 'Force of Will', text: 'Урон заклинаний +1/2/3/4/5%, шанс крита атакующих заклинаний +1/2/3/4/5%.', note: 'Урон заклинаний +1% и шанс крита атакующих заклинаний +1% за ранг (Classic).' },
@@ -99,7 +99,7 @@
     line: ['wandspec', 'wandspec', 'wandspec', 'wandspec', 'wandspec', 'imppws', 'imppws', 'imppws', 'impfort', 'impfort',
       'innerfocus', 'meditation', 'meditation', 'meditation', 'silentresolve', 'mentalagility', 'mentalagility', 'mentalagility', 'mentalagility', 'mentalagility', 'divinespirit',
       'mentalstrength', 'mentalstrength', 'mentalstrength', 'mentalstrength', 'mentalstrength', 'forceofwill', 'forceofwill', 'forceofwill', 'forceofwill', 'powerinf', 'forceofwill',
-      'impinnerfire', 'impinnerfire', 'impinnerfire', 'martyrdom', 'martyrdom', 'silentresolve', 'silentresolve', 'silentresolve', 'silentresolve'],
+      'impinnerfire', 'impinnerfire', 'impinnerfire', 'martyrdom', 'martyrdom', 'silentresolve', 'silentresolve', 'silentresolve', 'silentresolve', 'impmanaburn', 'impmanaburn'],
     apply: function (h, T) {
       if (T.wandspec) h.autoMul = (h.autoMul || 1) * (1 + 0.05 * T.wandspec);
       if (T.silentresolve) h.threatMult *= 1 - 0.04 * T.silentresolve;
@@ -259,12 +259,12 @@
     tree: [
       { id: 'imphawk', tier: 1, max: 5, ru: 'Улучшенный дух ястреба', en: 'Improved Aspect of the Hawk', text: 'Под Духом ястреба выстрел с шансом 1/2/3/4/5% ускоряет стрельбу на 30% на 12 с.', note: 'Classic 19552…: обычные выстрелы, +30% скорости дальнего боя на 12 с.' },
       { id: 'endurance', tier: 1, max: 5, ru: 'Тренировка стойкости', en: 'Endurance Training', text: 'Здоровье питомца +3/6/9/12/15%.', note: 'Classic 19583…' },
-      { id: 'impeyes', tier: 2, max: 2, ru: 'Улучшенный звериный глаз', en: 'Improved Eyes of the Beast', unavailable: true, note: 'Звериного глаза в игре пока нет' },
+      { id: 'impeyes', tier: 2, max: 2, ru: 'Улучшенный звериный глаз', en: 'Improved Eyes of the Beast', text: 'Питомец реже промахивается: меткость +2,5/5%.', note: 'Classic 19557, 19558: Звериный глаз дольше.' },
       { id: 'impmonkey', tier: 2, max: 5, ru: 'Улучшенный дух обезьяны', en: 'Improved Aspect of the Monkey', text: 'Дух обезьяны даёт ещё +1/2/3/4/5% уклонения.', note: 'Classic 19549…' },
       { id: 'thickhide', tier: 2, max: 3, ru: 'Плотная шкура', en: 'Thick Hide', text: 'Броня питомца +10/20/30%.', note: 'Classic 19609…' },
       { id: 'imprevive', tier: 2, max: 2, ru: 'Улучшенное воскрешение питомца', en: 'Improved Revive Pet', text: 'Воскрешение питомца: каст −3/6 с, мана −20/40%, питомец возвращается с +15/30% здоровья.', note: 'Classic 24443…' },
       { id: 'pathfinding', tier: 3, max: 2, ru: 'Знание троп', en: 'Pathfinding', text: 'Дух гепарда ускоряет путь по карте ещё на 3/6%.', note: 'Classic 19559/19560.' },
-      { id: 'bestialswift', tier: 3, max: 1, ru: 'Звериная стремительность', en: 'Bestial Swiftness', unavailable: true, note: 'Питомец и так подходит к врагу сразу' },
+      { id: 'bestialswift', tier: 3, max: 1, ru: 'Звериная стремительность', en: 'Bestial Swiftness', text: 'Питомец сразу бросается на новую цель и бьёт без задержки.', note: 'Classic 19596: питомец бегает на 30% быстрее вне помещений.' },
       { id: 'unleashedfury', tier: 3, max: 5, ru: 'Неудержимое неистовство', en: 'Unleashed Fury', text: 'Урон питомца +4/8/12/16/20%.', note: 'Classic 19616…' },
       { id: 'impmendpet', tier: 4, max: 2, ru: 'Улучшенное лечение питомца', en: 'Improved Mend Pet', text: 'Каждый тик Лечения питомца с шансом 15/50% снимает с питомца яд, болезнь, проклятие или магию.', note: 'Classic 19572…' },
       { id: 'ferocity', tier: 4, max: 5, ru: 'Свирепость', en: 'Ferocity', text: 'Шанс крита питомца +3/6/9/12/15%.', note: 'Classic 19598…' },
@@ -278,7 +278,7 @@
     line: ['endurance', 'endurance', 'endurance', 'endurance', 'endurance', 'thickhide', 'thickhide', 'thickhide', 'imprevive', 'imprevive',
       'unleashedfury', 'unleashedfury', 'unleashedfury', 'unleashedfury', 'unleashedfury', 'ferocity', 'ferocity', 'ferocity', 'ferocity', 'ferocity',
       'intimidation', 'bestialdisc', 'bestialdisc', 'spiritbond', 'spiritbond', 'frenzy', 'frenzy', 'frenzy', 'frenzy', 'frenzy', 'bwrath',
-      'imphawk', 'imphawk', 'imphawk', 'imphawk', 'imphawk', 'impmendpet', 'impmendpet', 'impmonkey', 'impmonkey', 'impmonkey', 'impmonkey', 'impmonkey'],
+      'imphawk', 'imphawk', 'imphawk', 'imphawk', 'imphawk', 'impmendpet', 'impmendpet', 'impmonkey', 'impmonkey', 'impmonkey', 'impmonkey', 'impmonkey', 'bestialswift', 'impeyes', 'impeyes'],
     apply: function () {} });
   const HUNTER_MM = makeTalentRules({ key: 'hunter:mm',
     tree: [
@@ -293,7 +293,7 @@
       { id: 'mortalshots', tier: 4, max: 5, ru: 'Смертоносные выстрелы', en: 'Mortal Shots', req: 'lethalshots', text: 'Бонус критического урона оружием дальнего боя +6/12/18/24/30%.', note: 'Classic 19485…' },
       { id: 'scatter', tier: 5, max: 1, ru: 'Дезориентирующий выстрел', en: 'Scatter Shot', active: 'scatter', text: '50% урона оружием, цель дезориентирована 4 с; урон снимает. Перезарядка 30 с.', note: 'Открывает «Дезориентирующий выстрел» (Classic 19503).' },
       { id: 'barrage', tier: 5, max: 3, ru: 'Заградительный огонь', en: 'Barrage', text: 'Урон Залпа и Града стрел +5/10/15%.', note: 'Classic 19461…' },
-      { id: 'impscorpid', tier: 5, max: 3, ru: 'Улучшенное жало скорпида', en: 'Improved Scorpid Sting', unavailable: true, note: 'Жало скорпида пока не применяется' },
+      { id: 'impscorpid', tier: 5, max: 3, ru: 'Улучшенное жало скорпида', en: 'Improved Scorpid Sting', text: 'Жало скорпида отнимает ещё и выносливость: 10/20/30% от снятой силы.', note: 'Classic 19491, 19493, 19494.' },
       { id: 'rangedspec', tier: 6, max: 5, ru: 'Специализация на оружии дальнего боя', en: 'Ranged Weapon Specialization', text: 'Урон оружием дальнего боя +1/2/3/4/5%.', note: 'Classic 19507…' },
       { id: 'trueshot', tier: 7, max: 1, ru: 'Аура меткого выстрела', en: 'Trueshot Aura', active: 'trueshot', req: 'barrage', text: 'Отряд: сила атаки ближнего и дальнего боя + число ранга весь бой.', note: 'Открывает «Ауру меткого выстрела» (Classic 19506…, 30 мин — весь бой).' }
     ],
@@ -302,7 +302,7 @@
       'aimed', 'imparcane', 'imparcane', 'imparcane', 'imparcane', 'mortalshots', 'mortalshots', 'mortalshots', 'mortalshots', 'mortalshots',
       'barrage', 'barrage', 'barrage', 'scatter', 'imparcane', 'rangedspec', 'rangedspec', 'rangedspec', 'rangedspec', 'rangedspec', 'trueshot',
       'impmark', 'impmark', 'impmark', 'impmark', 'impmark', 'impserpent', 'impserpent', 'impserpent', 'impserpent', 'impserpent',
-      'impconcussive', 'impconcussive', 'impconcussive', 'impconcussive', 'impconcussive'],
+      'impconcussive', 'impconcussive', 'impconcussive', 'impconcussive', 'impconcussive', 'impscorpid', 'impscorpid', 'impscorpid'],
     apply: function (h, T) { if (T.hawkeye) h.reach = 2 * T.hawkeye / APPROACH.range; } });
   const HUNTER_SURV = makeTalentRules({ key: 'hunter:surv',
     tree: [
@@ -317,7 +317,7 @@
       { id: 'deterrence', tier: 3, max: 1, ru: 'Сдерживание', en: 'Deterrence', active: 'deterrence', text: 'Уклонение и парирование +25% на 10 с; перезарядка 5 мин.', note: 'Открывает «Сдерживание» (Classic 19263).' },
       { id: 'trapmastery', tier: 4, max: 2, ru: 'Мастерство в установке ловушек', en: 'Trap Mastery', text: 'Враги сопротивляются ловушкам на 5/10% реже.', note: 'Classic 19376/19377.' },
       { id: 'surefooted', tier: 4, max: 3, ru: 'Верный шаг', en: 'Surefooted', text: 'Меткость +1/2/3%.', note: 'Classic 19290…; сопротивление замедлению — механики нет.' },
-      { id: 'impfeign', tier: 4, max: 2, ru: 'Улучшенная симуляция смерти', en: 'Improved Feign Death', unavailable: true, note: 'Притворство в игре и так всегда срабатывает' },
+      { id: 'impfeign', tier: 4, max: 2, ru: 'Улучшенная симуляция смерти', en: 'Improved Feign Death', text: 'Враг реже раскусывает притворство: шанс меньше на 2/4%.', note: 'Classic 19286, 19287.' },
       { id: 'killerinstinct', tier: 5, max: 3, ru: 'Инстинкт убийцы', en: 'Killer Instinct', text: 'Шанс крита всеми атаками +1/2/3%.', note: 'Classic 19370…' },
       { id: 'counterattack', tier: 5, max: 1, ru: 'Контратака', en: 'Counterattack', active: 'counterattack', req: 'deterrence', text: 'После парирования: удар ранга и обездвиживание на 5 с.', note: 'Открывает «Контратаку» (Classic 19306…).' },
       { id: 'lightningreflexes', tier: 6, max: 5, ru: 'Молниеносные рефлексы', en: 'Lightning Reflexes', text: 'Ловкость +3/6/9/12/15%.', note: 'Classic 19168…: крит, уклонение, сила атаки и броня от ловкости.' },
@@ -328,7 +328,7 @@
       'survivalist', 'survivalist', 'survivalist', 'survivalist', 'survivalist', 'deterrence', 'clevertraps', 'clevertraps', 'surefooted', 'surefooted',
       'killerinstinct', 'killerinstinct', 'killerinstinct', 'counterattack', 'surefooted', 'lightningreflexes', 'lightningreflexes', 'lightningreflexes', 'lightningreflexes', 'lightningreflexes', 'wyvern',
       'deflection', 'deflection', 'deflection', 'deflection', 'deflection', 'monsterslaying', 'impwingclip', 'impwingclip',
-      'entrapment', 'entrapment', 'entrapment', 'entrapment', 'entrapment'],
+      'entrapment', 'entrapment', 'entrapment', 'entrapment', 'entrapment', 'impfeign', 'impfeign'],
     apply: function (h, T) {
       if (T.survivalist) h.maxHp = h.hp = Math.round(h.maxHp * (1 + 0.02 * T.survivalist));
       if (T.surefooted) h.hitBonus = (h.hitBonus || 0) + 0.01 * T.surefooted;
@@ -385,18 +385,18 @@
       { id: 'felstamina', tier: 3, max: 5, ru: 'Выносливость скверны', en: 'Fel Stamina', text: 'Здоровье демона +3/6/9/12/15%.', note: 'Classic 18748…' },
       { id: 'mastersummoner', tier: 4, max: 2, ru: 'Мастер призыва', en: 'Master Summoner', req: 'feldom', text: 'Призыв демона на 2/4 с быстрее и на 20/40% дешевле.', note: 'Classic 18709…' },
       { id: 'unholypower', tier: 4, max: 5, ru: 'Нечестивая сила', en: 'Unholy Power', text: 'Урон ближнего боя демона Бездны, суккуба и охотника Скверны +4/8/12/16/20%.', note: 'Classic 18769…' },
-      { id: 'impsubjugate', tier: 5, max: 5, ru: 'Улучшенное порабощение демона', en: 'Improved Subjugate Demon', unavailable: true, note: 'Порабощения демона пока нет' },
+      { id: 'impsubjugate', tier: 5, max: 5, ru: 'Улучшенное порабощение демона', en: 'Improved Subjugate Demon', text: 'Демон бьёт и читает заклинания на 2/4/6/8/10% быстрее.', note: 'Classic 18821…: порабощённый демон меньше теряет в скорости.' },
       { id: 'sacrifice', tier: 5, max: 1, ru: 'Демоническое жертвоприношение', en: 'Demonic Sacrifice', active: 'sacrifice', text: 'По выбору в «Отряде» демон до боя отдан в жертву, бафф на 30 мин: бес — огонь +15%, суккуб — Тьма +15%, демон Бездны — 3% здоровья, охотник Скверны — 2% маны раз в 4 с.', note: 'Открывает «Демоническое жертвоприношение» (Classic 18788; бафф 30 мин; со Связкой души демона не отдают).' },
-      { id: 'impfirestone', tier: 5, max: 2, ru: 'Улучшенный камень огня', en: 'Improved Firestone', unavailable: true, note: 'Камня огня пока нет' },
+      { id: 'impfirestone', tier: 5, max: 2, ru: 'Улучшенный камень огня', en: 'Improved Firestone', text: 'Камень огня даёт на 15/30% больше урона.', note: 'Classic 18767, 18768.' },
       { id: 'masterdemo', tier: 6, max: 5, ru: 'Мастер-демонолог', en: 'Master Demonologist', req: 'unholypower', text: 'Пока демон жив, ему и чернокнижнику: бес — угроза −4/8/12/16/20%, демон Бездны — физический урон −2/4/6/8/10%, суккуб — урон +2/4/6/8/10%, охотник Скверны — сопротивления +0,2/0,4/0,6/0,8/1 за уровень.', note: 'Classic 23785…' },
       { id: 'soullink', tier: 7, max: 1, ru: 'Связка души', en: 'Soul Link', req: 'sacrifice', active: 'soullink', text: '30% урона по чернокнижнику берёт демон, оба наносят на 3% больше.', note: 'Открывает «Связку души» (Classic 19028): с начала боя, после призыва — заново.' },
-      { id: 'impspellstone', tier: 7, max: 2, ru: 'Улучшенный камень чар', en: 'Improved Spellstone', unavailable: true, note: 'Камня чар пока нет' }
+      { id: 'impspellstone', tier: 7, max: 2, ru: 'Улучшенный камень чар', en: 'Improved Spellstone', text: 'Камень чар поглощает на 15/30% больше урона.', note: 'Classic 18774, 18775.' }
     ],
     /* Линия спутника: демон крепче и сильнее (Улучшенный бес, Интеллект и Выносливость скверны, Нечестивая сила), Мастер-демонолог с 35. */
     line: ['impimp', 'impimp', 'impimp', 'demonicembrace', 'demonicembrace', 'felintellect', 'felintellect', 'felintellect', 'felintellect', 'felintellect',
       'felstamina', 'felstamina', 'felstamina', 'felstamina', 'felstamina', 'unholypower', 'unholypower', 'unholypower', 'unholypower', 'unholypower',
       'impsuccubus', 'impsuccubus', 'impsuccubus', 'demonicembrace', 'demonicembrace', 'masterdemo', 'masterdemo', 'masterdemo', 'masterdemo', 'masterdemo',
-      'imphealthfunnel', 'imphealthfunnel', 'impvoidwalker', 'impvoidwalker', 'impvoidwalker', 'demonicembrace'],
+      'imphealthfunnel', 'imphealthfunnel', 'impvoidwalker', 'impvoidwalker', 'impvoidwalker', 'demonicembrace', 'impsubjugate', 'impsubjugate', 'impsubjugate', 'impsubjugate', 'impsubjugate', 'impfirestone', 'impfirestone'],
     apply: function () {} });
   const WARLOCK_DESTRO = makeTalentRules({ key: 'warlock:destro',
     tree: [
@@ -515,7 +515,7 @@
       { id: 'precision', tier: 2, max: 5, ru: 'Точность', en: 'Precision', text: 'Меткость ближнего боя +1/2/3/4/5%.', note: 'Classic 13705….' },
       { id: 'endurance', tier: 3, max: 2, ru: 'Закалка', en: 'Endurance', text: 'Перезарядка Спринта и Ускользания −45/90 с.', note: 'Classic 13742….' },
       { id: 'riposte', tier: 3, max: 1, ru: 'Ответный удар', en: 'Riposte', req: 'deflection', active: 'riposte', text: 'После парирования: 150% урона оружия, цель разоружена на 6 с.', note: 'Открывает «Ответный удар» (Classic 14251).' },
-      { id: 'impsprint', tier: 3, max: 2, ru: 'Улучшенный спринт', en: 'Improved Sprint', unavailable: true, note: 'Спринт пока не применяется' },
+      { id: 'impsprint', tier: 3, max: 2, ru: 'Улучшенный спринт', en: 'Improved Sprint', text: 'Спринт с вероятностью 50/100% снимает корни и замедление.', note: 'Classic 13743, 13875.' },
       { id: 'impkick', tier: 4, max: 2, ru: 'Улучшенный пинок', en: 'Improved Kick', text: 'Пинок с шансом 50/100% накладывает немоту на 2 с после запрета школы.', note: 'Classic 13754/13867. Немота после запрета — как у Удара щитом и Антимагии (владелец 2026-12-23).' },
       { id: 'daggerspec', tier: 4, max: 5, ru: 'Специализация на кинжалах', en: 'Dagger Specialization', text: 'Шанс крита с кинжалом +1/2/3/4/5%.', note: 'Classic 13706….' },
       { id: 'dualspec', tier: 4, max: 5, ru: 'Специализация на бое двумя оружиями', en: 'Dual Wield Specialization', req: 'precision', text: 'Урон второй руки +10/20/30/40/50%.', note: 'Classic 13715….' },
@@ -566,7 +566,7 @@
     apply: function (h, T) { h.crit += 0.01 * (T.malice || 0); if (T.vigor) { h.maxEnergy += 10; h.energy = h.maxEnergy; } } });
   const ROGUE_SUBT = makeTalentRules({ key: 'rogue:subt',
     tree: [
-      { id: 'deception', tier: 1, max: 5, ru: 'Мастер маскировки', en: 'Master of Deception', unavailable: true, note: 'Враги пока не замечают незаметного на дороге' },
+      { id: 'deception', tier: 1, max: 5, ru: 'Мастер маскировки', en: 'Master of Deception', text: 'Враг реже замечает разбойника в начале боя: шанс меньше на 20/40/60/80/100%.', note: 'Classic 13958…: врагам труднее заметить незаметного.' },
       { id: 'opportunity', tier: 1, max: 5, ru: 'Правильный момент', en: 'Opportunity', text: 'Урон Удара в спину, Гарроты и Внезапного удара +4/8/12/16/20%.', note: 'Classic 14057….' },
       { id: 'sleight', tier: 2, max: 2, ru: 'Ловкость рук', en: 'Sleight of Hand', text: 'Шанс крита по разбойнику −1/2%, Ложный выпад сильнее на 10/20%.', note: 'Classic 30892….' },
       { id: 'elusiveness', tier: 2, max: 2, ru: 'Неуловимость', en: 'Elusiveness', text: 'Перезарядка Исчезновения и Ослепления −45/90 с.', note: 'Classic 13981….' },
@@ -589,7 +589,7 @@
       'ghostlystrike', 'initiative', 'initiative', 'initiative', 'impambush', 'serrated', 'serrated', 'serrated', 'impambush', 'impambush',
       'preparation', 'hemorrhage', 'dirtydeeds', 'dirtydeeds', 'setup', 'deadliness', 'deadliness', 'deadliness', 'deadliness', 'deadliness',
       'premeditation', 'setup', 'setup', 'senses', 'senses', 'impsap', 'impsap', 'impsap', 'camouflage', 'camouflage',
-      'camouflage', 'camouflage'],
+      'camouflage', 'camouflage', 'deception', 'deception', 'deception', 'deception', 'deception'],
     apply: function (h, T) { h.critCut = 0.01 * (T.sleight || 0); h.spellMiss = 0.02 * (T.senses || 0); if (T.deadliness && h.classic) h.classic.ap *= 1 + 0.02 * T.deadliness; } });
   /* Друид 1.12 (Э7): ветки Баланс (tab 283) и Исцеление (282), scripts/data/classic-druid-talents.json; действие — 223-druid-classic.js. */
   const DRUID_BALANCE = makeTalentRules({ key: 'druid:balance',

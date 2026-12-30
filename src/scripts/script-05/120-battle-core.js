@@ -320,7 +320,7 @@
       log(st, tgt.name + ' спасён Духом-хранителем', 'skill');
     }
     /* school: Защита от темной магии — только урон Тьмой (229); Защита от огня и от магии льда — своя школа, Щит маны — физический урон (226). */
-    const sh = tgt.effects.find(function (f) { return f.kind === 'shield' && (!f.school || f.school === school || (f.school === 'phys' && !school)); });
+    const sh = tgt.effects.find(function (f) { return f.kind === 'shield' && (!f.school || f.school === school || (f.school === 'phys' && !school) || (f.school === 'magic' && school && school !== 'phys')); }); /* magic — камень чар (229) */
     if (sh) {
       absorbed = Math.min(sh.amt, amt);
       if (sh.drain) { absorbed = Math.min(absorbed, Math.floor((tgt.mana || 0) / sh.drain)); tgt.mana = Math.max(0, (tgt.mana || 0) - absorbed * sh.drain); } /* Щит маны: мана за каждую единицу (226) */

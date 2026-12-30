@@ -1941,6 +1941,26 @@
   "22842": {
    "name": "Frenzied Regeneration",
    "text": "Frenzied Regeneration Instant <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Druid Requires level 36 Requires Bear Form, Dire Bear Form Converts up to 10 rage per second into health for 10 sec. Each point of rage is converted into 10 health."
+  },
+  "8129": {
+   "name": "Mana Burn",
+   "text": "Mana Burn Level <!--lvl-->60 95 Mana 30 yd range 3 sec cast Requires Priest Requires level 24 Drains <!--ppl8129:24:29:191:150-->198 to <!--ppl8129:24:29:203:150:1-->211 mana from a target. For each mana drained in this way, the target takes 0.5 Shadow damage."
+  },
+  "8131": {
+   "name": "Mana Burn",
+   "text": "Mana Burn Level <!--lvl-->60 140 Mana 30 yd range 3 sec cast Requires Priest Requires level 32 Drains <!--ppl8131:32:37:309:130-->315 to <!--ppl8131:32:37:329:130:1-->336 mana from a target. For each mana drained in this way, the target takes 0.5 Shadow damage."
+  },
+  "10874": {
+   "name": "Mana Burn",
+   "text": "Mana Burn Level <!--lvl-->60 185 Mana 30 yd range 3 sec cast Requires Priest Requires level 40 Drains <!--ppl10874:40:45:442:160-->450 to <!--ppl10874:40:45:468:160:1-->476 mana from a target. For each mana drained in this way, the target takes 0.5 Shadow damage."
+  },
+  "10875": {
+   "name": "Mana Burn",
+   "text": "Mana Burn Level <!--lvl-->60 225 Mana 30 yd range 3 sec cast Requires Priest Requires level 48 Drains <!--ppl10875:48:53:576:190-->585 to <!--ppl10875:48:53:610:190:1-->620 mana from a target. For each mana drained in this way, the target takes 0.5 Shadow damage."
+  },
+  "10876": {
+   "name": "Mana Burn",
+   "text": "Mana Burn Level <!--lvl-->60 270 Mana 30 yd range 3 sec cast Requires Priest Requires level 56 Drains <!--ppl10876:56:61:738:210-->746 to <!--ppl10876:56:61:780:210:1-->789 mana from a target. For each mana drained in this way, the target takes 0.5 Shadow damage."
   }
  }
 }

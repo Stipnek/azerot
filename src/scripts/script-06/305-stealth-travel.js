@@ -4,6 +4,31 @@
   function sneakOn() { return !!(S.hero && S.hero.cls === 'rogue' && S.hero.sneak === true); }
   function sneakSpeed() { return B.rogueClassic.stealthSpeed(hLevel('me'), armsLoadout('me').talents); }
   function setSneak(on) { if (!S.hero) return; S.hero.sneak = !!on; save(); }
+  /* Спринт на карте (владелец 2026-12-30): кнопка в столбике под «Картой мира», видна и в пути. Ранг Classic (2983…: +50/60/70% на 15 с, раз в 5 мин);
+     бежит с места нажатия, время настоящее, идёт и вне игры. hero.sprint — мс последнего нажатия. Перезарядка боя — своя (05/224). */
+  function sprintRank() { const r = S.hero && S.hero.cls === 'rogue' && !S.hero.spirit ? B.rogueClassic.rank({ level: hLevel('me') }, 'sprint') : null; return r && r.level <= hLevel('me') ? r : null; }
+  function sprintAgo() { const c = S.hero, now = Date.now(); if (c.sprint > now) c.sprint = now; return c.sprint ? now - c.sprint : Infinity; }
+  function sprintRest() { const r = sprintRank(); return r ? Math.max(0, r.secs * 1000 - sprintAgo()) : 0; }
+  function sprintButton() {
+    const r = sprintRank(); if (!r) return '';
+    const run = sprintRest() > 0, left = Math.max(0, r.cd * 1000 - sprintAgo()), wait = left ? Math.ceil(left / 60000) + ' мин' : '';
+    return '<button type="button" class="btn' + (left && !run ? ' hearth-wait' : '') + '" data-sprint' + (run ? ' aria-pressed="true"' : '') + ' aria-label="Спринт' + (run ? ': бежит' : left ? ', готов через ' + wait : '') + '">' + lineIcon('sprint') + '<span>Спринт' + (run ? '<small>бежит</small>' : left ? '<small>' + wait + '</small>' : '') + '</span></button>';
+  }
+  /* Скорость идущего кружка: Спринт ускоряет путь на ходу, кончился — кружок идёт дальше обычным шагом. */
+  let sprintEnd = null;
+  function sprintPace() {
+    clearTimeout(sprintEnd); const left = S.hero ? sprintRest() : 0, an = S.walk && S.walk.an;
+    if (an) an.playbackRate = left ? 1 + sprintRank().run / 100 : 1;
+    if (left) sprintEnd = setTimeout(sprintPace, left + 20);
+    hearthDraw();
+  }
+  function sprintTap() {
+    const r = sprintRank(); if (!r) return;
+    const left = r.cd * 1000 - sprintAgo();
+    if (left > 0) { tvToast(sprintRest() ? 'Спринт уже действует' : 'Спринт готов через ' + Math.ceil(left / 60000) + ' мин'); return; }
+    S.hero.sprint = Date.now(); save(); spellSound('sprint', 'cast'); sprintPace();
+  }
+  document.addEventListener('click', function (ev) { if (ev.target.closest('[data-sprint]')) sprintTap(); });
   function sneakPanel(k) {
     if (k !== 'me' || clsOf(k) !== 'rogue') return '';
     const on = sneakOn(), slow = Math.round((1 - sneakSpeed()) * 100);

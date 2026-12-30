@@ -11,11 +11,11 @@ URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/dungeon-death'); OUT.mkdir(parents=True, exist_ok=True)
 SEED = "(d)=>{const h=d.h;['me'].concat(h.party).forEach(k=>h.hxp[k]=Battle.xpAt(h.level));localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true}))}"
-# Rooms of `lost` are lost: the enemies after the first one fall, then the party; the others are won at the first blow. __starts: [room, health share of every hero, enemies].
+# Rooms of `lost` are lost: the enemies after the first one fall, then the party — the hero with a soulstone last (dead earlier, it stands up in the fight itself); the others are won at the first blow. __starts: [room, health share of every hero, enemies].
 OBS = """(lost)=>{const B=Battle,make=B.createBattle,step=B.step;window.__starts=[];window.__lost=lost;Math.random=()=>.99;
 B.createBattle=function(o){const s=make.call(this,Object.assign({seed:7},o));if(!B.ENCOUNTERS[o.encounter].room||o.party.length<5)return s;window.__starts.push([o.encounter,s.heroes.map(h=>h.hp/h.maxHp),s.enemies.map(e=>e.key)]);
  s.plan=window.__lost.includes(o.encounter)?'lose':'win';s.enemies.forEach((e,i)=>{if(s.plan==='win')e.hp=1;else if(i)e.hp=1;else e.maxHp=e.hp=1e7});return s};
-B.step=function(s){if(s.plan==='lose'&&s.enemies.filter(e=>e.hp>0).length===1)s.heroes.forEach(h=>{if(h.hp>1)h.hp=1});return step.apply(this,arguments)}}"""
+B.step=function(s){if(s.plan==='lose'&&s.enemies.filter(e=>e.hp>0).length===1)s.heroes.forEach(h=>{if(h.hp>0)h.hp=h.soulstone&&s.heroes.some(o=>o!==h&&o.hp>0)?h.maxHp:1});return step.apply(this,arguments)}}"""
 LOOK = """()=>{const m=document.getElementById('map'),me=document.getElementById('me'),c=m.querySelector('.corpse'),at=e=>e&&[parseFloat(e.style.left),parseFloat(e.style.top)];
  return {grey:m.classList.contains('spirit'),me:at(me),body:at(c),cap:(document.querySelector('#mapui .wcap')||{}).innerText||''}}"""
 # The road takes about four seconds, a slow machine may look only after it: the page itself keeps how it started.

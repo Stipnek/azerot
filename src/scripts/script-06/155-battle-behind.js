@@ -31,8 +31,33 @@
     const now = f.el.getBoundingClientRect(), r = node.getBoundingClientRect(), step = f.el.dataset.approach ? f.el.dataset.approach.split(',').map(Number) : [0, 0];
     return new DOMRect(r.left - (now.left + now.width / 2 - box.left - f.el.offsetLeft - step[0]), r.top - (now.bottom - box.top - f.el.offsetTop - step[1]), r.width, r.height);
   }
-  function goBehind(id, foeId, ms) {
-    const t = toks[id], f = toks[foeId]; if (!t || !f || t.backOf === foeId) return;
+  /* Питомец в бою висит на цели (владелец 2026-12-30: «с боков грызут», «не делать кружочки один в одном»): встаёт сбоку от врага, где его кружок никого
+     не задевает, и стоит там, пока враг жив, а потом переходит к следующему. Бес держится на расстоянии (Classic) — остаётся у хозяина. */
+  function hangs(u) { return !!u.pet && u.side === 'hero' && u.spec !== 'imp'; }
+  /* Кружок фигурки на своём месте: по вёрстке и сдвигу, без идущего выпада. */
+  function seatOf(t) {
+    const e = t.el.getBoundingClientRect(), c = t.tc.getBoundingClientRect(), b = t.backAt || [0, 0];
+    return { x: t.el.offsetLeft + b[0], y: t.el.offsetTop + b[1] - (e.bottom - c.top - c.height / 2), r: c.width / 2 };
+  }
+  function sideSeat(id, foeId) {
+    const t = toks[id], f = seatOf(toks[foeId]), own = t.backAt; t.backAt = null; const p = seatOf(t); t.backAt = own;
+    /* Герой не закрыт (владелец 2026-12-30: «воина не видно»): путь выпада бойца к этому врагу (lunge, 150) и место разбойника за его спиной — не для питомцев. */
+    const melee = st.heroes.filter(function (h) { return hpOf(h) > 0 && toks[h.id] && isMelee(h); });
+    const lanes = melee.map(function (h) { const q = seatOf(toks[h.id]), b = toks[h.id].backAt || [0, 0], x = q.x - b[0], y = q.y - b[1]; return { x: x, y: y, dx: (f.x - x) * 0.62, dy: (f.y - y) * 0.62, r: q.r }; });
+    const behind = melee.filter(sneaks).map(function (h) { const o = toks[h.id], q = seatOf(o), b = o.backAt || [0, 0], to = backSeat(o, toks[foeId], foeId).to; return { x: q.x - b[0] + to[0], y: q.y - b[1] + to[1], r: q.r }; });
+    const laneFree = function (x, y) { return lanes.every(function (l) { const k = Math.max(0, Math.min(1, ((x - l.x) * l.dx + (y - l.y) * l.dy) / (l.dx * l.dx + l.dy * l.dy || 1))); return Math.hypot(x - l.x - k * l.dx, y - l.y - k * l.dy) >= l.r + p.r; }); };
+    const near = p.x < f.x ? -1 : 1, wide = t.el.offsetParent.clientWidth, away = f.r + p.r + 5;
+    const rest = st.enemies.concat(st.heroes, st.pets).filter(function (u) { return u.id !== id && u.id !== foeId && !u.ghost && hpOf(u) > 0 && toks[u.id]; }).map(function (u) { return seatOf(toks[u.id]); });
+    /* Места по порядку: бока, снизу-сбоку, прямо снизу, у плеча, снизу поодаль — до пяти питомцев на одном враге (владелец 2026-12-30: «1 танк и 4 ханта
+       с петами», «а 5 хантов?», «4 ханта и рога»). Над значками эффектов не стоят («не красиво»). Свободного нет — питомец остаётся у хозяина и бьёт оттуда. */
+    const at = function (deg) { const a = deg * Math.PI / 180; return [away * Math.cos(a), away * Math.sin(a)]; };
+    for (const m of [at(-8), at(50), at(90), [f.r * 1.15, away], at(-25), [f.r * 2, away], [f.r * 1.3, away + p.r * 2]]) for (const k of [near, -near]) {
+      const x = f.x + k * m[0], y = f.y + m[1];
+      if (x - p.r >= 0 && x + p.r <= wide && laneFree(x, y) && rest.concat(behind).every(function (q) { return Math.hypot(q.x - x, q.y - y) >= q.r + p.r; })) return [x - p.x, y - p.y];
+    }
+    return null;
+  }
+  function backSeat(t, f, foeId) {
     const stage = stageNow(), box = t.el.offsetParent.getBoundingClientRect(), high = t.el.offsetHeight, b = restRect(f, f.el, box), fc = restRect(f, f.tc, box);
     const x = box.left + t.el.offsetLeft, y = box.top + t.el.offsetTop; /* место фигурки по вёрстке: идущий выпад и сдвиг не мешают */
     let to, side;
@@ -44,24 +69,31 @@
       const half = t.el.offsetWidth * .42; to[0] = Math.max(stage.left + half, Math.min(stage.right - half, to[0] + x)) - x; /* у крайнего врага не уезжает за край экрана */
       side = [(fc.left + fc.width / 2 < stage.left + stage.width / 2 ? 1 : -1) * fc.width * 1.1, 0];
     } else { to = [fc.right + fc.width * 0.55 - x, b.bottom - y]; side = [0, -fc.height * 0.9]; }
+    return { to: to, side: side };
+  }
+  function goBehind(id, foeId, ms) {
+    const t = toks[id], f = toks[foeId]; if (!t || !f || t.backOf === foeId) return;
+    if ((B.byId(st, id) || {}).pet) { const to = sideSeat(id, foeId); if (!to) { backHome(id, ms); return; } t.backOf = foeId; t.backSide = [0, 0]; t.el.dataset.beside = foeId; backMove(t, to, t.backSide, ms); return; }
+    const seat = backSeat(t, f, foeId), to = seat.to, side = seat.side;
     t.backOf = foeId; t.backSide = side; t.el.dataset.behind = foeId;
     backMove(t, to, side, ms);
   }
   function backHome(id, ms) {
     const t = toks[id]; if (!t || !t.backOf) return;
-    t.backOf = null; t.backIdle = 0; delete t.el.dataset.behind;
+    t.backOf = null; t.backIdle = 0; delete t.el.dataset.behind; delete t.el.dataset.beside;
     backMove(t, null, t.backSide, ms);
   }
   /* Конец хода: за спиной остаётся, пока бьёт оттуда; цель погибла, бой кончился
      или BACK_IDLE секунд без удара со спины — возвращается. */
   function backAfter(actor, evs) {
     const t = toks[actor.id]; if (!t || !t.backOf) return;
-    const foe = B.byId(st, t.backOf); t.backIdle = evs.some(function (e) { return e.back && e.src === actor.id; }) ? 0 : (t.backIdle || 0) + 1;
+    const foe = B.byId(st, t.backOf); t.backIdle = hangs(actor) || evs.some(function (e) { return e.back && e.src === actor.id; }) ? 0 : (t.backIdle || 0) + 1;
     if (st.over || !foe || foe.hp <= 0 || t.backIdle * B.TURN_SEC >= BACK_IDLE) backHome(actor.id, BACK_MS / speed);
   }
   /* Перед действием хода (telegraphOn, 170): удар со спины — зайти за врага, удар в лицо — вернуться. Действие на себя места не меняет. */
   function sneaks(u) { return u.side === 'hero' && (u.cls === 'rogue' || u.beast === 'cat'); }
   function backStep(actor, evs, ms) {
+    if (hangs(actor)) { const e = evs.find(function (x) { return x.t === 'dmg' && x.src === actor.id && !x.dot && !x.refl; }), foe = e && B.byId(st, e.tgt); if (foe && foe.side === 'enemy' && hpOf(foe) > 0) goBehind(actor.id, foe.id, Math.min(ms, BACK_MS)); return; }
     if (!sneaks(actor)) return;
     const mark = evs.find(function (e) { return e.back && e.src === actor.id; });
     if (mark) goBehind(actor.id, mark.back, Math.min(ms, BACK_MS));

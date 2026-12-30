@@ -715,6 +715,7 @@ SPELL_CHAINS = {
     'creckless': (704, 'cost'), 'shadowward': (6229, 'cost'), 'exhaustion': (18223, 'cost'), 'sacrifice': (18788, 'cost'),
     'soullink': (19028, 'cost'), 'summonimp': (688, 'cost'), 'summonvoid': (697, 'cost'), 'summonsuccubus': (712, 'cost'),
     'summonfelhunter': (691, 'cost'),
+    'firestone': (6366, 'cost'), 'spellstone': (2362, 'cost'),
     # druid
     'wrath': (5176, 'dmg'), 'moonfire': (8921, 'dmg+over'), 'starfire': (2912, 'dmg'), 'hurricane': (16914, 'tick'),
     'entangle': (339, 'over'), 'rejuv': (774, 'over'), 'regrowth': (8936, 'heal+over'), 'htouch': (5185, 'heal'),
@@ -733,6 +734,7 @@ SPELL_CHAINS = {
     'shackle': (9484, 'cost'), 'curedisease': (528, 'cost'), 'abolishdisease': (552, 'cost'), 'mindcontrol': (605, 'cost'),
     'dispelmagic': (527, 'cost'), 'divinespirit': (14752, 'cost'), 'psilence': (15487, 'cost'), 'powerinf': (10060, 'cost'),
     'vampembrace': (15286, 'cost'), 'innerfocus': (14751, 'cost'), 'innerfire': (588, 'cost'), 'desperate': (13908, 'heal'),
+    'manaburn': (8129, 'cost'),
     # paladin
     'holylight': (635, 'heal'), 'flash': (19750, 'heal'), 'exorcism': (879, 'dmg'), 'hammer': (24275, 'dmg'), 'holywrath': (2812, 'dmg'),
     'hshock': (20473, 'dmg+heal'), 'pconsecrate': (26573, 'over'), 'jor': (20154, 'judge'), 'crusader': (20154, 'cost'),
@@ -965,13 +967,13 @@ def build_resurrections(chains):
 #   mana     mana drained from the pet (Dark Pact);   pct  % more effect of the next curse (Amplify Curse);   delay  seconds before Doom hits;
 #   self     Hellfire's fire damage to the warlock per second.
 # Part 2: heal  health a Healthstone restores;   hp / resMana  what a Soulstone resurrects with;   secs  Banish, Curse of Recklessness,
-#   Shadow Ward, Curse of Exhaustion;   ap / armor  Curse of Recklessness;   ward  shadow damage Shadow Ward absorbs;   slow  % movement
+#   Shadow Ward, Curse of Exhaustion;   fire  fire spell damage of a Firestone;   absorb / crit  a Spellstone;   ap / armor  Curse of Recklessness;   ward  shadow damage Shadow Ward absorbs;   slow  % movement
 #   speed (Curse of Exhaustion);   fire / shadow / hpRegen / manaRegen / period  Demonic Sacrifice (% fire or shadow damage; % of
 #   health or mana every period sec; secs  its duration);   share / dmg  Soul Link (% of the warlock's damage taken by the demon; % more damage of both).
 WARLOCK_TALENTS = ROOT / 'scripts' / 'data' / 'classic-warlock-talents.json'
 WARLOCK_NUMBERS = {'fear', 'howl', 'deathcoil', 'demonskin', 'demonarmor', 'weakness', 'lifetap', 'healthfunnel', 'elements', 'cshadow',
                    'darkpact', 'amplify', 'doom', 'hellfire', 'healthstone', 'soulstone', 'banish', 'creckless', 'shadowward',
-                   'exhaustion', 'sacrifice', 'soullink'}
+                   'exhaustion', 'sacrifice', 'soullink', 'firestone', 'spellstone'}
 
 
 def warlock_numbers(skill, text):
@@ -1015,6 +1017,12 @@ def warlock_numbers(skill, text):
         out['self'] = num(r'causing ' + NUM + r' Fire damage to himself')
     elif skill == 'healthstone':
         out['heal'] = int(re.search(r'instantly restore (\d+) health', body).group(1))
+    elif skill == 'firestone':
+        out['fire'] = int(re.search(r'done by fire spells by (\d+)', body).group(1))
+    elif skill == 'spellstone':
+        out['absorb'] = int(re.search(r'absorb (\d+) magic damage for 1 min', body).group(1))
+        out['crit'] = int(re.search(r'critical strike with spells by (\d+)%', body).group(1))
+        out['secs'] = 60
     elif skill == 'soulstone':
         m = re.search(r'resurrect with (\d+) health and (\d+) mana', body)
         out['hp'], out['resMana'] = int(m.group(1)), int(m.group(2))
@@ -1177,6 +1185,7 @@ HOLY_PATTERNS = {
     'seal': {'pct': r'equal to (\d+)% of normal weapon'},
     'holyshield': {'chance': r'chance to block by (\d+)%', 'secs': r'% for (\d+) sec', 'dmg': r'deals (\d+) Holy', 'charges': r'(\d+) charges'},
     'crusader': {},
+    'manaburn': {},  # Mana Burn: drain - mana burnt (0.5 Shadow damage for each)
 }
 HOLY_NUMBERS = set(HOLY_PATTERNS)
 
@@ -1190,6 +1199,8 @@ def holy_numbers(skill, text):
         out[key] = tooltip_number(m) if len(m.groups()) == 6 else int(m.group(1))
     if skill == 'crusader':
         out['swing'] = spell_range(text)[0]
+    if skill == 'manaburn':
+        out['drain'] = spell_range(text)[0]
     if skill == 'seal':
         a, b = spell_range(text.split('Unleashing', 1)[1]), spell_range(re.split(r'Holy damage, ', text.split('Unleashing', 1)[1], maxsplit=1)[1])
         out['judge'], out['judgeStun'] = a[0], b[0]

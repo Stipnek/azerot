@@ -745,7 +745,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .map-side small { display: block; font-size: 12px; color: #fff; }
 .line-ic { flex: none; width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .map-side .hearth-wait .line-ic { opacity: .55; } /* камень ещё не готов или герой дома */
-.map.walking .map-side { display: none; }
+.map.walking .map-side > :not([data-sprint]) { display: none; } /* в пути — только Спринт (305) */
 .hearth-cast { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 6; box-sizing: border-box; width: min(94%, 320px); padding: 12px; }
 .hearth-cast .ui-bar { height: 20px; } .hearth-cast .ui-bar i { position: absolute; inset: 0 auto 0 0; background: var(--az-sb) 0 0/100% 100%, #ffb200; background-blend-mode: multiply; animation: hearth-cast linear both; }
 .hearth-acts { display: flex; gap: 8px; margin-top: 10px; } .hearth-acts .btn { flex: 1; } .map-ui:has(.hearth-cast) .zgo { display: none; }

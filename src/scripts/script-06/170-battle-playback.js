@@ -200,7 +200,7 @@
           if (!p.act) { at(p.applyAt, function () { show(actor, actEv, p.evs); }); return; }
           const s = Math.min(Math.max(p.applyAt, (last[actor.id] || -9) + LIVE.gap), p.applyAt + LIVE.gap), P = lead(); last[actor.id] = s;
           if (actor === me) put(s - Math.max(P, 0.6), function () { if (!down[me.id]) target(p); });
-          if (!p.held && !p.swing || sneaks(actor)) put(s - P, function () { aim(actor, p, P); });
+          if (!p.held && !p.swing || sneaks(actor) || hangs(actor)) put(s - P, function () { aim(actor, p, P); });
           at(s, function () { if (p.held) castBarDone(actor.id, p.applyAt); show(actor, actEv, p.evs); });
         });
       }

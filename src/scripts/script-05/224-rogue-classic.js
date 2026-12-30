@@ -18,7 +18,8 @@
     /* SpellMisc.Attributes_1 0x08000000 (клиент 1.15.9): промах возвращает 80% энергии; у завершающих ударов флага нет, но приёмы серии остаются. */
     refunds: ['sinister', 'backstab', 'gouge', 'kick', 'garrote', 'ambush', 'cheapshot', 'ghostlystrike', 'hemorrhage', 'sap', 'feint'],
     combo: ['sinister', 'backstab', 'gouge', 'garrote', 'ambush', 'cheapshot', 'ghostlystrike', 'hemorrhage'],
-    onceLong: ['evasion', 'vanish', 'blind', 'adrenaline', 'preparation'],
+    onceLong: ['evasion', 'sprint', 'vanish', 'blind', 'adrenaline', 'preparation'],
+    spotted: { base: 0.15, perLevel: 0.03, min: 0.05, max: 0.35 },
     coldBlood: ['sinister', 'backstab', 'ambush', 'eviscerate'], /* 14177: «next Sinister Strike, Backstab, Ambush, or Eviscerate» */
     remorse: ['sinister', 'backstab', 'ambush', 'ghostlystrike'], remorseSecs: 20,
     lethality: ['sinister', 'gouge', 'backstab', 'ghostlystrike', 'hemorrhage'],
@@ -109,6 +110,30 @@
       ids.forEach(function (id) { h.effects.push({ kind: 'coat', turns: 999, permanent: true, src: h.id, name: SKILLS[id].name, icon: SKILLS[id].icon, desc: roguePoisonText(h, id) + (h.coat.main === id && h.coat.off === id ? ' (обе руки)' : h.coat.main === id ? ' (основная рука)' : ' (вторая рука)') }); });
     });
   }
+  /* Враг замечает разбойника в начале боя — «Адаптации Classic» (владелец 2026-12-30): шанс зависит от разницы уровней, Мастер маскировки
+     (13958…) убирает его по пятой части за ранг. Замеченный начинает бой без приёмов из незаметности. */
+  function rogueSpotted(st) {
+    if (st.test) return;
+    const C = ROGUE_CLASSIC.spotted, top = alive(st.enemies).reduce(function (a, e) { return Math.max(a, unitLevel(e)); }, 0);
+    st.heroes.forEach(function (h) {
+      if (!isRogue(h) || h.hp <= 0 || !heroHidden(h)) return;
+      const p = Math.min(C.max, Math.max(C.min, C.base + C.perLevel * (top - h.level))) * (1 - 0.2 * rogueT(h, 'deception'));
+      if (p < 1e-9 || st.rnd() >= p) return;
+      h.effects = h.effects.filter(function (f) { return f.kind !== 'hidden'; });
+      emit(st, { t: 'eskill', src: h.id, id: 'spotted', name: 'Замечен', icon: '👁️' }); log(st, h.name + ': враг заметил его в незаметности', 'bad');
+    });
+  }
+  /* Спринт (2983…, 5 мин): догнать убегающего врага или вырваться из корней и замедления — Улучшенный спринт (13743, 13875), 50/100%.
+     Корни не дают разбойнику хода, поэтому вырывается он до хода (rogueBreakFree: step, 170). */
+  function rogueSnared(f) { return (f.kind === 'root' || f.kind === 'slow') && String(f.src || '').charAt(0) !== 'h'; }
+  function rogueSprint(st, h) {
+    if (h.skills.indexOf('sprint') === -1 || h.cd.sprint || !use(st, h, 'sprint')) return false;
+    const r = rogueRank(h, 'sprint'); (h.longUsed = h.longUsed || {}).sprint = true;
+    addEffect(h, { kind: 'sprint', sec: r.secs, src: h.id, name: SKILLS.sprint.name, icon: SKILLS.sprint.icon, desc: 'Бег быстрее на ' + r.run + '%' }); emit(st, { t: 'buff', tgt: h.id });
+    if (rogueT(h, 'impsprint') && st.rnd() < 0.5 * rogueT(h, 'impsprint')) h.effects = h.effects.filter(function (f) { return !rogueSnared(f); });
+    return true;
+  }
+  function rogueBreakFree(st, h) { if (isRogue(h) && rogueT(h, 'impsprint') && !stunned(h) && h.effects.some(rogueSnared)) rogueSprint(st, h); }
   /* Яды на оружии: выбор игрока (pick: main, off — id яда или 'none'; блок «Яды» в «Отряде», 06/180), пока яд открыт уровнем; без выбора —
      Быстродействующий и Смертельный (до 30 ур. — Быстродействующий на обеих руках). */
   function rogueCoat(level, pick) {
@@ -228,6 +253,7 @@
       }
       whites(); return;
     }
+    if (foes.some(function (e) { return foeOutOfReach(h, e, {}, 'phys') && (e.id === h.cpTgt || foes.length === 1); }) && rogueSprint(st, h)) return; /* догнать убегающего */
     /* Свои беды. */
     const danger = attackers.length > 2 || (attackers.length && pct(h) < (attackers.length > 1 ? 0.7 : 0.5));
     if (danger && attackers.some(function (e) { return !enemyCaster(e) || hasEff(e, 'silence'); }) && sk('evasion') && !hasEff(h, 'dodge')) { go('evasion'); self('evasion', { kind: 'dodge', amt: R('evasion').dodge / 100, sec: R('evasion').secs }); return; }

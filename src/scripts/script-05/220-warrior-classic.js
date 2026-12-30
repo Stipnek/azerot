@@ -55,7 +55,7 @@
      −min(X, AP) / 14 в секунду. Доля урона, которая остаётся: 1 − снижение / урон за ход (особые удары — в той же доле). */
   function demoShare(e) {
     const f = e.effects.find(function (x) { return x.kind === 'demo'; }), cov = function (x) { return x.cover === undefined ? 1 : x.cover; };
-    const taint = e.effects.reduce(function (a, x) { return a + (x.kind === 'taint' ? x.ap * x.stacks * cov(x) : 0); }, 0); /* Порченая кровь охотника Скверны (Э7 К2) */
+    const taint = e.effects.reduce(function (a, x) { return a + (x.kind === 'taint' ? x.ap * x.stacks * cov(x) : x.kind === 'scorpid' ? x.ap * cov(x) : 0); }, 0); /* Порченая кровь охотника Скверны (Э7 К2); Жало скорпида (228) */
     if ((!f && !taint) || !(e.atk > 0)) return 1;
     const ap = Math.min(e.meleeAP || 0, (f ? Math.min(f.ap, e.meleeAP || 0) * cov(f) : 0) + taint);
     return Math.max(0, 1 - ap * atkSecs(e) / 14 / e.atk);
