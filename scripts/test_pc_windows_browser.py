@@ -70,5 +70,6 @@ with sync_playwright() as p:
         assert tall[1] >= tall[0] and (w < 2000 or tall[1] > tall[0] + 40), (w, tall)
     pg = start(412, 915); pg.locator('#bnav [data-tab="hero"]').click(); assert pg.locator('#tabwin').is_hidden() and pg.locator('#w-map').is_hidden(); pg.locator('#bnav [data-tab="hero"]').click(); assert pg.locator('#w-map').is_visible(), 'a phone: the second press goes back to the map'
     fight(pg); assert pg.locator('#world').is_hidden() and pg.locator('#fight-size').is_hidden() and pg.evaluate(BOX, '#stage')[2] == 412
+    pg = start(1600, 900); pg.locator('#bnav [data-tab="more"]').click(); pg.locator('#tosel').click(); pg.locator('#select').wait_for(timeout=5000); assert pg.locator('#w-more').is_hidden(), '«К выбору персонажа» works from the window too'; pg.context.close()
     assert not errors, errors; b.close()
 print('PC windows passed: tabs and fights are windows over the map on three monitors, a phone keeps its screens.')

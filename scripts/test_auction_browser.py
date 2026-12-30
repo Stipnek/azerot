@@ -98,6 +98,7 @@ def flt(pg, key):
 
 def fits(pg, name):
     """Everything to touch is as large as a finger needs, inside the window, and no text is cut."""
+    pg.add_style_tag(content='.auction-row { content-visibility: visible !important; }')  # rows out of sight are not laid out until scrolled to: measure all of them
     bad = settle(pg).evaluate("""() => { const d = document.querySelector('#auction'), w = d.getBoundingClientRect(), list = d.querySelector('.auction-list'), out = [];
       if (w.left < 0 || w.right > innerWidth || w.top < 0 || w.bottom > innerHeight) out.push(['window', w.left, w.top, w.right, w.bottom]);
       if (d.querySelector('.ui-title').getBoundingClientRect().top < 0 || d.querySelector('.ui-close').getBoundingClientRect().right > innerWidth) out.push(['title or cross']);

@@ -218,8 +218,8 @@
     if (ev.target.closest('#q-party')) { pickParty(); return; }
     if (ev.target.closest('#q-fight')) { questFight(); return; }
     if (ev.target.closest('#q-auto')) { autoSheet(k); return; }
-    if (ev.target.closest('#tosel')) { showSelect(); return; }
   });
+  $('tosel').addEventListener('click', showSelect); /* на компьютере «Ещё» — отдельное окно вне #world */
   $('chk-hardcore').addEventListener('change', function () { S.hardcore = $('chk-hardcore').checked; S.hardcoreTold = true; save(); }); /* soloPack (030) */
   /* Подсказка о «Хардкоре» (владелец 2026-12-24: «после 10-го показываем игроку, что есть такая штука»): один раз на устройство, на карте, после выбора
      специализации. Поверх другого окна, пути или засады не выходит — ждёт следующего показа карты (showWorld 320). */
