@@ -356,16 +356,22 @@
   /* Чего больше и чего меньше у спорной вещи (gearVerdict, even): силы одного смысла — вместе. */
   const FORCE_WORDS = { life: 'живучести', hp: 'живучести', damage: 'урона', power: 'силы заклинаний', side: 'урона оружием', mana: 'маны', block: 'блока', ward: 'сопротивлений', rest: 'восстановления' };
   let gearTrials = {}; /* по роли, под которую считали ('' — нынешняя специализация) */
-  /* Роль, на которую игрок собирает вещи (владелец 2026-12-29: «выбрать роль, на какую собираешь шмот»; «Ещё», 350): специализация, если она не нынешняя, иначе ''.
-     hero.prep.me.gear, без выбора — нынешняя. Под неё считаются стрелки и отбор торговца; кнопка «Надеть» и совет после боя — всегда под нынешнюю. */
+  /* Роль, на которую игрок собирает вещи (владелец 2026-12-29: «выбрать роль, на какую собираешь шмот», «или танк, дд или хил… у дру и милли, и рдд»; «Ещё», 350):
+     hero.prep.me.gear — tank, heal, dd, у друида вместо dd — melee и ranged; без выбора ('now') — нынешняя специализация. gearRole — специализация этой роли, по которой
+     идёт счёт, или '', если нынешняя и есть эта роль. До Облика кошки «вблизи» считается медведем, как и сам бой. Под роль считаются стрелки и отбор торговца;
+     кнопка «Надеть» и совет после боя — всегда под нынешнюю. */
   let gearTrialSpec = ''; /* пока идёт сравнение, specKey('me') (180) отвечает этой ролью */
-  function gearRole() { const h = S.hero, own = h && h.prep && h.prep.me && h.prep.me.gear; return own && own !== 'now' && own !== specKey('me') && gearRoles().indexOf(own) !== -1 ? own : ''; }
+  function gearRoleOf(spec) { const sp = B.CLASSES[S.hero.cls].specs[spec]; return sp.role !== 'dd' || S.hero.cls !== 'druid' ? sp.role : sp.type === 'magic' ? 'ranged' : 'melee'; }
+  /* Роли класса, которые герою открыты: { роль: специализация }. */
   function gearRoles() {
-    if (!S.hero || !canSpecialize('me')) return [];
-    const all = B.CLASSES[S.hero.cls].specs, order = specTreeOrder().filter(function (k) { return all[k]; });
-    return order.concat(Object.keys(all).filter(function (k) { return order.indexOf(k) === -1; })).filter(function (k) { return !FERAL_FORMS[k] || beastOpen(k) && (k !== 'cat' || hLevel('me') >= CAT_FORM_LEVEL); });
+    const out = {}; if (!S.hero || !canSpecialize('me')) return out;
+    const all = B.CLASSES[S.hero.cls].specs, open = Object.keys(all).filter(function (k) { return !FERAL_FORMS[k] || beastOpen(k); });
+    ['tank', 'dd', 'melee', 'ranged', 'heal'].forEach(function (r) { const k = open.find(function (k) { return gearRoleOf(k) === r; }); if (k) out[r] = k; });
+    return out;
   }
-  function gearRoleName(spec) { return FERAL_FORMS[spec] || B.CLASSES[S.hero.cls].specs[spec].name; }
+  function gearRole() { const h = S.hero, own = h && h.prep && h.prep.me && h.prep.me.gear, roles = own && own !== 'now' ? gearRoles() : {}; return Object.keys(roles).indexOf(own) !== -1 && gearRoleOf(specKey('me')) !== own ? roles[own] : ''; }
+  function gearRoleLabel(role) { return { melee: 'Боец вблизи', ranged: 'Боец издали' }[role] || B.ROLE_NAMES[role]; }
+  function gearRoleName(spec) { return gearRoleLabel(gearRoleOf(spec)); }
   /* Рост и потери всех сил складываются со своим весом. 'better' — рост больше потерь в GEAR_SURE раз, 'worse' — наоборот, '' — спорно или вещь ничего не
      меняет, пустая ячейка тоже не в счёт. gain — рост без потерь; keep — вещь хоть что-то прибавит или ляжет в пустую ячейку. Вещи нет в сумке (товар
      торговца) — считается, будто герой её взял. */

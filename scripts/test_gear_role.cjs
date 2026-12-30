@@ -13,17 +13,21 @@ const str = thing(990001, { strength: 4 }), str2 = thing(990002, { strength: 4 }
 const hero = (o, gear) => { c.spec = 'bear'; c.bear = true; const h = c.S.hero = Object.assign({ id: 'role', cls: 'druid', level: 18, gear: { finger1: 990001, finger2: 990002 }, items: { 990001: 1, 990002: 1 }, prep: gear ? { me: { gear } } : {} }, o); return h; };
 const KEYS = Array.from(run('GEAR_SLOT_KEYS')).filter(k => /finger/.test(k)); const wear = h => { h.gear = { [KEYS[0]]: 990001, [KEYS[1]]: 990002 }; return h; }, mark = (h, i) => run('gearMark')(h, i);
 let h = wear(hero()); assert.equal(KEYS.length, 2); assert.equal(mark(h, by(RING)), 'down', 'a bear needs no intellect'); assert.equal(run('gearRole()'), '');
-h.prep = { me: { gear: 'resto' } }; assert.equal(run('gearRole()'), 'resto'); assert.equal(mark(h, by(RING)), 'up', 'a healer does'); assert.equal(run("specKey('me')"), 'bear', 'the specialization itself is the same');
-h.prep = { me: { gear: 'now' } }; assert.equal(mark(h, by(RING)), 'down'); h.prep = { me: { gear: 'bear' } }; assert.equal(run('gearRole()'), '', 'the present one is no other role');
+h.prep = { me: { gear: 'heal' } }; assert.equal(run('gearRole()'), 'resto'); assert.equal(mark(h, by(RING)), 'up', 'a healer does'); assert.equal(run("specKey('me')"), 'bear', 'the specialization itself is the same');
+h.prep = { me: { gear: 'now' } }; assert.equal(mark(h, by(RING)), 'down'); h.prep = { me: { gear: 'tank' } }; assert.equal(run('gearRole()'), '', 'the present one is no other role');
 // what is already collected in the bag counts: two better rings wait there
-h = wear(hero({}, 'resto')); h.items[990003] = 2; assert.equal(mark(h, by(RING)), 'down'); assert.equal(mark(h, wise), 'up'); h.items[990003] = 1; assert.equal(mark(h, by(RING)), 'up', 'one of two fingers is still free');
+h = wear(hero({}, 'heal')); h.items[990003] = 2; assert.equal(mark(h, by(RING)), 'down'); assert.equal(mark(h, wise), 'up'); h.items[990003] = 1; assert.equal(mark(h, by(RING)), 'up', 'one of two fingers is still free');
 // «Надеть» is for the role the hero plays
 h.items[RING] = 1; assert.equal(run('gearWearKey')(h, by(RING)), null); h.items[990005] = 1; const more = thing(990005, { strength: 9 }); assert.ok(run('gearWearKey')(h, more), 'what is better now may be worn');
 // junk: what helps either role stays
-h = wear(hero({}, 'resto')); h.items[990004] = 1; h.items[990005] = 1; assert.deepEqual(Array.from(run('junkItems')(h), j => j.item.id), []); h.prep = {}; assert.deepEqual(Array.from(run('junkItems')(h), j => j.item.id), [990004], 'without the role the grey ring of intellect is junk');
-// the choice: only what is open
-h = hero(); assert.deepEqual(Array.from(run('gearRoles()')), ['balance', 'bear', 'resto'], 'no cat before 20'); h.level = 20; assert.deepEqual(Array.from(run('gearRoles()')), ['balance', 'bear', 'cat', 'resto']); assert.equal(run("gearRoleName('cat')"), 'Кошка');
-c.bear = false; h.level = 18; h.prep = { me: { gear: 'bear' } }; c.spec = 'balance'; assert.deepEqual(Array.from(run('gearRoles()')), ['balance', 'resto']); assert.equal(run('gearRole()'), '', 'the bear is not learnt');
-h = hero({ level: 9 }, 'resto'); assert.deepEqual(Array.from(run('gearRoles()')), []); h.prep = { me: { gear: 'toString' } }; h.level = 18; assert.equal(run('gearRole()'), ''); h.prep = 5; assert.equal(run('gearRole()'), '');
-for (const cls of Object.keys(B.CLASSES)) { c.S.hero = { id: cls, cls, level: 30, gear: {}, items: {}, prep: {} }; assert.equal(run('gearRoles()').length, Object.keys(B.CLASSES[cls].specs).length, cls); }
+h = wear(hero({}, 'heal')); h.items[990004] = 1; h.items[990005] = 1; assert.deepEqual(Array.from(run('junkItems')(h), j => j.item.id), []); h.prep = {}; assert.deepEqual(Array.from(run('junkItems')(h), j => j.item.id), [990004], 'without the role the grey ring of intellect is junk');
+// the choice: roles, not talent trees; the damage of a druid is of two kinds, melee before the cat form is counted as the bear he fights as
+const roles = () => JSON.parse(JSON.stringify(run('gearRoles()'))), ALL = { tank: 'bear', melee: 'cat', ranged: 'balance', heal: 'resto' };
+h = hero(); assert.deepEqual(roles(), ALL); assert.deepEqual(Object.keys(ALL).map(k => run("gearRoleName('" + ALL[k] + "')")), ['Танк', 'Боец вблизи', 'Боец издали', 'Лекарь']);
+h = wear(hero({}, 'melee')); assert.equal(run('gearRole()'), 'cat'); assert.equal(mark(h, by(RING)), 'down'); h.prep = { me: { gear: 'ranged' } }; assert.equal(run('gearRole()'), 'balance'); assert.equal(mark(h, by(RING)), 'up');
+c.bear = false; h.prep = { me: { gear: 'tank' } }; c.spec = 'balance'; assert.deepEqual(roles(), { ranged: 'balance', heal: 'resto' }); assert.equal(run('gearRole()'), '', 'the bear is not learnt'); c.bear = true;
+h = hero({ level: 9 }, 'heal'); assert.deepEqual(roles(), {}); h.prep = { me: { gear: 'toString' } }; h.level = 18; assert.equal(run('gearRole()'), ''); h.prep = 5; assert.equal(run('gearRole()'), '');
+const want = { warrior: ['tank', 'dd'], paladin: ['tank', 'dd', 'heal'], priest: ['dd', 'heal'], druid: Object.keys(ALL) };
+for (const cls of Object.keys(B.CLASSES)) { c.S.hero = { id: cls, cls, level: 30, gear: {}, items: {}, prep: {} }; assert.deepEqual(Object.keys(roles()), want[cls] || ['dd'], cls); }
+c.S.hero = { id: 'fury', cls: 'warrior', level: 30, gear: {}, items: {}, prep: { me: { gear: 'dd' } } }; c.spec = 'fury'; assert.equal(run('gearRole()'), '', 'the present specialization has this role: it is the one counted'); c.spec = 'prot'; assert.equal(run('gearRole()'), 'arms');
 console.log('Gear role: the arrows, the bag, «Надеть» and the junk follow the role the player collects for.');

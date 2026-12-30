@@ -33,17 +33,17 @@ with sync_playwright() as p:
     enter(pg)
     box = pg.locator('#gear-role')
     pg.locator('#bnav [data-tab="more"]').click()
-    assert [t.strip() for t in box.locator('[role=radio] span').all_inner_texts()] == ['Как сейчас', 'Баланс', 'Медведь', 'Исцеление']
+    assert [t.strip() for t in box.locator('[role=radio] span').all_inner_texts()] == ['Как сейчас', 'Танк', 'Боец вблизи', 'Боец издали', 'Лекарь']
     expect(box.locator('[data-v="now"]')).to_have_attribute('aria-checked', 'true')
-    box.locator('[data-v="resto"]').click()
-    expect(box.locator('[data-v="resto"]')).to_have_attribute('aria-checked', 'true')
-    expect(box.locator('[data-v="resto"]')).to_be_focused()
+    box.locator('[data-v="heal"]').click()
+    expect(box.locator('[data-v="heal"]')).to_have_attribute('aria-checked', 'true')
+    expect(box.locator('[data-v="heal"]')).to_be_focused()
     assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth')
     box.scroll_into_view_if_needed()
     pg.screenshot(path=OUT / 'more.png')
     enter(pg)  # the choice is in the save
     pg.locator('#bnav [data-tab="more"]').click()
-    expect(box.locator('[data-v="resto"]')).to_have_attribute('aria-checked', 'true')
+    expect(box.locator('[data-v="heal"]')).to_have_attribute('aria-checked', 'true')
     pg.locator('#bnav [data-tab="map"]').click()
 
     def vendor():
@@ -51,9 +51,9 @@ with sync_playwright() as p:
         pg.locator('#az-services-menu button', has_text='Торговец').first.click()
         pg.locator('#vendor-tab-sale').click()
         return pg.locator('.az-mf-status')
-    expect(vendor()).to_have_text('Стрелки: Исцеление')
+    expect(vendor()).to_have_text('Стрелки: Лекарь')
     pg.locator('.az-mf-item', has_text='кольцо').locator('.az-mf-slot').click()
-    expect(pg.locator('.az-mf-tip')).to_contain_text('Лучше надетого · Исцеление')
+    expect(pg.locator('.az-mf-tip')).to_contain_text('Лучше надетого · Лекарь')
     pg.screenshot(path=OUT / 'vendor.png')
     pg.locator('.az-mf-close').click()
     pg.locator('#bnav [data-tab="more"]').click()
