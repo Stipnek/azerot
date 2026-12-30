@@ -11,7 +11,7 @@
      — Облик лунного совуха — с начала боя (вход до боя, бесплатно) и весь бой: в нём только заклинания Баланса (Classic). Выходит (бесплатно, как
        в Classic), чтобы подлечить, только если лекаря в отряде нет; возвращается за ману облика, когда все целы. */
   const DRUID_CLASSIC = {
-    aoe: 3, rootHp: 0.3, barkHp: 0.5, urgent: 0.25, innerSelf: 0.4, innerAlly: 0.5, tranq: 3, formMana: 0.6, formHp: 0.7, selfHot: 0.8,
+    aoe: 3, rootHp: 0.3, barkHp: 0.5, urgent: 0.25, innerSelf: 0.4, innerAlly: 0.5, tranq: 3, heal: { tank: 0.3, other: 0.2, hot: 0.9, first: 0.4, big: 0.6, spare: 0.3, look: 4, dps: 0.85 }, formMana: 0.6, formHp: 0.7, selfHot: 0.8,
     once: ['innervate', 'tranq'], /* перезарядка 5–6 мин Classic */
     sleep: ['beast', 'dragonkin'], /* Спячка: «Forces the enemy target… Only works on Beasts and Dragonkin» */
     /* Доступны в Облике лунного совуха (клиент 1.15.9, SpellShapeshift: бит облика 31 в маске; Гнев деревьев — нет запрета) */
@@ -208,7 +208,18 @@
     const close = attackers.filter(function (e) { return !e.boss && atCaster(e, h) && !pinned(e); }).sort(function (a, b) { return b.atk - a.atk; });
     /* Дубовая кожа 22812: бьют вплотную, здоровья меньше половины — физический урон −20%, чтение дольше на 1 с, удары реже на 25%, 15 с. */
     if (sk('barkskin') && pct(h) < DRUID_CLASSIC.barkHp && attackers.some(function (e) { return atCaster(e, h) && e.type !== 'magic'; })) { const r = R('barkskin'); go('barkskin'); buff(h, 'barkskin', { kind: 'wall', phys: true, mult: 1 - r.reduce / 100, slower: r.slower, swingSlow: 0.25, sec: r.secs }); return; }
-    const need = healer ? healNeedy(st, h, allies) : [];
+    /* Лекарь (владелец 2026-12-30: «раскидывать хотки, сначала смотреть, как идёт отхил», «танка держать главное… потерять дд — терпимо»). Танк жив: на раненом
+       танке сначала Омоложение (здоровья не меньше HEAL.first); большое лечение — когда здоровье уже ниже HEAL.big, а прогноз вместе с идущим лечением по времени
+       ниже порога: танк и сам лекарь — HEAL.tank, остальные — HEAL.other и только при запасе маны HEAL.spare. Танка нет — всем поровну по healNeedy. */
+    const HEAL = DRUID_CLASSIC.heal, tank = healer && allies.find(function (a) { return a.role === 'tank' && !a.pet && !a.dummy; });
+    if (tank && pct(tank) < HEAL.hot && pct(tank) >= HEAL.first && !myHot(tank, 'rejuv') && sk('rejuv')) { cast('rejuv', tank); return; }
+    const tankNeedy = function () {
+      const inc = healForecast(st, h), main = function (x) { return x === tank ? 2 : x === h ? 1 : 0; };
+      const soon = function (x) { return healAfter(x, inc) + x.effects.reduce(function (a, f) { return a + (f.kind === 'hot' ? f.perSec * Math.min(f.sec, HEAL.look) : 0); }, 0) / x.maxHp; };
+      return allies.filter(function (x) { return pct(x) < HEAL.big && (main(x) || h.mana > h.maxMana * HEAL.spare); }).map(function (x) { return { x: x, after: soon(x) }; })
+        .filter(function (n) { return n.after < (main(n.x) ? HEAL.tank : HEAL.other); }).sort(function (a, b) { return main(b.x) - main(a.x) || a.after - b.after; });
+    };
+    const need = !healer ? [] : tank ? tankNeedy() : healNeedy(st, h, allies);
     if (need.length) {
       const x = need[0].x, after = need[0].after, wound = Math.max(0, (0.8 - after) * x.maxHp);
       if (after < DRUID_CLASSIC.urgent) {
@@ -232,7 +243,7 @@
     if (need.length) {
       const x = need[0].x, after = need[0].after;
       if (after >= 0.4 && !myHot(x, 'rejuv') && sk('rejuv')) { cast('rejuv', x); return; }
-      if (after < 0.4 && !myHot(x, 'regrowth') && sk('regrowth')) { cast('regrowth', x); return; }
+      if (!tank && after < 0.4 && !myHot(x, 'regrowth') && sk('regrowth')) { cast('regrowth', x); return; }
       if (pct(x) < 0.9 && bestHeal(x, after < 0.35, Math.max(0, (0.8 - after) * x.maxHp))) return; /* почти целому прямое лечение не в прок */
     }
     if (!healer) {
@@ -256,7 +267,7 @@
     if (zz) { const r = R('hibernate'); go('hibernate'); if (lands('hibernate', zz)) { addEffect(zz, { kind: 'stun', brk: true, sleep: true, sec: r.secs, src: h.id, name: SKILLS.hibernate.name, icon: SKILLS.hibernate.icon }); emit(st, { t: 'debuff', tgt: zz.id }); log(st, h.name + ': «' + SKILLS.hibernate.name + '» — ' + zz.name + ' спит', 'skill'); } return; }
     if (healer) { /* как жрец (225): бережёт ману на лечение и не обгоняет угрозу танка */
       const tank = st.heroes.find(function (x) { return x.role === 'tank' && x.hp > 0 && !x.pet; }), th = function (x) { return (t.threat && t.threat[x.id]) || 0; };
-      if (others.length && h.mana < h.maxMana * HEAL_AI.dpsMana) return;
+      if (others.length && h.mana < h.maxMana * HEAL.dps) return;
       if (tank && (t.aggro !== tank.id || th(h) >= 0.5 * th(tank))) return;
     }
     const lives = t.boss || foes.length >= 2 || t.hp > h.atkBase * 4;
