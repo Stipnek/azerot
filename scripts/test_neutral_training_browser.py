@@ -5,7 +5,7 @@ import sys
 import traceback
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-from browser_test_page import light_preview, serve
+from browser_test_page import game_clock, later, light_preview, play_for, serve
 
 ROOT = Path('test-results/neutral-training-browser')
 KEY = 'azeroth-arms-hero-v1'
@@ -90,10 +90,10 @@ def live_battle(page,cls,folder):
       o.disconnect();if(p.textContent!=='Продолжить')p.click();}).observe(bar,{childList:true,subtree:true,attributes:true});}""")
     page.locator('#poly-go').click()
     stage(page,'battle: wait for observed native state')
-    page.wait_for_function('!!window.__neutralLiveBattle')
+    play_for(page, '!!window.__neutralLiveBattle')
     # The skill bar is drawn from the start of the fight (review fix Б2) and an open card pauses the fight,
     # so wait for the first action before opening cards; earlier the bar itself appeared only on the hero's turn.
-    page.wait_for_function('window.__neutralLiveBattle.actions>0')
+    play_for(page, 'window.__neutralLiveBattle.actions>0')
     stage(page,'battle: verify actor and skills')
     actor=page.evaluate("""()=>{const s=window.__neutralLiveBattle,h=s.heroes.find(h=>h.isMain);
      return {id:h.id,skills:h.skills,pids:h.pids,neutral:h.neutralTraining,role:h.role};}""")
@@ -104,7 +104,7 @@ def live_battle(page,cls,folder):
     stage(page,'battle: open skill tooltip '+first)
     # The fight stands still (see above) with the hero's skills on the bar. force: the tile of the coming skill pulses without end (.ab.pre),
     # so it never stands still; the press is still a real one and the card below must be this skill's.
-    page.wait_for_function("""(id)=>document.getElementById('pause').textContent==='Продолжить'&&!!document.querySelector('#skillbar [data-sk="'+id+'"]')""",arg=first)
+    play_for(page, """(id)=>document.getElementById('pause').textContent==='Продолжить'&&!!document.querySelector('#skillbar [data-sk="'+id+'"]')""", first)
     page.locator(f'#skillbar [data-sk="{first}"]').click(force=True)
     expect(page.locator('#card')).to_be_visible()
     expect(page.locator('#card h3')).to_contain_text(page.evaluate('(id)=>Battle.SKILLS[id].name',first))
@@ -128,7 +128,7 @@ def live_battle(page,cls,folder):
         assert name in book,(name,book)
     page.locator('#az-book-dlg [data-book-close]').click()
     stage(page,'battle: verify actions and capture screenshot')
-    page.wait_for_function('window.__neutralLiveBattle.actions>0')
+    play_for(page, 'window.__neutralLiveBattle.actions>0')
     page.screenshot(path=str(folder/'live-training-card.png'),full_page=True)
 
 
@@ -140,7 +140,7 @@ def run_case(browser,label,options,cls):
     trace=os.environ.get('NEUTRAL_TRACE')=='1'  # full Playwright traces are slow; enable for debugging only
     if trace:
         context.tracing.start(screenshots=True,snapshots=True,sources=False)
-    page=context.new_page()
+    page=game_clock(context.new_page())
     page._neutral_case={'viewport':label,'class':cls,'ownLevel':None}
     page.set_default_timeout(20000)
     errors,checks=[],[]
@@ -172,7 +172,7 @@ def run_case(browser,label,options,cls):
             enter(page,hero_id,pick if level>=10 and not picked else None,str(folder/'spec-pick.png'))
             if level>=10:
                 if picked:
-                    page.wait_for_timeout(700); expect(page.locator('#az-specpick:visible')).to_have_count(0)
+                    later(page, 700); expect(page.locator('#az-specpick:visible')).to_have_count(0)
                 picked=True
             stage(page,'verify saved identity XP money items and gear')
             hero=saved(page)['chars'][0]

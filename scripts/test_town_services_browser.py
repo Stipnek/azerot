@@ -3,7 +3,7 @@ At the place the window opens at once; away from it the hero walks there first a
 Combined build, synthetic isolated saves, phone and desktop."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview, serve
+from browser_test_page import game_clock, later, light_preview, play_until, serve
 
 srv = serve(light_preview('combined.html'))
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256&ambush=0' % srv.server_port
@@ -27,7 +27,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, w, h in (('phone', 390, 844), ('desktop', 1280, 800)):
-            pg = b.new_page(viewport={'width': w, 'height': h}); pg.set_default_timeout(60000); errors = []
+            pg = game_clock(b.new_page(viewport={'width': w, 'height': h})); pg.set_default_timeout(60000); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL, wait_until='domcontentloaded', timeout=180000); pg.wait_for_function('!!window.Battle')
             for zone, at, what, to, who in WAYS if name == 'phone' else WAYS[2:4]:
@@ -40,13 +40,13 @@ try:
                 if who: assert win.get_attribute('aria-label') == who, (at, win.get_attribute('aria-label'))
                 assert not errors, errors
             # a save from the separate «Таверна» of Stormwind (until 2026-12-28) stands in Stormwind
-            enter(pg, hero('elwynn', 'tavern')); pg.wait_for_timeout(300); pg.locator('#az-services-toggle').click(); assert 'az-svc-far' not in pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').get_attribute('class'); pg.keyboard.press('Escape')
+            enter(pg, hero('elwynn', 'tavern')); later(pg, 300); pg.locator('#az-services-toggle').click(); assert 'az-svc-far' not in pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').get_attribute('class'); pg.keyboard.press('Escape')
             # the signs on the map
-            enter(pg, hero('elwynn', 'goldshire')); pg.wait_for_timeout(500); pg.screenshot(path=str(OUT / (name + '-map.png')))
+            enter(pg, hero('elwynn', 'goldshire')); later(pg, 500); pg.screenshot(path=str(OUT / (name + '-map.png')))
             signs = pg.evaluate("()=>[...document.querySelectorAll('#map [data-inn]')].map(e=>e.dataset.inn+':'+e.getAttribute('aria-label').split(':')[0]).sort()")
             assert signs == ['abbey:Торговец', 'azora:Торговец', 'eastvale:Торговец', 'ew_stormwind:Таверна', 'goldshire:Таверна', 'westbrook:Торговец'], signs
             pg.locator('[data-inn="abbey"]').click(); pg.locator(WINDOW['Торговец']).wait_for(); assert saved(pg)['at'] == 'abbey'; pg.locator('.az-mf-close').click()
-            pg.locator('[data-inn="ew_stormwind"]').click(); pg.locator('#az-services-menu[open]').wait_for(timeout=60000); assert saved(pg)['at'] == 'ew_stormwind'
+            pg.locator('[data-inn="ew_stormwind"]').click(); play_until(pg, pg.locator('#az-services-menu[open]').is_visible); assert saved(pg)['at'] == 'ew_stormwind'
             pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').click(); pg.locator('#tavsheet').wait_for(state='visible')
             pg.locator('#tavclose').click(); pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Почта').click(); pg.locator('#mail[open]').wait_for(); assert saved(pg)['at'] == 'ew_stormwind', 'a mailbox stands in Stormwind too'
             assert not errors, errors; print('ok', name); pg.close()

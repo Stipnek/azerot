@@ -4,7 +4,7 @@ apart, Uther casts under a bar, a fallen companion stands up again and is no lon
 Then Jaina, Tyrande and Gul'dan on a phone: the infernal lands among the enemies, the storm and the stars go under a bar."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, play_for, serve
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?ambush=0&testentry=1' % srv.server_port
@@ -25,7 +25,7 @@ BEASTS = """()=>__u.st.pets.filter(p=>p.called).map(p=>{const t=document.getElem
 with sync_playwright() as p:
     b = p.chromium.launch()
     for name, w, h in (('phone', 390, 844), ('desktop', 1280, 800)):
-        c = b.new_context(viewport={'width': w, 'height': h}); pg = c.new_page(); errors = []; pg.set_default_timeout(30000)
+        c = b.new_context(viewport={'width': w, 'height': h}); pg = game_clock(c.new_page()); errors = []; pg.set_default_timeout(30000)
         pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
         pg.evaluate(SEED, HERO); pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
         pg.locator('#bnav [data-tab="party"]').click()
@@ -37,40 +37,40 @@ with sync_playwright() as p:
                 assert 'Когда применяет' in card.inner_text(); pg.screenshot(path=str(OUT / ('%s-%s.png' % (name, ult)))); card.locator('[data-book-close]').click()
             pg.locator('#az-book-dlg [data-book-close]').click()
         pg.locator('#bnav [data-tab="map"]').click(); pg.evaluate(WATCH); pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()
-        pg.wait_for_function("()=>window.__u.st&&__u.st.pets.filter(p=>p.called&&document.getElementById('t-'+p.id)).length===3", timeout=60000); pg.wait_for_timeout(600)
+        play_for(pg, "()=>window.__u.st&&__u.st.pets.filter(p=>p.called&&document.getElementById('t-'+p.id)).length===3"); later(pg, 600)
         beasts = pg.evaluate(BEASTS); pg.screenshot(path=str(OUT / (name + '-beasts.png')))
         assert all(x['seen'] and x['label'] == x['name'] for x in beasts) and len({x['pic'] for x in beasts}) == 3, beasts
-        pg.wait_for_function("()=>{const u=__u.st.heroes.find(h=>h.cls==='paladin'),c=document.querySelector('#t-'+u.id+' .cb');return c&&!c.hidden&&c.textContent.includes('Воскрешение')}", timeout=60000)
-        pg.wait_for_timeout(400); pg.screenshot(path=str(OUT / (name + '-cast.png')))
-        pg.wait_for_function("()=>__u.ev.some(e=>e.t==='revive')", timeout=60000); pg.wait_for_timeout(1500)
+        play_for(pg, "()=>{const u=__u.st.heroes.find(h=>h.cls==='paladin'),c=document.querySelector('#t-'+u.id+' .cb');return c&&!c.hidden&&c.textContent.includes('Воскрешение')}")
+        later(pg, 400); pg.screenshot(path=str(OUT / (name + '-cast.png')))
+        play_for(pg, "()=>__u.ev.some(e=>e.t==='revive')"); later(pg, 1500)
         up = pg.evaluate("()=>{const id=__u.ev.find(e=>e.t==='revive').id;return [id,document.getElementById('t-'+id).classList.contains('dead'),__u.st.heroes.find(h=>h.id===id).hp>0,__u.ev.filter(e=>e.t==='death'&&e.id===id).length]}")
         pg.screenshot(path=str(OUT / (name + '-raised.png'))); assert up[3] > 1 or up[1] is False and up[2], up
         assert not errors, errors; print('ok', name, up); c.close()
-    c = b.new_context(viewport={'width': 390, 'height': 844}); pg = c.new_page(); errors = []; pg.set_default_timeout(30000)
+    c = b.new_context(viewport={'width': 390, 'height': 844}); pg = game_clock(c.new_page()); errors = []; pg.set_default_timeout(30000)
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
     pg.evaluate(SEED, dict(HERO, party=['me', 'g3', 'g1', 'g2', 'g4'], tav={'st': 0, 'coll': {'g1': mate('mage', 'frost', 'Джайна Праудмур', 4), 'g2': mate('warlock', 'destro', "Гул'дан", 4), 'g3': mate('warrior', 'prot', 'Торбин', 0), 'g4': mate('priest', 'holy', 'Тиранда Шелест Ветра', 4)}}))
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click()
     pg.evaluate("""()=>{const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=['stock_hall'];return r};const o=Battle.step,w=window.__u={st:null,bars:{}};Battle.step=function(s){if(!s.test)w.st=s;return o.apply(this,arguments)};
       setInterval(()=>document.querySelectorAll('.tok .cb.ult').forEach(c=>{if(!c.hidden)w.bars[c.textContent.replace(/[\\d,.]+ с$/,'').trim()]=1}),50)}""")
     pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()
-    pg.wait_for_function("()=>window.__u.st&&__u.st.pets.some(p=>p.called&&document.getElementById('t-'+p.id))", timeout=60000); pg.wait_for_timeout(600)
+    play_for(pg, "()=>window.__u.st&&__u.st.pets.some(p=>p.called&&document.getElementById('t-'+p.id))"); later(pg, 600)
     fell = pg.evaluate(BEASTS); assert len(fell) == 1 and fell[0]['seen'] and fell[0]['pic'] and fell[0]['label'] == 'Инфернал', fell
-    pg.wait_for_function("()=>['Инфернал','Звездопад','Ледяная буря'].every(n=>Object.keys(__u.bars).some(k=>k.includes(n)))", timeout=60000); pg.screenshot(path=str(OUT / 'phone-storm.png'))
+    play_for(pg, "()=>['Инфернал','Звездопад','Ледяная буря'].every(n=>Object.keys(__u.bars).some(k=>k.includes(n)))"); pg.screenshot(path=str(OUT / 'phone-storm.png'))
     assert not errors, errors; print('ok storm, stars, infernal'); c.close()
-    c = b.new_context(viewport={'width': 390, 'height': 844}); pg = c.new_page(); errors = []; pg.set_default_timeout(30000)
+    c = b.new_context(viewport={'width': 390, 'height': 844}); pg = game_clock(c.new_page()); errors = []; pg.set_default_timeout(30000)
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
     pg.evaluate(SEED, dict(HERO, party=['me', 'g1', 'priest', 'g2', 'g3'], tav={'st': 0, 'coll': {'g1': mate('warrior', 'prot', 'Магни Бронзобород', 4), 'g2': mate('rogue', 'subt', 'Матиас Шоу', 4), 'g3': mate('druid', 'balance', 'Фандрал Олений Шлем', 4)}}))
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click()
     pg.evaluate("""()=>{const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=['stock_hall'];return r};const o=Battle.step,w=window.__u={st:null,ev:[]};Battle.step=function(s){if(s.test)return o.apply(this,arguments);
       if(!w.st)s.enemies.forEach(e=>{e.hp=e.maxHp=1e5});w.st=s;const m=s.heroes.find(h=>h.cls==='warrior');s.heroes.concat(s.pets).forEach(h=>{if(h.hp>0&&!h.gone)h.hp=h===m&&s.sec>5&&!w.hurt?(w.hurt=1,Math.round(h.maxHp*.6)):Math.max(h.hp,Math.round(h.maxHp*.65))});const r=o.apply(this,arguments);r.forEach(e=>w.ev.push(e));return r}}""")
     pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()
-    pg.wait_for_function("()=>window.__u.st&&__u.st.pets.filter(p=>p.called&&document.getElementById('t-'+p.id)).length===3", timeout=60000); pg.wait_for_timeout(600)
+    play_for(pg, "()=>window.__u.st&&__u.st.pets.filter(p=>p.called&&document.getElementById('t-'+p.id)).length===3"); later(pg, 600)
     grove = pg.evaluate(BEASTS); assert len(grove) == 3 and all(x['seen'] and x['pic'] and x['label'] == 'Древень' for x in grove), grove
     GROWN = "()=>{const u=__u.st.heroes.find(h=>h.cls==='warrior'),e=document.getElementById('t-'+u.id);return [u.effects.some(f=>f.kind==='avatar'),e.classList.contains('grown'),getComputedStyle(e.querySelector('.tc')).scale]}"
-    pg.wait_for_function("()=>{const u=__u.st.heroes.find(h=>h.cls==='warrior');return document.getElementById('t-'+u.id).classList.contains('grown')}", timeout=60000); pg.wait_for_timeout(600)
+    play_for(pg, "()=>{const u=__u.st.heroes.find(h=>h.cls==='warrior');return document.getElementById('t-'+u.id).classList.contains('grown')}"); later(pg, 600)
     grown = pg.evaluate(GROWN); assert grown[1:] == [True, '1.25'], grown; pg.screenshot(path=str(OUT / 'phone-avatar.png'))
-    pg.wait_for_function("()=>__u.ev.some(e=>e.t==='skill'&&e.skill==='ultshade')", timeout=90000)
-    pg.wait_for_function("()=>{const u=__u.st.heroes.find(h=>h.cls==='warrior');return !document.getElementById('t-'+u.id).classList.contains('grown')}", timeout=60000)
+    play_for(pg, "()=>__u.ev.some(e=>e.t==='skill'&&e.skill==='ultshade')")
+    play_for(pg, "()=>{const u=__u.st.heroes.find(h=>h.cls==='warrior');return !document.getElementById('t-'+u.id).classList.contains('grown')}")
     assert not errors, errors; print('ok avatar, shadow blow, treants'); c.close()
     b.close()
 srv.shutdown()

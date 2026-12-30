@@ -38,7 +38,10 @@ SETTLED = """()=>!document.querySelector('.ui-press,.ui-let')&&!document.getAnim
 
 
 def settle(page):
-    page.wait_for_function(SETTLED, timeout=5000)
+    if page.evaluate('()=>!!window.__clock'):
+        play_for(page, SETTLED, step=50)
+    else:
+        page.wait_for_function(SETTLED, timeout=5000)
     return page
 
 
@@ -77,7 +80,7 @@ def serve(folder=PREVIEW, handler=Quiet):
 
 # The game's own clock (lib_game_clock.js). After game_clock(page) — before the page is opened — the timers, frames and dates of the page belong to the
 # test: later(page, ms) plays so many milliseconds of the game at once. Ten seconds of a cast take a moment, and are ten seconds on a slow machine too.
-# Real time stays with the movements of CSS (settle, still), pictures and sound.
+# The movements of CSS go along with it; real time stays with pictures, sound and the time a machine needs to compute.
 def game_clock(page, seed=7, fps=20):
     """seed: the same «random» numbers after every load, so a fight goes the same way every time; None leaves the chance.
     fps: frames drawn in a second played by later(); 60 only for a test of the smoothness itself."""
@@ -92,14 +95,25 @@ def later(page, ms):
     return page
 
 
+def hold(page, on=True):
+    """The game stands still until the test plays it: nothing happens between two questions of the test, however slow the machine is. Till the next load of the page."""
+    page.evaluate('(on)=>__clock.hold(on)', on)
+    return page
+
+
 def play_until(page, check, what='', seconds=120, step=250):
     """Play the game on until check() is true; seconds are of the game, so the answer does not depend on the machine. Gives the milliseconds played."""
     for ms in range(0, int(seconds * 1000), step):
         if check():
             return ms
         later(page, step)
-    assert check(), what or 'did not come in %s s of the game' % seconds
+    until(page, check, what or 'did not come in %s s of the game' % seconds, 15)  # a picture or a file may still be on its way on a slow machine
     return int(seconds * 1000)
+
+
+def play_for(page, js, arg=None, what='', seconds=120, step=250):
+    """play_until for a question to the page itself."""
+    return play_until(page, lambda: page.evaluate(js, arg), what or 'did not come: ' + js[:160], seconds, step)
 
 
 def until(page, check, what='', seconds=10):

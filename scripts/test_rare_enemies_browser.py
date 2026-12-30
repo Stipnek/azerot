@@ -5,7 +5,7 @@ Rules and data: test_rare_enemies.cjs. Frames: test-results/rare-enemies."""
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve, settle
+from browser_test_page import game_clock, later, play_until, serve, settle
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256&testwalk=8' % srv.server_port
@@ -23,10 +23,10 @@ def hero(**more):
                  'q': {}, 'zone': 'elwynn', 'at': 'goldshire', 'explored': {k: 1 for k in WORLD['places']}, 'intro': {z['key']: 1 for z in WORLD['zones']}, 'onboarding': False, 'starterKit': 1, 'starterMeals': 1, 'tav': {'st': 0, 'coll': {}}}, **more)
 
 def check(p, kind, w, h, scale):
-    b = p.chromium.launch(); c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=scale); pg = c.new_page(); errors = []
+    b = p.chromium.launch(); c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=scale); pg = game_clock(c.new_page()); errors = []
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000); pg.set_default_timeout(30000)
     saved = lambda: pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0]", KEY)
-    shot = lambda name: (pg.wait_for_timeout(350), pg.screenshot(path=str(OUT / f'{name}-{kind}.png')))
+    shot = lambda name: (later(pg, 350), pg.screenshot(path=str(OUT / f'{name}-{kind}.png')))
     marks = lambda: pg.locator('#map .qn.rare').evaluate_all('l=>l.map(e=>e.dataset.rare)')
     def login():
         pg.reload(wait_until='load'); pg.evaluate(SEEDED); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav').wait_for(state='visible')
@@ -59,10 +59,10 @@ def check(p, kind, w, h, scale):
     # the walk, the fight, the win
     before = saved(); mark(THUROS).evaluate('e=>e.click()'); pg.locator('#rare-fight').click(); pg.locator('.wcap').wait_for(state='visible'); assert 'Идём: Турос Ловкорук' in pg.locator('.wcap').inner_text(), pg.locator('.wcap').inner_text(); shot('walk')
     while pg.locator('#battle').is_hidden():
-        pg.wait_for_timeout(50)
+        later(pg, 50)
     # the light behind the fight is the place of the enemy
     assert pg.locator('.scene-map').evaluate('e=>[+e.dataset.x,+e.dataset.y]') == DATA['rares'][THUROS]['spots'][spot]
-    pg.locator('#pause').click(); shot('battle'); pg.locator('#pause').click(); pg.locator('#back').wait_for(state='visible', timeout=120000)
+    pg.locator('#pause').click(); shot('battle'); pg.locator('#pause').click(); play_until(pg, pg.locator('#back').is_visible)
     text = ' '.join(pg.locator('#result').inner_text().split()); assert 'Победа' in text and f'Опыт за бой: {xp}' in text, text
     after = saved(); assert after['rares'] == {THUROS: here} and after['hxp']['me'] - before['hxp']['me'] == xp and after['q'] == before['q'] and after.get('qprog') == before.get('qprog'), after['rares']
     assert after['zone'] == 'elwynn' and after.get('at') is None and [after['pos']['x'], after['pos']['y']] == DATA['rares'][THUROS]['spots'][spot]
@@ -76,8 +76,8 @@ def check(p, kind, w, h, scale):
     # a lost fight: nothing is written, the enemy stays, the fight can be tried again
     LORD = 'rare_sakrasis'; there = when([LORD]); enter(hero(zone='stranglethorn', at='st_booty'), there); mark(LORD).evaluate('e=>e.click()'); pg.locator('#rare-fight').click()
     while pg.locator('#battle').is_hidden():
-        pg.wait_for_timeout(50)
-    pg.locator('#back').wait_for(state='visible', timeout=120000); assert 'Поражение' in pg.locator('#result').inner_text() and not saved().get('rares'); pg.locator('#back').click(); assert LORD in marks()
+        later(pg, 50)
+    play_until(pg, pg.locator('#back').is_visible); assert 'Поражение' in pg.locator('#result').inner_text() and not saved().get('rares'); pg.locator('#back').click(); assert LORD in marks()
     # a rare elite is a fight for three; a zone without quests of ours has marks and the window too
     assert mark(LORD).locator('.rare-dragon').count() == 1; NOBLE = 'rare_narillasanz'; enter(hero(level=40, zone='alterac', at=next(z['entry'] for z in WORLD['zones'] if z['key'] == 'alterac'), party=['me', 'priest', 'mage', 'rogue']), when([NOBLE])); assert mark(NOBLE).locator('.rare-dragon.elite').count() == 1, 'a golden dragon for the elite, a silver one for the rest'; mark(NOBLE).evaluate('e=>e.click()')
     text = ' '.join(pg.locator('#jd').inner_text().split()); assert 'до 3 героев' in text and 'элита' in text and 'Пойдут:' in text, text; shot('elite'); pg.locator('#rare-party').click(); assert pg.locator('#prep').is_visible(); pg.locator('#pick-ok').click(); assert 'Нарилласанз' in pg.locator('#jd h3').inner_text()

@@ -6,7 +6,7 @@ in battle) and the fight stays paused until the card is closed, then it goes on.
 the pet's card has no «Умения»; an enemy gets the same card with its target and no book. Presentation only — combat rules are in the Node tests."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, play_for, play_until, serve
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=4' % srv.server_port
@@ -26,25 +26,25 @@ CARD = """()=>{const c=document.getElementById('card');if(c.hidden)return null;c
 
 
 def still(pg, ms=1600):
-    pg.wait_for_timeout(700)  # a turn already being animated when the card opened finishes first (as with the older card)
-    a = pg.evaluate(LOG); pg.wait_for_timeout(ms); return a == pg.evaluate(LOG)
+    later(pg, 700)  # a turn already being animated when the card opened finishes first (as with the older card)
+    a = pg.evaluate(LOG); later(pg, ms); return a == pg.evaluate(LOG)
 
 
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, vp in (('phone', {'width': 412, 'height': 915}), ('desktop', {'width': 1280, 'height': 800})):
-            pg = b.new_context(viewport=vp).new_page(); errors = []
+            pg = game_clock(b.new_context(viewport=vp).new_page()); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL, wait_until='load', timeout=180000)
             pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
+            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); play_until(pg, pg.locator('#poly-go').is_visible)
             # 20x health: the party fell within seconds of the page, and an enemy with nobody left to hit has no target on its card
             pg.evaluate("()=>{const f=Battle.createBattle;Battle.createBattle=function(a){const s=f.call(this,Object.assign({seed:7},a));s.heroes.forEach(u=>{u.hp*=20;u.maxHp*=20});return s}}")
             pg.locator('[data-pmode="tank"]').click(); pg.locator('#poly-go').click(); pg.locator('[data-speed="4"]').click()
             # badges are over the main hero and his target only (owner 2026-12-25); three of them: a spell effect as well as the stance and the shout
-            pg.wait_for_function("()=>document.querySelectorAll('#tokens .tok.hero').length>=5&&document.querySelector('#t-h0 .bfs').children.length>=3", timeout=60000)
+            play_for(pg, "()=>document.querySelectorAll('#tokens .tok.hero').length>=5&&document.querySelector('#t-h0 .bfs').children.length>=3")
             # owner 2026-12-05: effect badges over the figures are WoW icons, as on the card
             bf = pg.evaluate("()=>[...document.querySelectorAll('#tokens .tok.hero .bfs .bf')].filter(x=>!/^\\+/.test(x.textContent)).map(x=>!!x.querySelector('.az-skill-icon img'))")
             assert bf and all(bf), ('effect badge without a WoW icon', bf)
@@ -69,7 +69,7 @@ try:
             assert not pg.evaluate("()=>document.getElementById('az-book-dlg').open") and pg.evaluate(CARD) is not None
             assert still(pg, 900), 'closing the book resumed the fight with the card still open'
             pg.locator('#cardx').click()
-            pg.wait_for_function("(a)=>document.getElementById('log').textContent!==a", arg=pg.evaluate(LOG), timeout=15000)
+            play_for(pg, "(a)=>document.getElementById('log').textContent!==a", pg.evaluate(LOG))
             assert pg.evaluate("()=>document.getElementById('pause').textContent") == 'Пауза'
             # a companion's card opens the companion's book
             pg.locator('#tokens .tok.hero:not(.pet)[style*="--c-priest"] .tc').click()
@@ -95,7 +95,7 @@ try:
                 c = pg.evaluate(CARD)
                 if c and c['eff']: break
                 log = pg.evaluate(LOG); pg.locator('#cardx').click()
-                pg.wait_for_function("(a)=>document.getElementById('log').textContent!==a", arg=log, timeout=15000)
+                play_for(pg, "(a)=>document.getElementById('log').textContent!==a", log)
             assert c['hero'] and c['book'] is None and c['sub'].startswith('20 ур.') and c['rage'] is None, c
             assert pg.evaluate("()=>document.querySelector('#card .az-card-bar.hp span').textContent") == '∞'
             assert pg.evaluate("()=>/^Цель: /.test(document.querySelector('#card .az-card-tgt').textContent)")

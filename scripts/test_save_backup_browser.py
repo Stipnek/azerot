@@ -6,7 +6,7 @@ a copy is made only when the build marker changes, identical data is not copied 
 import json, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, play_for, serve
 
 srv = serve()
 BASE = 'http://127.0.0.1:%d/' % srv.server_port
@@ -23,14 +23,14 @@ def run(page_name, key, entry):
     errors = []
     with sync_playwright() as p:
         b = p.chromium.launch()
-        c = b.new_context(viewport={'width': 390, 'height': 844}, accept_downloads=True); pg = c.new_page()
+        c = b.new_context(viewport={'width': 390, 'height': 844}, accept_downloads=True); pg = game_clock(c.new_page())
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.route('https://**/*', lambda r: r.abort())
         mark = 'azeroth-backup-build-' + key
 
         def load():
             pg.reload(wait_until='domcontentloaded') if pg.url.startswith(BASE) else pg.goto(BASE + page_name, wait_until='domcontentloaded', timeout=180000)
-            pg.wait_for_function('!!window.Battle && document.readyState!=="loading"', timeout=180000); pg.wait_for_timeout(300)
+            play_for(pg, '!!window.Battle && document.readyState!=="loading"'); later(pg, 300)
 
         def seed(money, marker):
             pg.evaluate('(d)=>{localStorage.setItem(d.k,d.s);if(d.m===null)localStorage.removeItem(d.mk);else localStorage.setItem(d.mk,d.m);}', {'k': key, 's': save_text(money), 'mk': mark, 'm': marker})
@@ -69,12 +69,12 @@ def run(page_name, key, entry):
         # Broken file: nothing changes, no reload.
         bad = Path(path).with_name('bad.json'); bad.write_text('{"chars":[{"name":1}]}', encoding='utf-8')
         pg.locator('#az-save-file').set_input_files(str(bad))
-        pg.wait_for_function('()=>/Ничего не изменено/.test(document.getElementById("az-save-status").textContent)', timeout=5000)
+        play_for(pg, '()=>/Ничего не изменено/.test(document.getElementById("az-save-status").textContent)')
         assert json.loads(pg.evaluate('(k)=>localStorage.getItem(k)', key))['chars'][0]['money'] == 999
         pg.once('dialog', lambda d: d.accept())
         with pg.expect_navigation(wait_until='domcontentloaded', timeout=180000):
             pg.locator('#az-save-file').set_input_files(path)
-        pg.wait_for_function('!!window.Battle && document.readyState!=="loading"', timeout=180000); pg.wait_for_timeout(300)
+        play_for(pg, '!!window.Battle && document.readyState!=="loading"'); later(pg, 300)
         assert pg.evaluate('(k)=>localStorage.getItem(k)', key) == before, 'import restores the exported save exactly'
         undo = pg.evaluate('(k)=>JSON.parse(localStorage.getItem("azeroth-backup-undo-"+k))', key)
         assert json.loads(undo['data'])['chars'][0]['money'] == 999, 'replaced save kept as «До замены»'
@@ -87,7 +87,7 @@ def run(page_name, key, entry):
         pg.once('dialog', lambda d: d.accept())
         with pg.expect_navigation(wait_until='domcontentloaded', timeout=180000):
             btn.click()
-        pg.wait_for_function('!!window.Battle && document.readyState!=="loading"', timeout=180000); pg.wait_for_timeout(300)
+        play_for(pg, '!!window.Battle && document.readyState!=="loading"'); later(pg, 300)
         restored = json.loads(pg.evaluate('(k)=>localStorage.getItem(k)', key))  # the game normalizes the save after loading
         assert restored['chars'][0]['id'] == 'bk-1' and restored['chars'][0]['money'] == 12, restored['chars'][0]
         # 6. Cancelled confirmation changes nothing.
@@ -95,7 +95,7 @@ def run(page_name, key, entry):
             pg.locator('#pa-enter').click()
         pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="more"]').click()
         kept = pg.evaluate('(k)=>localStorage.getItem(k)', key)
-        pg.once('dialog', lambda d: d.dismiss()); pg.locator('#az-save-restore-0').click(); pg.wait_for_timeout(500)
+        pg.once('dialog', lambda d: d.dismiss()); pg.locator('#az-save-restore-0').click(); later(pg, 500)
         assert pg.evaluate('(k)=>localStorage.getItem(k)', key) == kept
         assert not errors, errors
         c.close(); b.close()

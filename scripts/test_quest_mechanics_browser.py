@@ -6,7 +6,7 @@ through toPrep() with a forced result, so no combat balance is tested."""
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, serve  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import game_clock, later, page_dir, play_for, play_until, serve  # instrumented page served from disk, not through page.route (12 s a load)
 
 OUT = Path('test-results/quest-mechanics')
 OUT.mkdir(parents=True, exist_ok=True)
@@ -56,17 +56,17 @@ def T(page, expr):
     return page.evaluate('()=>{const t=window.__qg;'+expr+'}')
 def enter(page):
     page.locator('#sel-enter').click(timeout=30000)
-    page.locator('#bnav [data-tab="map"]').wait_for(state='visible', timeout=30000)
+    play_until(page, page.locator('#bnav [data-tab="map"]').is_visible)
 def settle(page, k):
-    page.wait_for_function('(k)=>{const i=window.__qg.info(k);return !i.walking&&!i.busy;}', arg=k, timeout=20000)
+    play_for(page, '(k)=>{const i=window.__qg.info(k);return !i.walking&&!i.busy;}', k)
 def battle(page, k):
-    page.wait_for_function('(k)=>window.__qg.info(k).battle', arg=k, timeout=20000)
+    play_for(page, '(k)=>window.__qg.info(k).battle', k)
 try:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         try:
             context = browser.new_context(viewport={'width':1280,'height':900})
-            page = context.new_page(); errors = []
+            page = game_clock(context.new_page()); errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.add_init_script('Math.random=()=>0.99;')  # no road ambush
             page.goto(url, wait_until='load', timeout=90000)
@@ -97,7 +97,7 @@ try:
                 T(page, 't.click(%d,%s);' % (n, J)); battle(page, k); T(page, 't.endBattle(true);')
                 T(page, 't.click(%d,%s);' % (n, J)); settle(page, k)
             assert I()['have'] == 3 and I()['state'] == 2, I()
-            T(page, 't.turn(%s);' % J); page.wait_for_function('(k)=>window.__qg.info(k).state===3', arg=k, timeout=20000)
+            T(page, 't.turn(%s);' % J); play_for(page, '(k)=>window.__qg.info(k).state===3', k)
             assert I()['at'] == 'wt_angerfang'
             checks.append({'quest': k, 'passed': ['3 guarded catapults', 'first click fights two Dragonmaw centurions', 'lost fight keeps the guard and blocks other nodes', 'cleared catapult burns without a fight', 'hand-in at the catapult (wt_angerfang)']})
             # Missing In Action: escort with two waves
@@ -113,20 +113,20 @@ try:
             assert I()['at'] is None, 'second wave stops the walk midway'
             T(page, 't.endBattle(true);')
             # LOOT-01: Missing In Action has a Classic reward choice: arrival completes the escort and opens the card with the choice
-            page.wait_for_function('(k)=>window.__qg.info(k).state===2&&!window.__qg.info(k).walking', arg=k, timeout=20000)
+            play_for(page, '(k)=>window.__qg.info(k).state===2&&!window.__qg.info(k).walking', k)
             radios = page.locator('#qsheet:not([hidden]) .az-quest-loot-box input[type=radio]')
             radios.first.wait_for(timeout=20000)
             if page.locator('#pop:not([hidden])').count():  # first arrival in Redridge shows the zone intro over the card
                 page.locator('#pop-x').click()
             assert radios.count() == 3, radios.count()
             radios.first.check(); page.locator('#q-turn').click()
-            page.wait_for_function('(k)=>window.__qg.info(k).state===3', arg=k, timeout=20000)
+            play_for(page, '(k)=>window.__qg.info(k).state===3', k)
             assert I()['at'] == 'lakeshire'
             checks.append({'quest': k, 'passed': ['wave 1 at the camp', 'lost wave keeps the quest taken', 'wave 2 midway to Lakeshire', 'arrival completes, the reward choice opens, hand-in at Lakeshire']})
             # Attack on the Tower: chests guarded by elites, fought by the whole party; the shaman's totem is a target on the field
             k = 'ar_attack'; J = json.dumps(k)
             T(page, 't.prepare(%s,1,"arathi","ar_tower",1200000);' % J)
-            page.wait_for_timeout(300)
+            later(page, 300)
             if page.locator('#pop:not([hidden])').count():
                 page.locator('#pop-x').click()
             assert len(I()['nodes']) == 3, I()
@@ -139,7 +139,7 @@ try:
                     page.locator('#pause').click()
                     m = T(page, 'return t.totem(6364);'); assert m['hp'] == 5 and m['img'] and m['img'] not in m['faces'], ('the totem shows its own spell icon', m)
                     assert m['left'] not in m['others'], ('the totem has its own place', m)
-                    page.wait_for_timeout(700)  # the appearing animation is 450 ms
+                    later(page, 700)  # the appearing animation is 450 ms
                     assert page.evaluate("()=>{const e=document.querySelector('#t-'+window.__qg.totemId);return !!e&&getComputedStyle(e).opacity==='1'&&e.getBoundingClientRect().width>30;}"), 'the totem is seen'
                     page.screenshot(path=str(OUT / 'totem.png'))
                 T(page, 't.endBattle(true);'); T(page, 't.click(%d,%s);' % (n, J)); settle(page, k)
@@ -148,7 +148,7 @@ try:
             checks.append({'quest': k, 'passed': ['3 chests, each guarded by two elite ogres', 'the whole party of three fights', 'a totem stands on the field as a target']})
             # Ogre Thieves: the crate stands by the mound, two ogres guard it (Classic object 119; owner 2026-12-28)
             k = 'cl_emb10'; J = json.dumps(k)
-            T(page, 't.prepare(%s,1,"duskwood","dw_ogres",1200000);' % J); page.wait_for_timeout(300)
+            T(page, 't.prepare(%s,1,"duskwood","dw_ogres",1200000);' % J); later(page, 300)
             page.evaluate("()=>{const p=document.querySelector('#pop:not([hidden]) #pop-x');if(p)p.click();}")
             n = I()['nodes'][0]; assert len(I()['nodes']) == 1, I(); page.locator('#map').screenshot(path=str(OUT / 'crate.png'))
             T(page, 't.click(%d,%s);' % (n, J)); battle(page, k); assert T(page, 'return t.amb();')['enemies'] == ['splinterFistWarrior', 'splinterFistWarrior']
@@ -158,7 +158,7 @@ try:
             checks.append({'quest': k, 'passed': ['the crate of the mound, guarded by two ogres', 'a lost fight keeps the crate there']})
             # Preserving Knowledge: tomes of the mages and the book of the bookcase (Classic object 1760) in one group quest
             k = 'al_tomes'; J = json.dumps(k)
-            T(page, 't.prepare(%s,1,"alterac","al_ruins",1500000);' % J); page.wait_for_timeout(300)
+            T(page, 't.prepare(%s,1,"alterac","al_ruins",1500000);' % J); later(page, 300)
             page.evaluate("()=>{const p=document.querySelector('#pop:not([hidden]) #pop-x');if(p)p.click();}")
             n = I()['nodes'][0]; T(page, 't.click(%d,%s);' % (n, J)); battle(page, k); a = T(page, 'return t.amb();')
             assert (a['enemies'], a['size'], a['elite'], a['heroes']) == (['al_muckrake'], 3, True, 3), a
@@ -175,13 +175,13 @@ try:
             for wave in (W, W[:2], W):
                 battle(page, k); assert T(page, 'return t.amb();')['enemies'] == wave and I()['at'] == 'ar_cove'
                 T(page, 't.endBattle(true);')
-            page.wait_for_function('(k)=>window.__qg.info(k).state>=2', arg=k, timeout=20000)
+            play_for(page, '(k)=>window.__qg.info(k).state>=2', k)
             checks.append({'quest': k, 'passed': ['three waves at one place', 'a lost wave keeps the quest taken', 'done after the last wave']})
             # The Bloodsail Buccaneers: kills and papers in one quest; the button goes to the fight first, then to the papers
             k = 'st_buccaneers4'; J = json.dumps(k)
             page.evaluate("()=>{const p=document.querySelector('#pop:not([hidden]) #pop-x');if(p)p.click();}")
             T(page, 't.prepare(%s,1,"stranglethorn","st_wildshore",1500000);' % J)
-            page.wait_for_timeout(300)
+            later(page, 300)
             page.evaluate("()=>{const p=document.querySelector('#pop:not([hidden]) #pop-x');if(p)p.click();}")
             assert len(I()['nodes']) == 2, I()
             T(page, 't.go(%s);' % J); battle(page, k)
@@ -201,7 +201,7 @@ try:
                 battle(page, k); a = T(page, 'return t.amb();')
                 assert (len(a['enemies']), a['enemies'][-1], a['size'], a['heroes']) == (n, last, 3, 3), a
                 T(page, 't.endBattle(true);')
-            page.wait_for_function('(k)=>window.__qg.info(k).state===2', arg=k, timeout=20000)
+            play_for(page, '(k)=>window.__qg.info(k).state===2', k)
             assert I()['at'] == 'st_unbagwa', 'the hand-in is in Booty Bay'
             checks.append({'quest': k, 'passed': ['waves of a group quest: 3, 5 and 5 enemies against the party']})
             assert not errors, errors

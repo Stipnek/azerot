@@ -4,7 +4,7 @@ middle. Built game (preview/index.html), synthetic save, test-only hook."""
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, serve
+from browser_test_page import game_clock, later, page_dir, play_for, play_until, serve
 
 KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -29,7 +29,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, vp in (('phone', {'width': 412, 'height': 915}), ('desktop', {'width': 1280, 'height': 800})):
-            ctx = b.new_context(viewport=vp, device_scale_factor=2 if shots else 1); pg = ctx.new_page(); errors = []
+            ctx = b.new_context(viewport=vp, device_scale_factor=2 if shots else 1); pg = game_clock(ctx.new_page()); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
             pg.route('https://**/*', lambda r: r.abort())
             pg.goto(url, wait_until='load', timeout=90000)
@@ -37,7 +37,7 @@ try:
 
             def enter():
                 pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000)
-                pg.wait_for_function('()=>window.__cg.ready()', timeout=30000)
+                play_for(pg, '()=>window.__cg.ready()')
             enter()
             pg.evaluate('()=>window.__cg.more()')
             box = pg.locator('#chk-hardcore')
@@ -49,7 +49,7 @@ try:
             assert pg.evaluate('()=>window.__cg.sizes()') == [2, 2, 3, 3, 3], 'hardcore: 2–3'
             # owner 2026-12-23: «Классические образы» goes to the bottom of the menu, full width
             # The row moves below a box added later (build info) 0.18 s later (mount of script-09): wait for the move, not for luck
-            pg.wait_for_function("()=>{const b=[...document.querySelectorAll('#w-more>.box')].pop(),r=document.getElementById('looks-menu-row');return !!document.getElementById('az-build-info')&&!!r&&!!(b.compareDocumentPosition(r)&4)}", timeout=10000)
+            play_for(pg, "()=>{const b=[...document.querySelectorAll('#w-more>.box')].pop(),r=document.getElementById('looks-menu-row');return !!document.getElementById('az-build-info')&&!!r&&!!(b.compareDocumentPosition(r)&4)}")
             lk = pg.evaluate('''()=>{const m=document.getElementById('w-more'),r=document.getElementById('looks-menu-row'),b=r.querySelector('button').getBoundingClientRect(),bx=[...m.querySelectorAll(':scope>.box')].map(x=>x.getBoundingClientRect());return {below:bx.every(x=>x.bottom<=b.top+1),w:b.width,box:bx[0].width}}''')
             assert lk['below'] and abs(lk['w'] - lk['box']) <= 2, ('looks button: last and full width', lk)
             if shots:
@@ -59,12 +59,12 @@ try:
             box = pg.locator('#chk-hardcore')
             assert box.is_checked(), 'kept after a reload'
             pg.evaluate('()=>{const r=Math.random;Math.random=()=>0.3;window.__cg.start();Math.random=r}')
-            pg.wait_for_selector('#skillbar #pull', timeout=60000); pg.wait_for_timeout(700)
+            play_until(pg, pg.locator('#skillbar #pull').first.is_visible); later(pg, 700)
             f = pg.evaluate('()=>window.__cg.foes()')
             assert [e['slot'] for e in f] == [1, 2] and f[0]['y'] == f[1]['y'], ('two enemies on one line', f)
             if name == 'phone': assert abs(f[0]['x'] + f[1]['x'] - 100) <= 2 and f[0]['x'] < 35, ('left and right, evenly', f)
             if shots: pg.screenshot(path=f'{shots}/pair-{name}.png')
-            pg.locator('#pull').click(); pg.wait_for_timeout(700)
+            pg.locator('#pull').click(); later(pg, 700)
             f = pg.evaluate('()=>window.__cg.foes()')
             assert [e['slot'] for e in f] == [1, 2, 0], ('the pulled one takes the free middle place', f)
             if name == 'phone': assert abs(f[2]['x'] - 50) <= 2, f

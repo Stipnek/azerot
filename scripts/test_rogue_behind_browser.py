@@ -2,7 +2,7 @@
 (on a phone — above it, on a desktop — to its right), lunges from there, stays there while he strikes from behind and is back in his place after it; hidden he is translucent."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, play_for, play_until, serve
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
@@ -21,7 +21,7 @@ def fight(pg, mode, count):
     pg.goto(URL, wait_until='load', timeout=180000)
     pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
+    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); play_until(pg, pg.locator('#poly-go').is_visible)
     pg.locator('[data-pmode="%s"]' % mode).click()
     if count: pg.locator('[data-pcount="%d"]' % count).click()
     pg.evaluate(WATCH); pg.locator('#poly-go').click()
@@ -29,20 +29,20 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, vp, motion in (('phone', {'width': 412, 'height': 915}, 'no-preference'), ('desktop', {'width': 1280, 'height': 800}, 'no-preference'), ('calm', {'width': 412, 'height': 915}, 'reduce')):
-            c = b.new_context(viewport=vp, reduced_motion=motion, device_scale_factor=2); pg = c.new_page(); errors = []
+            c = b.new_context(viewport=vp, reduced_motion=motion, device_scale_factor=2); pg = game_clock(c.new_page()); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             fight(pg, 'tank', 0)
-            pg.locator('.tok.stealthed').first.wait_for(timeout=20000); pg.screenshot(path=str(out / (name + '-hidden.png')))
-            pg.wait_for_function('()=>document.querySelector(".tok[data-behind]")', timeout=60000); pg.wait_for_timeout(150); pg.screenshot(path=str(out / (name + '-walk.png')))
-            if motion == 'no-preference': pg.wait_for_function('()=>__hit()', timeout=30000, polling=30)
-            else: pg.wait_for_timeout(500)
+            play_until(pg, pg.locator('.tok.stealthed').first.is_visible); pg.screenshot(path=str(out / (name + '-hidden.png')))
+            play_for(pg, '()=>document.querySelector(".tok[data-behind]")'); later(pg, 150); pg.screenshot(path=str(out / (name + '-walk.png')))
+            if motion == 'no-preference': play_for(pg, '()=>__hit()')
+            else: later(pg, 500)
             pg.screenshot(path=str(out / (name + '-strike.png')))
             # he keeps his place behind while he strikes from there (no running to and fro) ...
             pg.evaluate('()=>{window.__steps=0;window.__face=false;const o=Battle.step;Battle.step=function(){const r=o.apply(this,arguments);__steps++;if(__face)r.forEach(e=>{delete e.back});return r}}')
-            t0 = pg.evaluate('()=>performance.now()'); pg.wait_for_function('()=>__steps>=60', timeout=60000)
+            t0 = pg.evaluate('()=>performance.now()'); play_for(pg, '()=>__steps>=60')
             assert pg.evaluate('(t)=>__rb.filter(x=>x.t>t).every(x=>x.foe)', t0), 'behind between his turns'
             # ... and comes back when he strikes from the front
-            pg.evaluate('()=>{__face=true}'); pg.wait_for_function('()=>!document.querySelector(".tok[data-behind]")', timeout=60000); pg.locator('#pause').click(); pg.wait_for_timeout(700)  # paused: his next lunge would move the figure
+            pg.evaluate('()=>{__face=true}'); play_for(pg, '()=>!document.querySelector(".tok[data-behind]")'); pg.locator('#pause').click(); later(pg, 700)  # paused: his next lunge would move the figure
             r = pg.evaluate('()=>({rb:__rb,sl:__sl})'); rb = r['rb']; back = [x for x in rb if x['foe']]
             assert rb[0]['hid'] and rb[0]['op'] < 0.6 and not rb[-1]['hid'], ('hidden, then seen', rb[0], rb[-1])
             far = max(back, key=lambda x: (x['foe'][1] - x['me'][1]) if vp['width'] < 800 else (x['me'][0] - x['foe'][0]))
@@ -53,15 +53,15 @@ try:
             assert (r['sl'] > 0) == (motion == 'no-preference'), ('slash', r['sl']); assert not errors, errors
             print('ok', name, 'frames behind', len(back), 'slash', r['sl']); c.close()
         # an enemy caught in the middle of his own lunge (held 100 px aside here): the place behind him is counted from where he stands
-        c = b.new_context(viewport={'width': 1280, 'height': 800}); pg = c.new_page(); pg.route('https://**/*', lambda r: r.abort()); fight(pg, 'tank', 0)
+        c = b.new_context(viewport={'width': 1280, 'height': 800}); pg = game_clock(c.new_page()); pg.route('https://**/*', lambda r: r.abort()); fight(pg, 'tank', 0)
         pg.evaluate('''()=>{const k={transform:'translate(calc(-50% - 100px),-100%)'};setInterval(()=>document.querySelectorAll('.tok:not(.hero)').forEach(e=>{if(!e.__a)e.__a=e.animate([k,k],{duration:1e6,fill:'both'})}),5)}''')
-        pg.wait_for_function('()=>document.querySelector(".tok[data-behind]")', timeout=60000)
+        play_for(pg, '()=>document.querySelector(".tok[data-behind]")')
         gap = pg.evaluate('''()=>{const r=document.querySelector('.tok[data-behind]'),f=document.getElementById('t-'+r.dataset.behind),step=f.dataset.approach?+f.dataset.approach.split(',')[0]:0;
           return[r.offsetLeft+parseFloat(r.style.translate)-f.offsetLeft-step,f.querySelector('.tc').getBoundingClientRect().width/2]}''')
         assert gap[0] > gap[1], ('behind a lunging enemy', gap); print('ok lunging enemy', gap); c.close()
         # x8: the walk never outlasts the turn
-        pg = b.new_context(viewport={'width': 412, 'height': 915}).new_page(); pg.route('https://**/*', lambda r: r.abort()); fight(pg, 'tank', 0)
-        pg.locator('[data-speed="8"]').click(); pg.wait_for_timeout(8000);
+        pg = game_clock(b.new_context(viewport={'width': 412, 'height': 915}).new_page()); pg.route('https://**/*', lambda r: r.abort()); fight(pg, 'tank', 0)
+        pg.locator('[data-speed="8"]').click(); later(pg, 8000);
         assert pg.evaluate('()=>__rb.filter(x=>x.foe).length') > 0; print('ok x8'); b.close()
 finally:
     srv.shutdown()

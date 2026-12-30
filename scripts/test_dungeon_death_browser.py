@@ -5,7 +5,7 @@ Rules: test_dungeon_run.cjs. Frames: test-results/dungeon-death."""
 import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview, serve
+from browser_test_page import game_clock, later, light_preview, play_for, serve
 
 srv = serve(light_preview('combined.html'))
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
@@ -29,7 +29,7 @@ def hero(p, **more):
                  'q': {}, 'zone': p['zone'], 'at': p['at'], 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}, **more)
 
 def page(b, **ctx):
-    pg = b.new_context(**ctx).new_page(); errors = []
+    pg = game_clock(b.new_context(**ctx).new_page()); errors = []
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000); pg.set_default_timeout(20000)
     return pg, errors
 def saved(pg): return pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0]", KEY)
@@ -38,13 +38,13 @@ def enter(pg, h=None, lost=()):
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').wait_for(); pg.evaluate(OBS, list(lost)); pg.evaluate(WATCH); pg.locator('#sel-enter').click()
 def over(pg, n):
     """The results of the fight number n."""
-    pg.wait_for_function("(n)=>window.__starts.length===n&&!document.getElementById('result').hidden", arg=n, timeout=60000); return pg.locator('#result').inner_text()
+    play_for(pg, "(n)=>window.__starts.length===n&&!document.getElementById('result').hidden", n); return pg.locator('#result').inner_text()
 def road(pg):
-    pg.wait_for_function('()=>window.__road', timeout=60000); return pg.evaluate('()=>window.__road')
+    play_for(pg, '()=>window.__road'); return pg.evaluate('()=>window.__road')
 def starts(pg): return pg.evaluate('()=>window.__starts')
 
 def scenario(b, view, **ctx):
-    p = PLAN[view]; pg, errors = page(b, **ctx); shot = lambda name: (pg.wait_for_timeout(400), pg.screenshot(path=str(OUT / f'{view}-{name}.png')))
+    p = PLAN[view]; pg, errors = page(b, **ctx); shot = lambda name: (later(pg, 400), pg.screenshot(path=str(OUT / f'{view}-{name}.png')))
     def lose(more=None):
         """A new run up to the second boss, which kills the party."""
         enter(pg, hero(p, **(more or {})), [p['second']]); pg.locator('#dm-map-entry').click(); pg.locator('[data-dm-start]').click()
@@ -70,7 +70,7 @@ def scenario(b, view, **ctx):
     lose(); n = p['won'] + 1; assert pg.locator('#again').count() == 0; pg.locator('#back').click(); pg.locator('#rnext').click(); text = over(pg, n + 1); a = starts(pg)[n]; assert a[0] == p['second'] and a[2] == p['left'] and all(.48 < x <= 1 for x in a[1]) and 'раненым' not in text, (a, text)
     assert saved(pg)['spirit']['at'] == p['at'] and saved(pg)['dungeon']['idx'] == p['won'] and saved(pg)['tav']['st'] == 10
     # the rest is kept over a reload; the exit ends the run
-    pg.locator('#back').click(); rest = pg.locator('#rrest'); rest.wait_for(); rest.click(); pg.wait_for_function('()=>document.querySelector("#rrest").textContent==="Отдохнуть"', timeout=60000); assert 'ХП 100%' in pg.locator('#runstat').inner_text()
+    pg.locator('#back').click(); rest = pg.locator('#rrest'); rest.wait_for(); rest.click(); play_for(pg, '()=>document.querySelector("#rrest").textContent==="Отдохнуть"'); assert 'ХП 100%' in pg.locator('#runstat').inner_text()
     enter(pg); rest.wait_for(); assert saved(pg)['dungeon']['used'] == 1 and 'ХП 100%' in pg.locator('#runstat').inner_text(), pg.locator('#result').inner_text()
     pg.locator('#rexit').click(); assert 'Вы вышли'.upper() in pg.locator('#result').inner_text().upper(); pg.locator('#back').click(); pg.locator('#bnav').wait_for(state='visible'); s = saved(pg); assert s['dungeon'] is None and s['at'] == p['at'] and not pg.evaluate(LOOK)['grey']
     pg.locator('#dm-map-entry').click(); pg.locator('[data-dm-start]').click(); over(pg, 1); assert starts(pg)[0][0] != p['second'], 'a new run starts from the first room'
@@ -81,7 +81,7 @@ def scenario(b, view, **ctx):
         for bad in ('x', {'dk': 'nowhere'}, dict(rec, idx=99)):
             enter(pg, hero(p, dungeon=bad)); pg.locator('#bnav').wait_for(state='visible'); assert not saved(pg).get('dungeon') and pg.locator('#battle').is_hidden(), bad
         # leaving a fight after a death: the run is over, as before
-        enter(pg, hero(p, dungeon=rec, vitals={'at': 1, 'who': {}}), [p['second']]); pg.locator('#rnext').click(); pg.wait_for_function('()=>window.__starts.length===1'); pg.locator('#quit').click(); pg.locator('#bnav').wait_for(state='visible'); s = saved(pg); assert s['dungeon'] is None and not s['spirit'], s['dungeon']
+        enter(pg, hero(p, dungeon=rec, vitals={'at': 1, 'who': {}}), [p['second']]); pg.locator('#rnext').click(); play_for(pg, '()=>window.__starts.length===1'); pg.locator('#quit').click(); pg.locator('#bnav').wait_for(state='visible'); s = saved(pg); assert s['dungeon'] is None and not s['spirit'], s['dungeon']
     # a soulstone on the healer: she stands up in the same room and raises the others, no road; the stone is once a run
     text = lose({'party': ['me', 'priest', 'mage', 'rogue', 'warlock']}); assert pg.locator('#stonerise').is_visible(), text
     shot('stone'); pg.locator('#stonerise').click(); pg.locator('#rnext').wait_for(); text = pg.locator('#result').inner_text(); shot('stone-risen'); s = saved(pg)
@@ -97,7 +97,7 @@ with sync_playwright() as pw:
     # less motion: the spirit does not glide, then the party is in the room
     p = PLAN['phone']; pg, errors = page(b, viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
     rec = {'dk': 'deadmines', 'rooms': pg.evaluate("()=>Battle.DUNGEONS.deadmines.rooms"), 'idx': 2, 'left': {}, 'found': [], 'used': 0, 'max': 2, 'xp': 5, 'kills': 2, 'loot': [], 'cd': {}}
-    enter(pg, hero(p, at=None, pos={'x': 51.7, 'y': 49.7}, spirit={'z': 'westfall', 'x': 42, 'y': 72, 'at': 'deadm'}, dungeon=rec)); pg.wait_for_function("()=>document.querySelector('#map.spirit .me.spirit')")
+    enter(pg, hero(p, at=None, pos={'x': 51.7, 'y': 49.7}, spirit={'z': 'westfall', 'x': 42, 'y': 72, 'at': 'deadm'}, dungeon=rec)); play_for(pg, "()=>document.querySelector('#map.spirit .me.spirit')")
     assert pg.evaluate("()=>document.getElementById('me').getAnimations().filter(a=>!(a instanceof CSSTransition)).length") == 0; pg.locator('#rnext').wait_for(); assert 'Крошшер Снида' in pg.locator('#result').inner_text() and not errors, errors
     b.close()
 srv.shutdown()

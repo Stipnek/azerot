@@ -6,7 +6,7 @@ The combined build, the one that is published (preview/combined.html), synthetic
 import json
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from browser_test_page import light_preview, serve, settle
+from browser_test_page import game_clock, later, light_preview, play_until, serve, settle
 
 OUT = Path('test-results/mail-browser')
 KEY = 'azeroth-arms-hero-v1'
@@ -26,7 +26,7 @@ LETTERS = [{'no': 1, 'from': 'Мира', 'money': 12345, 'stones': 0, 'id': 0, '
 
 
 def enter(browser, viewport, *heroes):
-    pg = browser.new_context(viewport=viewport).new_page()
+    pg = game_clock(browser.new_context(viewport=viewport).new_page())
     pg.set_default_timeout(20000)
     pg.errors = []
     pg.on('pageerror', lambda e: pg.errors.append(str(e)))
@@ -97,7 +97,7 @@ def screens(browser):
         button = service(pg)
         expect(button.locator('.cnt')).to_have_text('3')
         assert button.evaluate("e => { const a = e.getBoundingClientRect(), b = e.querySelector('.cnt').getBoundingClientRect(); return b.top >= a.top - 4 && b.bottom <= a.bottom; }"), 'the badge is on its own line'
-        pg.wait_for_timeout(300)
+        later(pg, 300)
         assert pg.evaluate("() => { const b = document.querySelector('#az-services-menu').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }"), name
         # six outlines (owner 2026-12-26) of one size and weight, one under another, each in the middle of its line, its name to the right
         icons = pg.evaluate("""() => [...document.querySelectorAll('#az-services-menu .az-svc-action')].map(b => { const i = b.querySelector('svg'), r = i.getBoundingClientRect(), w = b.getBoundingClientRect(), d = i.querySelector('path').getBoundingClientRect(), c = getComputedStyle(i);
@@ -110,7 +110,7 @@ def screens(browser):
         expect(pg.locator('.mail-letter')).to_have_count(3)
         assert pg.locator('.mail-cell').count() == 7, 'seven cells, as the Classic mailbox'
         fits(pg, name + ' in')
-        pg.wait_for_timeout(150)
+        later(pg, 150)
         pg.screenshot(path=str(OUT / f'{name}-in.png'))
         tab(pg, 'send')
         names = pg.locator('.mail-thing b').all_text_contents()
@@ -122,7 +122,7 @@ def screens(browser):
         assert [field(pg, k).input_value() for k in ('gold', 'silver', 'copper', 'stones')] == ['2', '86', '10', '45']
         expect(act(pg)).to_be_enabled()
         fits(pg, name + ' send')
-        pg.wait_for_timeout(150)
+        later(pg, 150)
         pg.screenshot(path=str(OUT / f'{name}-send.png'))
         pg.locator('[data-mail-close]').click()
         assert not pg.errors, pg.errors
@@ -205,7 +205,7 @@ def failures(browser):
     h = chars(pg)
     assert h['Ариан']['money'] == 28640 and not h['Мира'].get('mail'), h
     # two tabs: the last one to save wins as a whole, the money is in one place only
-    old = pg.context.new_page()
+    old = game_clock(pg.context.new_page())
     old.route('https://**/*', lambda r: r.abort())
     old.goto(URL, wait_until='domcontentloaded')
     old.locator('#pa-enter').click()
@@ -251,7 +251,7 @@ def heroes(browser):
     assert (h['Ариан']['money'], h['Ариан']['res'], h['Ариан']['tav']['st']) == (28640, 4, 45), h['Ариан']
     pg.locator('#sel-enter').click()
     pg.wait_for_selector('#world:not([hidden])')
-    pg.wait_for_timeout(500)
+    later(pg, 500)
     assert not pg.errors, pg.errors
     pg.context.close()
     # a deleted hero: the window says what goes over, and so it does
@@ -271,7 +271,7 @@ def heroes(browser):
     expect(button).to_contain_text('Златоземье')
     pg.evaluate('() => { Math.random = () => 0.99; }')  # no ambush on this road
     button.click()
-    pg.wait_for_selector('#mail[open]', timeout=60000)
+    play_until(pg, pg.locator('#mail[open]').first.is_visible)
     assert chars(pg)['Ариан']['at'] == 'goldshire'
     assert not pg.errors, pg.errors
     pg.context.close()

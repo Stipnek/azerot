@@ -3,7 +3,7 @@ fits the screen in portrait, landscape and desktop. Synthetic isolated save; not
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, serve, settle  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import game_clock, later, page_dir, play_until, serve, settle  # instrumented page served from disk, not through page.route (12 s a load)
 
 html = Path('preview/index.html').read_text(encoding='utf-8')
 q = {k: 3 for k in ['tutorial_train', 'tutorial_hire', 'tutorial_party', 'tutorial_team']}
@@ -16,15 +16,15 @@ srv = serve(page_dir(html))
 url = 'http://127.0.0.1:%d/?testspeed=256' % srv.server_port  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 def enter(pg):
     pg.locator('#sel-enter').click(timeout=30000)
-    pg.locator('#bnav [data-tab="hero"]').wait_for(state='visible', timeout=30000)
-    pg.locator('#bnav [data-tab="hero"]').click(); pg.wait_for_timeout(500)
+    play_until(pg, pg.locator('#bnav [data-tab="hero"]').is_visible)
+    pg.locator('#bnav [data-tab="hero"]').click(); later(pg, 500)
 def rank(pg, node):
     return pg.locator('[data-tw-node="%s"] span' % node).inner_text()
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, w, h in [('portrait', 390, 844), ('landscape', 844, 390), ('desktop', 1280, 800)]:
-            c = b.new_context(viewport={'width': w, 'height': h}); pg = c.new_page(); errors = []
+            c = b.new_context(viewport={'width': w, 'height': h}); pg = game_clock(c.new_page()); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
             pg.goto(url, wait_until='load', timeout=90000)
             pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': 'azeroth-arms-hero-v1', 'v': json.dumps(saved, ensure_ascii=False)})
@@ -54,7 +54,7 @@ try:
             assert pg.locator('[data-tw-add]').count() == 0 and 'Неистовство' in pg.locator('.tw-info').inner_text(), 'other spec tree shows the effect, no allocation'
             pg.locator('.tw-tabs [data-tw-tab="prot"]').click()
             assert pg.locator('.tw-title').inner_text() == 'Защита' and pg.locator('[data-tw-node="shieldslam"]').count() == 1, 'Protection tab opens the Protection tree'
-            pg.keyboard.press('Escape'); dlg.wait_for(state='hidden'); pg.wait_for_timeout(100)
+            pg.keyboard.press('Escape'); dlg.wait_for(state='hidden'); later(pg, 100)
             assert pg.evaluate("document.activeElement && document.activeElement.matches('[data-tree-view]')"), 'focus returns to the launcher'
             stored = pg.evaluate("Object.keys(localStorage).map(k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}).filter(v=>v&&Array.isArray(v.chars))")
             others = [c for v in stored for c in v['chars'] if c['id'] == 'tw-other']
@@ -70,7 +70,7 @@ try:
             c.close()
         # TALENT-01: a Protection main allocates its own tree; the build is saved per spec and the Arms build is kept.
         prot = dict(hero, id='tw-prot', name='Щит', level=30, hxp={'me': 499000}, specs={'me': 'prot'}, armsTalents={'imprend': 3})
-        c = b.new_context(viewport={'width': 1280, 'height': 800}); pg = c.new_page(); errors = []
+        c = b.new_context(viewport={'width': 1280, 'height': 800}); pg = game_clock(c.new_page()); errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.goto(url, wait_until='load', timeout=90000)
         pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': 'azeroth-arms-hero-v1', 'v': json.dumps({'chars': [prot], 'cur': 'tw-prot', 'hardcoreTold': True, 'compAll': False, 'sound': False}, ensure_ascii=False)})
@@ -85,7 +85,7 @@ try:
         assert rank(pg, 'shieldspec') == '5/5'
         pg.locator('[data-tw-node="toughness"]').click(); pg.locator('[data-tw-add]').click()
         assert rank(pg, 'toughness') == '1/5', 'tier 2 opens after 5 points (Classic, step 3b)'
-        pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+        pg.keyboard.press('Escape'); later(pg, 200)
         stored = pg.evaluate("Object.keys(localStorage).map(k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}).filter(v=>v&&Array.isArray(v.chars))")
         me = [x for v in stored for x in v['chars'] if x['id'] == 'tw-prot']
         assert any(x.get('specTalents') == {'prot': {'shieldspec': 5, 'toughness': 1}} and x.get('armsTalents') == {'imprend': 3} for x in me), 'per-spec save: %s' % me

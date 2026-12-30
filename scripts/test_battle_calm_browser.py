@@ -45,7 +45,7 @@ def fight(b, vp, hero, room, speed):
         pg.evaluate("(room)=>{const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=[room];return r}}", room)
         pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()
     else:
-        pick_quest(pg, 'wf_militia2'); pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)
+        pick_quest(pg, 'wf_militia2'); play_until(pg, pg.locator('#q-take, #q-fight').first.is_visible)
         if pg.locator('#q-take').is_visible():
             pg.locator('#q-take').click()
         play_until(pg, pg.locator('#q-fight').is_visible, 'the way to the place'); pg.locator('#q-fight').click()

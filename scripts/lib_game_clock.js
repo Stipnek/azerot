@@ -1,6 +1,6 @@
 /* The clock of the page in a browser test (browser_test_page.game_clock): timers, frames, movements (CSS and element.animate), Date and performance.now
    belong to the test.
-   By itself it goes with the real time; __clock.later(ms) plays that many milliseconds at once, every timer in its order, as fast as the machine can.
+   By itself it goes with the real time, until __clock.hold(true); __clock.later(ms) plays that many milliseconds at once, every timer in its order, as fast as the machine can.
    Playwright's own clock does the same but waits 4 ms of real time after every timer: a fight took as long as without it.
    The time played ahead lives through a reload (sessionStorage), so the page never sees its clock go back. */
 (() => {
@@ -9,7 +9,7 @@
   const KEY = 'test-clock-ahead', FAST = 1000 / __FPS__, LIVE = 1000 / 60;
   let ahead = 0; try { ahead = Number(sessionStorage.getItem(KEY)) || 0; } catch (_) { /* a page without storage */ }
   const start = real.Date.now() - real.now() + ahead, timers = new Map();
-  let now = real.now(), last = now, ids = 1, busy = false;
+  let now = real.now(), last = now, ids = 1, busy = false, held = false;
   const add = (fn, at, args, every) => { const id = ids++; timers.set(id, { id, fn, at, args, every }); return id; };
   const drop = id => { timers.delete(Number(id)); };
   const wait = ms => Math.max(1, Number(ms) || 0);
@@ -43,6 +43,7 @@
     if (ended) await new Promise(done => real.frame(() => real.later(done, 0)));
   };
   window.__clock = {
+    hold: on => { held = on; }, /* held, the game moves by later() only */
     later: async ms => {
       while (busy) await breathe();
       busy = true;
@@ -54,5 +55,5 @@
       finally { busy = false; last = real.now(); }
     }
   };
-  real.every(() => { const r = real.now(), end = now + r - last; last = r; if (busy) return; while (fire(end)); now = Math.max(now, end); }, 8);
+  real.every(() => { const r = real.now(), end = now + r - last; last = r; if (busy || held) return; while (fire(end)); now = Math.max(now, end); }, 8);
 })();

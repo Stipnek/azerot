@@ -8,6 +8,7 @@ Usage: python3 scripts/test_new_player_path_browser.py [class ...]; without clas
 import functools, http.server, json, os, re, sys, threading, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import game_clock, later, play_until
 from lib_journal import pick_quest
 
 CLASSES = ['warrior', 'paladin', 'druid', 'hunter', 'rogue', 'priest', 'mage', 'warlock']
@@ -74,7 +75,7 @@ def fight(pg, cls, where):
     t0 = time.time()
     n = pg.evaluate('window.__npBattles.length')
     pg.locator('[data-speed="8"]').click()
-    pg.locator('#back').wait_for(state='visible', timeout=45000)
+    play_until(pg, pg.locator('#back').is_visible)
     check_text(pg, cls, where + ' result')
     res = pg.evaluate("""()=>{const s=window.__npBattles[window.__npBattles.length-1];if(!s)return null;
       const h=s.heroes.find(x=>x.isMain);const lines=(s.log||[]).map(l=>l.text||'');
@@ -91,7 +92,7 @@ def fight(pg, cls, where):
     if cls in CASTERS and res and res['staff'] and not res['oom']:
         failures.append('%s / %s: caster swung the staff %d times without running out of mana' % (cls, where, res['staff']))
     # Health and mana stay after a fight (owner 2026-12-25): the player rests on the result until full, here the clock is moved a quarter of an hour ahead.
-    pg.evaluate('()=>{const now=Date.now;Date.now=()=>now()+9e5}'); pg.locator('#back').click(); pg.wait_for_timeout(400)
+    pg.evaluate('()=>{const now=Date.now;Date.now=()=>now()+9e5}'); pg.locator('#back').click(); later(pg, 400)
     if os.environ.get('NP_TIMING'):
         print('  %s %.1fs' % (where, time.time() - t0), flush=True)
     return res
@@ -106,8 +107,8 @@ def skip_travel(pg, cls='', where=''):
         for _ in range(150):
             if pg.locator('.map.walking:visible, .wcap:visible, .ambx:visible').count() == 0:
                 break
-            pg.wait_for_timeout(200)
-        pg.wait_for_timeout(400)
+            later(pg, 200)
+        later(pg, 400)
         if not pg.locator('[data-speed="8"]').is_visible():
             return
         fight(pg, cls, where + ' (battle on the way)')
@@ -123,7 +124,7 @@ def open_polygon(pg, cls, where):
         if pg.locator('#qclose').is_visible():
             pg.locator('#qclose').click()
         pg.locator('[data-poly]').first.click(); skip_travel(pg, cls, where)
-        pg.wait_for_timeout(600)
+        later(pg, 600)
     pg.locator('#poly-go').wait_for(state='visible', timeout=5000)
 
 
@@ -131,13 +132,13 @@ def quest(pg, qid, cls=''):
     for attempt in range(3):
         skip_travel(pg, cls, qid)
         if pg.locator('#qclose').is_visible():
-            pg.locator('#qclose').click(); pg.wait_for_timeout(300)
+            pg.locator('#qclose').click(); later(pg, 300)
         if not pg.locator('[data-q="%s"]' % qid).count():
             return  # a talk quest reached after a road ambush is turned in on arrival and leaves the journal (CI PR 98, warrior)
         pick_quest(pg, qid)
         try:
             pg.locator('#qsheet').locator('#q-take, #q-fight, #q-turn, #q-go').first.wait_for(state='visible', timeout=5000)
-            pg.wait_for_timeout(200)
+            later(pg, 200)
             return
         except Exception:
             if attempt == 2:
@@ -159,7 +160,7 @@ def run(browser, cls):
 
 def flow(c, cls, folder):
     c.add_init_script(OBSERVER)
-    pg = c.new_page(); errors = []; external = set()
+    pg = game_clock(c.new_page()); errors = []; external = set()
     pg.on('pageerror', lambda e: errors.append(str(e)))
     def ext(route):
         external.add(route.request.url.split('/')[2]); route.abort()
@@ -171,7 +172,7 @@ def flow(c, cls, folder):
     pg.locator('[data-race="%s"]' % RACE.get(cls, 'human')).click(); pg.locator('#cr-go').click()
     pg.locator('[data-crcls="%s"]' % cls).click(); check_text(pg, cls, 'class preview'); pg.locator('#cr-go').click()
     pg.locator('#cr-name').fill('Новичок'); pg.locator('#cr-go').click()
-    pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="hero"]').wait_for(state='visible', timeout=30000)
+    pg.locator('#sel-enter').click(); play_until(pg, pg.locator('#bnav [data-tab="hero"]').is_visible)
     check_text(pg, cls, 'map')
     cold = RACE.get(cls, 'human') in COLDRIDGE; elf = RACE.get(cls) == 'nelf'
     if cold:  # the training stands where heroes begin (owner 2026-12-27): in Elwynn in Northshire, also for a dwarf of an older save
@@ -181,7 +182,7 @@ def flow(c, cls, folder):
             made = pg.evaluate(edit, [zone, at])
             if not n and made != ['dunmorogh', 'dun_coldridge']:
                 failures.append('%s: a new hero begins at %s' % (cls, made))
-            pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="hero"]').wait_for(state='visible', timeout=30000)
+            pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); play_until(pg, pg.locator('#bnav [data-tab="hero"]').is_visible)
             if pg.locator('#jl .jgh').first.text_content() != 'Обучение':
                 failures.append('%s: no «Обучение» in the journal at %s' % (cls, place))
             quest(pg, 'tutorial_train')
@@ -191,23 +192,23 @@ def flow(c, cls, folder):
     STEP['now'] = 'first training quest'
     quest(pg, 'tutorial_train'); pg.locator('#q-take').click(); pg.locator('#q-fight').click()
     fight(pg, cls, 'first training')
-    pick_reward(pg); pg.locator('#q-turn').click(); pg.wait_for_timeout(800)
+    pick_reward(pg); pg.locator('#q-turn').click(); later(pg, 800)
     STEP['now'] = 'tavern'
     quest(pg, 'tutorial_hire'); pg.locator('#q-go').click(); pg.locator('#tav-pull').click()
-    pg.wait_for_timeout(3500); check_text(pg, cls, 'tavern'); pg.locator('#tavclose').click()
-    pg.locator('#bnav [data-tab="party"]').click(); pg.wait_for_timeout(400)
+    later(pg, 3500); check_text(pg, cls, 'tavern'); pg.locator('#tavclose').click()
+    pg.locator('#bnav [data-tab="party"]').click(); later(pg, 400)
     no_spec_badge(pg, cls, 'party tab'); check_text(pg, cls, 'party tab')
-    pg.locator('[data-empty-slot="1"]').click(); pg.locator('[data-candidate]').first.click(); pg.wait_for_timeout(400)
+    pg.locator('[data-empty-slot="1"]').click(); pg.locator('[data-candidate]').first.click(); later(pg, 400)
     pg.screenshot(path=str(folder / 'party.png'))
     STEP['now'] = 'team training quest'
-    pg.locator('#bnav [data-tab="map"]').click(); pg.wait_for_timeout(400)
+    pg.locator('#bnav [data-tab="map"]').click(); later(pg, 400)
     quest(pg, 'tutorial_team')
     for b in ('#q-take', '#q-fight'):
         if pg.locator(b).count() and pg.locator(b).is_visible():
             pg.locator(b).click()
     fight(pg, cls, 'team training')
     if pg.locator('#q-turn').count() and pg.locator('#q-turn').is_visible():
-        pick_reward(pg); pg.locator('#q-turn').click(); pg.wait_for_timeout(800)
+        pick_reward(pg); pg.locator('#q-turn').click(); later(pg, 800)
     left = pg.evaluate("[...document.querySelectorAll('#jl .jgh')].filter(e=>e.textContent==='Обучение').length + document.querySelectorAll('[data-q^=tutorial]').length")
     if left:
         failures.append('%s: the training is still in the journal or on the map after it is done' % cls)
@@ -222,13 +223,13 @@ def flow(c, cls, folder):
                 done = True; break  # a talk quest at its own place is turned in on arrival and leaves the journal
             quest(pg, qid, cls)
             if pg.locator('#q-turn').is_visible():
-                pick_reward(pg); pg.locator('#q-turn').click(); pg.wait_for_timeout(800); skip_travel(pg, cls, qid); done = True; break
+                pick_reward(pg); pg.locator('#q-turn').click(); later(pg, 800); skip_travel(pg, cls, qid); done = True; break
             if pg.locator('#q-fight').is_visible():
-                pg.locator('#q-fight').click(); pg.wait_for_timeout(300); skip_travel(pg, cls, qid)
+                pg.locator('#q-fight').click(); later(pg, 300); skip_travel(pg, cls, qid)
             elif pg.locator('#q-go').is_visible():
-                pg.locator('#q-go').click(); pg.wait_for_timeout(300); skip_travel(pg, cls, qid)
+                pg.locator('#q-go').click(); later(pg, 300); skip_travel(pg, cls, qid)
             elif pg.locator('#q-take').is_visible():
-                pg.locator('#q-take').click(); pg.wait_for_timeout(300)
+                pg.locator('#q-take').click(); later(pg, 300)
         if not done:
             pg.screenshot(path=str(folder / ('quest-' + qid + '.png')))
             failures.append('%s / %s: quest not completed within its fights' % (cls, qid))
@@ -237,11 +238,11 @@ def flow(c, cls, folder):
         open_polygon(pg, cls, 'polygon walk')
         pg.locator('#poly-go').click()
         pg.locator('[data-speed="8"]').click()
-        pg.get_by_text('Полигон: итоги').wait_for(state='visible', timeout=60000)
+        play_until(pg, pg.get_by_text('Полигон: итоги').is_visible)
         check_text(pg, cls, 'polygon result'); pg.screenshot(path=str(folder / 'polygon.png'))
-        pg.get_by_role('button', name='На карту').click(); pg.wait_for_timeout(500)
+        pg.get_by_role('button', name='На карту').click(); later(pg, 500)
     STEP['now'] = 'hero tab'
-    pg.locator('#bnav [data-tab="hero"]').click(); pg.wait_for_timeout(500)
+    pg.locator('#bnav [data-tab="hero"]').click(); later(pg, 500)
     no_spec_badge(pg, cls, 'hero tab'); check_text(pg, cls, 'hero tab')
     broken = pg.evaluate("[...document.querySelectorAll('#w-hero img')].filter(i=>i.offsetParent&&i.complete&&!i.naturalWidth&&/^data:|^$/.test(i.getAttribute('src')||'')).length + document.querySelectorAll('#w-hero .az-icon-failed').length")
     if broken:
@@ -249,7 +250,7 @@ def flow(c, cls, folder):
     pg.screenshot(path=str(folder / 'hero.png'), full_page=True)
     eq = pg.locator('#w-hero').get_by_role('button', name=re.compile('Экипировка'))
     if eq.count():
-        eq.first.click(); pg.wait_for_timeout(500)
+        eq.first.click(); later(pg, 500)
         # SLOT-01: the 1.12 CharacterFrame shows worn items as icons in their slots; the hero stands in the middle over the stats (owner 2026-12-24)
         worn = pg.evaluate("[...document.querySelectorAll('.az-cf-slot[data-item-id]')].filter(b=>b.offsetParent).map(b=>b.dataset.slot)")
         figure = pg.evaluate("()=>{const i=document.querySelector('.az-cf-model img');return !!i&&i.complete&&i.naturalHeight>200&&document.querySelectorAll('.az-cf-stats span span').length>=8}")
@@ -263,7 +264,7 @@ def flow(c, cls, folder):
     STEP['now'] = 'level 10'
     pg.evaluate('''()=>{for(const k of Object.keys(localStorage)){let v;try{v=JSON.parse(localStorage.getItem(k));}catch(e){continue;}
       if(!v||!v.chars||!v.chars[0])continue;const h=v.chars[0];h.level=10;h.hxp={...h.hxp,me:Battle.xpAt(10)};if(h.zone!=='elwynn'){h.zone='elwynn';h.at='goldshire';h.pos=null;h.intro={...h.intro,elwynn:1};}localStorage.setItem(k,JSON.stringify(v));}}''')
-    pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="hero"]').wait_for(state='visible', timeout=30000)
+    pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); play_until(pg, pg.locator('#bnav [data-tab="hero"]').is_visible)
     pick = pg.locator('#az-specpick [data-spec-first]')
     try:
         pick.first.wait_for(state='visible', timeout=8000)
@@ -280,13 +281,13 @@ def flow(c, cls, folder):
             tip.wait_for(state='visible', timeout=3000); check_text(pg, cls, 'hardcore hint'); tip.click()
         except Exception:
             failures.append('%s / level 10: no hint about «Хардкор»' % cls)
-        pg.wait_for_timeout(400)
+        later(pg, 400)
     skip_travel(pg, cls, 'level 10')
-    pg.locator('#bnav [data-tab="hero"]').click(); pg.wait_for_timeout(500)
+    pg.locator('#bnav [data-tab="hero"]').click(); later(pg, 500)
     check_text(pg, cls, 'hero tab 10'); pg.screenshot(path=str(folder / 'hero-10.png'), full_page=True)
     if pg.locator('#w-hero [data-spec-switch], #w-hero [data-spec-pick]').count() != 0:
         failures.append('%s / hero tab 10: spec block still in «Герой»' % cls)
-    pg.locator('#bnav [data-tab="book"]').click(); pg.wait_for_timeout(300)  # talents and the spec selector live in «Умения» (owner 2026-12-04)
+    pg.locator('#bnav [data-tab="book"]').click(); later(pg, 300)  # talents and the spec selector live in «Умения» (owner 2026-12-04)
     if pg.locator('#w-book [data-spec-switch="book"] [data-spec-pick]').count() + (cls == 'druid') * pg.locator('#w-book .az-spec-cards [data-skill-quest]').count() != len(pg.evaluate('(c)=>[...new Set(Object.values(Battle.CLASSES[c].specs).map(x=>x.name))]', cls)):
         failures.append('%s / book 10: no spec selector in the header' % cls)
     # owner 2026-12-02: the «Таланты» tab exists only when the talent window can be opened (no buttons that open nothing)
@@ -294,20 +295,20 @@ def flow(c, cls, folder):
     if pg.locator('#w-book [data-book-tab="talents"]').count() != (1 if has_tree else 0):
         failures.append('%s / book 10: talents tab %s' % (cls, 'missing' if has_tree else 'without a talent window'))
     if pg.locator('#w-book [data-book-tab="talents"]').count():
-        pg.locator('#w-book [data-book-tab="talents"]').click(); pg.wait_for_timeout(300)
+        pg.locator('#w-book [data-book-tab="talents"]').click(); later(pg, 300)
     tw = pg.locator('#w-book [data-tw-launch] [data-tree-view]')
     if tw.count():
-        tw.first.click(); pg.wait_for_timeout(800)
+        tw.first.click(); later(pg, 800)
         bg = pg.evaluate("(()=>{const d=[...document.querySelectorAll('dialog[open], [role=dialog]')].filter(e=>e.offsetParent||e.open).pop();return d?getComputedStyle(d).backgroundColor:'none'})()")
         if bg in ('none', 'rgb(255, 255, 255)'):
             failures.append('%s / talent window: missing or unstyled (%s)' % (cls, bg))
         check_text(pg, cls, 'talent window'); pg.screenshot(path=str(folder / 'talents-10.png'))
-        pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
-    pg.locator('#bnav [data-tab="party"]').click(); pg.wait_for_timeout(400); check_text(pg, cls, 'party tab 10')
-    pg.locator('#bnav [data-tab="map"]').click(); pg.wait_for_timeout(400)
+        pg.keyboard.press('Escape'); later(pg, 400)
+    pg.locator('#bnav [data-tab="party"]').click(); later(pg, 400); check_text(pg, cls, 'party tab 10')
+    pg.locator('#bnav [data-tab="map"]').click(); later(pg, 400)
     open_polygon(pg, cls, 'polygon walk 10')
     pg.locator('#poly-go').click(); pg.locator('[data-speed="8"]').click()
-    pg.get_by_text('Полигон: итоги').wait_for(state='visible', timeout=60000)
+    play_until(pg, pg.get_by_text('Полигон: итоги').is_visible)
     check_text(pg, cls, 'polygon 10'); pg.get_by_role('button', name='На карту').click()
     if errors:
         failures.append('%s: page errors %s' % (cls, errors))

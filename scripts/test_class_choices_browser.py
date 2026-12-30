@@ -3,7 +3,7 @@ Combined build, isolated synthetic saves, phone 412x915: the priest's Mind Contr
 a companion's set changes), the druid's backup, the paladin's aura; the choices are saved, survive a reload and reach the battle; an old save without them opens; the
 quest card says when the enemies are undead. Frames: test-results/class-choices. The engine rules: scripts/test_battle_prep.cjs."""
 from pathlib import Path
-from browser_test_page import open_tab, serve
+from browser_test_page import game_clock, later, open_tab, play_for, play_until, serve
 from playwright.sync_api import sync_playwright
 from lib_journal import pick_quest
 
@@ -21,7 +21,7 @@ def hero(level, items, gear):
             'items': items, 'gear': gear, 'money': 0, 'q': {'hogger': 1}, 'zone': 'elwynn', 'at': 'fedge', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
 
 with sync_playwright() as p:
-    b = p.chromium.launch(); c = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2); pg = c.new_page(); errors = []
+    b = p.chromium.launch(); c = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2); pg = game_clock(c.new_page()); errors = []
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000); pg.set_default_timeout(8000)
     saved = lambda: pg.evaluate("(k)=>{const h=JSON.parse(localStorage.getItem(k)).chars[0];return [h.prep||{},h.gear]}", KEY)
     def enter():
@@ -29,12 +29,12 @@ with sync_playwright() as p:
     def party(k): # the main hero — in «Состав», a companion — in his window from «Каталог» (as pets, traps and poisons)
         shut = pg.locator('dialog[open] button', has_text='Закрыть')
         if shut.count(): shut.first.click()
-        open_tab(pg, 'party'); pg.locator('.az-modes button', has_text='Состав' if k == 'me' else 'Каталог').first.click(); pg.wait_for_timeout(200)
-        if k != 'me': pg.locator('#roster [data-catalog="%s"]' % {'g1': 'priest:holy:0', 'g2': 'druid:cat:0', 'g3': 'warrior:arms:0', 'g4': 'paladin:holy:0'}[k]).click(); pg.wait_for_timeout(200)
+        open_tab(pg, 'party'); pg.locator('.az-modes button', has_text='Состав' if k == 'me' else 'Каталог').first.click(); later(pg, 200)
+        if k != 'me': pg.locator('#roster [data-catalog="%s"]' % {'g1': 'priest:holy:0', 'g2': 'druid:cat:0', 'g3': 'warrior:arms:0', 'g4': 'paladin:holy:0'}[k]).click(); later(pg, 200)
     card = lambda k, i, v: pg.locator('.pt-card:visible [data-cprep="%s"][data-v="%s"][data-pk="%s"]' % (i, v, k)).first
     on = lambda k, i, v: card(k, i, v).get_attribute('aria-checked') == 'true'
     def shot(name, k, i):
-        card(k, i, 'tank' if i == 'backup' else 'off' if i == 'mc' else 'devotion' if i == 'aura' else 'two').scroll_into_view_if_needed(); pg.wait_for_timeout(200)
+        card(k, i, 'tank' if i == 'backup' else 'off' if i == 'mc' else 'devotion' if i == 'aura' else 'two').scroll_into_view_if_needed(); later(pg, 200)
         wide = pg.evaluate("()=>[...document.querySelectorAll('.az-spec-card[data-cprep]')].filter(b=>b.offsetParent).filter(b=>{const r=b.getBoundingClientRect();return [...b.children].some(c=>{const g=document.createRange();g.selectNodeContents(c);const q=g.getBoundingClientRect();return q.width&&(q.left<r.left-1||q.right>r.right+1)})}).map(b=>b.innerText)"); assert wide == [], ('the text fits its button', wide)
         pg.screenshot(path=str(OUT / (name + '.png')))
     # low level, an empty bag: closed cards say why; a save without the new field opens and is not changed by looking
@@ -60,10 +60,10 @@ with sync_playwright() as p:
     card('g4', 'aura', 'devotion').click(); assert on('g4', 'aura', 'devotion') and hint.inner_text() != was; shot('paladin', 'g4', 'aura')
     want = {'g4': {'aura': 'devotion'}, 'g3': {'style': 'dual'}, 'g1': {'mc': False}, 'g2': {'backup': 'tank'}}; assert saved()[0] == want, saved()
     enter(); party('g2'); assert on('g2', 'backup', 'tank') and saved()[0] == want, 'the choices survive a reload'
-    pg.locator('dialog[open] button', has_text='Закрыть').first.click(); pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'hogger'); pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)
+    pg.locator('dialog[open] button', has_text='Закрыть').first.click(); pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'hogger'); play_until(pg, pg.locator('#q-take, #q-fight').first.is_visible)
     assert pg.locator('#jd [data-undead]').count() == 0, 'Hogger is no undead'
     if pg.locator('#q-take').is_visible(): pg.locator('#q-take').click()
-    pg.locator('#q-fight').click(); pg.wait_for_function('()=>!!window.__arg', timeout=60000); a = pg.evaluate('()=>window.__arg')
+    pg.locator('#q-fight').click(); play_for(pg, '()=>!!window.__arg'); a = pg.evaluate('()=>window.__arg')
     assert a[0]['prep'] == {'style': 'shield'} and a[0]['shield'] and not a[0]['two'], a
     assert [x['prep'] for x in a[1:]] == [{'mc': False}, {'backup': 'tank'}], a # Hogger is for three
     assert not errors, errors

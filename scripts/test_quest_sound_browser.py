@@ -4,7 +4,7 @@ sound on; the real files are decoded by Chromium and started through WebAudio. W
 Test-only hook injected into the served HTML."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, serve  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import game_clock, later, page_dir, play_for, serve# instrumented page served from disk, not through page.route (12 s a load)
 
 KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -31,7 +31,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
         ctx = b.new_context(viewport={'width': 412, 'height': 915}); ctx.add_init_script(AUDIO); ctx.add_init_script('Math.random=()=>0.99;')
-        pg = ctx.new_page(); errors = []
+        pg = game_clock(ctx.new_page()); errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.route('https://**/*', lambda r: r.abort())
         pg.goto(url, wait_until='load', timeout=90000)
@@ -39,27 +39,27 @@ try:
         pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000); pg.locator('#bnav [data-tab="map"]').click()
         k = pg.evaluate('()=>window.__qs.pick()'); assert k, 'no quest to take'
         pg.evaluate('(k)=>window.__qs.take(k)', k)
-        pg.wait_for_function('(k)=>window.__qs.state(k)===1', arg=k, timeout=30000)
-        pg.wait_for_function('()=>window.__snd.length>=1', timeout=10000)
+        play_for(pg, '(k)=>window.__qs.state(k)===1', k)
+        play_for(pg, '()=>window.__snd.length>=1')
         assert pg.evaluate('window.__snd') == [4.0], ('accept sound: iQuestActivate, 4.0 s', pg.evaluate('window.__snd'))
         pg.evaluate('(k)=>window.__qs.turn(k)', k)
-        pg.wait_for_function('()=>window.__snd.length>=2', timeout=10000)
+        play_for(pg, '()=>window.__snd.length>=2')
         assert pg.evaluate('window.__snd')[1] == 8.6, ('turn-in sound: Quest Complete, 8.6 s', pg.evaluate('window.__snd'))
         # owner 2026-12-05: «сдаёшь квест — звук сдачи, получаешь уровень — музыка уровня»: the level-up sound follows the audible part of the
         # turn-in sound (5.5 s), not on top of it
         k3 = pg.evaluate('()=>window.__qs.pick()'); assert k3
-        pg.evaluate('(k)=>window.__qs.take(k)', k3); pg.wait_for_function('(k)=>window.__qs.state(k)===1', arg=k3, timeout=30000)
+        pg.evaluate('(k)=>window.__qs.take(k)', k3); play_for(pg, '(k)=>window.__qs.state(k)===1', k3)
         n0 = len(pg.evaluate('window.__snd')); L0 = pg.evaluate('()=>window.__qs.nearLevel()')
         pg.evaluate('(k)=>window.__qs.turn(k)', k3)
-        pg.wait_for_function('(n)=>window.__snd.length>=n+2', arg=n0, timeout=10000)
+        play_for(pg, '(n)=>window.__snd.length>=n+2', n0)
         assert pg.evaluate('()=>window.__qs.level()') == L0 + 1, 'the turn-in gave a level'
         snd, at = pg.evaluate('window.__snd')[n0:], pg.evaluate('window.__sndAt')[n0:]
         assert snd == [8.6, 4.4] and 5.0 <= at[1] - at[0] <= 5.6, ('quest sound first, level-up after it', snd, at[1] - at[0])
         # sound off: taking and turning in another quest plays nothing
         pg.evaluate('()=>window.__qs.sound(false)')
         k2 = pg.evaluate('()=>window.__qs.pick()'); assert k2
-        pg.evaluate('(k)=>window.__qs.take(k)', k2); pg.wait_for_function('(k)=>window.__qs.state(k)===1', arg=k2, timeout=30000)
-        pg.evaluate('(k)=>window.__qs.turn(k)', k2); pg.wait_for_timeout(800)
+        pg.evaluate('(k)=>window.__qs.take(k)', k2); play_for(pg, '(k)=>window.__qs.state(k)===1', k2)
+        pg.evaluate('(k)=>window.__qs.turn(k)', k2); later(pg, 800)
         assert len(pg.evaluate('window.__snd')) == n0 + 2, ('sound off still played', pg.evaluate('window.__snd'))
         assert not errors, errors
         print('ok', k, k2, pg.evaluate('window.__snd'), 'level-up after %.2f s' % (at[1] - at[0]))

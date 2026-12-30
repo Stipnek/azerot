@@ -4,7 +4,7 @@ less motion, no money, a closed page in the air, old and broken saves. Frames: t
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve, settle
+from browser_test_page import game_clock, later, play_for, serve, settle
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
@@ -23,7 +23,7 @@ QUICK = "(()=>{const a=Element.prototype.animate;Element.prototype.animate=funct
 with sync_playwright() as p:
     b = p.chromium.launch(); errors = []
     def page(**kw):
-        c = b.new_context(**kw); c.add_init_script(QUICK); pg = c.new_page(); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000); pg.set_default_timeout(15000); return pg
+        c = b.new_context(**kw); c.add_init_script(QUICK); pg = game_clock(c.new_page()); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000); pg.set_default_timeout(15000); return pg
     def run(pg, name):
         saved = lambda: pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0]", KEY)
         def login():
@@ -36,14 +36,14 @@ with sync_playwright() as p:
             menu(); pg.locator('#az-services-menu .az-svc-action', has_text='Полёты').click(); pg.locator('#flightsheet').wait_for(state='visible')
         row = lambda k: pg.locator('[data-fly="%s"]' % k); rows = lambda: pg.locator('[data-fly]').evaluate_all('l=>l.map(x=>x.dataset.fly)')
         at = lambda: (saved()['zone'], saved()['at'], saved()['money']); skip = pg.locator('#wm-cap')
-        landed = lambda k: pg.wait_for_function("(d)=>JSON.parse(localStorage.getItem(d[0])).chars[0].at===d[1]", arg=[KEY, k], timeout=30000)
+        landed = lambda k: play_for(pg, "(d)=>JSON.parse(localStorage.getItem(d[0])).chars[0].at===d[1]", [KEY, k])
         # the list: known points but this one, the near first, the price of a flight with a change is the sum
-        enter(hero(flights=SOME)); menu(); pg.wait_for_timeout(200); assert pg.evaluate("()=>[...document.querySelectorAll('.az-svc-action')].find(x=>x.textContent.includes('Полёты')).querySelector('svg path').getBoundingClientRect().width") > 0; pg.screenshot(path=str(OUT / ('town-%s.png' % name))); pg.keyboard.press('Escape'); window(); pg.wait_for_timeout(150); pg.screenshot(path=str(OUT / ('list-%s.png' % name)))
+        enter(hero(flights=SOME)); menu(); later(pg, 200); assert pg.evaluate("()=>[...document.querySelectorAll('.az-svc-action')].find(x=>x.textContent.includes('Полёты')).querySelector('svg path').getBoundingClientRect().width") > 0; pg.screenshot(path=str(OUT / ('town-%s.png' % name))); pg.keyboard.press('Escape'); window(); later(pg, 150); pg.screenshot(path=str(OUT / ('list-%s.png' % name)))
         assert rows() == ['ew_stormwind', 'lakeshire', 'dun_ironforge', 'lm_thelsamar'], rows(); text = pg.locator('#flightbody').inner_text(); assert 'Тор, Сторожевой холм' in text and 'Темнолесье' in text, text
         assert 'через Штормград, Стальгорн' in row('lm_thelsamar').inner_text(); boxes = [row(k).bounding_box() for k in rows()]; assert all(x['height'] >= 44 and x['x'] >= 0 and x['x'] + x['width'] <= pg.viewport_size['width'] for x in boxes), boxes
         assert pg.evaluate("()=>document.querySelector('#flightsheet .qs-in').scrollWidth<=document.querySelector('#flightsheet .qs-in').clientWidth")
         # one tap: the gryphon is on the world map, the money is still here; a page closed in the air loses nothing
-        row('lm_thelsamar').click(); skip.wait_for(); assert len(pg.locator('.wm-route polyline').get_attribute('points').split()) > 80, 'the curves of the client'; assert 'Летим: Телсамар' in pg.locator('#wm-cap').inner_text() and pg.locator('#wm-me .me-flight').count() == 1; pg.wait_for_timeout(900); pg.screenshot(path=str(OUT / ('flight-%s.png' % name)))
+        row('lm_thelsamar').click(); skip.wait_for(); assert len(pg.locator('.wm-route polyline').get_attribute('points').split()) > 80, 'the curves of the client'; assert 'Летим: Телсамар' in pg.locator('#wm-cap').inner_text() and pg.locator('#wm-me .me-flight').count() == 1; later(pg, 900); pg.screenshot(path=str(OUT / ('flight-%s.png' % name)))
         assert at() == ('westfall', 'sentinel', 1000), at(); login(); assert at() == ('westfall', 'sentinel', 1000)
         # the whole flight: place and money together, the hero stands on the new map, the head shows the money
         window(); row('ew_stormwind').click(); landed('ew_stormwind'); assert at() == ('elwynn', 'ew_stormwind', 890), at(); assert settle(pg).locator('#wmsheet').is_hidden() and pg.locator('#map').get_attribute('data-zone') == 'elwynn'
@@ -54,8 +54,8 @@ with sync_playwright() as p:
         ME = "()=>{const r=document.querySelector('#wm-me').getBoundingClientRect();return [r.left,r.top]}"
         enter(hero(flights=SOME)); window(); off = skip.locator('button'); a, c, label = pg.evaluate("()=>{document.querySelector('[data-fly=lm_thelsamar]').click();const f=%s,b=document.querySelector('[data-walkstop]');document.querySelector('#wm-me').getAnimations()[0].currentTime=400;const a=f();b.click();return [a,f(),b.textContent]}" % ME); assert label == 'Сойти: Штормград', label; assert abs(a[0] - c[0]) < 2 and abs(a[1] - c[1]) < 2, ('the gryphon jumped', a, c)
         assert 'Летим: Штормград' in skip.inner_text() and off.count() == 0; landed('ew_stormwind'); assert at() == ('elwynn', 'ew_stormwind', 890), at(); assert settle(pg).locator('#wmsheet').is_hidden()
-        enter(hero(flights=SOME)); window(); row('lm_thelsamar').click(); pg.wait_for_function("()=>{const b=document.querySelector('#wm-off button');return b&&b.textContent==='Сойти: Стальгорн'}"); off.click(); landed('dun_ironforge'); assert at() == ('dunmorogh', 'dun_ironforge', 840), at()
-        enter(hero(flights=SOME)); window(); row('ew_stormwind').click(); skip.wait_for(); pg.wait_for_timeout(300); assert off.count() == 0; landed('ew_stormwind')
+        enter(hero(flights=SOME)); window(); row('lm_thelsamar').click(); play_for(pg, "()=>{const b=document.querySelector('#wm-off button');return b&&b.textContent==='Сойти: Стальгорн'}"); off.click(); landed('dun_ironforge'); assert at() == ('dunmorogh', 'dun_ironforge', 840), at()
+        enter(hero(flights=SOME)); window(); row('ew_stormwind').click(); skip.wait_for(); later(pg, 300); assert off.count() == 0; landed('ew_stormwind')
         # not at a master: the hero walks to the nearest one and flies; the visited point opens
         enter(hero(at='wf_elwynn', flights={'ew_stormwind': 1})); window(); assert 'Идти к: ' in pg.locator('#flightbody').inner_text() and rows() == ['ew_stormwind']; row('ew_stormwind').click()
         assert pg.locator('.wcap').inner_text().startswith('Идём: Тор, Сторожевой холм'); landed('ew_stormwind'); assert at()[2] == 890 and saved()['flights'] == {'ew_stormwind': 1, 'sentinel': 1}, saved()['flights']
@@ -78,8 +78,8 @@ with sync_playwright() as p:
     # the wings (a flap is .75 s, a glide 4; browsers read the length of an ogg a little differently): flaps while the gryphon flies, none after the landing
     loud = page(viewport={'width': 390, 'height': 844}); loud.evaluate(SEED.replace('sound:false', 'sound:true'), {'h': hero(flights=SOME), 'k': KEY}); loud.reload(wait_until='load'); loud.locator('#pa-enter').click(); loud.locator('#sel-enter').click(); loud.locator('#bnav').wait_for(state='visible')
     loud.evaluate("()=>{Math.random=()=>.1;window.__flap=0;const P=AudioBufferSourceNode.prototype,a=P.start;P.start=function(){if(this.buffer.duration<1)__flap++;return a.apply(this,arguments)}}")
-    loud.locator('#az-services-toggle').click(); loud.locator('#az-services-menu .az-svc-action', has_text='Полёты').click(); assert loud.evaluate('()=>__flap') == 0; loud.locator('[data-fly="lm_thelsamar"]').click(); loud.wait_for_function('()=>__flap>=3', timeout=8000)
-    loud.wait_for_function("()=>document.querySelector('#wmsheet').hidden", timeout=30000); n = loud.evaluate('()=>__flap'); loud.wait_for_timeout(2000); assert loud.evaluate('()=>__flap') == n, 'silent on the ground'
+    loud.locator('#az-services-toggle').click(); loud.locator('#az-services-menu .az-svc-action', has_text='Полёты').click(); assert loud.evaluate('()=>__flap') == 0; loud.locator('[data-fly="lm_thelsamar"]').click(); play_for(loud, '()=>__flap>=3')
+    play_for(loud, "()=>document.querySelector('#wmsheet').hidden"); n = loud.evaluate('()=>__flap'); later(loud, 2000); assert loud.evaluate('()=>__flap') == n, 'silent on the ground'
     # every point is open: the list fits the narrow phone and the landscape one
     for w, h in ((320, 568), (844, 390)):
         phone.set_viewport_size({'width': w, 'height': h}); phone.evaluate(SEED, {'h': hero(flights={k: 1 for k in POINTS}), 'k': KEY}); phone.reload(wait_until='load'); phone.locator('#pa-enter').click(); phone.locator('#sel-enter').click()

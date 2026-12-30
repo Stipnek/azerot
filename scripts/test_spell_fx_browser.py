@@ -5,7 +5,7 @@ missile lands, Consecration stays on the ground after the paladin has stepped ba
 effects, numbers stay. The five-a-side fight reports the cost of a frame (headless, no GPU: a number to compare, not a phone)."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, play_for, play_until, serve
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port; KEY = 'azeroth-arms-hero-v1'
@@ -32,12 +32,12 @@ def fight(pg, party, pack, level=40, count=5):
     pg.goto(URL, wait_until='load', timeout=180000)
     pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
+    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); play_until(pg, pg.locator('#poly-go').is_visible)
     pg.locator('[data-pmode="tank"]').click()
     if pack: pg.evaluate(PACK, [pack, count])
     pg.evaluate(WATCH); pg.locator('#poly-go').click()
 def page(b, vp, motion='no-preference'):
-    pg = b.new_context(viewport=vp, reduced_motion=motion).new_page(); pg.errors = []
+    pg = game_clock(b.new_context(viewport=vp, reduced_motion=motion).new_page()); pg.errors = []
     pg.on('pageerror', lambda e: pg.errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); return pg
 PHONE, DESK = {'width': 412, 'height': 915}, {'width': 1280, 'height': 800}
 try:
@@ -46,7 +46,7 @@ try:
         for party, pack, vp, speed, secs in (('a', 'rr_morganth', PHONE, 1, 60), ('b', 'wt_grim', PHONE, 1, 60), ('a', 'dm_green', DESK, 4, 15)):
             pg = page(b, vp); fight(pg, party, pack); pg.locator('[data-speed="%d"]' % speed).click(); name = party + ('-phone' if vp is PHONE else '-desktop')
             for i in range(secs):
-                pg.wait_for_timeout(1000)
+                later(pg, 1000)
                 if i % 3 == 2: pg.screenshot(path=str(out / ('%s-%02d.png' % (name, i))))
                 if not pg.locator('#result').is_hidden(): break
             w = pg.evaluate('()=>__w'); keys = {x.split(' ')[0] for x in w['plays']}; kinds |= keys; cost = sorted(w['cost'])
@@ -56,15 +56,15 @@ try:
             print('  ', ' '.join(sorted(keys))); pg.context.close()
         # a mage alone (with a party the others hit the target in the same moment): the health bar waits for the missile; one enemy, because against five the mage casts Blizzard and hardly any Frostbolt
         pg = page(b, PHONE); fight(pg, 'm', 'rr_morganth', count=1); pg.locator('[data-speed="1"]').click()
-        pg.wait_for_function("()=>__w.late.filter(x=>x[0]==='frostbolt').length>=4||!document.getElementById('result').hidden", timeout=60000); w = pg.evaluate('()=>__w')
+        play_for(pg, "()=>__w.late.filter(x=>x[0]==='frostbolt').length>=4||!document.getElementById('result').hidden"); w = pg.evaluate('()=>__w')
         early, late = ([x for x in w[k] if x[0] == 'frostbolt'] for k in ('early', 'late')); still, fell = sum(a == c for _, a, c in early), sum(a != c for _, a, c in late)
         assert len(late) >= 3 and still >= 0.75 * len(early) and fell >= 0.5 * len(late), ('the bar waits for the missile', early, late); print('ok missiles', len(early), 'bar still at 0.12 s', still, 'moved by 0.9 s', fell); pg.context.close()
         pg = page(b, PHONE); fight(pg, 'c', 'rr_morganth'); pg.locator('[data-speed="4"]').click()
-        pg.wait_for_function("()=>/^pconsecrate/.test(document.getElementById('fx-over').dataset.play||'')", timeout=120000, polling=15); pg.locator('[data-speed="1"]').click()
-        for j in range(8): pg.screenshot(path=str(out / ('consecrate-%d.png' % j))); pg.wait_for_timeout(150)
-        pg.wait_for_function("()=>__lit()[0]>20&&!document.getElementById('t-'+__w.plays.find(x=>/^pconsecrate/.test(x)).split(' ')[1]).getAnimations().length", timeout=6000, polling=50)
+        play_for(pg, "()=>/^pconsecrate/.test(document.getElementById('fx-over').dataset.play||'')"); pg.locator('[data-speed="1"]').click()
+        for j in range(8): pg.screenshot(path=str(out / ('consecrate-%d.png' % j))); later(pg, 150)
+        play_for(pg, "()=>__lit()[0]>20&&!document.getElementById('t-'+__w.plays.find(x=>/^pconsecrate/.test(x)).split(' ')[1]).getAnimations().length")
         assert not pg.errors, pg.errors; print('ok consecration burns on after the paladin is back'); pg.context.close()
-        pg = page(b, PHONE, 'reduce'); fight(pg, 'a', 'rr_morganth'); pg.locator('[data-speed="4"]').click(); pg.wait_for_timeout(6000); w = pg.evaluate('()=>({w:__w,lit:__lit()})')
+        pg = page(b, PHONE, 'reduce'); fight(pg, 'a', 'rr_morganth'); pg.locator('[data-speed="4"]').click(); later(pg, 6000); w = pg.evaluate('()=>({w:__w,lit:__lit()})')
         assert w['lit'] == [0, 0] and not w['w']['cost'] and w['w']['numbers'] > 3 and not pg.errors, ('reduced motion: numbers only', w['lit'], w['w']['numbers'], pg.errors); print('ok reduced motion')
         b.close()
 finally:

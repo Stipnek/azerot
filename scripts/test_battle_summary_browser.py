@@ -8,7 +8,7 @@ Combat rules are in scripts/test_battle_summary.cjs. SUMMARY_VIDEO=1 also record
 import os, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, play_until, serve
 from lib_journal import pick_quest
 
 srv = serve()
@@ -43,19 +43,19 @@ try:
             opts = {'viewport': vp, 'device_scale_factor': dpr}
             if video and name == 'phone':
                 opts.update(record_video_dir=str(out / 'video'), record_video_size=vp)
-            c = b.new_context(**opts); pg = c.new_page(); errors = []
+            c = b.new_context(**opts); pg = game_clock(c.new_page()); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL, wait_until='load', timeout=180000)
             pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false,allQ:true}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='load'); pg.evaluate(OBS); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
             pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'hogger')
-            pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)
+            play_until(pg, pg.locator('#q-take, #q-fight').first.is_visible)
             if pg.locator('#q-take').is_visible():
                 pg.locator('#q-take').click()
             pg.locator('#q-fight').click()
-            pg.locator('[data-speed="8"]').wait_for(state='visible', timeout=60000)
+            play_until(pg, pg.locator('[data-speed="8"]').is_visible)
             pg.locator('[data-speed="%s"]' % ('2' if video and name == 'phone' else '8')).click()
-            pg.locator('#back').wait_for(state='visible', timeout=180000); pg.wait_for_timeout(400)
+            play_until(pg, pg.locator('#back').is_visible); later(pg, 400)
             d = pg.evaluate(DEATHS)
             assert len(d['rows']) == d['dead'], ('every fallen hero is listed', d)
             for i, r in enumerate(d['rows']):

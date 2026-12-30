@@ -4,7 +4,7 @@ does, «В расходники» puts it in. The choice survives a reload; a sc
 a drunk potion leaves the bag at once; the dungeon takes the same row. Frames: test-results/consumable-slots. Rules of the battle: test_consumables.cjs."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve, settle
+from browser_test_page import game_clock, later, play_for, play_until, serve, settle
 from lib_journal import pick_quest
 
 srv = serve()
@@ -21,18 +21,18 @@ def hero(items, **more):
 BAG = {'118': 4, '858': 2, '3385': 3, '1710': 1, '954': 2, '1711': 1, '724': 1, '4540': 5, '6215': 1, '2953': 1, '1127': 3}
 
 with sync_playwright() as p:
-    b = p.chromium.launch(); c = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2); pg = c.new_page(); errors = []
+    b = p.chromium.launch(); c = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2); pg = game_clock(c.new_page()); errors = []
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000); pg.set_default_timeout(8000)
     saved = lambda: pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0]", KEY)
     def enter(h=None, hp=0.2):
         if h: pg.evaluate(SEED, {'k': KEY, 'h': h})
         pg.reload(wait_until='load'); pg.evaluate(OBS, hp); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
     def party():
-        pg.locator('#bnav [data-tab="party"]').click(); pg.locator('.az-modes button', has_text='Состав').first.click(); pg.wait_for_timeout(200)
+        pg.locator('#bnav [data-tab="party"]').click(); pg.locator('.az-modes button', has_text='Состав').first.click(); later(pg, 200)
     def fight():
-        pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'hogger'); pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)
+        pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'hogger'); play_until(pg, pg.locator('#q-take, #q-fight').first.is_visible)
         if pg.locator('#q-take').is_visible(): pg.locator('#q-take').click()
-        pg.locator('#q-fight').click(); pg.wait_for_function('()=>!!window.__arg', timeout=60000); return pg.evaluate('()=>window.__arg')
+        pg.locator('#q-fight').click(); play_for(pg, '()=>!!window.__arg'); return pg.evaluate('()=>window.__arg')
     slot = lambda n: pg.locator('.pt-card:visible [data-con-slot="%d"]' % n); bag = pg.locator('#az-con-bag'); cell = lambda i: bag.locator('[data-con-item="%d"]' % i)
     def put(n, i):
         slot(n).click(); cell(i).click(); bag.locator('[data-con-put]').click(); assert not settle(bag.page).locator('#az-con-bag').is_visible()
@@ -45,7 +45,7 @@ with sync_playwright() as p:
     assert set(red) == {1710, 6215, 2953} and ids[-3:] == red and len(ids) == 11, (ids, red) # level 21, gear
     assert bag.locator('.az-cb-count').inner_text() == '11 / 80' and len({round(x.bounding_box()['y']) for x in bag.locator('.az-cb-slot').all()}) == 2, 'the bag of «Экипировка»: 8 cells in a row, only the taken ones'
     cell(6215).click(); assert 'Не расходник' in bag.inner_text() and bag.locator('[data-con-put]').count() == 0; cell(4540).click(); assert 'После боя, когда не хватает здоровья' in bag.inner_text() and bag.locator('[data-con-put]').count() == 1, 'ordinary food goes into any slot'; cell(1710).click(); assert 'Нужен уровень 21' in bag.inner_text()
-    cell(954).click(); assert 'Использование: +5 к силе на 10 боёв.' in bag.inner_text(); pg.wait_for_timeout(300); pg.screenshot(path=str(OUT / 'bag.png'))
+    cell(954).click(); assert 'Использование: +5 к силе на 10 боёв.' in bag.inner_text(); later(pg, 300); pg.screenshot(path=str(OUT / 'bag.png'))
     assert pg.evaluate("()=>getComputedStyle(document.getElementById('az-con-bag'),'::backdrop').backgroundColor") == 'rgba(0, 0, 0, 0.733)'
     bag.locator('[data-con-put]').click(); put(1, 858); put(2, 3385); put(3, 1711)
     put(3, 858); assert saved()['slots'] == [954, 0, 3385, 858, 0, 0], saved()['slots'] # one item — one slot
@@ -62,23 +62,23 @@ with sync_playwright() as p:
     enter(hero(BAG, slots=[954, 858, 3385, 1711, 4540, 724])); pg.locator('#bnav [data-tab="hero"]').click(); pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click(); got = acts('Слабое лечебное зелье'); assert len(got) == 6 and all(t.startswith('Вместо «') for t in got), got
     tip.locator('[data-supply-slot="1"]').click(); settle(pg); assert saved()['slots'] == [954, 118, 3385, 1711, 4540, 724]; enter(hero(BAG, slots=[954, 858, 3385, 1711]))
     # the battle: the scroll starts and leaves the bag, the potion is drunk and leaves it too, the dungeon set stays
-    a = fight(); pg.locator('.tok .bfs .bf img').first.wait_for(timeout=20000); look = pg.evaluate("()=>[...document.querySelectorAll('.tok .bfs .bf')].filter(x=>!/^\\+/.test(x.textContent)).map(x=>[Math.round(x.firstElementChild.getBoundingClientRect().width),x.firstElementChild.className])"); pg.screenshot(path=str(OUT / 'fight.png'))
+    a = fight(); play_until(pg, pg.locator('.tok .bfs .bf img').first.is_visible); look = pg.evaluate("()=>[...document.querySelectorAll('.tok .bfs .bf')].filter(x=>!/^\\+/.test(x.textContent)).map(x=>[Math.round(x.firstElementChild.getBoundingClientRect().width),x.firstElementChild.className])"); pg.screenshot(path=str(OUT / 'fight.png'))
     assert len({w for w, _ in look}) == 1 and all('az-skill-icon' in c for _, c in look), ('the badges of effects are of one size', look)
     assert [x['id'] for x in a['buffs']] == [954, 1711] and [(x['id'], x['count']) for x in a['items']] == [(858, 2), (3385, 3)], a
-    pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].items['858']===1", arg=KEY, timeout=30000); s = saved()
+    play_for(pg, "(k)=>JSON.parse(localStorage.getItem(k)).chars[0].items['858']===1", KEY); s = saved()
     assert s['items']['954'] == 1 and s['items']['118'] == 4 and '1711' not in s['items'] and s['buffs'] == [{'id': 954, 'left': 9}, {'id': 1711, 'left': 9}], s
     # a running buff: the line in «Герой», the slot shows the battles left; the next battle counts one down and starts nothing new
-    enter(hero(BAG, slots=[954, 0, 3385], buffs=[{'id': 954, 'left': 4}]), hp=1); pg.locator('#bnav [data-tab="hero"]').click(); pg.wait_for_timeout(300)
+    enter(hero(BAG, slots=[954, 0, 3385], buffs=[{'id': 954, 'left': 4}]), hp=1); pg.locator('#bnav [data-tab="hero"]').click(); later(pg, 300)
     line = pg.locator('.az-con-buffs:visible'); assert '+5 к силе · ещё 4 боя' in line.inner_text(), line.inner_text(); pg.screenshot(path=str(OUT / 'hero.png'))
     party(); assert '4 боя' in slot(0).inner_text(); fight(); s = saved(); assert s['buffs'] == [{'id': 954, 'left': 3}] and s['items']['954'] == 2, s
     # the hero's death takes the buffs away
-    enter(hero(BAG, buffs=[{'id': 954, 'left': 4}]), hp='die'); fight(); pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].buffs.length===0", arg=KEY, timeout=60000)
+    enter(hero(BAG, buffs=[{'id': 954, 'left': 4}]), hp='die'); fight(); play_for(pg, "(k)=>JSON.parse(localStorage.getItem(k)).chars[0].buffs.length===0", KEY)
     # the dungeon: the same six slots in the lobby and in the battle
     enter(hero(BAG, level=24, zone='westfall', at='deadm', slots=[954, 858, 3385, 1711]), hp=1)
     pg.locator('#bnav [data-tab="map"]').click(); pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby'); assert lobby.locator('[data-con-slot]').count() == 6
-    lobby.locator('[data-con-slot="0"]').scroll_into_view_if_needed(); pg.wait_for_timeout(200); pg.screenshot(path=str(OUT / 'dungeon.png'))
+    lobby.locator('[data-con-slot="0"]').scroll_into_view_if_needed(); later(pg, 200); pg.screenshot(path=str(OUT / 'dungeon.png'))
     lobby.locator('[data-con-slot="0"]').click(); assert bag.is_visible(); bag.locator('.ui-close').click(); lobby.locator('[data-dm-start]').click()
-    pg.wait_for_function("()=>window.__arg&&window.__enc==='dm_mine'", timeout=60000); a = pg.evaluate('()=>window.__arg')
+    play_for(pg, "()=>window.__arg&&window.__enc==='dm_mine'"); a = pg.evaluate('()=>window.__arg')
     assert [x['id'] for x in a['buffs']] == [954, 1711] and [x['id'] for x in a['items']] == [858, 3385], a
     assert not errors, errors
     b.close()

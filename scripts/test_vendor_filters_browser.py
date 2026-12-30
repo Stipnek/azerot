@@ -7,7 +7,7 @@ slowed down four times. Screenshots in test-results/vendor-filters-browser/.
 import re
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from browser_test_page import light_preview, serve
+from browser_test_page import game_clock, later, light_preview, serve
 
 OUT = Path('test-results/vendor-filters-browser')
 KEY = 'azeroth-arms-hero-v1'
@@ -27,7 +27,7 @@ TIMED = """async (step) => { const start = performance.now();
 
 
 def enter(browser, viewport, **o):
-    pg = browser.new_context(viewport=viewport).new_page()
+    pg = game_clock(browser.new_context(viewport=viewport).new_page())
     pg.set_default_timeout(20000)
     pg.errors = []
     pg.on('pageerror', lambda e: pg.errors.append(str(e)))
@@ -86,7 +86,7 @@ def gear(browser, name, viewport):
     pg.screenshot(path=str(OUT / f'{name}-gear.png'))
     for size in ({'width': 320, 'height': 640}, {'width': 412, 'height': 915}, {'width': 915, 'height': 412}, {'width': 1366, 'height': 768}, viewport):
         pg.set_viewport_size(size)
-        pg.wait_for_timeout(400)  # the window takes its new scale; 50 ms was too short for a slow runner
+        later(pg, 400)  # the window takes its new scale; 50 ms was too short for a slow runner
         filters_fit(pg, size)
     first = pages(pg)
     assert first and all(r['level'] <= 19 and not r['red'] for r in first), 'only what the hero can wear'

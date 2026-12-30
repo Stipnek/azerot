@@ -2,7 +2,7 @@
 Moonkin Form; the cat opens translucent (Prowl) and strikes from behind like the rogue; leaving the form to heal shows the class icon again."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, play_for, play_until, serve
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=4' % srv.server_port
@@ -23,26 +23,26 @@ def fight(pg, h, mode, count):
     pg.goto(URL, wait_until='load', timeout=180000)
     pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);h.talentsV=2;h.specTalents={[h.specs.me]:{...Battle.specTalents.rules('druid',h.specs.me).line(h.level)}};localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': h})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
+    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); play_until(pg, pg.locator('#poly-go').is_visible)
     pg.locator('[data-pmode="%s"]' % mode).click()
     if count: pg.locator('[data-pcount="%d"]' % count).click()
-    pg.evaluate(WATCH); pg.locator('#poly-go').click(); pg.locator(ME).wait_for(timeout=20000)
+    pg.evaluate(WATCH); pg.locator('#poly-go').click(); play_until(pg, pg.locator(ME).is_visible)
 CASES = (('bear', 20, ['me', 'g1', 'g2'], 'Облик медведя', 'mana,rage'), ('direbear', 40, ['me', 'g2'], 'Облик лютого медведя', 'mana,rage'),
          ('cat', 20, ['me', 'g1', 'g2'], 'Облик кошки', 'mana,energy'), ('moonkin', 40, ['me', 'g1', 'g2'], 'Облик лунного совуха', 'mana'))
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, level, party, alt, bars in CASES:
-            c = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2); pg = c.new_page(); errors = []
+            c = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2); pg = game_clock(c.new_page()); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             struck = None
             fight(pg, hero({'direbear': 'bear', 'moonkin': 'balance'}.get(name, name), level, party), 'tank', 0)
-            pg.wait_for_timeout(500); pg.screenshot(path=str(out / (name + '-start.png')))
+            later(pg, 500); pg.screenshot(path=str(out / (name + '-start.png')))
             if name == 'cat':
-                pg.wait_for_function('()=>document.querySelector(".tok[data-behind]")', timeout=60000); pg.wait_for_timeout(150); pg.screenshot(path=str(out / 'cat-walk.png'))
-                pg.wait_for_function('()=>__struck>0', timeout=30000, polling=30); struck = pg.evaluate('()=>__at'); pg.screenshot(path=str(out / 'cat-strike.png'))
-                pg.wait_for_function('()=>!document.querySelector(".tok[data-behind]")', timeout=60000); pg.wait_for_timeout(600)
-            else: pg.wait_for_timeout(4000); pg.screenshot(path=str(out / (name + '-fight.png')))
+                play_for(pg, '()=>document.querySelector(".tok[data-behind]")'); later(pg, 150); pg.screenshot(path=str(out / 'cat-walk.png'))
+                play_for(pg, '()=>__struck>0'); struck = pg.evaluate('()=>__at'); pg.screenshot(path=str(out / 'cat-strike.png'))
+                play_for(pg, '()=>!document.querySelector(".tok[data-behind]")'); later(pg, 600)
+            else: later(pg, 4000); pg.screenshot(path=str(out / (name + '-fight.png')))
             r = pg.evaluate('()=>({df:__df,sl:__struck})'); df = r['df'][:struck]  # the cat: up to the strike — later in the fight she may leave the form to heal
             assert all(x['alt'] == alt for x in df), (name, {x['alt'] for x in df}); assert df[-1]['bars'] == bars, df[-1]
             if name == 'cat': assert df[5]['hid'] and not df[-1]['hid'] and any(x['foe'] for x in df) and r['sl'] > 0, 'Prowl, behind the enemy, slash'

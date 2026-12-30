@@ -3,7 +3,7 @@ The combined build, phone and desktop, isolated synthetic saves. Frames: test-re
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, play_for, play_until, serve
 
 
 srv = serve()
@@ -22,7 +22,7 @@ def hero(tav):
 with sync_playwright() as p:
     b = p.chromium.launch(); errors = []
     for name, w, h in (('phone', 390, 844), ('desktop', 1366, 768)):
-        c = b.new_context(viewport={'width': w, 'height': h}, reduced_motion='reduce'); pg = c.new_page(); pg.set_default_timeout(8000)
+        c = b.new_context(viewport={'width': w, 'height': h}, reduced_motion='reduce'); pg = game_clock(c.new_page()); pg.set_default_timeout(8000)
         pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
         tav = lambda: pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].tav", KEY)
         line = lambda: pg.locator('#tav-coll').inner_text().replace('\xa0', ' ')
@@ -38,7 +38,7 @@ with sync_playwright() as p:
         assert 'наверняка — за 50 призывов' in line(), line()
         pull = pg.locator('#tav-pull')
         pg.evaluate("Math.random=()=>0")  # the first line of the first rarity: the full hero, if he could come
-        pull.click(); pg.wait_for_function("!document.querySelector('#tav-pull').textContent.includes('Пропустить')")
+        pull.click(); play_for(pg, "!document.querySelector('#tav-pull').textContent.includes('Пропустить')")
         assert tav()['since'] == 1 and tav()['coll']['g2']['k'] == 5 and tav()['st'] == 9950, tav()
         assert 'наверняка — за 49 призывов' in line(), line()
         for i in range(48):
@@ -74,7 +74,7 @@ with sync_playwright() as p:
     table = json.loads(Path('scripts/data/classic-spell-sounds.json').read_text(encoding='utf-8'))['summon']
     page = Path('preview/combined.html').read_text(encoding='utf-8'); files = json.JSONDecoder().raw_decode(page, page.index('SPELL_SOUND = ') + 14)[0]['files']
     url = {files[str(f)]: e for e, v in table.items() for f in v}
-    c = b.new_context(viewport={'width': 390, 'height': 844}); pg = c.new_page(); pg.set_default_timeout(8000); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
+    c = b.new_context(viewport={'width': 390, 'height': 844}); pg = game_clock(c.new_page()); pg.set_default_timeout(8000); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
     pg.add_init_script("window.__asked=[];const F=window.fetch;window.fetch=function(u){if(String(u).endsWith('.ogg'))window.__asked.push(String(u));return F.apply(this,arguments)}")
 
     def heard(since, dice, sound=True, skip=False):
@@ -83,8 +83,8 @@ with sync_playwright() as p:
         pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav').wait_for(state='visible')
         pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').click(); pg.locator('#tavsheet').wait_for(state='visible')
         pg.evaluate("(x)=>{Math.random=()=>x;window.__asked=[]}", dice); pg.locator('#tav-pull').click()
-        if skip: pg.wait_for_timeout(200); pg.locator('#tav-pull').click()
-        pg.wait_for_function("()=>document.querySelector('#tv-stage.done')"); pg.wait_for_timeout(300)
+        if skip: later(pg, 200); pg.locator('#tav-pull').click()
+        play_for(pg, "()=>document.querySelector('#tv-stage.done')"); later(pg, 300)
         return int(pg.locator('#tv-stage').get_attribute('data-r')), [url[u] for u in pg.evaluate('()=>window.__asked') if u in url]
 
     def together(since):
@@ -93,9 +93,9 @@ with sync_playwright() as p:
         pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav').wait_for(state='visible')
         pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').click(); pg.locator('#tavsheet').wait_for(state='visible')
         pg.evaluate("()=>{Math.random=()=>0;window.__asked=[]}"); assert pg.evaluate("()=>{const e=i=>document.getElementById(i);e('tav-pull10').click();return [document.querySelectorAll('.tv-mini').length,document.querySelectorAll('.tv-mini.flip').length,e('tav-pull5').disabled]}") == [10, 0, True], 'face down at first'
-        pg.wait_for_function("()=>document.querySelectorAll('.tv-mini.done.flip').length===10"); pg.wait_for_timeout(300); got = {url[u] for u in pg.evaluate('()=>window.__asked') if u in url}
+        play_for(pg, "()=>document.querySelectorAll('.tv-mini.done.flip').length===10"); later(pg, 300); got = {url[u] for u in pg.evaluate('()=>window.__asked') if u in url}
         pg.evaluate("()=>{document.getElementById('tav-pull10').click();document.getElementById('tavclose').click()}")  # in one step: on a slow machine the cards open before a second click
-        assert 'Призвано героев: 10' in pg.locator('#gtoast').inner_text(); pg.locator('#tavsheet').wait_for(state='hidden')  # the window fades
+        assert 'Призвано героев: 10' in pg.locator('#gtoast').inner_text(); play_until(pg, pg.locator('#tavsheet').is_hidden)  # the window fades
         assert pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].tav.st", KEY) == 0; return got
 
     met = {}
