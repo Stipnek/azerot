@@ -34,8 +34,8 @@
 | Разбойник, Setup | приём серии и за отражённое заклинание |
 | Разбойник, Heightened Senses | защита и от дальних атак; обнаружение незаметности |
 | Разбойник, Vile Poisons | яд труднее рассеять (враги ядов не снимают) |
-| Чернокнижник, Improved Imp | Кровавый договор (у беса его нет) |
-| Чернокнижник, Improved Voidwalker | Жертвоприношение |
+| Чернокнижник, Improved Imp | Кровавый договор — сделано, см. ниже |
+| Чернокнижник, Improved Voidwalker | Жертвоприношение — сделано, см. ниже |
 | Чернокнижник, Amplify Curse | Проклятие изнеможения +20% |
 
 ## Исправлено (второй PR)
@@ -72,4 +72,32 @@
 
 В окне таланта под описанием строка «В Classic: …»: Improved Mana Burn (решение владельца), Improved Lay on Hands (перезарядка), Vindication, Improved Eyes of the Beast, Bestial Swiftness, Improved Subjugate Demon, Improved Imp, Improved Voidwalker, Amplify Curse, Vile Poisons, Heightened Senses.
 
-Кровавый договор беса и Жертвоприношение демона Бездны числа Classic имеют, они пойдут отдельным PR. Рассеивать яды враги не умеют, незаметных врагов в бою нет.
+Кровавый договор беса и Жертвоприношение демона Бездны сделаны (ниже). Рассеивать яды враги не умеют, незаметных врагов в бою нет.
+
+## Умения демонов (третий PR)
+
+Ранги — `src/generated/classic-pets.json` (`pbloodpact`, `psacrifice`): подсказки Wowhead и таблица эффектов клиента сошлись на каждом ранге. Маны и перезарядки у обоих нет.
+
+- Кровавый договор: выносливость всему отряду, пока бес жив (`bloodPact`, `script-05/229`). Improved Imp усиливает на 10/20/30%.
+- Жертвоприношение: демон Бездны гибнет, хозяину — щит на 30 с (`warlockGive`). Improved Voidwalker усиливает так же. Когда жертвовать — порог наш: у демона меньше 20% здоровья или у хозяина меньше 35%, и его бьют.
+
+Замер, 70 боёв на случай, до и после (мурлоки, спутник в своих вещах). Один против троих: 16 уровень — с бесом 56 → 76% побед, с демоном Бездны 39 → 49%; 20 уровень — 91 → 93% и 100 → 96%; 30 и 40 — 99–100% и до, и после. Отряд против семи — 100% везде. 300 проверочных боёв: изменились 35, все с чернокнижником, побед 204 и 204.
+
+## Паладин и жрец по другим сайтам (2026-12-30)
+
+`wago.tools` и Wowhead из этой среды не открываются, поэтому сверено поиском по нескольким сайтам: читались выдержки, а не сами страницы. Чисел, которые надо менять, не нашлось.
+
+| Что | Где подтвердилось |
+|---|---|
+| Improved Concentration Aura 5/10/15%, и против немоты | Wowhead Classic (20254, 20256), classicdb.ch, руководство Nostalrius |
+| Improved Lay on Hands: броня 15/30% на 2 мин, перезарядка −10/20 мин | warcraft.wiki.gg; второй ранг — Wowhead, classicdb.ch, vanillawowdb.com |
+| Защита паладина, все таланты | vanilla-wow-archive |
+| Воздаяние, все таланты; Vindication в Classic — сила и ловкость −5/10/15% | vanilla-wow-archive, LootGuard |
+| Свет паладина: Divine Strength, Spiritual Focus, Unyielding Faith, Lasting Judgement, Holy Power, Illumination, Improved Seal of Righteousness | LootGuard, Warcraft Tavern |
+| Свет жреца: Healing Focus, Holy Specialization, Spell Warding, Divine Fury, Inspiration, Improved Healing, Holy Reach, Spiritual Healing | LootGuard (1.15.9); Holy Reach и Spiritual Guidance — ещё и Wowhead |
+| Improved Power Word: Shield и Fortitude, Martyrdom, Wand Specialization | Wowhead Classic; щит — ещё и LootGuard |
+| Shadow Affinity 8/16/25% | warcraft.wiki.gg, vanilla-wow-archive |
+| Shadow Focus 2% за ранг | Warcraft Tavern, LootGuard, OctoWow |
+| Blessed Recovery 8/…/25% | первый ранг — LootGuard, третий — OctoWow; vanilla-wow-archive пишет 15%, это поздняя версия |
+
+Не подтверждено никем (стоят наши прежние числа): Unbreakable Will, Silent Resolve, Meditation, Improved Inner Fire, Mental Agility, Improved Mana Burn, Mental Strength, Force of Will, Improved Mind Blast, Improved Psychic Scream, Shadow Reach, Shadow Weaving; ранги 1–2 Healing Light. Расходятся: Pursuit of Justice (8% или 4% на втором ранге). Шанса срабатывания Vindication нет нигде: 20% остаётся нашим.

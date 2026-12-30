@@ -375,10 +375,10 @@
   const WARLOCK_DEMO = makeTalentRules({ key: 'warlock:demo',
     tree: [
       { id: 'imphealthstone', tier: 1, max: 2, ru: 'Улучшенный камень здоровья', en: 'Improved Healthstone', text: 'Камень здоровья восстанавливает на 10/20% больше.', note: 'Classic 18692…' },
-      { id: 'impimp', tier: 1, max: 3, ru: 'Улучшенный бес', en: 'Improved Imp', text: 'Огненная стрела и Огненный щит беса сильнее на 10/20/30%.', classic: 'усиливает ещё и Кровавый договор', note: 'Classic 18694… (Кровавого договора у беса нет).' },
+      { id: 'impimp', tier: 1, max: 3, ru: 'Улучшенный бес', en: 'Improved Imp', text: 'Огненная стрела, Огненный щит и Кровавый договор беса сильнее на 10/20/30%.', note: 'Classic 18694…' },
       { id: 'demonicembrace', tier: 1, max: 5, ru: 'Демоническое облачение', en: 'Demonic Embrace', text: 'Выносливость +3/6/9/12/15%, дух −1/2/3/4/5%.', note: 'Classic 18697…' },
       { id: 'imphealthfunnel', tier: 2, max: 2, ru: 'Улучшенный канал здоровья', en: 'Improved Health Funnel', text: 'Канал здоровья передаёт на 10/20% больше.', note: 'Classic 18703…' },
-      { id: 'impvoidwalker', tier: 2, max: 3, ru: 'Улучшенный демон Бездны', en: 'Improved Voidwalker', text: 'Мучение, Страдание и Поглощение теней демона Бездны сильнее на 10/20/30%.', classic: 'усиливает ещё и Жертвоприношение', note: 'Classic 18705…' },
+      { id: 'impvoidwalker', tier: 2, max: 3, ru: 'Улучшенный демон Бездны', en: 'Improved Voidwalker', text: 'Мучение, Страдание, Поглощение теней и Жертвоприношение демона Бездны сильнее на 10/20/30%.', note: 'Classic 18705…' },
       { id: 'felintellect', tier: 2, max: 5, ru: 'Интеллект скверны', en: 'Fel Intellect', text: 'Мана демона +3/6/9/12/15%.', note: 'Classic 18731…' },
       { id: 'impsuccubus', tier: 3, max: 3, ru: 'Улучшенный суккуб', en: 'Improved Succubus', text: 'Плеть боли суккуба сильнее на 10/20/30%, Соблазн дольше на 10/20/30%.', note: 'Classic 18754… (1.12: Улучшенный суккуб).' },
       { id: 'feldom', tier: 3, max: 1, ru: 'Господство Скверны', en: 'Fel Domination', active: 'feldom', text: 'Один призыв погибшего демона на 5,5 с быстрее и вдвое дешевле; раз за бой, в подземелье — за заход.', note: 'Открывает «Господство Скверны» (Classic 18708; перезарядка 15 мин — раз за бой, в подземелье — за заход).' },

@@ -75,7 +75,7 @@ ok('engine: the pet body is the Classic one at the owner level, no old multiplie
   assert.equal(p.maxHp, b.health); assert.equal(p.armorValue, b.armor); assert.equal(p.armor, 0); near(p.atk, b.perTurn, 'atk');
   assert.equal(p.crit, 0.05); assert.equal(p.dodgeBase, 0.05); assert.equal(p.pwType, 'focus'); assert.equal(p.pw, 100);
   const imp = battle('warlock', 'imp', 5).pets[0];
-  assert.equal(imp.maxHp, C.pet('imp', 5).health, 'no x0.33 of the training kit'); assert.deepEqual([...imp.skills], ['pfireball']);
+  assert.equal(imp.maxHp, C.pet('imp', 5).health, 'no x0.33 of the training kit'); assert.deepEqual([...imp.skills], ['pfireball', 'pbloodpact'], 'Blood Pact from 4');
   assert.deepEqual([...battle('warlock', 'felhunter', 31).pets[0].skills], [], 'Tainted Blood from 32, Spell Lock from 36');
   assert.deepEqual([...battle('warlock', 'felhunter', 36).pets[0].skills], ['ptainted', 'pspelllock']);
   assert.deepEqual(Object.fromEntries(Object.entries(B.PETS).map(([k, d]) => [k, d.level])), { imp: 1, voidwalker: 10, felhunter: 30, succubus: 20, turtle: 15, cat: 10, wolf: 10, owl: 10 }, 'pets from their class quests; a turtle from 15 (Oasis Snapjaw, the lowest tameable turtle)');

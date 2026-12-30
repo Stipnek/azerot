@@ -107,6 +107,6 @@ ok('Stealth at the start: an equal enemy notices 15% of rogues, cats and elves i
 });
 ok('What stays an adaptation says what it is in Classic', () => {
   let n = 0; for (const [cls, spec] of Object.keys(B.CLASSES).flatMap(c => Object.keys(B.CLASSES[c].specs).map(s => [c, s]))) { const R = B.specTalents.rules(cls, spec); if (R) for (const x of R.TREE) if (x.classic) { n++; assert.ok(!/[.]$/.test(x.classic), x.id); } }
-  assert.ok(n >= 11, String(n));
+  assert.ok(n >= 9, String(n));
 });
 console.log('Talent parts passed.');

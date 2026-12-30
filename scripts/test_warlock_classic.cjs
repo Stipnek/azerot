@@ -370,4 +370,26 @@ ok('Improved Drain Life taken: under blows Affliction drains life instead of Sha
   assert.ok(on.drainlife > on.shadowbolt, 'talent ' + JSON.stringify(on)); assert.ok(off.shadowbolt > 0 && !off.drainlife, 'no talent ' + JSON.stringify(off)); assert.ok(away.shadowbolt > 0 && !away.drainlife, 'not hit ' + JSON.stringify(away));
 });
 
+ok('Blood Pact: the stamina of the rank on the whole party while the imp lives, Improved Imp +10% a rank; one imp at a time counts', () => {
+  const sta = C.rankAmount(C.petSpellRank('pbloodpact', 30).sta, 30), gain = (h, n) => C.health(h.cls, 30, h.classic.stats.sta + n) - C.health(h.cls, 30, h.classic.stats.sta), party = (pet, o) => [warlock(30, Object.assign({ pet }, o)), { cls: 'warrior', spec: 'arms', level: 30, race: 'human' }];
+  const st = battle(party('imp')), bare = battle(party('succubus')), up = battle(party('imp', { spec: 'demo', talents: { impimp: 3 } }));
+  st.heroes.forEach((h, i) => { assert.equal(h.maxHp - bare.heroes[i].maxHp, Math.round(gain(bare.heroes[i], Math.round(sta)))); assert.equal(h.hp, h.maxHp, 'starts at full health'); assert.ok(h.effects.some(f => f.kind === 'bloodpact')); });
+  assert.equal(up.heroes[1].maxHp - bare.heroes[1].maxHp, Math.round(gain(bare.heroes[1], Math.round(sta * 1.3))));
+  const two = battle(party('imp').concat([warlock(30, { main: false, spec: 'demo', talents: { impimp: 3 } })])); assert.equal(two.heroes[1].maxHp, up.heroes[1].maxHp, 'the strongest one, not the sum');
+  const solo = battle([warlock(30, { pet: 'imp' })]), imp = solo.pets[0], h = solo.heroes[0];
+  for (let i = 0; i < 60 && imp.hp > 0; i++) { imp.hp = 1; h.hp = h.maxHp; solo.enemies.forEach(e => { e.hp = e.maxHp; e.effects = []; e.threat = { [imp.id]: 1e6 }; e.aggro = imp.id; }); B.step(solo); }
+  assert.equal(imp.hp, 0); assert.equal(h.maxHp, bare.heroes[0].maxHp, 'gone with the imp'); assert.ok(h.hp <= h.maxHp && !h.effects.some(f => f.kind === 'bloodpact'));
+  assert.equal(C.petSpellRank('pbloodpact', 3), null);
+});
+
+ok('Sacrifice of the voidwalker: a dying demon or a beaten warlock — a 30 s shield of the rank, the demon is dead; a healthy pair keeps the demon', () => {
+  const fight = (o) => { const st = battle([warlock(30, Object.assign({ pet: 'voidwalker' }, o))], 3), h = st.heroes[0], p = st.pets[0]; st.enemies.forEach(e => { e.threat = { [p.id]: 1e6 }; e.aggro = p.id; }); return { st, h, p }; };
+  const want = Math.round(C.rankAmount(C.petSpellRank('psacrifice', 30).absorb, 30)), shield = h => h.effects.find(f => f.kind === 'shield' && f.keepCast);
+  const a = fight(); B.petAct(a.st, a.p); assert.ok(a.p.hp > 0 && !shield(a.h));
+  const b = fight(); b.p.hp = Math.round(b.p.maxHp * 0.15); B.petAct(b.st, b.p); assert.equal(b.p.hp, 0); assert.equal(shield(b.h).amt, want); assert.equal(shield(b.h).sec, 30);
+  const c = fight({ spec: 'demo', talents: { demonicembrace: 5, impvoidwalker: 3 } }); c.h.hp = Math.round(c.h.maxHp * 0.3); c.st.enemies.forEach(e => { e.aggro = c.h.id; }); B.petAct(c.st, c.p); assert.equal(shield(c.h).amt, Math.round(C.rankAmount(C.petSpellRank('psacrifice', 30).absorb, 30) * 1.3));
+  let blows = 0; c.h.pushback = 0; for (let i = 0; i < 40 && blows < 3; i++) { const f = shield(c.h); if (!f) break; f.amt = 1e4; c.st.enemies.forEach(e => { e.hp = e.maxHp; e.threat = { [c.h.id]: 1e6 }; e.aggro = c.h.id; }); B.step(c.st); if (shield(c.h) && shield(c.h).amt < 1e4) { blows++; assert.equal(c.h.pushback | 0, 0, 'under the shield a blow does not delay the cast'); } } assert.ok(blows, 'the shield was struck');
+  const d = fight(); d.p.hp = 1; d.st.enemies.forEach(e => { e.aggro = null; }); B.petAct(d.st, d.p); assert.ok(d.p.hp > 0, 'nobody hits it: no need');
+});
+
 console.log('warlock Classic passed:', n);

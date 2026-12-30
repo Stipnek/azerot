@@ -340,7 +340,7 @@
     if (dealt > 0 && !opt.dot && !opt.refl) {
       if (src.side === 'hero' && tgt.side === 'enemy' && opt.auto && !opt.seal && type === 'phys') gainRage(src, dealt * RAGE_CFG.autoFactor / rageConversion(src.level), 'auto');
       if (src.side === 'enemy' && tgt.side === 'hero') gainRage(tgt, dealt * RAGE_CFG.takenFactor / rageConversion(tgt.level), 'taken');
-      if (src.side === 'enemy' && tgt.side === 'hero' && !tgt.pet && tgt.cls !== 'hunter' && (rangedHero(tgt) || tgt.cls === 'paladin') && !(st.pal && paladinKeepCast(st, tgt))) { tgt.pushback = (tgt.pushback | 0) + 1; tgt.struckAt = battleSec(st); } /* шаг 3б: сбитый каст; владелец 2026-12-10: сбивает любое прямое попадание, и магией тоже (DoT и отражение — нет) */
+      if (src.side === 'enemy' && tgt.side === 'hero' && !tgt.pet && tgt.cls !== 'hunter' && (rangedHero(tgt) || tgt.cls === 'paladin') && !(st.pal && paladinKeepCast(st, tgt)) && !tgt.effects.some(function (f) { return f.keepCast; })) { tgt.pushback = (tgt.pushback | 0) + 1; tgt.struckAt = battleSec(st); } /* шаг 3б: сбитый каст; владелец 2026-12-10: сбивает любое прямое попадание, и магией тоже (DoT и отражение — нет) */
       if (src.wtRageChance && opt.auto && tgt.side === 'enemy' && st.rnd() < src.wtRageChance) gainRage(src, 1, 'talent');
       foeStruck(st, src, tgt, type, opt); /* Морозный доспех врага Classic: Окоченение на атакующем (165) */
     }
@@ -414,7 +414,7 @@
 
   function kill(st, u) {
     u.hp = 0; u.effects = [];
-    if (u.pet) { const o = byId(st, u.owner); if (o && o.soulLink) warlockUnlink(o, u); } /* Связка души рвётся, когда демон погиб (229) */
+    if (u.pet) { const o = byId(st, u.owner); if (o && o.soulLink) warlockUnlink(o, u); bloodPact(st); } /* Связка души рвётся, Кровавый договор спадает, когда демон погиб (229) */
     emit(st, { t: 'death', id: u.id });
     log(st, u.name + (u.totem ? ' — тотем разбит' : ' погибает'), u.side === 'hero' ? 'bad' : 'good');
     totemsGone(st, u); /* тотемы гибнут с хозяином (165) */

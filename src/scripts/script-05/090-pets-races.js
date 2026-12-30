@@ -6,8 +6,8 @@
      мгновенное заклинание занимает 1,5 с общей перезарядки и не прерывает ударов, каст забирает свои секунды у ударов; перезарядка Classic
      в ходах — вверх (12 с = 2 хода). Тип: imp — заклинатель (Огненная стрела, ближнего боя нет: держится на расстоянии), остальные — ближний бой. */
   const PETS = {
-    imp: { name: 'Бес', icon: '👿', type: 'magic', skills: ['pfireball', 'pfireshield'], auto: { name: 'Огненная стрела', icon: '🔥' } },
-    voidwalker: { name: 'Демон Бездны', icon: '👹', type: 'phys', skills: ['ptorment', 'psuffering', 'pconsume'], auto: { name: AUTO_NAME.melee, icon: '🖐️' } },
+    imp: { name: 'Бес', icon: '👿', type: 'magic', skills: ['pfireball', 'pfireshield', 'pbloodpact'], auto: { name: 'Огненная стрела', icon: '🔥' } },
+    voidwalker: { name: 'Демон Бездны', icon: '👹', type: 'phys', skills: ['ptorment', 'psuffering', 'pconsume', 'psacrifice'], auto: { name: AUTO_NAME.melee, icon: '🖐️' } },
     felhunter: { name: 'Охотник Скверны', icon: '🐕', type: 'phys', skills: ['ptainted', 'pspelllock'], auto: { name: AUTO_NAME.melee, icon: '🦷' } },
     succubus: { name: 'Суккуб', icon: '😈', type: 'phys', skills: ['pseduction', 'plash'], auto: { name: AUTO_NAME.melee, icon: '〰️' } },
     /* Питомцы охотника (владелец 2026-12-17, PET-01): четыре семейства 1.12 с умениями своей линии навыков Classic (Рывок и Пикирование —
@@ -25,9 +25,11 @@
   Object.assign(SKILLS, {
     pfireball: { name: 'Огненная стрела', icon: '🔥', cd: petCd('pfireball'), text: 'Огонь: урон ранга Classic, каст 2 с, пока есть мана' },
     pfireshield: { name: 'Огненный щит', icon: '🛡️', cd: petCd('pfireshield'), text: 'На хозяине 3 мин: каждый удар ближнего боя по нему наносит ударившему урон огнём ранга (с 14 ур.)' },
+    pbloodpact: { name: 'Кровавый договор', soundLike: 'pfireshield', icon: '🩸', cd: petCd('pbloodpact'), text: 'Отряд: +выносливость ранга Classic, пока бес жив; без маны и хода (с 4 ур.)' },
     ptorment: { name: 'Мучение', icon: '😡', cd: petCd('ptorment'), text: 'Угроза ранга Classic по врагу, что бьёт не танка; без урона (с 10 ур.)' },
     psuffering: { name: 'Страдание', icon: '😖', cd: petCd('psuffering'), text: 'Угроза ранга Classic по всем врагам, что бьют не танка; без урона (с 24 ур.)' },
     pconsume: { name: 'Поглощение теней', icon: '🌑', cd: petCd('pconsume'), text: 'Канал 10 с: лечит себя на ранг Classic; в бою — когда меньше половины ХП (с 18 ур.)' },
+    psacrifice: { name: 'Жертвоприношение', soundLike: 'shadowward', icon: '🛡️', cd: petCd('psacrifice'), text: 'Демон гибнет, хозяину — щит ранга Classic на 30 с; под щитом урон не сбивает заклинания (с 16 ур.)' },
     pspelllock: { name: 'Запрет чар', icon: '🚫', cd: petCd('pspelllock'), text: 'Немота на 3 с (с 36 ур.)' },
     ptainted: { name: 'Порченая кровь', icon: '🩸', cd: petCd('ptainted'), text: 'На себя на 1 мин: ударивший вплотную теряет силу атаки ранга на 10 с, до 5 раз (с 32 ур.)' },
     pseduction: { name: 'Соблазн', icon: '💋', cd: petCd('pseduction'), text: 'Гуманоид не действует 15 с, урон снимает (с 26 ур.)' },
@@ -176,6 +178,7 @@
         settle(); return; /* бес не бьёт вплотную: держится на расстоянии и кастует (Classic) */
       }
       case 'voidwalker': {
+        const gift = rankOf('psacrifice'); if (gift && warlockGive(st, owner, p, gift)) return; /* демон отдан: щит хозяину (229) */
         /* Поглощение теней (владелец 2026-12-16, вариант 2): в Classic — только вне боя; у нас и в бою, когда здоровья меньше половины.
            Числа ранга Classic: канал 10 с, тик раз в 2 с, мана один раз в начале; канал идёт через ходы, урон его не сбивает. */
         const cs = rankOf('pconsume');
