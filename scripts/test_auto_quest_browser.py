@@ -1,7 +1,6 @@
 """Owner 2026-12-29: «авто гринд квеста… кнопку маленькую рядом с выполнить… выбираешь условия, при котором мы фармим этот квест, пока он не закончен».
 «Авто» beside «Выполнять» opens the conditions; then the hero fights again and again until the goals are done. Between fights he waits for health,
 walks to the merchant for food, runs back after death; a tap anywhere but «Пулл» ends it and says so (owner: «отменять автобой, если игрок нажимает куда угодно»).
-The same for a dungeon finished once: «Авто» in its lobby, run after run (owner 2026-12-29: «авто проход инста, когда 1 раз пройден»).
 Same day: the health and mana on top of the map are those of the battle while it goes. Built game (preview/index.html), synthetic saves, a test-only hook."""
 import os
 from pathlib import Path
@@ -9,7 +8,7 @@ from playwright.sync_api import sync_playwright
 from browser_test_page import page_dir, serve, settle
 
 KEY = 'azeroth-arms-hero-v1'
-PART = os.environ.get('AUTO_PART', '')  # phone, desktop, tap, food, death, dungeon: one part alone; all of them by default
+PART = os.environ.get('AUTO_PART', '')  # phone, desktop, food, death: one part alone; all of them by default
 OUT = Path('test-results/auto-quest'); OUT.mkdir(parents=True, exist_ok=True)
 html = Path('preview/index.html').read_text(encoding='utf-8')
 anchor = '  if (S.chars.length) showSelect(); else openCreate();'
@@ -18,7 +17,6 @@ hook = r'''
   window.__a = { ready: function () { return !!S.hero && !$('world').hidden; }, on: function () { return !!autoQuest; }, note: function () { return autoQuest && autoQuest.note; },
     open: function (k) { S.qsel = k; S.hub = null; S.qopen = true; renderMap(); }, mode: function (m) { window.__mode = m; },
     count: function (i) { return inventoryCount(S.hero.items, i); }, money: function () { return S.money; }, state: function (k) { return qState(k); }, prog: function (k) { return (S.hero.qprog || {})[k]; }, rules: function () { return S.autoRules; },
-    run: function () { return run ? [run.state, run.idx, run.rooms.length] : null; },
     hurt: function (v) { S.hero.vitals = cleanVitals({ at: Date.now(), who: { me: { hp: v, mana: 1 } } }); }, at: function () { return S.hero.at; }, spirit: function () { return !!S.hero.spirit; },
     fight: function () { const h = st && !st.over && st.heroes.find(function (x) { return x.pkey === 'me'; }); return h ? [Math.round(Math.max(0, hpOf(h))), Math.round(h.maxHp)] : null; }, pause: function (v) { paused = v; if (v) clearTimeout(timer); else schedule(); },
     meals: function () { const o = {}; Object.keys(S.hero.items).map(Number).map(mealItem).filter(Boolean).forEach(function (i) { o[i.restores] = (o[i.restores] || 0) + inventoryCount(S.hero.items, i.id); }); return o; }, foes: function () { return st ? st.enemies.length : 0; }, fights: 0 };
@@ -43,13 +41,13 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch()
 
-        def page(vp, h, at=url, **save):
+        def page(vp, h, **save):
             ctx = b.new_context(viewport=vp); pg = ctx.new_page(); pg.errors = []
             pg.on('pageerror', lambda e: pg.errors.append(str(e)))
             pg.route('https://**/*', lambda r: r.abort())
             pg.add_init_script('Math.random=()=>0.3;')  # no ambush on the road, the candles drop
             data = {'chars': [h], 'cur': h['id'], 'hardcoreTold': True, 'sound': False, 'compAll': False, **save}
-            pg.goto(at, wait_until='load', timeout=90000); pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d[0],JSON.stringify(d[1]))}', [KEY, data])
+            pg.goto(url, wait_until='load', timeout=90000); pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d[0],JSON.stringify(d[1]))}', [KEY, data])
             pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000)
             pg.wait_for_function('()=>window.__a.ready()', timeout=30000); return pg
 
@@ -113,28 +111,6 @@ try:
             pg = page(vp, hero()); pg.evaluate("()=>window.__a.mode('die')"); start(pg, *(off + ('hp',)))
             pg.wait_for_function('()=>!window.__a.on()', timeout=400000); assert pg.evaluate('()=>window.__a.fights') == fights, pg.evaluate('()=>window.__a.fights')
             assert 'Авто остановлено' in pg.locator('#autostat').inner_text(); assert not pg.errors, pg.errors; pg.context.close()
-
-        # A dungeon: no button before the first full run; then run after run with a pause on the map; a tap ends it, the death of the party too.
-        if PART in ('', 'dungeon'):
-            deep = dict(level=24, xpCurve=2, hxp={'me': 400000}, zone='westfall', at='sentinel', intro={'elwynn': 1, 'westfall': 1}, q={'tutorial_team': 3}, qprog={})
-            def lobby(pg): pg.locator('#dm-map-entry').click(); box = settle(pg).locator('#dm-lobby[open]'); box.wait_for(); return box
-            fast = url.replace('testspeed=8', 'testspeed=256')
-            pg = page({'width': 390, 'height': 844}, hero(**deep), at=fast); box = lobby(pg)
-            assert box.locator('[data-dm-start]').count() == 1 and box.locator('[data-dm-auto]').count() == 0, 'not finished yet'
-            pg.keyboard.press('Escape'); pg.evaluate("()=>localStorage.setItem('azeroth-ab-cleared-v1','{\"deadmines\":true}')"); box = lobby(pg)
-            size = box.locator('[data-dm-auto]').bounding_box(); go = box.locator('[data-dm-start]').bounding_box(); assert size['height'] >= 44 and size['width'] < go['width'] and size['x'] + size['width'] <= go['x'] and go['x'] + go['width'] <= 390, (size, go)
-            pg.screenshot(path=str(OUT / 'dungeon-lobby.png')); box.locator('[data-dm-auto]').click(); settle(pg)
-            assert pg.locator('[data-auto-rule]').evaluate_all('l=>l.map(x=>x.dataset.autoRule)') == ['hp', 'buy']; pg.screenshot(path=str(OUT / 'dungeon-rules.png'))
-            pg.locator('#autogo').click(); pg.wait_for_function("()=>{const r=window.__a.run();return r&&r[0]==='cleared'}", timeout=150000)
-            pg.wait_for_function("()=>/следующий забег/.test((document.getElementById('autostat')||{}).textContent||'')", timeout=5000); pg.screenshot(path=str(OUT / 'dungeon-cleared.png'))
-            pg.wait_for_function("()=>{const r=window.__a.run();return r&&r[0]==='between'}", timeout=90000); assert pg.evaluate('()=>window.__a.on()'), 'the second run goes by itself'
-            pg.locator('#runvitals').click(timeout=20000); assert not pg.evaluate('()=>window.__a.on()'), 'a tap ends it'; pg.wait_for_timeout(5000)
-            assert pg.evaluate('()=>window.__a.run()')[0] == 'between' and pg.locator('#rauto').inner_text() == 'Авто', 'the run stays where it is'
-            assert not pg.errors, pg.errors; pg.context.close()
-            pg = page({'width': 390, 'height': 844}, hero(**deep), at=fast); pg.evaluate("()=>{localStorage.setItem('azeroth-ab-cleared-v1','{\"deadmines\":true}');window.__a.mode('die')}")
-            lobby(pg).locator('[data-dm-auto]').click(); pg.locator('#autogo').click(); pg.wait_for_function('()=>window.__a.fights>0', timeout=60000)
-            pg.wait_for_function('()=>!window.__a.on()', timeout=60000); assert pg.evaluate('()=>window.__a.run()')[0] == 'wipe' and pg.evaluate('()=>window.__a.fights') == 1
-            assert not pg.errors, pg.errors; pg.context.close(); print('dungeon')
         b.close()
 finally:
     server.shutdown()

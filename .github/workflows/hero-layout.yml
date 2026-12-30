@@ -32,7 +32,7 @@ jobs:
           - part: 6
             tests: test_live_battle_browser test_hero_layout test_loot_wear_browser test_consumable_slots_browser test_hero_stats_browser test_battle_summary_browser test_skill_sounds_play_browser test_skill_bar_unusable_browser test_battle_smooth_browser
           - part: 7
-            tests: test_auto_quest_browser test_skill_icons_browser test_recovery_browser test_mail_browser test_rest_browser test_outside_skills_browser test_talent_activate_browser test_spell_fx_soft_browser
+            tests: test_auto_quest_browser test_dungeon_auto_browser test_skill_icons_browser test_recovery_browser test_mail_browser test_rest_browser test_outside_skills_browser test_talent_activate_browser test_spell_fx_soft_browser
           - part: 8
             tests: test_town_services_browser test_rare_enemies_browser test_summon_browser test_rogue_travel_browser test_spec_switch_browser test_battle_numbers_browser test_world_loot_browser test_fight_charges_browser test_quest_group_foes_browser test_ultimates_browser
           - part: 9

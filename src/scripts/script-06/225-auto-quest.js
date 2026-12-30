@@ -1,14 +1,11 @@
   /* «Авто» у одиночного или группового задания с врагами (владелец 2026-12-29: «выбираешь условия, при которых мы фармим этот квест, пока он не закончен»):
      бой за боем, пока цели не выполнены. Между боями герой делает то же, что сделал бы игрок, и теми же дорогами и окнами игры: ждёт здоровье и ману,
      идёт за едой и водой, после гибели бежит к телу. Условия — S.autoRules (список — AUTO_RULES, 060), одни на устройство. Само авто живёт до перезагрузки: autoQuest = { k, hero, note, ... }.
-     Подземелье, пройденное хоть раз (владелец 2026-12-29: «авто проход инста, когда 1 раз пройден»), — так же, забег за забегом: комнаты ведёт авто похода (220),
-     между забегами — здоровье, мана, еда и вода; гибель отряда — остановка.
      Любое касание экрана, кроме «Пулла», его выключает (autoTap), как и своя дорога и «Выйти» из боя. */
-  const AUTO_LOOK = 3, AUTO_DEATHS = 3, AUTO_PACKS = 4, AUTO_QUEST_ONLY = ['rise', 'turn']; /* секунд на добычу; гибелей подряд до остановки; пачек по 5 за раз */
+  const AUTO_LOOK = 3, AUTO_DEATHS = 3, AUTO_PACKS = 4; /* секунд на добычу; гибелей подряд до остановки; пачек по 5 за раз */
   let autoQuest = null;
   function cleanAutoRules(r) { const out = {}; AUTO_RULES.forEach(function (x) { out[x[0]] = r && typeof r[x[0]] === 'boolean' ? r[x[0]] : x[2]; }); return out; }
   function autoFits(k) {
-    if (isDungeon(k)) return !!(S.hero && B.DUNGEONS[k.slice(8)] && wasCleared(k.slice(8)));
     const q = QUESTS[qIdx(k)];
     return !!(S.hero && q && q.goals && q.goals.length && !q.dungeon && !q.tutorial && !ESCORT[k] && !QUEST_ACTIONS[q.action] && qState(k) === 1 && !questKillsDone(q));
   }
@@ -23,16 +20,16 @@
   function autoTravel() { if (autoQuest && !autoQuest.own) autoOff('Авто остановлено'); }
   function autoTail() { return autoQuest ? '<p class="hint" id="autostat" role="status">Авто</p>' : ''; }
   function autoSheet(k) {
-    S.autoRules = cleanAutoRules(S.autoRules); const dungeon = isDungeon(k), mana = partyHeroes(dungeon ? S.party : battleParty()).some(function (h) { return h.maxMana; });
-    $('autobody').innerHTML = '<h3 class="ui-title">Авто: ' + esc(encOf(k).name) + '</h3>' + AUTO_RULES.filter(function (r) { return (r[0] !== 'mana' || mana) && !(dungeon && AUTO_QUEST_ONLY.indexOf(r[0]) !== -1); }).map(function (r) {
+    S.autoRules = cleanAutoRules(S.autoRules); const mana = partyHeroes(battleParty()).some(function (h) { return h.maxMana; });
+    $('autobody').innerHTML = '<h3 class="ui-title">Авто: ' + esc(encOf(k).name) + '</h3>' + AUTO_RULES.filter(function (r) { return r[0] !== 'mana' || mana; }).map(function (r) {
       return '<label class="chk"><input type="checkbox" data-auto-rule="' + r[0] + '"' + (S.autoRules[r[0]] ? ' checked' : '') + '> ' + r[1] + '</label>';
-    }).join('') + '<p class="hint">' + (dungeon ? 'Забег за забегом, пока не остановите. Гибель отряда — остановка.' : 'Бой за боем, пока цели не выполнены. ' + AUTO_DEATHS + ' гибели подряд — остановка.') + '</p><div class="row"><button class="go" id="autogo" data-k="' + esc(k) + '">Начать</button></div>';
+    }).join('') + '<p class="hint">Бой за боем, пока цели не выполнены. ' + AUTO_DEATHS + ' гибели подряд — остановка.</p><div class="row"><button class="go" id="autogo" data-k="' + esc(k) + '">Начать</button></div>';
     $('autosheet').hidden = false; $('autogo').focus({ preventScroll: true });
   }
   function autoClose() { $('autosheet').hidden = true; }
   function autoStart(k) {
     autoClose(); if (!autoFits(k) || !elwynnGatherFree() || S.trip || S.hero.spirit) return;
-    autoQuest = { k: k, hero: S.hero.id, note: '', look: 0, deaths: 0 }; if (isDungeon(k)) S.enc = k; S.qopen = false; S.hub = null; renderMap(); autoTick();
+    autoQuest = { k: k, hero: S.hero.id, note: '', look: 0, deaths: 0 }; S.qopen = false; S.hub = null; renderMap(); autoTick();
   }
   function autoNote(text) {
     autoQuest.note = text; const stat = $('autostat');
@@ -73,9 +70,8 @@
     const a = autoQuest; if (!a) return;
     if (!S.hero || S.hero.id !== a.hero || $('world').hidden && $('battle').hidden) { autoOff(); return; }
     const k = a.k, over = !!(st && st.over && !$('result').hidden);
-    if (st && !over || run && (run.state === 'room' || run.state === 'between') || tavBusy) { a.look = 0; return; }
+    if (st && !over || run || tavBusy) { a.look = 0; return; }
     if (autoBlocked()) return;
-    if (run) { autoRunOver(); return; }
     if (over) {
       if (st.test) { autoOff(); return; }
       if (a.st !== st) { a.st = st; a.look = 0; a.deaths = st.result === 'win' ? 0 : a.deaths + 1; }
@@ -86,19 +82,13 @@
       if (++a.look <= AUTO_LOOK) return;
       if (S.amb || !questNextFight() || S.autoRules.buy && autoNeeds().length) { autoDo(toPrep); return; }
     } else if (S.walk || S.trip || S.amb || S.hearth || S.escort || S.gatherBusy || S.hero.spirit) { autoNote(''); return; }
-    if (!isDungeon(k) && (qState(k) !== 1 || questKillsDone(QUESTS[qIdx(k)]))) { autoDone(k); return; }
+    if (qState(k) !== 1 || questKillsDone(QUESTS[qIdx(k)])) { autoDone(k); return; }
     if (S.autoRules.buy && autoNeeds().length) {
       if (townHere('Торговец')) autoBuy(); else { autoDo(function () { mapOnly(); travel(townNear('Торговец'), function () { if (autoQuest) autoBuy(); }, 'торговец'); }); return; }
     }
     const wait = autoWait(); if (wait) { autoNote(wait); return; }
-    if (isDungeon(k)) { autoNote('Авто: следующий забег'); autoDo(function () { if (!enterDungeon(k.slice(8))) autoOff('Авто остановлено'); }); return; }
     autoNote('Авто: следующий бой'); S.qsel = k; S.enc = k; S.hub = null; S.rare = null;
     if (over) startBattle(); else autoDo(function () { goDo(k); });
-  }
-  /* Забег кончился: пройден — на карту, готовиться к следующему; отряд погиб или вышел — конец. */
-  function autoRunOver() {
-    if (run.state !== 'cleared') { autoOff('Авто остановлено' + (run.state === 'wipe' ? ': отряд погиб' : '')); return; }
-    autoNote('Авто: следующий забег'); if (++autoQuest.look > AUTO_LOOK) { autoQuest.look = 0; autoDo(toPrep); }
   }
   /* Цели выполнены: сдать, если так выбрано, или сказать, что осталось. */
   function autoDone(k) {
