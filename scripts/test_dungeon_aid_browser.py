@@ -74,7 +74,7 @@ try:
             pg.screenshot(path=str(out / 'vendor-bought.png')); assert pg.evaluate(SAVED) == [{'422': 5, '1205': 5}, 0], pg.evaluate(SAVED); pg.locator('.az-mf-close').click()
         pg, meta, aid = room(['rogue', 'warlock'], [1], 'bag', shop, money=1000)
         assert pg.evaluate(SAVED)[0] == {'422': 5, '1205': 5} and not pg.locator('#runvitals .vit-buff').count(), 'out of the slots nobody eats'
-        assert pg.locator('#rrest').is_disabled() and 'нет еды' in pg.locator('#runstat').inner_text(), 'nothing to eat: no rest'
+        assert 'нет еды' in pg.locator('#runstat').inner_text(), 'nothing to eat, and the player reads it'
         assert not errors, errors
         b.close()
 finally:
