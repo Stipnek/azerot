@@ -45,6 +45,7 @@ with sync_playwright() as p:
             slot(k).click(); assert saved()['party'] == five and not pg.locator('dialog[open]').count(), 'a tap only looks'
             assert slot(k).evaluate("(e)=>e.classList.contains('sel')&&document.activeElement===e") and pg.locator('#pt-card [data-replace="%s"]' % k).is_visible()
         shot('card'); assert cross('me').count() == 0
+        if name == 'phone': assert 5 <= pg.evaluate("()=>document.querySelector('#pt-card').getBoundingClientRect().top-document.querySelector('#slots').getBoundingClientRect().bottom") <= 8, 'a small gap between the party and the card'
         for vw, vh in ((320, 568), (w, h)):
             pg.set_viewport_size({'width': vw, 'height': vh}); pg.wait_for_timeout(200)
             fit = pg.evaluate("""()=>[...document.querySelectorAll('.slot-cell')].map(c=>{const r=e=>e.getBoundingClientRect(),b=r(c),x=c.querySelector('[data-leave]'),q=x&&r(x),p=r(c.querySelector('.si'));

@@ -10,6 +10,7 @@ body.navon #prep .pt>*{flex:0 0 auto!important;min-width:0!important;max-width:1
 #prep .slot .si .az-badge{--az-size:28px}
 #prep .slot .sn,#prep .slot .sl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 #prep .pt-card{grid-template-columns:78px minmax(0,1fr)!important}
+#prep .slots+.pt-card{margin-top:6px}
 #prep .pt-model{height:100px!important;overflow:hidden!important}#prep .pt-model>.az-badge{--az-size:52px}
 #prep .pt-flt{display:flex!important;flex-wrap:wrap!important;}
 body.navon #prep #roster{flex-flow:row nowrap!important;align-items:stretch!important;gap:9px!important;overscroll-behavior-x:contain;scroll-snap-type:x proximity;box-sizing:border-box!important;-webkit-overflow-scrolling:touch}
