@@ -227,6 +227,7 @@
         const r = has('swiftmend') && R('swiftmend'), eat = r && ['rejuv', 'regrowth'].map(function (s) { const f = myHot(x, s); return f && { f: f, amt: f.perSec * r[s] }; }).filter(Boolean).sort(function (a, b) { return b.amt - a.amt; })[0];
         if (eat && sk('swiftmend')) { go('swiftmend'); x.effects = x.effects.filter(function (f) { return f !== eat.f; }); healOut('swiftmend', x, eat.amt, { exact: true }); return; }
         if (sk('natswift') && sk('htouch') && !druidEff(h, 'natswift')) { go('natswift'); buff(h, 'natswift', { kind: 'natswift', turns: 999, permanent: true, desc: 'следующее заклинание природы — мгновенно' }); cast('htouch', x); return; }
+        if (tank && pct(x) < HEAL.first && !myHot(x, 'regrowth') && sk('regrowth')) { cast('regrowth', x); return; } /* быстрее Целительного прикосновения и лечит дальше само */
         if (bestHeal(x, true, wound)) return;
       }
       /* Спокойствие: трое и больше в беде — канал 10 с, 5 тиков на отряд; угроза −50/100% (Улучшенное спокойствие). */
