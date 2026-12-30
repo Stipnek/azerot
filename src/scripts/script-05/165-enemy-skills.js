@@ -390,7 +390,8 @@
   /* Удар умения в ближнем бою или заклинание без урона: промах, уклонение и парирование героя (Classic: DefenseType заклинания). */
   function foeAvoided(st, e, t, sp) {
     const type = sp.school === 'phys' ? 'phys' : 'magic';
-    let r = st.rnd() < missChance(e, t, type, {}) ? 'miss' : null;
+    let r = st.rnd() < missChance(e, t, type, {}) + (type === 'phys' && !sp.melee ? t.spellMiss || 0 : 0) /* выстрелы: Обострённые чувства */ ? 'miss' : null;
+    if (r && type === 'magic') rogueAvoided(st, t, 'resist');
     if (!r && sp.melee && t.side === 'hero') { if (canDodge(t) && st.rnd() < (t.dodgeBase || 0)) r = 'dodge'; else if (canParry(t) && st.rnd() < (t.parryBase || 0)) r = 'parry'; }
     if (r) emit(st, { t: 'dmg', src: e.id, tgt: t.id, amt: 0, absorbed: 0, crit: false, dot: false, miss: r === 'miss', dodge: r === 'dodge', parry: r === 'parry', fx: sp.nameRu || sp.name });
     return !!r;
@@ -399,7 +400,7 @@
      не подействует. Вид — механика заклинания Classic; сон, овца, изгнание и паралич Парализующего удара — другие механики. */
   function controlKind(x) { return x.type !== 'stun' ? x.type : x.group === 'fear' ? 'fear' : x.group === 'control' || !x.group && !x.breakOnDamage ? 'stun' : ''; }
   function controlShrugged(st, t, x, name) {
-    const p = t.shrug && t.shrug[controlKind(x)]; if (!p || st.rnd() >= p) return false;
+    const kind = ['stun', 'fear', 'root', 'charm'].indexOf(x.type) !== -1 && (controlKind(x) || 'stun'), p = (t.shrug && t.shrug[controlKind(x)] || 0) + (x.type === 'silence' ? paladinSilenceWard(st, t) : 0); if (!unshaken(t, kind) && (!p || st.rnd() >= p)) return false;
     emit(st, { t: 'immune', tgt: t.id, name: name }); log(st, t.name + ' сопротивляется: «' + name + '»', 'good'); return true;
   }
   /* Эффекты заклинания на цели (spell — id: его аура на цели). */

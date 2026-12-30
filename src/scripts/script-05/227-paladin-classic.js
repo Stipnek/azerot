@@ -268,8 +268,8 @@
         const T = src.wt || {};
         const vg = src.effects.find(function (f) { return f.kind === 'pveng'; }); if (vg && (type !== 'magic' || school === 'holy')) m *= 1 + vg.amt;
         if (opt.auto && type !== 'magic') {
-          if (T.onehand) m *= 1 + 0.02 * T.onehand;
-          if (T.twohand) m *= 1 + 0.02 * T.twohand;
+          if (T.onehand && !holdsTwoHand(src)) m *= 1 + 0.02 * T.onehand;
+          if (T.twohand && holdsTwoHand(src)) m *= 1 + 0.02 * T.twohand;
         }
       }
     }
@@ -329,7 +329,7 @@
         const ppm = function (n) { return n * (opt.secs === undefined ? TURN_SEC : opt.secs) / 60; }; /* срабатываний за секунды удара */
         if (sl) {
           if (sl.seal === 'crusader') damage(st, src, tgt, 1 + 0.03 * (T.impsor || 0), { flat: paladinSorDmg(src, opt), sealHits: 0.1 * paladinSwings(src, opt), type: 'magic', school: 'holy', seal: true, noCrit: true, fx: SKILLS.crusader.name });
-          else if (sl.seal === 'seal' && st.rnd() < ppm(PALADIN_CLASSIC.socPpm)) damage(st, src, tgt, classicRankOf(src, 'seal').pct / 100 * (1 + 0.02 * (T.twohand || 0)), { flat: classicHit(st, src, { real: true }, tgt), type: 'magic', school: 'holy', seal: true, fx: SKILLS.seal.name });
+          else if (sl.seal === 'seal' && st.rnd() < ppm(PALADIN_CLASSIC.socPpm)) damage(st, src, tgt, classicRankOf(src, 'seal').pct / 100 * (1 + 0.02 * (holdsTwoHand(src) && T.twohand || 0)), { flat: classicHit(st, src, { real: true }, tgt), type: 'magic', school: 'holy', seal: true, fx: SKILLS.seal.name });
           else if (sl.seal === 'sealjustice' && !tgt.boss && st.rnd() < ppm(PALADIN_CLASSIC.sojPpm)) { addEffect(tgt, { kind: 'stun', sec: stunSecs(tgt, PALADIN_CLASSIC.secs.sealjustice, 'trigger'), src: src.id, name: SKILLS.sealjustice.name, icon: SKILLS.sealjustice.icon }); emit(st, { t: 'debuff', tgt: tgt.id }); }
           else if (sl.seal === 'seallight') heal(st, src, src, classicRankOf(src, 'seallight').heal * Math.min(paladinSwings(src, opt), ppm(PALADIN_CLASSIC.solPpm)), { noCrit: true, exact: true, fx: SKILLS.seallight.name });
           else if (sl.seal === 'sealwisdom' && src.maxMana) src.mana = Math.min(src.maxMana, src.mana + classicRankOf(src, 'sealwisdom').gain * Math.min(paladinSwings(src, opt), ppm(PALADIN_CLASSIC.solPpm)) * (src.manaUnit || 1));
@@ -348,6 +348,8 @@
     if (T.redoubt) addEffect(h, { kind: 'redoubt', amt: 0.06 * T.redoubt, charges: 5, sec: PALADIN_CLASSIC.secs.redoubt, src: h.id, name: 'Непоколебимость', icon: '🛡️' });
   }
   /* Концентрация: аура сосредоточенности бережёт каст от сбития. */
+  /* Улучшенная аура сосредоточенности (20254…): союзники под аурой ещё и противятся немоте — 5% за ранг. */
+  function paladinSilenceWard(st, u) { const a = auraOn(u, 'concaura'), p = a && byId(st, a.src); return p ? 0.05 * specTalentRank(p, 'impconc') : 0; }
   function paladinKeepCast(st, tgt) { const a = auraOn(tgt, 'concaura'); return !!a && st.rnd() < a.amt; }
 
   /* Один ИИ на всех паладинов: Свет (лекарь), Защита (танк), Воздаяние и учебный набор до 10 (боец, лечит себя и подлечивает отряд). */

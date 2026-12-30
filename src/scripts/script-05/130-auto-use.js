@@ -53,7 +53,7 @@
      scripts/build_classic_data.py, подсказки Wowhead Classic) — для часов хода они то же, что ранг заклинания с маной. */
   const CLASSIC_COOLDOWNS = __AZEROT_DATA_CLASSIC_COOLDOWNS__;
   function classicRankOf(h, skill) { skill = (SKILLS[skill] || {}).rankOf || skill; /* ульта — ранг своего заклинания (237) */ const d = CLASSIC_SPELLS[skill]; return d ? CLASSIC.spellRank(d.ranks, h.level || 1) : CLASSIC_COOLDOWNS[skill] || null; }
-  function castSeconds(h, skill) { const r = classicRankOf(h, skill); return r ? (skill === 'revivepet' ? -3 * ((h.wt && h.wt.imprevive) || 0) : 0) + druidCast(h, skill, mageCast(h, skill, warlockCast(h, skill, r.cast || 0), r), r) * (r.channel ? 1 : 1 + castSlow(h)) : (SKILLS[skill].cast || 0) * (1 + castSlow(h)); } /* SKILLS.cast — каст ульты (237) */ /* таланты и Транс Тьмы чернокнижника (229), таланты и Присутствие разума мага (226), таланты друида (223) */
+  function castSeconds(h, skill) { const r = classicRankOf(h, skill); return r ? (skill === 'revivepet' ? -3 * ((h.wt && h.wt.imprevive) || 0) : skill === 'slam' ? -0.1 * ((h.wt && h.wt.impslam) || 0) : 0) + priestCast(h, skill, druidCast(h, skill, mageCast(h, skill, warlockCast(h, skill, r.cast || 0), r), r)) * (r.channel ? 1 : 1 + castSlow(h)) : (SKILLS[skill].cast || 0) * (1 + castSlow(h)); } /* SKILLS.cast — каст ульты (237) */ /* таланты и Транс Тьмы чернокнижника (229), таланты и Присутствие разума мага (226), таланты друида (223) */
   /* Каст дольше от проклятий врагов Classic (Проклятие ока: +20%, SPELL_AURA_MOD_CASTING_SPEED; канал не меняется). */
   function castSlow(h) { return (h.effects || []).reduce(function (a, x) { return x.kind === 'castslow' ? a + x.amt : a; }, 0); }
   function actionSeconds(h, skill) {

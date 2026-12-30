@@ -19,7 +19,6 @@
     refunds: ['sinister', 'backstab', 'gouge', 'kick', 'garrote', 'ambush', 'cheapshot', 'ghostlystrike', 'hemorrhage', 'sap', 'feint'],
     combo: ['sinister', 'backstab', 'gouge', 'garrote', 'ambush', 'cheapshot', 'ghostlystrike', 'hemorrhage'],
     onceLong: ['evasion', 'sprint', 'vanish', 'blind', 'adrenaline', 'preparation'],
-    spotted: { base: 0.15, perLevel: 0.03, min: 0.05, max: 0.35 },
     coldBlood: ['sinister', 'backstab', 'ambush', 'eviscerate'], /* 14177: «next Sinister Strike, Backstab, Ambush, or Eviscerate» */
     remorse: ['sinister', 'backstab', 'ambush', 'ghostlystrike'], remorseSecs: 20,
     lethality: ['sinister', 'gouge', 'backstab', 'ghostlystrike', 'hemorrhage'],
@@ -110,19 +109,6 @@
       ids.forEach(function (id) { h.effects.push({ kind: 'coat', turns: 999, permanent: true, src: h.id, name: SKILLS[id].name, icon: SKILLS[id].icon, desc: roguePoisonText(h, id) + (h.coat.main === id && h.coat.off === id ? ' (обе руки)' : h.coat.main === id ? ' (основная рука)' : ' (вторая рука)') }); });
     });
   }
-  /* Враг замечает разбойника в начале боя — «Адаптации Classic» (владелец 2026-12-30): шанс зависит от разницы уровней, Мастер маскировки
-     (13958…) убирает его по пятой части за ранг. Замеченный начинает бой без приёмов из незаметности. */
-  function rogueSpotted(st) {
-    if (st.test) return;
-    const C = ROGUE_CLASSIC.spotted, top = alive(st.enemies).reduce(function (a, e) { return Math.max(a, unitLevel(e)); }, 0);
-    st.heroes.forEach(function (h) {
-      if (!isRogue(h) || h.hp <= 0 || !heroHidden(h)) return;
-      const p = Math.min(C.max, Math.max(C.min, C.base + C.perLevel * (top - h.level))) * (1 - 0.2 * rogueT(h, 'deception'));
-      if (p < 1e-9 || st.rnd() >= p) return;
-      h.effects = h.effects.filter(function (f) { return f.kind !== 'hidden'; });
-      emit(st, { t: 'eskill', src: h.id, id: 'spotted', name: 'Замечен', icon: '👁️' }); log(st, h.name + ': враг заметил его в незаметности', 'bad');
-    });
-  }
   /* Спринт (2983…, 5 мин): догнать убегающего врага или вырваться из корней и замедления — Улучшенный спринт (13743, 13875), 50/100%.
      Корни не дают разбойнику хода, поэтому вырывается он до хода (rogueBreakFree: step, 170). */
   function rogueSnared(f) { return (f.kind === 'root' || f.kind === 'slow') && String(f.src || '').charAt(0) !== 'h'; }
@@ -200,11 +186,11 @@
   }
   /* Враг погиб от руки разбойника — Беспощадные атаки (14144…). */
   function rogueKilled(h) { if (rogueT(h, 'remorseless')) addEffect(h, { kind: 'remorse', amt: 0.20 * rogueT(h, 'remorseless'), sec: ROGUE_CLASSIC.remorseSecs, src: h.id, name: 'Беспощадные атаки', icon: SKILLS.sinister.icon }); }
-  /* Разбойник уклонился или парировал (damage, 120): Выучка — приём серии на свою цель, Ответный удар — окно 5 с после парирования. */
+  /* Разбойник уклонился, парировал или устоял против заклинания (damage, 120; foeAvoided, 165): Выучка — приём серии на свою цель, Ответный удар — окно 5 с после парирования. */
   function rogueAvoided(st, h, how) {
     if (!isRogue(h)) return;
     if (how === 'parry' && h.skills.indexOf('riposte') !== -1) h.riposteAt = ROGUE_CLASSIC.riposteSecs;
-    const t = how === 'dodge' && rogueT(h, 'setup') ? comboTarget(st, h) : null;
+    const t = how !== 'parry' && rogueT(h, 'setup') ? comboTarget(st, h) : null;
     if (t && st.rnd() < 0.15 * rogueT(h, 'setup')) comboAdd(h, t, 1);
   }
   /* Ошеломление (6770…): гуманоид не в бою (целый, не цель отряда, без ДоТов — Х26), не босс; врагов 2–3, одно за раз. */

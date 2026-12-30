@@ -196,6 +196,7 @@
         emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, dodge: true }); log(st, tgt.name + ' уклоняется от удара', '');
         if (src.skills && src.skills.indexOf('overpower') !== -1) src.overpowerReady = REACTIVE_TURNS;
       } else emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, miss: true });
+      if (type === 'magic' && src.side === 'enemy') rogueAvoided(st, tgt, 'resist');
       return 0;
     }
     if (foeParries(st, src, tgt, type, opt)) return 0; /* враг Classic парирует (165) */
@@ -351,6 +352,7 @@
     if (st.test && src.side === 'hero' && !src.dummy) { const so = src.pet ? byId(st, src.owner) : src; st.series.push([so ? (so.stats.turns || 0) : 0, so ? so.id : src.id, dealt, crit ? 1 : 0]); }
     if (crit && !opt.dot && !opt.refl) { if (src.side === 'hero' && !src.pet && src.pids) onCrit(st, src, tgt, type); if (src.side === 'enemy' && tgt.side === 'hero' && tgt.pids && tgt.pids.indexOf('reckon') !== -1) tgt.extraAuto = true; }
     if (crit && !opt.dot && !opt.refl && tgt.side === 'hero' && tgt.wt && tgt.hp > 0) { if (tgt.cls === 'paladin') paladinCritTaken(st, tgt); else talentCritTaken(st, tgt, dealt); }
+    if (src.cls === 'warrior' && src.side === 'hero' && dealt + absorbed > 0) talentBlow(st, src, tgt, opt); /* Исступление, Мощный удар щитом (240) */
     if (src.proto) protoAfterHit(st, src, tgt, mult, opt, crit, dealt);
     if (src.side === 'hero' && !opt.refl && dealt > 0 && school === 'shadow' && src.effects.some(function (f) { return f.kind === 'vemb'; })) alive(st.heroes).forEach(function (x) { heal(st, src, x, dealt * (src.vembPct || VAMP_EMBRACE), { noCrit: true }); });
     if (tgt.side === 'hero' && src.side === 'enemy' && !opt.dot && !opt.refl && src.hp > 0 && type !== 'magic') { retaliate(st, tgt, src, opt); if (druidClassic(tgt) && tgt.hp > 0) druidStruck(st, tgt, src, opt); /* Природный захват (223) */ }
@@ -423,10 +425,13 @@
 
   /* Владелец 2026-12-05: боссы невосприимчивы к контролю — оглушение, страх, корни, замедление на них не ложатся (warcraft.wiki.gg «Boss»: почти все боссы невосприимчивы к контролю). */
   const BOSS_IMMUNE = { stun: true, root: true, slow: true };
+  /* Не берёт контроль: Жажда смерти воина — страх (12328), Звериный гнев питомца — любой (19574: «не остановить, пока не убьёшь»). */
+  function unshaken(u, kind) { return !!kind && u.effects.some(function (f) { return f.kind === 'bwrath' || f.kind === 'deathwish' && kind === 'fear'; }); }
   function addEffect(u, eff) {
     if (u.boss && u.side === 'enemy' && BOSS_IMMUNE[eff.kind]) { (u.immuneQ || (u.immuneQ = [])).push(eff.name); return; }
     if (eff.fear && u.effects.some(function (f) { return f.kind === 'creckless'; })) { (u.immuneQ || (u.immuneQ = [])).push(eff.name); return; } /* Проклятие безрассудства: страх и ужас не действуют (Classic, 229) */
     if (eff.fear && !eff.turn && fearImmune(u)) { (u.immuneQ || (u.immuneQ = [])).push(eff.name); return; } /* нежить не боится страха и ужаса (205); Изгнание нежити — свой механизм (turn) */
+    if ((eff.kind === 'root' || eff.kind === 'slow') && unshaken(u, eff.kind)) return;
     if (eff.bleed && bleedImmune(u)) { (u.immuneQ || (u.immuneQ = [])).push(eff.name); return; } /* Classic: механизмы и элементали не кровоточат */ /* показ: «Иммунитет» (событие immune в конце хода, step) */
     /* Устранение болезни (жрец 32): пока действует, новые болезни врагов не ложатся. */
     if (eff.disease && String(eff.src || '').charAt(0) !== 'h' && u.effects.some(function (f) { return f.kind === 'abolish'; })) return;

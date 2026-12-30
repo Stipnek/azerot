@@ -10,6 +10,8 @@
     st.current = u.id;
     emit(st, { t: 'turn', id: u.id });
     enrageTick(st);
+    spottedBlows(st); /* замеченные в незаметности (222) */
+    spiritsHeal(st, battleSec(st)); /* Дух воздаяния погибшего жреца (225) */
     startTurn(st, u);
     if (u.foe && u.hp > 0) foeTurnBegin(st, u); /* часы врага Classic, конец бегства (165) */
     const clockHero = u.side === 'hero' && !u.pet && !u.dummy;

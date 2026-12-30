@@ -37,7 +37,7 @@
     return tree.nodes.map(function (n) {
       const e = P && P.TREE.find(function (x) { return x.id === n.id; });
       return { id: n.id, row: n.row, col: n.col, icon: n.icon, max: e ? e.max : n.max, name: e ? e.ru : n.name, req: e ? e.req : n.req, baseline: n.baseline || 0,
-        why: e && e.unavailable && e.note || '', unavailable: !!(e && (e.unavailable || P.CONFIG.unavailable.indexOf(n.id) !== -1)) };
+        classic: e && e.classic || '', why: e && e.unavailable && e.note || '', unavailable: !!(e && (e.unavailable || P.CONFIG.unavailable.indexOf(n.id) !== -1)) };
     });
   }
   function talentState(tree) {
@@ -73,7 +73,7 @@
       + '.az-talents:has(.tw-wide){align-items:center}.az-talents[open]:has(.tw-wide){display:grid}.tw-wide{height:auto}.tw-wide .tw-side{zoom:var(--pc,1)}'
       + '.tw-info{box-sizing:border-box;padding:10px 12px;font:13px/1.45 var(--ui-text)}'
       + '.tw-col .tw-info{position:fixed;left:8px;right:8px;bottom:8px;z-index:2;max-height:45dvh;overflow:auto}'
-      + '.tw-info h3{margin:0 0 2px;font:bold 15px/1.3 var(--ui-text);color:#fff}.tw-info p{margin:4px 0}.tw-info .tw-desc{color:#ffd100}.tw-info .tw-need{color:#ff2020}.tw-info .tw-msg{color:#ff9f6b}'
+      + '.tw-info h3{margin:0 0 2px;font:bold 15px/1.3 var(--ui-text);color:#fff}.tw-info p{margin:4px 0}.tw-info .tw-desc{color:#ffd100}.tw-info .tw-classic{color:#9d9d9d;font-size:12px}.tw-info .tw-need{color:#ff2020}.tw-info .tw-msg{color:#ff9f6b}'
       + '.tw-info .tw-acts{display:flex;gap:6px;margin-top:8px}.tw-info .tw-acts button{flex:1}';
     document.head.append(s);
   }
@@ -100,6 +100,7 @@
       const desc = sel.baseline ? (B.SKILLS[sel.id] ? B.SKILLS[sel.id].text + '. ' : '') + 'Изучается на ' + sel.baseline + ' уровне' : !s0.P || sel.unavailable ? 'Недоступно' + (sel.why ? ': ' + sel.why.charAt(0).toLowerCase() + sel.why.slice(1) : '') : talentEffect(tree, sel.id);
       const add = !sel.baseline && s0.live && s0.P.change(s0.alloc, sel.id, 1, s0.level).ok, del = !sel.baseline && s0.live && s0.P.change(s0.alloc, sel.id, -1, s0.level).ok;
       info = '<div class="tw-info ui-panel" role="dialog" aria-label="' + esc(sel.name) + '"><h3>' + esc(sel.name) + '</h3><p>Ранг ' + r + '/' + sel.max + '</p><p class="tw-desc">' + esc(desc) + '</p>'
+        + (sel.classic ? '<p class="tw-classic">В Classic: ' + esc(sel.classic) + '.</p>' : '')
         + (!sel.baseline && s0.P && !s0.live && !d.view ? '<p class="tw-need">Требуется специализация «' + esc(tree.name) + '»</p>' : '')
         + (need && above < need && s0.P ? '<p class="tw-need">Требуется очков в ветке: ' + need + ' (сейчас ' + above + ')</p>' : '')
         + (req && rankOf(req) < req.max ? '<p class="tw-need">Требуется: ' + esc(req.name) + ' ' + req.max + '/' + req.max + '.</p>' : '')
