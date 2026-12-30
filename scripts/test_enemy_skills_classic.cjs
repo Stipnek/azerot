@@ -678,6 +678,7 @@ ok('Mr. Smite (boss_mr_smite of VMaNGOS): below 66% Stomp stuns everybody 10 s, 
   enemyTurn(st, e); assert.ok(!e.foe.swap && !e.foe.offhand);
   hurt(e, 65); let ev = enemyTurn(st, e); assert.ok(ev0(ev, 'cs6432'), 'Stomp'); assert.equal(blows(ev).filter(x => x.at >= ev0(ev, 'cs6432').at).length, 0, 'no blow with the Stomp');
   assert.ok(st.heroes.every(h => h.effects.some(f => f.kind === 'stun' && f.sec === 10)), 'ranged heroes too (45 yd)');
+  const bar = ev0(ev, 'chest'); assert.equal(bar.spell, 6440, 'the icon of the new weapon'); near(bar.end - bar.at, 13, 'the bar over him, for the player to see that he is busy', 0.11);
   const at = e.foe.swap.end; near(at - ev0(ev, 'cs6432').at + t0(ev) - (e.foe.t - (ROUND - 1) * B.TURN_SEC), 13, 'pause', 0.11);
   ev = enemyTurn(st, e); assert.equal(blows(ev).length, 0, 'at the chest'); assert.ok(turnsUntil(st, e, x => !!ev0(x, 'cs6440'), 3), 'two axes');
   assert.ok(e.foe.offhand && e.effects.some(f => f.spell === 6440 && f.amt === 10)); assert.equal(e.phases[0].flag, 'cs6440'); assert.ok(e.flags.cs6440 && !e.flags.cs6436);

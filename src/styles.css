@@ -272,6 +272,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .tok .cb .az-spec-bar i, .castbar .az-spec-bar i { width: 100%; transform-origin: 0 50%; }
 .tok .cb.chan .az-spec-bar i { background: #00b400; }
 .tok.foe .cb { top: auto; bottom: 100%; margin: 0 0 calc(.3 * var(--u)); }
+.tok.boss .cb { width: calc(14 * var(--u)); z-index: 2; } /* название действия босса читается целиком */
 .tok.dead .cb { display: none; }
 .tc.spr { width: calc(9 * var(--u)); height: calc(15 * var(--u) * var(--ry, 1)); border: 0; border-radius: 0; background: none; box-shadow: none; display: block; overflow: visible; }
 .tc.spr .spi { position: absolute; left: 50%; bottom: 0; width: auto; transform: translateX(-50%) scale(var(--rx, 1), var(--ry, 1)); transform-origin: 50% 100%; opacity: 0; pointer-events: none; -webkit-user-drag: none; }
