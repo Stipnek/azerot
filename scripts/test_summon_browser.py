@@ -67,8 +67,8 @@ with sync_playwright() as p:
         assert pg.evaluate("(()=>{const s=document.querySelector('#tavsheet .tav-in');return s.scrollWidth<=s.clientWidth&&s.scrollHeight<=s.clientHeight+1})()"), 'ten cards fit the screen'
         cards.first.click(); assert tav()['st'] == 300, 'an open card is not a summon'
         five.click(); assert cards.count() == 5 and tav()['st'] == 50 and five.is_disabled() and pull.is_enabled(); pull.click(); assert tav()['st'] == 0 and pull.is_disabled() and cards.count() == 0
-        enter({'st': 1000, 'coll': {'g1': MATE, **{'l%d' % i: dict(FULL, cls=c_, sp=s_, br=b_) for i, (c_, s_, b_) in enumerate(pg.evaluate("()=>Object.keys(Battle.CLASSES).flatMap(c=>Object.keys(Battle.CLASSES[c].specs).flatMap(s=>[0,1,2,3,4].map(b=>[c,s,b])))"))}}})
-        pg.evaluate("Math.random=()=>0"); five.click(); assert tav()['st'] == 1000 - 250 + 125, 'the whole collection at the limit: half of the stones comes back'
+        enter({'st': 1000, 'coll': {'g1': dict(MATE, r=4, k=5), **{'g%d' % (i + 10): dict(FULL, cls=c_, sp=s_, br=b_) for i, (c_, s_, b_) in enumerate(pg.evaluate("()=>Object.keys(Battle.CLASSES).flatMap(c=>Object.keys(Battle.CLASSES[c].specs).flatMap(s=>[0,1,2,3,4].map(b=>[c,s,b])))"))}}})
+        pg.evaluate("Math.random=()=>0"); assert len(tav()['coll']) > 100, 'the save keeps them'; five.click(); assert tav()['st'] == 1000 - 250 + 125, 'the whole collection at the limit: half of the stones comes back'
         c.close()
     # Every rarity opens with its own Classic sound (owner 2026-12-28); a skipped card is heard at once, with the sound off nothing is.
     table = json.loads(Path('scripts/data/classic-spell-sounds.json').read_text(encoding='utf-8'))['summon']
