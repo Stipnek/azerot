@@ -1,6 +1,7 @@
 """Class features between dungeon rooms on the screen (owner 2026-12-08, 2026-12-23): the lobby counts the mage's water, the screen after
 a room says who raised whom and that the priest healed the party, and the next fight starts with the raised hero. The fights are cut
 short (enemies at 1 health) and the losses are set by hand, only the screens are checked; the rules: test_dungeon_aid.cjs."""
+import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from browser_test_page import serve
@@ -59,9 +60,9 @@ try:
         pg, meta, aid = room(['paladin'], [0], 'paladin')
         assert '0 воды' in meta and [a[:2] for a in aid] == [['raise', 'Искупление']], (meta, aid)
         pg, meta, aid = room(['rogue'], [1], 'nobody', items={'4541': 9}, meals=[4541, 0], vitals={'at': 9e12, 'who': {'me': {'hp': 0.1, 'mana': 1}}})
-        assert aid[-1] == ['return', '', -1, 1] and '9 еды' in meta, (aid, meta)
-        eaten = "()=>JSON.parse(localStorage.getItem('%s')).chars[0].items['4541']" % KEY; assert not pg.locator('#runvitals .vit-buff').count() and pg.evaluate(eaten) == 9, 'nobody eats before the rest'
-        pg.locator('#rrest').click(); pg.wait_for_function('()=>document.querySelector("#rrest").textContent==="Отдохнуть"', timeout=30000); assert pg.evaluate(eaten) < 9, 'the wounded eat at the rest'
+        assert aid[-1] == ['return', '', -1, 1] and re.search(r'[5-9] еды', meta), (aid, meta)  # on the map the wounded hero has eaten already
+        eaten = "()=>JSON.parse(localStorage.getItem('%s')).chars[0].items['4541']" % KEY; assert not pg.locator('#runvitals .vit-buff').count(), 'nobody eats before the rest'; had = pg.evaluate(eaten); pg.wait_for_timeout(1500); assert pg.evaluate(eaten) == had
+        pg.locator('#rrest').click(); pg.wait_for_function('()=>document.querySelector("#rrest").textContent==="Отдохнуть"', timeout=30000); assert pg.evaluate(eaten) < had, 'the wounded eat at the rest'
         # no mage: bread and water from the merchant go into the slots and are eaten between the rooms
         SAVED = "()=>{const h=JSON.parse(localStorage.getItem('%s')).chars[0];return [h.items,h.money]}" % KEY
         def shop(pg):

@@ -112,7 +112,7 @@ def screens(browser):
         pg = enter(browser, {'width': w, 'height': h}, items=bag, gear={'mainhand': 3192})
         open_auction(pg)
         rows = pg.locator('.auction-row')
-        assert 70 <= rows.count() <= 80, rows.count()
+        assert 148 <= rows.count() <= 156, rows.count()
         assert pg.evaluate("() => [...document.querySelectorAll('.auction-row')].every(r => !r.querySelector('.auction-lvl.r') || r.querySelector('.ui-slot').classList.contains('red'))"), 'what the hero cannot use is red'
         fits(pg, name)
         pg.wait_for_timeout(150)

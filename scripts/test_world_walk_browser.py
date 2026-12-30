@@ -26,7 +26,7 @@ def choose(pg, zone):
 def follow(pg, limit, shot=None):
     """Sample the hero until the trip ends: the maps he crossed, in order, and his steps on each of them."""
     seen = []
-    for i in range(limit * 10):
+    for i in range(limit * 20):  # the walk is twice slower since 2026-12-30
         s = pg.evaluate(STATE)
         if s and not s['walk'] and i > 3: return seen
         if s and s['walk']:
