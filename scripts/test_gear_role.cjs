@@ -30,4 +30,8 @@ h = hero({ level: 9 }, 'heal'); assert.deepEqual(roles(), {}); h.prep = { me: { 
 const want = { warrior: ['tank', 'dd'], paladin: ['tank', 'dd', 'heal'], priest: ['dd', 'heal'], druid: Object.keys(ALL) };
 for (const cls of Object.keys(B.CLASSES)) { c.S.hero = { id: cls, cls, level: 30, gear: {}, items: {}, prep: {} }; assert.deepEqual(Object.keys(roles()), want[cls] || ['dd'], cls); }
 c.S.hero = { id: 'fury', cls: 'warrior', level: 30, gear: {}, items: {}, prep: { me: { gear: 'dd' } } }; c.spec = 'fury'; assert.equal(run('gearRole()'), '', 'the present specialization has this role: it is the one counted'); c.spec = 'prot'; assert.equal(run('gearRole()'), 'arms');
+// a fighter collects damage, a tank — life (owner 2026-12-30: «ставлю подбор на кошку, всё равно плохо показывает»): Smith's Trousers against stamina and spirit; the line says why
+{ const own = thing(990006, { slot: 'legs', armorType: 'leather', armorFlat: 69, stamina: 5, spirit: 4 }), rest = thing(990007, { slot: 'chest', armorType: 'leather', armorFlat: 500, stamina: 25, strength: 10 }) /* the rest of his clothes */, smith = by(1310), wearing = gear => hero({ level: 29, gear: { legs: own.id, chest: rest.id }, items: { [own.id]: 1, [rest.id]: 1 } }, gear), line = h => run('gearMarkLine')(h, smith, mark(h, smith)).join('|');
+  h = wearing('melee'); assert.equal(mark(h, smith), 'up'); assert.equal(line(h), 'Лучше надетого · Боец вблизи: больше урона, меньше живучести|g');
+  h = wearing('tank'); assert.equal(mark(h, smith), 'down'); assert.equal(line(h), 'Хуже надетого: больше урона, меньше живучести|r'); }
 console.log('Gear role: the arrows, the bag, «Надеть» and the junk follow the role the player collects for.');

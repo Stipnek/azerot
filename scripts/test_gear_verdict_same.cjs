@@ -43,5 +43,5 @@ assert.ok(n > 1000 && kinds.better && kinds.worse && kinds[''], 'things of every
   c.liveBuffs = () => []; }
 // A thing that gives about as much as it takes says so (owner 2026-12-29: gloves with health for strength had no arrow, as if it were broken); the same thing has no mark.
 { const { c, run } = now, by = id => run('gearItems').find(i => i.id === id), hero = c.S.hero = { id: 'even', cls: 'druid', level: 16, items: { 2036: 2, 2976: 1 }, gear: { hands: 2036 } }; c.spec = 'bear';
-  assert.equal(run('gearMark')(hero, by(2976)), 'even'); assert.equal(run('gearVerdict')(hero, by(2976), 'hands').even, 'больше живучести, меньше урона'); assert.equal(run('gearMark')(hero, by(2036)), ''); }
+  assert.equal(run('gearMark')(hero, by(2976)), 'even'); assert.equal(run('gearVerdict')(hero, by(2976), 'hands').why, 'больше живучести, меньше урона'); assert.equal(run('gearMark')(hero, by(2036)), ''); }
 console.log('Gear verdict: ' + n + ' comparisons, the same with and without what is remembered', JSON.stringify(kinds));

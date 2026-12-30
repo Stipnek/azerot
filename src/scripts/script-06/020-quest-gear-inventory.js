@@ -160,7 +160,7 @@
     const row=document.createElement('label'),wear=item.kind!=='gear'||canEquipQuestGear(hero,item);
     row.className='az-quest-loot ui-item-row'+(wear?'':' az-quest-loot-red');row.dataset.itemId=String(item.id);
     if(radio)row.append(radio);
-    const icon=document.createElement('span');icon.className='ui-slot';icon.innerHTML=azItemIconHtml(item)+gearMarkHtml(gearMark(hero,item));
+    const mark=gearMark(hero,item),icon=document.createElement('span');icon.className='ui-slot';icon.innerHTML=azItemIconHtml(item)+gearMarkHtml(mark);
     if(count>1){const n=document.createElement('small');n.textContent=count;icon.append(n);}
     const text=document.createElement('span');text.className='ui-name';
     const name=document.createElement('b');name.textContent=item.name;name.style.color=item.color;text.append(name);
@@ -169,6 +169,7 @@
     const say=(line,cls)=>{const node=document.createElement('small');node.className=cls;node.textContent=line;text.append(node);};
     if(worn&&wear){const diff=worn.id===item.id?[]:gearDiff(item,worn);for(const d of diff)say(d.label+' '+d.value+' к надетому',d.up?'g compbag-up':'r compbag-down');
       if(!diff.length)say(worn.id===item.id?'Такая же вещь надета':'Числа те же, что у надетой','n');} /* молчание читалось как ошибка (владелец 2026-12-30) */
+    const why=gearMarkLine(hero,item,mark);if(why)say(why[0],why[1]);
     row.append(icon,text);return row;
   }
   function renderQuestGear(key) { if(S.hero?.qprog?.['az_test_paid:'+key]?.[0]===1)return;
@@ -366,6 +367,8 @@
   /* Сколько для боя стоит доля каждой силы и во сколько раз рост должен быть больше потерь (или потери больше роста), чтобы стояла стрелка. Подобрано по
      одинаковым боям всех классов с разными вещами (scripts/sim_gear_verdict.cjs, docs/evidence/gear-verdict-2026-12-26). rest бой не видит: вес — наше решение. */
   const FORCE_WORTH = { life: .8, hp: .2, damage: 1, power: 2, mana: .6, side: .15, block: .5, ward: .5, rest: .1 }, GEAR_SURE = 1.5;
+  /* Бойцу главное — урон, в отряде его прикрывают: живучесть и отдых весят вчетверо меньше (владелец 2026-12-30: «ставлю подбор на кошку, всё равно плохо показывает»). Танку и лекарю — по замеру. */
+  const FIGHTER_LIFE = .25;
   /* Чего больше и чего меньше у спорной вещи (gearVerdict, even): силы одного смысла — вместе. */
   const FORCE_WORDS = { life: 'живучести', hp: 'живучести', damage: 'урона', power: 'силы заклинаний', side: 'урона оружием', mana: 'маны', block: 'блока', ward: 'сопротивлений', rest: 'восстановления' };
   let gearTrials = {}; /* по роли, под которую считали ('' — нынешняя специализация) */
@@ -402,21 +405,20 @@
     if (trials.by.has(id)) return trials.by.get(id);
     const trial = { items: items, gear: Object.assign({}, own), cls: hero.cls, level: classicHeroLevel(hero) }, out = { is: '', gain: 0, keep: false };
     if (equipGear(trial, item, key)) {
-      const now = trials.now, then = force(trial.gear); let up = 0, down = 0; const sum = {};
-      Object.keys(now).forEach(function (k) { const d = FORCE_WORTH[k] * (then[k] - now[k]) / (now[k] || then[k] || 1); if (d > 1e-9) up += d; else if (d < -1e-9) down -= d; else return; sum[FORCE_WORDS[k]] = (sum[FORCE_WORDS[k]] || 0) + d; });
+      const now = trials.now, then = force(trial.gear); let up = 0, down = 0; const sum = {}, fighter = B.CLASSES[hero.cls].specs[specKey('me')].role === 'dd';
+      Object.keys(now).forEach(function (k) { const d = (fighter && (k === 'life' || k === 'hp' || k === 'rest') ? FIGHTER_LIFE : 1) * FORCE_WORTH[k] * (then[k] - now[k]) / (now[k] || then[k] || 1); if (d > 1e-9) up += d; else if (d < -1e-9) down -= d; else return; sum[FORCE_WORDS[k]] = (sum[FORCE_WORDS[k]] || 0) + d; });
       if (own && own.mainhand && !trial.gear.mainhand) down += 1; /* вещь левой руки сняла двуручное: правая рука пуста */
       out.gain = up - down; out.keep = up > 0 || gearKeyFree(hero, key);
       out.is = up > GEAR_SURE * down ? 'better' : down > GEAR_SURE * up ? 'worse' : '';
-      /* Спорная: и лучше, и хуже примерно поровну — знак «≈» и слова, в чём (владелец 2026-12-29: «нет стрелок вообще»). */
-      if (!out.is && up && down) {
-        const words = Object.keys(sum).sort(function (a, b) { return sum[b] - sum[a]; }), more = words[0], less = words[words.length - 1];
-        if (sum[more] > 0 && sum[less] < 0) out.even = 'больше ' + more + ', меньше ' + less;
-      }
+      /* why — в чём разница, словами: рядом со стрелкой. Спорная (и лучше, и хуже примерно поровну) — знак «≈» (владелец 2026-12-29: «нет стрелок вообще»). */
+      const words = Object.keys(sum).sort(function (a, b) { return sum[b] - sum[a]; }), more = words[0], less = words[words.length - 1];
+      out.why = (more && sum[more] > 0 ? ['больше ' + more] : []).concat(less && sum[less] < 0 ? ['меньше ' + less] : []).join(', ');
+      out.even = !out.is && up > 0 && down > 0;
       /* Заклинателю урон оружия силы не даёт, но если больше ничего не меняется, оружие с большим уроном лучше (владелец 2026-12-27: «посох лучше, но нет стрелочки»). Облику зверя оно не даёт ничего. */
       if (!up && !down && key === 'mainhand' && !trials.form) { const d = itemDps(item) - itemDps(gearItemIn(hero, key) || {}); if (Math.abs(d) > .05) { out.is = d > 0 ? 'better' : 'worse'; out.keep = out.keep || d > 0; out.gain = d / 1e4; } }
       /* Танк (кроме друида) дерётся со щитом: вещь, которая его снимет или закроет ему руку, не «лучше», как бы ни вырос урон (владелец 2026-12-27). */
       const held = gearItemIn(hero, 'offhand'), main = gearItemIn(hero, 'mainhand'), unshields = held && held.shield && !item.shield && trial.gear.offhand !== own.offhand || item.twoHand && main && !main.twoHand;
-      if ((out.is === 'better' || out.even) && unshields && hero.cls !== 'druid' && B.CLASSES[hero.cls].specs[specKey('me')].role === 'tank') { out.is = ''; delete out.even; }
+      if ((out.is === 'better' || out.even) && unshields && hero.cls !== 'druid' && B.CLASSES[hero.cls].specs[specKey('me')].role === 'tank') { out.is = ''; out.even = false; }
     }
     trials.by.set(id, out); return out;
   }
@@ -461,6 +463,13 @@
     return keys.some(function (key) { return gearVerdict(hero, item, key).even; }) ? 'even' : '';
   }
   const GEAR_MARK = { up: ', лучше надетого', down: ', хуже надетого', even: ', примерно как надетое' }; /* для подписи кнопки */
+  /* Строка под стрелкой: [слова, класс]; mark — ответ gearMark. */
+  function gearMarkLine(hero, item, mark) {
+    if (!mark) return null;
+    const role = gearRole(), all = gearEquipKeys(hero, item).map(function (key) { return gearVerdict(hero, item, key); }), better = all.some(function (v) { return v.is === 'better'; });
+    const v = all.find(function (v) { return mark === 'up' ? v.is === 'better' : mark === 'even' ? v.even : v.is === 'worse'; });
+    return [(mark === 'up' ? 'Лучше надетого' : mark === 'even' ? '≈ Примерно как надетое' : better ? 'Хуже, чем есть в сумке' : 'Хуже надетого') + (role ? ' · ' + gearRoleName(role) : '') + (v && v.why && !(mark === 'down' && better) ? ': ' + v.why : ''), { up: 'g', even: 'cmp', down: 'r' }[mark]];
+  }
   function gearMarkHtml(mark) { return mark ? '<i class="ui-cmp ' + mark + '" aria-hidden="true">' + (mark === 'up' ? '▲' : mark === 'down' ? '▼' : '≈') + '</i>' : ''; }
   /* Ячейка для кнопки «Надеть» у добычи: из тех, где вещь лучше, пустая, а если пустой нет — с худшей вещью (оружие — по урону в секунду, остальное — где
      прирост больше). Где надевание сняло бы ещё и вещь другой руки (двуручное — щит или левое оружие, левая рука — двуручное), кнопки нет: это игрок
