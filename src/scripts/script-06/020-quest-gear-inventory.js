@@ -355,20 +355,41 @@
   const FORCE_WORTH = { life: .8, hp: .2, damage: 1, power: 2, mana: .6, side: .15, block: .5, ward: .5, rest: .1 }, GEAR_SURE = 1.5;
   /* Чего больше и чего меньше у спорной вещи (gearVerdict, even): силы одного смысла — вместе. */
   const FORCE_WORDS = { life: 'живучести', hp: 'живучести', damage: 'урона', power: 'силы заклинаний', side: 'урона оружием', mana: 'маны', block: 'блока', ward: 'сопротивлений', rest: 'восстановления' };
-  let gearTrials = { of: '', now: null, by: new Map() };
+  let gearTrials = {}; /* по роли, под которую считали ('' — нынешняя специализация) */
+  /* Роль, на которую игрок собирает вещи (владелец 2026-12-29: «выбрать роль, на какую собираешь шмот», «или танк, дд или хил… у дру и милли, и рдд»; «Ещё», 350):
+     hero.prep.me.gear — tank, heal, dd, у друида вместо dd — melee и ranged; без выбора ('now') — нынешняя специализация. gearRole — специализация этой роли, по которой
+     идёт счёт, или '', если нынешняя и есть эта роль. До Облика кошки «вблизи» считается медведем, как и сам бой. Под роль считаются стрелки и отбор торговца;
+     кнопка «Надеть» и совет после боя — всегда под нынешнюю. */
+  let gearTrialSpec = ''; /* пока идёт сравнение, specKey('me') (180) отвечает этой ролью */
+  function gearRoleOf(spec) { const sp = B.CLASSES[S.hero.cls].specs[spec]; return sp.role !== 'dd' || S.hero.cls !== 'druid' ? sp.role : sp.type === 'magic' ? 'ranged' : 'melee'; }
+  /* Роли класса, которые герою открыты: { роль: специализация }. */
+  function gearRoles() {
+    const out = {}; if (!S.hero || !canSpecialize('me')) return out;
+    const all = B.CLASSES[S.hero.cls].specs, open = Object.keys(all).filter(function (k) { return !FERAL_FORMS[k] || beastOpen(k); });
+    ['tank', 'dd', 'melee', 'ranged', 'heal'].forEach(function (r) { const k = open.find(function (k) { return gearRoleOf(k) === r; }); if (k) out[r] = k; });
+    return out;
+  }
+  function gearRole() { const h = S.hero, own = h && h.prep && h.prep.me && h.prep.me.gear, roles = own && own !== 'now' ? gearRoles() : {}; return Object.keys(roles).indexOf(own) !== -1 && gearRoleOf(specKey('me')) !== own ? roles[own] : ''; }
+  function gearRoleLabel(role) { return { melee: 'Боец вблизи', ranged: 'Боец издали' }[role] || B.ROLE_NAMES[role]; }
+  function gearRoleName(spec) { return gearRoleLabel(gearRoleOf(spec)); }
   /* Рост и потери всех сил складываются со своим весом. 'better' — рост больше потерь в GEAR_SURE раз, 'worse' — наоборот, '' — спорно или вещь ничего не
      меняет, пустая ячейка тоже не в счёт. gain — рост без потерь; keep — вещь хоть что-то прибавит или ляжет в пустую ячейку. Вещи нет в сумке (товар
      торговца) — считается, будто герой её взял. */
-  function gearVerdict(hero, item, key) {
+  function gearVerdict(hero, item, key, now) { /* now — под нынешнюю специализацию, что бы ни собирал игрок */
+    gearTrialSpec = now ? '' : gearRole();
+    try { return gearCompare(hero, item, key); } finally { gearTrialSpec = ''; }
+  }
+  function gearCompare(hero, item, key) {
     const own = hero.gear, bag = hero.items, items = bagItemCount(hero, item) ? bag : Object.assign({}, bag, { [item.id]: inventoryCount(bag, item.id) + 1 });
     let beastForm = false;
     const force = function (gear) { hero.gear = gear; hero.items = items; try { const u = partyHeroes(['me'])[0]; beastForm = /cat|bear/.test(u.classic.form || ''); return heroForce(u); } finally { hero.gear = own; hero.items = bag; } };
     const of = JSON.stringify([hero.id, own, classicHeroLevel(hero), specKey('me'), armsLoadout('me'), prepArg('me'), liveBuffs().map(function (b) { return b.id; })]) /* всё, от чего зависит прогноз (partyHeroes): без баффов «сейчас» и «если надеть» считались при разных, и такая же вещь выходила лучше */, id = item.id + ':' + key;
-    if (gearTrials.of !== of) gearTrials = { of: of, now: force(own), form: beastForm, by: new Map() };
-    if (gearTrials.by.has(id)) return gearTrials.by.get(id);
+    let trials = gearTrials[gearTrialSpec];
+    if (!trials || trials.of !== of) trials = gearTrials[gearTrialSpec] = { of: of, now: force(own), form: beastForm, by: new Map() };
+    if (trials.by.has(id)) return trials.by.get(id);
     const trial = { items: items, gear: Object.assign({}, own), cls: hero.cls, level: classicHeroLevel(hero) }, out = { is: '', gain: 0, keep: false };
     if (equipGear(trial, item, key)) {
-      const now = gearTrials.now, then = force(trial.gear); let up = 0, down = 0; const sum = {};
+      const now = trials.now, then = force(trial.gear); let up = 0, down = 0; const sum = {};
       Object.keys(now).forEach(function (k) { const d = FORCE_WORTH[k] * (then[k] - now[k]) / (now[k] || then[k] || 1); if (d > 1e-9) up += d; else if (d < -1e-9) down -= d; else return; sum[FORCE_WORDS[k]] = (sum[FORCE_WORDS[k]] || 0) + d; });
       if (own && own.mainhand && !trial.gear.mainhand) down += 1; /* вещь левой руки сняла двуручное: правая рука пуста */
       out.gain = up - down; out.keep = up > 0 || gearKeyFree(hero, key);
@@ -379,12 +400,12 @@
         if (sum[more] > 0 && sum[less] < 0) out.even = 'больше ' + more + ', меньше ' + less;
       }
       /* Заклинателю урон оружия силы не даёт, но если больше ничего не меняется, оружие с большим уроном лучше (владелец 2026-12-27: «посох лучше, но нет стрелочки»). Облику зверя оно не даёт ничего. */
-      if (!up && !down && key === 'mainhand' && !gearTrials.form) { const d = itemDps(item) - itemDps(gearItemIn(hero, key) || {}); if (Math.abs(d) > .05) { out.is = d > 0 ? 'better' : 'worse'; out.keep = out.keep || d > 0; out.gain = d / 1e4; } }
+      if (!up && !down && key === 'mainhand' && !trials.form) { const d = itemDps(item) - itemDps(gearItemIn(hero, key) || {}); if (Math.abs(d) > .05) { out.is = d > 0 ? 'better' : 'worse'; out.keep = out.keep || d > 0; out.gain = d / 1e4; } }
       /* Танк (кроме друида) дерётся со щитом: вещь, которая его снимет или закроет ему руку, не «лучше», как бы ни вырос урон (владелец 2026-12-27). */
       const held = gearItemIn(hero, 'offhand'), main = gearItemIn(hero, 'mainhand'), unshields = held && held.shield && !item.shield && trial.gear.offhand !== own.offhand || item.twoHand && main && !main.twoHand;
       if ((out.is === 'better' || out.even) && unshields && hero.cls !== 'druid' && B.CLASSES[hero.cls].specs[specKey('me')].role === 'tank') { out.is = ''; delete out.even; }
     }
-    gearTrials.by.set(id, out); return out;
+    trials.by.set(id, out); return out;
   }
   /* Сравнить вещи заранее, по нескольку мс между кадрами, пока игрок выбирает в меню «Город» (362): ответы помнит gearTrials, окно берёт готовые.
      Герой изменился или не успели — окно досчитает само. */
@@ -399,16 +420,29 @@
     setTimeout(slice, 200); /* меню уже открылось */
   }
   /* Ячейки, где вещь лучше надетой: кнопка «Надеть» у добычи; unsure — и те, где она хоть что-то прибавит: «Продать весь хлам» такое не продаёт. */
-  function gearBetterKeys(hero, item, unsure) {
+  function gearBetterKeys(hero, item, unsure, now) {
     if (!canEquipQuestGear(hero, item) || (item.requiredLevel || 0) > classicHeroLevel(hero)) return [];
     const keys = gearEquipKeys(hero, item), two = (gearItemIn(hero, 'mainhand') || {}).twoHand; /* одноручное вместо двуручного — в правую руку */
-    return keys.filter(function (key) { if (key === 'offhand' && two && keys.length > 1) return false; const v = gearVerdict(hero, item, key); return v.is === 'better' || !!unsure && v.keep; });
+    return keys.filter(function (key) { if (key === 'offhand' && two && keys.length > 1) return false; const v = gearVerdict(hero, item, key, now); return v.is === 'better' || !!unsure && v.keep; });
+  }
+  /* Собирая вещи на другую роль, герой их не носит: вещь хуже тех, что уже лежат в сумке, не нужна, даже если она лучше надетой. */
+  function gearBeaten(hero, item) {
+    if (!gearRole()) return false;
+    const keys = gearEquipKeys(hero, item), gain = function (i, at) { return Math.max.apply(null, at.map(function (key) { return gearVerdict(hero, i, key).gain; })); }, mine = gain(item, keys);
+    let better = 0;
+    gearItems.forEach(function (i) {
+      if (better >= keys.length || i === item || !i.slot || !inventoryCount(hero.items, i.id)) return;
+      const count = bagItemCount(hero, i), at = count > 0 && canEquipQuestGear(hero, i) && (i.requiredLevel || 0) <= classicHeroLevel(hero) ? gearEquipKeys(hero, i).filter(function (key) { return keys.indexOf(key) !== -1; }) : [];
+      if (at.length && gain(i, at) > mine + 1e-9) better += count;
+    });
+    return better >= keys.length;
   }
   /* Стрелка на вещи везде, где она видна (владелец 2026-12-26: «не только у торговцев, а везде… хуже — красная вниз, лучше — зелёная вверх»): 'up' — лучше
      надетой хоть в одной ячейке, 'down' — в каждой хуже, 'even' (≈) — хоть в одной спорная. Без знака: надетая, такая же, бесполезная, чужого класса и не по уровню. */
   function gearMark(hero, item) {
     if (!hero || !item || !item.slot || gearWornKeys(hero, item).length && bagItemCount(hero, item) < 1 || !canEquipQuestGear(hero, item) || (item.requiredLevel || 0) > classicHeroLevel(hero)) return '';
-    if (gearBetterKeys(hero, item).length) return 'up';
+    const better = gearBetterKeys(hero, item).length > 0;
+    if (better) return gearBeaten(hero, item) ? 'down' : 'up';
     const keys = gearEquipKeys(hero, item);
     if (keys.length && keys.every(function (key) { return gearVerdict(hero, item, key).is === 'worse'; })) return 'down';
     return keys.some(function (key) { return gearVerdict(hero, item, key).even; }) ? 'even' : '';
@@ -420,8 +454,8 @@
      решает в карточке вещи. */
   function gearWearKey(hero, item) {
     if (!hero || bagItemCount(hero, item) < 1) return null;
-    const worth = function (key) { const old = gearItemIn(hero, key); return !old ? -Infinity : old.weaponType && !old.shield ? itemDps(old) : -gearVerdict(hero, item, key).gain; };
-    return gearBetterKeys(hero, item).filter(function (key) { return key === 'offhand' ? !(gearItemIn(hero, 'mainhand') || {}).twoHand : !(key === 'mainhand' && item.twoHand && gearItemIn(hero, 'offhand')); })
+    const worth = function (key) { const old = gearItemIn(hero, key); return !old ? -Infinity : old.weaponType && !old.shield ? itemDps(old) : -gearVerdict(hero, item, key, true).gain; };
+    return gearBetterKeys(hero, item, false, true).filter(function (key) { return key === 'offhand' ? !(gearItemIn(hero, 'mainhand') || {}).twoHand : !(key === 'mainhand' && item.twoHand && gearItemIn(hero, 'offhand')); })
       .map(function (key) { return [key, worth(key)]; }).sort(function (a, b) { return a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0; }).map(function (x) { return x[0]; })[0] || null;
   }
   /* Хлам — серые вещи (качество 0 Classic) с ценой, а пока профессий нет, и рецепты с сырьём (craft: класс вещи Classic 9, 5 и 7, scripts/build_item_classes.py;
@@ -439,7 +473,7 @@
   function tradePart(hero, item) { return Math.min(tradeFree(hero, item), item.stack || 1); }
   function junkItems(hero) {
     return gearItems.filter(function (i) { return (i.color === JUNK_COLOR || i.craft) && i.price > 0 && !i.questItem && !itemKept(hero, i) && bagItemCount(hero, i) > 0; })
-      .map(function (i) { const count = bagItemCount(hero, i) - gearBetterKeys(hero, i, true).length; return { item: i, count: count, price: i.price * count }; }).filter(function (j) { return j.count > 0; });
+      .map(function (i) { const count = bagItemCount(hero, i) - Math.max(gearBetterKeys(hero, i, true).length, gearRole() ? gearBetterKeys(hero, i, true, true).length : 0); return { item: i, count: count, price: i.price * count }; }).filter(function (j) { return j.count > 0; });
   }
   /* Дешёвое продаётся первым: если видов хлама больше 12, в выкупе остаётся самое дорогое. */
   function sellJunk(hero) {

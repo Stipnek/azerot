@@ -96,12 +96,14 @@
     else if (pb.dataset.cpet) setPet(pb.dataset.pk, pb.dataset.cpet); else if (pb.dataset.csac) setSac(pb.dataset.pk, pb.dataset.csac === 'sacrifice'); else setTrap(pb.dataset.pk, pb.dataset.ctrap);
     /* Выбор в окне просмотра спутника (каталог) перерисовывает и это окно, не только «Состав». */
     const card = pb.closest('.pt-card'); if (card && card.id !== 'pt-card') azInspectFill(card, pb.dataset.pk);
+    if (pb.dataset.cprep === 'gear') { gearRoleRender(); $('gear-role').querySelector('[data-v="' + pb.dataset.v + '"]').focus({ preventScroll: true }); return; }
     renderPrep();
   });
   function partyArg() { return battleParty().map(function (k) { const g = tavRec(k); return { ...armsLoadout(k), key: k, cls: clsOf(k), spec: specKey(k), level: hLevel(k), main: S.hero ? k === 'me' : undefined, pet: petFor(k), trap: trapFor(k), poisons: poisonsFor(k), consumables: consumablesArg(k), prep: prepArg(k), seen: k === 'me' && !!(S.amb && S.amb.seen), sacrifice: sacFor(k), race: S.hero ? (k === 'me' ? S.hero.race : g && g.race ? g.race : undefined) : undefined, /* шаг 2: расовые спутников */ nm: heroName(k) || undefined, statBonuses:equipmentStats(k), weapon:equippedWeapon(k),weapons:equippedWeapons(k),outfit:companionRarity(k), stars:g?g.k:undefined, morbentsBane:k==='me'&&hasMorbentsBane(), rb: tavBonus(g), fightCharges: typeof fightChargesArg === 'function' ? fightChargesArg(k) : undefined }; }); }
   /* Рабочий спек героя: у героя таверны спек выпадения; галочка «Все спеки с любого уровня» в тестах открывает любой. */
   function specKey(k) {
     const cls = clsOf(k), c = B.CLASSES[cls]; if (!c) return null;
+    if (k === 'me' && gearTrialSpec) return gearTrialSpec; /* сравнение вещей под выбранную роль (020) */
     /* PLAY-02 (владелец, 27 ноября): спутник с 1 уровня сражается той специализацией, что показана в каталоге; правило «до 15 — стартовая» остаётся только для своего героя. */
     if (k === 'me' && !canSpecialize(k)) return startSpec(cls);
     const own = selectedSpec(k); if (k === 'me' && FERAL_FORMS[own] && !beastOpen(own)) return beastOpen('cat') ? 'cat' : startSpec(cls); /* облик еще не открыт (041) */
