@@ -1,4 +1,4 @@
-"""The tavern: a legend at the latest on the 50th summon, the count is shown and saved, a hero at the limit does not come again, an old save works.
+"""The tavern: several summons at once (owner 2026-12-29: «5 и 10, чтобы открывалось сразу»); a legend at the latest on the 50th summon, the count is shown and saved, a hero at the limit does not come again, an old save works.
 The combined build, phone and desktop, isolated synthetic saves. Frames: test-results/summon."""
 import json
 from pathlib import Path
@@ -56,6 +56,19 @@ with sync_playwright() as p:
         assert 'наверняка — за 50 призывов' in line(), line()
         pg.screenshot(path=str(OUT / ('legend-%s.png' % name)))
         assert pg.evaluate("document.querySelector('#tavsheet .tav-in').scrollWidth<=document.querySelector('#tavsheet .tav-in').clientWidth"), 'fits the width'
+        # Five and ten at once: the same summons one after another — the sure legend inside the ten, the stars, the raised rarity and the stones back; a tap on an open card pays nothing.
+        five, ten, cards = pg.locator('#tav-pull5'), pg.locator('#tav-pull10'), pg.locator('.tv-mini.done')
+        enter({'st': 800, 'since': 40, 'coll': {'g1': MATE, 'g2': dict(FULL, r=0, k=5)}})
+        pg.evaluate("Math.random=()=>0"); assert pull.is_enabled() and five.is_enabled() and ten.is_enabled()
+        ten.click(); assert cards.count() == 10; now = tav(); got = now['coll']['g2']
+        assert now['st'] == 300 and now['since'] == 0 and sum(g['br'] == 4 for g in now['coll'].values()) == 1 and (got['r'], got['k']) == (2, 4), now
+        assert pg.locator('.tv-mini .tv-ribbon').all_inner_texts() == ['Редкость +1'] + ['+1 ★'] * 4 + ['Редкость +1'] + ['+1 ★'] * 3 + ['Новый'], 'every card says what came of it'
+        assert 'наверняка — за 50 призывов' in line() and ten.is_disabled() and five.is_enabled(), line(); pg.screenshot(path=str(OUT / ('ten-%s.png' % name)))
+        assert pg.evaluate("(()=>{const s=document.querySelector('#tavsheet .tav-in');return s.scrollWidth<=s.clientWidth&&s.scrollHeight<=s.clientHeight+1})()"), 'ten cards fit the screen'
+        cards.first.click(); assert tav()['st'] == 300, 'an open card is not a summon'
+        five.click(); assert cards.count() == 5 and tav()['st'] == 50 and five.is_disabled() and pull.is_enabled(); pull.click(); assert tav()['st'] == 0 and pull.is_disabled() and cards.count() == 0
+        enter({'st': 1000, 'coll': {'g1': MATE, **{'l%d' % i: dict(FULL, cls=c_, sp=s_, br=b_) for i, (c_, s_, b_) in enumerate(pg.evaluate("()=>Object.keys(Battle.CLASSES).flatMap(c=>Object.keys(Battle.CLASSES[c].specs).flatMap(s=>[0,1,2,3,4].map(b=>[c,s,b])))"))}}})
+        pg.evaluate("Math.random=()=>0"); five.click(); assert tav()['st'] == 1000 - 250 + 125, 'the whole collection at the limit: half of the stones comes back'
         c.close()
     # Every rarity opens with its own Classic sound (owner 2026-12-28); a skipped card is heard at once, with the sound off nothing is.
     table = json.loads(Path('scripts/data/classic-spell-sounds.json').read_text(encoding='utf-8'))['summon']
@@ -74,6 +87,16 @@ with sync_playwright() as p:
         pg.wait_for_function("()=>document.querySelector('#tv-stage.done')"); pg.wait_for_timeout(300)
         return int(pg.locator('#tv-stage').get_attribute('data-r')), [url[u] for u in pg.evaluate('()=>window.__asked') if u in url]
 
+    def together(since):
+        """Ten at once with the motion on: one sound for all, of the best card; closed in the middle — paid and kept."""
+        heard(0, 0, sound=False); pg.evaluate("(d)=>{const s=JSON.parse(localStorage.getItem(d.k));s.sound=true;s.chars[0].tav.st=1000;s.chars[0].tav.since=d.n;localStorage.setItem(d.k,JSON.stringify(s))}", {'k': KEY, 'n': since})
+        pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav').wait_for(state='visible')
+        pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').click(); pg.locator('#tavsheet').wait_for(state='visible')
+        pg.evaluate("()=>{Math.random=()=>0;window.__asked=[]}"); pg.locator('#tav-pull10').click(); assert pg.locator('.tv-mini.flip').count() == 0 and pg.locator('#tav-pull5').is_disabled()
+        pg.wait_for_function("()=>document.querySelectorAll('.tv-mini.done.flip').length===10"); pg.wait_for_timeout(300); got = {url[u] for u in pg.evaluate('()=>window.__asked') if u in url}
+        pg.locator('#tav-pull10').click(); pg.locator('#tavclose').click(); assert pg.locator('#tavsheet').is_hidden() and 'Призвано героев: 10' in pg.locator('#gtoast').inner_text()
+        assert pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].tav.st", KEY) == 0; return got
+
     met = {}
     for since, dice in ((0, 0), (0, .6), (0, .8), (0, .93), (0, .97), (49, 0)):
         if len(met) < 5:
@@ -83,7 +106,8 @@ with sync_playwright() as p:
     assert set(met) == {0, 1, 2, 3, 4}, sorted(met)
     rar, got = heard(49, 0, skip=True); assert rar == 4 and 'reveal4' in got and 'bell' not in got, got
     assert heard(0, 0, sound=False)[1] == [], 'the sound is off'
+    assert together(0) - {'star'} == {'paper', 'reveal0'} and together(45) - {'star'} == {'queue', 'bell', 'reveal4'}, 'one sound of the best card'
     c.close()
     assert not errors, errors
     b.close()
-print('Summon in the tavern passed: the count, the reload, the fiftieth summon, the hero at the limit; phone and desktop; the sounds of every rarity')
+print('Summon in the tavern passed: five and ten at once, the count, the reload, the fiftieth summon, the hero at the limit; phone and desktop; the sounds of every rarity')
