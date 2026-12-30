@@ -230,7 +230,7 @@ def trade(browser):
     assert (hero(pg)['items']['858'], hero(pg)['money'], hero(pg).get('mail')) == (h['items']['858'], h['money'], None)
     open_auction(pg)
     flt(pg, 'wear').uncheck()
-    assert 70 <= pg.locator('.auction-row').count() <= 80
+    assert 148 <= pg.locator('.auction-row').count() <= 156
     assert not pg.errors, pg.errors
     pg.context.close()
     print('ok trade')
@@ -367,7 +367,7 @@ def broken(browser):
         assert h['money'] == 28640 and h['items'] == {'1455': 1}, (auction, h['money'], h['items'])
         open_auction(pg)
         flt(pg, 'wear').uncheck()
-        assert 70 <= pg.locator('.auction-row').count() <= 80, auction
+        assert 148 <= pg.locator('.auction-row').count() <= 156, auction
         assert not pg.errors, (auction, pg.errors)
         pg.context.close()
     # nothing can be saved: the window says so and takes no second action

@@ -15,9 +15,9 @@ def hero(id, cls, race, spec, talents):
             'zone': 'elwynn', 'at': 'goldshire', 'onboarding': True, 'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0, 'xpCurve': 2, 'specTalents': {spec: talents}}
 # owner 2026-12-30: «видно что бегу в кошке и значит быстрее»: Feline Swiftness 15/30% (17002, 24866)
 cat = dict(hero('Кошка', 'druid', 'nelf', 'cat', {'ferocity': 5, 'feralaggr': 5, 'felineswift': 2}), level=24, hxp={'me': 'xp24'}, bear=1)
-cases = [(hero('Паладин', 'paladin', 'human', 'ret', {'benediction': 5, 'impjudgement': 2, 'deflection': 3, 'pursuit': 2}), 1.08), (hero('Паладинбез', 'paladin', 'human', 'ret', {}), 1.0),
-         (hero('Охотник', 'hunter', 'dwarf', 'bm', {'endurance': 5, 'imphawk': 5, 'pathfinding': 2}), 1.36), (hero('Охотникбез', 'hunter', 'dwarf', 'bm', {}), 1.3),
-         (dict(cat, id='Кошка'), 1.3), (dict(cat, id='Кошкабез', specTalents={'cat': {}}), 1.0), (dict(cat, id='Кошкарано', level=19, hxp={'me': 'xp19'}), 1.0)]
+cases = [(dict(cat, id='Кошка'), 1.3), (dict(cat, id='Кошкабез', specTalents={'cat': {}}), 1.0), (dict(cat, id='Кошкарано', level=19, hxp={'me': 'xp19'}), 1.0),
+         (hero('Паладин', 'paladin', 'human', 'ret', {'benediction': 5, 'impjudgement': 2, 'deflection': 3, 'pursuit': 2}), 1.08), (hero('Паладинбез', 'paladin', 'human', 'ret', {}), 1.0),
+         (hero('Охотник', 'hunter', 'dwarf', 'bm', {'endurance': 5, 'imphawk': 5, 'pathfinding': 2}), 1.36), (hero('Охотникбез', 'hunter', 'dwarf', 'bm', {}), 1.3)]
 srv = serve(page_dir(html))
 try:
     with sync_playwright() as p:

@@ -26,6 +26,7 @@ def quests(p):
         pg = b.new_context(viewport=VIEWS['phone'], device_scale_factor=2).new_page(); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
         pg.goto(URL + '&testspeed=256', wait_until='load', timeout=180000); enter(pg, dict(HERO, **{'at': 'moonbrook', **o})); pg.locator('#bnav [data-tab="map"]').click(); return pg
     pg = world(); pg.screenshot(path=str(out / 'quest-map.png')); pg.locator('#map [data-pl="moonbrook"]').first.click(); pg.locator('#jd [data-q]').first.wait_for()
+    rows = pg.evaluate("()=>[...document.querySelectorAll('#jd .hubl .jq')].map(e=>[e.classList.contains('grp')?1:0,Battle.ENCOUNTERS[e.dataset.q].level])"); assert rows == sorted(rows), ('solo quests first, the easy ones above', rows)
     assert {'wf_memories', 'wf_brother', 'wf_shredder'} <= set(pg.evaluate("()=>[...document.querySelectorAll('#jd [data-q]')].map(e=>e.dataset.q)")); pg.screenshot(path=str(out / 'quest-list.png'))
     # the shredder quest leads to the lobby
     pg.locator('#jd [data-q="wf_shredder"]').click(); pg.screenshot(path=str(out / 'quest-shredder.png')); pg.locator('#q-take').click(); pg.locator('#q-fight').wait_for(timeout=30000); pg.locator('#q-fight').click(); pg.locator('#dm-lobby[open]').wait_for(timeout=30000); pg.context.close()

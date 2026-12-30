@@ -34,10 +34,10 @@ try:
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); return pg
         pg = page(); enter(pg, hero(), ambTest=True); pg.locator('#bnav [data-tab="party"]').click()
         # «Отряд»: the way across the map and the poisons
-        pg.locator('[data-csneak="on"]').click(); pg.locator('[data-cpoison="main:cripplingpoison"]').click(); pg.locator('[data-cpoison="off:mindpoison"]').click()
-        assert pg.locator('[data-cpoison="off:deadlypoison"]').is_disabled(), 'Deadly Poison from 30'
+        pg.locator('[data-csneak="on"]').click(); pg.locator('[data-cpoison="main"]').select_option('cripplingpoison'); pg.locator('[data-cpoison="off"]').select_option('mindpoison')
+        assert pg.locator('[data-cpoison="off"] option[value="deadlypoison"]').is_disabled(), 'Deadly Poison from 30'
         assert 'Скорость −' in pg.locator('[data-prep="sneak"] .hint').inner_text()
-        assert [pg.locator('[data-c%s]' % x).get_attribute('aria-checked') for x in ('sneak="on"', 'poison="main:cripplingpoison"', 'poison="off:mindpoison"')] == ['true'] * 3
+        assert pg.locator('[data-csneak="on"]').get_attribute('aria-checked') == 'true' and [pg.locator('[data-cpoison="%s"]' % x).input_value() for x in ('main', 'off')] == ['cripplingpoison', 'mindpoison']
         pg.locator('[data-prep="sneak"]').scroll_into_view_if_needed(); pg.screenshot(path=str(out / 'party.png'))
         h = pg.evaluate(SAVED); assert h['sneak'] is True and h['poisons'] == {'me': {'main': 'cripplingpoison', 'off': 'mindpoison'}}, h.get('poisons')
         pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="party"]').click()

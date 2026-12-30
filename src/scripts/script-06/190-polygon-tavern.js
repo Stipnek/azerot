@@ -80,7 +80,8 @@
   }
   function tavPull() {
     if(tavReversePending)return;
-    if(tavBusy){tavBusy.skip();return;}
+    /* карта уже открыта (done): касание зовёт следующего, а не «пропускает» остаток показа (владелец 2026-12-30: «2 раза приходится нажимать») */
+    if(tavBusy){const open=$('tv-stage')?.classList.contains('done');tavBusy.skip();if(!open)return;}
     if(!tavReady()){tvToast('Не хватает камней призыва',2400);return;}
     const stage=$('tv-stage'),card=stage?.querySelector('.tv-card');
     if(!stage||!card||!stage.classList.contains('flip')||reduced||typeof card.animate!=='function'){tavPullResolved();return;}
@@ -190,7 +191,7 @@
     later(function () { st.classList.add('shake'); }, 30);
     later(function () { st.classList.add('tell'); }, T - 450);
     later(function () { st.classList.add('flip'); tvReveal(o.rar); tvBuzz(TV_BUZZ[o.rar]); }, T);
-    later(function () { st.classList.add('done'); if (o.kind === 'merge' || o.up) tvSfx('star'); }, T + 650);
+    later(function () { st.classList.add('done'); $('tav-pull').innerHTML = pullLabel(); if (o.kind === 'merge' || o.up) tvSfx('star'); }, T + 650);
     later(function () { showOut(false); }, T + 900);
     later(function () { finish(false); }, T + (o.up ? 2500 : 1900));
   }
