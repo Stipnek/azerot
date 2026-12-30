@@ -33,8 +33,8 @@ with sync_playwright() as p:
     enter(pg)
     box = pg.locator('#gear-role')
     pg.locator('#bnav [data-tab="more"]').click()
-    assert [t.strip() for t in box.locator('[role=radio] span').all_inner_texts()] == ['Как сейчас', 'Танк', 'Боец вблизи', 'Боец издали', 'Лекарь']
-    expect(box.locator('[data-v="now"]')).to_have_attribute('aria-checked', 'true')
+    assert [t.strip() for t in box.locator('[role=radio] span').all_inner_texts()] == ['Танк', 'Боец вблизи', 'Боец издали', 'Лекарь']
+    expect(box.locator('[data-v="tank"]')).to_have_attribute('aria-checked', 'true')  # the present role, nothing is chosen yet
     box.locator('[data-v="heal"]').click()
     expect(box.locator('[data-v="heal"]')).to_have_attribute('aria-checked', 'true')
     expect(box.locator('[data-v="heal"]')).to_be_focused()
@@ -57,7 +57,9 @@ with sync_playwright() as p:
     pg.screenshot(path=OUT / 'vendor.png')
     pg.locator('.az-mf-close').click()
     pg.locator('#bnav [data-tab="more"]').click()
-    box.locator('[data-v="now"]').click()
+    box.locator('[data-v="tank"]').click()
+    expect(box.locator('[aria-checked="true"]')).to_have_text('Танк')
+    assert pg.evaluate("key => JSON.parse(localStorage.getItem(key)).chars[0].prep.me.gear", KEY) == 'now', 'the present role follows the specialization'
     pg.locator('#bnav [data-tab="map"]').click()
     expect(vendor()).to_have_text('')
     pg.evaluate(SAVE, {'key': KEY, 'level': 9})
