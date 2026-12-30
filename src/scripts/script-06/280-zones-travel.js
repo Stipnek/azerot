@@ -134,8 +134,8 @@
   /* Цепочка «Рыбья опасность» как в Классике: разговоры и поиск, без боёв (их бои — enc в src/quests/zones/elwynn.json). */
   const AMBUSH_P = 0.05;
   /* Скорость ходьбы по карте одна для всех путей (владелец 2026-12-12: «одинаковой всегда, ножками»): единиц pdist в секунду.
-     Соседнее место ~1,5–2 с, через всю зону ~10 с. Маунт потом — множитель этой скорости. Тестам — адрес ?testwalk=N, как ?testspeed (230). */
-  const WALK_TEST = Math.min(256, Math.max(1, Number(TEST_ADDRESS.get('testwalk')) || 1)), WALK_SPEED = 40 * WALK_TEST, ELWYNN_YARDS = 3470; /* ширина карты Элвинна (400 единиц pdist) в ярдах Classic: scripts/data/classic-map-regions.json */
+     Соседнее место ~3–4 с, через всю зону ~20 с (владелец 2026-12-30: «замедлить ходьбу, но всё ещё быстрее, чем в реальном вов»; было вдвое быстрее). Маунт потом — множитель этой скорости. Тестам — адрес ?testwalk=N, как ?testspeed (230). */
+  const WALK_TEST = Math.min(256, Math.max(1, Number(TEST_ADDRESS.get('testwalk')) || 1)), WALK = 20, WALK_SPEED = WALK * WALK_TEST, ELWYNN_YARDS = 3470; /* ширина карты Элвинна (400 единиц pdist) в ярдах Classic: scripts/data/classic-map-regions.json */
   /* Вне боя (числа Classic — B.skillBook.OUTSIDE): маг с 20 ур. переносится к воротам города — городов-зон в игре нет; без дороги, засад и руны, чтение — 10 секунд, как у камня (189).
      Куда — выбирает сам (владелец 2026-12-27): «Телепорт» раскрывает города на месте камня возвращения; доступен один — он сразу на кнопке.
      Друид с 30 ур. ходит в походном облике. */
@@ -154,9 +154,16 @@
     const again = S.hearth && S.hearth.spell && S.hearth.to === at; hearthStop(); if (again || !hearthFree()) return; /* второе нажатие — отмена */
     autoTravel(); S.tport = false; hearthCast(at, true, null);
   }
-  function travelFormHtml() { return outsideSkill('travelform') ? '<span class="me-form">' + gameIcon('travelform') + '</span>' : ''; } /* видно только в пути */
+  /* Облик друида в пути: походный с 30 ур.; кошка с 20 — когда «Кошачья скорость» делает её быстрее (17002, 24866: бег в облике кошки +15/30%). */
+  function walkForm() {
+    const travel = outsideSkill('travelform'); if (travel) return { icon: 'travelform', pct: travel.speedPct };
+    const c = S.hero, swift = c && c.cls === 'druid' && FERAL_FORMS[specKey('me')] && hLevel('me') >= CAT_FORM_LEVEL ? (armsLoadout('me').talents || {}).felineswift || 0 : 0;
+    return swift ? { icon: 'catform', pct: 15 * swift } : null;
+  }
+  function travelFormHtml() { const f = walkForm(); return f ? '<span class="me-form">' + gameIcon(f.icon, f.icon === 'catform' ? FORM_ICONS.catform : null) + '</span>' : ''; } /* видно только в пути */
+  let walkedAt = 0; /* когда герой остановился: в дороге из нескольких частей облик меняется один раз */
   /* Дух гепарда (владелец 2026-12-17): охотник с 20 ур. ходит по карте быстрее на число ранга Classic (5118: +30%); у отряда на карте духа стаи нет. */
-  function walkMul() { if (S.hero.spirit) return B.spirit.speed(S.hero.race); if (sneakOn()) return sneakSpeed(); /* незаметность разбойника (305) */ const form = outsideSkill('travelform'); if (form) return 1 + form.speedPct / 100; const r = S.hero && S.hero.cls === 'hunter' ? B.hunterClassic.rank({ level: hLevel('me') }, 'cheetah') : null; const T = armsLoadout('me').talents || {};
+  function walkMul() { if (S.hero.spirit) return B.spirit.speed(S.hero.race); if (sneakOn()) return sneakSpeed(); /* незаметность разбойника (305) */ const form = walkForm(); if (form) return 1 + form.pct / 100; const r = S.hero && S.hero.cls === 'hunter' ? B.hunterClassic.rank({ level: hLevel('me') }, 'cheetah') : null; const T = armsLoadout('me').talents || {};
     if (S.hero && S.hero.cls === 'paladin') return 1 + 0.04 * (T.pursuit || 0); /* Стремление к справедливости (26022, 26023) */
     return 1 + (r && r.level <= hLevel('me') ? (r.speed + 3 * (T.pathfinding || 0)) / 100 : 0); /* Знание троп (19559, 19560) */
   }
@@ -281,14 +288,15 @@
     $('mapv').classList.add('walking'); mapFollow = true; mapZoomApply(pts[0].x, pts[0].y);
     map.insertAdjacentHTML('beforeend', '<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="' + pts.map(function (p, i) { return (!i || p.jump ? 'M' : 'L') + p.x + ' ' + p.y; }).join('') + '"/></svg><span class="dest" style="left: ' + tp.x + '%; top: ' + tp.y + '%"></span>');
     $('mapui').insertAdjacentHTML('beforeend', '<div class="wcap" role="status">' + (tp.caption || 'Идём: ' + (S.trip && S.trip.goal ? esc(S.trip.goal) : esc(tp.label || tp.name))) + (tp.caption ? '' : ' <button type="button" class="btn wskip" data-walkstop>Остановиться</button>') + '</div>'); /* дух бежит к телу сам, другого дела у него нет; в окне карты, а не на её слое: камера увозила кнопку за край */
-    const me = $('me'); if (me) me.classList.add('mw');
+    const me = $('me'); if (me) { me.classList.add('mw'); if (Date.now() - walkedAt > 500) me.classList.add('turn'); }
     window.scrollTo(0, 0);
     let run2 = 0, an = null;
     const kf = cut.map(function (p, i) { if (i) run2 += stepLen(cut[i - 1], p); return { x: p.x, y: p.y, offset: Math.min(1, run2 / goal) }; });
     kf[kf.length - 1].offset = 1;
     const stand = function (p) {
       if (an) { an.onfinish = null; an.cancel(); }
-      if (me) { me.style.left = p.x + '%'; me.style.top = p.y + '%'; me.classList.remove('mw'); }
+      if (me) { me.style.left = p.x + '%'; me.style.top = p.y + '%'; me.classList.remove('mw', 'turn'); }
+      walkedAt = Date.now();
       $('mapv').classList.remove('walking'); document.querySelectorAll('#mapui .wcap, #map .route, #map .dest').forEach(function (e) { e.remove(); }); /* дорога кончилась: у торговца, почты и таверны карта после прихода не перерисовывается */
     };
     const fin = function () {
@@ -339,7 +347,7 @@
   function flyLen(stops) { const k = stops.join(' '); if (flyLens[k] === undefined) { const c = B.flights.curve(B.flightPaths, stops).len; flyLens[k] = c[c.length - 1]; } return flyLens[k]; }
   function bestWay(pl) {
     if (S.hero.spirit || S.escort) return worldWay(pl);
-    const mul = walkMul(), sec = 40 * mul, points = B.flightPaths.points, known = flightKnown(), left = hearthLeft(), home = hearthHome();
+    const mul = walkMul(), sec = WALK * mul, points = B.flightPaths.points, known = flightKnown(), left = hearthLeft(), home = hearthHome();
     const way = B.travel.fastest({ at: null }, function (n) {
       const out = waySteps(n, pl, B.flights.SHIP / mul, B.flights.SPEED / mul), z = wayZone(n), last = n.legs[n.legs.length - 1];
       if (!last) { /* перенос не ближе и не дальше из любого места: только в начале */

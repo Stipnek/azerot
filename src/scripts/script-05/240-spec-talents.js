@@ -651,7 +651,7 @@
       { id: 'feralinstinct', tier: 2, max: 5, ru: 'Животный инстинкт', en: 'Feral Instinct', text: 'Угроза в облике медведя +3/6/9/12/15%.', note: 'Обнаружения незаметности у врагов игры нет. Classic 16947….' },
       { id: 'brutalimpact', tier: 2, max: 2, ru: 'Жестокий удар', en: 'Brutal Impact', text: 'Оглушение от Оглушить и Наскока дольше на 0,5/1 с.', note: 'Classic 16940….' },
       { id: 'thickhide', tier: 2, max: 5, ru: 'Плотная шкура', en: 'Thick Hide', text: 'Броня вещей +2/4/6/8/10%.', note: 'Classic 16929….' },
-      { id: 'felineswift', tier: 3, max: 2, ru: 'Кошачья скорость', en: 'Feline Swiftness', text: 'Уклонение в облике кошки +2/4%.', note: 'Скорость бега в бою не действует. Classic 17002….' },
+      { id: 'felineswift', tier: 3, max: 2, ru: 'Кошачья скорость', en: 'Feline Swiftness', text: 'Уклонение в облике кошки +2/4%, скорость на карте +15/30%.', note: 'На карте — walkForm (script-06/280). Classic 17002….' },
       { id: 'bearcharge', tier: 3, max: 1, ru: 'Звериная атака', en: 'Feral Charge', active: 'bearcharge', text: 'Прерывает заклинание врага на 4 с; 5 ярости, перезарядка 15 с.', note: 'Открывает «Звериная атака» (Classic 16979).' },
       { id: 'sharpclaws', tier: 3, max: 3, ru: 'Острые когти', en: 'Sharpened Claws', text: 'Крит в облике зверя +2/4/6%.', note: 'Classic 16942….' },
       { id: 'impshred', tier: 4, max: 2, ru: 'Улучшенное полосование', en: 'Improved Shred', text: 'Полоснуть дешевле на 6/12 энергии.', note: 'Classic 16966….' },

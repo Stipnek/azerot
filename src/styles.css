@@ -754,6 +754,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .me-form { display: none; position: absolute; inset: 0; }
 .me-form .game-ic { width: 100%; height: 100%; border-radius: 50%; }
 .me.mw .me-form, .wmsheet.walking .me-form { display: block; }
+@media (prefers-reduced-motion: no-preference) { .me.turn .me-form { animation: me-form .38s ease-out; } } @keyframes me-form { from { transform: scaleX(0); filter: brightness(2.2); } } /* смена облика — как у фигурки в бою (155) */
 .me-flight { position: absolute; right: -35%; bottom: -35%; width: 70%; height: 70%; } .me-flight .game-ic { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 1px #000; } /* в полёте (308) */
 #flightbody h3, #autobody h3 { margin: 4px 44px 4px 0; } #autosheet .qs-in { max-width: 420px; } #autobody .go { width: 100%; } #flightbody p { margin: 4px 0; } .flight-list { display: grid; gap: 6px; margin: 8px 0; }
 .flight-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 52px; padding: 4px 8px; font: inherit; text-align: left; }

@@ -20,7 +20,7 @@ ok('every flight has a price of the client table and a way back; the database na
   const cost = (a, b) => paths.find(p => p[0] === a && p[1] === b)[3];
   assert.equal(cost('ew_stormwind', 'sentinel'), 110); assert.equal(cost('ew_stormwind', 'dun_ironforge'), 50); assert.equal(cost('sentinel', 'st_booty'), 630); assert.equal(cost('st_booty', 'sentinel'), 530, 'a price has a direction');
 });
-ok('32 yards a second in the air, 7 on foot, the flight three times slower (owner 2026-12-28)', () => assert.equal(F.SPEED, 32 / 7 / 3));
+ok('32 yards a second in the air, 7 on foot, the walk twice slower than on 2026-12-28, the flight as it was (owner 2026-12-30)', () => assert.equal(F.SPEED, 32 / 7 / 1.5));
 ok('a direct flight costs its own price', () => same(F.route(paths, all, 'ew_stormwind', 'lakeshire'), { stops: ['ew_stormwind', 'lakeshire'], yards: 2784, cost: 210 }));
 ok('a change of gryphons adds the prices up; only through known points', () => {
   same(F.route(paths, know('dun_ironforge', 'lm_thelsamar'), 'ew_stormwind', 'lm_thelsamar'), { stops: ['ew_stormwind', 'dun_ironforge', 'lm_thelsamar'], yards: 6215, cost: 160 });
