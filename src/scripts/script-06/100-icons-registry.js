@@ -93,7 +93,7 @@
     turtle: 'ability_hunter_pet_turtle', cat: 'ability_hunter_pet_cat', wolf: 'ability_hunter_pet_wolf', owl: 'ability_hunter_pet_owl' };
   /* Значок питомца в блоке «Питомец» — та же иконка призыва Classic, что у питомца в бою (владелец 2026-12-16: демоны показаны как навыки). */
   function petWowIcon(k) { const n = PET_WOW_ICON[k]; return n ? '<span class="az-skill-icon" aria-hidden="true"><img src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false"></span>' : ''; }
-  function enemyWowIcon(u) { const n = u && (u.totem ? B.enemySkills.DATA.spells[u.totem].icon : u.side === 'enemy' ? ENEMY_WOW_ICON[u.key] : u.pet && PET_WOW_ICON[u.spec]); return n ? '<span class="az-crw"><img src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false"></span>' : ''; }
+  function enemyWowIcon(u) { const n = u && (u.totem ? B.enemySkills.DATA.spells[u.totem].icon : u.side === 'enemy' ? ENEMY_WOW_ICON[u.key] : u.pet && (ENEMY_WOW_ICON[u.called] || PET_WOW_ICON[u.spec])); return n ? '<span class="az-crw"><img src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false"></span>' : ''; }
   /* Значок WoW вместо смайлика (владелец 2026-12-23: «убирай смайлики везде — заменяй на аналоги из вов»): одно место, где назначение интерфейса
      связано с иконкой. unknown — «?», как в самом WoW, когда иконки нет. */
   const UI_ICON = { stone: 'inv_misc_gem_sapphire_02', lock: 'inv_misc_key_14', group: 'inv_misc_groupneedmore', fight: 'ability_dualwield', death: 'inv_misc_bone_humanskull_01', win: 'inv_misc_ribbon_01',
@@ -128,6 +128,9 @@
     });
   })();
   /* TALENT-03: иконки Classic для новых умений и таланта «Шквал» (Wowhead, как остальные иконки умений). */
+  [['ultraise', 'spell_holy_resurrection'], ['ulthunt', 'ability_mount_jungletiger']].forEach(function (x) { /* ульты именных легенд (05/237) */
+    AZ_ASSET_REGISTRY.assets['skill:' + x[0]] = { name: B.SKILLS[x[0]].name, icon: x[1], url: 'https://wow.zamimg.com/images/wow/icons/large/' + x[1] + '.jpg', category: 'active', verified: false };
+  });
   AZ_ASSET_REGISTRY.assets["skill:shieldblock"] = { name: "Блок щитом", icon: "ability_defend", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_defend.jpg', category: "active", verified: false };
   AZ_ASSET_REGISTRY.assets["skill:concussion"] = { name: "Оглушающий удар", icon: "ability_thunderbolt", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_thunderbolt.jpg', category: "active", verified: false };
   /* CLASS-01 (owner 2026-11-28): Classic icons of the warrior trainer abilities, vendored by scripts/icon_assets.py */

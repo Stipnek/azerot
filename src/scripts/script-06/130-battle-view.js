@@ -173,7 +173,9 @@ const SPR = {};
   /* Каст, начатый до секунды at, кончился; начатый позже — уже следующий. */
   function castBarDone(id, at) { const t = toks[id]; if (t && t.bar && !t.bar.chan && t.bar.from < at - 1e-6) castBarOff(t); }
   function foeSlots() { return st.enemies.some(function (e) { return e.boss; }) ? FOE_X_BOSS : FOE_X; }
-  function petPos(hs, p) { const i = Math.max(0, hs.findIndex(function (h) { return h.id === p.owner; })), q = heroPos(i); return PORTRAIT_MQ.matches ? [q[0] + (q[0] < 50 ? -1 : 1) * (q[0] > 30 && q[0] < 70 && q[0] !== 50 ? 22 : 12), q[1] - 1] : [q[0], q[1] + 9]; }
+  /* Звери ульты (05/237) — своим рядом перед отрядом: на телефоне между героями и врагами, на широком экране между местами героев. */
+  function calledPos(p) { const i = st.pets.filter(function (x) { return x.called; }).indexOf(p), R = portraitRows(); return PORTRAIT_MQ.matches ? [[50, 24, 76][i % 3], (R.hero[1] + R.foe[0]) / 2] : [[40.2, 32.7, 25.2][i % 3], GROUND + 9]; }
+  function petPos(hs, p) { if (p.called) return calledPos(p); const i = Math.max(0, hs.findIndex(function (h) { return h.id === p.owner; })), q = heroPos(i); return PORTRAIT_MQ.matches ? [q[0] + (q[0] < 50 ? -1 : 1) * (q[0] > 30 && q[0] < 70 && q[0] !== 50 ? 22 : 12), q[1] - 1] : [q[0], q[1] + 9]; }
   /* Двое врагов без босса встают поровну по сторонам — места 1 и 2 (на телефоне слева и справа), а не «посередине и слева» (владелец
      2026-12-23). Место 0 свободно: туда встаёт первый подтянутый или призванный. */
   function spreadPair() {
@@ -224,6 +226,16 @@ const SPR = {};
     logTake().forEach(function (l) { addLine(l.text, l.cls); });
     renderLog(); renderEnrage(); renderPull(); drawAggro();
   }
+  /* Питомец, появившийся посреди боя (звери ульты). */
+  function syncPets() {
+    const fresh = st.pets.filter(function (p) { return !toks[p.id]; }); if (!fresh.length) return;
+    const hs = st.heroes.slice().sort(function (a, b) { return heroRank(a) - heroRank(b); });
+    fresh.forEach(function (p) {
+      $('tokens').insertAdjacentHTML('beforeend', tokHtml(p, petPos(hs, p))); bindTok(p);
+      if (!reduced) toks[p.id].el.animate([{ opacity: 0, transform: 'translate(-50%, -100%) scale(.3)' }, { opacity: 1, transform: 'translate(-50%, -100%) scale(.62)' }], { duration: 450, easing: 'ease-out' });
+    });
+    placesOff();
+  }
   function syncFoes() {
     if (st.enemies.length <= shownFoes) return;
     st.enemies.slice(shownFoes).forEach(function (e, j) {
@@ -263,7 +275,7 @@ const SPR = {};
     tokDirty = true; Object.keys(toks).forEach(function (id) { const u = B.byId(st, id); if (u) toks[id].hpShown = hpOf(u); });
   }
   function paintTokens() {
-    tokDirty = false; syncFoes(); vitalsLiveFight(); const me = meHero();
+    tokDirty = false; syncFoes(); syncPets(); vitalsLiveFight(); const me = meHero();
     st.heroes.concat(st.pets, st.enemies).forEach(function (u) {
       const t = toks[u.id]; if (!t) return;
       const hp = t.hpShown = hpOf(u);

@@ -141,10 +141,10 @@
     };
     const show = function (actor, actEv, evs) {
       const dead = down[actor.id];
+      evs.forEach(function (e) { if (e.t === 'revive') { delete down[e.id]; hp[e.id] = (B.byId(st, e.id) || {}).hp || 1; } }); /* поднятый — снова цель: свет «Воскрешения» ложится на него */
       const late = evs.filter(function (e) { return e.t === 'dmg' && down[e.tgt]; }); /* удар, показанный после смерти цели (gap сдвигает его): на экране его нет, в итогах боя он есть, как в stats */
       evs = evs.filter(function (e) { return e.t === 'heal' || !(e.tgt && down[e.tgt]); });
       evs.forEach(function (e) {
-        if (e.t === 'revive') { delete down[e.id]; hp[e.id] = (B.byId(st, e.id) || {}).hp || 1; return; }
         const u = e.tgt && B.byId(st, e.tgt); if (u && hp[u.id] !== undefined && !down[u.id]) move(hp, e, u);
       });
       evs = overTime(evs);
