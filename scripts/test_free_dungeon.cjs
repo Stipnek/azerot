@@ -23,6 +23,7 @@ for(const key of B.DUNGEONS.deadmines.rooms){f.c.room={encounter:key,result:'win
 assert.equal(f.c.run.state,'cleared');assert.equal(f.hero.hxp.me-initial,B.dungeonXp(20,'deadmines'));assert.ok(f.hero.hxp.g1>0);assert.equal(f.hero.hxp.g2,B.xpAt(30),'Classic XP (2026-12-10): Deadmines mobs are gray for a level-30 companion');
 f.c.run=null;assert.equal(vm.runInContext("enterDungeon('deadmines')",f.c),true);assert.notEqual(f.c.run,first);assert.equal(f.c.run.idx,0);assert.equal(f.c.run.kills,0);assert.equal(f.c.run.xp,0);assert.equal(f.c.run.carry,null);
 f.c.room={encounter:B.roomKey(f.c.run),result:'lose',heroes:[]};const before=f.hero.hxp.me;vm.runInContext('settleDungeonRoom(room)',f.c);assert.equal(f.c.run.state,'wipe');assert.equal(f.hero.hxp.me,before);
+for(const auto of [false,true]){f=fixture();f.c.S.auto=!auto;vm.runInContext("enterDungeon('deadmines',"+auto+")",f.c);assert.equal(f.c.S.auto,auto,'«Авто» of the lobby leads the run, a run by hand does not');}
 f=fixture();f.c.S.walk={};assert.equal(vm.runInContext("enterDungeon('deadmines')",f.c),false);f.c.S.walk=null;f.nodes.battle.hidden=false;assert.equal(vm.runInContext("enterDungeon('deadmines')",f.c),false);
 f=fixture();const bonus=vm.runInContext("questRewardEncounter('dungeon:deadmines')",f.c);assert.equal(bonus.rooms,null);assert.equal(B.xpFor(20,bonus),Math.round(2600*B.XP_GAIN),'Deadmines quest turn-in gives the Classic 2600 XP and the owner\'s 10%');
 assert.ok(source.includes('  settleRepeatedDungeonQuests();'));assert.ok(source.includes('id="again">Новый забег'));

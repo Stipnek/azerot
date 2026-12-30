@@ -25,6 +25,7 @@
   function isDungeon(key) { return typeof key === 'string' && key.indexOf('dungeon:') === 0; }
   const LS_CLEARED = 'azeroth-ab-cleared-v1';
   function setCleared(dk) { try { const o = JSON.parse(localStorage.getItem(LS_CLEARED) || '{}'); o[dk] = true; localStorage.setItem(LS_CLEARED, JSON.stringify(o)); } catch (e) {} }
+  function wasCleared(dk) { try { return JSON.parse(localStorage.getItem(LS_CLEARED) || '{}')[dk] === true; } catch (e) { return false; } } /* хоть раз пройдено на этом устройстве: «Авто» у входа (220) */
   function autoAllowed() { return isDungeon(S.enc) && S.testClear === true; }
   function updateRunOpts() {
     const box = $('runopts');

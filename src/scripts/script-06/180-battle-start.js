@@ -136,7 +136,7 @@
     return r&&r.loot?{items:r.loot.items,failed:r.loot.failed,saved:r.saved}:null;
   }
 
-  function enterDungeon(dk) {
+  function enterDungeon(dk, auto) {
     if (!S.hero || S.walk || S.amb || run || playing || tavBusy || !$('battle').hidden) return false;
     const dungeon = B.DUNGEONS[dk];
     if (!dungeon || S.party.length > dungeon.size || hLevel('me') < (dungeon.minLevel || 1)) return false;
@@ -144,7 +144,7 @@
     const hero = S.hero;
     travel(dungeon.at, function () {
       if (S.hero !== hero) return;
-      S.enc = 'dungeon:' + dk; S.pick = null; S.auto = false;
+      S.enc = 'dungeon:' + dk; S.pick = null; S.auto = !!auto; /* «Авто» у входа (220): весь забег сам */
       startBattle();
     });
     return true;
