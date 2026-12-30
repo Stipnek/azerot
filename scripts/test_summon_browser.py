@@ -92,7 +92,7 @@ with sync_playwright() as p:
         heard(0, 0, sound=False); pg.evaluate("(d)=>{const s=JSON.parse(localStorage.getItem(d.k));s.sound=true;s.chars[0].tav.st=1000;s.chars[0].tav.since=d.n;localStorage.setItem(d.k,JSON.stringify(s))}", {'k': KEY, 'n': since})
         pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav').wait_for(state='visible')
         pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').click(); pg.locator('#tavsheet').wait_for(state='visible')
-        pg.evaluate("()=>{Math.random=()=>0;window.__asked=[]}"); pg.locator('#tav-pull10').click(); assert pg.locator('.tv-mini.flip').count() == 0 and pg.locator('#tav-pull5').is_disabled()
+        pg.evaluate("()=>{Math.random=()=>0;window.__asked=[]}"); assert pg.evaluate("()=>{const e=i=>document.getElementById(i);e('tav-pull10').click();return [document.querySelectorAll('.tv-mini').length,document.querySelectorAll('.tv-mini.flip').length,e('tav-pull5').disabled]}") == [10, 0, True], 'face down at first'
         pg.wait_for_function("()=>document.querySelectorAll('.tv-mini.done.flip').length===10"); pg.wait_for_timeout(300); got = {url[u] for u in pg.evaluate('()=>window.__asked') if u in url}
         pg.evaluate("()=>{document.getElementById('tav-pull10').click();document.getElementById('tavclose').click()}")  # in one step: on a slow machine the cards open before a second click
         assert 'Призвано героев: 10' in pg.locator('#gtoast').inner_text(); pg.locator('#tavsheet').wait_for(state='hidden')  # the window fades
