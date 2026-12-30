@@ -88,11 +88,19 @@ for (let seed = 1; seed <= 6; seed++) {
   assert.ok(!ev.some(e => e.t === 'cast' && /^ult/.test(e.skill)), 'none of the three is cast'); assert.ok(avatar > 0 && hid, 'the avatar stands, the shadow leaves no threat');
   const blow = ev.find((e, i) => e.t === 'dmg' && e.src === shaw.id && i > ev.indexOf(used('ultshade')[0])); assert.ok(blow.crit && blow.amt > 0, 'one sure critical blow');
   assert.equal(treants, 3); assert.ok(st.pets.filter(p => p.called === 'treant').every(p => p.stats.dmg > 0 && !p.skills.length));
-  if (st.sec > 21.5) assert.ok(st.pets.filter(p => p.called === 'treant').every(p => p.gone || p.hp <= 0), 'the treants leave after 20 seconds');
 }
-{ // the time of the treants, in a fight that does not end
-  const st = B.createBattle({ encounter: 'stock_hall', level: 25, main: 'mage', seed: 2, party: [SIM.hero('mage', 'fire', 25, SIM.green), C('warrior', 'prot'), C('priest', 'holy'), C('druid', 'balance', { legend: true })] }); let came = null, went = null, n = 0;
-  st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; }); while (went === null && n++ < 9000 && !st.over) { st.heroes.concat(st.pets).forEach(h => { if (!h.gone && h.hp > 0) h.hp = h.maxHp; }); B.step(st); const t = st.pets.filter(p => p.called); if (t.length && came === null) came = st.sec; if (t.length && t.every(p => p.gone)) went = st.sec; }
-  assert.ok(Math.abs(went - came - 20) < 1.1, `twenty seconds: ${came} -> ${went}`);
+{ // in a fight that does not end: the treants stay; Jaina's storm waits for the help of a boss, then freezes it and chills the boss (Classic 6136: +25% between attacks)
+  const st = B.createBattle({ encounter: 'vancleef', level: 25, main: 'mage', seed: 2, party: [SIM.hero('mage', 'fire', 25, SIM.green), C('warrior', 'prot'), C('priest', 'holy'), C('druid', 'balance', { legend: true }), C('mage', 'frost', { legend: true })] });
+  const boss = st.enemies.find(e => e.boss), jaina = st.heroes[4]; let n = 0, storm = null, chill = false, alone = null;
+  st.enemies.forEach(e => { if (!e.boss) e.hp = e.maxHp = 1e6; });
+  while (!(st.sec >= 45) && n++ < 9000 && !st.over) {
+    st.heroes.concat(st.pets).forEach(h => { if (!h.gone && h.hp > 0) h.hp = h.maxHp; }); if (!(st.sec >= 12)) boss.hp = boss.maxHp; else boss.hp = Math.max(boss.hp, Math.round(boss.maxHp * 0.3)); if (st.sec >= 12 && st.enemies.length === 3) boss.hp = Math.min(boss.hp, Math.round(boss.maxHp * 0.45));
+    if (B.step(st).some(e => e.t === 'skill' && e.skill === 'ultstorm')) { storm = st.sec; alone = st.enemies.filter(e => e.hp > 0).length; }
+    const c = boss.effects.find(f => f.kind === 'atkslow' && f.src === jaina.id); if (c) { chill = true; assert.equal(c.amt, 0.25); } assert.ok(!boss.effects.some(f => f.frozen && f.src === jaina.id), 'a boss is never frozen');
+  }
+  assert.ok(storm >= 12 && storm < 25 && alone >= 4 && chill, `the storm waits for the help: ${storm}, ${alone}`);
+  assert.equal(st.pets.filter(p => p.called === 'treant' && p.hp > 0 && !p.gone).length, 3, 'the treants serve to the end of the fight');
+  const hunt = B.createBattle({ encounter: 'stock_hall', level: 25, main: 'mage', seed: 2, party: [SIM.hero('mage', 'fire', 25, SIM.green), C('warrior', 'prot'), C('hunter', 'mm', { legend: true })] }); for (let i = 0; i < 40 && !hunt.pets.some(p => p.called); i++) B.step(hunt);
+  assert.ok(hunt.pets.filter(p => p.called).every(p => p.petDmg === 0.75) && hunt.pets.some(p => !p.called && p.petDmg !== 0.75), 'only the called beasts are weaker');
 }
 console.log('Ultimates passed: Uther raises the first fallen once by a cast that can be broken, Hemet calls three beasts to the end of the fight, Jaina and Tyrande rain on all enemies, the infernal falls and serves, Magni, Mathias Shaw and Fandral act at once, nothing without legend.');

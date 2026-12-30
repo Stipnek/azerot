@@ -252,7 +252,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .tok .warnb { position: absolute; top: calc(-1.2 * var(--u)); right: calc(-1.2 * var(--u)); width: calc(2.8 * var(--u)); height: calc(2.8 * var(--u)); border-radius: 50%; background: #ff9a1f; color: #1a0e00; font-weight: 700; font-size: calc(2 * var(--u)); display: none; place-items: center; box-shadow: 0 0 0 calc(.3 * var(--u)) #1a0e00; }
 .tok.warn .warnb { display: grid; }
 .tok.act .tc { box-shadow: 0 0 0 calc(.45 * var(--u)) #ffd75e, 0 0 calc(2.4 * var(--u)) calc(.4 * var(--u)) #ffd75e; }
-.tok.pet { transform: translate(-50%, -100%) scale(.62); transform-origin: 50% 100%; } .tok.dead { opacity: .35; filter: grayscale(1); } .tok.left { opacity: 0; transition: opacity .6s; } .tok .tc { transition: scale .4s; } .tok.grown .tc { scale: 1.25; }
+.tok.pet { transform: translate(-50%, -100%) scale(.62); transform-origin: 50% 100%; } .tok.dead { opacity: .35; filter: grayscale(1); } .tok .tc { transition: scale .4s; } .tok.grown .tc { scale: 1.25; }
 .tok.dead .tc { transform: rotate(80deg); }
 .tok.dead .bars, .tok.dead .bfs { visibility: hidden; }
 .tok.low .tc { position: relative; } .tok.low .tc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #f00; mix-blend-mode: multiply; pointer-events: none; } /* 1.12 TargetHealthCheck: портрет красный, когда здоровья 20% и меньше */
