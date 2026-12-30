@@ -1,4 +1,4 @@
-"""Owner 2026-12-30: in a battle a pet hangs on its target — stands at the side of the enemy, no token lies on another; when the enemy dies it goes
+"""Owner 2026-12-30: in a battle a pet hangs on its target — stands at the side of the enemy, no token lies on another, no pet stands over the icons of the effects; when the enemy dies it goes
 to the next one. No pet covers a hero, also while the warrior strikes. The imp stays by its master (Classic: it casts from afar). Synthetic save."""
 import sys
 from pathlib import Path
@@ -19,21 +19,24 @@ pack = {'g%d' % i: {'cls': 'hunter', 'n': 'Охотник %d' % i, 'sp': 'bm', '
 four = dict(hero, party=['me', 'g1', 'g2', 'g3', 'g4'], specs={'me': 'mm', 'hunter': 'mm', 'g1': 'prot', 'g2': 'bm', 'g3': 'bm', 'g4': 'bm'}, tav={'st': 0, 'coll': dict(pack, g1=coll['g1'])})
 # «А 5 хантов?» (the owner, the same day): no tank, five pets
 five = dict(four, specs=dict(four['specs'], g1='bm'), tav={'st': 0, 'coll': dict(pack, g1={'cls': 'hunter', 'n': 'Охотник 1', 'sp': 'bm', 'br': 2, 'r': 2, 'k': 1, 'race': 'dwarf', 't': 1})})
+# «А 4 ханта и рога?»: the rogue goes behind the enemy, the pets leave the place
+rogue = dict(four, specs=dict(four['specs'], g1='combat'), tav={'st': 0, 'coll': dict(pack, g1={'cls': 'rogue', 'n': 'Валира', 'sp': 'combat', 'br': 2, 'r': 2, 'k': 1, 'race': 'human', 't': 1})})
 # the circles that stand still: no lunge, no step; the overlap of every pet beside an enemy with every living token
 LOOK = """()=>{const live=[...document.querySelectorAll('.tok:not(.dead):not([hidden])')].filter(e=>e.querySelector('.tc')&&e.offsetWidth),c=e=>{const b=e.querySelector('.tc').getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2,b.width/2]};
  const still=e=>!e.getAnimations().some(a=>a.playState==='running');const pets=live.filter(e=>e.dataset.beside&&still(e));
  return{n:live.filter(e=>e.dataset.beside).length,w:innerWidth,bad:pets.flatMap(p=>live.filter(e=>e!==p&&still(e)).map(e=>{const a=c(p),b=c(e);return[p.id,e.id,Math.hypot(a[0]-b[0],a[1]-b[1])-a[2]-b[2]]})).filter(x=>x[2]<-3),
  hidden:pets.flatMap(p=>live.filter(e=>__st.heroes.some(h=>'t-'+h.id===e.id)).map(e=>{const a=c(p),b=c(e);return[p.id,e.id,Math.hypot(a[0]-b[0],a[1]-b[1])-a[2]-b[2]]})).filter(x=>x[2]<-3),
+ above:pets.filter(p=>{const f=document.getElementById('t-'+p.dataset.beside);return f&&still(f)&&c(p)[1]<c(f)[1]-c(f)[2]}).map(p=>p.id),
  off:pets.map(p=>c(p)).filter(a=>a[0]-a[2]<-1||a[0]+a[2]>innerWidth+1),far:pets.map(p=>{const f=document.getElementById('t-'+p.dataset.beside);if(!f||!still(f))return 0;const a=c(p),b=c(f);return Math.hypot(a[0]-b[0],a[1]-b[1])-a[2]-b[2]}).filter(x=>x>80)}}"""
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
-        for name, vp, motion in (('phone-five', {'width': 412, 'height': 915}, 'no-preference'), ('desktop-five', {'width': 1280, 'height': 800}, 'no-preference'), ('phone-five-three', {'width': 412, 'height': 915}, 'no-preference'), ('phone', {'width': 412, 'height': 915}, 'no-preference'), ('phone-four', {'width': 412, 'height': 915}, 'no-preference'), ('desktop-four', {'width': 1280, 'height': 800}, 'no-preference'), ('phone-four-three', {'width': 412, 'height': 915}, 'no-preference'), ('phone-three', {'width': 412, 'height': 915}, 'no-preference'), ('desktop-three', {'width': 1280, 'height': 800}, 'no-preference'), ('desktop', {'width': 1280, 'height': 800}, 'no-preference'), ('calm', {'width': 412, 'height': 915}, 'reduce')):
+        for name, vp, motion in (('phone-rogue', {'width': 412, 'height': 915}, 'no-preference'), ('desktop-rogue', {'width': 1280, 'height': 800}, 'no-preference'), ('phone-rogue-three', {'width': 412, 'height': 915}, 'no-preference'), ('phone-five', {'width': 412, 'height': 915}, 'no-preference'), ('desktop-five', {'width': 1280, 'height': 800}, 'no-preference'), ('phone-five-three', {'width': 412, 'height': 915}, 'no-preference'), ('phone', {'width': 412, 'height': 915}, 'no-preference'), ('phone-four', {'width': 412, 'height': 915}, 'no-preference'), ('desktop-four', {'width': 1280, 'height': 800}, 'no-preference'), ('phone-four-three', {'width': 412, 'height': 915}, 'no-preference'), ('phone-three', {'width': 412, 'height': 915}, 'no-preference'), ('desktop-three', {'width': 1280, 'height': 800}, 'no-preference'), ('desktop', {'width': 1280, 'height': 800}, 'no-preference'), ('calm', {'width': 412, 'height': 915}, 'reduce')):
             if sys.argv[1:] and name not in sys.argv[1:]: continue # some scenes by name: several runs side by side
             c = b.new_context(viewport=vp, reduced_motion=motion, device_scale_factor=2); pg = c.new_page(); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL, wait_until='load', timeout=180000)
-            pg.evaluate("(h)=>{for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem('azeroth-arms-hero-v1',JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", five if 'five' in name else four if 'four' in name else hero)
+            pg.evaluate("(h)=>{for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem('azeroth-arms-hero-v1',JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", rogue if 'rogue' in name else five if 'five' in name else four if 'four' in name else hero)
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
             pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
             pg.locator('[data-pmode="%s"]' % ('dps' if 'three' in name else 'tank')).click()
@@ -44,10 +47,11 @@ try:
             for i in range(24):
                 pg.wait_for_timeout(250); r = pg.evaluate(LOOK); most = max(most, r['n']); looks += 1
                 assert not r['hidden'], (name, 'a pet covers a hero, also in the lunge', r)
+                assert not r['above'], (name, 'over the effect icons', r)
                 assert not r['bad'], (name, 'a pet lies on another token', r); assert not r['off'], (name, 'off the screen', r); assert not r['far'], (name, 'not at the side of its enemy', r)
                 if i == 12: pg.screenshot(path=str(out / (name + '.png')))
             pets = pg.evaluate("()=>__st.pets.map(p=>[p.id,p.spec,(document.getElementById('t-'+p.id)||{dataset:{}}).dataset.beside||null])")
-            assert most >= (5 if 'five' in name else 4 if 'four' in name else 2) and all(x[2] is None for x in pets if x[1] == 'imp'), (name, most, pets)
+            assert most >= (5 if 'five' in name else 4 if 'four' in name or 'rogue' in name else 2) and all(x[2] is None for x in pets if x[1] == 'imp'), (name, most, pets)
             assert not errors, errors; print('ok', name, 'pets beside', most, pets, 'enemies', pg.evaluate('()=>__st.enemies.length')); c.close()
         b.close()
 finally:

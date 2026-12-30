@@ -48,13 +48,12 @@
     const laneFree = function (x, y) { return lanes.every(function (l) { const k = Math.max(0, Math.min(1, ((x - l.x) * l.dx + (y - l.y) * l.dy) / (l.dx * l.dx + l.dy * l.dy || 1))); return Math.hypot(x - l.x - k * l.dx, y - l.y - k * l.dy) >= l.r + p.r; }); };
     const near = p.x < f.x ? -1 : 1, wide = t.el.offsetParent.clientWidth, away = f.r + p.r + 5;
     const rest = st.enemies.concat(st.heroes, st.pets).filter(function (u) { return u.id !== id && u.id !== foeId && !u.ghost && hpOf(u) > 0 && toks[u.id]; }).map(function (u) { return seatOf(toks[u.id]); });
-    /* Места: бока, снизу-сбоку, за спиной выше значков эффектов (полоса и два ряда — чуть больше радиуса), там же по краям — четверо и пятеро питомцев на одном враге
-       (владелец 2026-12-30: «1 танк и 4 ханта с петами», «а 5 хантов?»). Свободного нет — питомец остаётся у хозяина и бьёт оттуда. */
-    const at = function (deg) { const a = deg * Math.PI / 180; return [away * Math.cos(a), away * Math.sin(a)]; }, high = -2.15 * f.r - p.r, back = [p.r + 3, high], wing = [p.r * 3 + 9, high];
-    const boss = $('bossbar').getBoundingClientRect(), top = boss.height ? boss.bottom - t.el.offsetParent.getBoundingClientRect().top : 0;
-    for (const m of [at(-8), at(50), back, wing]) for (const k of [near, -near]) {
+    /* Места по порядку: бока, снизу-сбоку, прямо снизу, у плеча, снизу поодаль — до пяти питомцев на одном враге (владелец 2026-12-30: «1 танк и 4 ханта
+       с петами», «а 5 хантов?», «4 ханта и рога»). Над значками эффектов не стоят («не красиво»). Свободного нет — питомец остаётся у хозяина и бьёт оттуда. */
+    const at = function (deg) { const a = deg * Math.PI / 180; return [away * Math.cos(a), away * Math.sin(a)]; };
+    for (const m of [at(-8), at(50), at(90), [f.r * 1.15, away], at(-25), [f.r * 2, away], [f.r * 1.3, away + p.r * 2]]) for (const k of [near, -near]) {
       const x = f.x + k * m[0], y = f.y + m[1];
-      if (x - p.r >= 0 && x + p.r <= wide && y - p.r * 1.6 >= top && laneFree(x, y) && rest.concat(behind).every(function (q) { return Math.hypot(q.x - x, q.y - y) >= q.r + p.r; })) return [x - p.x, y - p.y];
+      if (x - p.r >= 0 && x + p.r <= wide && laneFree(x, y) && rest.concat(behind).every(function (q) { return Math.hypot(q.x - x, q.y - y) >= q.r + p.r; })) return [x - p.x, y - p.y];
     }
     return null;
   }
