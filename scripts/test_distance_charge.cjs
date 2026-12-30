@@ -185,7 +185,7 @@ ok('a rooted enemy cannot approach', () => {
   const ev = until(st, evs => evs.some(x => x.src === e.id && x.t === 'eskill'), 20);
   assert.ok(ev.some(x => x.src === e.id && x.id === 'root'), 'rooted'); assert.ok(e.approach > 0);
 });
-ok('mage: Frost Nova roots the enemies in melee with the mage (Classic: a 10-yard nova around the caster); Blink when it is on cooldown', () => {
+ok('mage: Frost Nova roots the enemies in melee with the mage (Classic: a 10-yard nova around the caster); Blink from a slowed one when it is on cooldown', () => {
   const { st, h } = solo('mage', 'arcane', 20), e = st.enemies.find(x => x.ai === 'classic');
   h.skills = h.skills.filter(s => s !== 'polymorph'); /* без Превращения (Э7 маг ч. 2): после Кольца маг превратил бы дальнего врага и ударил скованного — корни сняты уроном (brkHit); здесь проверяется Кольцо */
   e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = [];
@@ -194,7 +194,8 @@ ok('mage: Frost Nova roots the enemies in melee with the mage (Classic: a 10-yar
   assert.ok(e.effects.some(f => f.kind === 'root' && f.src === h.id && f.name === B.SKILLS.frostnova.name), 'nova roots');
   assert.ok(far.every(x => !x.effects.some(f => f.kind === 'root')), 'enemies still walking up are out of the nova');
   const { st: s2, h: m2 } = solo('mage', 'arcane', 20), e2 = s2.enemies.find(x => x.ai === 'classic');
-  e2.near = m2.id; e2.approach = 0; e2.aggro = m2.id; e2.threat[m2.id] = 1e9; e2.effects = []; m2.cd.frostnova = 5;
+  e2.near = m2.id; e2.approach = 0; e2.aggro = m2.id; e2.threat[m2.id] = 1e9; m2.cd.frostnova = 5;
+  e2.effects = [{ kind: 'slow', amt: 0, move: true, slowPct: 40, sec: 10, src: m2.id, name: 'slow', icon: '' }]; /* Blink only from a slowed enemy */
   const ev = heroTurn(s2, m2);
   assert.ok(ev.some(x => x.t === 'skill' && x.skill === 'blink')); assert.equal(e2.near, null); assert.equal(e2.gap, 20, 'Blink: 20 yards to run again');
 });
