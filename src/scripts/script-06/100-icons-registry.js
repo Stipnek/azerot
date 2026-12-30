@@ -195,6 +195,9 @@
   AZ_ASSET_REGISTRY.assets["auto:druid:bear"] = { name: B.AUTO_NAME.melee, icon: "ability_racial_bearform", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_racial_bearform.jpg', category: "auto", verified: false };
   const AZ_REFS = new WeakMap();
   function registerAz(obj,key) { if(obj && AZ_ASSET_REGISTRY.assets[key]) AZ_REFS.set(obj,key); }
+  /* Свои значки Classic (spell_shadow_bloodboil, spell_shadow_sacrificialshield) — PLAN, «Висящие хвосты»: пока значки самих демонов. */
+  AZ_ASSET_REGISTRY.assets['skill:pbloodpact'] = { name: 'Кровавый договор', icon: 'spell_shadow_summonimp', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_summonimp.jpg', category: 'active', verified: false };
+  AZ_ASSET_REGISTRY.assets['skill:psacrifice'] = { name: 'Жертвоприношение', icon: 'spell_shadow_summonvoidwalker', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_summonvoidwalker.jpg', category: 'active', verified: false };
   Object.keys(B.SKILLS).forEach(function(id) { registerAz(B.SKILLS[id],'skill:'+id); });
   Object.keys(B.AUTO).forEach(function(cls) { registerAz(B.AUTO[cls],'auto:'+cls); });
   registerAz(B.AUTO_DEFAULT,'auto:default');
@@ -222,9 +225,6 @@
   AZ_ASSET_REGISTRY.assets['effect:concaura'] = { name: 'Аура сосредоточенности', icon: 'spell_holy_mindsooth', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_mindsooth.jpg', category: 'passive', verified: false };
   AZ_ASSET_REGISTRY.assets['effect:sanctaura'] = { name: 'Аура святости', icon: 'spell_holy_mindvision', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_mindvision.jpg', category: 'passive', verified: false };
   AZ_ASSET_REGISTRY.assets['effect:sealright'] = { name: 'Печать праведности', icon: 'ability_thunderbolt', url: 'https://wow.zamimg.com/images/wow/icons/large/ability_thunderbolt.jpg', category: 'passive', verified: false };
-  /* Свои значки Classic (spell_shadow_bloodboil, spell_shadow_sacrificialshield) — PLAN, «Висящие хвосты»: пока значки самих демонов. */
-  AZ_ASSET_REGISTRY.assets['skill:pbloodpact'] = { name: 'Кровавый договор', icon: 'spell_shadow_summonimp', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_summonimp.jpg', category: 'active', verified: false };
-  AZ_ASSET_REGISTRY.assets['skill:psacrifice'] = { name: 'Жертвоприношение', icon: 'spell_shadow_summonvoidwalker', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_summonvoidwalker.jpg', category: 'active', verified: false };
   AZ_ASSET_REGISTRY.assets['effect:manashield'] = { name: 'Мана-щит', icon: 'spell_shadow_detectlesserinvisibility', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_detectlesserinvisibility.jpg', category: 'passive', verified: false };
   /* Шаг 4: эффекты жреца (Внутренний огонь на весь бой, таланты) — иконки Classic. */
   AZ_ASSET_REGISTRY.assets['effect:innerfire'] = { name: 'Внутренний огонь', icon: 'spell_holy_innerfire', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_innerfire.jpg', category: 'passive', verified: false };
