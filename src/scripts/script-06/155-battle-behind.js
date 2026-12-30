@@ -41,19 +41,24 @@
   }
   function sideSeat(id, foeId) {
     const t = toks[id], f = seatOf(toks[foeId]), own = t.backAt; t.backAt = null; const p = seatOf(t); t.backAt = own;
+    /* Герой не закрыт (владелец 2026-12-30: «воина не видно»): путь выпада бойца к этому врагу (lunge, 150) и место разбойника за его спиной — не для питомцев. */
+    const melee = st.heroes.filter(function (h) { return hpOf(h) > 0 && toks[h.id] && isMelee(h); });
+    const lanes = melee.map(function (h) { const q = seatOf(toks[h.id]), b = toks[h.id].backAt || [0, 0], x = q.x - b[0], y = q.y - b[1]; return { x: x, y: y, dx: (f.x - x) * 0.62, dy: (f.y - y) * 0.62, r: q.r }; });
+    const behind = melee.filter(sneaks).map(function (h) { const o = toks[h.id], q = seatOf(o), b = o.backAt || [0, 0], to = backSeat(o, toks[foeId], foeId).to; return { x: q.x - b[0] + to[0], y: q.y - b[1] + to[1], r: q.r }; });
+    const laneFree = function (x, y) { return lanes.every(function (l) { const k = Math.max(0, Math.min(1, ((x - l.x) * l.dx + (y - l.y) * l.dy) / (l.dx * l.dx + l.dy * l.dy || 1))); return Math.hypot(x - l.x - k * l.dx, y - l.y - k * l.dy) >= l.r + p.r; }); };
     const near = p.x < f.x ? -1 : 1, wide = t.el.offsetParent.clientWidth, away = f.r + p.r + 5;
     const rest = st.enemies.concat(st.heroes, st.pets).filter(function (u) { return u.id !== id && u.id !== foeId && !u.ghost && hpOf(u) > 0 && toks[u.id]; }).map(function (u) { return seatOf(toks[u.id]); });
-    let best = null;
-    [[near, 0.3], [-near, 0.3], [near, -0.75], [-near, -0.75]].forEach(function (k, i) {
-      const y = f.y + k[1] * f.r, x = f.x + k[0] * Math.sqrt(Math.max(0, away * away - (y - f.y) * (y - f.y)));
-      const free = rest.reduce(function (a, q) { return Math.min(a, Math.hypot(q.x - x, q.y - y) - q.r - p.r); }, Math.min(x - p.r, wide - p.r - x)), score = free >= 0 ? 100 - i : free;
-      if (!best || score > best.score) best = { score: score, to: [x - p.x, y - p.y] };
-    });
-    return best.to;
+    /* Места: бока, снизу-сбоку, за спиной выше значков эффектов (полоса и два ряда — чуть больше радиуса) — четверо питомцев на одном враге
+       (владелец 2026-12-30: «1 танк и 4 ханта с петами»). Свободного нет — питомец остаётся у хозяина и бьёт оттуда. */
+    const at = function (deg) { const a = deg * Math.PI / 180; return [away * Math.cos(a), away * Math.sin(a)]; }, back = [p.r + 3, -2.15 * f.r - p.r];
+    const boss = $('bossbar').getBoundingClientRect(), top = boss.height ? boss.bottom - t.el.offsetParent.getBoundingClientRect().top : 0;
+    for (const m of [at(-8), at(50), back]) for (const k of [near, -near]) {
+      const x = f.x + k * m[0], y = f.y + m[1];
+      if (x - p.r >= 0 && x + p.r <= wide && y - p.r * 1.6 >= top && laneFree(x, y) && rest.concat(behind).every(function (q) { return Math.hypot(q.x - x, q.y - y) >= q.r + p.r; })) return [x - p.x, y - p.y];
+    }
+    return null;
   }
-  function goBehind(id, foeId, ms) {
-    const t = toks[id], f = toks[foeId]; if (!t || !f || t.backOf === foeId) return;
-    if ((B.byId(st, id) || {}).pet) { const to = sideSeat(id, foeId); t.backOf = foeId; t.backSide = [0, 0]; t.el.dataset.beside = foeId; backMove(t, to, t.backSide, ms); return; }
+  function backSeat(t, f, foeId) {
     const stage = stageNow(), box = t.el.offsetParent.getBoundingClientRect(), high = t.el.offsetHeight, b = restRect(f, f.el, box), fc = restRect(f, f.tc, box);
     const x = box.left + t.el.offsetLeft, y = box.top + t.el.offsetTop; /* место фигурки по вёрстке: идущий выпад и сдвиг не мешают */
     let to, side;
@@ -65,6 +70,12 @@
       const half = t.el.offsetWidth * .42; to[0] = Math.max(stage.left + half, Math.min(stage.right - half, to[0] + x)) - x; /* у крайнего врага не уезжает за край экрана */
       side = [(fc.left + fc.width / 2 < stage.left + stage.width / 2 ? 1 : -1) * fc.width * 1.1, 0];
     } else { to = [fc.right + fc.width * 0.55 - x, b.bottom - y]; side = [0, -fc.height * 0.9]; }
+    return { to: to, side: side };
+  }
+  function goBehind(id, foeId, ms) {
+    const t = toks[id], f = toks[foeId]; if (!t || !f || t.backOf === foeId) return;
+    if ((B.byId(st, id) || {}).pet) { const to = sideSeat(id, foeId); if (!to) { backHome(id, ms); return; } t.backOf = foeId; t.backSide = [0, 0]; t.el.dataset.beside = foeId; backMove(t, to, t.backSide, ms); return; }
+    const seat = backSeat(t, f, foeId), to = seat.to, side = seat.side;
     t.backOf = foeId; t.backSide = side; t.el.dataset.behind = foeId;
     backMove(t, to, side, ms);
   }
