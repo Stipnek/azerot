@@ -49,6 +49,7 @@
   /* Строки подсказки вещи (как GameTooltip WoW): [текст, класс]. Для вещей Classic — questLootLines (LOOT-01). */
   function azGearTipLines(h,item){
     if(item.classic){const lines=questLootLines(h,item).map(([text,cls],n)=>[n?text:text.replace(' · ','\t'),cls]);
+      if(gearUnique(item))lines.unshift(['Уникальный','']);
       if(gearBinds(item)&&inventoryCount(h.items,item.id))lines.unshift([boundCount(h,item)<inventoryCount(h.items,item.id)?'Становится персональным при надевании':'Персональный предмет','']); /* строки подсказки 1.12 */
       return lines;} /* «Пояс … Ткань» — по краям, как в WoW */
     const out=[],material={cloth:'Ткань',leather:'Кожа',mail:'Кольчуга',plate:'Латы'}[item.armorType];
@@ -167,8 +168,9 @@
             if(free||keys.length<2){target=free||keys[0]||null;buttons.push(make('Надеть',()=>!!target&&equipGear(h,item,target),{id:item.id,key:target}));}
             else for(const k of keys){const old=gearItemIn(h,k),b=make((hand[k]||'Вместо')+(old?(hand[k]?' (вместо ':' «')+old.name+(hand[k]?')':'»'):''),()=>equipGear(h,item,k),{id:item.id,key:k});b.dataset.gearKey=k;buttons.push(b);}
             /* почему нельзя — красной строкой в описании вещи (azGearTipLines); у вещи не из Classic навык второй руки там не назван */
-            const unskilled=!keys.length&&item.slot==='offhand'&&!!item.weaponType,blocked=hLevel('me')<(item.requiredLevel||0)||!canEquipQuestGear(h,item)||!gearSlotReady(item)||unskilled;
+            const twin=gearUnique(item)&&wornKeys.length>0,unskilled=!keys.length&&item.slot==='offhand'&&!!item.weaponType,blocked=hLevel('me')<(item.requiredLevel||0)||!canEquipQuestGear(h,item)||!gearSlotReady(item)||unskilled||twin;
             if(blocked)for(const b of buttons)b.disabled=true;
+            if(twin)line('Такое уже надето, второе носить нельзя','r');
             if(unskilled&&!item.classic)line('Требуется «Бой двумя оружиями»','r');
             /* рядом с кнопками «Вместо …» — сравнение с каждой вещью, которую она заменит (в пустую левую руку при двуручном — с двуручным) */
             const olds=blocked?[]:[...new Set((target?[target]:keys).map(k=>gearReplaced(h,k)))].filter(old=>old&&old.id!==item.id);

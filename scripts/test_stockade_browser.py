@@ -48,8 +48,8 @@ def quests(_):
         pg.locator('#dm-map-entry').click(); pg.locator('[data-dm-start]').click()
         for n in range(10):
             pg.locator('#result:not([hidden])').wait_for(timeout=60000); text = pg.locator('#result').inner_text(); q = pg.evaluate(SAVED)
-            if n == 0: assert '«Подавление бунта»: ' in text and 'Что происходит?' not in text and 'К следующему боссу' in text, text; pg.screenshot(path=str(out / 'between.png'))
-            if n == 1: assert 'Задание «Что происходит?» выполнено.' in text and 'В следующую комнату' in text and q['q']['rr_stockade'] == 2, text; pg.screenshot(path=str(out / 'done.png'))
+            if n == 0: assert '«Подавление бунта»: ' in text and 'Что происходит?' not in text and pg.locator('#rnext').inner_text() == 'Дальше', text; pg.screenshot(path=str(out / 'between.png'))
+            if n == 1: assert 'Задание «Что происходит?» выполнено.' in text and pg.locator('#rnext').inner_text() == 'Дальше' and q['q']['rr_stockade'] == 2, text; pg.screenshot(path=str(out / 'done.png'))
             # stones: ten a boss, fifty for the whole run with its last room, and the 1% of the kills, which always comes here
             bosses = (n + 1) // 2; assert q['tav']['st'] == bosses * 10 + n + 1 + (50 if n == 9 else 0), (n, q['tav'])
             if n == 9: assert 'Подземелье пройдено' in text and '+61, за прохождение 50' in text, text; pg.screenshot(path=str(out / 'cleared.png'))

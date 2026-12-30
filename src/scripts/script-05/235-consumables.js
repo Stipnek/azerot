@@ -1,19 +1,19 @@
-  /* Расходники героя в бою (STAT-01 Э9; владелец 2026-12-12: момент выбирает ИИ, 2026-12-24: 2 ячейки в обычном бою, 4 в подземелье, «тратятся
-     когда ситуация подходит»). Аргумент героя consumables: { items: [{ id, name, count, use }], buffs: [{ id, name, use }] }; use — поле consumable
+  /* Расходники героя в бою (STAT-01 Э9; владелец 2026-12-12: момент выбирает ИИ, 2026-12-24: «тратятся когда ситуация подходит»;
+     2026-12-30: одни ячейки на всё). Аргумент героя consumables: { items: [{ id, name, count, use }], buffs: [{ id, name, use }] }; use — поле consumable
      вещи, числа Classic 1.12 из её описания (scripts/build_quest_data.py). Виды:
      potion — здоровья или маны меньше 35% (как камень здоровья и самоцвет маны, 229 и 226), восстановление Classic 2 минуты на все зелья сразу;
      use — вещь для трудного боя (consumableHard), у каждой своё восстановление Classic; рыбий жир делит его с зельями;
      buff — свиток, эликсир, еда с сытостью: действуют с начала боя, срок в боях считает игра (script-06, 184).
      h.given — что расходники дали за бой, для итогов (script-06, 160): [{ id, name, n — сколько раз, hp, mana, dmg — от взрыва, stats — у баффа }].
      За ход — одна вещь; хода не тратит. Часы — секунды боя (st.sec). */
-  const CONSUMABLES = Object.freeze({ slots: Object.freeze({ battle: 2, dungeon: 4 }), buffBattles: 10, below: 0.35, hurt: 0.6, potionCd: 120 });
+  const CONSUMABLES = Object.freeze({ slots: 6, buffBattles: 10, below: 0.35, hurt: 0.6, potionCd: 120 });
   const BUFF_STAT_NAMES = Object.freeze({ str: 'силе', agi: 'ловкости', sta: 'выносливости', int: 'интеллекту', spi: 'духу', armor: 'броне' });
   function consumableStats(use) { return Object.keys(use.stats).map(function (k) { return '+' + use.stats[k] + ' к ' + BUFF_STAT_NAMES[k]; }).join(', '); }
   function consumableGiven(h, x) { const all = h.given = h.given || []; let r = all.find(function (g) { return g.id === x.id; }); if (!r) all.push(r = { id: x.id, name: x.name, n: 0, hp: 0, mana: 0, dmg: 0 }); return r; }
   /* До благословений и баффов отряда (110). */
   function consumablesSetup(h, arg) {
     if (!arg) return;
-    const items = (arg.items || []).filter(function (x) { return x && x.count > 0 && x.use && x.use.type !== 'buff'; }).slice(0, CONSUMABLES.slots.dungeon);
+    const items = (arg.items || []).filter(function (x) { return x && x.count > 0 && x.use && x.use.type !== 'buff'; }).slice(0, CONSUMABLES.slots);
     if (items.length) h.items = items.map(function (x) { return { id: x.id, name: x.name, count: x.count, use: x.use }; });
     (arg.buffs || []).forEach(function (b) {
       const s = b.use.stats, scroll = b.use.group.indexOf('scroll:') === 0;

@@ -56,5 +56,5 @@ for (let s = 0; s < 10; s++) assert.equal(uses(fight([hero('warrior', 'fury', { 
   const lone = elite => Object.keys(B.ENCOUNTERS).filter(k => B.ENCOUNTERS[k].rare && B.ENCOUNTERS[k].enemies.length === 1 && !B.ENEMIES[B.ENCOUNTERS[k].enemies[0]].boss && !!B.rares[B.ENCOUNTERS[k].enemies[0]].elite === elite).slice(0, 6);
   const oil = k => uses(fight([hero('warrior', 'arms', { level: 40, consumables: { items: [use(1322)] } })], 13, k), 1322).length;
   assert.ok(lone(true).length && lone(false).length); for (const k of lone(true)) assert.ok(oil(k), k + ': oil against an elite'); for (const k of lone(false)) assert.equal(oil(k), 0, k + ': a usual enemy'); }
-assert.deepEqual([B.CONSUMABLES.slots.battle, B.CONSUMABLES.slots.dungeon, B.CONSUMABLES.buffBattles], [2, 4, 10]);
+assert.deepEqual([B.CONSUMABLES.slots, B.CONSUMABLES.buffBattles], [6, 10]);
 console.log(`Consumables passed: Classic numbers, potions below 35% with one cooldown, scrolls and food, no sum with class buffs, items of a hard fight; mage 15 wins ${wins.join(' -> ')} of 40.`);

@@ -351,12 +351,11 @@ body.navon #w-book:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;over
 .az-sneak-b small{display:block;font-size:11px;opacity:.85}
 /* Consumable slots of the hero (script-06/184): «+» opens the bag, everything but consumables is red. */
 .az-con{margin:8px 0;text-align:left}.az-con .sect{margin:0 0 6px}
-.az-con-row{display:flex;flex-wrap:wrap;gap:8px 18px}
-.az-con-group>div{display:flex;gap:8px}.az-con-group>span{display:block;margin-top:3px;font-size:12px;line-height:1.2;text-align:center;opacity:.85}
-.az-con-slot{width:48px;height:48px;margin:3px;cursor:pointer}
+.az-con-row{display:grid;grid-template-columns:repeat(6,minmax(0,54px));gap:2px}@media (max-width:480px){.pt-card .az-con-row{grid-template-columns:repeat(3,54px)}}
+.az-con-slot{width:auto;height:auto;aspect-ratio:1;margin:3px;cursor:pointer}
 .az-con-slot.spent img{filter:grayscale(1);opacity:.5}
 .az-con-slot>i{position:absolute;left:0;right:0;top:0;z-index:1;padding:1px 0;background:#000c;color:#ffe9a6;font:400 11px/1.2 var(--ui-text);text-align:center}
-.res .az-con-row{justify-content:space-around}.res .az-con .sect{justify-content:center;font-size:18px}
+.res .az-con-row{justify-content:center}.res .az-con .hint{text-align:center}.res .az-con .sect{justify-content:center;font-size:18px}
 .az-con-dlg{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:8px;border:0;background:none;overflow:hidden}.az-con-dlg::backdrop{background:#000b}
 .az-con-buffs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .az-con-buffs>span{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}

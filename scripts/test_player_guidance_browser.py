@@ -78,12 +78,12 @@ with sync_playwright() as p:
         assert 'лечебное зелье' in lost(hero(q=q, items={str(AXE): 1, str(POTION): 1}))
         t = lost(hero(q=q)); assert 'задания' not in t and pg.locator('#result .res-body > .hint').count() == 0, 'nothing to say, nothing said'
 
-        # food and potions of the slots ran out: the bag gives the best of the same kind, the choice of the player stays in the save
+        # an old save: food and drink come first in the one row; food and potions of the slots ran out: the bag gives the best of the same kind, the choice of the player stays in the save
         food = pg.locator('#w-head .vit-food'); toast = pg.locator('#gtoast.on.acts'); acts = lambda: toast.locator('button').all_inner_texts(); bag = pg.locator('#az-con-bag')
         enter(hero(meals=[BREAD, 0], slots=[POTION, 0, 0, 0], items={str(AXE): 1, str(MUFFIN): 4, '4540': 2, str(POTION2): 2}), {'me': {'hp': 0.2, 'mana': 1}})
-        food.locator('.vit-buff').wait_for(); s = saved(); assert s['items'][str(MUFFIN)] == 3 and s['items']['4540'] == 2 and s['meals'] == [BREAD, 0] and s['slots'][0] == POTION, s
+        food.locator('.vit-buff').wait_for(); s = saved(); assert s['items'][str(MUFFIN)] == 3 and s['items']['4540'] == 2 and s['slots'] == [BREAD, 0, POTION, 0, 0, 0] and 'meals' not in s, s
         pg.wait_for_timeout(1500); assert toast.count() == 0, 'food and a potion work'
-        tab('party'); pg.locator('.az-modes button', has_text='Состав').first.click(); assert 'в сумке 2' in pg.locator('.pt-card:visible [data-con-slot="0"]').get_attribute('aria-label')
+        tab('party'); pg.locator('.az-modes button', has_text='Состав').first.click(); assert 'в сумке 2' in pg.locator('.pt-card:visible [data-con-slot="2"]').get_attribute('aria-label')
         # nothing in the slots: no lasting button on the map; below 35% of health a short notice adds food and a potion, once for a fall
         enter(hero(meals=[0, 0], items={str(AXE): 1, str(MUFFIN): 1, str(POTION): 1})); pg.wait_for_timeout(1500); assert not pg.locator('#w-head button').count() and toast.count() == 0, 'full health'
         enter(hero(meals=[0, 0], items={str(AXE): 1, str(MUFFIN): 1, str(POTION): 1}), {'me': {'hp': 0.2, 'mana': 1}}); toast.wait_for(); assert acts() == ['Добавить еду', 'Добавить зелье'], acts(); pg.wait_for_timeout(500); shot('low-health')

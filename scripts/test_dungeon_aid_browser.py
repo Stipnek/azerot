@@ -59,9 +59,9 @@ try:
         pg, meta, aid = room(['paladin'], [0], 'paladin')
         assert '1 полный отдых' in meta and [a[:2] for a in aid] == [['raise', 'Искупление'], ['heal', '']], aid
         pg, meta, aid = room(['rogue'], [1], 'nobody', items={'4541': 9}, meals=[4541, 0], vitals={'at': 9e12, 'who': {'me': {'hp': 0.1, 'mana': 1}}})
-        assert aid[-1] == ['return', '', -1, 1] and '2 полных отдыха' in meta, (aid, meta) # old bread in the bag is a second rest too
-        eaten = "()=>JSON.parse(localStorage.getItem('%s')).chars[0].items['4541']" % KEY; left = pg.evaluate(eaten); pg.wait_for_timeout(2500); assert pg.evaluate(eaten) == left, 'between the rooms the slots after a battle wait'
-        # no mage: bread and water from the merchant are the second rest, eaten only when it is taken
+        assert aid[-1] == ['return', '', -1, 1] and '1 полный отдых' in meta, (aid, meta) # the second rest comes with a mage only
+        eaten = "()=>JSON.parse(localStorage.getItem('%s')).chars[0].items['4541']" % KEY; assert pg.locator('#runvitals .vit-buff').count() and pg.evaluate(eaten) < 9, 'the wounded eat between the rooms'
+        # no mage: bread and water from the merchant go into the slots and are eaten between the rooms
         SAVED = "()=>{const h=JSON.parse(localStorage.getItem('%s')).chars[0];return [h.items,h.money]}" % KEY
         def shop(pg):
             pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu button', has_text='Торговец').first.click()
@@ -71,13 +71,8 @@ try:
                 go = pg.locator('.az-mf-tip .az-mf-btn'); assert 'Купить 5 шт.' in go.inner_text(), go.inner_text(); go.click()
             pg.screenshot(path=str(out / 'vendor-bought.png')); assert pg.evaluate(SAVED) == [{'422': 5, '1205': 5}, 0], pg.evaluate(SAVED); pg.locator('.az-mf-close').click()
         pg, meta, aid = room(['rogue', 'warlock'], [1], 'bag', shop, money=1000)
-        assert '2 полных отдыха' in meta and 'С едой из сумки' in meta, meta
-        rest = pg.locator('#rrest'); rest.click(); assert pg.evaluate(SAVED)[0]['422'] == 5 and 'с едой из сумки' in rest.inner_text(), rest.inner_text()
-        pg.screenshot(path=str(out / 'bag-rest.png')); rest.click(); left = pg.evaluate(SAVED)[0]; assert (left['422'], left['1205']) == (2, 4) and rest.is_disabled(), left
-        # food of the levels before: the same second rest, but it gives its own number only
-        pg, meta, aid = room(['rogue', 'warlock'], [1], 'old', items={'4541': 3, '1179': 1})
-        assert '2 полных отдыха' in meta and 'Последний неполный' in meta, meta
-        pg.locator('#rrest').click(); rest = pg.locator('#rrest'); assert 'со старой едой' in rest.inner_text(), rest.inner_text(); rest.click(); left = pg.evaluate(SAVED)[0]; assert '4541' not in left and '1179' not in left, left
+        assert '1 полный отдых' in meta and pg.evaluate(SAVED)[0] == {'422': 5, '1205': 5} and not pg.locator('#runvitals .vit-buff').count(), 'out of the slots nobody eats'
+        pg.locator('#rrest').click(); assert pg.locator('#rrest').is_disabled() and not pg.locator('#runvitals .vit-row').count(), 'the rest is full'
         assert not errors, errors
         b.close()
 finally:

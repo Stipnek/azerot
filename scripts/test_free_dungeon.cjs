@@ -32,5 +32,5 @@ for(const file of fs.readdirSync('src/scripts/script-06'))assert.equal(/deadmine
 f=fixture();assert.equal(vm.runInContext("enterDungeon('nowhere')",f.c),false);
 /* minLevel: the door is closed below it, as in Classic (the Stockade: 15) */
 B.DUNGEONS.second.minLevel=61;f=fixture();f.c.PLACES.gate={z:'elwynn'};assert.equal(vm.runInContext("enterDungeon('second')",f.c),false);B.DUNGEONS.second.minLevel=1;assert.equal(vm.runInContext("enterDungeon('second')",f.c),true);
-for(const [key,d] of Object.entries(B.DUNGEONS))for(const room of d.optional||[])assert.ok(d.detours[room]?.button&&d.detours[room].next&&d.detours[room].name,key+': words for the optional room '+room);
+for(const [key,d] of Object.entries(B.DUNGEONS))for(const room of d.optional||[])assert.ok(d.detours[room]?.button&&d.detours[room].name,key+': words for the optional room '+room);
 console.log('Free Deadmines entry, migration, room XP, repeat guards and fresh runs passed. Service instant-start button is absent. Lobby clicks are checked separately in Chromium.');

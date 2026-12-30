@@ -116,7 +116,7 @@
     if (!(off && off.shield) && own.some(function (i) { return i.shield; })) return styleItems('shield') ? 'В сумке есть щит' : 'К щиту нужно одноручное оружие';
     const bare = own.find(function (i) { const key = !i.weaponType && !i.shield && gearDefaultKey(h, i); return key && gearKeyFree(h, key); });
     if (bare) return 'Не надето: «' + bare.name + '»';
-    if (!heroSlots(false).some(function (id) { const i = consumableItem(id); return i && i.consumable.health && inventoryCount(h.items, id); }) && gearItems.some(function (i) { return i.consumable && i.consumable.health && inventoryCount(h.items, i.id) > 0 && !consumableWhy(i); })) return 'В сумке есть лечебное зелье';
+    if (!heroSlots().some(function (id) { const i = consumableItem(id); return i && i.consumable.health && inventoryCount(h.items, id); }) && gearItems.some(function (i) { return i.consumable && i.consumable.health && inventoryCount(h.items, i.id) > 0 && !consumableWhy(i); })) return 'В сумке есть лечебное зелье';
     if (foe > lv + 1) return 'Враги выше на ' + (foe - lv) + ' ур.';
     return state.enrageStacks > 0 ? 'Враги впали в ярость' : '';
   }

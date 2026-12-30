@@ -21,7 +21,7 @@ function fn(name) {
   }
   throw new Error('Unclosed function: ' + name);
 }
-const names = ['specPickNeeded','hLevel','selectedSpec','canSpecialize','startSpec','effectiveSpec','ddSpec','syncLevel','specKey','save','cleanChar','cleanSpecs','cleanHxp','legacyXpToV2','cleanNames','cleanQuestProgress','inventoryCount','worldQuestItems','gearById','suffixItem','cleanInventory','canEquipQuestGear','gearSlotReady','gearSlotKeysFor','canDualWield','classicHeroLevel','gearKeyAllowed','cleanGear','cleanTav','migrateTav','isGid','cleanParty','startParty','clsOf','tavRec','armsHeroData','specTalentData','specTalentsClean','feralTalents','armsLoadout','partyArg','petFree'];
+const names = ['specPickNeeded','hLevel','selectedSpec','canSpecialize','startSpec','effectiveSpec','ddSpec','syncLevel','specKey','save','cleanChar','cleanSpecs','cleanHxp','legacyXpToV2','cleanNames','cleanQuestProgress','inventoryCount','worldQuestItems','gearById','suffixItem','cleanInventory','canEquipQuestGear','gearSlotReady','gearSlotKeysFor','canDualWield','classicHeroLevel','gearKeyFits','gearTwin','gearUnique','gearKeyAllowed','cleanGear','cleanTav','migrateTav','isGid','cleanParty','startParty','clsOf','tavRec','armsHeroData','specTalentData','specTalentsClean','feralTalents','armsLoadout','partyArg','petFree'];
 /* SLOT-01: the slot list is a constant next to the gear helpers. */
 const slotConsts = source.slice(source.indexOf('  const GEAR_SLOTS='), source.indexOf('  function canDualWield('));
 assert.ok(slotConsts.includes('GEAR_SLOT_KEYS'), 'slot constants');
@@ -39,7 +39,7 @@ const sandbox = {SUMMON:require('./lib_engine_load.cjs').core('summon'),B,S,LIMI
   beastOpen:()=>true,battleParty:()=>S.party,esc:x=>String(x),
   localStorage:{getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,String(v))}
 };
-const context = vm.createContext(sandbox);vm.runInContext("let gearTrialSpec='';"+code,context);
+const context = vm.createContext(sandbox);vm.runInContext("const ITEM_BINDS={unique:[]};let gearTrialSpec='';"+code,context);
 const call = expr => vm.runInContext(expr,context);
 assert.deepEqual(plain(call("cleanInventory({57001:'3',999:8})")),{'57001':3},'real inventory normalization, not a stub');
 function character(level,spec) {
