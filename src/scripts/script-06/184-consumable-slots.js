@@ -21,12 +21,12 @@
     }).map(function (b) { return { id: b.id, left: b.left }; });
   }
   function cleanCharges(c) { const out = {}; Object.keys(c && typeof c === 'object' ? c : {}).forEach(function (id) { const i = consumableItem(+id), n = c[id]; if (i && i.consumable.charges && Number.isInteger(n) && n > 0 && n < i.consumable.charges) out[id] = n; }); return out; }
-  /* Кончилась вещь ячейки — вместо неё работает лучшая такая же по действию из сумки, которой нет в других ячейках; выбор игрока в hero.slots остаётся
-     и вернётся, когда вещь снова появится. Действующий свиток или еда свою ячейку держат. */
+  /* Кончилась вещь ячейки — её место насовсем занимает лучшая такая же по действию из сумки, которой нет в других ячейках. Прежняя сама не вернётся: иначе
+     найденное молоко выгоняло из ячейки сок, которого ещё 25 (владелец 2026-12-30). Действующий свиток или еда свою ячейку держат. */
   function consumableKind(i) { const u = i.consumable; return !u ? 'meal:' + i.restores : u.type === 'potion' ? 'potion' + (u.health ? ':health' : '') + (u.mana ? ':mana' : '') : u.group || u.effect; }
   function heroSlots() {
     const own = cleanSlots(S.hero), has = function (id) { return inventoryCount(S.hero.items, id) > 0; }, on = liveBuffs().map(function (b) { return b.id; }), taken = own.filter(function (id) { return id && has(id); });
-    return own.map(function (id) {
+    const now = own.map(function (id) {
       if (!id || has(id) || on.indexOf(id) !== -1) return id;
       const kind = consumableKind(supplyItem(id));
       const spare = gearItems.filter(function (i) { return has(i.id) && taken.indexOf(i.id) === -1 && supplyItem(i.id) && consumableKind(i) === kind && !consumableWhy(i); })
@@ -34,6 +34,8 @@
       if (!spare) return id;
       taken.push(spare.id); return spare.id;
     });
+    if (now.some(function (id, n) { return id !== own[n]; })) S.hero.slots = now;
+    return now;
   }
   /* Почему вещь нельзя вставить; пусто — можно. */
   function consumableWhy(i) {
