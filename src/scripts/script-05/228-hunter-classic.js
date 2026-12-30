@@ -12,7 +12,7 @@
     parry: 0.05, parryLevel: 8, /* Парирование (Classic: тренер на 8) */
     hawkPct: 0.30, hawkSecs: 12, /* Улучшенный дух ястреба (19552…): шанс 1% за ранг ускорить стрельбу на 30% на 12 с */
     frenzy: { pct: 0.30, secs: 8 }, /* Бешенство питомца (19621…): +30% скорости атаки на 8 с после крита, шанс 20% за ранг */
-    mendLow: 0.5, reviveFoePct: 0.3, feignPct: 0.5, deterPct: 0.5, markHits: 3,
+    mendLow: 0.5, reviveFoePct: 0.3, feignPct: 0.5, deterPct: 0.5, markHits: 3, arcMana: 0.5, /* Чародейский выстрел — пока маны больше половины: гайды Classic (Icy Veins, 1–60): «only if you are fine on mana» */
     melee: ['raptor', 'mongoose', 'wingclip', 'counterattack', 'disengage'],
     shots: ['arcshot', 'aimed', 'multishot', 'steady', 'scatter', 'serpent', 'wyvern'], /* «Shots and Stings» Эффективности */
     needRanged: ['arcshot', 'aimed', 'multishot', 'steady', 'scatter', 'serpent', 'wyvern', 'volley', 'distract', 'scorpid'] }; /* Classic: «Requires Ranged Weapon» */
@@ -87,7 +87,7 @@
       if (h.cls !== 'hunter' || h.pet || h.dummy) return;
       const T = h.wt || {}, has = function (s) { return h.skills.indexOf(s) !== -1; };
       if (h.level >= HUNTER_CLASSIC.parryLevel) h.parryBase = (h.parryBase || 0) + HUNTER_CLASSIC.parry;
-      /* Дух: стреляющий охотник — Дух ястреба (с 10), Выживание вплотную и до 10 — Дух обезьяны. */
+      /* Дух: стреляющий охотник — Дух ястреба (с 10), без дальнего оружия и до 10 — Дух обезьяны. */
       /* Дух дикой природы (владелец 2026-12-17): вместо ястреба, если в бою босс, бьющий природой (по составу боя: враги ещё не созданы); один дух за раз (Classic). */
       const wild = has('wild') && ENCOUNTERS[st.encounter].enemies.some(function (k) { return ENEMIES[k] && ENEMIES[k].boss && ENEMIES[k].school === 'nature'; }) ? hunterRank(h, 'wild') : null;
       if (wild) st.heroes.forEach(function (x) { if (x.pet || x.dummy) return; x.resist = Object.assign({}, x.resist); x.resist.nature = (x.resist.nature || 0) + wild.resist; x.effects.push({ kind: 'aspect', turns: 999, permanent: true, src: h.id, name: SKILLS.wild.name, icon: SKILLS.wild.icon, desc: '+' + wild.resist + ' к сопротивлению силам природы' }); });
@@ -279,9 +279,9 @@
       foes.forEach(function (e) { e.effects = e.effects.filter(function (f) { return !(f.kind === 'hmark' && f.src === h.id); }); });
       addEffect(t, { kind: 'hmark', rap: Math.round(r.rap * (1 + 0.03 * (T.impmark || 0))), sec: r.secs, src: h.id, name: SKILLS.huntersmark.name, icon: SKILLS.huntersmark.icon }); emit(st, { t: 'debuff', tgt: t.id }); return;
     }
-    /* Жало скорпида (3043…): сильный враг, который бьёт вплотную. Сила −N — это −2N к силе атаки (demoShare, 220); Улучшенное жало скорпида —
+    /* Жало скорпида (3043…): босс, который бьёт вплотную; на остальных Укус змеи даёт больше. Сила −N — это −2N к силе атаки (demoShare, 220); Улучшенное жало скорпида —
        ещё и выносливость, 10/20/30% от этого числа, по 10 здоровья за единицу, раз на врага. Одно жало охотника на враге (Classic). */
-    if (sk('scorpid') && eliteFoe(t) && t.meleeAP > 0 && !enemyCaster(t) && !hasEff(t, 'scorpid') && pct(t) > 0.25) {
+    if (sk('scorpid') && t.boss && t.meleeAP > 0 && !enemyCaster(t) && !hasEff(t, 'scorpid') && pct(t) > 0.25) {
       const r = R('scorpid'); use(st, h, 'scorpid'); if (!skillLands(st, h, t, 'phys', 'scorpid')) return;
       t.effects = t.effects.filter(function (f) { return !(f.kind === 'dot' && f.src === h.id && f.skill === 'serpent'); });
       addEffect(t, { kind: 'scorpid', ap: 2 * r.stat, sec: r.secs, src: h.id, name: SKILLS.scorpid.name, icon: SKILLS.scorpid.icon, desc: '−' + 2 * r.stat + ' к силе атаки' }); emit(st, { t: 'debuff', tgt: t.id });
@@ -295,7 +295,7 @@
       const r = R('serpent') || CLASSIC.spellRank(CLASSIC_SPELLS.serpent.ranks, h.level); use(st, h, 'serpent'); if (!skillLands(st, h, sting, 'phys', 'serpent')) return;
       addEffect(sting, { kind: 'dot', mult: 1, sec: r.dur, dur: r.dur, src: h.id, skill: 'serpent', name: SKILLS.serpent.name, icon: SKILLS.serpent.icon }); emit(st, { t: 'debuff', tgt: sting.id }); return;
     }
-    /* Вплотную (Выживание или охотник без дальнего оружия): Контратака, Укус мангуста, Удар ящера; стреляющему в мёртвой зоне — тоже. */
+    /* Вплотную (охотник без дальнего оружия): Контратака, Укус мангуста, Удар ящера; стреляющему в мёртвой зоне — тоже. */
     const inMelee = !h.classic.shoots || close.length > 0, mt = close.indexOf(t) !== -1 || !h.classic.shoots ? t : close[0]; /* вплотную бьёт того, кто рядом */
     if (h.counterAt > 0 && sk('counterattack')) { const r = R('counterattack'), x = close[0] || t; use(st, h, 'counterattack'); h.counterAt = 0; if (strike('counterattack', x) > 0 && x.hp > 0) addEffect(x, { kind: 'root', sec: r.secs, src: h.id, name: SKILLS.counterattack.name, icon: SKILLS.counterattack.icon }); return; }
     if (h.mongooseAt > 0 && sk('mongoose')) { use(st, h, 'mongoose'); h.mongooseAt = 0; strike('mongoose', close[0] || t); return; }
@@ -312,7 +312,7 @@
     if (sk('multishot') && !(foes.length >= 2 && shackleUp(st))) { use(st, h, 'multishot'); [t].concat(foes.filter(function (e) { return e !== t && !heldOff(e); })).slice(0, 3).forEach(function (e) { shot('multishot', e); }); return; }
     if (sk('aimed') && (t.boss || pct(t) > 0.3)) { use(st, h, 'aimed'); shot('aimed', t); return; }
     /* В отряде с Прицельным выстрелом Чародейский не нужен (ротация Classic: автовыстрел, Прицельный, Залп, Укус змеи) — мана идёт на них. */
-    if (sk('arcshot') && !(has('aimed') && alive(st.heroes).some(function (x) { return x !== h && !x.pet && !x.dummy; }))) { use(st, h, 'arcshot'); shot('arcshot', t, 1.2, { type: 'magic' }); if (T.imparcane) cdCut(h, 'arcshot', 0.2 * T.imparcane); return; }
+    if (sk('arcshot') && h.mana > h.maxMana * HUNTER_CLASSIC.arcMana && !(has('aimed') && alive(st.heroes).some(function (x) { return x !== h && !x.pet && !x.dummy; }))) { use(st, h, 'arcshot'); shot('arcshot', t, 1.2, { type: 'magic' }); if (T.imparcane) cdCut(h, 'arcshot', 0.2 * T.imparcane); return; }
   }
   /* Узы духа (талант, Classic): пока питомец жив, он и охотник раз в 10 с восстанавливают 1% здоровья за ранг. Зовёт startTurn (120). */
   function hunterSpiritBond(st, u) {

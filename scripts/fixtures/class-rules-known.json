@@ -540,6 +540,8 @@
   "cast:main:hunter:25:distract": "LIVE-BATTLE",
   "cast:main:hunter:25:deterrence": "LIVE-BATTLE",
   "cast:main:hunter:30:feign": "LIVE-BATTLE",
+  "cast:main:hunter:30:deterrence": "LIVE-BATTLE",
+  "cast:companion:hunter:30:deterrence": "LIVE-BATTLE",
   "cast:companion:hunter:30:feign": "LIVE-BATTLE",
   "cast:main:rogue:combat:20:rupture": "LIVE-BATTLE",
   "cast:main:warrior:23:intimshout": "CLASS-TACTICS",
