@@ -140,7 +140,7 @@
     }
     if (pick === 'frosttrap') { /* Ледяная (13809): ледяная корка на 30 с, все враги в ней на 60% медленнее — в автобое подходят на ход позже */
       const r = hunterRank(h, 'frosttrap');
-      foes.filter(function (e) { return !e.boss && !heldOff(e) && skillLands(st, h, e, 'magic', 'frosttrap', trapHit); }).forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0, move: true, slowPct: r.slow, sec: dur(r.secs), src: h.id, name: SKILLS.frosttrap.name, icon: SKILLS.frosttrap.icon }); emit(st, { t: 'debuff', tgt: e.id }); });
+      foes.filter(function (e) { return !e.boss && !heldOff(e) && skillLands(st, h, e, 'magic', 'frosttrap', trapHit); }).forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0, move: true, slowPct: r.slow, sec: dur(r.secs), src: h.id, name: SKILLS.frosttrap.name, icon: SKILLS.frosttrap.icon }); entrap(e); emit(st, { t: 'debuff', tgt: e.id }); });
       emit(st, { t: 'skill', src: h.id, skill: 'frosttrap' });
       return log(st, h.name + ': «' + SKILLS.frosttrap.name + '»', 'skill');
     }
@@ -223,7 +223,7 @@
       addThreat(t, pet, r.threat); refreshAggro(st, t); emit(st, { t: 'debuff', tgt: t.id }); log(st, pet.name + ' устрашает ' + t.name, 'skill'); return;
     }
     if (petUp && sk('bwrath') && foes.some(function (e) { return e.boss || pct(e) > 0.5; })) {
-      const r = R('bwrath'); use(st, h, 'bwrath');
+      const r = R('bwrath'); use(st, h, 'bwrath'); pet.effects = pet.effects.filter(function (f) { return ['stun', 'root', 'slow'].indexOf(f.kind) === -1; });
       addEffect(pet, { kind: 'bwrath', amt: r.pct / 100, sec: r.secs, src: h.id, name: SKILLS.bwrath.name, icon: SKILLS.bwrath.icon }); emit(st, { t: 'buff', tgt: pet.id }); return;
     }
     /* Свои беды. Притвориться мёртвым: бьют охотника, здоровья меньше половины и есть кому держать (питомец или отряд). */

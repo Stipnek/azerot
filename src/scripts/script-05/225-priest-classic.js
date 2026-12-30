@@ -11,7 +11,7 @@
        Благодать Элуны — ночной эльф, 20. Ответная реакция (человек 20) и Защита от страха (дварф 20) — нет: у врагов нет маны и страха. */
     racial: { desperate: { races: ['human', 'dwarf'], level: 10 }, starshards: { races: ['nelf'], level: 10 }, elunegrace: { races: ['nelf'], level: 20 } },
     holy: ['smiteh', 'holyfire', 'holynova', 'lesserheal', 'pheal', 'flashheal', 'prayer', 'renew', 'greatheal'],
-    shadow: ['swp', 'mindblast', 'mindflay', 'vampembrace'],
+    shadow: ['swp', 'mindblast', 'mindflay', 'vampembrace'], fury: ['smiteh', 'holyfire', 'pheal', 'greatheal'],
     instant: ['pws', 'renew', 'swp', 'holynova', 'pscream', 'fade', 'pwf', 'powerinf', 'divinespirit', 'vampembrace', 'psilence'] };
   /* Длительности Classic, секунды (VMaNGOS spell_template 1.12 и SpellDuration): Затмение 15269, Плетение теней 15258, Благодать Элуны 2651,
      Ментальный крик 8122, Слово силы: Щит 17, Ослабленная душа 6788, Устранение болезни 552, Безмолвие 15487, Сковывание нежити 9484/9485/10955. */
@@ -35,7 +35,16 @@
     return c * m;
   }
   /* Лечение от талантов: одно в бою и после него (mendSpell, 180). */
-  function priestHealMul(T, s) { return (1 + 0.02 * (T.spiritualhealing || 0)) * (1 + 0.01 * (T.spiritualguidance || 0)) * (s === 'pheal' || s === 'greatheal' ? 1 + 0.02 * (T.divinefury || 0) : 1); }
+  function priestHealMul(T) { return 1 + 0.02 * (T.spiritualhealing || 0); }
+  /* Божественная ярость (18530…): Кара, Священный огонь, Исцеление и Великое исцеление читаются на 0,1 с быстрее за ранг. */
+  function priestCast(h, skill, sec) { const n = h.cls === 'priest' && h.wt && h.wt.divinefury; return n && PRIEST_CLASSIC.fury.indexOf(skill) !== -1 ? Math.max(0, sec - 0.1 * n) : sec; }
+  /* Духовное наставление (14901…): сила заклинаний и лечения +5% духа за ранг. Дух вырос в бою (Божественный дух, Знак дикой природы) — считается заново (heroAddStats, 223). */
+  function priestGuidance(h) {
+    const n = h.wt && h.wt.spiritualguidance; if (!n || !h.spellBook || !h.classic) return;
+    const add = Math.floor(0.05 * n * h.classic.stats.spi), pw = h.spellPow || {}, sp = classicSpells(h.cls, h.role, h.level, Object.assign({}, pw, { dmg: (pw.dmg || 0) + add, heal: (pw.heal || 0) + add }));
+    h.spellBook = sp.book; h.atk *= sp.dmg.ref / h.atkBase; h.atkBase = sp.dmg.ref;
+    if (sp.heal && h.healBase) { h.healPow *= sp.heal.ref / h.healBase; h.healBase = sp.heal.ref; }
+  }
   /* Внутреннее сосредоточение расходуется следующим платным заклинанием: оно бесплатно и критует на 25% чаще (ifNow до конца хода). */
   function priestSpend(h, skill) {
     if (h.cls !== 'priest' || skill === 'innerfocus' || !manaCostOf(h, skill)) return;
@@ -73,13 +82,36 @@
       Object.keys(PRIEST_CLASSIC.racial).forEach(function (id) { const r = PRIEST_CLASSIC.racial[id]; if (h.race && r.races.indexOf(h.race) !== -1 && h.level >= r.level && h.skills.indexOf(id) === -1) h.skills.push(id); });
     });
   }
-  /* Талант «Дух воздаяния» (адаптация): в Classic жрец после смерти 10 с лечит бесплатно; в автобое — два бесплатных лечения самым раненым союзникам в момент смерти. */
+  /* Дух воздаяния (20711): погибший жрец 10 с остаётся духом — не цель и не двигается, заклинания лечения для него бесплатны. Он читает их одно
+     за другим, каждое — своё время чтения Classic (spiritsHeal, в начале каждого шага боя: 170). Погиб последним — лечить некого, бой кончается. */
+  const REDEMPTION = Object.freeze({ secs: 10, gcd: 1.5, full: 0.95 });
   function priestRedemption(st, h) {
-    if (!h.spiritRedemption || h.sorUsed) return;
-    h.sorUsed = true;
-    emit(st, { t: 'skill', src: h.id, skill: 'pheal' });
-    log(st, h.name + ': «Дух воздаяния» — последнее лечение', 'skill');
-    alive(st.heroes).filter(function (x) { return x !== h && !x.dummy; }).sort(function (a, b) { return pct(a) - pct(b); }).slice(0, 2).forEach(function (x) { heal(st, h, x, h.healPow * 1.2, { noCrit: true }); });
+    if (!h.spiritRedemption || h.sorUsed || st.test) return;
+    h.sorUsed = true; const now = battleSec(st);
+    (st.spirits || (st.spirits = [])).push({ id: h.id, now: now, until: now + REDEMPTION.secs });
+    log(st, h.name + ': «Дух воздаяния» — ' + REDEMPTION.secs + ' с лечит как дух', 'skill');
+  }
+  function spiritsHeal(st, now) {
+    if (!st.spirits || !st.spirits.length) return;
+    st.spirits = st.spirits.filter(function (s) {
+      const h = byId(st, s.id); if (!h || h.hp > 0) return false; /* воскрешён */
+      for (let n = 0; n < 20; n++) {
+        if (!s.cast) { s.cast = spiritSpell(st, h); if (!s.cast) { s.now = Math.max(s.now, now); break; } s.done = s.now + s.cast.sec; }
+        if (s.done > now || s.done > s.until) break;
+        const x = byId(st, s.cast.to); s.now = s.done;
+        if (x && x.hp > 0) { emit(st, { t: 'skill', src: h.id, skill: s.cast.skill }); heal(st, h, x, h.healPow * s.cast.mult * priestHealMul(h.wt || {}), { fx: SKILLS[s.cast.skill].name, critBonus: 0.01 * ((h.wt || {}).holyspec || 0), insp: true, threat: 0, skill: s.cast.skill }); }
+        s.cast = null;
+      }
+      return now < s.until;
+    });
+  }
+  /* Самому раненому — то лечение, что вернёт больше здоровья за секунду чтения. */
+  function spiritSpell(st, h) {
+    const x = alive(st.heroes).filter(function (a) { return !a.dummy && pct(a) < REDEMPTION.full; }).sort(function (a, b) { return pct(a) - pct(b); })[0]; if (!x) return null;
+    return [['lesserheal', 0.7], ['flashheal', 0.9], ['pheal', 1.2], ['greatheal', 1.6]].filter(function (s) { return h.skills.indexOf(s[0]) !== -1; }).map(function (s) {
+      const p = h.spellBook && h.spellBook[s[0]] && h.spellBook[s[0]].h, sec = Math.max(REDEMPTION.gcd, castSeconds(h, s[0])), raw = p ? h.healPow * s[1] * p.ref / h.healBase : h.healPow * s[1];
+      return { skill: s[0], mult: s[1], sec: sec, to: x.id, rate: Math.min(raw, x.maxHp - x.hp) / sec };
+    }).sort(function (a, b) { return b.rate - a.rate; })[0] || null;
   }
   /* После удара заклинанием Тьмы: Затмение (оглушение), Плетение теней (уязвимость к Тьме). */
   /* Улучшенное сожжение маны — «Адаптации Classic» (владелец 2026-12-30): отдельного каста нет, урон заклинанием с шансом 5% за ранг сжигает
@@ -197,13 +229,14 @@
       const r = heal(st, h, x, h.healPow * mult * healMul(s), Object.assign({ critBonus: crit(s), insp: s === 'flashheal' || s === 'pheal' || s === 'prayer' || s === 'greatheal' }, opt || {}));
       return r;
     };
+    const focus = function (s) { return SKILL_SCHOOL[s] === 'shadow' ? 0.02 * (T.shadowfocus || 0) : 0; }; /* Средоточие тьмы (15260…): заклинание Тьмы реже не попадает */
     const hit = function (s, x, mult, opt) {
-      const r = damage(st, h, x, mult, Object.assign({ type: 'magic', skill: s, critBonus: crit(s), threatBonus: PRIEST_CLASSIC.shadow.indexOf(s) !== -1 && T.shadowaffinity ? 1 - [0.08, 0.16, 0.25][T.shadowaffinity - 1] : 1 }, opt || {}));
+      const r = damage(st, h, x, mult, Object.assign({ type: 'magic', skill: s, critBonus: crit(s), hitBonus: focus(s), threatBonus: PRIEST_CLASSIC.shadow.indexOf(s) !== -1 && T.shadowaffinity ? 1 - [0.08, 0.16, 0.25][T.shadowaffinity - 1] : 1 }, opt || {}));
       if (PRIEST_CLASSIC.shadow.indexOf(s) !== -1) priestShadowHit(st, h, x);
       if (r > 0 && T.impmanaburn && s !== 'starshards') priestManaBurn(st, h, x);
       return r;
     };
-    const lands = function (s, x) { return skillLands(st, h, x, 'magic', s); };
+    const lands = function (s, x) { return skillLands(st, h, x, 'magic', s, focus(s)); };
     const myDot = function (x, name) { return x.effects.some(function (f) { return f.kind === 'dot' && f.src === h.id && f.name === name; }); };
     const attackers = foes.filter(function (e) { return e.aggro === h.id; });
     const others = allies.filter(function (x) { return x !== h && !x.pet && !x.dummy; });

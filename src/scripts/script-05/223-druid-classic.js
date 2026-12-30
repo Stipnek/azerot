@@ -80,6 +80,7 @@
     if (x.spiritMana !== undefined && unit) x.spiritMana += (C.spiritManaPerTurn(x.cls, spi) - C.spiritManaPerTurn(x.cls, s.spi)) * unit;
     if (n('int')) mageAddInt(x, n('int')); /* интеллект (226) */
     c.stats = Object.assign({}, c.stats, { str: str, agi: agi, sta: sta, spi: spi });
+    if (n('spi')) priestGuidance(x); /* Духовное наставление (225) */
   }
   function heroAddAllStats(x, n) { heroAddStats(x, { str: n, agi: n, sta: n, int: n, spi: n }); }
   /* Знак дикой природы ранга: броня, с 10 — все характеристики, с 30 — все сопротивления; Улучшенный знак +7% за ранг. */

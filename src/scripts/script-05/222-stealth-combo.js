@@ -20,6 +20,30 @@
     const w = ENERGY_TICK.secs * n - (h.energyT || 0);
     return h.wantEnergy <= h.maxEnergy && w < turnLeft(h) - 1e-9 ? w : 0;
   }
+  /* Враг замечает незаметного в начале боя — «Адаптации Classic» (владелец 2026-12-30): разбойника, кошку в облике Крадущегося зверя и эльфа в Слиянии с тенью.
+     Шанс зависит от разницы уровней; Мастер маскировки (13958…) и Животный инстинкт (16947…) убирают его по пятой части за ранг. Замеченный теряет
+     незаметность, враг идёт на него, а стоящему вплотную сразу достаётся удар — в начале первого хода боя (spottedBlows, 170). */
+  const SPOTTED = Object.freeze({ base: 0.15, perLevel: 0.03, min: 0.05, max: 0.35 });
+  function stealthSpotted(st) {
+    if (st.test) return;
+    const foes = alive(st.enemies), by = foes.slice().sort(function (a, b) { return unitLevel(b) - unitLevel(a); })[0]; if (!by) return;
+    st.heroes.forEach(function (h) {
+      if (h.hp <= 0 || !heroHidden(h)) return;
+      const p = Math.min(SPOTTED.max, Math.max(SPOTTED.min, SPOTTED.base + SPOTTED.perLevel * (unitLevel(by) - h.level))) * (1 - 0.2 * specTalentRank(h, isRogue(h) ? 'deception' : 'feralinstinct'));
+      if (p < 1e-9 || st.rnd() >= p) return;
+      h.effects = h.effects.filter(function (f) { return f.kind !== 'hidden'; });
+      (st.spotted || (st.spotted = [])).push({ hero: h.id, foe: by.id });
+      addThreat(by, h, TANK_PULL.threat * THREAT_SWITCH.far + 1); refreshAggro(st, by);
+    });
+  }
+  function spottedBlows(st) {
+    const list = st.spotted; if (!list) return; delete st.spotted;
+    list.forEach(function (s) {
+      const h = byId(st, s.hero), e = byId(st, s.foe); if (!h || !e || h.hp <= 0 || e.hp <= 0) return;
+      emit(st, { t: 'eskill', src: h.id, id: 'spotted', name: 'Замечен', icon: '👁️' }); log(st, e.name + ' замечает: ' + h.name, 'bad');
+      if (e.foe && comboFighter(h) && !stunned(e)) foeBlow(st, e, h, true); /* он подкрался вплотную */
+    });
+  }
   /* Кто ходит первым (110, после появления врагов): незаметный разбойник или кошка, если враг не видит никого другого или он начнёт с Ошеломления. */
   function hiddenFirst(st) {
     const seen = alive(st.heroes).some(function (h) { return !h.dummy && !heroHidden(h); });

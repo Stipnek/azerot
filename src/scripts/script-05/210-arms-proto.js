@@ -102,7 +102,9 @@
     const r = protoRank(src, 'impale');
     return r ? 1 + (base - 1) * (1 + ARMS_PROTO.impalePerRank * r) : base;
   }
-  function protoWeaponMul(src, opt) { return src.proto && (opt.auto || opt.weapon) && !opt.dot ? 1 + ARMS_PROTO.twoHandPerRank * protoRank(src, 'twohand') : 1; }
+  /* Двуручное ли оружие в правой руке (12163…, 16538…): специализации действуют только со своим. */
+  function holdsTwoHand(h) { const w = h.classic && h.classic.main; return !!w && w.type === 'twoHand'; }
+  function protoWeaponMul(src, opt) { return src.proto && (opt.auto || opt.weapon) && !opt.dot && holdsTwoHand(src) ? 1 + ARMS_PROTO.twoHandPerRank * protoRank(src, 'twohand') : 1; }
   function protoAfterHit(st, src, tgt, mult, opt, crit, dealt) {
     if (opt.dot || opt.refl || opt.sweep || opt.noProc || !(opt.auto || opt.weapon)) return;
     if (dealt > 0) weaponSpecAfterHit(st, src, tgt, opt);

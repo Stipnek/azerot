@@ -103,7 +103,7 @@
     st.enemies.forEach(function (e) { tankMeets(st, e); });
     tanksFirst(st); /* танк начинает бой (120) */
     st.enemies.forEach(function (e) { refreshAggro(st, e); });
-    rogueSpotted(st); /* враг может заметить разбойника (224) */
+    stealthSpotted(st); /* враг может заметить незаметного (222) */
     hiddenFirst(st); /* бой из незаметности: один разбойник (или Ошеломление) ходит первым (224) */
     return st;
   }
