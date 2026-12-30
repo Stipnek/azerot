@@ -320,7 +320,8 @@
       if (has('frostnova') && h.cd.frostnova && T.coldsnap && sk('coldsnap')) { go('coldsnap'); MAGE_CLASSIC.frost.forEach(function (s) { if (s !== 'iceblock') h.cd[s] = 0; }); emit(st, { t: 'buff', tgt: h.id }); return; }
       const sl = close.some(function (e) { return !heldByHeroes(e); }) && (sk('cone') ? 'cone' : sk('blastwave') ? 'blastwave' : null);
       if (sl) { const r = R(sl); go(sl); nearMe.forEach(function (e) { hit(sl, e, P[sl].d); if (hitOk && !e.boss) { chill(e, sl, r.slow, r.secs); e.near = h.id; } }); return; }
-      if (sk('blink')) { go('blink'); close.forEach(function (x) { x.near = null; x.walked = false; x.gap = APPROACH.blink; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «' + SKILLS.blink.name + '» — прочь от врагов', 'skill'); return; }
+      /* От незамедленного врага Скачок даёт пару секунд ценой маны — такого маг бьёт дальше (замеры: docs/evidence/class-battles-2026-12-30). */
+      if (sk('blink') && close.every(function (e) { return e.effects.some(function (f) { return f.kind === 'slow'; }); })) { go('blink'); close.forEach(function (x) { x.near = null; x.walked = false; x.gap = APPROACH.blink; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «' + SKILLS.blink.name + '» — прочь от врагов', 'skill'); return; }
     }
     /* Пачка (владелец 2026-12-28: «в классике кач был аое на близзарде»): врагов MAGE_CLASSIC.aoe и больше, Снежная буря изучена — маг бьёт по площади:
        без Превращения (оно запрещает удары по площади) и без Ледяной стрелы по каждому, кто подходит, — сразу Снежная буря. */

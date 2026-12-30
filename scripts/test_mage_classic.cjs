@@ -96,7 +96,7 @@ ok('slows touch only running: Frostbolt on an enemy walking up — amt 0, move, 
   assert.equal(f.amt, 0); assert.equal(f.move, true); assert.equal(f.slowPct, rank('frostbolt', 12).slow); assert.ok(f.sec > 0);
 });
 
-ok('Frost Nova roots the enemies in melee with the mage for the rank seconds, the mage steps out at once; Blink only once the nova is on cooldown', () => {
+ok('Frost Nova roots the enemies in melee with the mage for the rank seconds, the mage steps out at once; Blink only from a slowed enemy, once the nova is on cooldown', () => {
   const st = battle([mage(20, { spec: 'frost' })], 4), h = st.heroes[0], [e1, e2] = st.enemies;
   for (const e of [e1, e2]) { e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = []; }
   let ev = turn(st, h);
@@ -107,7 +107,9 @@ ok('Frost Nova roots the enemies in melee with the mage for the rank seconds, th
   assert.ok(!ev.some(x => x.t === 'skill' && x.skill === 'blink'), 'no Blink while the nova helped');
   const s2 = battle([mage(20, { spec: 'frost' })], 4), m = s2.heroes[0], x = s2.enemies[0];
   x.near = m.id; x.approach = 0; x.aggro = m.id; x.threat[m.id] = 1e9; x.effects = []; m.cd.frostnova = 10;
-  ev = turn(s2, m); assert.ok(ev.some(y => y.t === 'skill' && y.skill === 'blink')); assert.equal(x.near, null, 'the enemy must walk up again');
+  ev = turn(s2, m); assert.ok(!ev.some(y => y.t === 'skill' && y.skill === 'blink'), 'not from an enemy that runs at full speed: it is back at once');
+  x.near = m.id; x.approach = 0; m.cd.frostnova = 10; m.cd.blink = 0; x.effects = [{ kind: 'slow', amt: 0, move: true, slowPct: 40, sec: 8, src: m.id, name: 'slow', icon: '' }];
+  ev = turn(s2, m); assert.ok(ev.some(y => y.t === 'skill' && y.skill === 'blink'), 'from a slowed one'); assert.equal(x.near, null, 'the enemy must walk up again');
 });
 
 ok('Frost Nova roots break on direct damage only (Classic 122: «Damage caused may interrupt the effect»); DoT ticks, Blizzard and Frostbite do not; not a control the party avoids', () => {
