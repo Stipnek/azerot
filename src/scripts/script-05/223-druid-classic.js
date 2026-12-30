@@ -244,7 +244,7 @@
     if (need.length) {
       const x = need[0].x, after = need[0].after;
       if (after >= 0.4 && !myHot(x, 'rejuv') && sk('rejuv')) { cast('rejuv', x); return; }
-      if (!tank && after < 0.4 && !myHot(x, 'regrowth') && sk('regrowth')) { cast('regrowth', x); return; }
+      if (after < 0.4 && !myHot(x, 'regrowth') && sk('regrowth')) { cast('regrowth', x); return; }
       if (pct(x) < 0.9 && bestHeal(x, after < 0.35, Math.max(0, (0.8 - after) * x.maxHp))) return; /* почти целому прямое лечение не в прок */
     }
     if (!healer) {
