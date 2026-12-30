@@ -332,9 +332,10 @@
     return out;
   }
   /* Самый быстрый путь (владелец 2026-12-29): кроме дорог и кораблей — телепорты своего героя, камень возвращения и известные полёты, на которые хватает денег;
-     деньги и камень тратятся без вопроса. WORTH — сколько секунд должен сберечь такой шаг, чтобы его выбрать. Дух и герой со спутником задания идут сами.
+     деньги и камень тратятся без вопроса. WORTH — сколько секунд должен сберечь такой шаг, чтобы его выбрать;
+     полёт — наоборот: летит, даже если это на пару секунд дольше (владелец 2026-12-30: из Западного края на аукцион «он пешком пошёл, не полетел… такого не должно быть»). Дух и герой со спутником задания идут сами.
      { sec, cost, legs }: переход { from: null, to } — перенос, hearth — камнем, fly — полёт. */
-  const WORTH = { teleport: 2, fly: 5, hearth: 15 }, flyLens = {};
+  const WORTH = { teleport: 2, fly: -3, hearth: 15 }, flyLens = {};
   function flyLen(stops) { const k = stops.join(' '); if (flyLens[k] === undefined) { const c = B.flights.curve(B.flightPaths, stops).len; flyLens[k] = c[c.length - 1]; } return flyLens[k]; }
   function bestWay(pl) {
     if (S.hero.spirit || S.escort) return worldWay(pl);

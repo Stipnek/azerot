@@ -25,11 +25,14 @@ at('abbey', { wait: 0 }); assert.deepEqual(kinds(w.best('goldshire')), [], 'not 
 at('wt_inn', { wait: 0, spells: ['ew_stormwind'], known: flown, money: 1e5 }); hero.spirit = {}; assert.ok(kinds(w.best('goldshire')).every(k => k === 'foot'), 'the spirit walks'); hero.spirit = null; w.S.escort = {}; assert.ok(kinds(w.best('goldshire')).every(k => k === 'foot'), 'so does an escort'); w.S.escort = null;
 // Redridge (owner 2026-12-29: from Three Corners to the herbalist's wood the hero went over the bridge, through the town and around the lake): the south shore is walked straight
 for (const [a, b, most] of [['corners', 'herb', 1.2], ['bridge', 'herb', 1.6], ['keep', 'rr_highway', 1.3], ['keep', 'orcs', 3]]) { at(a); const p = P[a], q = P[b], line = Math.hypot((p.x - q.x) * 4, (p.y - q.y) * 5); assert.ok(w.foot(b).len <= line * most, a + ' ' + b + ': ' + w.foot(b).len / line); }
-// from every zone to every other: never slower than the road, never more than the purse, the steps follow one another
+// owner 2026-12-30: from the farms of Westfall to the auction the hero flies, not only when it is much faster; next to the border he walks
+for (const k of ['saldean', 'furlbrow', 'jangolode', 'beach', 'jansen', 'moonbrook']) { at(k, { known: flown, money: 1e4 }); assert.deepEqual(kinds(w.best('ew_stormwind')), ['fly sentinel ew_stormwind'], k); }
+at('wf_elwynn', { known: flown, money: 1e4 }); assert.ok(kinds(w.best('goldshire')).every(k => k === 'foot'));
+// from every zone to every other: never slower than the road (a flight by 3 seconds at most), never more than the purse, the steps follow one another
 let n = 0, gain = 0; const all = Object.keys(Z), points = Object.fromEntries(Object.keys(B.flightPaths.points).map(k => [k, 1])), t0 = Date.now();
 for (const a of all) for (const b of all) {
   if (a === b) continue; at(Z[a].entry, { known: points, money: 500, wait: 0 }); const road = w.foot(Z[b].entry), best = w.best(Z[b].entry); if (!road) { assert.equal(best, null, a + ' ' + b); continue; }
-  assert.ok(best.sec <= road.len / 40 + 1e-6, a + ' ' + b); assert.ok(best.cost <= 500); let z = a; for (const l of best.legs) { if (l.from) assert.equal(P[l.from].z, z); z = P[l.to].z; } assert.equal(z, b); n++; gain += 1 - best.sec / (road.len / 40);
+  assert.ok(best.sec <= road.len / 40 + 3 * best.legs.filter(l => l.fly).length + 1e-6, a + ' ' + b); assert.ok(best.cost <= 500); let z = a; for (const l of best.legs) { if (l.from) assert.equal(P[l.from].z, z); z = P[l.to].z; } assert.equal(z, b); n++; gain += 1 - best.sec / (road.len / 40);
 }
 const ms = (Date.now() - t0) / n; assert.ok(ms < 60, 'a way takes ' + ms + ' ms');
 console.log('Best way: ' + n + ' pairs of zones, with all flights, 5 silver and the stone ' + Math.round(gain / n * 100) + '% faster on average, ' + ms.toFixed(1) + ' ms a way.');
