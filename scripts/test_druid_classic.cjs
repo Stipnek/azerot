@@ -275,4 +275,13 @@ ok('alone a caster becomes a bear when the blows are too strong for it (owner 20
     assert.ok(h.form && was.some(x => x.t === 'skill' && x.src === h.id && x.skill === 'bearform') && h.mana < h.maxMana, 'seed ' + seed); }
 });
 
+ok('the healer starts with Rejuvenation on the tank, a big heal comes when the tank is really low, fighters wait while the mana is short (owner 2026-12-30)', () => {
+  const first = (hp, mana) => { const st = battle([druid(18, 'resto'), mate('warrior', 'prot', 18), mate('rogue', 'combat', 18)]); always(st); const [h, w, r] = st.heroes; h.mana = h.maxMana * mana; w.hp = Math.round(w.maxHp * hp[0]); r.hp = Math.round(r.maxHp * hp[1]);
+    st.enemies.forEach(e => { e.atk = 0; e.aggro = w.id; }); const ev = turn(st, h); return { did: used(ev, h).concat(ev.filter(x => x.t === 'cast' && x.id === h.id).map(x => x.skill)), w, r, h }; };
+  const hurt = first([0.7, 1], 1); assert.equal(hurt.did[0], 'rejuv'); assert.ok(eff(hurt.w, 'hot') || hurt.w.effects.some(f => f.kind === 'hot'));
+  assert.ok(['htouch', 'regrowth'].includes(first([0.2, 0.1], 1).did[0]), 'the tank is low');
+  const short = first([1, 0.15], 0.15); assert.ok(short.h.mana >= 0.13 * short.h.maxMana, 'one heal is affordable'); assert.ok(!short.did.some(s => ['htouch', 'regrowth', 'rejuv'].includes(s)), 'the last mana is for the tank');
+  assert.ok(['htouch', 'regrowth'].includes(first([1, 0.15], 1).did[0]), 'with mana a dying fighter is healed');
+});
+
 console.log(n + ' tests passed');
