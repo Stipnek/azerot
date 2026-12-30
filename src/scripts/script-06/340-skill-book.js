@@ -59,6 +59,8 @@
         text: bookRowText(li), when: '' });
     });
     if (isMain && !bearKnown()) bearLockBook(list);
+    const ult = !isMain && (tavRec(k) || {}).br === 4 && B.ultimate(cls, spec); /* ульта именной легенды (05/237) */
+    if (ult) { const d = B.SKILLS[ult.skill]; list.splice(1, 0, { id: ult.skill, tab: 'main', name: d.name, icon: wowIcon(d), available: true, meta: 'раз за бой', cost: '', text: d.text, when: ult.say, classic: ult.classic }); }
     const race = isMain ? S.hero && S.hero.race : (tavRec(k) || {}).race, rd = race && B.RACES[race];
     if (rd) {
       list.push({ id: 'race-passive', tab: 'race', name: rd.passive.name, icon: wowIcon(rd.passive), available: true, meta: 'пассивно · ' + rd.name, text: racePassText(race, cls, spec), when: '' });
@@ -90,7 +92,7 @@
         return !x.available - !y.available || (x.available ? 0 : (x.unlock || 99) - (y.unlock || 99)) || BOOK_ORDER[x.tab] - BOOK_ORDER[y.tab] || a[1] - b[1]; }).map(function (a) { return a[0]; });
       if (!rows.length) return '<p class="hint">Пока пусто.</p>';
       return '<ul class="az-book-grid">' + rows.map(function (e) {
-        return (e.charge ? (fightChargeStyle(), '') : '') + '<li><button type="button" class="az-book-tile ui-card' + (e.charge && e.charge.have < e.charge.need ? ' charging' : '') + (e.available ? '' : ' az-book-locked') + (k === 'me' && e.available && bookNew[e.id] ? ' az-book-new' : '') + '" data-book-skill="' + esc(e.id) + '" aria-haspopup="dialog"><span class="az-book-ic" aria-hidden="true">' + e.icon + (e.charge && e.charge.have < e.charge.need ? '<i class="az-ch" style="--p:' + (1 - e.charge.have / e.charge.need) * 100 + '%"></i>' : '') + '</span><span class="az-book-nm"><b>' + esc(e.name) + '</b><small>' + esc([e.meta, e.short, e.charge ? (e.charge.have < e.charge.need ? 'заряд ' + e.charge.have + '/' + e.charge.need : 'заряжено') : ''].filter(Boolean).join(' · ')) + '</small></span></button></li>';
+        return (e.charge ? (fightChargeStyle(), '') : '') + '<li><button type="button" class="az-book-tile ui-card' + (e.charge && e.charge.have < e.charge.need ? ' charging' : '') + (e.available ? '' : ' az-book-locked') + (k === 'me' && e.available && bookNew[e.id] ? ' az-book-new' : '') + '" data-book-skill="' + esc(e.id) + '" aria-haspopup="dialog"><span class="az-book-ic" aria-hidden="true">' + e.icon + (e.charge && e.charge.have < e.charge.need ? '<i class="az-ch" style="--p:' + (1 - e.charge.have / e.charge.need) * 100 + '%"></i>' : '') + '</span><span class="az-book-nm"><b>' + esc(e.name) + '</b><small>' + esc([e.meta, e.short, e.charge && e.charge.have < e.charge.need ? 'заряд ' + e.charge.have + '/' + e.charge.need : ''].filter(Boolean).join(' · ')) + '</small></span></button></li>';
       }).join('') + '</ul>';
     })();
     return '<section class="box az-skill-book" data-book-of="' + esc(k) + '"><div class="az-book-head">' + classBadge(cls, badgeSpec(k)) + '<div><b>' + esc(heroName(k) || c.name) + '</b><small>' + esc(c.name + ' · ' + (neutral ? 'без специализации' : sp.name) + ' · ' + hLevel(k) + ' ур.') + '</small></div></div>' +
@@ -99,7 +101,7 @@
   function bookCardHtml(k, id) {
     const e = bookEntries(k).find(function (x) { return x.id === id; }); if (!e) return '';
     return '<header class="az-book-card-h"><span class="az-book-ic" aria-hidden="true">' + e.icon + '</span><div><h2>' + esc(e.name) + '</h2><p class="hint">' + esc([e.available ? e.meta : '', e.cost].filter(Boolean).join(' · ')) + '</p></div></header>' +
-      (e.available ? '' : e.quest ? questLockHint(e.quest) : '<p class="hint">' + (e.talent ? 'Талант · ряд с ' + e.unlock + ' ур.' : e.unlock ? 'Откроется на ' + e.unlock + ' уровне' : 'Недоступно') + '</p>') + (e.charge ? '<p class="hint">' + esc(fightChargeText(k, e.id)) + '</p>' : '') + '<h3>У нас</h3><p>' + esc(e.text || '') + '</p>' + (e.when ? '<h3>Когда применяет</h3><p>' + esc(e.when) + '</p>' : '') +
+      (e.available ? '' : e.quest ? questLockHint(e.quest) : '<p class="hint">' + (e.talent ? 'Талант · ряд с ' + e.unlock + ' ур.' : e.unlock ? 'Откроется на ' + e.unlock + ' уровне' : 'Недоступно') + '</p>') + (e.charge && fightChargeText(k, e.id) ? '<p class="hint">' + esc(fightChargeText(k, e.id)) + '</p>' : '') + '<h3>У нас</h3><p>' + esc(e.text || '') + '</p>' + (e.when ? '<h3>Когда применяет</h3><p>' + esc(e.when) + '</p>' : '') +
       (e.classic ? '<p class="az-book-classic"><small>В WoW Classic: ' + esc(e.classic) + '</small></p>' : '');
   }
   function bookDialog(id) {

@@ -1,0 +1,49 @@
+"""Ultimates of the named legendary companions on the screen (owner 2026-12-30, rules: scripts/test_ultimates.cjs). Combined build, phone and
+desktop, isolated synthetic save, a room of the Stockade with Uther and Hemet: the three beasts step out with their own names and pictures and stay
+apart, Uther casts under a bar, a fallen companion stands up again and is no longer drawn as dead; the book of the legend shows the ultimate, of a common hero does not."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from browser_test_page import serve
+
+srv = serve()
+URL = 'http://127.0.0.1:%d/combined.html?ambush=0&testentry=1' % srv.server_port
+OUT = Path('test-results/ultimates'); OUT.mkdir(parents=True, exist_ok=True)
+mate = lambda cls, sp, name, br: {'cls': cls, 'sp': sp, 'n': name, 'br': br, 'r': 4, 'k': 1, 'race': 'human', 't': 1}
+HERO = {'id': 'ult-1', 'name': 'Аэлин', 'race': 'human', 'cls': 'mage', 'level': 25, 'xpCurve': 2, 'hxp': {}, 'items': {}, 'gear': {}, 'money': 0, 'q': {}, 'zone': 'westfall', 'at': 'sentinel',
+        'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'party': ['me', 'g3', 'g1', 'rogue', 'g2'], 'specs': {'me': 'fire'},
+        'tav': {'st': 0, 'coll': {'g1': mate('paladin', 'holy', 'Утер Светоносный', 4), 'g2': mate('hunter', 'mm', 'Хеминг Эрнестуэй', 4), 'g3': mate('warrior', 'prot', 'Торбин', 0)}}}
+SEED = "(h)=>{h.party.forEach(k=>{h.hxp[k]=Battle.xpAt(h.level)});localStorage.clear();localStorage.setItem('azeroth-arms-hero-v1',JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true,allQ:true,speed:1}))}"
+# one room; after five seconds the enemies turn on the rogue, who has one health left, and nobody else is in danger
+WATCH = """()=>{const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=['stock_hall'];return r};const w=window.__u={ev:[],st:null},o=Battle.step;
+  Battle.step=function(s){if(s.test)return o.apply(this,arguments);w.st=s;const r=s.heroes.find(h=>h.cls==='rogue');
+    if(s.sec>5&&!w.hit&&r.hp>0){r.hp=1;r.dodgeBase=0;s.enemies.forEach(e=>{e.threat=e.threat||{};e.threat[r.id]=1e6})}if(r.hp<=0)w.hit=1;
+    const e=o.apply(this,arguments);e.forEach(x=>w.ev.push(x));return e}}"""
+BEASTS = """()=>__u.st.pets.filter(p=>p.called).map(p=>{const t=document.getElementById('t-'+p.id),c=t&&t.querySelector('.tc'),r=c&&c.getBoundingClientRect();
+  return {name:p.name,seen:!!r&&r.width>10&&r.left>=0&&r.right<=innerWidth,pic:!!c&&!!c.querySelector('img')&&c.querySelector('img').src,label:c&&c.getAttribute('aria-label')}})"""
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for name, w, h in (('phone', 390, 844), ('desktop', 1280, 800)):
+        c = b.new_context(viewport={'width': w, 'height': h}); pg = c.new_page(); errors = []; pg.set_default_timeout(30000)
+        pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
+        pg.evaluate(SEED, HERO); pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
+        pg.locator('#bnav [data-tab="party"]').click()
+        for k, ult in (('g1', 'ultraise'), ('g2', 'ulthunt'), ('g3', None)):
+            pg.locator('#slots [data-sel="%s"]' % k).click(); pg.locator('#pt-card [data-book="%s"]' % k).click(); tiles = pg.locator('#az-book-dlg [data-book-skill^="ult"]')
+            assert tiles.evaluate_all('(n)=>n.map(x=>x.dataset.bookSkill)') == ([ult] if ult else []), k
+            if ult:
+                assert 'раз за бой' in tiles.inner_text() and tiles.locator('img').count(); tiles.click(); card = pg.locator('#az-skill-card'); card.wait_for(state='visible')
+                assert 'Когда применяет' in card.inner_text(); pg.screenshot(path=str(OUT / ('%s-%s.png' % (name, ult)))); card.locator('[data-book-close]').click()
+            pg.locator('#az-book-dlg [data-book-close]').click()
+        pg.locator('#bnav [data-tab="map"]').click(); pg.evaluate(WATCH); pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()
+        pg.wait_for_function("()=>window.__u.st&&__u.st.pets.filter(p=>p.called&&document.getElementById('t-'+p.id)).length===3", timeout=60000); pg.wait_for_timeout(600)
+        beasts = pg.evaluate(BEASTS); pg.screenshot(path=str(OUT / (name + '-beasts.png')))
+        assert all(x['seen'] and x['label'] == x['name'] for x in beasts) and len({x['pic'] for x in beasts}) == 3, beasts
+        pg.wait_for_function("()=>{const u=__u.st.heroes.find(h=>h.cls==='paladin'),c=document.querySelector('#t-'+u.id+' .cb');return c&&!c.hidden&&c.textContent.includes('Воскрешение')}", timeout=60000)
+        pg.wait_for_timeout(400); pg.screenshot(path=str(OUT / (name + '-cast.png')))
+        pg.wait_for_function("()=>__u.ev.some(e=>e.t==='revive')", timeout=60000); pg.wait_for_timeout(1500)
+        up = pg.evaluate("()=>{const id=__u.ev.find(e=>e.t==='revive').id;return [id,document.getElementById('t-'+id).classList.contains('dead'),__u.st.heroes.find(h=>h.id===id).hp>0,__u.ev.filter(e=>e.t==='death'&&e.id===id).length]}")
+        pg.screenshot(path=str(OUT / (name + '-raised.png'))); assert up[3] > 1 or up[1] is False and up[2], up
+        assert not errors, errors; print('ok', name, up); c.close()
+    b.close()
+srv.shutdown()

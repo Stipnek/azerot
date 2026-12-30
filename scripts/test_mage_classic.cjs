@@ -96,7 +96,7 @@ ok('slows touch only running: Frostbolt on an enemy walking up — amt 0, move, 
   assert.equal(f.amt, 0); assert.equal(f.move, true); assert.equal(f.slowPct, rank('frostbolt', 12).slow); assert.ok(f.sec > 0);
 });
 
-ok('Frost Nova roots the enemies in melee with the mage for the rank seconds, the mage steps out at once; Blink only once the nova is on cooldown', () => {
+ok('Frost Nova roots the enemies in melee with the mage for the rank seconds, the mage steps out at once; Blink only from a slowed enemy, once the nova is on cooldown', () => {
   const st = battle([mage(20, { spec: 'frost' })], 4), h = st.heroes[0], [e1, e2] = st.enemies;
   for (const e of [e1, e2]) { e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = []; }
   let ev = turn(st, h);
@@ -107,7 +107,9 @@ ok('Frost Nova roots the enemies in melee with the mage for the rank seconds, th
   assert.ok(!ev.some(x => x.t === 'skill' && x.skill === 'blink'), 'no Blink while the nova helped');
   const s2 = battle([mage(20, { spec: 'frost' })], 4), m = s2.heroes[0], x = s2.enemies[0];
   x.near = m.id; x.approach = 0; x.aggro = m.id; x.threat[m.id] = 1e9; x.effects = []; m.cd.frostnova = 10;
-  ev = turn(s2, m); assert.ok(ev.some(y => y.t === 'skill' && y.skill === 'blink')); assert.equal(x.near, null, 'the enemy must walk up again');
+  ev = turn(s2, m); assert.ok(!ev.some(y => y.t === 'skill' && y.skill === 'blink'), 'not from an enemy that runs at full speed: it is back at once');
+  x.near = m.id; x.approach = 0; m.cd.frostnova = 10; m.cd.blink = 0; x.effects = [{ kind: 'slow', amt: 0, move: true, slowPct: 40, sec: 8, src: m.id, name: 'slow', icon: '' }];
+  ev = turn(s2, m); assert.ok(ev.some(y => y.t === 'skill' && y.skill === 'blink'), 'from a slowed one'); assert.equal(x.near, null, 'the enemy must walk up again');
 });
 
 ok('Frost Nova roots break on direct damage only (Classic 122: «Damage caused may interrupt the effect»); DoT ticks, Blizzard and Frostbite do not; not a control the party avoids', () => {
@@ -354,5 +356,13 @@ ok('in a party the tank takes three enemies first and only then comes Blizzard; 
   const loose = run(3), held = run(3, true), four = run(4), slow = run(3, false, 3);
   assert.ok(!loose.blizzard, 'the tank does not lead by half: ' + JSON.stringify(loose)); assert.ok(held.blizzard > 0, 'held: ' + JSON.stringify(held));
   assert.ok(four.blizzard > 0, 'four: ' + JSON.stringify(four)); assert.ok(slow.blizzard > 0, 'Improved Blizzard: ' + JSON.stringify(slow));
+});
+ok('Scorch: the stacks of Improved Scorch on a boss, alone on any long target; in a party Fireball on the others, Scorch only finishes', () => {
+  const run = (boss, alone, hp) => { const party = [mage(30, { spec: 'fire' })].concat(alone ? [] : [{ cls: 'warrior', spec: 'prot', level: 30, race: 'human' }]), st = battle(party, 3), h = st.heroes[0], seen = {};
+    h.wt = Object.assign({}, h.wt, { impscorch: 3 }); h.skills = h.skills.filter(s => !['fireblast', 'polymorph', 'frostnova', 'pyroblast'].includes(s)); st.heroes.forEach(x => { x.hp = x.maxHp = 1e6; }); st.enemies.forEach(e => { e.boss = boss; e.maxHp = 1e6; });
+    for (let i = 0; (st.sec || 0) < 20 && i < 5000 && !st.over; i++) { h.mana = h.maxMana; st.enemies.forEach(e => { e.hp = hp; }); B.step(st).forEach(x => { if (x.t === 'skill' && x.src === h.id) seen[x.skill] = (seen[x.skill] || 0) + 1; }); } return seen; };
+  const trash = run(false, false, 1e6), boss = run(true, false, 1e6), solo = run(false, true, 1e6), low = run(false, false, 20);
+  assert.ok(!trash.scorch && trash.fireball > 2, 'party: ' + JSON.stringify(trash)); assert.ok(boss.scorch >= 5 && boss.fireball > 0, 'boss: ' + JSON.stringify(boss));
+  assert.ok(solo.scorch >= 3, 'alone: ' + JSON.stringify(solo)); assert.ok(low.scorch > 0 && !low.fireball, 'finishes: ' + JSON.stringify(low));
 });
 console.log('mage classic passed: ' + n);

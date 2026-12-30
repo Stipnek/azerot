@@ -104,28 +104,46 @@
     const power = primaryKey(cls, spec) === 'intellect' ? { dmg: SP[heals ? 'healDmg' : 'dmg'][q][l - 1], heal: SP[heals ? 'heal' : 'dmg'][q][l - 1] } : null;
     return { bonuses: bonuses, weapons: weapons, power: power };
   }
-  /* Сила вещей по профилю класса (главная характеристика ×2 и две другие, как выбор вещей в генераторе). */
-  const OUTFIT_PROFILE = { strength: ['strength', 'agility', 'stamina'], agility: ['agility', 'strength', 'stamina'], intellect: ['intellect', 'spirit', 'stamina'] };
-  function gearScore(cls, spec, b) { const p = OUTFIT_PROFILE[primaryKey(cls, spec)]; return b ? 2 * (b[p[0]] || 0) + (b[p[1]] || 0) + (b[p[2]] || 0) : 0; }
-  /* Вещи героя против зелёного комплекта его класса и уровня (1 — как полный зелёный); null — сравнить не с чем. */
-  function gearRatio(cls, spec, level, bonuses) { const g = gearScore(cls, spec, outfitSet(cls, spec, level, 1).bonuses); return g > 0 ? gearScore(cls, spec, bonuses) / g : null; }
-  /* Владелец 2026-12-13: звёзды и потолок от вещей героя. stars — звёзды спутника в его редкости (1–5): каждая после первой +1%
-     ко всему комплекту (характеристики, броня, урон оружия, сила заклинаний); пять звёзд и дубль — новая редкость, новый комплект.
-     heroRatio — вещи главного героя (gearRatio): комплект спутника не сильнее вещей героя × потолок редкости — легендарный
-     «чуть сильнее игрока». Потолки — до подбора по симуляциям после Э3. */
-  const COMPANION_CAP = Object.freeze([0.7, 0.85, 0.95, 1.0, 1.05]);
-  const COMPANION_FLOOR = 0.5; /* герой без вещей (стартовые без характеристик) считается как полкомплекта зелёных: спутники не раздеваются догола */
-  function companionOutfit(cls, spec, level, rarity, stars, heroRatio, style) {
-    const q = Math.max(0, Math.min(CLASSIC_OUTFITS.rarityQuality.length - 1, Math.trunc(Number(rarity) || 0)));
-    const o = outfitSet(cls, spec, level, q, style), green = gearScore(cls, spec, outfitSet(cls, spec, level, 1).bonuses);
-    let f = 1 + 0.01 * Math.max(0, Math.min(5, Math.trunc(Number(stars) || 1)) - 1);
-    if (heroRatio !== null && heroRatio !== undefined && green > 0) { const own = gearScore(cls, spec, o.bonuses) * f / green; if (own > 0) f *= Math.min(1, COMPANION_CAP[q] * Math.max(COMPANION_FLOOR, heroRatio) / own); }
-    o.scale = f;
-    if (f === 1) return o;
-    Object.keys(o.bonuses).forEach(function (k) { o.bonuses[k] = Math.round(o.bonuses[k] * f); });
-    Object.keys(o.weapons).forEach(function (k) { const w = o.weapons[k]; if (w) w.dmg = [w.dmg[0] * f, w.dmg[1] * f]; });
-    if (o.power) o.power = { dmg: Math.round(o.power.dmg * f), heal: Math.round(o.power.heal * f) };
+  /* Сила вещей главного героя (владелец 2026-12-30: «по среднему уровню надетой шмотки», «full эпик — значит full эпик»): среднее по надетым вещам
+     «уровень предмета Classic × сила цвета». Уровень предмета от цвета не зависит (у зелёной и эпической вещи одного требуемого уровня он один), поэтому
+     цвет — отдельно: шаг характеристик комплектов (CLASSIC_OUTFITS.ratio). Серая и белая вещь характеристик не несёт: полкомплекта зелёных, как герой без вещей.
+     Какие на вещах характеристики — всё равно, пустые ячейки не в счёт. ITEM_LEVELS — scripts/build_item_levels.py. 0 — вещей нет. */
+  const ITEM_LEVELS = __AZEROT_DATA_ITEM_LEVELS__;
+  const OUTFIT_RATIO = ['poor', 'uncommon', 'rare', 'epic', 'legendary'].map(function (q) { return CLASSIC_OUTFITS.ratio[q]; });
+  const GEAR_FLOOR = 0.5;
+  const COLOR_STEP = { '#9d9d9d': GEAR_FLOOR, '#ffffff': GEAR_FLOOR, '#0070dd': OUTFIT_RATIO[2].stats, '#a335ee': OUTFIT_RATIO[3].stats, '#ff8000': OUTFIT_RATIO[4].stats }; /* зелёная — 1 */
+  function gearLevel(items) { return items.length ? items.reduce(function (sum, i) { return sum + (ITEM_LEVELS[i.baseId || i.id] || 0) * (COLOR_STEP[i.color] || 1); }, 0) / items.length : 0; }
+  const GREEN_ITEM_LEVEL = 5; /* Classic: у зелёной вещи уровень предмета на 5 выше требуемого уровня (медиана item_template на каждом уровне 5–60) */
+  /* Вещи героя против зелёных его уровня: 1 — как в зелёных. */
+  function gearRatio(level, itemLevel) { return (itemLevel || 0) / (level + GREEN_ITEM_LEVEL); }
+  /* Владелец 2026-12-30: спутник одет как главный герой, редкость и звёзды прибавляют проценты сверху: +1% за каждую звезду (серый 1★ +1% … эпический
+     5★ +20%), легендарный 1★ +30% и дальше +5% за звезду (5★ +50%). */
+  function companionBonus(rarity, stars) {
+    const q = Math.max(0, Math.min(4, Math.trunc(Number(rarity) || 0))), k = Math.max(1, Math.min(5, Math.trunc(Number(stars) || 1)));
+    return q === 4 ? (25 + 5 * k) / 100 : (5 * q + k) / 100;
+  }
+  /* Полный комплект вещей Classic силы power (1 — зелёный своего уровня, 1,79 — эпический): смесь двух соседних качеств; сильнее легендарного —
+     легендарный, выросший дальше: характеристики в power раз, броня и оружие — на свою долю этого роста (как между зелёным и легендарным). */
+  function outfitOfPower(cls, spec, level, power, style) {
+    const top = OUTFIT_RATIO[4], p = Math.max(0, Math.min(top.stats, power)); let q = 0; while (q < 3 && p > OUTFIT_RATIO[q + 1].stats) q++;
+    const lo = outfitSet(cls, spec, level, q, style), hi = outfitSet(cls, spec, level, q + 1, style), k = (p - OUTFIT_RATIO[q].stats) / (OUTFIT_RATIO[q + 1].stats - OUTFIT_RATIO[q].stats);
+    const grow = function (kind) { const share = (top[kind] - 1) / (top.stats - 1); return power > top.stats ? (1 + (power - 1) * share) / top[kind] : 1; };
+    const mix = function (x, y, kind) { return ((x || 0) + ((y || 0) - (x || 0)) * k) * grow(kind); };
+    const o = { bonuses: {}, weapons: {}, power: hi.power && { dmg: Math.round(mix(lo.power.dmg, hi.power.dmg, 'stats')), heal: Math.round(mix(lo.power.heal, hi.power.heal, 'stats')) } };
+    Object.keys(hi.bonuses).forEach(function (s) { o.bonuses[s] = s === 'shield' ? 1 : Math.round(mix(lo.bonuses[s], hi.bonuses[s], s === 'armorFlat' ? 'armor' : s === 'block' ? 'block' : 'stats')); });
+    Object.keys(hi.weapons).forEach(function (hand) { /* урон в секунду — смесь, скорость и тип — оружия лучшего качества */
+      const w = hi.weapons[hand], v = lo.weapons[hand], same = w && v ? w.speed / v.speed : 0;
+      o.weapons[hand] = w && Object.assign({}, w, { dmg: w.dmg.map(function (d, i) { return mix(v ? v.dmg[i] * same : d, d, 'dps'); }) });
+    });
     return o;
+  }
+  /* Комплект спутника. heroRatio — вещи главного героя (gearRatio), не ниже GEAR_FLOOR: спутники не раздеваются догола; без главного героя в бою (тесты,
+     симуляторы) — полный комплект своей редкости. */
+  function companionOutfit(cls, spec, level, rarity, stars, heroRatio, style) {
+    const q = Math.max(0, Math.min(OUTFIT_RATIO.length - 1, Math.trunc(Number(rarity) || 0)));
+    if (heroRatio === null || heroRatio === undefined) return Object.assign(outfitSet(cls, spec, level, q, style), { scale: OUTFIT_RATIO[q].stats });
+    const power = Math.max(GEAR_FLOOR, heroRatio) * (1 + companionBonus(q, stars));
+    return Object.assign(outfitOfPower(cls, spec, level, power, style), { scale: power });
   }
   /* STAT-01 Э2б (дизайн, раздел 18; владелец 2026-12-13: «делаем сразу как должно быть»): у каждого заклинания героя — высший
      ранг Classic его уровня (CLASSIC_SPELLS: ранги тренера, без книг AQ40; ниже уровня первого ранга — первый ранг): свой урон,

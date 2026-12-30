@@ -477,7 +477,7 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
  #prep .az-team>*{grid-column:1}
  #prep .az-team>#pick{grid-column:2;grid-row:1}
  #prep .az-team>.slots{grid-template-columns:minmax(0,1fr)!important}
- #prep .az-team>.pt-card{grid-column:2;grid-row:2 / 6;align-self:start}
+ #prep .az-team>.pt-card{grid-column:2;grid-row:2 / 6;align-self:start;margin-top:0}
  /* Вкладка и обычный бой — окна над картой (320-nav.js); размер — от --pc, место двигает игрок */
  .tabwin:not([hidden]){position:fixed;z-index:62;left:calc((100vw - var(--ww))/2);top:calc((100dvh - 60px*var(--pc) - var(--wh))/2 + 16px);width:var(--ww);height:var(--wh);box-sizing:border-box;display:flex;touch-action:none;
   --ww:min(1000px*var(--pc) + 40px,100vw - 24px);--wh:min(745px*var(--pc) + 30px,100dvh - 60px*var(--pc) - 40px)}

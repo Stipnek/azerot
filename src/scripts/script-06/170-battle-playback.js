@@ -10,8 +10,8 @@
     if (word === 'блок' || ((word === 'уклонение' || word === 'парирование') && !hits[0].fx) || (word === 'промах' && st.log.slice(-12).some(function (l) { return l.text === u.name + ' промахивается'; }))) return '';
     return head + B.byId(st, ids[0]).name + ', ' + (word || sum) + (hits.some(function (e) { return e.crit; }) ? ', крит' : '');
   }
-  function applyEvents(evs) {
-    trackBd(evs);
+  function applyEvents(evs, late) {
+    trackBd(late && late.length ? evs.concat(late) : evs);
     barProcs(evs);
     const actIdx = evs.findIndex(function (e) { return e.t === 'act'; });
     if (actIdx !== -1) {
@@ -141,16 +141,17 @@
     };
     const show = function (actor, actEv, evs) {
       const dead = down[actor.id];
+      evs.forEach(function (e) { if (e.t === 'revive') { delete down[e.id]; hp[e.id] = (B.byId(st, e.id) || {}).hp || 1; } }); /* поднятый — снова цель: свет «Воскрешения» ложится на него */
+      const late = evs.filter(function (e) { return e.t === 'dmg' && down[e.tgt]; }); /* удар, показанный после смерти цели (gap сдвигает его): на экране его нет, в итогах боя он есть, как в stats */
       evs = evs.filter(function (e) { return e.t === 'heal' || !(e.tgt && down[e.tgt]); });
       evs.forEach(function (e) {
-        if (e.t === 'revive') { delete down[e.id]; hp[e.id] = (B.byId(st, e.id) || {}).hp || 1; return; }
         const u = e.tgt && B.byId(st, e.tgt); if (u && hp[u.id] !== undefined && !down[u.id]) move(hp, e, u);
       });
       evs = overTime(evs);
       if (dead) evs = evs.filter(function (e) { return e.t !== 'skill' && e.t !== 'eskill' && e.t !== 'auto'; });
-      if (!evs.length) return;
+      if (!evs.length) { if (late.length) trackBd((actEv ? [actEv] : []).concat(late)); return; }
       stealthStep(actor, evs); formStep(actor, evs);
-      fxTurn = evs; applyEvents(actEv && !dead ? [actEv].concat(evs) : evs);
+      fxTurn = evs; applyEvents(actEv && !dead ? [actEv].concat(evs) : evs, late);
       evs.forEach(function (e) {
         if (e.t === 'death') { down[e.id] = true; hp[e.id] = 0; }
         if ((e.t === 'death' || e.t === 'chanEnd') && toks[e.id]) castBarOff(toks[e.id]);

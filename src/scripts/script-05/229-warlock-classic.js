@@ -175,14 +175,19 @@
     if (!st.heroes.some(function (u) { return u.hp > 0 && !u.pet && !u.dummy; })) return;
     st.heroes.forEach(function (u) {
       const ss = u.soulstone; if (!ss || u.hp > 0 || u.pet || u.dummy) return;
-      if (u.chan) chanStop(st, u, true); /* смерть обрывает канал (Classic): поднятый герой его не продолжает */
-      u.soulstone = null; u.hp = Math.min(u.maxHp, ss.hp); u.effects = []; u.cd = u.cd || {};
-      if (u.cls === 'warlock') warlockRevived(st, u);
-      if (u.maxMana) u.mana = Math.min(u.maxMana, ss.mana * (u.manaUnit || 1));
+      u.soulstone = null; raiseHero(st, u, ss.hp, ss.mana * (u.manaUnit || 1));
       const w = byId(st, ss.src); if (w) w.soulstoneUsed = true;
-      st.enemies.forEach(function (e) { if (e.threat) delete e.threat[u.id]; });
-      emit(st, { t: 'revive', id: u.id }); log(st, u.name + ': «Камень души» — снова в бою', 'good');
+      log(st, u.name + ': «Камень души» — снова в бою', 'good');
     });
+  }
+  /* Павший встаёт посреди боя (Камень души; «Воскрешение» Утера, 237): угроза и эффекты прежней жизни сняты. */
+  function raiseHero(st, u, hp, mana) {
+    if (u.chan) chanStop(st, u, true); /* смерть обрывает канал (Classic): поднятый герой его не продолжает */
+    u.hp = Math.min(u.maxHp, hp); u.effects = []; u.cd = u.cd || {};
+    if (u.cls === 'warlock') warlockRevived(st, u);
+    if (u.maxMana) u.mana = Math.min(u.maxMana, mana);
+    st.enemies.forEach(function (e) { if (e.threat) delete e.threat[u.id]; });
+    emit(st, { t: 'revive', id: u.id });
   }
   /* Чернокнижник встал после камня души. Баффы Classic смерть снимает: Связка души и Демоническое жертвоприношение — заново обычным
      порядком (связь ИИ ставит действием, жертвенный демон не возвращается); Шкура демона / Демонический доспех — снова на весь бой

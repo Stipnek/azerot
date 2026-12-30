@@ -24,7 +24,7 @@ const args = process.argv.slice(2), N = +args.find(a => /^\d+$/.test(a)) || 20;
 const ONLY = args.includes('--only') ? new Set(args[args.indexOf('--only') + 1].split(',')) : new Set(['accept', 'path']);
 const ALLSPECS = args.includes('--allspecs'), jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : null;
 const CLS = ['warrior', 'paladin', 'druid', 'priest', 'mage', 'hunter', 'rogue', 'warlock'].filter(c => !args.includes('--cls') || args[args.indexOf('--cls') + 1].split(',').includes(c)); // --cls warrior,mage: only these
-const RACE = { druid: 'nelf', hunter: 'dwarf' }, PET = { hunter: 'wolf', warlock: 'imp' };
+const SIM = require('./lib_sim_party.cjs')(B), RACE = SIM.RACE;
 const DD = { warrior: 'arms', paladin: 'ret', druid: 'cat', priest: 'shadow', mage: 'fire', hunter: 'mm', rogue: 'combat', warlock: 'aff' };
 const ZONES = new Set(['elwynn', 'westfall']), ACCEPT = 0.7, GUARD = 20000;
 const S10 = B.specTalents.CONFIG.specLevel;
@@ -43,14 +43,9 @@ function lootRuns() {
 }
 function hero(cls, L, spec) {
   const R = LOOT ? (runs = runs || lootRuns())[turn++ % LOOT] : QUEST_GEAR;
-  spec = L < S10 ? B.CLASSES[cls].def : spec;
-  const u = { cls, spec, level: L, main: true, race: RACE[cls] || 'human', pet: PET[cls], statBonuses: R.bonuses(cls, spec, L), weapons: R.weapons(cls, spec, L) };
-  if (L < S10) u.neutralTraining = true;
-  else if (cls === 'warrior' && spec === 'arms') Object.assign(u, { proto: 'arms', integratedArms: true, talents: B.armsIntegrated.line(L) });
-  else { const rules = B.specTalents.rules(cls, spec); if (rules) u.talents = rules.line(L); }
-  return u;
+  return SIM.hero(cls, spec, L, R);
 }
-const freeComp = (cls, L) => cls === 'warrior' ? { cls: 'priest', spec: 'holy', level: L, outfit: 0 } : { cls: 'warrior', spec: 'prot', level: L, outfit: 0 };
+const freeComp = (cls, L) => cls === 'warrior' ? SIM.companion('priest', 'holy', L) : SIM.companion('warrior', 'prot', L);
 const specsOf = (cls, L, all) => L < S10 ? [B.CLASSES[cls].def] : all ? Object.keys(B.CLASSES[cls].specs) : [DD[cls]];
 
 function fight(encKey, enemies, party, seed) {
@@ -87,7 +82,7 @@ for (let guard = 0; guard < 200; guard++) {
       const en = []; q.goals.forEach((g, i) => { const n = Math.min(left[i], cap - en.length); for (let j = 0; j < n; j++) en.push(g.enemy); left[i] -= n; });
       (step.goalFights = step.goalFights || []).push({ enemies: en, mainLevel: B.levelOf(xpMain) }); // every fight, repeats too: their loot counts
       if (!step.fights.some(f => f.enemies.join() === en.join() && f.mainLevel === B.levelOf(xpMain))) step.fights.push({ enemies: en, mainLevel: B.levelOf(xpMain) });
-      share(Object.assign({}, e, { xpMult: 0.12 * en.length }), false);
+      share(SIM.kills(e, en), false);
     }
   } else if (e.type !== 'talk' && e.enemies.length) step.fights.push({ enemies: null, mainLevel: Lm });
   share(e, e.size !== 1); done.add(q.k); step.levelAfter = B.levelOf(xpMain); route.push(step);
@@ -180,7 +175,7 @@ if (ONLY.has('walk')) {
         if (!have()) o.broke++;
       }
       const real = list => solo && !list.some(x => B.enemyKind.isDummy(B.ENEMIES[x])); let gap = 20;
-      if (s.goalFights) { const left = s.goalFights.flatMap(f => f.enemies); while (left.length) { const n = solo ? 1 + Math.floor(rnd() * 2) : 5, en = left.splice(0, n); if (real(en)) { oneFight(s.k, en, gap); gap = 5; } mine(Object.assign({}, e, { xpMult: 0.12 * en.length })); } }
+      if (s.goalFights) { const left = s.goalFights.flatMap(f => f.enemies); while (left.length) { const n = solo ? 1 + Math.floor(rnd() * 2) : 5, en = left.splice(0, n); if (real(en)) { oneFight(s.k, en, gap); gap = 5; } mine(SIM.kills(e, en)); } }
       else if (e.type !== 'talk' && e.enemies.length && real(e.enemies)) oneFight(s.k, e.enemies, gap);
       mine(e); o.money += q && q.money || 0;
     }

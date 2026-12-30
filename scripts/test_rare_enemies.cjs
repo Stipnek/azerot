@@ -60,7 +60,7 @@ ok('Wailing Dead (7713): every stat of those near falls by a share and comes bac
 });
 ok('Dominate Mind (14515): 15 s the hero strikes his own, the enemy leaves him alone; ends with the death of the caster; a lone hero is never taken', () => {
   const L = B.ENCOUNTERS.rare_singer.level; let seen = 0;
-  for (let seed = 1; seed < 9 && !seen; seed++) {
+  for (let seed = 1; seed < 60 && !seen; seed++) {
     const st = alone('rare_singer', trio(L), seed), e = st.enemies[0]; giant(e); st.heroes.forEach(giant); const held = () => st.heroes.find(h => h.effects.some(f => f.kind === 'herocharm'));
     if (!until(st, held, 300)) continue; seen++; const h = held(), f = h.effects.find(x => x.kind === 'herocharm'); assert.ok(f.sec > 13 && f.sec <= 15); assert.equal(f.magic, true); assert.notEqual(e.aggro, h.id);
     let blows = 0, foul = 0; for (let i = 0; i < 12 / B.TURN_SEC; i++) { e.foe.cast = null; for (const x of turnOf(st, h)) if (x.t === 'dmg' && x.src === h.id && !x.dot) { if (st.heroes.some(y => y.id === x.tgt && y !== h)) blows++; if (x.tgt === e.id && x.auto) foul++; } f.sec += B.TURN_SEC; }

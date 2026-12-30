@@ -8,7 +8,7 @@
     const party = keys.map(function (key) { const g = tavRec(key); return {
       ...armsLoadout(key), cls: clsOf(key), spec: specKey(key), level: hLevel(key), main: S.hero ? key === 'me' : key === S.main,
       race: key === 'me' ? S.hero && S.hero.race : g && g.race,
-      statBonuses:equipmentStats(key), weapon:equippedWeapon(key), weapons:equippedWeapons(key), outfit:companionRarity(key), stars:g?g.k:undefined, rb: tavBonus(g), pet: petFor(key), prep: prepArg(key), consumables: key === 'me' && S.hero ? { buffs: liveBuffs().map(function (b) { const i = consumableItem(b.id); return { id: i.id, name: i.name, use: i.consumable }; }) } : undefined /* стиль воина меняет комплект (182) */
+      statBonuses:equipmentStats(key), gearLevel:equippedLevel(key), weapon:equippedWeapon(key), weapons:equippedWeapons(key), outfit:companionRarity(key), stars:g?g.k:undefined, pet: petFor(key), prep: prepArg(key), consumables: key === 'me' && S.hero ? { buffs: liveBuffs().map(function (b) { const i = consumableItem(b.id); return { id: i.id, name: i.name, use: i.consumable }; }) } : undefined /* стиль воина меняет комплект (182) */
     }; });
     return B.createBattle({ party: party, main: S.main, encounter: 'test', level: S.level, seed: 1, preview: true /* расчёт для экрана, не бой */ }).heroes;
   }
@@ -31,7 +31,7 @@
     let h = '<button type="button" class="pt-model ui-card ui-rare" data-book="' + esc(k) + '" style="--rc:' + rc + '" aria-haspopup="dialog" aria-label="' + esc('Книга умений: ' + (heroName(k) || c.name)) + '" title="Книга умений">' + classBadge(ck, badgeSpec(k)) + '</button><div class="pt-info">';
     h += '<span class="nm" style="color:' + (g ? RAR[g.r].c : 'inherit') + '">' + esc(heroName(k) || c.name) + (me ? ' <small>(вы)</small>' : '') + '</span>';
     h += '<span class="ln">' + esc((race ? raceName(race) + ' · ' : '') + c.name + ' · ' + (x.unit.neutralTraining ? 'без специализации' : RN[sp.role] + ' · ' + sp.name)) + '</span>';
-    if (g) h += '<span class="ln"><span class="it"><span class="ts">' + starsTxt(g.k) + '</span> ' + RAR[g.r].n + '</span> · <span class="it">+' + Math.round(tavBonus(g) * 100) + '% к комплекту</span></span>';
+    if (g) h += '<span class="ln"><span class="it"><span class="ts">' + starsTxt(g.k) + '</span> ' + RAR[g.r].n + '</span> · <span class="it">' + tavBonusText(g) + '</span></span>';
     h += '<span class="ln">' + ['Ур. ' + hLevel(k), 'ХП ' + x.hp, x.role === 'heal' ? 'Лечение ' + x.heal : 'Атака ' + x.atk, B.PRIMARY_NAMES[x.primary.key] + ' ' + Math.round(x.primary.values[x.primary.key] * x.primaryMultiplier)].concat(x.mana ? ['Мана ' + x.mana] : [], x.maxEnergy ? ['Энергия ' + x.energy + ' / ' + x.maxEnergy] : []).map(function (t) { return '<span class="it">' + esc(t) + '</span>'; }).join(' · ') + '</span>'; /* владелец 2026-12-05: строки не обрезаются многоточием, переносятся целыми пунктами */
     if (pr && pr.need) h += '<span class="xpb" title="Опыт ' + pr.cur + ' / ' + pr.need + '"><i style="width:' + Math.round(pr.cur / pr.need * 100) + '%"></i></span>';
     if (S.hero) h += vitalsHtml('card', k);
@@ -65,7 +65,7 @@
       } else if (i < cap) sh += '<button type="button" class="slot ui-card empty" data-empty-slot="'+i+'" aria-label="Добавить спутника"><span class="si">+</span><span class="sl">Добавить</span></button>';
       else sh += '<div class="slot ui-card lock" aria-hidden="true"><span class="si">' + gameIcon('lock') + '</span><span class="sl">лимит</span></div>';
     }
-    MOTION.patch($('slots'), sh); if (typeof renderFightCharges === 'function') renderFightCharges();
+    MOTION.patch($('slots'), sh);
     MOTION.patch($('pt-card'), heroCard(S.ptSel)); vitalsRefresh($('prep'));
     /* фильтры */
     const F = S.ptF || (S.ptF = { role: 'all', cls: 'all', sort: 'rar' });

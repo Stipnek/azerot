@@ -22,12 +22,10 @@
      растягивает остаток (−40% бега — в 1 / 0,6 раза), корни, страх и оглушение его останавливают, Скачок возвращает 20 ярдов. Враги-заклинатели
      (ИИ mystic, hexer) и манекены не подходят. В отряде с бойцом ближнего боя или с питомцем враги сразу заняты им (как танк в Classic). APPROACH.yards 0 (симуляторы) — без подхода. */
   const APPROACH = { yards: 25, /* 30 ярдов дальности заклинаний минус 5 ярдов удара */ range: 30, run: 8, /* ярдов в секунду: VMaNGOS speed_run 1,14286 × 7 */ hero: 7, /* бег игрока, VMaNGOS baseMoveSpeed */ shotGap: 12, /* охотник от замедленного: выйти из мёртвой зоны и успеть выстрелить (замер 2026-12-25: 0, 6 и 12 ярдов) */ blink: 20, /* Скачок 1953 */ skipAi: ['mystic', 'hexer', 'dummy', 'tankdummy', 'srcdummy'] };
-  /* Owner 2026-11-28 (bug hunt): the imp casts from range, so it does not stop the approach (only melee pets hold enemies);
-     Survival hunters fight in melee («Удар»), so they do not count as ranged. */
+  /* Owner 2026-11-28 (bug hunt): the imp casts from range, so it does not stop the approach (only melee pets hold enemies). */
   const RANGED_PETS = { imp: true };
   function rangedHero(h) {
-    if (h.cls === 'hunter') return h.spec !== 'surv';
-    if (h.cls === 'mage' || h.cls === 'priest' || h.cls === 'warlock') return true;
+    if (h.cls === 'hunter' || h.cls === 'mage' || h.cls === 'priest' || h.cls === 'warlock') return true;
     return h.cls === 'druid' && !h.beast;
   }
   /* Шаг 3б (владелец 2026-12-03, «готов попробовать»): модель дистанции без координат. Враг ближнего боя помнит, с кем он вплотную (e.near).
@@ -35,7 +33,7 @@
      из одних дальников (как раньше) и когда агро уходит на дальника, с которым он не вплотную. Первую цель в отряде с бойцом ближнего боя
      или питомцем враг берёт без подхода (как раньше). Рывок воина ставит цель вплотную к воину и отменяет её подход.
      Удар по заклинателю задерживает его следующий каст по правилу Classic (pushback, spendTime в 130: 1,0 с, затем на 0,2 с меньше;
-     мгновенные — без задержки, канал — короче); охотник (не Выживание), к которому враг вплотную, — в мёртвой зоне: его урон ×DISTANCE.deadZone. */
+     мгновенные — без задержки, канал — короче); охотник, к которому враг вплотную, — в мёртвой зоне: его урон ×DISTANCE.deadZone. */
   /* Враг отправляется к дальнику t: секунды бега. Скачок оставил e.gap ярдов; таланты дальности (Досягаемость Света и Тьмы, Предел сил Природы) — +10/20% к 30 ярдам. */
   function setOff(e, t) {
     const yards = e.gap || APPROACH.yards + APPROACH.range * (t && t.reach || 0);
@@ -96,7 +94,7 @@
       e.approach = Math.min(e.run, (e.approach || 0) + CLASSIC.TURN_SECONDS * APPROACH.hero / APPROACH.run);
     });
     if (u.running) u.swingAt = Math.max(u.swingAt || 0, CLASSIC.TURN_SECONDS); /* выстрел ждёт, пока герой остановится */
-    u.deadZone = u.cls === 'hunter' && u.spec !== 'surv' && alive(st.enemies).some(function (e) { return e.near === u.id && e.aggro === u.id && !(e.approach > 0); });
+    u.deadZone = u.cls === 'hunter' && alive(st.enemies).some(function (e) { return e.near === u.id && e.aggro === u.id && !(e.approach > 0); });
   }
   /* Первый ход врага — сближение: отряд из одних дальников и без питомца ближнего боя (с питомцем сближения нет: в Classic враг шёл на
      питомца, у чернокнижника с 10 — Демон Бездны). */

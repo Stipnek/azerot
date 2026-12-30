@@ -320,7 +320,8 @@
       if (has('frostnova') && h.cd.frostnova && T.coldsnap && sk('coldsnap')) { go('coldsnap'); MAGE_CLASSIC.frost.forEach(function (s) { if (s !== 'iceblock') h.cd[s] = 0; }); emit(st, { t: 'buff', tgt: h.id }); return; }
       const sl = close.some(function (e) { return !heldByHeroes(e); }) && (sk('cone') ? 'cone' : sk('blastwave') ? 'blastwave' : null);
       if (sl) { const r = R(sl); go(sl); nearMe.forEach(function (e) { hit(sl, e, P[sl].d); if (hitOk && !e.boss) { chill(e, sl, r.slow, r.secs); e.near = h.id; } }); return; }
-      if (sk('blink')) { go('blink'); close.forEach(function (x) { x.near = null; x.walked = false; x.gap = APPROACH.blink; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «' + SKILLS.blink.name + '» — прочь от врагов', 'skill'); return; }
+      /* От незамедленного врага Скачок даёт пару секунд ценой маны — такого маг бьёт дальше (замеры: docs/evidence/class-battles-2026-12-30). */
+      if (sk('blink') && close.every(function (e) { return e.effects.some(function (f) { return f.kind === 'slow'; }); })) { go('blink'); close.forEach(function (x) { x.near = null; x.walked = false; x.gap = APPROACH.blink; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «' + SKILLS.blink.name + '» — прочь от врагов', 'skill'); return; }
     }
     /* Пачка (владелец 2026-12-28: «в классике кач был аое на близзарде»): врагов MAGE_CLASSIC.aoe и больше, Снежная буря изучена — маг бьёт по площади:
        без Превращения (оно запрещает удары по площади) и без Ледяной стрелы по каждому, кто подходит, — сразу Снежная буря. */
@@ -399,11 +400,12 @@
       if (!sk(s) || immuneTo(t, mageSchool(s))) return false;
       return s !== 'missiles' || (!h.chan && (mageEff(h, 'clearcast') || h.mana > h.maxMana * MAGE_CLASSIC.missilesMana));
     }).map(function (s) { return { s: s, v: s === MAGE_OWN[h.spec] ? Infinity : mageSpellRate(h, s, t) }; }).sort(function (a, b) { return b.v - a.v; })[0];
-    /* Ожог: Улучшенный ожог — Уязвимость к огню до 5 слоёв на долгой цели (22959: +3% урона огнём за слой, 30 с); остаток хода короче
-       Огненного шара — Ожог (1,5 с). */
+    /* Ожог: Улучшенный ожог — Уязвимость к огню до 5 слоёв на боссе, а магу без отряда — и на долгой цели: в отряде обычный враг умирает раньше, чем слои окупятся (22959: +3% урона огнём за слой, 30 с); добить врага,
+       которому хватит одного Ожога (1,5 с против 3–3,5 с Огненного шара; Icy Veins: Ожог слабее шара, годится добивать). */
     const fv = t.effects.find(function (f) { return f.kind === 'firevuln'; });
-    const shortTurn = clocked(h) && roundLeft(h) < castSeconds(h, 'fireball') - 1e-9;
-    if (fireOk && sk('scorch') && (h.castReady === 'scorch' || (T.impscorch && lives && (!fv || fv.stacks < 5 || fv.sec < 6)) || (shortTurn && main && main.s === 'fireball'))) {
+    const alone = !st.heroes.some(function (x) { return x !== h && !x.pet && !x.dummy; });
+    const sc = R('scorch'), finish = sc && t.hp <= mageNum(h, sc.direct.min);
+    if (fireOk && sk('scorch') && (h.castReady === 'scorch' || (T.impscorch && (t.boss || (lives && alone)) && (!fv || fv.stacks < 5 || fv.sec < 6)) || (finish && main && main.s === 'fireball'))) {
       go('scorch'); hit('scorch', t, P.scorch.d);
       if (T.impscorch && hitOk && t.hp > 0 && st.rnd() < [0, 0.33, 0.66, 1][T.impscorch]) { const v = t.effects.find(function (f) { return f.kind === 'firevuln'; }); if (v) { v.stacks = Math.min(5, v.stacks + 1); v.sec = 30 + (t.inTurn ? t.clock || 0 : 0); } else addEffect(t, { kind: 'firevuln', amt: 0.03, stacks: 1, sec: 30, src: h.id, name: 'Уязвимость к огню', icon: SKILLS.scorch.icon }); }
       return;

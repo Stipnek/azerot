@@ -6,9 +6,9 @@
   function polyOpen() { S.polyCfg = S.polyCfg || { mode: 'dps', level: 20, count: 1, pattern: 'steady', limit: 30 }; $('polysheet').hidden = false; document.body.classList.add('qlock'); polyRender(); }
   /* ---------- Таверна Штормграда: гача-наём героев (построено 15 ноября) ---------- */
   function tavOf() { if (!S.hero) return null; if (!S.hero.tav) S.hero.tav = cleanTav(null); return S.hero.tav; }
-  /* Сила героя таверны (владелец 2026-12-13): редкость — полный комплект вещей Classic этой редкости (script-05 companionOutfit, не сильнее вещей главного героя × потолок редкости); звёзды — +1% к комплекту за каждую после первой (5★ = +4%); шестой дубль — новая редкость. */
-  const TAV_STEP = 0.01; /* владелец 2026-12-13: звезда после первой — +1% к комплекту спутника; редкость — сам комплект (script-05 companionOutfit) */
-  function tavBonus(g) { return g ? TAV_STEP * Math.max(0, g.k - 1) : 0; }
+  /* Сила героя таверны (владелец 2026-12-30): одет как главный герой, редкость и звёзды прибавляют проценты сверху (script-05 companionBonus); шестой дубль — новая редкость. */
+  function tavBonus(g) { return g ? B.companionBonus(g.r, g.k) : 0; }
+  function tavBonusText(g) { return 'Снаряжение +' + Math.round(tavBonus(g) * 100) + '%'; } /* правило словами — в docs/player-guide.md, не в игре (владелец 2026-12-30) */
   function starsTxt(k) { return '★★★★★'.slice(0, k) + '☆☆☆☆☆'.slice(0, 5 - k); }
   function tavOpen() { if (!S.hero) return; $('tavsheet').hidden = false; document.body.classList.add('qlock'); tavRender(); }
   function tavClose() { cancelTavReverse(); if (tavBusy) tavBusy.skip(true); tvHush(); $('tavsheet').hidden = true; document.body.classList.remove('qlock'); renderHead(); }
