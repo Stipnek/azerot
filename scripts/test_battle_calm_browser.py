@@ -48,7 +48,7 @@ def fight(b, vp, hero, room, speed):
         pick_quest(pg, 'wf_militia2'); pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)
         if pg.locator('#q-take').is_visible():
             pg.locator('#q-take').click()
-        pg.locator('#q-fight').click()
+        play_until(pg, pg.locator('#q-fight').is_visible, 'the way to the place'); pg.locator('#q-fight').click()
     play_until(pg, lambda: pg.evaluate('()=>__c.n>0'), 'the fight begins')
     return pg, errors
 

@@ -75,19 +75,20 @@ def serve(folder=PREVIEW, handler=Quiet):
     return server
 
 
-# The game's own clock. After game_clock(page) (before the page is opened) the timers, frames and dates of the page belong to the test: later(page, ms)
-# plays so many milliseconds of the game at once, every timer in its order. Ten seconds of a cast take half a second, and as many on a slow machine.
-# Real time stays with the movements of CSS (settle), pictures and sound.
-def game_clock(page, seed=7):
-    """seed: the same «random» numbers after every load, so a fight goes the same way every time; None leaves the chance."""
-    page.clock.install()
+# The game's own clock (lib_game_clock.js). After game_clock(page) — before the page is opened — the timers, frames and dates of the page belong to the
+# test: later(page, ms) plays so many milliseconds of the game at once. Ten seconds of a cast take a moment, and are ten seconds on a slow machine too.
+# Real time stays with the movements of CSS (settle, still), pictures and sound.
+def game_clock(page, seed=7, fps=20):
+    """seed: the same «random» numbers after every load, so a fight goes the same way every time; None leaves the chance.
+    fps: frames drawn in a second played by later(); 60 only for a test of the smoothness itself."""
+    page.add_init_script((Path(__file__).with_name('lib_game_clock.js')).read_text(encoding='utf-8').replace('__FPS__', str(fps)))
     if seed is not None:
         page.add_init_script('{let a=%d;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}' % seed)
     return page
 
 
 def later(page, ms):
-    page.clock.run_for(ms)
+    page.evaluate('(ms)=>__clock.later(ms)', ms)
     return page
 
 
