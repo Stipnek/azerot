@@ -257,6 +257,7 @@
     if (src.petDmg) amt *= src.petDmg; /* Неудержимое неистовство охотника: урон питомца +4% за ранг */
     const bw = src.effects && src.effects.find(function (f) { return f.kind === 'bwrath'; }); if (bw) amt *= 1 + bw.amt; /* Звериный гнев (19574): +50% урона питомца */
     if (src.effects && src.effects.some(function (f) { return f.kind === 'deathwish'; })) amt *= DEATHWISH.dealt;
+    if (type !== 'magic' && src.effects) src.effects.forEach(function (f) { if (f.kind === 'avatar') amt *= f.amt; }); /* «Аватара» Магни (237): физический урон */
     if (!opt.auto && !opt.dot && src.pushMul !== undefined) amt *= src.pushMul; /* канал, укороченный ударами (Spell::DelayedChannel) */
     if (src.deadZone && !opt.dot) amt *= DISTANCE.deadZone;
     if (src.effects && src.effects.some(function (f) { return f.kind === 'pi'; })) amt *= 1.2;

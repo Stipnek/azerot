@@ -24,7 +24,7 @@
      но не отрубленные головы (inv_misc_head_* — для квестовых предметов «принеси голову»): кобольды — свеча, мурлоки — Оракулы мурлоков,
      огры — Огры (репутация), гноллы — гиена, воргены — чёрный лютоволк, нежить — «Воскрешение мёртвых»/портреты нежити. Манекены — эмодзи. */
   const ENEMY_WOW_ICON = {
-    infernal: 'spell_shadow_summoninfernal', /* инфернал ульты (05/237) */
+    infernal: 'spell_shadow_summoninfernal', /* позванные ультами (05/237) */ treant: 'spell_nature_naturetouchgrow',
     defiasThug: 'inv_leather_a_03defias', defiasBandit: 'inv_leather_a_03defias', defiasSmuggler: 'inv_leather_a_03defias', looter: 'inv_leather_a_03defias', pillager: 'inv_leather_a_03defias', trapper: 'inv_leather_a_03defias', courier: 'inv_leather_a_03defias',
     garrick: 'achievement_character_human_male', morgan: 'achievement_character_human_male', defiasHenchman: 'achievement_character_human_male',
     koboldVermin: 'inv_misc_candle_01', koboldWorker: 'inv_misc_candle_01', koboldLaborer: 'inv_misc_candle_01', koboldTunneler: 'inv_misc_candle_01', koboldMiner: 'inv_misc_candle_01', goldtooth: 'inv_misc_candle_01',
@@ -129,7 +129,7 @@
     });
   })();
   /* TALENT-03: иконки Classic для новых умений и таланта «Шквал» (Wowhead, как остальные иконки умений). */
-  [['ultraise', 'spell_holy_resurrection'], ['ulthunt', 'ability_mount_jungletiger'], ['ultstorm', 'spell_frost_icestorm'], ['ultstars', 'spell_nature_starfall'], ['ultinfernal', 'spell_shadow_summoninfernal']].forEach(function (x) { /* ульты именных легенд (05/237) */
+  [['ultraise', 'spell_holy_resurrection'], ['ulthunt', 'ability_mount_jungletiger'], ['ultstorm', 'spell_frost_icestorm'], ['ultstars', 'spell_nature_starfall'], ['ultinfernal', 'spell_shadow_summoninfernal'], ['ultavatar', 'ability_racial_avatar'], ['ultshade', 'ability_ambush'], ['ultgrove', 'spell_nature_forceofnature']].forEach(function (x) { /* ульты именных легенд (05/237) */
     AZ_ASSET_REGISTRY.assets['skill:' + x[0]] = { name: B.SKILLS[x[0]].name, icon: x[1], url: 'https://wow.zamimg.com/images/wow/icons/large/' + x[1] + '.jpg', category: 'active', verified: false };
   });
   AZ_ASSET_REGISTRY.assets["skill:shieldblock"] = { name: "Блок щитом", icon: "ability_defend", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_defend.jpg', category: "active", verified: false };

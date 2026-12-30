@@ -73,4 +73,26 @@ for (let seed = 1; seed <= 6; seed++) {
   go(() => j.chan && j.chan.skill === 'ultstorm' && j.chan.k >= 2); j.effects.push({ kind: 'stun', turns: 2, name: 'x', icon: '' }); const at = st.sec; go(() => st.sec > at + 3);
   assert.ok(ev.some(e => e.t === 'chanEnd' && e.skill === 'ultstorm' && e.cut)); assert.ok(!st.enemies.some(e => e.effects.some(f => f.name === B.SKILLS.ultstorm.name)), 'free when the storm is cut');
 }
-console.log('Ultimates passed: Uther raises the first fallen once by a cast that can be broken, Hemet calls three beasts to the end of the fight, Jaina and Tyrande rain on all enemies, the infernal falls and serves, nothing without legend.');
+// Magni, Mathias Shaw, Fandral
+for (let seed = 1; seed <= 6; seed++) {
+  const st = B.createBattle({ encounter: 'stock_hall', level: 25, main: 'mage', seed, party: [SIM.hero('mage', 'fire', 25, SIM.green), C('warrior', 'prot', { legend: true }), C('priest', 'holy'), C('rogue', 'subt', { legend: true }), C('druid', 'balance', { legend: true })] });
+  const ev = [], [, magni, , shaw, fandral] = st.heroes; let n = 0, avatar = 0, treants = 0, hid = null, first = null;
+  while (!st.over && n++ < 50000) {
+    if (st.sec > 6 && !first && magni.hp > 0) { magni.hp = Math.min(magni.hp, Math.round(magni.maxHp * 0.6)); first = st.sec; }
+    const now = B.step(st); now.forEach(e => ev.push(e)); if (now.some(e => e.t === 'skill' && e.skill === 'ultshade')) hid = st.enemies.every(e => !e.threat || !e.threat[shaw.id]);
+    if (magni.effects.some(f => f.kind === 'avatar')) { avatar++; assert.ok(magni.effects.some(f => f.kind === 'wall' && f.mult === 0.25) && magni.effects.some(f => f.kind === 'armorup' && f.amt === 0.5)); }
+    treants = Math.max(treants, st.pets.filter(p => p.called === 'treant' && p.hp > 0).length);
+  }
+  const used = k => ev.filter(e => e.t === 'skill' && e.skill === k);
+  for (const k of ['ultavatar', 'ultshade', 'ultgrove']) assert.equal(used(k).length, 1, `${k} once a fight, seed ${seed}`);
+  assert.ok(!ev.some(e => e.t === 'cast' && /^ult/.test(e.skill)), 'none of the three is cast'); assert.ok(avatar > 0 && hid, 'the avatar stands, the shadow leaves no threat');
+  const blow = ev.find((e, i) => e.t === 'dmg' && e.src === shaw.id && i > ev.indexOf(used('ultshade')[0])); assert.ok(blow.crit && blow.amt > 0, 'one sure critical blow');
+  assert.equal(treants, 3); assert.ok(st.pets.filter(p => p.called === 'treant').every(p => p.stats.dmg > 0 && !p.skills.length));
+  if (st.sec > 21.5) assert.ok(st.pets.filter(p => p.called === 'treant').every(p => p.gone || p.hp <= 0), 'the treants leave after 20 seconds');
+}
+{ // the time of the treants, in a fight that does not end
+  const st = B.createBattle({ encounter: 'stock_hall', level: 25, main: 'mage', seed: 2, party: [SIM.hero('mage', 'fire', 25, SIM.green), C('warrior', 'prot'), C('priest', 'holy'), C('druid', 'balance', { legend: true })] }); let came = null, went = null, n = 0;
+  st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; }); while (went === null && n++ < 9000 && !st.over) { st.heroes.concat(st.pets).forEach(h => { if (!h.gone && h.hp > 0) h.hp = h.maxHp; }); B.step(st); const t = st.pets.filter(p => p.called); if (t.length && came === null) came = st.sec; if (t.length && t.every(p => p.gone)) went = st.sec; }
+  assert.ok(Math.abs(went - came - 20) < 1.1, `twenty seconds: ${came} -> ${went}`);
+}
+console.log('Ultimates passed: Uther raises the first fallen once by a cast that can be broken, Hemet calls three beasts to the end of the fight, Jaina and Tyrande rain on all enemies, the infernal falls and serves, Magni, Mathias Shaw and Fandral act at once, nothing without legend.');

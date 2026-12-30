@@ -235,7 +235,7 @@ def refresh_bodies(socket, mapping):
     health, mana, armor and attack power = creature_classlevelstats x the multipliers of creature_template, a swing = melee_damage x damage_multiplier -+ damage_variance.
     petOf: a pet an enemy summons (SPELL_EFFECT_SUMMON_PET) has its master's level instead of its own (SpellEffects.cpp EffectSummonPet, Pet.cpp InitStatsForLevel)."""
     from build_creature_spells import VMANGOS_CORE, VMANGOS_DUMP
-    marked = [c for c in mapping['creatures'].values() if c.get('body') == 'vmangos']
+    marked = [c for c in (*mapping['creatures'].values(), *mapping['called'].values()) if c.get('body') == 'vmangos']
     entries, master = sorted(c['entry'] for c in marked), {c['entry']: mapping['creatures'][c['petOf']]['entry'] for c in marked if 'petOf' in c}
     out = body_rows(socket, entries, master)
     BODIES.write_text(json.dumps({'source': {'dump': VMANGOS_DUMP, 'core': dict(VMANGOS_CORE, server='src/game/Objects/Creature.cpp SelectLevel')}, 'creatures': out}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
