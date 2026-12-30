@@ -118,7 +118,7 @@
       return { id: id, kind: 'armor', name: SKILLS[id].name, icon: SKILLS[id].icon, level: at, desc: '+' + armor + ' к броне, ' + regen + ' здоровья раз в 5 с на весь бой.' };
     });
   }
-  function warlockPet(st, h) { return (st.pets || []).find(function (p) { return p.owner === h.id && !p.gone; }) || null; }
+  function warlockPet(st, h) { return (st.pets || []).find(function (p) { return p.owner === h.id && !p.gone && !p.called; }) || null; } /* called — инфернал ульты (237) */
   /* Камни до боя (часть 2). Камень здоровья (Create Healthstone, ранг уровня): каждому герою отряда, число ранга × Улучшенный камень
      здоровья (+10% за ранг, 18692…); у нескольких чернокнижников — лучший. Камень души (Create Soulstone): на лекаря, без лекаря — на себя;
      в подземелье — раз за заход (soulstoneUsed в carry, 180; отдых обновляет, как «Ни шагу назад»). */

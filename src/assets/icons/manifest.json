@@ -5694,6 +5694,10 @@
    "bytes": 2112,
    "sha256": "e8cb772e99298fff578988aaad81eaeb55178183ed3ea257a7fcf23b8a2f31ad"
   },
+  "spell_shadow_summoninfernal": {
+   "bytes": 2651,
+   "sha256": "2694c3c07045b00ae6e917bb31df81baa5556edfe208a4ec729cbd5fdd33bbdc"
+  },
   "spell_shadow_summonsuccubus": {
    "bytes": 1821,
    "sha256": "93a3cd8c8707d95c3edf87ca168987e05a62ee3acf309c26706400e566aa81c5"

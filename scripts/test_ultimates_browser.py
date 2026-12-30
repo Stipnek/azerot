@@ -1,6 +1,7 @@
 """Ultimates of the named legendary companions on the screen (owner 2026-12-30, rules: scripts/test_ultimates.cjs). Combined build, phone and
 desktop, isolated synthetic save, a room of the Stockade with Uther and Hemet: the three beasts step out with their own names and pictures and stay
-apart, Uther casts under a bar, a fallen companion stands up again and is no longer drawn as dead; the book of the legend shows the ultimate, of a common hero does not."""
+apart, Uther casts under a bar, a fallen companion stands up again and is no longer drawn as dead; the book of the legend shows the ultimate, of a common hero does not.
+Then Jaina, Tyrande and Gul'dan on a phone: the infernal lands among the enemies, the storm and the stars go under a bar."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from browser_test_page import serve
@@ -45,5 +46,16 @@ with sync_playwright() as p:
         up = pg.evaluate("()=>{const id=__u.ev.find(e=>e.t==='revive').id;return [id,document.getElementById('t-'+id).classList.contains('dead'),__u.st.heroes.find(h=>h.id===id).hp>0,__u.ev.filter(e=>e.t==='death'&&e.id===id).length]}")
         pg.screenshot(path=str(OUT / (name + '-raised.png'))); assert up[3] > 1 or up[1] is False and up[2], up
         assert not errors, errors; print('ok', name, up); c.close()
+    c = b.new_context(viewport={'width': 390, 'height': 844}); pg = c.new_page(); errors = []; pg.set_default_timeout(30000)
+    pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
+    pg.evaluate(SEED, dict(HERO, party=['me', 'g3', 'g1', 'g2', 'g4'], tav={'st': 0, 'coll': {'g1': mate('mage', 'frost', 'Джайна Праудмур', 4), 'g2': mate('warlock', 'destro', "Гул'дан", 4), 'g3': mate('warrior', 'prot', 'Торбин', 0), 'g4': mate('priest', 'holy', 'Тиранда Шелест Ветра', 4)}}))
+    pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click()
+    pg.evaluate("""()=>{const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=['stock_hall'];return r};const o=Battle.step,w=window.__u={st:null,bars:{}};Battle.step=function(s){if(!s.test)w.st=s;return o.apply(this,arguments)};
+      setInterval(()=>document.querySelectorAll('.tok .cb.ult').forEach(c=>{if(!c.hidden)w.bars[c.textContent.replace(/[\\d,.]+ с$/,'').trim()]=1}),50)}""")
+    pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()
+    pg.wait_for_function("()=>window.__u.st&&__u.st.pets.some(p=>p.called&&document.getElementById('t-'+p.id))", timeout=60000); pg.wait_for_timeout(600)
+    fell = pg.evaluate(BEASTS); assert len(fell) == 1 and fell[0]['seen'] and fell[0]['pic'] and fell[0]['label'] == 'Инфернал', fell
+    pg.wait_for_function("()=>['Инфернал','Звездопад','Ледяная буря'].every(n=>Object.keys(__u.bars).some(k=>k.includes(n)))", timeout=60000); pg.screenshot(path=str(OUT / 'phone-storm.png'))
+    assert not errors, errors; print('ok storm, stars, infernal'); c.close()
     b.close()
 srv.shutdown()

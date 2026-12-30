@@ -91,7 +91,7 @@
     return c;
   }
   /* Заморожен: корни Кольца льда или Обморожения (Обледенение, Classic «frozen»). */
-  function mageFrozen(u) { return !!(u.effects && u.effects.some(function (f) { return f.kind === 'root' && f.frozen; })); }
+  function mageFrozen(u) { return !!(u.effects && u.effects.some(function (f) { return (f.kind === 'root' || f.kind === 'stun') && f.frozen; })); } /* stun — «Ледяная буря» Джайны (237) */
   /* Получаемый урон врага: Уязвимость к огню (Улучшенный ожог, 22959) — урон огнём от любого героя +3% за слой (Classic: дебафф на цели). */
   function mageTakenMul(src, tgt, opt, type) {
     if (type !== 'magic' || src.side === tgt.side || !tgt.effects || !tgt.effects.length) return 1;

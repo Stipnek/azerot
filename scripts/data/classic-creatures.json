@@ -1,5 +1,5 @@
 {
- "about": "Which Classic 1.12 creature (MaNGOS Zero creature_template entry) each enemy of the game is. Read by scripts/build_classic_data.py (STAT-01 stage E1, docs/stat-01-design-2026-12-12.md). basis: quest = an objective of that Classic quest (quest_template ReqCreatureOrGOId, checked by the generator); named = a unique NPC of that English name; name = the same Russian name in the MaNGOS Zero ruRU translation; name-en = the English name of the creature our older Russian name stands for. Rule (one for all): every level the enemy is fought at in the game is within levelTolerance of the creature's Classic level range, otherwise the enemy is listed in unmapped with the reason, for the owner to decide in stage E3. body: vmangos = health, damage, attack time, armor and mana are those of VMaNGOS, the reference for 1.12 (scripts/data/vmangos-creature-body.json); every elite, every enemy fought only in group quests and what they summon has it; without it (the ordinary enemies) they are of MaNGOS Zero (docs/PLAN.md Х31, docs/evidence/elite-damage-2026-12-26). petOf: a pet that enemy summons, at its master's level.",
+ "about": "Which Classic 1.12 creature (MaNGOS Zero creature_template entry) each enemy of the game is. Read by scripts/build_classic_data.py (STAT-01 stage E1, docs/stat-01-design-2026-12-12.md). basis: quest = an objective of that Classic quest (quest_template ReqCreatureOrGOId, checked by the generator); named = a unique NPC of that English name; name = the same Russian name in the MaNGOS Zero ruRU translation; name-en = the English name of the creature our older Russian name stands for. Rule (one for all): every level the enemy is fought at in the game is within levelTolerance of the creature's Classic level range, otherwise the enemy is listed in unmapped with the reason, for the owner to decide in stage E3. body: vmangos = health, damage, attack time, armor and mana are those of VMaNGOS, the reference for 1.12 (scripts/data/vmangos-creature-body.json); every elite, every enemy fought only in group quests and what they summon has it; without it (the ordinary enemies) they are of MaNGOS Zero (docs/PLAN.md Х31, docs/evidence/elite-damage-2026-12-26). petOf: a pet that enemy summons, at its master's level. called: creatures the ultimates of the named legends call (script-05/237), not enemies.",
  "levelTolerance": 4,
  "creatures": {
   "al_argus": {
@@ -1889,6 +1889,12 @@
   },
   "ds_moonkin": {
    "entry": 12138,
+   "basis": "named"
+  }
+ },
+ "called": {
+  "infernal": {
+   "entry": 89,
    "basis": "named"
   }
  },
