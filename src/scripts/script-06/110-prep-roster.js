@@ -65,7 +65,7 @@
       } else if (i < cap) sh += '<button type="button" class="slot ui-card empty" data-empty-slot="'+i+'" aria-label="Добавить спутника"><span class="si">+</span><span class="sl">Добавить</span></button>';
       else sh += '<div class="slot ui-card lock" aria-hidden="true"><span class="si">' + gameIcon('lock') + '</span><span class="sl">лимит</span></div>';
     }
-    MOTION.patch($('slots'), sh); if (typeof renderFightCharges === 'function') renderFightCharges();
+    MOTION.patch($('slots'), sh);
     MOTION.patch($('pt-card'), heroCard(S.ptSel)); vitalsRefresh($('prep'));
     /* фильтры */
     const F = S.ptF || (S.ptF = { role: 'all', cls: 'all', sort: 'rar' });
