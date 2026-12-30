@@ -52,5 +52,9 @@ for (let s = 0; s < 10; s++) assert.equal(uses(fight([hero('warrior', 'fury', { 
 { const st = fight([hero('warrior', 'arms', { consumables: { items: [use(1434)] } })]); let cut = 0; run(st, () => { cut = cut || st.enemies.some(e => e.effects.some(f => f.kind === 'itemacid' && f.amt === 50)); }); assert.ok(cut, 'the wax stick lies on an enemy'); }
 { const st = fight([hero('warrior', 'arms', { consumables: { items: [use(1322)] } })]); assert.ok(uses(st, 1322).length, 'oil for a warrior'); assert.equal(uses(fight([hero('mage', 'fire', { consumables: { items: [use(1322)] } })]), 1322).length, 0, 'no oil for a mage'); }
 { let n = 0; for (let s = 0; s < 10; s++) n += uses(fight([hero('warrior', 'arms', { consumables: { items: [use(1191)] } })], s * 17 + 2), 1191).length; assert.ok(n, 'marbles when the hero is hurt'); }
+{ // A lone Classic elite is a hard fight (2026-12-30), a lone usual enemy is not.
+  const lone = elite => Object.keys(B.ENCOUNTERS).filter(k => B.ENCOUNTERS[k].rare && B.ENCOUNTERS[k].enemies.length === 1 && !B.ENEMIES[B.ENCOUNTERS[k].enemies[0]].boss && !!B.rares[B.ENCOUNTERS[k].enemies[0]].elite === elite).slice(0, 6);
+  const oil = k => uses(fight([hero('warrior', 'arms', { level: 40, consumables: { items: [use(1322)] } })], 13, k), 1322).length;
+  assert.ok(lone(true).length && lone(false).length); for (const k of lone(true)) assert.ok(oil(k), k + ': oil against an elite'); for (const k of lone(false)) assert.equal(oil(k), 0, k + ': a usual enemy'); }
 assert.deepEqual([B.CONSUMABLES.slots.battle, B.CONSUMABLES.slots.dungeon, B.CONSUMABLES.buffBattles], [2, 4, 10]);
 console.log(`Consumables passed: Classic numbers, potions below 35% with one cooldown, scrolls and food, no sum with class buffs, items of a hard fight; mage 15 wins ${wins.join(' -> ')} of 40.`);

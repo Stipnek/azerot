@@ -126,10 +126,12 @@
     return at;
   }
   /* Выпад фигурки к целям: дойти, при удержании (вихрь, гром, освящение) постоять, вернуться. */
+  /* Доля пути выпада героя: не дальше касания кружков, чтобы не закрывать врага и питомцев (155). */
+  function strikeShare(dist, touch) { return Math.max(.15, Math.min(.62, 1 - touch / (dist || 1))); }
   function lunge(actor, tgts, go, hold, back, spin) {
-    const t = toks[actor.id], a = center(t), all = go + hold + back, part = hold ? 0.8 : 0.62; let bx = 0, by = 0;
+    const t = toks[actor.id], a = center(t), all = go + hold + back, own = actor.side === 'hero' && !actor.pet; let bx = 0, by = 0;
     tgts.forEach(function (id) { const c = center(toks[id]); bx += c.x / tgts.length; by += c.y / tgts.length; });
-    const dx = (bx - a.x) * part, dy = t.tc.classList.contains('spr') ? 0 : (by - a.y) * part;
+    const part = hold ? 0.8 : own ? strikeShare(Math.hypot(bx - a.x, by - a.y), (t.tc.offsetWidth + toks[tgts[0]].tc.offsetWidth) / 2) : 0.62, dx = (bx - a.x) * part, dy = t.tc.classList.contains('spr') ? 0 : (by - a.y) * part;
     const size = actor.pet ? ' scale(.62)' : '', near = 'translate(calc(-50% + ' + dx + 'px), calc(-100% + ' + dy + 'px))' + size, home = 'translate(-50%, -100%)' + size; /* размер питомца (.tok.pet, styles.css) */
     goes(t, all); t.el.animate([{ transform: home, easing: 'ease-in' }, { transform: near, offset: go / all }, { transform: near, offset: (go + hold) / all, easing: 'ease-out' }, { transform: home }], { duration: all });
     if (spin) t.tc.animate([{ rotate: '0deg' }, { rotate: '720deg' }], { duration: hold, delay: go });

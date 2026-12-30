@@ -43,17 +43,20 @@
     const t = toks[id], f = seatOf(toks[foeId]), own = t.backAt; t.backAt = null; const p = seatOf(t); t.backAt = own;
     /* Герой не закрыт (владелец 2026-12-30: «воина не видно»): путь выпада бойца к этому врагу (lunge, 150) и место разбойника за его спиной — не для питомцев. */
     const melee = st.heroes.filter(function (h) { return hpOf(h) > 0 && toks[h.id] && isMelee(h); });
-    const lanes = melee.map(function (h) { const q = seatOf(toks[h.id]), b = toks[h.id].backAt || [0, 0], x = q.x - b[0], y = q.y - b[1]; return { x: x, y: y, dx: (f.x - x) * 0.62, dy: (f.y - y) * 0.62, r: q.r }; });
+    const lanes = melee.map(function (h) { const q = seatOf(toks[h.id]), b = toks[h.id].backAt || [0, 0], x = q.x - b[0], y = q.y - b[1]; const k = strikeShare(Math.hypot(f.x - x, f.y - y), f.r + q.r); return { x: x, y: y, dx: (f.x - x) * k, dy: (f.y - y) * k, r: q.r }; });
     const behind = melee.filter(sneaks).map(function (h) { const o = toks[h.id], q = seatOf(o), b = o.backAt || [0, 0], to = backSeat(o, toks[foeId], foeId).to; return { x: q.x - b[0] + to[0], y: q.y - b[1] + to[1], r: q.r }; });
     const laneFree = function (x, y) { return lanes.every(function (l) { const k = Math.max(0, Math.min(1, ((x - l.x) * l.dx + (y - l.y) * l.dy) / (l.dx * l.dx + l.dy * l.dy || 1))); return Math.hypot(x - l.x - k * l.dx, y - l.y - k * l.dy) >= l.r + p.r; }); };
+    /* Полосы и значки героя над его кружком тоже не закрыты: высота от центра кружка до верха значков. */
+    const heads = st.heroes.filter(function (h) { return hpOf(h) > 0 && toks[h.id]; }).map(function (h) { const o = toks[h.id], q = seatOf(o), b = o.el.querySelector('.bfs'), c = o.tc.getBoundingClientRect(), top = Math.min(o.el.getBoundingClientRect().top, b && b.childElementCount ? b.getBoundingClientRect().top : Infinity); return { x: q.x, y: q.y, r: q.r, up: c.top + c.height / 2 - top }; });
+    const headFree = function (x, y) { return heads.every(function (q) { return Math.abs(x - q.x) >= q.r + p.r || y >= q.y || y + p.r <= q.y - q.up; }); };
     const near = p.x < f.x ? -1 : 1, wide = t.el.offsetParent.clientWidth, away = f.r + p.r + 5;
     const rest = st.enemies.concat(st.heroes, st.pets).filter(function (u) { return u.id !== id && u.id !== foeId && !u.ghost && hpOf(u) > 0 && toks[u.id]; }).map(function (u) { return seatOf(toks[u.id]); });
     /* Места по порядку: бока, снизу-сбоку, прямо снизу, у плеча, снизу поодаль — до пяти питомцев на одном враге (владелец 2026-12-30: «1 танк и 4 ханта
        с петами», «а 5 хантов?», «4 ханта и рога»). Над значками эффектов не стоят («не красиво»). Свободного нет — питомец остаётся у хозяина и бьёт оттуда. */
     const at = function (deg) { const a = deg * Math.PI / 180; return [away * Math.cos(a), away * Math.sin(a)]; };
-    for (const m of [at(-8), at(50), at(90), [f.r * 1.15, away], at(-25), [f.r * 2, away], [f.r * 1.3, away + p.r * 2]]) for (const k of [near, -near]) {
+    for (const m of [at(-8), at(45), at(90), [f.r * 1.15, away], at(-25), [f.r * 2, away], [f.r * 1.3, away + p.r * 2]]) for (const k of [near, -near]) {
       const x = f.x + k * m[0], y = f.y + m[1];
-      if (x - p.r >= 0 && x + p.r <= wide && laneFree(x, y) && rest.concat(behind).every(function (q) { return Math.hypot(q.x - x, q.y - y) >= q.r + p.r; })) return [x - p.x, y - p.y];
+      if (x - p.r >= 0 && x + p.r <= wide && laneFree(x, y) && headFree(x, y) && rest.concat(behind).every(function (q) { return Math.hypot(q.x - x, q.y - y) >= q.r + p.r; })) return [x - p.x, y - p.y];
     }
     return null;
   }

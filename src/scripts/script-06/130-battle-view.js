@@ -22,7 +22,9 @@
   const PORTRAIT_MQ = window.matchMedia ? window.matchMedia('(orientation: portrait)') : { matches: false };
   /* Телефон: ряды снизу вверх — передний ряд героев (стоит над полосой каста), задний, враги, второй ряд врагов. Расстояния — в единицах боя
      (--u, styles.css #stage), по высоте фигурки с полосами и эффектами, чтобы соседние ряды не налезали; нет места — сжимаются поровну. */
-  const HERO_P = [[50, 0], [22, 0], [78, 0], [36, 1], [64, 1]];
+  /* Место героя: [слева %, доля пути от нижнего ряда к верхнему]. Танк впереди всех (владелец 2026-12-30), остальные — клином за ним, лекарь сзади;
+     отряд без бойцов держится дальше от врага, а до троих — в нижнем ряду, как и один герой. */
+  const HERO_P = [[50, 1], [18, .5], [82, .5], [37, 0], [63, 0]], HERO_P_FEW = [[50, .5], [22, 0], [78, 0]], HERO_P_FAR = [[50, .75]].concat(HERO_P.slice(1));
   const FOE_P = [[50, 0], [24, 0], [76, 0], [37, 1], [63, 1]];
   const FOE_P_BOSS = [[50, 0], [18, 0], [82, 0], [30, 1], [70, 1]];
   function portraitRows() {
@@ -34,7 +36,8 @@
     const k = Math.max(.6, Math.min(1, room / sum / u)) * u, pc = function (y) { return y / f.height * 100; };
     return { hero: [pc(front), pc(front - rows[0] * k)], foe: [pc(front - (rows[0] + rows[1]) * k), pc(front - (rows[0] + rows[1] + (rows[2] || 11.4)) * k)] };
   }
-  function heroPos(i) { if (!PORTRAIT_MQ.matches) return [HERO_X[Math.min(4, i)], GROUND]; const p = HERO_P[Math.min(4, i)]; return [p[0], portraitRows().hero[p[1]]]; }
+  function heroPos(i) { if (!PORTRAIT_MQ.matches) return [HERO_X[Math.min(4, i)], GROUND]; const n = st.heroes.length, few = n < 4, far = !st.heroes.some(isMelee), p = (few ? HERO_P_FEW : far ? HERO_P_FAR : HERO_P)[Math.min(4, i)], rows = portraitRows().hero;
+    const ahead = few && (n === 1 || far) ? 0 : p[1]; return [p[0], rows[0] + (rows[1] - rows[0]) * ahead]; }
   function foePos(i) { if (!PORTRAIT_MQ.matches) return [foeSlots()[Math.min(4, i)], GROUND]; const p = (st.enemies.some(function (e) { return e.boss; }) ? FOE_P_BOSS : FOE_P)[Math.min(4, i)]; return [p[0], portraitRows().foe[p[1]]]; }
   const HERO_X = [44, 36.5, 29, 21.5, 14];
   const FOE_X = [56, 63.5, 71, 78.5, 86];
@@ -170,7 +173,7 @@ const SPR = {};
   /* Каст, начатый до секунды at, кончился; начатый позже — уже следующий. */
   function castBarDone(id, at) { const t = toks[id]; if (t && t.bar && !t.bar.chan && t.bar.from < at - 1e-6) castBarOff(t); }
   function foeSlots() { return st.enemies.some(function (e) { return e.boss; }) ? FOE_X_BOSS : FOE_X; }
-  function petPos(hs, p) { const i = Math.max(0, hs.findIndex(function (h) { return h.id === p.owner; })), q = heroPos(i); return PORTRAIT_MQ.matches ? [q[0] + (q[0] < 50 ? -1 : 1) * (q[0] === 36 || q[0] === 64 ? 22 : 12), q[1] - 1] : [q[0], q[1] + 9]; }
+  function petPos(hs, p) { const i = Math.max(0, hs.findIndex(function (h) { return h.id === p.owner; })), q = heroPos(i); return PORTRAIT_MQ.matches ? [q[0] + (q[0] < 50 ? -1 : 1) * (q[0] > 30 && q[0] < 70 && q[0] !== 50 ? 22 : 12), q[1] - 1] : [q[0], q[1] + 9]; }
   /* Двое врагов без босса встают поровну по сторонам — места 1 и 2 (на телефоне слева и справа), а не «посередине и слева» (владелец
      2026-12-23). Место 0 свободно: туда встаёт первый подтянутый или призванный. */
   function spreadPair() {

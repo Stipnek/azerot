@@ -27,7 +27,7 @@
   function overScroll(h, stat, amount) { return (h.effects || []).reduce(function (a, f) { return f.scroll && f.scroll[stat] ? Math.max(0, a - f.scroll[stat]) : a; }, amount); }
   function itemHaste(h) { return (h.effects || []).reduce(function (m, f) { return f.kind === 'itemhaste' ? m * (1 + f.amt) : m; }, 1); }
   function itemArmorCut(t) { return (t.effects || []).reduce(function (a, f) { return f.kind === 'itemacid' ? Math.max(a, f.amt) : a; }, 0); }
-  function consumableHard(st, u) { const foes = alive(st.enemies); return foes.length > 1 || foes.some(function (e) { return e.boss || e.elite; }) || u.hp < u.maxHp * CONSUMABLES.hurt; }
+  function consumableHard(st, u) { const foes = alive(st.enemies); return foes.length > 1 || foes.some(eliteFoe) || u.hp < u.maxHp * CONSUMABLES.hurt; }
   function consumableUse(st, u) {
     if (!u.items || u.hp <= 0 || stunned(u) || mageEff(u, 'iceblock')) return;
     const foes = alive(st.enemies).filter(function (e) { return !heldOff(e); }); if (!foes.length) return;

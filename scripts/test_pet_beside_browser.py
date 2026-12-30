@@ -44,6 +44,9 @@ try:
             pg.evaluate("()=>{const make=Battle.createBattle;Battle.createBattle=function(a){const st=make.call(this,Object.assign({seed:7},a));window.__st=st;return st}}")
             pg.locator('#poly-go').click(); pg.wait_for_function('()=>document.querySelector(".tok[data-beside]")', timeout=60000)
             most, looks = 0, 0
+            # «Танк впереди должен быть» (the owner, 2026-12-30): on a phone the tank is nearer to the enemies than everybody, on a wide screen too
+            ahead = pg.evaluate("()=>{const at=h=>{const e=document.getElementById('t-'+h.id);return innerWidth<innerHeight?-parseFloat(e.style.top):parseFloat(e.style.left)},t=__st.heroes.find(h=>h.role==='tank');return !t||__st.heroes.every(h=>h===t||at(h)<at(t)-1)}")
+            assert ahead, (name, 'the tank is not in front')
             for i in range(24):
                 pg.wait_for_timeout(250); r = pg.evaluate(LOOK); most = max(most, r['n']); looks += 1
                 assert not r['hidden'], (name, 'a pet covers a hero, also in the lunge', r)
