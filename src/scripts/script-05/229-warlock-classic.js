@@ -21,7 +21,7 @@
     affliction: ['corruption', 'agony', 'weakness', 'elements', 'cshadow', 'doom', 'drainlife', 'drainsoul', 'siphon', 'deathcoil', 'fear', 'howl', 'lifetap', 'darkpact', 'amplify'],
     destruction: ['shadowbolt', 'immolate', 'searing', 'rainfire', 'hellfire', 'soulfire', 'shadowburn', 'conflag'],
     curses: ['agony', 'weakness', 'elements', 'cshadow', 'doom', 'creckless', 'exhaustion'],
-    stoneHp: 0.35, recklessPhys: 2,
+    stoneHp: 0.35, recklessPhys: 2, givePet: 0.2, giveOwner: 0.35,
     summon: { imp: 'summonimp', voidwalker: 'summonvoid', succubus: 'summonsuccubus', felhunter: 'summonfelhunter' },
     curseSchools: { elements: ['fire', 'frost'], cshadow: ['shadow', 'arcane'] } };
   function warlockRank(h, s) { const d = CLASSIC_SPELLS[s]; return d ? CLASSIC.spellRank(d.ranks, h.level) : null; }
@@ -244,9 +244,9 @@
       if (T.impsubjugate) p.haste = 0.02 * T.impsubjugate; /* Улучшенное порабощение демона — «Адаптации Classic» (владелец 2026-12-30): демон быстрее бьёт и читает заклинания */
       if (T.unholypower && p.spec !== 'imp') p.meleeMul = 1 + 0.04 * T.unholypower;
       const mul = {}, cast = {}, cd = {};
-      if (T.impimp) mul.pfireball = mul.pfireshield = 1 + 0.10 * T.impimp;
+      if (T.impimp) mul.pfireball = mul.pfireshield = mul.pbloodpact = 1 + 0.10 * T.impimp;
       if (T.impfirebolt) cast.pfireball = 0.5 * T.impfirebolt;
-      if (T.impvoidwalker) mul.ptorment = mul.psuffering = mul.pconsume = 1 + 0.10 * T.impvoidwalker;
+      if (T.impvoidwalker) mul.ptorment = mul.psuffering = mul.pconsume = mul.psacrifice = 1 + 0.10 * T.impvoidwalker;
       if (T.impsuccubus) { mul.plash = 1 + 0.10 * T.impsuccubus; mul.pseduction = 1 + 0.10 * T.impsuccubus; } /* Улучшенный суккуб: Плеть боли +10% за ранг, Соблазн дольше на 10% за ранг (090: длительность) */
       if (T.implash) cd.plash = 3 * T.implash;
       p.skillMul = mul; p.castCut = cast; p.cdCut = cd;
@@ -259,6 +259,34 @@
         if (p.spec === 'felhunter') { u.resist = Object.assign({}, u.resist); RESIST_SCHOOLS.forEach(function (s) { u.resist[s] = (u.resist[s] || 0) + Math.round(0.2 * T.masterdemo * h.level); }); }
       });
     });
+    bloodPact(st, true);
+  }
+  /* Кровавый договор беса (6307…): выносливость каждому герою отряда, пока бес жив; у двух бесов действует сильнейший. Мана и ход не нужны — в Classic
+     это аура демона. fresh — до боя: здоровье полное; в бою призванный бес поднимает только запас, а гибель беса его снимает. Павшему выносливость тоже
+     считается: воскреснет — здоровье верное. */
+  function bloodPact(st, fresh) {
+    let best = 0, from = null;
+    (st.pets || []).forEach(function (p) {
+      if (p.hp <= 0 || p.gone || p.skills.indexOf('pbloodpact') === -1) return;
+      const n = Math.round(CLASSIC.rankAmount(CLASSIC.petSpellRank('pbloodpact', p.level).sta, p.level) * ((p.skillMul && p.skillMul.pbloodpact) || 1)); if (n > best) { best = n; from = p; }
+    });
+    st.heroes.forEach(function (x) {
+      const d = best - (x.bloodPact || 0); if (!d || x.dummy) return;
+      const hp = x.hp; heroAddStats(x, { sta: d }); x.bloodPact = best; if (!fresh) x.hp = Math.min(hp, x.maxHp);
+      x.effects = x.effects.filter(function (f) { return f.kind !== 'bloodpact'; });
+      if (best && x.hp > 0) x.effects.push({ kind: 'bloodpact', permanent: true, turns: 999, src: from.id, name: SKILLS.pbloodpact.name, icon: SKILLS.pbloodpact.icon, desc: '+' + best + ' к выносливости, пока жив ' + from.name.toLowerCase() });
+    });
+  }
+  /* Жертвоприношение демона Бездны (7812…): демон гибнет, хозяину — щит ранга. Когда — наше: демон и так вот-вот погибнет или хозяина бьют, а здоровья мало. */
+  function warlockGive(st, h, p, r) {
+    if (!h || h.hp <= 0 || h.effects.some(function (f) { return f.keepCast; })) return false;
+    const struck = function (u) { return alive(st.enemies).some(function (e) { return e.aggro === u.id; }); };
+    if (!(pct(p) < WARLOCK_CLASSIC.givePet && struck(p)) && !(pct(h) < WARLOCK_CLASSIC.giveOwner && struck(h))) return false;
+    const n = Math.round(CLASSIC.rankAmount(r.absorb, p.level) * ((p.skillMul && p.skillMul.psacrifice) || 1));
+    emit(st, { t: 'skill', src: p.id, skill: 'psacrifice' }); log(st, p.name + ': «' + SKILLS.psacrifice.name + '» — ' + h.name + ' под щитом на ' + n + ' урона', 'skill');
+    kill(st, p); p.dead = true;
+    addEffect(h, { kind: 'shield', keepCast: true, amt: n, sec: r.secs, src: h.id, name: SKILLS.psacrifice.name, icon: SKILLS.psacrifice.icon }); emit(st, { t: 'buff', tgt: h.id });
+    return true;
   }
   /* Демоническое жертвоприношение (18788): демон уходит, чернокнижнику — бафф демона на время Classic (30 мин, secs ранга; новый призыв
      его снимает). Бес — огонь +15%, суккуб — Тьма +15%, демон Бездны — 3% здоровья, охотник Скверны — 2% маны за 4 с. Бафф — эффект
@@ -287,7 +315,7 @@
   function warlockSummoned(st, h, p) {
     p.hp = p.maxHp; p.pw = p.maxPw; p.dead = false; p.effects = []; p.cd = {}; delete p.channel;
     st.enemies.forEach(function (e) { if (e.threat) delete e.threat[p.id]; });
-    emit(st, { t: 'revive', id: p.id }); log(st, h.name + ': «' + SKILLS[WARLOCK_CLASSIC.summon[p.spec]].name + '» — ' + p.name + ' снова в бою', 'good');
+    bloodPact(st); emit(st, { t: 'revive', id: p.id }); log(st, h.name + ': «' + SKILLS[WARLOCK_CLASSIC.summon[p.spec]].name + '» — ' + p.name + ' снова в бою', 'good');
   }
   /* Один ИИ чернокнижника. Порядок: свои беды (Лик смерти, Похищение жизни, Вой ужаса, Страх по врагу вплотную) → мана (Жизнеотвод, Тёмный союз)
      → демон (Канал здоровья) → по площади (Огненный ливень, Адское пламя) → добивание (Ожог Тьмы, Похищение души) → проклятие → ДоТы

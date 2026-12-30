@@ -1784,13 +1784,16 @@ PET_STAT_COLS = ('hp', 'mana', 'armor', 'str', 'agi', 'sta', 'inte', 'spi')
 #          felhunter's invented bite).
 #   screech "X to Y" damage and the melee attack power the enemies lose (SPELL_AURA_MOD_ATTACK_POWER 99) for the duration (Screech);
 #   prowl  the damage bonus of the first attack from stealth (SPELL_AURA_MOD_DAMAGE_PERCENT_DONE 79) (Prowl);
+#   stamina the party's stamina while the imp is out (SPELL_AURA_MOD_STAT 29, SPELL_EFFECT_APPLY_AREA_AURA_PARTY 35) (Blood Pact);
+#   absorb the owner's shield bought with the demon's life (SPELL_AURA_SCHOOL_ABSORB 69) (Sacrifice);
 #   shell  damage taken and attack time (SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN 87, SPELL_AURA_MOD_MELEE_HASTE 138) for the duration (Shell Shield).
 # The level a pet is first had: the class quest of quest_template that rewards its summon spell (RewSpell; the lowest MinLevel):
 # Summon Imp 688, Voidwalker 697, Succubus 712, Felhunter 691 (warlock quests «The Binding»), Taming the Beast 23356 (hunter).
 PET_SUMMON = {'imp': 688, 'voidwalker': 697, 'succubus': 712, 'felhunter': 691, **{k: 23356 for k in _FAMILIES}}
 PET_SPELLS = {
-    'pfireball': ('Pet - Imp', 'Firebolt', 'range'), 'pfireshield': ('Pet - Imp', 'Fire Shield', 'strike'),
+    'pfireball': ('Pet - Imp', 'Firebolt', 'range'), 'pfireshield': ('Pet - Imp', 'Fire Shield', 'strike'), 'pbloodpact': ('Pet - Imp', 'Blood Pact', 'stamina'),
     'ptorment': ('Pet - Voidwalker', 'Torment', 'threat'), 'psuffering': ('Pet - Voidwalker', 'Suffering', 'threat'), 'pconsume': ('Pet - Voidwalker', 'Consume Shadows', 'over'),
+    'psacrifice': ('Pet - Voidwalker', 'Sacrifice', 'absorb'),
     'pspelllock': ('Pet - Felhunter', 'Spell Lock', 'silence'), 'ptainted': ('Pet - Felhunter', 'Tainted Blood', 'taint'), 'pseduction': ('Pet - Succubus', 'Seduction', 'cost'),
     'plash': ('Pet - Succubus', 'Lash of Pain', 'hit'), 'pbite': ('Pet - Wolf', 'Bite', 'range'), 'phowl': ('Pet - Wolf', 'Furious Howl', 'range'),
     'pclaw': ('Pet - Cat', 'Claw', 'range'), 'pprowl': ('Pet - Cat', 'Prowl', 'prowl'), 'pshell': ('Pet - Turtle', 'Shell Shield', 'shell'),
@@ -1867,6 +1870,13 @@ def pet_rank(sid, tip, misc, mode):
         out['taken'], out['slower'] = -effect_amount(t)[0], -effect_amount(h)[0]
         if f'by {out["taken"]}%' not in body or f'by {out["slower"]}%' not in body:
             raise SystemExit(f'pet spell {sid}: tooltip differs from the effects {out["taken"]}%, {out["slower"]}%')
+    elif mode in ('stamina', 'absorb'):
+        key, aura, pattern = ('sta', '29', r"party members' Stamina by ") if mode == 'stamina' else ('absorb', '69', r'shield that will absorb ')
+        n = tooltip_number(re.search(pattern + NUM, body))
+        amount = effect_amount(next(e for e in effects if e.get('EffectAura') == aura))
+        if (n['base'], n['base']) != amount:
+            raise SystemExit(f'pet spell {sid}: tooltip {n["base"]} differs from the effect {amount}')
+        out[key] = n
     elif mode == 'silence':
         m = re.search(r'Silences the enemy for (\d+) sec', body)
         out['silence'] = int(m.group(1))

@@ -353,7 +353,7 @@ function createSpellFx(unit) {
     bearcharge: { melee: 1, self: u => dust(u, 14), hit: 'phys', state: [['stun', 1.2]] }, prowl: { me: 1, state: [['vanish', 1]] }, tigersfury: rage('fire'), bearenrage: rage('blood'), roar: shout('fire', { me: 0 }), challroar: shout('fire', { me: 0, area: 1 }), demoroar: shout('blood', { me: 0, area: 1 }),
     bearform: shape(), direbear: shape(), catform: shape(), moonkin: shape(),
     /* питомцы и расы */
-    pfireball: { cast: 'fire', missile: 'fire', size: 9, dur: .38, hit: 'fire', tone: 'fire' }, pfireshield: shell('fire'), ptorment: { melee: 1, hit: 'shadow' }, psuffering: shout('shadow', { me: 0, area: 1 }), pconsume: { me: 1, chan: 1, state: [['shade', 1.2]] }, pspelllock: hush('shadow'), ptainted: rage('shadow'), pseduction: { cast: 'shadow', hit: 'shadow', state: [['stun', 1.8]] }, plash: strike(-.3, 2.8, 'shadow', 'phys'),
+    pfireball: { cast: 'fire', missile: 'fire', size: 9, dur: .38, hit: 'fire', tone: 'fire' }, pfireshield: shell('fire'), pbloodpact: shell('fire'), psacrifice: shell('shadow'), ptorment: { melee: 1, hit: 'shadow' }, psuffering: shout('shadow', { me: 0, area: 1 }), pconsume: { me: 1, chan: 1, state: [['shade', 1.2]] }, pspelllock: hush('shadow'), ptainted: rage('shadow'), pseduction: { cast: 'shadow', hit: 'shadow', state: [['stun', 1.8]] }, plash: strike(-.3, 2.8, 'shadow', 'phys'),
     pgrowl: shout('fire', { me: 0 }), phowl: shout('blood'), pclaw: claw(1), pprowl: { me: 1, state: [['vanish', 1]] }, pshell: shell('phys'), pscreech: shout('phys', { me: 0, area: 1 }),
     r_emfh: rage('holy'), r_stoneform: shell('phys'), r_escape: dash(), r_meld: { me: 1, state: [['vanish', 1]] }
   };

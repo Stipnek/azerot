@@ -195,6 +195,9 @@
   AZ_ASSET_REGISTRY.assets["auto:druid:bear"] = { name: B.AUTO_NAME.melee, icon: "ability_racial_bearform", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_racial_bearform.jpg', category: "auto", verified: false };
   const AZ_REFS = new WeakMap();
   function registerAz(obj,key) { if(obj && AZ_ASSET_REGISTRY.assets[key]) AZ_REFS.set(obj,key); }
+  /* Свои значки Classic (spell_shadow_bloodboil, spell_shadow_sacrificialshield) — PLAN, «Висящие хвосты»: пока значки самих демонов. */
+  AZ_ASSET_REGISTRY.assets['skill:pbloodpact'] = { name: 'Кровавый договор', icon: 'spell_shadow_summonimp', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_summonimp.jpg', category: 'active', verified: false };
+  AZ_ASSET_REGISTRY.assets['skill:psacrifice'] = { name: 'Жертвоприношение', icon: 'spell_shadow_summonvoidwalker', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_summonvoidwalker.jpg', category: 'active', verified: false };
   Object.keys(B.SKILLS).forEach(function(id) { registerAz(B.SKILLS[id],'skill:'+id); });
   Object.keys(B.AUTO).forEach(function(cls) { registerAz(B.AUTO[cls],'auto:'+cls); });
   registerAz(B.AUTO_DEFAULT,'auto:default');
