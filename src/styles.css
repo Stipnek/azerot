@@ -261,6 +261,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .az-spec-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #ffb400; }
 .az-spec-bar b { position: absolute; inset: 0; text-align: center; font: bold 12px/20px var(--ui-text); color: #fff; text-shadow: 1px 1px 0 #000; white-space: nowrap; overflow: hidden; }
 .tok .cb { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: calc(.3 * var(--u)); width: calc(9 * var(--u)); display: flex; align-items: center; gap: calc(.3 * var(--u)); }
+.tok .cb.ult { width: calc(13 * var(--u)); margin-top: calc(-2 * var(--u)); z-index: 2; } /* каст ульты легенды — на нижнем крае фигурки: ниже на телефоне полоса каста героя */
 .tok .cb-ic { flex: 0 0 auto; width: calc(1.8 * var(--u)); height: calc(1.8 * var(--u)); display: grid; place-items: center; font-size: calc(1.4 * var(--u)); line-height: 1; }
 .tok .cb-ic img { width: 100%; height: 100%; display: block; border: 1px solid #000; }
 .tok .cb .az-spec-bar { flex: 1; height: calc(1.8 * var(--u)); min-height: 9px; }

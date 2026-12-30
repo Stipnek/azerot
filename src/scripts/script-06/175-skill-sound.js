@@ -40,7 +40,7 @@
     if (!u || u.side !== 'hero' || u.pet || (u.classic && u.classic.form)) return 'flesh';
     return u.cls === 'warrior' || u.cls === 'paladin' ? (u.level >= 40 ? 'plate' : 'chain') : u.cls === 'hunter' && u.level >= 40 ? 'chain' : 'flesh';
   }
-  function soundEvents(key) { if (key === 'summon') return SPELL_SOUND.summon; if (isBlow(key)) return blowTable(key); if (/^mount:/.test(key || '')) return SPELL_SOUND.mounts[key.slice(6)].sounds; const n = /^foe:(\d+)$/.exec(key || ''); return n ? SPELL_SOUND.creatures[n[1]] : /^item:/.test(key) ? (SPELL_SOUND.items[key.slice(5)] || {}).sounds : (SPELL_SOUND.skills[key] || {}).sounds; }
+  function soundEvents(key) { key = (B.SKILLS[key] || {}).soundLike || key; if (key === 'summon') return SPELL_SOUND.summon; if (isBlow(key)) return blowTable(key); if (/^mount:/.test(key || '')) return SPELL_SOUND.mounts[key.slice(6)].sounds; const n = /^foe:(\d+)$/.exec(key || ''); return n ? SPELL_SOUND.creatures[n[1]] : /^item:/.test(key) ? (SPELL_SOUND.items[key.slice(5)] || {}).sounds : (SPELL_SOUND.skills[key] || {}).sounds; }
   function soundFile(id) { return SPELL_SOUND.files[id] || BATTLE_SOUND.files[id]; }
   function soundBuf(ctx, id) {
     if (!soundBufs[id]) {
@@ -98,7 +98,7 @@
   function soundWarm() {
     if (!soundOn()) return;
     const ids = {}, take = function (key) { const e = soundEvents(key); if (e) Object.keys(e).forEach(function (k) { e[k].forEach(function (f) { ids[f] = 1; }); }); };
-    st.heroes.concat(st.pets).forEach(function (h) { (h.skills || []).forEach(take); }); st.enemies.forEach(function (e) { e.eskills.forEach(function (s) { take(soundFoeKey(s.id)); }); take(foeShot(e)); Object.values((BATTLE_SOUND.creatures[e.key] || {}).steps || {}).forEach(function (w) { Object.values(w).forEach(function (k) { take('blow:' + k); }); }); }); 
+    st.heroes.concat(st.pets).forEach(function (h) { (h.skills || []).forEach(take); if (h.legend) take((B.ultimate(h.cls, h.spec) || {}).skill); }); st.enemies.forEach(function (e) { e.eskills.forEach(function (s) { take(soundFoeKey(s.id)); }); take(foeShot(e)); Object.values((BATTLE_SOUND.creatures[e.key] || {}).steps || {}).forEach(function (w) { Object.values(w).forEach(function (k) { take('blow:' + k); }); }); }); 
     st.heroes.concat(st.pets, st.enemies).forEach(function (u) { const auto = fxAutoKey(u); if (auto !== 'swing') { take(autoSound(u, auto)); return; } [heldWeapon(u) || 'fist', heldWeapon(u, true)].forEach(function (w) { if (w) take('blow:' + w); }); });
     const q = Object.keys(ids), next = function () { const id = q.shift(); if (id) fetch(soundFile(id)).then(function (r) { return r.arrayBuffer(); }).then(next, next); }; next(); next(); next();
   }

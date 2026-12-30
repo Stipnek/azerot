@@ -80,7 +80,7 @@
     if ((T.monsterslaying && (c === 'beast' || c === 'giant' || c === 'dragonkin')) || (T.humanoidslaying && c === 'humanoid')) bonus *= 1 + 0.01 * ((c === 'humanoid' ? T.humanoidslaying : T.monsterslaying) || 0);
     return 1 + bonus;
   }
-  function hunterPet(st, h) { return (st.pets || []).find(function (p) { return p.owner === h.id && !p.gone; }) || null; }
+  function hunterPet(st, h) { return (st.pets || []).find(function (p) { return p.owner === h.id && !p.gone && !p.called; }) || null; } /* called — звери ульты (237) */
   /* Начало боя (после питомцев, 110): Дух, Аура меткого выстрела, Парирование, Выживший, Молниеносные рефлексы, таланты на питомца. */
   function hunterClassicSetup(st) {
     st.heroes.forEach(function (h) {

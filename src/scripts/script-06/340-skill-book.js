@@ -59,6 +59,8 @@
         text: bookRowText(li), when: '' });
     });
     if (isMain && !bearKnown()) bearLockBook(list);
+    const ult = !isMain && (tavRec(k) || {}).br === 4 && B.ultimate(cls, spec); /* ульта именной легенды (05/237) */
+    if (ult) { const d = B.SKILLS[ult.skill]; list.splice(1, 0, { id: ult.skill, tab: 'main', name: d.name, icon: wowIcon(d), available: true, meta: 'раз за бой', cost: '', text: d.text, when: ult.say, classic: ult.classic }); }
     const race = isMain ? S.hero && S.hero.race : (tavRec(k) || {}).race, rd = race && B.RACES[race];
     if (rd) {
       list.push({ id: 'race-passive', tab: 'race', name: rd.passive.name, icon: wowIcon(rd.passive), available: true, meta: 'пассивно · ' + rd.name, text: racePassText(race, cls, spec), when: '' });

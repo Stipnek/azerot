@@ -36,7 +36,7 @@
     const heroRatio = mp && (mp.outfit === undefined || mp.outfit === null) ? gearRatio(mh.level, mp.gearLevel) : null;
     opts.party.forEach(function (p,i) { applyNeutralTraining(st.heroes[i],p); applyClassicHero(st.heroes[i],p,heroRatio); });
     /* Заряд боями (владелец 2026-12-06): незаряженное умение в этом бою недоступно; pkey — ключ героя для счётчика после боя. */
-    opts.party.forEach(function (p, i) { const h = st.heroes[i]; if (p.key !== undefined) h.pkey = p.key; const fc = p.fightCharges; if (!fc || typeof fc !== 'object') return;
+    opts.party.forEach(function (p, i) { const h = st.heroes[i]; if (p.key !== undefined) h.pkey = p.key; if (p.legend) h.legend = true; /* ульта (237) */ const fc = p.fightCharges; if (!fc || typeof fc !== 'object') return;
       Object.keys(fc).forEach(function (id) { const c = fc[id]; if (!SKILLS[id] || !c || !(c.need > c.have)) return; h.cd[id] = 999; (h.charging = h.charging || {})[id] = { have: c.have, need: c.need }; }); });
     opts.party.forEach(function (p, i) {
       const rc = RACES[p.race]; if (!rc) return; const h = st.heroes[i];

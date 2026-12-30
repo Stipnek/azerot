@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const B = require('./lib_engine_load.cjs')();
 const D = require('./data/classic-spell-sounds.json'), dir = path.join(__dirname, '../src/assets/audio/spells');
-Object.keys(B.SKILLS).forEach(k => assert.ok(D.skills[k] || D.silent.includes(k), k + ': no sound and not listed as silent (run scripts/build_classic_spell_sounds.py)'));
+Object.keys(B.SKILLS).forEach(k => assert.ok(D.skills[B.SKILLS[k].soundLike || k] || D.silent.includes(k), k + ': no sound and not listed as silent (run scripts/build_classic_spell_sounds.py)'));
 const EV = ['precast', 'cast', 'missile', 'impact', 'aura', 'channel', 'area', 'flap', 'glide', 'paper', 'queue', 'bell', 'reveal0', 'reveal1', 'reveal2', 'reveal3', 'reveal4', 'star', 'coin'], used = new Set();
 // every item used up in a battle (consumable slots, STAT-01 Э9)
 Object.values(JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/generated/quest-data.json'), 'utf8')).items).filter(i => i.consumable && i.consumable.type !== 'buff').forEach(i => assert.ok(D.items[i.id] && Object.keys(D.items[i.id].sounds).length, i.name + ': no sound'));
