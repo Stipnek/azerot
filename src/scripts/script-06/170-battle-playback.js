@@ -157,6 +157,7 @@
         if ((e.t === 'death' || e.t === 'chanEnd') && toks[e.id]) castBarOff(toks[e.id]);
         if (e.t === 'chan' && e.id === actor.id && !dead) { castBarStart(actor, e.skill, now, e.end, true, e.name); if (actor === me) { castFace(e.on); if ((B.byId(st, e.on) || {}).side === 'enemy') heroAim(e.on); } }
       });
+      if (!aimId || down[aimId]) { const c = evs.find(function (e) { return e.t === 'dmg' && e.chan && e.src === me.id && !down[e.tgt] && (B.byId(st, e.tgt) || {}).side === 'enemy'; }); if (c) heroAim(c.tgt); } /* канал по площади («Снежная буря»): цель упала — кольцо на том, кого он бьёт дальше */
       updateTokens();
     };
     /* Кого бьёт свой герой: кольцо — на прежней цели, пока он её задевает (удар по площади), иначе на новой; портрет в полосе каста —
