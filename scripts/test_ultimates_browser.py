@@ -55,7 +55,7 @@ with sync_playwright() as p:
     pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()
     pg.wait_for_function("()=>window.__u.st&&__u.st.pets.some(p=>p.called&&document.getElementById('t-'+p.id))", timeout=60000); pg.wait_for_timeout(600)
     fell = pg.evaluate(BEASTS); assert len(fell) == 1 and fell[0]['seen'] and fell[0]['pic'] and fell[0]['label'] == 'Инфернал', fell
-    pg.wait_for_function("()=>['Инфернал','Звездопад','Ледяная буря'].every(n=>Object.keys(__u.bars).some(k=>k.startsWith(n)))", timeout=60000); pg.screenshot(path=str(OUT / 'phone-storm.png'))
+    pg.wait_for_function("()=>['Инфернал','Звездопад','Ледяная буря'].every(n=>Object.keys(__u.bars).some(k=>k.includes(n)))", timeout=60000); pg.screenshot(path=str(OUT / 'phone-storm.png'))
     assert not errors, errors; print('ok storm, stars, infernal'); c.close()
     b.close()
 srv.shutdown()
