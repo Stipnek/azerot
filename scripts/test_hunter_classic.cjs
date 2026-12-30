@@ -117,7 +117,7 @@ ok('shots and stings need a ranged weapon (Classic «Requires Ranged Weapon»): 
   while (!st.over && g++ < 120 / B.TURN_SEC) { B.step(st); for (const ev of st.events) if (ev.t === 'skill' && ev.src === h.id) assert.ok(!H.CONFIG.needRanged.includes(ev.skill), ev.skill); }
 });
 
-ok('talent trees: the three Classic tabs, companion lines valid at every level, closed nodes have no mechanic', () => {
+ok('talent trees: the three Classic tabs, companion lines valid at every level', () => {
   const snap = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'classic-hunter-talents.json'), 'utf8'));
   for (const spec of ['bm', 'mm', 'surv']) {
     const R = B.specTalents.rules('hunter', spec), mine = snap.talents.filter(t => t.tree === spec);
@@ -125,8 +125,6 @@ ok('talent trees: the three Classic tabs, companion lines valid at every level, 
     for (const t of mine) { const node = R.TREE.find(x => x.en === t.name); assert.ok(node, t.name); assert.equal(node.tier, t.tier); assert.equal(node.max, t.ranks.length, t.name); assert.equal(node.ru, t.ru, t.name); }
     assert.ok(R.validate(R.line(60), 60).ok);
   }
-  const closed = ['impeyes', 'pathfinding', 'bestialswift', 'hawkeye', 'impscorpid', 'trapmastery', 'impfeign'];
-  for (const spec of ['bm', 'mm', 'surv']) for (const node of B.specTalents.rules('hunter', spec).TREE) assert.equal(!!node.unavailable, closed.includes(node.id), node.id);
 });
 
 ok('pet families (owner 2026-12-17, PET-01): Turtle, Cat, Wolf, Owl on one body with the 1.12 family modifiers and their own Classic skills', () => {

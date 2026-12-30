@@ -156,7 +156,10 @@
   }
   function travelFormHtml() { return outsideSkill('travelform') ? '<span class="me-form">' + gameIcon('travelform') + '</span>' : ''; } /* видно только в пути */
   /* Дух гепарда (владелец 2026-12-17): охотник с 20 ур. ходит по карте быстрее на число ранга Classic (5118: +30%); у отряда на карте духа стаи нет. */
-  function walkMul() { if (S.hero.spirit) return B.spirit.speed(S.hero.race); if (sneakOn()) return sneakSpeed(); /* незаметность разбойника (305) */ const form = outsideSkill('travelform'); if (form) return 1 + form.speedPct / 100; const r = S.hero && S.hero.cls === 'hunter' ? B.hunterClassic.rank({ level: hLevel('me') }, 'cheetah') : null; return 1 + (r && r.level <= hLevel('me') ? r.speed / 100 : 0); }
+  function walkMul() { if (S.hero.spirit) return B.spirit.speed(S.hero.race); if (sneakOn()) return sneakSpeed(); /* незаметность разбойника (305) */ const form = outsideSkill('travelform'); if (form) return 1 + form.speedPct / 100; const r = S.hero && S.hero.cls === 'hunter' ? B.hunterClassic.rank({ level: hLevel('me') }, 'cheetah') : null; const T = armsLoadout('me').talents || {};
+    if (S.hero && S.hero.cls === 'paladin') return 1 + 0.04 * (T.pursuit || 0); /* Стремление к справедливости (26022, 26023) */
+    return 1 + (r && r.level <= hLevel('me') ? (r.speed + 3 * (T.pathfinding || 0)) / 100 : 0); /* Знание троп (19559, 19560) */
+  }
   function pdist(a, b) { const dx = (a.x - b.x) * 4, dy = (a.y - b.y) * 5; return Math.sqrt(dx * dx + dy * dy); }
   /* Герой стоит ровно в месте и идёт ровно по дороге (координаты карты). Чтобы не закрывать маркер места, стоящий кружок сдвинут
      на постоянные пиксели в CSS (.me), а не в процентах карты: на увеличенной карте процентный сдвиг уводил его далеко от места. */

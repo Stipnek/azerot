@@ -289,6 +289,8 @@
       const o = Object.assign({ type: 'magic', skill: s, critBonus: warlockCritBonus(h, s) }, opt || {});
       if (T.suppression && warlockSchool(s) === 'aff') o.hitBonus = 0.02 * T.suppression;
       const before = st.events.length, r = damage(st, h, x, mult, o);
+      /* Последствия (18119…): удар Разрушения с шансом 2% за ранг вдвое замедляет бег на 5 с. */
+      if (T.aftermath && r > 0 && x.hp > 0 && !x.boss && !o.dot && warlockSchool(s) === 'destro' && st.rnd() < 0.02 * T.aftermath) { addEffect(x, { kind: 'slow', amt: 0, move: true, slowPct: 50, sec: 5, src: h.id, name: 'Последствия', icon: SKILLS.exhaustion.icon, desc: 'Бег медленнее на 50%' }); emit(st, { t: 'debuff', tgt: x.id }); }
       /* Улучшенная стрела Тьмы: крит Стрелы Тьмы — цель получает +4% урона Тьмой за ранг от 4 следующих прямых ударов Тьмой, 12 с. */
       if (s === 'shadowbolt' && T.impshadowbolt && x.hp > 0 && st.events.slice(before).some(function (e) { return e.t === 'dmg' && e.src === h.id && e.crit; })) addEffect(x, { kind: 'isb', amt: 0.04 * T.impshadowbolt, charges: 4, sec: 12, src: h.id, name: 'Тень', icon: SKILLS.shadowbolt.icon });
       return r;
