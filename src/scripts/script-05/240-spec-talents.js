@@ -192,7 +192,7 @@
       'implayhands', 'lastingjudgement', 'divstrength', 'divstrength', 'divstrength', 'divstrength', 'divstrength', 'impsor', 'impsor', 'impsor', 'impsor', 'impsor'],
     apply: function (h, T) {
       if (T.divstrength && h.classic) heroAddStats(h, { str: h.classic.stats.str * 0.02 * T.divstrength });
-      if (T.divintellect && h.classic) heroAddStats(h, { int: (h.classic.stats.int || 0) * 0.02 * T.divintellect });
+      if (T.divintellect && h.classic) heroAddStats(h, { int: (h.classic.stats.int || 0) * 0.02 * T.divintellect }, true);
       if (T.unyieldingfaith) h.shrug = { fear: 0.05 * T.unyieldingfaith };
     } });
   const PALADIN_PROT = makeTalentRules({ key: 'paladin:prot',
@@ -537,7 +537,7 @@
     apply: function (h, T) {
       h.dodgeBase = (h.dodgeBase || 0) + 0.01 * (T.reflexes || 0); h.parryBase = (h.parryBase || 0) + 0.01 * (T.deflection || 0);
       const w = h.classic && h.classic.main, skill = T.expertise && w && ROGUE_CLASSIC.expertTypes.indexOf(w.kind || w.type) !== -1 ? ROGUE_CLASSIC.expertise[T.expertise - 1] : 0;
-      if (T.macespec && w && w.kind === 'mace') { h.classic.main = Object.assign({}, w, { skill: (w.skill || 0) + T.macespec }); h.classic.gear = Object.assign({}, h.classic.gear, { weaponSkill: gearOf(h, 'weaponSkill') || {} }); }
+      if (T.macespec && w && w.kind === 'mace') { h.classic.main = Object.assign({}, w, { skill: (w.skill || 0) + T.macespec }); }
       h.hitBonus = (h.hitBonus || 0) + 0.01 * (T.precision || 0) + 0.001 * skill; /* 1 навыка — 0,1% промаха (CLASSIC.meleeMissChance) */
     } });
   const ROGUE_ASSN = makeTalentRules({ key: 'rogue:assn',

@@ -1,9 +1,4 @@
   /* Главная характеристика спека по Классике (только подпись; числа характеристик появятся позже). */
-  function racePassText(race, cls, spec) {
-    const r = B.RACES[race]; if (!r) return '';
-    if (race !== 'gnome' || !cls) return r.passive.text;
-    const m = mainStat(cls, spec); return '+2% к ' + ({ 'Сила': 'Силе', 'Ловкость': 'Ловкости', 'Интеллект': 'Интеллекту' }[m] || m);
-  }
   function mainStat(cls, spec) { return B.PRIMARY_NAMES[B.primaryKey(cls, spec)]; }
 
   const HERO_TREES = {

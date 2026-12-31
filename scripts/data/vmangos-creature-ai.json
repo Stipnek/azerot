@@ -12,7 +12,7 @@
    "migrations": "sql/migrations/*_world.sql",
    "server": "src/game/AI/CreatureAI.cpp, CreatureEventAI.cpp, Maps/ScriptCommands.cpp, Objects/Creature.cpp, Spells/Spell.cpp"
   },
-  "retrieved": "2026-12-29"
+  "retrieved": "2026-12-31"
  },
  "warriorMeleeDamage": [
   1.57945,
@@ -359,6 +359,14 @@
     }
    ],
    "weapon": true
+  },
+  "89": {
+   "name": "Infernal",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
   },
   "92": {
    "name": "Rock Elemental",
@@ -23942,6 +23950,14 @@
   },
   "4872": {
    "name": "Obsidian Golem",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "5806": {
+   "name": "Treant Ally",
    "unitClass": 1,
    "spellListId": 0,
    "aiName": "",

@@ -12,7 +12,7 @@ for (const c of Object.keys(B.CLASSES)) for (const s of Object.keys(B.CLASSES[c]
   const TR = B.specTalents && B.specTalents.rules(c, s); if (TR) TR.slots(L, TR.line(L)).forEach(x => add('talent', x.id, x.description, 100));
 }
 for (const L of [5, 15, 30]) { const a = B.armsIntegrated.line(L); B.armsIntegrated.slots(L, a, true).forEach(x => add('arms', x.id, x.description, 100)); B.armsIntegrated.passives(L, a).forEach(p => add('arms-passive', p.id, p.text, 110)); }
-for (const r of Object.values(B.RACES)) add('race', r.passive.name, r.passive.text, 110);
+for (const r of Object.values(B.RACES)) r.passives.forEach(p => add('race', p.name, p.text, 110));
 for (const c of Object.keys(B.CLASSES)) for (const id of Object.keys(B.SKILLS)) { const e = B.skillBook.entry(c, id); if (!e) continue;
   (typeof e.when === 'string' ? [e.when] : Object.values(e.when || {})).forEach(t => add('when', id, t, 140)); add('classic', id, e.classic, 140); }
 const bad = rows.filter(r => r.t.length > r.max || /^[a-zа-яё]/.test(r.t) || /адаптац|из поздних дополнений|Талант (Защиты|Оружия|Неистовства)|нажимать не нужно/i.test(r.t));

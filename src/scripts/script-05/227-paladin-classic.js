@@ -197,7 +197,7 @@
   /* Благословение королей: все характеристики ×1,1, и всё, что добавлено потом, — тоже (heroAddStats, 223); v = 0 — снято. */
   function paladinKings(x, v) {
     const s = x.classic && x.classic.stats, k = (1 + v) / (1 + (x.palKings || 0)) - 1; x.palKings = 0;
-    if (s) heroAddStats(x, { str: s.str * k, agi: s.agi * k, sta: s.sta * k, int: (s.int || 0) * k, spi: s.spi * k });
+    if (s) heroAddStats(x, { str: s.str * k, agi: s.agi * k, sta: s.sta * k, int: (s.int || 0) * k, spi: s.spi * k }, true);
     x.palKings = v;
   }
   /* Благословение истекло (120, startTurn): его прибавки снимаются. */

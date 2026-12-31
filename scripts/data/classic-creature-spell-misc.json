@@ -1,6 +1,6 @@
 {
  "source": "VMaNGOS spell_template (https://github.com/vmangos/core 6ac8a74, world dump and migrations as in scripts/data/vmangos-creature-ai.json), the row of the highest build up to 5875; cast time, duration and range by their index and Russian names from the Classic Era client 1.15.9.71313 tables (https://wago.tools/db2/<table>/csv?build=1.15.9.71313: SpellCastTimes, SpellDuration, SpellRange, SpellRadius, SpellName ruRU)",
- "retrieved": "2026-12-29",
+ "retrieved": "2026-12-31",
  "spells": {
   "53": {
    "name": "Backstab",
@@ -171,6 +171,7 @@
       22,
       15
      ],
+     "mechanic": 7,
      "radius": 10.0
     }
    ]
@@ -621,6 +622,7 @@
       22,
       15
      ],
+     "mechanic": 7,
      "radius": 10.0
     }
    ]
@@ -836,7 +838,8 @@
      "targets": [
       6,
       0
-     ]
+     ],
+     "mechanic": 26
     },
     {
      "effect": 2,
@@ -907,7 +910,8 @@
      "targets": [
       6,
       0
-     ]
+     ],
+     "mechanic": 26
     }
    ]
   },
@@ -964,7 +968,8 @@
      "targets": [
       6,
       0
-     ]
+     ],
+     "mechanic": 26
     }
    ]
   },
@@ -1021,7 +1026,8 @@
      "targets": [
       6,
       0
-     ]
+     ],
+     "mechanic": 26
     }
    ]
   },
@@ -1150,7 +1156,8 @@
      "targets": [
       6,
       0
-     ]
+     ],
+     "mechanic": 15
     },
     {
      "effect": 80,
@@ -8529,6 +8536,7 @@
       22,
       15
      ],
+     "mechanic": 12,
      "radius": 5.0
     },
     {
@@ -9392,6 +9400,7 @@
       22,
       15
      ],
+     "mechanic": 11,
      "radius": 20.0
     },
     {
@@ -10860,7 +10869,8 @@
      "targets": [
       6,
       0
-     ]
+     ],
+     "mechanic": 11
     }
    ]
   },
@@ -11579,7 +11589,8 @@
      "targets": [
       6,
       0
-     ]
+     ],
+     "mechanic": 26
     },
     {
      "effect": 2,
@@ -12094,7 +12105,8 @@
      "targets": [
       6,
       0
-     ]
+     ],
+     "mechanic": 26
     }
    ]
   },
@@ -12194,7 +12206,8 @@
      "targets": [
       6,
       0
-     ]
+     ],
+     "mechanic": 26
     }
    ]
   },
@@ -12988,7 +13001,8 @@
      "targets": [
       6,
       0
-     ]
+     ],
+     "mechanic": 11
     }
    ]
   },
@@ -13260,7 +13274,8 @@
      "targets": [
       6,
       0
-     ]
+     ],
+     "mechanic": 11
     }
    ]
   },
@@ -13317,7 +13332,8 @@
      "targets": [
       6,
       0
-     ]
+     ],
+     "mechanic": 11
     }
    ]
   },
@@ -13446,7 +13462,8 @@
      "targets": [
       6,
       0
-     ]
+     ],
+     "mechanic": 11
     },
     {
      "effect": 2,

@@ -3574,6 +3574,10 @@
    "bytes": 1625,
    "sha256": "3bd35691b1a5653c8d2b5734d2d16fdec21aa40bd8a529c2b15ce0094b4c8214"
   },
+  "inv_musket_03": {
+   "bytes": 1794,
+   "sha256": "b29f2f9a8f2335e0273d3c110576818dd49f345c2e379ba281da2837ea3bcb09"
+  },
   "inv_ore_arcanite_02": {
    "bytes": 1296,
    "sha256": "1437ffab5cbd7cd14ab23353f6251f03aa736b4564f9dcde3bd6fb454f524883"
@@ -5405,6 +5409,10 @@
   "spell_nature_slowpoison": {
    "bytes": 1367,
    "sha256": "e9d825516205196bb7b3dbfe6f205c9eacb09cabd8abf8dc8845a090697ff3cd"
+  },
+  "spell_nature_spiritarmor": {
+   "bytes": 2333,
+   "sha256": "d30d93192619f063d4853501c64da74cb5f0b1d43e3b8709bcc44ef375700d12"
   },
   "spell_nature_spiritwolf": {
    "bytes": 3122,

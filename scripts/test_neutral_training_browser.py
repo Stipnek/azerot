@@ -113,8 +113,8 @@ def live_battle(page,cls,folder):
         expect(page.locator('#card')).to_contain_text('Требует 15 ярости')
     stage(page,'battle: verify passive icons')
     titles=page.locator('#skillbar .pass[data-sk^="passive:"]').evaluate_all('(els)=>els.map(e=>e.title)')
-    racial=page.evaluate('()=>window.__neutralLiveBattle.heroes.find(h=>h.isMain).racePassive?.name')
-    assert all(title==racial for title in titles),titles
+    racial=page.evaluate('()=>window.__neutralLiveBattle.heroes.find(h=>h.isMain).racePassives.map(p=>p.name)')
+    assert set(titles)<=set(racial),(titles,racial)
     stage(page,'battle: close skill tooltip and open actor card')
     page.locator('#cardx').click()
     page.locator('#t-'+actor['id']).click()

@@ -66,8 +66,8 @@
   /* Характеристики героя +d ({ str, agi, sta, int, spi }: Знак дикой природы, Стойкость, Божественный дух, Чародейский интеллект, Благословение
      королей): здоровье, мана и крит заклинаний, сила атаки, крит, уклонение, броня, мана от духа — по тем же формулам Classic, что при расчёте
      героя (classicHero, 060; applyClassicHero, 110). Под Благословением королей (palKings, 227) прибавка тоже +10%. У питомца — 10 здоровья за выносливость. */
-  function heroAddStats(x, d) {
-    const c = x.classic, k = 1 + (x.palKings || 0), n = function (s) { return (d[s] || 0) * k; };
+  function heroAddStats(x, d, share) { /* share — прибавка уже доля всей характеристики (таланты «+N%», Благословение королей): расовый процент в ней есть */
+    const c = x.classic, k = 1 + (x.palKings || 0), n = function (s) { return (d[s] || 0) * k * (share ? 1 : raceStat(x.race, s)); };
     if (!c || !c.stats) { const add = Math.round(n('sta') * 10); x.maxHp += add; x.hp = Math.max(1, x.hp + add); return; }
     const s = c.stats, l = x.level, C = CLASSIC, unit = (x.manaUnit || 0) * (x.primaryMultiplier || 1);
     const str = s.str + n('str'), agi = s.agi + n('agi'), sta = s.sta + n('sta'), spi = s.spi + n('spi');

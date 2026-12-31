@@ -127,11 +127,11 @@ ok('each spell does its own rank: direct, over time, heal, shield; a part withou
 
 ok('in a fight: a spell hits within its own rank, a dot ticks its rank, the cost is the rank\'s', () => {
   const st = battle({ cls: 'mage', spec: 'frost', level: 30, race: 'human' }), h = st.heroes[0], e = st.enemies[0];
-  st.test = { mode: 'none' }; st.series = []; h.raceAll = 0; h.wt = null; /* без расы и талантов: только ранг */ e.maxHp = e.hp = 1e9; e.resist = {}; h.effects = []; e.effects = [];
+  st.test = { mode: 'none' }; st.series = []; h.wt = null; /* без расы и талантов: только ранг */ e.maxHp = e.hp = 1e9; e.resist = {}; h.effects = []; e.effects = [];
   const fr = C.spellRank(SPELLS.frostbolt.ranks, 30), lo = amount(fr.direct.min, 30), hi = amount(fr.direct.max, 30);
   for (let i = 0; i < 40; i++) { h.curSkill = 'frostbolt'; const d = B.creatureSchools.damage(st, h, e, 1.2, { type: 'magic', noCrit: true }); assert.ok(d >= Math.round(lo) - 1 && d <= Math.round(hi) + 1, 'Frostbolt ' + d + ' within ' + lo + '-' + hi); }
   const wl = battle({ cls: 'warlock', spec: 'aff', level: 30, race: 'human' }), w = wl.heroes[0], t = wl.enemies[0];
-  wl.test = { mode: 'none' }; wl.series = []; w.raceAll = 0; w.wt = null; t.maxHp = t.hp = 1e9; t.resist = {}; t.effects = [];
+  wl.test = { mode: 'none' }; wl.series = []; w.wt = null; t.maxHp = t.hp = 1e9; t.resist = {}; t.effects = [];
   const co = C.spellRank(SPELLS.corruption.ranks, 30), tick = B.creatureSchools.damage(wl, w, t, 0.3, { type: 'magic', dot: true, noCrit: true, skill: 'corruption' });
   near(tick, Math.round(amount(co.over, 30) / 5), 'Corruption tick = rank total / 5', 1.01);
   const pr = battle({ cls: 'priest', spec: 'holy', level: 30, race: 'human' }), p = pr.heroes[0];
@@ -143,10 +143,10 @@ ok('in a fight: a spell hits within its own rank, a dot ticks its rank, the cost
 
 ok('mana: the Classic pool in units of game costs — the anchor skill costs its Classic share; spell crit from intellect', () => {
   for (const [cls, spec, role, l] of [['mage', 'fire', 'dmg', 1], ['mage', 'arcane', 'dmg', 44], ['priest', 'holy', 'heal', 20], ['priest', 'shadow', 'dmg', 20], ['paladin', 'holy', 'heal', 38], ['druid', 'resto', 'heal', 12]]) {
-    const st = battle({ cls, spec, level: l, race: 'human', statBonuses: { intellect: 7, spirit: 5 } }), h = st.heroes[0];
+    const race = cls === 'druid' ? 'nelf' : 'human', st = battle({ cls, spec, level: l, race, statBonuses: { intellect: 7, spirit: 5 } }), h = st.heroes[0];
     const ai = h.effects.find(f => f.kind === 'arcint'); /* Э7: Arcane Intellect of the mage (Classic rank) adds to Intellect: pool and crit */
     const b = C.baseStats(h.classic.race, cls, l), mark = h.effects.some(f => f.kind === 'motw') ? C.spellRank(SPELLS.motw.ranks, l).stats || 0 : 0, /* Э7: Mark of the Wild adds to every attribute */
-      int = b.int + 7 + (ai ? ai.amt : 0) + mark, spi = b.spi + 5 + mark, sp = B.classicSpells(cls, role === 'heal' ? 'heal' : 'dd', l);
+      int = b.int + 7 + (ai ? ai.amt : 0) + mark, spi = (race === 'human' ? Math.floor((b.spi + 5) * 1.05) : b.spi + 5) + mark /* The Human Spirit 20598: +5% */, sp = B.classicSpells(cls, role === 'heal' ? 'heal' : 'dd', l);
     const anchor = role === 'heal' ? sp.heal : sp.dmg;
     const T = h.wt || {}, divine = 1 + 0.02 * (T.divintellect || 0) /* Божественный интеллект: интеллект +2% за очко */, talent = 1 + 0.02 * (T.mentalstrength || 0) + 0.02 * (T.arcmind || 0); /* Сила разума: +2% маны за очко, как в Classic */
     const pool = Math.round(Math.round(C.mana(cls, l, int * divine) * anchor.gameMana / anchor.mana) * talent);

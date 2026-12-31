@@ -43,7 +43,7 @@ const hit = (h, opt, r) => B.classicHit({ rnd: () => r }, h, opt);
 ok('white swings of a turn: weapon damage + AP/14 x speed, times the seconds of a turn / speed; ability: one blow at the normalized speed', () => {
   const h = battle({ cls: 'warrior', spec: 'arms', level: 10, race: 'human', weapons: { main: mace } }).heroes[0], ap = B.meleeAP(h); /* E4b: + Battle Shout from the fight's start */
   assert.equal(ap, h.classic.ap + B.battleShoutAp(h));
-  assert.deepEqual(JSON.parse(JSON.stringify(h.classic.main)), { min: 8, max: 16, speed: 2.7, type: 'oneHand', kind: 'mace' });
+  assert.deepEqual(JSON.parse(JSON.stringify(h.classic.main)), { min: 8, max: 16, speed: 2.7, type: 'oneHand', kind: 'mace', skill: 5 });
   near(hit(h, { auto: true }, 0), (8 + ap / 14 * 2.7) * C.TURN_SECONDS / 2.7, 'auto at the minimum');
   near(hit(h, { auto: true }, 1), (16 + ap / 14 * 2.7) * C.TURN_SECONDS / 2.7, 'auto at the maximum');
   near(hit(h, {}, 0), 8 + ap / 14 * 2.4, 'ability: one-hand normalized 2.4');

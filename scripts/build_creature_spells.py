@@ -89,6 +89,8 @@ MECHANIC_POLYMORPH = 17
 MECHANIC_KNOCKOUT = 14  # Gouge: «incapacitated», broken by damage (SpellCategories.Mechanic)
 AURA_INTERRUPT_DAMAGE = 0x2  # spell_template.auraInterruptFlags: damage taken ends the aura (Sleep, Crystal Flash)
 MECHANIC_STUN = 12
+MECHANIC_SNARE = 11  # what Escape Artist ends (SPELL_EFFECT_DISPEL_MECHANIC)
+MECHANIC_BLEED = 15  # what Stoneform ends
 # Diminishing group of a stun aura by mechanic (SpellEntry.cpp GetDiminishingReturnsGroup); without one the engine takes «knockout» for a stun damage ends, else «control»
 STUN_GROUP = {5: 'fear', 10: 'sleep', 17: 'polymorph', 18: 'banish'}
 ALL_SCHOOLS = 127  # school mask of every school (SPELL_SCHOOL_MASK_ALL)
@@ -422,7 +424,7 @@ SPELL_BUILD_MAX = 5875  # 1.12.1: the spell_template row of the highest build no
 
 def snapshot_spell(t, socket, sid):
     eff = [f'{c}{n}' for n in (1, 2, 3) for c in ('effect', 'effectApplyAuraName', 'effectBasePoints', 'effectBaseDice', 'effectDieSides', 'effectDicePerLevel', 'effectRealPointsPerLevel',
-                                                    'effectAmplitude', 'effectTriggerSpell', 'effectMiscValue', 'effectImplicitTargetA', 'effectImplicitTargetB', 'effectMultipleValue', 'effectRadiusIndex', 'effectChainTarget', 'dmgMultiplier')]
+                                                    'effectAmplitude', 'effectMechanic', 'effectTriggerSpell', 'effectMiscValue', 'effectImplicitTargetA', 'effectImplicitTargetB', 'effectMultipleValue', 'effectRadiusIndex', 'effectChainTarget', 'dmgMultiplier')]
     cols = ['name', 'school', 'dispel', 'mechanic', 'dmgClass', 'attributes', 'attributesEx', 'attributesEx2', 'customFlags', 'auraInterruptFlags', 'castingTimeIndex', 'durationIndex',
             'rangeIndex', 'powerType', 'manaCost', 'baseLevel', 'spellLevel', 'maxLevel', 'procFlags', 'procChance', 'procCharges', 'stackAmount'] + eff
     rows = sql(socket, f'select {", ".join(cols)} from spell_template where entry = {sid} and build <= {SPELL_BUILD_MAX} order by build desc limit 1')
@@ -442,6 +444,7 @@ def snapshot_spell(t, socket, sid):
                         'perLevel': n[f'effectRealPointsPerLevel{k}'], 'period': n[f'effectAmplitude{k}'], 'trigger': PROC_CASTS.get(sid, n[f'effectTriggerSpell{k}']),
                         'misc': n[f'effectMiscValue{k}'], 'targets': [n[f'effectImplicitTargetA{k}'], n[f'effectImplicitTargetB{k}']],
                         **({'mult': n[f'effectMultipleValue{k}']} if n[f'effect{k}'] in MULTIPLE_VALUE else {}),
+                        **({'mechanic': n[f'effectMechanic{k}']} if n[f'effectMechanic{k}'] else {}),
                         **({'radius': float(t['radius'][str(n[f'effectRadiusIndex{k}'])]['Radius'])} if n[f'effectRadiusIndex{k}'] else {}),
                         **({'chain': n[f'effectChainTarget{k}']} if n[f'effectChainTarget{k}'] > 1 else {}),
                         **({'chainMult': n[f'dmgMultiplier{k}']} if n[f'effectChainTarget{k}'] > 1 and n[f'dmgMultiplier{k}'] != 1 else {})})
@@ -659,6 +662,11 @@ def spell_target(sid, d):
     return 'target'
 
 
+def has_mechanic(d, mechanic):
+    """Has the spell or one of its effects the mechanic (SpellEntry.h GetAllSpellMechanicMask)."""
+    return d['mechanic'] == mechanic or any(e.get('mechanic') == mechanic for e in d['effects'])
+
+
 def area_radius(d):
     """Radius (yards) of a spell around the caster."""
     return max(e.get('radius', 0) for e in d['effects'])
@@ -746,6 +754,7 @@ def spell_record(sid, snap):
                     'cost': {'power': POWERS[d['powerType']], 'amount': d['mana']}, 'range': d['range'], 'levels': d['levels'], 'dispel': DISPEL.get(d['dispel']),
                     'melee': d['defense'] == DEFENSE_MELEE, 'nextSwing': bool(d['attributes0'] & NEXT_SWING), 'lands': spell_target(sid, d),
                     **({'radius': area_radius(d)} if spell_target(sid, d) == 'area' else {}),
+                    **{k: True for k, m in (('bleed', MECHANIC_BLEED), ('snare', MECHANIC_SNARE)) if has_mechanic(d, m)},
                     'behind': d['behind'] or None, 'scales': bool(d['attributes0'] & SCALES_WITH_LEVEL) or None,
                     'effects': typed_effects(sid, d, snap)}
 

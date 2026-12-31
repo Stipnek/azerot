@@ -439,7 +439,7 @@
           const ban = x.group === 'banish', sec = stunSecs(t, x.secs, x.group || (x.breakOnDamage ? 'knockout' : 'control')), sheep = x.group === 'polymorph';
           if (!(sec > 0)) { emit(st, { t: 'immune', tgt: t.id, name: name }); return; }
           /* Изгнание (оглушение и невосприимчивость ко всем школам, SPELL_AURA_SCHOOL_IMMUNITY): не действует и не получает урона, как изгнанный враг (banishCover, 229) */
-          addEffect(t, { kind: 'stun', sec: sec, brk: x.breakOnDamage || undefined, banish: ban || undefined, pacify: x.pacify || undefined, src: holder, spell: spell, magic: magic, name: name, icon: ban ? '🌀' : sheep ? '🐑' : '💫' });
+          addEffect(t, { kind: 'stun', sec: sec, brk: x.breakOnDamage || undefined, banish: ban || undefined, pacify: x.pacify || undefined, poison: sp.dispel === 'poison' || undefined, src: holder, spell: spell, magic: magic, name: name, icon: ban ? '🌀' : sheep ? '🐑' : '💫' });
           if (sheep) { if (t.chan) chanStop(st, t, true); else if (t.casting) castCut(st, t); }
           emit(st, { t: 'debuff', tgt: t.id }); log(st, t.name + ': «' + name + '» — ' + (ban ? 'изгнание ' : sheep ? 'овца ' : 'оглушение ') + Math.round(sec * 10) / 10 + ' с', 'bad'); return;
         }
@@ -470,8 +470,8 @@
           if (hostile) emit(st, { t: 'debuff', tgt: t.id }); else emit(st, { t: 'buff', tgt: t.id });
           return;
         }
-        case 'atkSpeed': addEffect(t, { kind: 'atkslow', amt: -pts() / 100, sec: x.secs, src: e.id, spell: spell, poison: sp.dispel === 'poison' || undefined, magic: magic, name: name, icon: '🐌' }); return;
-        case 'dot': { const ticks = Math.max(1, Math.round(x.secs / x.period)); addEffect(t, { kind: 'dot', flat: pts() * ticks, drain: x.leech, mult: 1, sec: x.secs, dur: x.secs, school: sp.school, src: e.id, spell: spell, poison: sp.dispel === 'poison' || undefined, disease: sp.dispel === 'disease' || undefined, magic: magic, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🗡️' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
+        case 'atkSpeed': addEffect(t, { kind: 'atkslow', amt: -pts() / 100, sec: x.secs, src: e.id, spell: spell, poison: sp.dispel === 'poison' || undefined, disease: sp.dispel === 'disease' || undefined, snare: sp.snare, magic: magic, name: name, icon: '🐌' }); return;
+        case 'dot': { const ticks = Math.max(1, Math.round(x.secs / x.period)); addEffect(t, { kind: 'dot', flat: pts() * ticks, drain: x.leech, mult: 1, sec: x.secs, dur: x.secs, school: sp.school, src: e.id, spell: spell, poison: sp.dispel === 'poison' || undefined, disease: sp.dispel === 'disease' || undefined, bleed: sp.bleed, snare: sp.snare, magic: magic, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🗡️' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
         case 'hot': { const ticks = Math.max(1, Math.round(x.secs / x.period)); addEffect(t, { kind: 'hot', perSec: pts() * ticks / x.secs, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '💚' }); emit(st, { t: 'buff', tgt: t.id }); log(st, e.name + ': «' + name + '» на ' + t.name, charm ? 'good' : 'bad'); return; }
         case 'root': /* корни на герое вплотную к врагу: бить его можно, отойти нельзя (distanceTurn, 160) */
           addEffect(t, { kind: 'root', inMelee: true, sec: x.secs, src: holder, spell: spell, magic: magic, name: name, icon: '🕸️' }); emit(st, { t: 'debuff', tgt: t.id }); return;
@@ -496,7 +496,7 @@
         case 'absorb': addEffect(t, { kind: 'shield', school: x.all ? undefined : 'phys', amt: pts(), sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Моховая шкура: поглощает физический урон; Слово силы: Щит — любой */
         case 'pulse': addEffect(t, { kind: 'fpulse', pulse: x.spell, every: x.every, dur: x.secs, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🔥' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Огненный щит (foePulses) */
         case 'spellReflect': addEffect(t, { kind: 'spellreflect', chance: pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🪞' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Оберег от сглаза (damage, 120) */
-        case 'castSpeed': addEffect(t, { kind: 'castslow', amt: -pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🐢' }); emit(st, { t: 'debuff', tgt: t.id }); return; /* каст дольше (castSeconds, 130) */
+        case 'castSpeed': addEffect(t, { kind: 'castslow', amt: -pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, disease: sp.dispel === 'disease' || undefined, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🐢' }); emit(st, { t: 'debuff', tgt: t.id }); return; /* каст дольше (castSeconds, 130) */
         case 'interrupt': { /* Classic: прерывает заклинание, которое цель читает, и запирает его школу на x.secs. Между ходами герой читает канал или
            каст длиннее хода (castHold, 130); умение без школы (Мощный удар) прервать нельзя. Запрет школы — откат всех умений этой школы (SKILL_SCHOOL, 205):
            ИИ классов откат соблюдают, полоса умений его показывает. */
