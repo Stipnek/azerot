@@ -94,7 +94,7 @@ def game_clock(page, seed=7, fps=20):
 
 
 def later(page, ms):
-    page.evaluate('(ms)=>__clock.later(ms)', ms)
+    page.evaluate('(ms)=>window.__clock?__clock.later(ms):new Promise(r=>setTimeout(r,ms))', ms)  # a page without the clock of the game: in real time
     return page
 
 

@@ -11,6 +11,7 @@ from browser_test_page import game_clock, later, light_preview, serve, settle, s
 OUT = Path('test-results/auction-browser')
 KEY = 'azeroth-arms-hero-v1'
 SLOW_MS = 1000  # the longest a tap may take on a processor four times slower
+YARD_MS = 420  # the known work (YARD) on a free machine, four times slower too; on a busy one the limit grows with it
 HOUR = 3600000
 
 
@@ -396,12 +397,20 @@ def broken(browser):
     print('ok broken saves')
 
 
+# The same known work on the same page: rows of text made, measured and drawn. A machine that is busy or old is slow at both.
+YARD = """async () => { const start = performance.now();
+  for (let turn = 0; turn < 3; turn++) { const box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;overflow:auto';
+    for (let i = 0; i < 1500; i++) { const row = document.createElement('p'), b = document.createElement('b'); b.textContent = 'Лот ' + i; row.append(b, ' ' + (i * 7919) % 1000); box.append(row); }
+    document.body.append(box); box.getBoundingClientRect(); box.scrollHeight; await new Promise(r => requestAnimationFrame(() => setTimeout(r))); box.remove(); }
+  return Math.round(performance.now() - start); }"""
+
+
 def taps(browser, cls, spec, level):
     pg = enter(browser, {'width': 390, 'height': 844}, cls=cls, specs={'me': spec}, race='dwarf' if cls == 'hunter' else 'human', level=level, real_time=True)
     cdp = pg.context.new_cdp_session(pg)
     button = service(pg)
     cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
-    times = {}
+    times = {'yard': pg.evaluate(YARD)}
     for step, node in (('open', button), ('wear', flt(pg, 'wear')), ('better', flt(pg, 'better'))):
         ready(pg) if step != 'open' else None
         times[step] = node.evaluate("async e => { const start = performance.now(); e.click(); await new Promise(r => requestAnimationFrame(() => setTimeout(r))); return Math.round(performance.now() - start); }")
@@ -413,13 +422,12 @@ def taps(browser, cls, spec, level):
 
 def speed(browser):
     for one in (('warrior', 'arms', 45), ('hunter', 'bm', 45), ('mage', 'frost', 20)):
-        best = {}
         for _ in range(3):  # a busy machine may spoil one measurement, a slow game spoils them all
             times = taps(browser, *one)
-            best = {k: min(v, best.get(k, v)) for k, v in times.items()}
-            if max(best.values()) <= SLOW_MS:
+            limit = SLOW_MS * max(1, times.pop('yard') / YARD_MS)
+            if max(times.values()) <= limit:
                 break
-        assert max(best.values()) <= SLOW_MS, (one, best)
+        assert max(times.values()) <= limit, (one, times, limit)
 
 
 OUT.mkdir(parents=True, exist_ok=True)
