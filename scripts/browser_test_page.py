@@ -47,7 +47,10 @@ def settle(page):
 
 def still(element):
     """Wait for the end of the movement of one element and of all inside it (a notice that slides in), before it is measured or photographed."""
-    element.evaluate("(e)=>Promise.all(e.getAnimations({subtree:true}).filter(a=>a.effect.getComputedTiming().endTime<1e5).map(a=>a.finished.catch(()=>0))).then(()=>0)")
+    if element.evaluate('()=>!!window.__clock'):
+        play_until(element.page, lambda: element.evaluate("(e)=>!e.getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect.getComputedTiming().endTime<1e5)"), 'it stands still', step=50)
+    else:
+        element.evaluate("(e)=>Promise.all(e.getAnimations({subtree:true}).filter(a=>a.effect.getComputedTiming().endTime<1e5).map(a=>a.finished.catch(()=>0))).then(()=>0)")
     return element
 
 

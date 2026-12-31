@@ -4,7 +4,7 @@ The music of the dead plays on the road, the music of the zone after it. The roa
 Frames: test-results/spirit."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, light_preview, play_for, serve, shown
+from browser_test_page import game_clock, hold, later, light_preview, play_for, serve, shown
 from lib_journal import pick_quest
 
 srv = serve(light_preview('combined.html'))
@@ -32,7 +32,7 @@ def scenario(b, name, view, **ctx):
     look = lambda: pg.evaluate(LOOK)
     def enter(h=None, win=False, amb=False):
         if h: pg.evaluate(SEED, {'h': h, 'k': KEY, 'amb': amb})
-        pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav').wait_for(state='visible'); pg.evaluate(OBS, win)
+        pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); hold(pg); pg.locator('#sel-enter').click(); shown(pg.locator('#bnav')); pg.evaluate(OBS, win)
     def fight(k='hogger'):
         pick_quest(pg, k); pg.locator('#q-fight').click(); return over()
     def over():
@@ -100,7 +100,7 @@ with sync_playwright() as p:
     # less motion: the spirit does not glide, it stands and then is at the body
     c = b.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce'); pg = game_clock(c.new_page()); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
     pg.evaluate(SEED, {'h': hero(zone='elwynn', at=None, pos={'x': 39.5, 'y': 60.5}, spirit={'z': 'elwynn', 'x': 27, 'y': 86, 'at': 'fedge'}, vitals={'at': 1, 'who': {'me': {'hp': .5, 'mana': .5}}}), 'k': KEY})
-    pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); play_for(pg, "()=>document.querySelector('#map.spirit .me.spirit')")
+    pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); hold(pg); pg.locator('#sel-enter').click(); play_for(pg, "()=>document.querySelector('#map.spirit .me.spirit')", step=50)
     assert pg.evaluate("()=>document.getElementById('me').getAnimations().filter(a=>!(a instanceof CSSTransition)).length") == 0; play_for(pg, "()=>!document.querySelector('#map.spirit')"); c.close(); b.close()
 srv.shutdown()
 print('Spirit browser test passed: grey map, graveyard, road, skip, reload, again, soulstone, border, ambush, broken saves, less motion.')

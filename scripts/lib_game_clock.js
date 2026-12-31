@@ -31,28 +31,38 @@
   };
   const turn = new MessageChannel(), waiting = []; turn.port1.onmessage = () => waiting.shift()();
   const breathe = () => new Promise(done => { waiting.push(done); turn.port2.postMessage(0); }); /* promises, observers and the drawing get their turn */
-  /* The movements go on by the same time; one that has come to its end tells the page about it with the next drawn frame. Endless ones (a pulse) are left alone. */
+  /* The movements: while the test plays (or holds) the game, each one stands (its rate is 0) and is set to the time of the game, frame by frame;
+     then it goes on by itself again. One that has come to its end tells the page about it with the next drawn frame. Endless ones (a pulse) are left alone. */
+  const still = new Map();
+  const take = fresh => document.getAnimations().forEach(a => {
+    if (still.has(a) || a.playState !== 'running' || !a.effect || !(a.playbackRate > 0) || !Number.isFinite(a.effect.getComputedTiming().endTime)) return;
+    still.set(a, a.playbackRate); const at = fresh ? 0 : a.currentTime; a.playbackRate = 0; if (at !== null) a.currentTime = at;
+  });
+  const give = () => { still.forEach((rate, a) => { if (a.playState !== 'idle' && !a.playbackRate) a.playbackRate = rate; }); still.clear(); };
   const move = async ms => {
     let ended = false;
-    document.getAnimations().forEach(a => {
-      if (a.playState !== 'running' || a.currentTime === null || !a.effect) return;
-      const end = a.effect.getComputedTiming().endTime, to = Number(a.currentTime) + ms * a.playbackRate;
-      if (!Number.isFinite(end) || a.playbackRate <= 0) return;
-      a.currentTime = Math.min(end, to); if (to >= end) ended = true;
+    still.forEach((rate, a) => {
+      if (a.playState === 'idle' || !a.effect || a.effect.target && !a.effect.target.isConnected) { still.delete(a); return; }
+      if (a.playState !== 'running') return;
+      if (a.playbackRate) { still.set(a, rate = a.playbackRate); a.playbackRate = 0; } /* the game has changed its speed */
+      const end = a.effect.getComputedTiming().endTime, to = Number(a.currentTime) + ms * rate;
+      if (to < end) { a.currentTime = to; return; }
+      still.delete(a); a.playbackRate = rate; a.currentTime = end; ended = true;
     });
+    take(true); /* begun in this frame */
     if (ended) await new Promise(done => real.frame(() => real.later(done, 0)));
   };
   window.__clock = {
-    hold: on => { held = on; }, /* held, the game moves by later() only */
+    hold: on => { held = on; if (on) take(); else give(); }, /* held, the game moves by later() only */
     later: async ms => {
       while (busy) await breathe();
-      busy = true;
+      busy = true; take();
       try {
         const end = now + ms;
         while (now < end) { const from = now, next = Math.min(end, now + FAST); while (fire(next)) await breathe(); now = Math.max(now, next); await move(now - from); }
         ahead += ms; try { sessionStorage.setItem(KEY, String(ahead)); } catch (_) { /* the same */ }
       }
-      finally { busy = false; last = real.now(); }
+      finally { busy = false; last = real.now(); if (!held) give(); }
     }
   };
   real.every(() => { const r = real.now(), end = now + r - last; last = r; if (busy || held) return; while (fire(end)); now = Math.max(now, end); }, 8);

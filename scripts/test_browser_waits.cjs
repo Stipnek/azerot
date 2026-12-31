@@ -3,7 +3,7 @@
 // The game's own time is played by later / play_until / play_for of scripts/browser_test_page.py; what is loaded or measured in real time is waited for with until.
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert');
 // Pauses in real time left where real time is the subject: smoothness, movements, sound. A number here may only go down.
-const LEFT = { 'test_battle_smooth_browser.py': 3, 'test_live_battle_browser.py': 4, 'test_motion_browser.py': 16, 'test_sound_channels_browser.py': 4 };
+const LEFT = { 'test_live_battle_browser.py': 4, 'test_motion_browser.py': 16, 'test_sound_channels_browser.py': 4 };
 const PAUSE = /\.wait_for_timeout\(|\btime\.sleep\(|\basyncio\.sleep\(/g;
 const wrong = [];
 let tests = 0;
