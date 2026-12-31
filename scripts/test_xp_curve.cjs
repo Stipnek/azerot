@@ -65,8 +65,8 @@ assert.equal(current.me, B.xpAt(7), 'curve-v2 characters are not converted again
 assert.ok(source.includes("hxp: cleanHxp(h), xpCurve: 2,"), 'cleanChar marks curve v2');
 assert.ok(source.includes("hxpLegacy: Object.assign({}, h.hxp)"), 'cleanChar keeps the legacy XP copy');
 assert.ok(source.includes("hxp: cleanHxp({ level: 1, hxp: {}, xpCurve: 2 }), xpCurve: 2,"), 'new characters start on curve v2');
-// A hero of the roster far behind catches up (owner 2026-12-31): +50% for every 5 levels, on the bench and in the fight, never for the main hero
-assert.deepEqual([0, 4, 5, 9, 10, 15, 29].map(gap => B.catchUp(30 - gap, 30)), [1, 1, 1.5, 1.5, 2, 2.5, 3.5]); assert.equal(B.catchUp(35, 30), 1, 'ahead of the main hero');
+// A hero of the roster far behind catches up (owner 2026-12-31): +10% for every level, on the bench and in the fight, never for the main hero
+[[0, 1], [1, 1.1], [4, 1.4], [5, 1.5], [10, 2], [29, 3.9]].forEach(([gap, k]) => assert.ok(Math.abs(B.catchUp(30 - gap, 30) - k) < 1e-9, gap + ' levels')); assert.equal(B.catchUp(35, 30), 1, 'ahead of the main hero');
 { const enc = { level: 30 }, share = (level, fights) => B.xpShares(enc, [{ cls: 'me', level: 30, main: true, fights: true }, { cls: 'c', level, fights }]).map(x => x.xp), full = B.xpFor(20, enc);
-  assert.deepEqual(share(20, false), [B.xpFor(30, enc), full * 2]); assert.equal(share(20, true)[1], Math.round(full * 1.25 * 2)); assert.equal(share(26, false)[1], B.xpFor(26, enc), 'close behind: as before'); }
+  assert.deepEqual(share(20, false), [B.xpFor(30, enc), full * 2]); assert.equal(share(20, true)[1], Math.round(full * 1.25 * 2)); assert.equal(share(29, false)[1], Math.round(B.xpFor(29, enc) * 1.1), 'one level behind'); assert.equal(share(30, false)[1], B.xpFor(30, enc), 'caught up'); }
 console.log('Classic XP: table to 60, quest and mob XP, Deadmines and legacy conversion OK');
