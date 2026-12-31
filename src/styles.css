@@ -234,8 +234,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .fx { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .tok { position: absolute; transform: translate(-50%, -100%); width: calc(10 * var(--u)); display: flex; flex-direction: column; align-items: center; gap: calc(.35 * var(--u)); pointer-events: auto; cursor: pointer; }
 .tok.boss { width: calc(13 * var(--u)); }
-.tok .bfs { height: calc(2.7 * var(--u)); display: flex; gap: calc(.3 * var(--u)); justify-content: center; align-items: flex-end; }
-.tok.foe .bfs { flex-wrap: wrap-reverse; align-content: flex-start; } /* много значков — новый ряд сверху, фигурка на месте */
+.tok .bfs { height: calc(2.7 * var(--u)); display: flex; flex-wrap: wrap-reverse; gap: calc(.5 * var(--u)) calc(.3 * var(--u)); justify-content: center; align-items: flex-end; align-content: flex-start; } /* много значков — новый ряд сверху, фигурка на месте */
 .bf { font-size: calc(1.9 * var(--u)); line-height: 1; position: relative; padding-bottom: calc(.2 * var(--u)); }
 .bf i { position: absolute; right: calc(-.5 * var(--u)); bottom: calc(-.3 * var(--u)); font-style: normal; font-size: max(9px, calc(1.15 * var(--u))); font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000, 0 0 2px #000; }
 .bars { width: calc(6.6 * var(--u)); display: grid; gap: 3px; }
@@ -254,7 +253,12 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .tok.act .tc { box-shadow: 0 0 0 calc(.45 * var(--u)) #ffd75e, 0 0 calc(2.4 * var(--u)) calc(.4 * var(--u)) #ffd75e; }
 .tok.pet { transform: translate(-50%, -100%) scale(.62); transform-origin: 50% 100%; } .tok.dead { opacity: .35; filter: grayscale(1); } .tok .tc { transition: scale .4s; } .tok.grown .tc { scale: 1.25; }
 .tok.dead .tc { transform: rotate(80deg); }
-.tok.dead .bars, .tok.dead .bfs { visibility: hidden; }
+.bf.bad > .az-skill-icon { border-color: var(--bad); box-shadow: 0 0 0 1.5px var(--bad), 0 0 5px var(--bad); } /* рамка по виду вредного: цвета DebuffTypeColor 1.12.1 */
+.bad.plain { --bad: #c00; } .bad.magic { --bad: #39f; } .bad.curse { --bad: #90f; } .bad.disease { --bad: #960; } .bad.poison { --bad: #090; }
+.tok.hero .bfs { max-width: calc(8 * var(--u)); } /* три в ряд: ряды соседей не налезают */
+.tok .bgs { position: absolute; top: calc(100% - .2 * var(--u)); left: 50%; translate: -50% 0; height: calc(1.9 * var(--u)); display: flex; gap: calc(.25 * var(--u)); justify-content: center; align-items: center; }
+.bgs .bf { font-size: calc(1.35 * var(--u)); }
+.tok.dead .bars, .tok.dead .bfs, .tok.dead .bgs { visibility: hidden; }
 .tok.low .tc { position: relative; } .tok.low .tc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #f00; mix-blend-mode: multiply; pointer-events: none; } /* 1.12 TargetHealthCheck: портрет красный, когда здоровья 20% и меньше */
 /* Полоса каста в стиле WoW (смена спека, 040-spec-switch.js; бой — под героем, владелец 2026-12-13): жёлтая заполняется, канал зелёный и тает. */
 .az-spec-bar { position: relative; height: 20px; border: 1px solid #000; background: #2a2a2a; overflow: hidden; }

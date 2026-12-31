@@ -1,6 +1,7 @@
 """Calm battle screen (owner 2026-12-25, variant Б «как в Classic 1.12» with the target of В) and the bugs of its review. Combined build,
 Chromium, isolated synthetic saves, one engine event list against the screen:
-- a party in the Stockade: numbers only of the main hero (and his pet) and at him, badges over him and over every enemy, all of them (owner 2026-12-27), one red ring, arrows
+- a party in the Stockade: numbers only of the main hero (and his pet) and at him, badges of every enemy, all of them (owner 2026-12-27), of the party
+  apart: harm over the bars in the frame of its kind, help under the figure (owner 2026-12-30), one red ring, arrows
   only from enemies that attack him, a pet keeps its size when it strikes, figures do not cover each other on a wide screen;
 - the health bars do not sink when the start-of-battle buffs raise the maximum;
 - the enemy with the ring falls inside the hero's Blizzard: the ring moves to an enemy the channel still strikes;
@@ -23,7 +24,7 @@ WATCH = """()=>{const w=window.__c={ev:[],st:null,n:0,nums:[],bad:new Set(),low:
   const foesLive=()=>document.querySelectorAll('#tokens .tok.foe:not(.dead)').length;const t0=performance.now();setInterval(()=>{if(!w.st||$('battle').hidden)return;const over=!$('result').hidden,toks=[...document.querySelectorAll('#tokens .tok')];if(over)return;
     if(!$('skillbar').querySelector('.ab'))w.bad.add('empty skill bar'); w.rows++;
     const ring=toks.filter(t=>t.classList.contains('aim'));if(ring.length>1)w.bad.add('two rings');w.ring.push([w.st.sec,ring.length]);const h0=w.st.heroes[0],ch=w.ev.filter(e=>e.t==='dmg'&&e.chan&&e.src===me).pop(),end=w.ev[w.ev.length-1];if(h0.chan&&ch&&end.at-ch.at<1.6&&foesLive()>0){w.noRing=ring.length?0:(w.noRing||0)+1;w.noRingMax=Math.max(w.noRingMax||0,w.noRing)}else w.noRing=0;
-    toks.forEach(t=>{if(t.dataset.id!==me&&!t.classList.contains('foe')&&t.querySelector('.bfs').children.length)w.bad.add('badges over '+t.dataset.id);
+    toks.forEach(t=>{if(!t.classList.contains('foe')){const u=w.st.heroes.concat(w.st.pets).find(x=>x.id===t.dataset.id),up=[...t.querySelectorAll('.bfs .bf')],down=[...t.querySelectorAll('.bgs .bf')];if(up.some(x=>!x.classList.contains('bad')))w.bad.add('good over the bars');if(down.some(x=>x.classList.contains('bad')))w.bad.add('bad under the figure');if(down.length>4||u&&u.pet&&down.length)w.bad.add('too many good');w.good=Math.max(w.good||0,down.length&&t.dataset.id!==me?1:0)}
       if(t.classList.contains('pet')&&!t.classList.contains('dead')){const c=t.querySelector('.tc'),k=c.getBoundingClientRect().width/c.offsetWidth;if(k>.66)w.bad.add('pet size '+k.toFixed(2))}});
     const lit=toks.filter(t=>t.classList.contains('foe')&&!t.classList.contains('dead')&&t.querySelector('.bfs').children.length);w.lit=Math.max(w.lit,lit.length);if(lit.some(t=>/\\+\\d/.test(t.querySelector('.bfs').textContent)))w.bad.add('hidden badges of an enemy');
     const foes=w.st.enemies.filter(e=>e.hp>0).length;const arrows=document.querySelectorAll('#aggro path[marker-end]').length;if(arrows>foes+1||arrows&&w.st.heroes.concat(w.st.pets).length<2)w.bad.add('arrows');
@@ -55,7 +56,7 @@ def fight(b, vp, hero, room, speed):
 
 def result(pg):
     play_until(pg, pg.locator('#result').is_visible, 'the end of the fight', 300, 1000)
-    return pg.evaluate("()=>({bad:[...__c.bad],low:__c.low,ring:__c.ring,lit:__c.lit,rows:__c.rows,nums:__c.nums,ev:__c.ev.map(e=>Object.assign({mine:__c.mine(e)},e)),deaths:__c.ev.filter(e=>e.t==='death').length})")
+    return pg.evaluate("()=>({bad:[...__c.bad],low:__c.low,ring:__c.ring,lit:__c.lit,good:__c.good,rows:__c.rows,nums:__c.nums,ev:__c.ev.map(e=>Object.assign({mine:__c.mine(e)},e)),deaths:__c.ev.filter(e=>e.t==='death').length})")
 
 
 def ring_rows(r):
@@ -97,6 +98,7 @@ try:
             assert r['low'] > 0.97, (name, 'health sinks before the first blow', r['low'])
             held = ring_rows(r); lit, moments = sum(n for _, n in held), len({sec for sec, _ in held})  # moments of the fight, not looks: a slow machine looks less often
             assert moments >= 8 and lit > len(held) * 0.9, (name, 'the ring stays on the living target of the hero', lit, len(held), moments)
+            assert r['good'], (name, 'what helps a companion is seen')
             assert r['lit'] >= 2, (name, 'badges over several enemies at once', r['lit'])
             # every number on the screen is one of the hero's (periodic damage is shown in sums, so only values of direct hits of others count)
             own = {round(e['amt']) for e in r['ev'] if e['t'] in ('dmg', 'heal') and e.get('amt') and e['mine']}

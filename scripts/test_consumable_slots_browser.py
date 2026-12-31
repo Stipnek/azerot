@@ -62,7 +62,7 @@ with sync_playwright() as p:
     enter(hero(BAG, slots=[954, 858, 3385, 1711, 4540, 724])); pg.locator('#bnav [data-tab="hero"]').click(); pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click(); got = acts('Слабое лечебное зелье'); assert len(got) == 6 and all(t.startswith('Вместо «') for t in got), got
     tip.locator('[data-supply-slot="1"]').click(); settle(pg); assert saved()['slots'] == [954, 118, 3385, 1711, 4540, 724]; enter(hero(BAG, slots=[954, 858, 3385, 1711]))
     # the battle: the scroll starts and leaves the bag, the potion is drunk and leaves it too, the dungeon set stays
-    a = fight(); shown(pg.locator('.tok .bfs .bf img').first); look = pg.evaluate("()=>[...document.querySelectorAll('.tok .bfs .bf')].filter(x=>!/^\\+/.test(x.textContent)).map(x=>[Math.round(x.firstElementChild.getBoundingClientRect().width),x.firstElementChild.className])"); pg.screenshot(path=str(OUT / 'fight.png'))
+    a = fight(); shown(pg.locator('.tok .bgs .bf img').first); look = pg.evaluate("()=>[...document.querySelectorAll('.tok .bgs .bf')].filter(x=>!/^\\+/.test(x.textContent)).map(x=>[Math.round(x.firstElementChild.getBoundingClientRect().width),x.firstElementChild.className])"); pg.screenshot(path=str(OUT / 'fight.png'))
     assert len({w for w, _ in look}) == 1 and all('az-skill-icon' in c for _, c in look), ('the badges of effects are of one size', look)
     assert [x['id'] for x in a['buffs']] == [954, 1711] and [(x['id'], x['count']) for x in a['items']] == [(858, 2), (3385, 3)], a
     play_for(pg, "(k)=>JSON.parse(localStorage.getItem(k)).chars[0].items['858']===1", KEY); s = saved()
