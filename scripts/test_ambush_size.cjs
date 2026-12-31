@@ -26,7 +26,7 @@ const ctx = vm.createContext({
 const pack = source.match(/\n  const HARDCORE_PACK=\[2,3\];\n  function soloPack\(\)\{[^\n]+/); /* 030: the same size rule as a solo quest fight */
 assert.ok(pack, 'soloPack in 030');
 vm.runInContext(pack[0], ctx);
-vm.runInContext('const AMBUSH_MAX = ' + m[1] + ';\n' + source.slice(i, j + 4), ctx);
+vm.runInContext('const AMBUSH_MAX = ' + m[1] + ", AMBUSH_OWN = ['elwynn'];\n" + source.slice(i, j + 4), ctx);
 const ordinary = { 1: 0, 2: 0, 3: 0 };
 for (let r = 0; r < 600; r++) { vm.runInContext('ambush(function () {})', ctx); ordinary[ctx.B.ENCOUNTERS.ambush.enemies.length]++; }
 assert.deepEqual(ordinary, { 1: 600, 2: 0, 3: 0 }, 'always one enemy');

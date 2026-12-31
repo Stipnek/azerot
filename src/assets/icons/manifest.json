@@ -590,6 +590,10 @@
    "bytes": 1720,
    "sha256": "64bde69beb715cf733be70a6b155c01f84808b667ddb5a345f5b01538bb4b06d"
   },
+  "creature_10920": {
+   "bytes": 1876,
+   "sha256": "fe4815e848bc942c9b52319e78edf76f7f1a283281a6c833491f9c2cf0863171"
+  },
   "creature_11402": {
    "bytes": 2105,
    "sha256": "7ce66b268e3372cb2fd9d146191f3d084c7e86518135ef2378134fb26db1faf2"
@@ -625,6 +629,10 @@
   "creature_14403": {
    "bytes": 1757,
    "sha256": "3a469fd3d2d11bab3940624ee26dbe6d9efd8181a6c4ca99356b4483bec55d5e"
+  },
+  "creature_152": {
+   "bytes": 1887,
+   "sha256": "79020af2ccb6e882d9f2f50158509ffebc3742162944fa746ef0a32708ceb344"
   },
   "creature_1549": {
    "bytes": 2058,
@@ -762,6 +770,10 @@
    "bytes": 2053,
    "sha256": "a32712d8b7bdde39ca3bea0121f3954da1556aa76ee97006f91f9bb2b98ea379"
   },
+  "creature_4688": {
+   "bytes": 1890,
+   "sha256": "9ea34de0300a252c1791690c8eda4f181d1066d3444a4704ed19ed2bd48e498f"
+  },
   "creature_4932": {
    "bytes": 1803,
    "sha256": "ca74708e7502f96fec950d755ad36a68c293b82b7c866e036c0f2d50368ec838"
@@ -821,6 +833,10 @@
   "creature_6231": {
    "bytes": 1945,
    "sha256": "4074eebadbd2b3479a74dd4419e16075c053ddf3b469e6715c78c237f303b75c"
+  },
+  "creature_628": {
+   "bytes": 1899,
+   "sha256": "ba2dd1ed6ce801a333c6bb3404a77c00972a25550c74e16a4733465efa828dec"
   },
   "creature_6802": {
    "bytes": 2589,
@@ -897,6 +913,10 @@
   "creature_764": {
    "bytes": 2137,
    "sha256": "f9f79d616fbfb1f413b6e0f13a84201913bb6a3ff3d3686a186aea278467cf40"
+  },
+  "creature_7976": {
+   "bytes": 2876,
+   "sha256": "3f708906dfbcf993ecaae9eaee03d8eb15d2b228512b856ab3ed97ac2ac1eafc"
   },
   "creature_825": {
    "bytes": 1371,
@@ -2434,6 +2454,10 @@
    "bytes": 1272,
    "sha256": "03705f8b6d13b93d3125e13bc4c660b28e6e925fc41a6dcd51f0b99977f917f4"
   },
+  "inv_letter_05": {
+   "bytes": 1691,
+   "sha256": "0d8ac76338185042b046c908c70a99737ab008a508ac5d80e87d34c56eac01f6"
+  },
   "inv_letter_10": {
    "bytes": 1706,
    "sha256": "df1be18c2033525dea56bbbc5ba405bee17834873f3febdbdcf12ac11a803cd6"
@@ -3205,6 +3229,10 @@
   "inv_misc_herb_12": {
    "bytes": 1845,
    "sha256": "8358f42860b18e58c1ef0c17cbdc0fdded1fef3bba4a97e35a4aa7cd2c9270e7"
+  },
+  "inv_misc_herb_13": {
+   "bytes": 1874,
+   "sha256": "2b6c9bd41859287085d9fd66c045309316d4e3b6bea6a755f441a4055244ab8d"
   },
   "inv_misc_herb_14": {
    "bytes": 2113,
@@ -5221,6 +5249,10 @@
   "spell_nature_abolishmagic": {
    "bytes": 1556,
    "sha256": "98b819bc9987638b4116cab53ee1339fac1c3df12d04f780e5e1125d0fee2cd2"
+  },
+  "spell_nature_acid_01": {
+   "bytes": 1598,
+   "sha256": "cddfb8623e11df7051c131a15678b6672f02eb3a8cf2b5c7549d5fb77d76b036"
   },
   "spell_nature_ancestralguardian": {
    "bytes": 2274,

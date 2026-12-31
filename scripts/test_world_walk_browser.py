@@ -8,7 +8,7 @@ from browser_test_page import game_clock, later, play_until, serve, settle, show
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256&ambush=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
-ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'tirisfal', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dunmorogh', 'badlands', 'teldrassil', 'darkshore', 'moonglade']
+ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'tirisfal', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dunmorogh', 'badlands', 'teldrassil', 'darkshore', 'moonglade', 'deadwind', 'swampofsorrows']
 out = Path('test-results/world-walk'); out.mkdir(parents=True, exist_ok=True)
 def hero(zone, at):
     return {'id': 'ww-1', 'name': 'Странник', 'race': 'human', 'cls': 'warrior', 'level': 24, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {'me': 'arms'},

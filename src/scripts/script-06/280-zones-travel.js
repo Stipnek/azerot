@@ -430,7 +430,7 @@
     const by = wayText(bestWay(pl)); if (by) tvToast('Путь — ' + by, 4000);
     tripStep(pl, function () { S.trip = null; done(); }); }
   /* Засада на дороге: на какой доле пути она ждёт; 0 — не в этот раз. */
-  function roadAmbush() { return S.ambTest || RANDOM_AMBUSH && Math.random() < AMBUSH_P ? 0.35 + Math.random() * 0.3 : 0; }
+  function roadAmbush() { return ambushNobody(heroZone()) ? 0 : S.ambTest || RANDOM_AMBUSH && Math.random() < AMBUSH_P ? 0.35 + Math.random() * 0.3 : 0; }
   function tripStep(pl, done) {
     const way = bestWay(pl), leg = way && way.legs[0], stop = leg ? leg.from : pl;
     S.view = heroZone();

@@ -24,6 +24,8 @@ MAP_ASSETS = {
     'TELDRASSIL': 'teldrassil.png',
     'DARKSHORE': 'darkshore.png',
     'MOONGLADE': 'moonglade.png',
+    'DEADWIND': 'deadwind-pass.png',
+    'SWAMP_OF_SORROWS': 'swamp-of-sorrows.png',
 }
 # Generated data literals (scripts/build_talent_window.py, build_spec_sound.py, build_level_sound.py, build_quest_sound.py, build_elite_frame.py write these files).
 DATA_PREFIX = b'__AZEROT_DATA_'

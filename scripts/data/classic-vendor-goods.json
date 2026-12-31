@@ -3,7 +3,7 @@
   "dump": {"repo":"https://github.com/brotalnia/database","commit":"fc4af48","file":"world_full_14_june_2021.7z","sha256":"56040a3edecd9a9dabe328ba368f609933a2501a3ecabe68080892266f8c4212"},
   "core": {"repo":"https://github.com/vmangos/core","commit":"6ac8a74","migrations":"sql/migrations/*_world.sql","server":"src/game/AI/CreatureAI.cpp, CreatureEventAI.cpp, Maps/ScriptCommands.cpp, Objects/Creature.cpp, Spells/Spell.cpp"},
   "items": "https://nether.wowhead.com/classic/tooltip/item/{id}?dataEnv=4&locale={loc}",
-  "retrieved": "2026-12-29",
+  "retrieved": "2026-12-31",
   "goods": "item id -> maxcount (0: always in stock)"
  },
  "vendors": {
@@ -134,6 +134,8 @@
   "4186": {"name":"Mavralyn","title":"Leather Armor & Leatherworking Supplies","zone":"darkshore","goods":{"843":0,"844":0,"845":0,"846":0,"1843":0,"1844":0}},
   "4187": {"name":"Harlon Thornguard","title":"Armorer & Shieldsmith","zone":"darkshore","goods":{"847":0,"848":0,"849":0,"850":0,"1202":0,"1845":0,"1846":0,"17187":0}},
   "15315": {"name":"Mylini Frostmoon","title":"Weapon Merchant","zone":"darkshore","goods":{"2520":0,"2521":0,"2522":0,"2523":0,"2526":0,"2528":0,"2529":0,"2530":0,"2531":0,"2534":0}},
+  "11874": {"name":"Masat T'andr","title":"Superior Leatherworker","zone":"deadwind","goods":{"12253":1,"12254":1}},
+  "5508": {"name":"Strumner Flintheel","title":"Armor Crafter","zone":"swampofsorrows","goods":{"2423":0,"2424":0,"2425":0,"2426":0,"2427":0,"2428":0,"2451":0,"3894":0,"8088":0,"8089":0,"8090":0,"8091":0,"8092":0,"8093":0,"8094":0,"17190":0}},
   "829": {"name":"Adlin Pridedrift","title":"General Supplies","zone":"dunmorogh","goods":{"2947":0,"3111":0}},
   "836": {"name":"Durnan Furcutter","title":"Cloth & Leather Armor Merchant","zone":"dunmorogh","goods":{"2117":0,"2119":0,"2120":0,"2121":0,"2122":0,"2123":0,"2124":0,"2125":0,"2126":0,"2127":0,"3599":0,"3600":0}},
   "945": {"name":"Rybrad Coldbank","title":"Weaponsmith","zone":"dunmorogh","goods":{"1194":0,"2130":0,"2131":0,"2132":0,"2134":0,"2139":0,"2479":0,"2480":0}},
@@ -455,6 +457,8 @@
   "12250": {"name":"Полуночный топор","quality":2,"icon":"inv_axe_17","invType":"twohand","itemClass":"weapon","subtype":"axe2h","dmg":[49,75],"speed":2.7,"requiredLevel":29,"bind":"equip","sellPrice":8068,"englishName":"Midnight Axe","server":{"quality":2,"requiredLevel":29,"sellPrice":8068,"speed":2.7,"dmg":[49,75],"class":2,"buyPrice":40341,"pack":1}},
   "12251": {"name":"Большая палка","quality":2,"icon":"inv_staff_21","invType":"twohand","itemClass":"weapon","subtype":"staff","strength":15,"dmg":[61,93],"speed":3.0,"requiredLevel":32,"bind":"equip","sellPrice":10779,"englishName":"Big Stick","server":{"quality":2,"requiredLevel":32,"sellPrice":10779,"speed":3.0,"dmg":[61,93],"strength":15,"class":2,"buyPrice":53896,"pack":1}},
   "12252": {"name":"Охранный посох","quality":2,"icon":"inv_staff_07","invType":"twohand","itemClass":"weapon","subtype":"staff","armor":100,"dmg":[66,100],"speed":3.0,"requiredLevel":34,"bind":"equip","sellPrice":12619,"englishName":"Staff of Protection","server":{"quality":2,"requiredLevel":34,"sellPrice":12619,"armor":100,"speed":3.0,"dmg":[66,100],"class":2,"buyPrice":63095,"pack":1}},
+  "12253": {"name":"Сверкающий красный плащ","quality":2,"icon":"inv_misc_cape_18","invType":"back","armor":27,"stamina":9,"requiredLevel":36,"bind":"equip","sellPrice":3545,"englishName":"Brilliant Red Cloak","server":{"quality":2,"requiredLevel":36,"sellPrice":3545,"armor":27,"stamina":9,"class":4,"buyPrice":17728,"pack":1}},
+  "12254": {"name":"Промасленный плащ","quality":2,"icon":"inv_misc_cape_04","invType":"back","armor":29,"stamina":10,"requiredLevel":39,"bind":"equip","sellPrice":4483,"englishName":"Well Oiled Cloak","server":{"quality":2,"requiredLevel":39,"sellPrice":4483,"armor":29,"stamina":10,"class":4,"buyPrice":22416,"pack":1}},
   "12256": {"name":"Поножи из пепельной ткани","quality":2,"icon":"inv_pants_06","invType":"legs","itemClass":"armor","subtype":"cloth","armor":56,"spirit":15,"requiredLevel":44,"effects":[{"kind":"equip","text":"Увеличение наносимого урона от заклинаний и эффектов огня не более чем на 19 ед."}],"bind":"equip","sellPrice":8765,"englishName":"Cindercloth Leggings","server":{"quality":2,"requiredLevel":44,"sellPrice":8765,"armor":56,"spirit":15,"class":4,"buyPrice":43828,"pack":1}},
   "12257": {"name":"Тяжелый зубчатый пояс","quality":2,"icon":"inv_belt_34","invType":"waist","itemClass":"armor","subtype":"mail","armor":134,"strength":10,"stamina":6,"requiredLevel":37,"bind":"equip","sellPrice":3885,"englishName":"Heavy Notched Belt","server":{"quality":2,"requiredLevel":37,"sellPrice":3885,"armor":134,"stamina":6,"strength":10,"class":4,"buyPrice":19429,"pack":1}},
   "13896": {"name":"Темно-зеленый свадебный ханбок","quality":1,"icon":"inv_chest_cloth_23","invType":"chest","sellPrice":11020,"englishName":"Dark Green Wedding Hanbok","server":{"quality":1,"sellPrice":11020,"class":4,"buyPrice":55103,"pack":1}},

@@ -1,6 +1,6 @@
 {
  "source": "quest_template of VMaNGOS 1.12 (scripts/data/classic-quest-numbers.json); nether.wowhead.com Classic tooltips (ruRU, enUS)",
- "retrieved": "2026-12-29",
+ "retrieved": "2026-12-31",
  "quests": {
   "5": {
    "title": "Jitters' Growling Gut"
@@ -2382,6 +2382,33 @@
   },
   "1360": {
    "title": "Reclaimed Treasures (Alliance)"
+  },
+  "1389": {
+   "title": "Draenethyst Crystals (Classic)"
+  },
+  "1392": {
+   "title": "Noboru the Cudgel (quest)"
+  },
+  "1393": {
+   "title": "Galen's Escape",
+   "fixed": [
+    [
+     6828,
+     1
+    ]
+   ]
+  },
+  "1396": {
+   "title": "Encroaching Wildlife"
+  },
+  "1398": {
+   "title": "Driftwood (quest)"
+  },
+  "1421": {
+   "title": "The Lost Caravan"
+  },
+  "1448": {
+   "title": "In Search of The Temple"
   },
   "2038": {
    "title": "Bingles' Missing Supplies",
@@ -7024,6 +7051,20 @@
    "bind": "pickup",
    "sellPrice": 4797,
    "englishName": "Crest of Darkshire"
+  },
+  "6828": {
+   "name": "Провидческий кулачный щит",
+   "quality": 2,
+   "icon": "inv_shield_10",
+   "invType": "shield",
+   "itemClass": "armor",
+   "subtype": "shield",
+   "armor": 711,
+   "spirit": 7,
+   "stamina": 4,
+   "bind": "pickup",
+   "sellPrice": 6268,
+   "englishName": "Visionary Buckler"
   },
   "7106": {
    "name": "Зодиакальные Перчатки",

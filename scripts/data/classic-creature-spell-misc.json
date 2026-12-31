@@ -480,6 +480,63 @@
     }
    ]
   },
+  "745": {
+   "name": "Web",
+   "nameRu": "Сеть",
+   "castMs": 0,
+   "durationMs": 10000,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 16,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 7,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    0,
+    10,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 26,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 64,
+     "aura": 0,
+     "bp": 0,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 11920,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
   "774": {
    "name": "Rejuvenation",
    "nameRu": "Омоложение",
@@ -2513,6 +2570,80 @@
     }
    ]
   },
+  "3256": {
+   "name": "Plague Cloud",
+   "nameRu": "Чумное облако",
+   "castMs": 2000,
+   "durationMs": 240000,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 32,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 3,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    17,
+    17,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 29,
+     "bp": -5,
+     "die": 1,
+     "perLevel": -0.25,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      16,
+      0
+     ],
+     "radius": 5.0
+    },
+    {
+     "effect": 6,
+     "aura": 29,
+     "bp": -5,
+     "die": 1,
+     "perLevel": -0.25,
+     "period": 0,
+     "trigger": 0,
+     "misc": 1,
+     "targets": [
+      16,
+      0
+     ],
+     "radius": 5.0
+    },
+    {
+     "effect": 6,
+     "aura": 29,
+     "bp": -5,
+     "die": 1,
+     "perLevel": -0.25,
+     "period": 0,
+     "trigger": 0,
+     "misc": 3,
+     "targets": [
+      16,
+      0
+     ],
+     "radius": 5.0
+    }
+   ]
+  },
   "3288": {
    "name": "Moss Hide",
    "nameRu": "Моховая шкура",
@@ -3966,6 +4097,93 @@
     }
    ]
   },
+  "4971": {
+   "name": "Healing Ward",
+   "nameRu": "Дух-целитель",
+   "castMs": 2000,
+   "durationMs": 30000,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 120,
+   "powerType": 0,
+   "levels": [
+    34,
+    34,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 87,
+     "aura": 0,
+     "bp": 19,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 2992,
+     "targets": [
+      32,
+      0
+     ],
+     "radius": 5.0
+    }
+   ]
+  },
+  "4972": {
+   "name": "Healing Ward V Passive",
+   "nameRu": "Дух-целитель V (постоянно)",
+   "castMs": 0,
+   "durationMs": -1,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 262224,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    0,
+    34,
+    70
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 23,
+     "bp": -1,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 3000,
+     "trigger": 5016,
+     "misc": 0,
+     "targets": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
   "4974": {
    "name": "Wither Touch",
    "nameRu": "Касание увядания",
@@ -4106,6 +4324,50 @@
       21,
       0
      ]
+    }
+   ]
+  },
+  "5016": {
+   "name": "Healing Aura",
+   "nameRu": "Аура исцеления",
+   "castMs": 0,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    34,
+    34,
+    70
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 10,
+     "aura": 0,
+     "bp": 74,
+     "die": 1,
+     "perLevel": 2.3,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      30
+     ],
+     "radius": 10.0
     }
    ]
   },
@@ -9274,6 +9536,150 @@
     }
    ]
   },
+  "8376": {
+   "name": "Earthgrab Totem",
+   "nameRu": "Тотем хватки Земли",
+   "castMs": 500,
+   "durationMs": 30000,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 95,
+   "powerType": 0,
+   "levels": [
+    29,
+    29,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 42,
+     "aura": 0,
+     "bp": 0,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 6066,
+     "targets": [
+      32,
+      0
+     ]
+    }
+   ]
+  },
+  "8377": {
+   "name": "Earthgrab",
+   "nameRu": "Хватка земли",
+   "castMs": 0,
+   "durationMs": 4000,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 7,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    29,
+    29,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 26,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      15
+     ],
+     "radius": 10.0
+    },
+    {
+     "effect": 3,
+     "aura": 0,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  "8378": {
+   "name": "Earthgrab Totem",
+   "nameRu": "Тотем хватки Земли",
+   "castMs": 0,
+   "durationMs": -1,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 464,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    29,
+    29,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 23,
+     "bp": 0,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 5000,
+     "trigger": 8377,
+     "misc": 0,
+     "targets": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
   "8379": {
    "name": "Disarm",
    "nameRu": "Разоружение",
@@ -9744,6 +10150,63 @@
      "misc": 10928,
      "targets": [
       32,
+      0
+     ]
+    }
+   ]
+  },
+  "8806": {
+   "name": "Poisoned Shot",
+   "nameRu": "Ядовитый выстрел",
+   "castMs": 2000,
+   "durationMs": 60000,
+   "range": [
+    5.0,
+    30.0
+   ],
+   "schoolMask": 8,
+   "attributes0": 262162,
+   "behind": false,
+   "dispel": 4,
+   "mechanic": 0,
+   "defense": 3,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    1,
+    1,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 3,
+     "bp": 0,
+     "die": 1,
+     "perLevel": 1.0,
+     "period": 10000,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 58,
+     "aura": 0,
+     "bp": 0,
+     "die": 1,
+     "perLevel": 1.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
       0
      ]
     }
@@ -12732,6 +13195,49 @@
     }
    ]
   },
+  "17507": {
+   "name": "Passive Root",
+   "nameRu": "Корни - постоянное действие",
+   "castMs": 0,
+   "durationMs": -1,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 448,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    0,
+    0,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 26,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
   "18072": {
    "name": "Uppercut",
    "nameRu": "Апперкот",
@@ -13528,6 +14034,49 @@
      "aura": 33,
      "bp": -51,
      "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  "23973": {
+   "name": "Root Self",
+   "nameRu": "Самоукореннение",
+   "castMs": 0,
+   "durationMs": -1,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 256,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    0,
+    0,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 26,
+     "bp": 0,
+     "die": 0,
      "perLevel": 0.0,
      "period": 0,
      "trigger": 0,

@@ -55,7 +55,7 @@ AMBUSH = ROOT / 'src/scripts/script-06/300-ambush-quest-state-xp.js'
 DUNGEON_FIGHTS = ROOT / 'src' / 'scripts' / 'script-05' / '030-enemies-encounters.js'  # the rooms of the dungeons (no quest place): ENCOUNTERS of type dungeon
 OUT = ROOT / 'src' / 'generated' / 'classic-creature-spells.json'
 # Zones whose enemies use their Classic skills (one PR per zone, owner 2026-12-19): every quest zone; the dungeon rooms go with them.
-ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dunmorogh', 'badlands', 'teldrassil', 'darkshore', 'moonglade']
+ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dunmorogh', 'badlands', 'teldrassil', 'darkshore', 'moonglade', 'swampofsorrows']
 NOT_CREATURES = {'trainingDummy'}  # the training enemy of the tutorial (scripts/data/classic-creatures.json unmapped)
 
 # creature_spells castTarget and script target_type (ScriptCommands.h ScriptTarget).
@@ -128,6 +128,14 @@ OWN_EFFECTS_SKIPPED = {8817}
 # SPELL_EFFECT_SUMMON_TOTEM_SLOT1..4: the totem repeats its own spell (creature_template.totem_spell_id) until it ends or its owner dies
 # (TotemAI: a periodic aura of the totem, or the spell cast again as soon as its cast ends).
 EFFECT_TOTEM = {87, 88, 89, 90}
+
+
+def is_totem(e):
+    """A spell effect that sets a totem: of the totem slots, or a guardian that is one (its own spell and TotemAI: Earthgrab Totem of the Lost Ones)."""
+    if e['effect'] in EFFECT_TOTEM:
+        return True
+    c = json.loads(DB_SNAPSHOT.read_text(encoding='utf-8'))['creatures'].get(str(e['misc'])) if EFFECT_TYPES.get(e['effect']) == 'summon' else None
+    return bool(c and c['aiName'] == 'TotemAI' and c.get('totemSpell'))
 IGNORED_AURAS = {88: 'health regeneration (none in a Classic fight)', AURA_STEALTH: 'stealth: the fight begins when the enemy is met (no positions, no sight in the game)', 4: 'dummy (a server script; Net Guard keeps the net on the target: no movement in the game)', 31: 'run speed (no movement in the game)', 33: 'run speed (no movement in the game)', 10: 'threat the creature causes (it holds no threat list of its own in the game)',
                  108: 'modifiers of player spells', 61: 'model scale (looks only)', 56: 'transform into another model (looks only: Fiend Fury)',
                  84: 'health regeneration: only players regenerate by it (Player::RegenerateHealth; Creature::RegenerateHealth does not read it)'}
@@ -142,7 +150,7 @@ NOT_PLAYED = {25085, 12380}
 EFFECT_INSTAKILL, EFFECT_DUMMY, EFFECT_INTERRUPT = 1, 3, 68
 DUMMY_CASTS = {3360: (10651, 10653)}  # Curse of the Eye: Curse of the Eye of the male or female model
 DUMMY_NONE = {3204: 'Sapper Explode: no dummy script in VMaNGOS SpellEffects.cpp',
-              7964: 'Smoke Bomb: no dummy script', 8822: 'Stealth: no dummy script',
+              7964: 'Smoke Bomb: no dummy script', 8822: 'Stealth: no dummy script', 8377: 'Earthgrab: no dummy script',
               9144: 'Crushridge Death: no script of its own, the ogres it hits react by EventAI (event spellHit: the Warmonger enrages)'}
 IGNORED_EFFECTS = {98: 'knock back (no positions in the game: the damage of the spell stays)', 80: 'combo points (only players have them)', 40: 'dual wield (the off hand comes from the equipment: offhand)', 328: 'added after 1.12 (Classic Era client)'}
 # Errors of the VMaNGOS data, left out with the owner's decision (event of creature entry -> spell it casts by mistake).
@@ -200,6 +208,9 @@ def creatures_ai(socket, entries):
     for e, patch, name, cls, list_id, ai, cpp, totem in sql(socket, f'select entry, patch, name, unit_class, spell_list_id, ai_name, script_name, totem_spell_id from creature_template '
                                                          f'where entry in ({ids}) and patch <= 10 order by entry, patch'):
         creatures[e] = {'name': name, 'unitClass': int(cls), 'spellListId': int(list_id), 'aiName': ai or '', **({'scriptName': cpp} if cpp else {}), **({'totemSpell': int(totem)} if int(totem) else {}), 'list': [], 'events': []}  # the highest patch (1.12) wins
+    for e, hp in sql(socket, f"select t.entry, max(round(s.health * t.health_multiplier)) from creature_template t join creature_classlevelstats s on s.class = t.unit_class and s.level = t.level_max "
+                             f"where t.entry in ({ids}) and t.patch <= 10 and t.ai_name = 'TotemAI' and t.totem_spell_id > 0 group by t.entry"):
+        creatures[e]['totemHealth'] = int(hp)
     lists = {int(c['spellListId']) for c in creatures.values() if c['spellListId']}
     cols = ['spellId', 'probability', 'castTarget', 'targetParam1', 'targetParam2', 'castFlags', 'delayInitialMin', 'delayInitialMax', 'delayRepeatMin',
             'delayRepeatMax', 'scriptId']
@@ -475,7 +486,7 @@ def spell_ids_of(skills, snap=None):
             if e['aura'] == 36 and e['misc'] in FORM_PASSIVE:
                 todo.append(FORM_PASSIVE[e['misc']])
         todo += [x for x in DUMMY_CASTS.get(sid, ())]
-        todo += [totem_pulse(sid, e['misc'], snap)[0] for e in snap[str(sid)]['effects'] if e['effect'] in EFFECT_TOTEM and totem_spell(e['misc'], snap)]
+        todo += [totem_pulse(sid, e['misc'], snap)[0] for e in snap[str(sid)]['effects'] if is_totem(e) and totem_spell(e['misc'], snap)]
     return seen
 
 
@@ -615,9 +626,10 @@ def typed_effects(sid, d, snap):
                 x['passive'] = FORM_PASSIVE[e['misc']]
             out.append(x)
             continue
-        if e['effect'] in EFFECT_TOTEM:
+        if is_totem(e):
             spell, every = totem_pulse(sid, e['misc'], snap)
-            out.append({'type': 'totem', 'spell': spell, 'every': every, 'secs': secs, 'hp': e['bp'] + e['die']})  # SpellEffects.cpp EffectSummonTotem: the effect's points are its health
+            hp = e['bp'] + e['die'] if e['effect'] in EFFECT_TOTEM else json.loads(DB_SNAPSHOT.read_text(encoding='utf-8'))['creatures'][str(e['misc'])]['totemHealth']
+            out.append({'type': 'totem', 'spell': spell, 'every': every, 'secs': secs, 'hp': hp})  # SpellEffects.cpp EffectSummonTotem: the effect's points are its health; a guardian has that of its creature
             continue
         kind = EFFECT_TYPES.get(e['effect'])
         if not kind:
@@ -652,7 +664,7 @@ def spell_target(sid, d):
         return 'self'
     if t0 == {TARGET_PET}:
         return 'pet'
-    if all(e['effect'] in EFFECT_TOTEM for e in effs):  # the totem stands at the caster's feet
+    if all(is_totem(e) for e in effs):  # the totem stands at the caster's feet
         return 'self'
     if all(e['targets'] == AREA_FRIENDS for e in effs):
         return 'allies'
@@ -706,7 +718,7 @@ def zone_skills(db, creatures, snap, extra=()):
 
 def summons_of(ids, snap):
     """Enemies of the game the spells summon (a summoned creature fights as a Classic enemy too)."""
-    return {summoned_enemy(sid, e['misc']) for sid in ids if str(sid) in snap for e in snap[str(sid)]['effects'] if EFFECT_TYPES.get(e['effect']) == 'summon'}
+    return {summoned_enemy(sid, e['misc']) for sid in ids if str(sid) in snap for e in snap[str(sid)]['effects'] if EFFECT_TYPES.get(e['effect']) == 'summon' and not is_totem(e)}
 
 
 def all_skills(db, creatures, snap):

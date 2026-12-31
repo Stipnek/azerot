@@ -105,6 +105,7 @@ def main(folder, build):
         if s: skills[k] = {'spell': spell, 'sounds': s}
         else: silent.append(k)
     spells = json.loads((ROOT / 'src/generated/classic-creature-spells.json').read_text(encoding='utf-8'))['spells']
+    spells |= json.loads((ROOT / 'src/generated/rare-enemies.json').read_text(encoding='utf-8'))['skills']['spells']  # those only the rare enemies have
     creatures = {i: s for i in sorted(spells, key=int) for s in [sounds(i)] if s}
     quest = json.loads((ROOT / 'src/generated/quest-data.json').read_text(encoding='utf-8'))['items']
     missing = [i for i, x in quest.items() if x.get('consumable', {}).get('type') in ('potion', 'use') and int(i) not in ITEMS]
