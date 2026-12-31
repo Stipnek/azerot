@@ -6,10 +6,20 @@
   function formSet(u, form, anim) {
     const t = toks[u.id]; if (!t || u.cls !== 'druid' || u.side !== 'hero' || t.form === form) return;
     const first = t.form === undefined; t.form = form; if (first && (u.form || null) === form) return; /* фигурка уже нарисована с этим обликом */
-    const b = t.tc.querySelector('.az-badge'); if (b) b.outerHTML = classBadge(u.cls, u.spec, formFace(form));
-    if (!anim || reduced || !t.tc.animate) return;
-    const n = t.tc.querySelector('.az-badge'); if (n && n.animate) n.animate([{ transform: 'scaleX(0)', filter: 'brightness(2.2)' }, { transform: 'scaleX(1)', filter: 'brightness(1)' }], { duration: FORM_MS, easing: 'ease-out' });
+    if (!t.sheep) faceTurn(t, classBadge(u.cls, u.spec, formFace(form)), anim);
   }
+  /* Лицо фигурки меняется и «проворачивается». */
+  function faceTurn(t, html, anim) {
+    const at = '.az-badge, .az-crw, .game-ic', b = t.tc.querySelector(at); if (b) b.outerHTML = html;
+    if (!anim || reduced || !t.tc.animate) return;
+    const n = t.tc.querySelector(at); if (n && n.animate) n.animate([{ transform: 'scaleX(0)', filter: 'brightness(2.2)' }, { transform: 'scaleX(1)', filter: 'brightness(1)' }], { duration: FORM_MS, easing: 'ease-out' });
+  }
+  /* Превращённый в овцу — и враг, которого превратил маг, и свой, которого превратил враг: вместо лица иконка овцы, кончилось — лицо
+     обратно, оба раза как облик друида (владелец 2026-12-30: «карточка переворачивается… и иконка овцы вместо врага»). */
+  const SHEEP = { icon: 'spell_nature_polymorph', name: 'Овца' };
+  function isSheep(u) { return hpOf(u) > 0 && efsOf(u).some(function (f) { return f.kind === 'stun' && (f.poly || f.pacify); }); }
+  function unitFace(u) { const c = u.side === 'hero' && !u.pet && B.CLASSES[u.cls]; return !isSheep(u) ? unitBadge(u) : c ? classBadge(u.cls, u.spec, SHEEP) : '<span class="az-crw"><img src="' + esc(azItemIconSrc(SHEEP.icon)) + '" alt="' + SHEEP.name + '" draggable="false"></span>'; }
+  function sheepLook(u) { const t = toks[u.id], on = isSheep(u); if (!t || !!t.sheep === on) return; t.sheep = on; faceTurn(t, unitFace(u), true); }
   function formLook(u) { if (!hpView) formSet(u, u.form || null, true); }
   function formStep(actor, evs) { evs.forEach(function (e) { if (e.src === actor.id && e.t === 'skill' && FORM_ICONS[e.skill]) formSet(actor, e.skill, true); else if (e.formOff && e.tgt === actor.id) { formSet(actor, null, true); fxSelf(actor.id, 'bearform'); } }); }
   /* Разбойник и кошка за спиной врага (владелец 2026-12-23: «показать анимацией, что разбойник зашёл врагу за спину и бьёт оттуда»).

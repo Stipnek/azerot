@@ -24,7 +24,7 @@
       case 'castslow': return 'заклинания читаются на ' + pc(-(f.amt || 0)) + ' дольше';
       case 'enrage': return 'урон врагов растёт';
       case 'slow': return 'скорость ниже на ' + pc(f.amt || 0.1) + ', ходит реже';
-      case 'stun': return f.pacify ? 'овца: не бьёт и не читает заклинаний' : f.banish ? 'изгнан: не действует и не получает урона' : f.sec !== undefined ? (f.fear ? 'в страхе' : 'оглушён') + ': не действует' : 'не действует';
+      case 'stun': return f.poly ? 'овца: не действует, пока не ударят' : f.pacify ? 'овца: не бьёт и не читает заклинаний' : f.banish ? 'изгнан: не действует и не получает урона' : f.sec !== undefined ? (f.fear ? 'в страхе' : 'оглушён') + ': не действует' : 'не действует';
       case 'silence': return 'не использует умения, бьёт только обычным ударом';
       case 'weak': return 'наносит на 15% меньше урона';
       case 'weakened': return 'на эту цель нельзя наложить «Слово силы: Щит»';
@@ -149,7 +149,7 @@
     const foe = u.side === 'enemy', k = cardKey(u), owner = u.pet ? B.byId(st, u.owner) : null, c = !foe && B.CLASSES[u.cls], tgt = foe && u.aggro && B.byId(st, u.aggro);
     const sub = foe ? u.level + ' ур.' + (u.creature && u.creature !== 'none' && B.creatureSchools ? ' · ' + B.creatureSchools.TYPES[u.creature] : '') + (u.boss ? ' · босс' : '')  : u.pet ? 'Питомец' + (owner ? ' · ' + owner.name : '') : (c ? c.name : '') + ' · ' + (u.neutralTraining ? 'без специализации' : u.specName) + ' · ' + u.level + ' ур.';
     const resRow = foe ? resistIconsHtml(u.resist, u.immune, true) : resistIconsHtml(u.resist, null, true);
-    const face = u.pet || !c ? '<span class="az-card-emo">' + unitBadge(u) + '</span>' : classBadge(u.cls, u.neutralTraining ? '' : u.spec);
+    const face = u.pet || !c ? '<span class="az-card-emo">' + unitFace(u) + '</span>' : classBadge(u.cls, u.neutralTraining ? '' : u.spec, isSheep(u) ? SHEEP : null);
     /* враг: его способности — иконка (с секундами до готовности), название, коротко что делает */
     const esk = foe ? (u.eskills || []).map(function (s) {
       const left = foeCdLeft(u, s.id);
