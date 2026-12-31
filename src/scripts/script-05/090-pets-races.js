@@ -25,11 +25,11 @@
   Object.assign(SKILLS, {
     pfireball: { name: 'Огненная стрела', icon: '🔥', cd: petCd('pfireball'), text: 'Огонь: урон ранга Classic, каст 2 с, пока есть мана' },
     pfireshield: { name: 'Огненный щит', icon: '🛡️', cd: petCd('pfireshield'), text: 'На хозяине 3 мин: каждый удар ближнего боя по нему наносит ударившему урон огнём ранга (с 14 ур.)' },
-    pbloodpact: { name: 'Кровавый договор', soundLike: 'pfireshield', icon: '🩸', cd: petCd('pbloodpact'), text: 'Отряд: +выносливость ранга Classic, пока бес жив; без маны и хода (с 4 ур.)' },
+    pbloodpact: { name: 'Кровавый договор', icon: '🩸', cd: petCd('pbloodpact'), text: 'Отряд: +выносливость ранга Classic, пока бес жив; без маны и хода (с 4 ур.)' },
     ptorment: { name: 'Мучение', icon: '😡', cd: petCd('ptorment'), text: 'Угроза ранга Classic по врагу, что бьёт не танка; без урона (с 10 ур.)' },
     psuffering: { name: 'Страдание', icon: '😖', cd: petCd('psuffering'), text: 'Угроза ранга Classic по всем врагам, что бьют не танка; без урона (с 24 ур.)' },
     pconsume: { name: 'Поглощение теней', icon: '🌑', cd: petCd('pconsume'), text: 'Канал 10 с: лечит себя на ранг Classic; в бою — когда меньше половины ХП (с 18 ур.)' },
-    psacrifice: { name: 'Жертвоприношение', soundLike: 'shadowward', icon: '🛡️', cd: petCd('psacrifice'), text: 'Демон гибнет, хозяину — щит ранга Classic на 30 с; под щитом урон не сбивает заклинания (с 16 ур.)' },
+    psacrifice: { name: 'Жертвоприношение', icon: '🛡️', cd: petCd('psacrifice'), text: 'Демон гибнет, хозяину — щит ранга Classic на 30 с; под щитом урон не сбивает заклинания (с 16 ур.)' },
     pspelllock: { name: 'Запрет чар', icon: '🚫', cd: petCd('pspelllock'), text: 'Немота на 3 с (с 36 ур.)' },
     ptainted: { name: 'Порченая кровь', icon: '🩸', cd: petCd('ptainted'), text: 'На себя на 1 мин: ударивший вплотную теряет силу атаки ранга на 10 с, до 5 раз (с 32 ур.)' },
     pseduction: { name: 'Соблазн', icon: '💋', cd: petCd('pseduction'), text: 'Гуманоид не действует 15 с, урон снимает (с 26 ур.)' },

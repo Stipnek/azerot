@@ -350,6 +350,10 @@
    "bytes": 1877,
    "sha256": "564b26474b43bc577f9889ba02075c8e96f266f79b933ca75b2d178a1425a356"
   },
+  "ability_shootwand": {
+   "bytes": 1699,
+   "sha256": "80ab7e70d1383886b6be9d1035833a5cd8fcbcf894ab9af9a6a24ad20f230ec4"
+  },
   "ability_stealth": {
    "bytes": 1822,
    "sha256": "011391b8305f32c81be883966024cccb6cb02fef9b25fde5211c56fe12c30daf"
@@ -5478,6 +5482,10 @@
    "bytes": 1937,
    "sha256": "2544a3d42eb7ce4293f17fba9c81aa951a0523dafd240177e7193351f1e70a88"
   },
+  "spell_shadow_bloodboil": {
+   "bytes": 1817,
+   "sha256": "bc1fb14365ce88ec64cd39068f7484d61bf83c81024695ce050e99358e1a05f4"
+  },
   "spell_shadow_burningspirit": {
    "bytes": 1815,
    "sha256": "88484a23867329b221f9768ce5fa23d53436464a3005d59325f3562a791d471f"
@@ -5637,6 +5645,10 @@
   "spell_shadow_ritualofsacrifice": {
    "bytes": 1875,
    "sha256": "36342a241bbf79307ddcd165ab9eef374ffd67cc2a605304f06ce54de8d65aa9"
+  },
+  "spell_shadow_sacrificialshield": {
+   "bytes": 1839,
+   "sha256": "658e3cb6597279102ec8d48fe378e81da6f394b72d37fed8b8e14a3519f01212"
   },
   "spell_shadow_scourgebuild": {
    "bytes": 2007,

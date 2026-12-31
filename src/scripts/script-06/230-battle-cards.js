@@ -118,6 +118,7 @@
       [['Щит', 'skill:pws'], ['Горение', 'skill:fireball'], ['Корни', 'skill:entangle']].forEach(function (a) { cardEffIcons[a[0]] = { name: a[0], azIconKey: a[1] }; });
       Object.keys(AZ_ASSET_REGISTRY.assets).forEach(function (key) { const a = AZ_ASSET_REGISTRY.assets[key]; if (/^(skill|effect|passive|racepassive):/.test(key) && a.name && !cardEffIcons[a.name]) cardEffIcons[a.name] = { name: a.name, azIconKey: key }; });
     }
+    const kind = AZ_ASSET_REGISTRY.assets['effect:' + f.kind]; if (kind && kind.name === f.name) return wowIcon({ name: f.name, icon: f.icon, azIconKey: 'effect:' + f.kind }); /* «Исступление» воина, а не медведя: имя одно, вид эффекта разный */
     const nm = String(f.name || ''), d = cardEffIcons[nm] || cardEffIcons[nm.replace(/\s*×\d+$/, '').replace(/:.*$/, '').trim()];
     return d ? wowIcon({ name: f.name || d.name, icon: f.icon || d.icon, azIconKey: azKey(d) }) : '<span class="az-card-emo">' + gameIcon('unknown') + '</span>';
   }

@@ -35,8 +35,15 @@ SPELL = dict(
     demoshout=1160, mockingblow=694, disarm=676, retaliation=20230, intimshout=5246, challshout=1161, shieldbash=72, concussion=12809, piercinghowl=12323, deathwish=12328, sweeping=12292,
     consecrate=26573, layhands=633, rf=25780, devotion=465, retaura=7294, concaura=19746, shadowaura=19876, frostaura=19888, fireaura=19891, sanctaura=20218, pjudgement=20271,
     desperate=13908, elunegrace=2651, righteous=20154,
-    pfireball=3110, pfireshield=2947, ptorment=3716, psuffering=17735, pconsume=17767, pspelllock=19244, ptainted=19478, pseduction=6358, plash=7814,
-    pbite=17253, pgrowl=2649, phowl=24604, pclaw=16827, pprowl=24450, pscreech=24423, r_emfh=20600, r_stoneform=20594, r_escape=20589, r_meld=20580)
+    pfireball=3110, pfireshield=2947, pbloodpact=6307, psacrifice=7812, ptorment=3716, psuffering=17735, pconsume=17767, pspelllock=19244, ptainted=19478, pseduction=6358, plash=7814,
+    pbite=17253, pgrowl=2649, phowl=24604, pclaw=16827, pprowl=24450, pscreech=24423, r_emfh=20600, r_stoneform=20594, r_escape=20589, r_meld=20580,
+    ultraise=7328, ulthunt=883, ultstars=20687, ultinfernal=1122, ultgrove=6913)  # the ultimates (script-05/237): Redemption, Call Pet, Starfall, Inferno, Force of Nature
+# Two ultimates share their spell with a common ability, so they are put together from fitting Classic sounds (owner 2026-12-31: «нужны подходящие замены»):
+# ability -> (main spell, {event: the spell it is taken from}). Blizzard begins with the Cone of Cold; Vanish and the blow of Ambush.
+MIX = {'ultstorm': (10, {'cast': 120}), 'ultshade': (1856, {'impact': 8676})}
+# «Avatar» of Classic (19135) is silent in the client; the owner chose the warrior's Avatar of a later expansion (2026-12-31), the only sound here not
+# from Classic: spell 107574 -> SoundKit 28525 -> file 620872 (wago.tools, the same in builds 5.5.0.61735 and 7.3.5.25864)
+LATER = {'ultavatar': {'spell': 107574, 'sounds': {'cast': [620872]}}}
 # The sound hangs on the spell the ability triggers, not on the ability: Holy Shock damage, trap effects, Bloodrage, Last Stand, Shell Shield
 SPELL.update(hshock=25912, immotrap=13797, freezetrap=3355, frosttrap=13810, explotrap=13812, bloodrage=29131, laststand=12976, pshell=26065)
 
@@ -84,10 +91,12 @@ def main(folder, build):
     ranks = json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True, cwd=ROOT).stdout)
     skills, silent = {}, []
     for k in sorted(ranks):
-        spell = SPELL.get(k) or (ranks[k] or [None])[0]
+        if k in LATER: skills[k] = LATER[k]; continue
+        spell = SPELL.get(k) or MIX.get(k, (None,))[0] or (ranks[k] or [None])[0]
         if not spell: raise SystemExit(k + ': no Classic spell id, add it to SPELL')
         s = sounds(spell)
-        if k not in SPELL and any(sounds(i) != s for i in ranks[k]): raise SystemExit(k + ': the ranks sound different, choose per rank')
+        for moment, other in MIX.get(k, (0, {}))[1].items(): s[moment] = sounds(other)[moment]
+        if k not in SPELL and k not in MIX and any(sounds(i) != s for i in ranks[k]): raise SystemExit(k + ': the ranks sound different, choose per rank')
         if s: skills[k] = {'spell': spell, 'sounds': s}
         else: silent.append(k)
     spells = json.loads((ROOT / 'src/generated/classic-creature-spells.json').read_text(encoding='utf-8'))['spells']
