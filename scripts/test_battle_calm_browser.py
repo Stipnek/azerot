@@ -9,7 +9,7 @@ Chromium, isolated synthetic saves, one engine event list against the screen:
 - «Журнал»: opens while the fight goes on, grows, «Пауза» works with it; the window after the fight has the whole log with seconds."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, play_until, serve, shown
 from lib_journal import pick_quest
 
 srv = serve()
@@ -34,7 +34,7 @@ WATCH = """()=>{const w=window.__c={ev:[],st:null,n:0,nums:[],bad:new Set(),low:
 
 
 def fight(b, vp, hero, room, speed):
-    pg = b.new_context(viewport=vp).new_page(); errors = []
+    pg = game_clock(b.new_context(viewport=vp).new_page()); errors = []
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
     pg.goto(BASE + 'combined.html?ambush=0&testentry=1', wait_until='load', timeout=180000)
     pg.evaluate("(d)=>{const h=d.h;h.party.forEach(k=>{h.hxp[k]=Battle.xpAt(h.level)});localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true,allQ:true,speed:d.v}))}",
@@ -45,16 +45,16 @@ def fight(b, vp, hero, room, speed):
         pg.evaluate("(room)=>{const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=[room];return r}}", room)
         pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()
     else:
-        pick_quest(pg, 'wf_militia2'); pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)
+        pick_quest(pg, 'wf_militia2'); shown(pg.locator('#q-take, #q-fight').first)
         if pg.locator('#q-take').is_visible():
             pg.locator('#q-take').click()
-        pg.locator('#q-fight').click()
-    pg.wait_for_function('()=>__c.n>0', timeout=60000)
+        play_until(pg, pg.locator('#q-fight').is_visible, 'the way to the place'); pg.locator('#q-fight').click()
+    play_until(pg, lambda: pg.evaluate('()=>__c.n>0'), 'the fight begins')
     return pg, errors
 
 
 def result(pg):
-    pg.locator('#result').wait_for(state='visible', timeout=150000)
+    play_until(pg, pg.locator('#result').is_visible, 'the end of the fight', 300, 1000)
     return pg.evaluate("()=>({bad:[...__c.bad],low:__c.low,ring:__c.ring,lit:__c.lit,rows:__c.rows,nums:__c.nums,ev:__c.ev.map(e=>Object.assign({mine:__c.mine(e)},e)),deaths:__c.ev.filter(e=>e.t==='death').length})")
 
 
@@ -78,19 +78,19 @@ try:
         b = p.chromium.launch()
         # the enemy with the ring falls inside Blizzard: the ring goes to an enemy the channel still strikes
         pg, errors = fight(b, {'width': 412, 'height': 915}, {'cls': 'mage', 'level': 25, 'party': ['me', 'warrior', 'priest', 'rogue', 'hunter'], 'specs': {'me': 'fire', 'warrior': 'prot'}, 'at': 'sentinel'}, 'stock_hall', 2)
-        pg.evaluate('()=>{window.__fell=true}'); pg.wait_for_function("()=>__c.cut&&__c.ev.some(e=>e.t==='chanEnd'&&e.id==='h0')", timeout=60000); pg.wait_for_timeout(300)
+        pg.evaluate('()=>{window.__fell=true}'); play_until(pg, lambda: pg.evaluate("()=>!!__c.cut&&__c.ev.some(e=>e.t==='chanEnd'&&e.id==='h0')"), 'the channel ends'); later(pg, 300)
         r = pg.evaluate("()=>({noRing:__c.noRingMax||0,bad:[...__c.bad]})"); assert r['noRing'] < 40 and not r['bad'] and not errors, ('the ring after the target fell inside Blizzard', r, errors); pg.context.close()
         for name, vp in (('phone', {'width': 412, 'height': 915}), ('desktop', {'width': 1280, 'height': 800})):
             pg, errors = fight(b, vp, {'cls': 'mage', 'level': 25, 'party': ['me', 'warrior', 'priest', 'rogue', 'hunter'], 'specs': {'me': 'fire', 'warrior': 'prot'}, 'at': 'sentinel'}, 'stock_hall', 2)
             # the log: opened, the fight goes on and the log grows; the pause works beside it
-            pg.wait_for_function("()=>document.querySelectorAll('#log p').length>12", timeout=30000)
+            play_until(pg, lambda: pg.locator('#log p').count() > 12, 'the log')
             assert not pg.locator('#log').is_visible(), 'the log is closed until asked'
             pg.locator('#logbtn').click(); assert pg.locator('#log').is_visible() and pg.locator('#logbtn').get_attribute('aria-expanded') == 'true'
             a = pg.evaluate("()=>[__c.n,document.querySelectorAll('#log p').length]")
-            pg.wait_for_function("(a)=>__c.n>a[0]+5&&document.querySelectorAll('#log p').length>a[1]", arg=a, timeout=20000)
+            play_until(pg, lambda: pg.evaluate("(a)=>__c.n>a[0]+5&&document.querySelectorAll('#log p').length>a[1]", a), 'the log grows')
             end = pg.evaluate("()=>{const l=document.getElementById('log');return l.scrollHeight-l.scrollTop-l.clientHeight}"); assert end < 24, ('the last line is in view', end)
             pg.screenshot(path=str(out / (name + '-log.png')))
-            pg.locator('#pause').click(); pg.wait_for_timeout(400); a = pg.evaluate('()=>__c.n'); pg.wait_for_timeout(600); assert pg.evaluate('()=>__c.n') == a, 'paused with the log open'
+            pg.locator('#pause').click(); later(pg, 400); a = pg.evaluate('()=>__c.n'); later(pg, 3000); assert pg.evaluate('()=>__c.n') == a, 'paused with the log open'
             pg.locator('#pause').click(); pg.locator('#logbtn').click(); assert not pg.locator('#log').is_visible()
             r = result(pg)
             assert not r['bad'], (name, r['bad'])

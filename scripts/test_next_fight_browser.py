@@ -4,7 +4,7 @@ got in this fight, not the reward of the quest. Walking to a place for the first
 level just before a fight shows its windows on the map after the fight, not over it. Built game (preview/index.html), synthetic save, test-only hook."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, serve
+from browser_test_page import game_clock, later, page_dir, play_for, serve, shown
 
 KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -30,7 +30,7 @@ Path('test-results/next-fight').mkdir(parents=True, exist_ok=True)
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
-        ctx = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2); pg = ctx.new_page(); errors = []
+        ctx = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2); pg = game_clock(ctx.new_page()); errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.route('https://**/*', lambda r: r.abort())
         pg.add_init_script('Math.random=()=>0.5;')  # no ambush on the road, every kobold drops its candle (Classic: 66%), a fight starts with one
@@ -39,23 +39,23 @@ try:
 
         def enter():
             pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000)
-            pg.wait_for_function('()=>window.__nf.ready()', timeout=30000)
+            play_for(pg, '()=>window.__nf.ready()')
         xp = lambda: pg.evaluate('()=>window.__nf.xp()')
 
         def walk(at):
             pg.evaluate("(at)=>{window.__nfAt='';window.__nf.go(at)}", at)
-            pg.wait_for_function('(at)=>window.__nfAt===at', arg=at, timeout=20000)
+            play_for(pg, '(at)=>window.__nfAt===at', at)
         enter()
         # a place gives its experience once: Goldshire, area level 5 -> 45 of Classic
         x0 = xp(); walk('goldshire')
         assert xp() == x0 + 45, ('Goldshire discovered', x0, xp())
         pg.wait_for_selector('#gtoast.on'); assert pg.locator('#gtoast').inner_text() == 'Открыто: Златоземье\n+45 опыта'
-        pg.wait_for_timeout(400); pg.screenshot(path='test-results/next-fight/explore.png')
+        later(pg, 400); pg.screenshot(path='test-results/next-fight/explore.png')
         walk('abbey'); walk('goldshire'); assert xp() == x0 + 45, 'only once; the abbey has no experience in Classic'
         enter(); walk('abbey'); walk('goldshire'); assert xp() == x0 + 45, 'kept in the save'
 
         def fight(win):
-            pg.wait_for_function('()=>window.__nf.battle().on&&!window.__nf.battle().over', timeout=20000)
+            play_for(pg, '()=>window.__nf.battle().on&&!window.__nf.battle().over')
             pg.evaluate('()=>window.__nf.stop()'); before, foes = xp(), pg.evaluate('()=>window.__nf.battle().foes')
             pg.evaluate('(w)=>window.__nf.end(w)', win)
             pg.wait_for_selector('#result:not([hidden])')
@@ -71,16 +71,16 @@ try:
         pg.locator('#nextfight').click()
         got, foes, text, buttons = fight(False)
         assert buttons == ['На карту'] and got == 0 and 'Опыт за бой' not in text, (buttons, got)
-        pg.evaluate('()=>window.__nf.candles(7)'); pg.locator('#back').click(); pg.wait_for_function("()=>!document.querySelector('#mapui .wcap')"); pg.evaluate('()=>window.__nf.start()')
+        pg.evaluate('()=>window.__nf.candles(7)'); pg.locator('#back').click(); play_for(pg, "()=>!document.querySelector('#mapui .wcap')"); pg.evaluate('()=>window.__nf.start()')
         got, foes, text, buttons = fight(True)
         assert buttons == ['На карту'] and 'Задание выполнено' in text, ('the last goal: no next fight', buttons)
-        pg.locator('#back').click(); pg.wait_for_function("()=>document.getElementById('battle').hidden")
+        pg.locator('#back').click(); play_for(pg, "()=>document.getElementById('battle').hidden")
         # a place that brings a new level right before a fight: its windows wait for the map
         pg.evaluate("()=>{window.__nf.level(8);window.__nf.explore('azora');window.__nf.start()}")
-        pg.wait_for_selector('#lvup.on', timeout=5000); pg.evaluate('()=>window.__nf.stop()'); pg.locator('#lvup').click(); pg.wait_for_timeout(300)
+        shown(pg.locator('#lvup.on').first); pg.evaluate('()=>window.__nf.stop()'); pg.locator('#lvup').click(); later(pg, 300)
         assert pg.locator('#az-newskill:not([hidden])').count() == 0, 'no window over the fight'
         pg.evaluate('()=>window.__nf.end(false)'); pg.locator('#back').click()
-        pg.wait_for_selector('#az-newskill:not([hidden])', timeout=5000)
+        shown(pg.locator('#az-newskill:not([hidden])').first)
         # a border place counts as well: Dun Algaz of the Wetlands
         pg.evaluate("()=>window.__nf.map()"); x0 = xp(); pg.evaluate("()=>window.__nf.cross('wt_algaz')"); x1 = xp(); assert x1 > x0, 'crossing into a zone discovers its border place'
         pg.evaluate("()=>window.__nf.cross('wt_algaz')"); assert xp() == x1

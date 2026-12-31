@@ -6,7 +6,7 @@ The fight level is set to the hero's (2026-12-10): the polygon fight is level 20
 rolled the level-gap miss and the test failed when all five ticks missed (failed in CI on PR #95; locally 1 of 6 on main too)."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 root=Path('.'); out=Path('test-results/dot-death'); out.mkdir(parents=True, exist_ok=True)
 srv = serve(str(root/'preview'))
 URL='http://127.0.0.1:%d/combined.html?testspeed=256'%srv.server_port; KEY='azeroth-arms-hero-v1'
@@ -14,14 +14,14 @@ hero={'id':'dot-1','name':'Нокс','race':'human','cls':'warlock','level':12,'
 HOOK="""()=>{const B=window.Battle,orig=B.createBattle;B.createBattle=function(o){const st=orig.apply(this,arguments);if(!st.test)return st;st.test=undefined;const e=st.enemies[0],h=st.heroes[0];st.encLevel=h.level;e.maxHp=e.hp=30;e.boss=true;e.ai='dummy';e.effects.push({kind:'dot',mult:50,turns:5,src:h.id,name:'Порча',icon:'☠️'});e.tm=Math.max(...st.heroes.concat(st.pets||[],st.enemies).map(u=>u.tm))+5000;return st;};}"""
 try:
   with sync_playwright() as p:
-    b=p.chromium.launch(); c=b.new_context(viewport={'width':412,'height':915},device_scale_factor=2); pg=c.new_page(); errs=[]
+    b=p.chromium.launch(); c=b.new_context(viewport={'width':412,'height':915},device_scale_factor=2); pg=game_clock(c.new_page()); errs=[]
     pg.on('pageerror',lambda e: errs.append(str(e))); pg.route('https://**/*',lambda r:r.abort())
     pg.goto(URL,wait_until='load',timeout=180000)
     pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}",{'k':KEY,'h':hero})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
+    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); shown(pg.locator('#poly-go'))
     pg.evaluate(HOOK); pg.locator('#poly-go').click()
-    pg.wait_for_function("()=>/погибает/.test(document.getElementById('log').textContent)",timeout=60000); pg.wait_for_timeout(200)
+    play_for(pg, "()=>/погибает/.test(document.getElementById('log').textContent)"); later(pg, 200)
     pg.screenshot(path=str(out/'phone.png'))
     lines=[l.strip() for l in pg.locator('#log p').all_text_contents()]
     i=next(i for i,l in enumerate(lines) if l.endswith('погибает'))

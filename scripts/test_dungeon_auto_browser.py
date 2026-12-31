@@ -3,7 +3,7 @@ script-06/220 on the combined build, synthetic saves. The enemies fall at the fi
 the button, every room, food between them, the results and no second run; a tap stops it, a run by hand does not go by itself. Frames: test-results/dungeon-auto."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview, serve
+from browser_test_page import game_clock, later, light_preview, play_for, serve, shown
 
 srv = serve(light_preview('combined.html'))
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
@@ -23,29 +23,29 @@ try:
         b = p.chromium.launch()
 
         def lobby(view, done):
-            pg = b.new_context(viewport=view, device_scale_factor=2).new_page(); pg.errors = []
+            pg = game_clock(b.new_context(viewport=view, device_scale_factor=2).new_page()); pg.errors = []
             pg.on('pageerror', lambda e: pg.errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000); pg.set_default_timeout(20000)
             pg.evaluate(SEED, {'h': HERO, 'k': KEY})
             if done: pg.evaluate(DONE)
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click(); pg.evaluate(OBS)
-            pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby[open]').wait_for(); return pg, pg.locator('#dm-lobby [data-dm-auto]'), pg.locator('#dm-lobby [data-dm-start]')
+            pg.locator('#dm-map-entry').click(); shown(pg.locator('#dm-lobby[open]')); return pg, pg.locator('#dm-lobby [data-dm-auto]'), pg.locator('#dm-lobby [data-dm-start]')
 
         phone, pc = {'width': 390, 'height': 844}, {'width': 1366, 'height': 768}
         pg, auto, start = lobby(phone, False); assert auto.count() == 0, 'not finished yet: no «Авто»'
-        start.click(); pg.locator('#rnext').wait_for(timeout=60000); pg.wait_for_timeout(4000)
+        start.click(); shown(pg.locator('#rnext')); later(pg, 4000)
         assert pg.evaluate('()=>window.__starts.length') == 1 and pg.locator('#rauto').inner_text() == 'Авто', 'a run by hand waits for the player'; assert not pg.errors, pg.errors; pg.context.close()
 
         for name, view in (('phone', phone), ('pc', pc)):
-            pg, auto, start = lobby(view, True); pg.wait_for_timeout(500); a, s = auto.bounding_box(), start.bounding_box()
+            pg, auto, start = lobby(view, True); later(pg, 500); a, s = auto.bounding_box(), start.bounding_box()
             assert a['width'] < s['width'] and a['x'] + a['width'] <= s['x'] and s['x'] + s['width'] <= view['width'] and (name == 'pc' or a['height'] >= 44), (a, s)
             pg.screenshot(path=str(OUT / (name + '-lobby.png'))); auto.click()
-            pg.wait_for_function("()=>window.__state==='cleared'", timeout=150000); pg.locator('#again').wait_for(); starts = pg.evaluate('()=>window.__starts')
+            play_for(pg, "()=>window.__state==='cleared'"); shown(pg.locator('#again')); starts = pg.evaluate('()=>window.__starts')
             assert len(starts) == ROOMS and min(starts) > .95, ('every room, rested before each', starts)
             assert 'Подземелье пройдено' in pg.locator('#result').inner_text(); pg.screenshot(path=str(OUT / (name + '-end.png')))
-            pg.wait_for_timeout(5000); assert pg.evaluate('()=>window.__starts.length') == ROOMS and pg.locator('#again').is_visible(), 'one run, not a second one'
+            later(pg, 5000); assert pg.evaluate('()=>window.__starts.length') == ROOMS and pg.locator('#again').is_visible(), 'one run, not a second one'
             assert not pg.errors, pg.errors; print(name, 'rooms', len(starts)); pg.context.close()
 
-        pg, auto, start = lobby(phone, True); auto.click(); pg.locator('#runvitals').click(timeout=60000); pg.wait_for_timeout(4000)
+        pg, auto, start = lobby(phone, True); auto.click(); pg.locator('#runvitals').click(timeout=60000); later(pg, 4000)
         assert pg.evaluate('()=>window.__starts.length') == 1 and pg.locator('#rauto').inner_text() == 'Авто', 'a tap stops it'
         assert not pg.errors, pg.errors; b.close()
 finally:

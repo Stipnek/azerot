@@ -5,6 +5,7 @@ import json
 import subprocess
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import game_clock, later
 
 FIXTURES = {
  'legacy': '<summary>Умения</summary><ul><li id="auto"><b>Удар</b><span class="scd">автоатака</span></li><li id="active" data-skill="bolt">Мана 10; перезарядка 2</li><li id="passive" class="au"><b>Пассивка</b>Описание</li></ul>',
@@ -43,7 +44,7 @@ def main():
   try:
    for width,height in [(320,640),(390,844),(1280,800)]:
     for name,html in FIXTURES.items():
-     page=browser.new_page(viewport={'width':width,'height':height})
+     page=game_clock(browser.new_page(viewport={'width':width,'height':height}))
      result=dict(sourceCommit=commit,viewport=[width,height],fixture=name,status='failed')
      try:
       page.set_content('<details open class="sk">'+html+'</details>')

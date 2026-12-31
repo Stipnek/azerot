@@ -8,7 +8,7 @@ Combined build, Chromium, isolated synthetic saves (no real save is touched), ph
 Screenshot of the block: test-results/warlock-sacrifice/phone-block.png. The engine rules are in scripts/test_warlock_classic.cjs."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 from lib_journal import pick_quest
 
 srv = serve()
@@ -36,23 +36,23 @@ def enter(pg):
     pg.reload(wait_until='load'); pg.evaluate(OBS); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
 
 def party_tab(pg):
-    pg.locator('#bnav [data-tab="party"]').click(); pg.wait_for_timeout(200)
+    pg.locator('#bnav [data-tab="party"]').click(); later(pg, 200)
 
 def saved(pg):
     return pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].sacrifices||null", KEY)
 
 def fight(pg):
     pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'hogger')
-    pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)
+    shown(pg.locator('#q-take, #q-fight').first)
     if pg.locator('#q-take').is_visible():
         pg.locator('#q-take').click()
     pg.locator('#q-fight').click()
-    pg.wait_for_function('()=>!!window.__sacSt', timeout=60000)
+    play_for(pg, '()=>!!window.__sacSt')
     return pg.evaluate(STATE)
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    c = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2); pg = c.new_page(); errors = []
+    c = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2); pg = game_clock(c.new_page()); errors = []
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
     pg.goto(URL, wait_until='load', timeout=180000)
 
@@ -65,7 +65,7 @@ with sync_playwright() as p:
     assert blk.count() == 1, 'the block is there with the talent'
     assert blk.locator('[data-csac="keep"]').get_attribute('aria-checked') == 'true', 'by default the demon fights'
     assert blk.locator('.hint').count() == 0
-    blk.locator('[data-csac="sacrifice"]').click(); pg.wait_for_timeout(200)
+    blk.locator('[data-csac="sacrifice"]').click(); later(pg, 200)
     assert saved(pg) == {'me': True}, saved(pg)
 
     enter(pg); party_tab(pg)
@@ -75,7 +75,7 @@ with sync_playwright() as p:
     hint = blk.locator('.hint').inner_text()
     assert want['name'] == 'Выносливость скверны', want
     assert hint.startswith('«Выносливость скверны»:') and hint.endswith(', 30 мин.'), hint
-    blk.scroll_into_view_if_needed(); pg.wait_for_timeout(200)
+    blk.scroll_into_view_if_needed(); later(pg, 200)
     blk.screenshot(path=str(OUT / 'phone-block.png')); pg.screenshot(path=str(OUT / 'phone-party.png'))
 
     st = fight(pg)
@@ -83,7 +83,7 @@ with sync_playwright() as p:
     assert st['buff'] and st['buff']['name'] == 'Выносливость скверны' and st['buff']['sec'] == 1800, st
 
     enter(pg); party_tab(pg)
-    pg.locator('[data-prep="sacrifice"] [data-csac="keep"]').first.click(); pg.wait_for_timeout(200)
+    pg.locator('[data-prep="sacrifice"] [data-csac="keep"]').first.click(); later(pg, 200)
     assert saved(pg) == {}, saved(pg)
     assert pg.locator('[data-prep="sacrifice"] .hint').count() == 0
     st = fight(pg)

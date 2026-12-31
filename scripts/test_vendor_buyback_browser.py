@@ -5,7 +5,7 @@ The built game (preview/index.html), synthetic isolated saves, a phone and a com
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-from browser_test_page import light_preview, serve, settle, until
+from browser_test_page import game_clock, later, light_preview, serve, settle, shown, until
 
 OUT = Path('test-results/vendor-buyback-browser')
 OUT.mkdir(parents=True, exist_ok=True)
@@ -26,7 +26,7 @@ def hero(pg):
 
 def enter(pg):
     pg.locator('#sel-enter').click()
-    pg.locator('#az-services-toggle').wait_for()
+    shown(pg.locator('#az-services-toggle'))
 
 
 def vendor(pg, tab):
@@ -43,7 +43,7 @@ def tabs_fit(pg, viewport):
         pg.set_viewport_size(size)
         for tab in ('equipment', 'food', 'sale', 'buyback'):
             vendor(pg, tab)
-            pg.wait_for_timeout(50)
+            later(pg, 50)
             rows = pg.evaluate("""() => { const w = document.querySelector('.az-mf-wrap').getBoundingClientRect(), k = document.querySelector('.az-mf').getBoundingClientRect().width / 384;
               return [...document.querySelectorAll('.az-mf-tab')].map(e => { const t = e.getBoundingClientRect(), q = document.createRange(); q.selectNodeContents(e); const r = q.getBoundingClientRect();
                 return { name: e.textContent, on: e.getAttribute('aria-selected') === 'true', top: (r.top - t.top) / k, bottom: (r.bottom - t.top) / k, left: (r.left - t.left) / k, right: (t.right - r.right) / k, high: t.height / k,
@@ -58,7 +58,7 @@ def tabs_fit(pg, viewport):
 
 
 def run(browser, name, viewport, phone):
-    pg = browser.new_context(viewport=viewport).new_page()
+    pg = game_clock(browser.new_context(viewport=viewport).new_page())
     pg.set_default_timeout(20000)
     errors = []
     pg.on('pageerror', lambda e: errors.append(str(e)))
@@ -74,7 +74,7 @@ def run(browser, name, viewport, phone):
     # the bags of the old save: coins, told once
     enter(pg)
     expect(pg.locator('#gtoast')).to_contain_text('Сумки проданы: ')
-    pg.wait_for_timeout(500)
+    later(pg, 500)
     pg.screenshot(path=str(OUT / f'{name}-old-bags.png'))
     money = 1000 + BAGS['1537'] + BAGS['804']
     h = hero(pg)
@@ -105,7 +105,7 @@ def run(browser, name, viewport, phone):
     button = pg.locator('.az-mf-junk')
     for size in ({'width': 320, 'height': 640}, {'width': 915, 'height': 412}, viewport):
         pg.set_viewport_size(size)
-        pg.wait_for_timeout(100)
+        later(pg, 100)
         box, = pg.evaluate(BOX, '.az-mf-junk')
         assert box[4] >= 43.5 and box[5] and box[0] >= 20 and box[2] <= 345 and box[1] >= 370 and box[3] <= 429, ('the button between the pages and the money', size, box)
         assert all(b[5] for b in pg.evaluate(BOX, '.az-mf-tab')), 'the tabs hold their words'

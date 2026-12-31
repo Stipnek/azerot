@@ -8,6 +8,7 @@ import tempfile
 import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import game_clock, later, play_for
 R=Path(__file__).resolve().parents[1];h=(R/'preview/index.html').read_text()
 M='  dmInstallLobby();\n  if (S.chars.length) showSelect(); else openCreate();';assert h.count(M)==1
 J=r"""window.__au={B:B,run:function(names){
@@ -42,9 +43,9 @@ class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
 sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=str(d)));threading.Thread(target=sv.serve_forever,daemon=True).start()
 with sync_playwright() as p:
-    browser=p.chromium.launch();pg=browser.new_page();errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
+    browser=p.chromium.launch();pg=game_clock(browser.new_page());errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
     pg.route('https://**/*',lambda r:r.abort());pg.goto('http://127.0.0.1:%d/?testspeed=256'%sv.server_port,wait_until='load',timeout=90000)
-    pg.wait_for_function('window.__au');r=pg.evaluate('n=>__au.run(n)',sorted(names));assert not any(r.values()),r
+    play_for(pg, 'window.__au');r=pg.evaluate('n=>__au.run(n)',sorted(names));assert not any(r.values()),r
     s=pg.evaluate('__au.sim(3000)');assert not s['un'],s['un'];assert s['n']>=2500,s['n'];assert not errors,errors;browser.close()
 sv.shutdown()
 print('WoW icons: %d effect names, all abilities, talents, pets and enemies, %d battles - no emoji and no missing icon.'%(len(names),s['n']))

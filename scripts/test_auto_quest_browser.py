@@ -5,7 +5,7 @@ Same day: the health and mana on top of the map are those of the battle while it
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, serve, settle
+from browser_test_page import game_clock, later, page_dir, play_for, serve, settle, shown
 
 KEY = 'azeroth-arms-hero-v1'
 PART = os.environ.get('AUTO_PART', '')  # phone, desktop, food, death: one part alone; all of them by default
@@ -42,21 +42,21 @@ try:
         b = p.chromium.launch()
 
         def page(vp, h, **save):
-            ctx = b.new_context(viewport=vp); pg = ctx.new_page(); pg.errors = []
+            ctx = b.new_context(viewport=vp); pg = game_clock(ctx.new_page()); pg.errors = []
             pg.on('pageerror', lambda e: pg.errors.append(str(e)))
             pg.route('https://**/*', lambda r: r.abort())
             pg.add_init_script('Math.random=()=>0.3;')  # no ambush on the road, the candles drop
             data = {'chars': [h], 'cur': h['id'], 'hardcoreTold': True, 'sound': False, 'compAll': False, **save}
             pg.goto(url, wait_until='load', timeout=90000); pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d[0],JSON.stringify(d[1]))}', [KEY, data])
             pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000)
-            pg.wait_for_function('()=>window.__a.ready()', timeout=30000); return pg
+            play_for(pg, '()=>window.__a.ready()'); return pg
 
         def start(pg, *off):
             pg.evaluate("()=>window.__a.open('ef_candles')"); settle(pg).locator('#q-auto').click()
             for r in off: pg.locator('[data-auto-rule="%s"]' % r).uncheck()
             pg.locator('#autogo').click(); assert pg.evaluate('()=>window.__a.on()')
 
-        def note(pg, part, t=60000): pg.wait_for_function('(p)=>(window.__a.note()||"").includes(p)', arg=part, timeout=t)
+        def note(pg, part, t=60000): play_for(pg, '(p)=>(window.__a.note()||"").includes(p)', part)
 
         for name, vp in (('phone', {'width': 390, 'height': 844}), ('desktop', {'width': 1600, 'height': 900})):
             if PART not in ('', name): continue
@@ -68,20 +68,20 @@ try:
             assert pg.locator('[data-auto-rule]').evaluate_all('l=>l.map(x=>x.dataset.autoRule)') == ['hp', 'buy', 'rise', 'turn'], 'a warrior has no mana'
             assert pg.evaluate("()=>{const e=document.querySelector('#autosheet .qs-in');return e.scrollWidth<=e.clientWidth&&e.scrollHeight<=e.clientHeight+1}")
             pg.screenshot(path=str(OUT / (name + '-rules.png'))); pg.keyboard.press('Escape'); assert settle(pg).locator('#autosheet').is_hidden()
-            start(pg); pg.wait_for_function('()=>window.__a.fights>1', timeout=90000)
-            pg.wait_for_function("()=>!window.__a.on()", timeout=150000)
+            start(pg); play_for(pg, '()=>window.__a.fights>1')
+            play_for(pg, "()=>!window.__a.on()")
             assert pg.evaluate("()=>window.__a.state('ef_candles')") == 2, 'goals done: ready to hand in, not handed in by itself'
-            pg.wait_for_function("()=>!document.getElementById('qsheet').hidden", timeout=30000); assert pg.locator('#q-turn').is_visible() and pg.locator('#autocap').count() == 0
+            play_for(pg, "()=>!document.getElementById('qsheet').hidden"); assert pg.locator('#q-turn').is_visible() and pg.locator('#autocap').count() == 0
             assert not pg.errors, pg.errors; print(name, 'fights', pg.evaluate('()=>window.__a.fights')); pg.context.close()
 
             # Wounded: he waits; «Остановить» ends it. The bars on top follow the battle.
             pg = page(vp, hero(items={}, meals=[0, 0])); pg.evaluate("()=>{window.__a.hurt(.3);window.__a.mode('plain')}"); start(pg)
-            note(pg, 'здоровье'); pg.locator('#autocap').wait_for(); settle(pg).screenshot(path=str(OUT / (name + '-wait.png')))
+            note(pg, 'здоровье'); shown(pg.locator('#autocap')); settle(pg).screenshot(path=str(OUT / (name + '-wait.png')))
             assert pg.evaluate('()=>window.__a.fights') == 0
             pg.locator('[data-autostop]').click(); assert not pg.evaluate('()=>window.__a.on()') and pg.locator('#autocap').count() == 0
-            start(pg, 'hp'); pg.wait_for_function('()=>window.__a.fight()', timeout=60000); assert pg.evaluate('()=>window.__a.rules().hp') is False
+            start(pg, 'hp'); play_for(pg, '()=>window.__a.fight()'); assert pg.evaluate('()=>window.__a.rules().hp') is False
             if name == 'desktop':  # on a phone the battle covers the map
-                pg.wait_for_function('''()=>{const f=window.__a.fight(),t=document.querySelector('#w-head .vit-hp span');if(!f||!t||t.textContent!==f.join(' / '))return false;window.__seen=(window.__seen||new Set()).add(f[0]);return window.__seen.size>2}''', timeout=60000, polling=20)
+                play_for(pg, '''()=>{const f=window.__a.fight(),t=document.querySelector('#w-head .vit-hp span');if(!f||!t||t.textContent!==f.join(' / '))return false;window.__seen=(window.__seen||new Set()).add(f[0]);return window.__seen.size>2}''')
                 pg.screenshot(path=str(OUT / 'desktop-bars.png'))
             pg.locator('#quit').click(); assert not pg.evaluate('()=>window.__a.on()'), '«Выйти» ends it'
             assert not pg.errors, pg.errors; pg.context.close()
@@ -89,19 +89,19 @@ try:
         # A tap anywhere: on the road the hero stops and no fight begins; a drag of the map is no tap; in the battle this one goes on to its end, the next does not begin.
         if PART in ('', 'tap'):
             ENDED = "()=>{const e=document.getElementById('gtoast');return !!e&&e.classList.contains('on')&&e.textContent==='Автобой окончен'}"
-            pg = page({'width': 390, 'height': 844}, hero()); start(pg); pg.locator('[data-walkstop]').wait_for(timeout=20000); box = pg.locator('#mapv').bounding_box(); x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] * .6
+            pg = page({'width': 390, 'height': 844}, hero(explored={'goldshire': 1})); start(pg); shown(pg.locator('[data-walkstop]')); later(pg, 300); box = pg.locator('#mapv').bounding_box(); x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] * .6
             pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 60, y, steps=4); pg.mouse.up(); assert pg.evaluate('()=>window.__a.on()'), 'a drag is no tap'
-            pg.mouse.click(195, 12); assert not pg.evaluate('()=>window.__a.on()'); pg.wait_for_function(ENDED, timeout=2000); pg.wait_for_timeout(250); pg.screenshot(path=str(OUT / 'tap-road.png'))
-            assert pg.locator('[data-walkstop]').count() == 0; pg.wait_for_timeout(2000); pg.wait_for_function('()=>!(' + ENDED + ')()', timeout=2500); pg.wait_for_timeout(1500); assert pg.evaluate('()=>window.__a.fights') == 0, 'no fight after the tap'
-            pg.evaluate("()=>window.__a.mode('plain')"); start(pg, 'hp'); pg.wait_for_function('()=>window.__a.fight()', timeout=60000); pg.evaluate('()=>window.__a.pause(true)'); foes = pg.evaluate('()=>window.__a.foes()'); pg.locator('#pull').click(); assert pg.evaluate('()=>window.__a.foes()') == foes + 1 and pg.evaluate('()=>window.__a.on()'), 'one more enemy, the auto battle goes on'; pg.locator('[data-speed="4"]').click(); assert pg.evaluate('()=>window.__a.on()'), 'another speed, the auto battle goes on'; pg.evaluate('()=>window.__a.pause(false)'); pg.mouse.click(195, 300); assert not pg.evaluate('()=>window.__a.on()'); pg.wait_for_function(ENDED, timeout=2000); pg.wait_for_timeout(250); pg.screenshot(path=str(OUT / 'tap-battle.png'))
-            assert pg.evaluate('()=>!!window.__a.fight()'), 'the battle goes on'; pg.evaluate("()=>window.__a.mode('')"); pg.wait_for_function('()=>!window.__a.fight()', timeout=120000); pg.wait_for_timeout(5000); assert pg.evaluate('()=>window.__a.fights') == 1 and pg.locator('#nextfight').count() == 1
+            pg.mouse.click(195, 12); assert not pg.evaluate('()=>window.__a.on()'); play_for(pg, ENDED); later(pg, 250); pg.screenshot(path=str(OUT / 'tap-road.png'))
+            assert pg.locator('[data-walkstop]').count() == 0; later(pg, 2000); play_for(pg, '()=>!(' + ENDED + ')()'); later(pg, 1500); assert pg.evaluate('()=>window.__a.fights') == 0, 'no fight after the tap'
+            pg.evaluate("()=>window.__a.mode('plain')"); start(pg, 'hp'); play_for(pg, '()=>window.__a.fight()'); pg.evaluate('()=>window.__a.pause(true)'); foes = pg.evaluate('()=>window.__a.foes()'); pg.locator('#pull').click(); assert pg.evaluate('()=>window.__a.foes()') == foes + 1 and pg.evaluate('()=>window.__a.on()'), 'one more enemy, the auto battle goes on'; pg.locator('[data-speed="4"]').click(); assert pg.evaluate('()=>window.__a.on()'), 'another speed, the auto battle goes on'; pg.evaluate('()=>window.__a.pause(false)'); pg.mouse.click(195, 300); assert not pg.evaluate('()=>window.__a.on()'); play_for(pg, ENDED); later(pg, 250); pg.screenshot(path=str(OUT / 'tap-battle.png'))
+            assert pg.evaluate('()=>!!window.__a.fight()'), 'the battle goes on'; pg.evaluate("()=>window.__a.mode('')"); play_for(pg, '()=>!window.__a.fight()'); later(pg, 5000); assert pg.evaluate('()=>window.__a.fights') == 1 and pg.locator('#nextfight').count() == 1
             assert not pg.errors, pg.errors; pg.context.close()
 
         vp = {'width': 1600, 'height': 900}
         # Nothing to eat: to the merchant and back to the fight.
         if PART in ('', 'food'):
             pg = page(vp, hero(items={}, meals=[0, 0], money=5000)); start(pg)
-            pg.wait_for_function('()=>window.__a.money()<5000', timeout=120000); pg.wait_for_function('()=>window.__a.fights>0', timeout=120000)
+            play_for(pg, '()=>window.__a.money()<5000'); play_for(pg, '()=>window.__a.fights>0')
             got = pg.evaluate('()=>window.__a.meals()'); assert got == {'health': 20}, ('four packs of five, no water for a warrior', got)
             assert not pg.errors, pg.errors; pg.context.close()
 
@@ -109,7 +109,7 @@ try:
         for off, fights in (((), 3), (('rise',), 1)):
             if PART not in ('', 'death'): continue
             pg = page(vp, hero()); pg.evaluate("()=>window.__a.mode('die')"); start(pg, *(off + ('hp',)))
-            pg.wait_for_function('()=>!window.__a.on()', timeout=400000); assert pg.evaluate('()=>window.__a.fights') == fights, pg.evaluate('()=>window.__a.fights')
+            play_for(pg, '()=>!window.__a.on()'); assert pg.evaluate('()=>window.__a.fights') == fights, pg.evaluate('()=>window.__a.fights')
             assert 'Авто остановлено' in pg.locator('#autostat').inner_text(); assert not pg.errors, pg.errors; pg.context.close()
         b.close()
 finally:

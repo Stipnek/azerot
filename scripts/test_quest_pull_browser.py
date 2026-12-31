@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 ROUND_TURNS = 12  # the enrage of a battle is written in rounds of 6 s, a turn is 0.5 s
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, serve, settle  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import game_clock, hold, later, page_dir, play_for, serve, settle, shown  # instrumented page served from disk, not through page.route (12 s a load)
 
 KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -46,19 +46,19 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, vp in (('phone', {'width': 412, 'height': 915}), ('desktop', {'width': 1280, 'height': 800})):
-            ctx = b.new_context(viewport=vp); pg = ctx.new_page(); errors = []
+            ctx = b.new_context(viewport=vp); pg = game_clock(ctx.new_page()); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
             pg.route('https://**/*', lambda r: r.abort())
             pg.add_init_script('Math.random=()=>0.99;')  # the start roll gives 3 enemies
             pg.goto(url, wait_until='load', timeout=90000)
             pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcore:true,hardcoreTold:true,sound:false,compAll:false,allQ:false}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000)
-            pg.wait_for_function('()=>window.__pullReady()', timeout=30000)
+            play_for(pg, '()=>window.__pullReady()'); hold(pg)
             assert pg.evaluate('()=>window.__soloNoGoals()') == [], ('owner 2026-12-05 (option a): every solo quest counts kills', pg.evaluate('()=>window.__soloNoGoals()'))
             ng = pg.evaluate('()=>window.__soloGoals()'); print('solo quests with a kill counter:', ng); assert ng >= 40, ng
             pg.evaluate("()=>window.__pullStart('ef_candles')")
-            pg.wait_for_function("()=>!document.getElementById('battle').hidden")
-            pg.wait_for_selector('#skillbar #pull', timeout=60000)  # the 9th cell, on the right end of the skill bar
+            play_for(pg, "()=>!document.getElementById('battle').hidden")
+            shown(pg.locator('#skillbar #pull').first)  # the 9th cell, on the right end of the skill bar
             pg.evaluate('()=>window.__pullPause(true)')
             i = pg.evaluate('()=>window.__pullInfo()')
             assert i['last'] == 'pull' and i['cells'] == 9, ('pull is the 9th cell at the right end', i)
@@ -68,7 +68,7 @@ try:
             pg.evaluate('()=>window.__pullEnough(false)')
             sz = pg.evaluate('''()=>{const p=document.getElementById('pull').getBoundingClientRect(),o=document.querySelector('#skillbar .abrow .ab:not(.pullc):not(.sit)').getBoundingClientRect();return {p:p.width,o:o.width,lb:(document.querySelector('#pull .pull-lb')||{}).textContent}}''')
             assert sz['lb'] == 'Пулл' and sz['p'] > sz['o'] * 1.1, ('labelled and a little bigger', sz)
-            if name == 'phone': pg.wait_for_timeout(700); pg.screenshot(path='test-results/quest-pull/pull-phone-on.png')
+            if name == 'phone': later(pg, 700); pg.screenshot(path='test-results/quest-pull/pull-phone-on.png')
             # owner 2026-12-05: «кнопка пула всё ещё серая когда ход врага — не должно быть так»; in the live battle nothing on the bar dims
             settle(pg); ft = pg.evaluate('()=>window.__pullFoeTurn()')
             assert ft['pull'] > 0.99 and ft['other'] > 0.99, ('an enemy acts: the pull and the skills stay bright', ft)
@@ -81,25 +81,24 @@ try:
             i = pg.evaluate('()=>window.__pullInfo()')
             assert i['alive'] == 5 and i['disabled'], ('5 alive: pull off', i)
             assert sorted(i['slots']) == [0, 1, 2, 3, 4], ('each enemy has its own place', i)
-            pg.wait_for_timeout(700)
+            later(pg, 700)
             if name == 'phone': pg.screenshot(path='test-results/quest-pull/pull-phone.png')
             else: pg.screenshot(path='test-results/quest-pull/pull-desktop.png')
             pg.locator('[data-speed="8"]').click()
             pg.evaluate('()=>{Math.random=()=>0.5;}')  # from here every kobold drops its candle (Classic: 66%)
             pg.evaluate('()=>window.__pullTough()')
             pg.evaluate('()=>window.__pullPause(false)')
-            pg.wait_for_function('()=>{const i=window.__pullInfo();return i.prog>0||i.over}', timeout=120000)
+            play_for(pg, '()=>{const i=window.__pullInfo();return i.prog>0||i.over}', step=25)
             i = pg.evaluate('()=>window.__pullInfo()')
             assert i['prog'] >= 1 and (not i['over'] or i['prog'] >= 1), ('a kill counts during the fight', i)
-            pg.wait_for_function('()=>{const i=window.__pullInfo();return !i.disabled||i.over}', timeout=120000)
+            play_for(pg, '()=>{const i=window.__pullInfo();return !i.disabled||i.over}', step=25)
             i = pg.evaluate('()=>window.__pullInfo()')
-            if not i['over']:
-                assert i['alive'] < 5 and not i['disabled'], ('a death relights pull: 8 needed − kills > alive', i)
-                pg.locator('#pull').click()
-                j = pg.evaluate('()=>window.__pullInfo()')
-                assert j['n'] == i['n'] + 1 and len(set(j['slots'])) == len(j['slots']), ('pulled onto a free place', j)
-            pg.wait_for_function('()=>window.__pullInfo().over', timeout=180000)
-            pg.wait_for_selector('#result:not([hidden])', timeout=60000)
+            assert not i['over'] and i['alive'] < 5 and not i['disabled'], ('a death relights pull: 8 needed − kills > alive', i)
+            pg.locator('#pull').click()
+            j = pg.evaluate('()=>window.__pullInfo()')
+            assert j['n'] == i['n'] + 1 and len(set(j['slots'])) == len(j['slots']), ('pulled onto a free place', j)
+            play_for(pg, '()=>window.__pullInfo().over')
+            shown(pg.locator('#result:not([hidden])').first)
             i = pg.evaluate('()=>window.__pullInfo()')
             print('ok', name, i['result'], 'kills', i['prog'], 'quest state', i['q'])
             assert i['result'] == 'win' and i['prog'] == 6, ('3 + 2 + 1 pulls = 6 kobolds', i)
@@ -109,8 +108,8 @@ try:
             for k in ('wt_ironwar', 'al_warmongers'):
                 pg.evaluate("()=>window.__pullPrep()")
                 pg.evaluate("(k)=>window.__pullStart(k)", k)
-                pg.wait_for_function("()=>!document.getElementById('battle').hidden")
-                pg.wait_for_selector('#skillbar #pull', timeout=60000)
+                play_for(pg, "()=>!document.getElementById('battle').hidden")
+                shown(pg.locator('#skillbar #pull').first)
                 i = pg.evaluate('()=>window.__pullInfo()')
                 assert i['n'] == 3 and not i['disabled'], ('elite group: 3 to start, pull lit', k, i)
                 pg.locator('#pull').click(); i = pg.evaluate('()=>window.__pullInfo()')
@@ -118,8 +117,8 @@ try:
             # owner 2026-12-09: group quest — 5 enemies to start, pull adds one while targets are still needed
             pg.evaluate("()=>window.__pullPrep()")
             pg.evaluate("()=>window.__pullStart('cl_watch1')")
-            pg.wait_for_function("()=>!document.getElementById('battle').hidden")
-            pg.wait_for_selector('#skillbar #pull', timeout=60000)
+            play_for(pg, "()=>!document.getElementById('battle').hidden")
+            shown(pg.locator('#skillbar #pull').first)
             pg.evaluate('()=>window.__pullPause(true)')
             i = pg.evaluate('()=>window.__pullInfo()')
             assert i['n'] == 5 and i['alive'] == 5 and i['disabled'], ('group: 5 to start, pull off while 5 are alive', i)

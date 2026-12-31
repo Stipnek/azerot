@@ -3,7 +3,7 @@ seven screens: portraits, bars and the boss frame do not cover each other, the c
 chosen speed is kept after a reload; the window after the fight keeps its buttons inside while the middle scrolls. Built game, synthetic save."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
@@ -27,7 +27,7 @@ q.querySelectorAll('.ui-item>summary>b,p,h3').forEach(e=>{if(e.scrollWidth>e.cli
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(); errors = []
-        pg = b.new_context(viewport={'width': 384, 'height': 740}).new_page()
+        pg = game_clock(b.new_context(viewport={'width': 384, 'height': 740}).new_page())
         pg.add_init_script('{const r=Math.random;Math.random=()=>Math.max(.06,r())}')  # no road ambush (5%) on the way to the mines
         pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
         pg.goto(URL, wait_until='load', timeout=180000)
@@ -40,16 +40,16 @@ try:
 
         def screens(name, js):
             for w, h in SCREENS:
-                pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(250); got = pg.evaluate(js)
+                pg.set_viewport_size({'width': w, 'height': h}); later(pg, 250); got = pg.evaluate(js)
                 pg.screenshot(path=str(out / f'{name}-{w}x{h}.png')); yield (w, h), got
-        fight(URL); pg.locator('#tokens .tok').first.wait_for(timeout=20000)
+        fight(URL); shown(pg.locator('#tokens .tok').first)
         assert pg.locator('[data-speed="1"]').get_attribute('aria-pressed') == 'true', 'the first fight goes in real time'
-        pg.locator('[data-speed="4"]').click(); pg.wait_for_function("()=>document.querySelectorAll('#log p').length>8", timeout=30000); pg.locator('#pause').click()
+        pg.locator('[data-speed="4"]').click(); play_for(pg, "()=>document.querySelectorAll('#log p').length>8"); pg.locator('#pause').click()
         for size, got in screens('fight', LAYOUT):
             assert got['n'] >= 7 and not got['bad'], (size, got)
         fight(URL + '&testspeed=256')
         assert pg.locator('[data-speed="4"]').get_attribute('aria-pressed') == 'true', 'the chosen speed is kept in the save'
-        pg.locator('#rnext, #back').first.wait_for(timeout=120000)
+        shown(pg.locator('#rnext, #back').first)
         for size, bad in screens('result', RESULT):
             assert not bad, (size, bad)
         assert not errors, errors

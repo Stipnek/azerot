@@ -5,7 +5,7 @@ phone and desktop. A level-12 warrior with worn Night Watch legs and a paladin c
 Owner 2026-12-09: on a phone the sheet fits the hero pane (two columns, no inner scroll), «Подробно» explains every stat."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
@@ -24,12 +24,12 @@ try:
         b = p.chromium.launch()
         for name, vp, dpr in (('phone', {'width': 412, 'height': 915}, 2), ('s23fe', {'width': 384, 'height': 832}, 1), ('desktop', {'width': 1280, 'height': 800}, 1)):
             for case, gear, party in (('buffed', True, ['me', 'g1']), ('plain', False, ['me'])):
-                c = b.new_context(viewport=vp, device_scale_factor=dpr); pg = c.new_page(); errors = []
+                c = b.new_context(viewport=vp, device_scale_factor=dpr); pg = game_clock(c.new_page()); errors = []
                 pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
                 pg.goto(URL, wait_until='load', timeout=180000)
                 pg.evaluate("(d)=>{const h=d.h;for(const k of ['me','g1'])h.hxp[k]=Battle.xpAt(12);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero(gear, party)})
                 pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-                pg.locator('#bnav [data-tab="hero"]').click(); pg.locator('#w-hero .az-stsheet').wait_for(state='visible', timeout=20000)
+                pg.locator('#bnav [data-tab="hero"]').click(); shown(pg.locator('#w-hero .az-stsheet'))
                 s = pg.evaluate(SHEET)
                 assert 'От экипировки' not in s['txt'], 'no «От экипировки» line'
                 assert s['secs'] == ['Основные', 'Атака', 'Защита', 'Сопротивления', 'Ресурс'], s['secs']
@@ -58,7 +58,7 @@ try:
                     assert l + ' —' in helptxt or l + '.' in helptxt, (l, helptxt)
                 assert 'Сила лечения' not in helptxt, 'healer-only line'
                 pg.locator('dialog[open] button', has_text='Закрыть').click()
-                pg.locator('#w-hero .az-stsheet').scroll_into_view_if_needed(); pg.wait_for_timeout(200)
+                pg.locator('#w-hero .az-stsheet').scroll_into_view_if_needed(); later(pg, 200)
                 pg.screenshot(path=str(out / ('%s-%s.png' % (name, case))))
                 pg.locator('#w-hero .az-stsheet').screenshot(path=str(out / ('%s-%s-sheet.png' % (name, case))))
                 assert not errors, errors

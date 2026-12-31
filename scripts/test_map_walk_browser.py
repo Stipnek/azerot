@@ -7,7 +7,7 @@ drags the map; «◎» brings the camera back to the hero. Synthetic save, Chrom
 import tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-from browser_test_page import serve
+from browser_test_page import game_clock, later, play_for, serve
 
 ROOT = Path(__file__).resolve().parents[1]
 KEY = 'azeroth-arms-hero-v1'
@@ -38,7 +38,7 @@ def centred(c):
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
-        pg = b.new_page(viewport={'width': 360, 'height': 740}, has_touch=True, is_mobile=True)
+        pg = game_clock(b.new_page(viewport={'width': 360, 'height': 740}, has_touch=True, is_mobile=True))
         pg.set_default_timeout(30000)
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.route('https://**/*', lambda r: r.abort())
@@ -74,11 +74,11 @@ try:
         pg.evaluate("z=>window.__walkTest.view(z)", other); back = pg.evaluate(LOOK); assert not back['go'] and not back['away'] and pg.locator('#jl .jq:visible').count() == 1, back
         # 1. A touch on the map during the walk does not skip it; the camera follows the hero.
         pg.evaluate("()=>{window.__arrived=0;window.__walkTest.travel('fargo',()=>{window.__arrived=1;});}")
-        pg.wait_for_timeout(500)
+        later(pg, 500)
         pg.locator('#mapsc').tap(position={'x': 60, 'y': 120})
         mid = pg.evaluate(CENTER)
         assert mid['walking'] and pg.evaluate('window.__arrived') == 0, ('a tap skipped the walk', mid)
-        pg.wait_for_function('window.__arrived===1', timeout=8000)
+        play_for(pg, 'window.__arrived===1')
         assert pg.locator('.wcap, #map .route, #map .dest').count() == 0, 'on arrival nothing of the walk is left, though nobody drew the map again (owner 2026-12-28)'
         assert pg.evaluate(CENTER)['at'] == 'fargo'
         # The hero stands on the place itself, not a map-percent offset away from it (owner 2026-12-12: on the zoomed map the old
@@ -88,7 +88,7 @@ try:
         # 2. Without touching, the camera keeps the hero in the middle during the walk.
         pg.locator('.mzb [data-mz="0"]').click()
         pg.evaluate("()=>{window.__arrived=0;window.__walkTest.travel('goldshire',()=>{window.__arrived=1;});}")
-        pg.wait_for_timeout(600)
+        later(pg, 600)
         mid = pg.evaluate(CENTER)
         assert mid['walking'] and centred(mid), ('camera does not follow the hero', mid)
         pg.screenshot(path=str(OUT / 'follow.png'))
@@ -97,17 +97,17 @@ try:
         far = lambda q, k: pg.evaluate("(d)=>{const p=window.__walkTest.PLACES[d.k];return Math.hypot(p.x-d.x,p.y-d.y);}", {'x': q['x'], 'y': q['y'], 'k': k})
         assert pg.locator('.wcap button').all_inner_texts() == ['Остановиться']
         seen = pg.evaluate("()=>{const m=document.getElementById('map').getBoundingClientRect(),r=document.getElementById('me').getBoundingClientRect();document.querySelector('[data-walkstop]').click();return {x:(r.left+r.width/2-m.left)/m.width*100,y:(r.top+r.height/2-m.top)/m.height*100};}")
-        stood = pg.evaluate(ME); pg.wait_for_timeout(2500); pg.screenshot(path=str(OUT / 'stopped.png'))
+        stood = pg.evaluate(ME); later(pg, 2500); pg.screenshot(path=str(OUT / 'stopped.png'))
         assert pg.evaluate(ME) == stood and stood['at'] is None and pg.evaluate('window.__arrived') == 0 and not pg.evaluate(CENTER)['walking'] and pg.locator('.wcap').count() == 0, stood
         assert abs(stood['x'] - seen['x']) < 1 and abs(stood['y'] - seen['y']) < 1, ('he jumped when he stopped', seen, stood)
         assert 'отдыхаете' not in pg.locator('#w-head [data-xpbar]').inner_text(), 'he is not in the tavern any more'
         assert far(stood, 'fargo') > 1 and far(stood, 'goldshire') > 1, stood
         pg.reload(wait_until='domcontentloaded'); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click(); again = pg.evaluate(ME)
         assert abs(again['x'] - stood['x']) < .01 and abs(again['y'] - stood['y']) < .01 and again['at'] is None, (again, stood)
-        pg.evaluate("()=>{window.__arrived=0;window.__walkTest.travel('fargo',()=>{window.__arrived=1;});}"); pg.wait_for_function('window.__arrived===1', timeout=8000)
+        pg.evaluate("()=>{window.__arrived=0;window.__walkTest.travel('fargo',()=>{window.__arrived=1;});}"); play_for(pg, 'window.__arrived===1')
         assert pg.evaluate(CENTER)['at'] == 'fargo'
         # An escort left on the road is lost: its words are shown, the quest can be begun again.
-        pg.evaluate("()=>{const w=window.__walkTest;w.S.escort={k:w.escort,npc:'x'};w.travel('goldshire',()=>{});}"); pg.wait_for_timeout(300); pg.locator('[data-walkstop]').click()
+        pg.evaluate("()=>{const w=window.__walkTest;w.S.escort={k:w.escort,npc:'x'};w.travel('goldshire',()=>{});}"); later(pg, 300); pg.locator('[data-walkstop]').click()
         assert pg.evaluate('window.__walkTest.S.escort') is None and pg.locator('.az-gather-note.err').inner_text() == pg.evaluate('window.__walkTest.lost')
         # 4. «◎» centres the camera on the hero after the player looked elsewhere.
         pg.evaluate("()=>{const s=document.getElementById('mapsc');s.scrollLeft=0;s.scrollTop=0;}")

@@ -3,7 +3,7 @@ The party eats and drinks from the hero's slots at the rest only (owner 2026-12-
 And two unique rings of Classic are never worn together (020). Frames: test-results/dungeon-meals."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview, serve
+from browser_test_page import game_clock, later, light_preview, play_for, serve, shown
 
 srv = serve(light_preview('combined.html')); URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'; OUT = Path('test-results/dungeon-meals'); OUT.mkdir(parents=True, exist_ok=True)
@@ -17,27 +17,28 @@ def hero(**more):
                  'slots': [POTION, MILK, 0, 0, 0, 0], 'starterMeals': 1, 'gear': {'finger1': RING, 'finger2': RING}, 'money': 500, 'q': {}, 'zone': 'westfall', 'at': 'deadm', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}, **more)
 
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2).new_page(); errors = []
+    b = p.chromium.launch(); pg = game_clock(b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2).new_page()); errors = []
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000); pg.set_default_timeout(15000)
-    saved = lambda: pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0]", KEY); shot = lambda n: (pg.wait_for_timeout(400), pg.screenshot(path=str(OUT / (n + '.png'))))
+    saved = lambda: pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0]", KEY); shot = lambda n: (later(pg, 400), pg.screenshot(path=str(OUT / (n + '.png'))))
     pg.evaluate(SEED, {'h': hero(), 'k': KEY}); pg.reload(wait_until='load'); pg.evaluate(OBS); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
     # two unique rings of an old save: one is taken off and stays in the bag; the other finger does not take it
     pg.locator('#bnav [data-tab="hero"]').click(); pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click(); pg.locator('.az-cb-slot:visible[aria-label*="Щедро"]').click(); tip = pg.locator('.az-cf-tip:visible')
     assert 'Уникальный' in tip.inner_text() and 'второе носить нельзя' in tip.inner_text() and tip.get_by_role('button', name='Надеть', exact=True).is_disabled(), tip.inner_text(); shot('ring')
-    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby'); assert lobby.locator('[data-con-slot]').count() == 6; pg.wait_for_timeout(500); at = [x.bounding_box() for x in lobby.locator('[data-con-slot]').all()]; assert len({round(x['y']) for x in at}) == 1 and all(x['height'] >= 43.5 for x in at), at; shot('lobby'); lobby.locator('[data-dm-start]').click()
-    res = pg.locator('#result:not([hidden])'); res.wait_for(timeout=60000); assert res.locator('#rnext').inner_text() == 'Дальше'
+    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby'); assert lobby.locator('[data-con-slot]').count() == 6; later(pg, 500); at = [x.bounding_box() for x in lobby.locator('[data-con-slot]').all()]; assert len({round(x['y']) for x in at}) == 1 and all(x['height'] >= 43.5 for x in at), at; shot('lobby'); lobby.locator('[data-dm-start]').click()
+    res = pg.locator('#result:not([hidden])'); shown(res); assert res.locator('#rnext').inner_text() == 'Дальше'
     # nobody drinks before the rest; at the rest only those with mana, nobody eats: only water is in the slots
-    full = lambda: pg.wait_for_function('()=>document.querySelector("#rrest").textContent==="Отдохнуть"', timeout=60000)
-    pg.wait_for_timeout(1500); assert not pg.locator('#runvitals .vit-buff').count() and saved()['items'][str(MILK)] == 20; assert saved()['gear'] == {'finger1': RING}, saved()['gear']; shot('between')
-    pg.locator('#rrest').click(); pg.locator('#runvitals .vit-buff').first.wait_for(); shot('rest'); full(); milk = saved()['items'][str(MILK)]; assert milk < 20 and saved()['items'][str(BREAD)] == 20, saved()['items']
+    full = lambda: play_for(pg, '()=>document.querySelector("#rrest").textContent==="Отдохнуть"')
+    has = lambda item: saved()['items'][str(item)]  # an enemy may drop milk too: compared with what there was before
+    milk, bread = has(MILK), has(BREAD); later(pg, 1500); assert not pg.locator('#runvitals .vit-buff').count() and (has(MILK), has(BREAD)) == (milk, bread) and milk >= 20 and bread >= 20, saved()['items']; assert saved()['gear'] == {'finger1': RING}, saved()['gear']; shot('between')
+    pg.locator('#rrest').click(); shown(pg.locator('#runvitals .vit-buff').first); shot('rest'); full(); assert has(MILK) < milk and has(BREAD) == bread, saved()['items']
     # bread and a scroll go into free slots on the spot; the next rest uses the bread
-    def put(slot, item): res.locator('[data-con-slot="%d"]' % slot).click(); bag = pg.locator('#az-con-bag'); bag.locator('[data-con-item="%d"]' % item).click(); bag.locator('[data-con-put]').click(); pg.wait_for_timeout(300)
-    put(2, BREAD); put(3, STAMINA); assert saved()['items'][str(BREAD)] == 20; res.locator('#rnext').click(); pg.wait_for_function('()=>__starts.length===2'); c = pg.evaluate('()=>__starts[1]'); assert max(x['mana'] for x in c) > .9, c
-    res.locator('#rnext').wait_for(timeout=60000); assert [b['who'] for b in saved()['buffs']] == ['warrior'], saved()['buffs']; pg.locator('#rrest').click(); full(); assert saved()['items'][str(BREAD)] < 20; shot('bread')
+    def put(slot, item): res.locator('[data-con-slot="%d"]' % slot).click(); bag = pg.locator('#az-con-bag'); bag.locator('[data-con-item="%d"]' % item).click(); bag.locator('[data-con-put]').click(); later(pg, 300)
+    put(2, BREAD); put(3, STAMINA); assert has(BREAD) == bread; res.locator('#rnext').click(); play_for(pg, '()=>__starts.length===2'); c = pg.evaluate('()=>__starts[1]'); assert max(x['mana'] for x in c) > .9, c
+    shown(res.locator('#rnext')); bread = has(BREAD); assert [b['who'] for b in saved()['buffs']] == ['warrior'], saved()['buffs']; pg.locator('#rrest').click(); full(); assert has(BREAD) < bread; shot('bread')
     # «Авто»: rests and goes on by itself; a touch stops it
-    pg.locator('#rauto').click(); pg.wait_for_function('()=>__starts.length>=4', timeout=90000); assert min(x['mana'] for x in pg.evaluate('()=>__starts[3]')) > .7, pg.evaluate('()=>__starts[3]')
-    pg.locator('#rauto').wait_for(timeout=60000); pg.locator('#rnextname').click(); assert pg.locator('#rauto').inner_text() == 'Авто'; n = pg.evaluate('()=>__starts.length'); pg.wait_for_timeout(4000); assert pg.evaluate('()=>__starts.length') == n, 'it stands'
-    res.wait_for(timeout=60000); assert not errors, errors
+    pg.locator('#rauto').click(); play_for(pg, '()=>__starts.length>=4'); assert min(x['mana'] for x in pg.evaluate('()=>__starts[3]')) > .7, pg.evaluate('()=>__starts[3]')
+    shown(pg.locator('#rauto')); pg.locator('#rnextname').click(); assert pg.locator('#rauto').inner_text() == 'Авто'; n = pg.evaluate('()=>__starts.length'); later(pg, 4000); assert pg.evaluate('()=>__starts.length') == n, 'it stands'
+    shown(res); assert not errors, errors
     b.close()
 srv.shutdown()
 print('Dungeon meals passed: one row of slots, water and bread at the rest, «Авто», the scroll on the tank, «Дальше», one unique ring.')

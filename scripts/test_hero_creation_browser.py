@@ -3,7 +3,7 @@ Checks in five phone sizes, portrait and landscape: every button of the three st
 another one, no word is cut; the Horde is grey and only says that it is in development; the gender and the look are kept in the save and stand
 on the hero screen; a hero made before the choice keeps the gallery of the class. Not covered: Safari, physical devices."""
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview, serve, settle, until
+from browser_test_page import game_clock, later, light_preview, play_for, serve, settle, shown, until
 
 KEY = 'azeroth-arms-hero-v1'
 SIZES = [(320, 568), (384, 740), (430, 932), (740, 360), (568, 320)]
@@ -28,21 +28,21 @@ try:
         b = p.chromium.launch()
         for w, h in SIZES:
             c = b.new_context(viewport={'width': w, 'height': h}, is_mobile=True, has_touch=True)
-            pg = c.new_page(); errors = []
+            pg = game_clock(c.new_page()); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
 
             def look(where):
-                pg.wait_for_timeout(250)
+                later(pg, 250)
                 assert not (bad := pg.evaluate(LOOK)), (w, h, where, bad)
-            pg.goto(URL, wait_until='domcontentloaded'); pg.wait_for_function('!!window.Battle', timeout=120000)
-            pg.evaluate("()=>{document.getElementById('settings-open').hidden=false}"); pg.locator('#create').wait_for(); look('race')
+            pg.goto(URL, wait_until='domcontentloaded'); play_for(pg, '!!window.Battle')
+            pg.evaluate("()=>{document.getElementById('settings-open').hidden=false}"); shown(pg.locator('#create')); look('race')
             # the Horde: a grey card, a tap only opens the message
             horde = pg.locator('[data-faction=horde]'); assert horde.get_attribute('aria-disabled') == 'true'
-            horde.tap(force=True); box = pg.locator('#cr-horde'); box.wait_for()
+            horde.tap(force=True); box = pg.locator('#cr-horde'); shown(box)
             assert 'Орда пока недоступна' in box.inner_text(); box.locator('button').tap(); assert not settle(pg).locator('#cr-horde').is_visible()
             # the window about a people: the page under it does not scroll until it is closed
             still = lambda: pg.evaluate("()=>document.body.classList.contains('skillinfo-open')&&getComputedStyle(document.body).overflowY==='hidden'")
-            pg.locator('#cr-page [data-skillinfo-kind=race]').tap(); pg.locator('#skillinfo-dialog').wait_for(); assert still(); pg.locator('[data-skillinfo-close]').tap(); until(pg, lambda: not still(), 'the page scrolls again')
+            pg.locator('#cr-page [data-skillinfo-kind=race]').tap(); shown(pg.locator('#skillinfo-dialog')); assert still(); pg.locator('[data-skillinfo-close]').tap(); until(pg, lambda: not still(), 'the page scrolls again')
             pg.locator('#cr-go').tap(); look('class')
             assert not pg.locator('#cr-factions').is_visible()
             pg.locator('[data-crcls=mage]').tap(); pg.locator('#cr-go').tap(); look('look and name')
@@ -54,15 +54,15 @@ try:
             pg.locator('.az-look-btn.prev').tap(); pg.locator('.az-look-btn.prev').tap()
             assert '5 / 5' in pg.locator('.az-look-n').text_content() and pg.locator('#cr-stage .az-look img').get_attribute('src') != first
             figure = pg.locator('#cr-stage .az-look img').get_attribute('src')
-            pg.locator('#cr-name').fill('Новичок'); pg.locator('#cr-go').tap(); pg.locator('#select').wait_for()
+            pg.locator('#cr-name').fill('Новичок'); pg.locator('#cr-go').tap(); shown(pg.locator('#select'))
             made = hero(pg); assert (made['cls'], made['gender'], made['look']) == ('mage', 'female', 'female-5'), made
             look('heroes'); assert pg.locator('#sel-stage .az-look img').get_attribute('src') == figure and pg.locator('#sel-stage .charsel-slide').count() == 0
-            pg.reload(wait_until='domcontentloaded'); pg.wait_for_function('!!window.Battle', timeout=120000); pg.locator('#select').wait_for()
+            pg.reload(wait_until='domcontentloaded'); play_for(pg, '!!window.Battle'); shown(pg.locator('#select'))
             assert (hero(pg)['gender'], hero(pg)['look']) == ('female', 'female-5')
-            pg.wait_for_function('(s)=>document.querySelector("#sel-stage .az-look img")?.getAttribute("src")===s', arg=figure)
+            play_for(pg, '(s)=>document.querySelector("#sel-stage .az-look img")?.getAttribute("src")===s', figure)
             if w == 384:  # a hero of an old save has no look: the gallery stays
                 pg.evaluate('(k)=>{const s=JSON.parse(localStorage.getItem(k));delete s.chars[0].gender;s.chars[0].look={};localStorage.setItem(k,JSON.stringify(s))}', KEY)
-                pg.reload(wait_until='domcontentloaded'); pg.locator('#sel-stage .charsel-slide[data-cinema-active=true]').wait_for(timeout=60000)
+                pg.reload(wait_until='domcontentloaded'); shown(pg.locator('#sel-stage .charsel-slide[data-cinema-active=true]'))
                 assert pg.locator('#sel-stage .az-look').count() == 0
             assert not errors, errors
             print(w, h, 'ok', flush=True); c.close()

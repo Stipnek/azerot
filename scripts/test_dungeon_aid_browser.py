@@ -4,7 +4,7 @@ short (enemies at 1 health) and the losses are set by hand, only the screens are
 import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
@@ -31,24 +31,24 @@ try:
                 if what == 'log': assert body.evaluate("e=>{e.firstChild.innerHTML+=e.firstChild.innerHTML.repeat(9);e.scrollTop=1e6;return e.scrollTop}") > 100
                 else: pg.locator('#fightsheet [data-bdtab="taken"]').click(); assert pg.locator('#fightsheet [data-bdtab="taken"]').get_attribute('aria-pressed') == 'true'; pg.locator('#fightsheet [data-bdtab="dmg"]').click(); pg.locator('#fightsheet .mrow').first.click()
                 assert pg.evaluate(BOX) == before, 'the results under it do not move'; x = pg.locator('#fightsheetclose').bounding_box(); assert x['x'] >= 0 and x['y'] >= 0 and x['x'] + x['width'] <= 412, x
-                pg.wait_for_timeout(200); pg.screenshot(path=str(out / ('between-%s.png' % what)))
+                later(pg, 200); pg.screenshot(path=str(out / ('between-%s.png' % what)))
                 if close == 'outside': pg.mouse.click(206, 12)
                 elif close == 'cross': pg.locator('#fightsheetclose').click()
                 else: pg.keyboard.press('Escape')
                 sheet.wait_for(state='hidden', timeout=2000); assert pg.locator('#rnext').is_visible(), close
         def room(party, lost, shot, before=None, **o):
-            pg = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2).new_page()
+            pg = game_clock(b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2).new_page())
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL, wait_until='load', timeout=180000)
             pg.evaluate("(d)=>{const h=d.h;h.party.forEach(k=>{h.hxp[k]=Battle.xpAt(24)});localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true}))}", {'k': KEY, 'h': hero(party, **o)})
-            pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').wait_for(timeout=20000)
+            pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); shown(pg.locator('#bnav [data-tab="map"]'))
             if before: before(pg)
             pg.locator('#bnav [data-tab="map"]').click(); pg.evaluate(SHORT, lost)
-            pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby[open]'); lobby.wait_for()
+            pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby[open]'); shown(lobby)
             meta = ' '.join(lobby.locator('.az-dm-meta').text_content().split()); pg.screenshot(path=str(out / (shot + '-lobby.png')))
             lobby.locator('nav button', has_text='Правила').click(); assert 'Здоровье и мана — сколько осталось' in lobby.inner_text() and 'Павшие: 50%' in lobby.inner_text() and 'сколько угодно' in lobby.inner_text(); pg.screenshot(path=str(out / (shot + '-rules.png')))
             pg.evaluate('()=>{Math.random=()=>0.99}'); lobby.locator('[data-dm-start]').click()
-            pg.locator('#rnext').wait_for(timeout=120000); pg.locator('#rnext').scroll_into_view_if_needed(); pg.wait_for_timeout(300); pg.screenshot(path=str(out / (shot + '-between.png')))
+            shown(pg.locator('#rnext')); pg.locator('#rnext').scroll_into_view_if_needed(); later(pg, 300); pg.screenshot(path=str(out / (shot + '-between.png')))
             aid = pg.evaluate('()=>window.__aid'); assert 'лечит' not in pg.locator('#result').inner_text()  # who helped is not told: only the numbers
             if shot == 'priest': details(pg)
             print('ok', shot, '|', meta, '|', aid); return pg, meta, aid
@@ -56,14 +56,14 @@ try:
         assert '∞ воды' in meta and '∞ еды' in meta and 'Кормит маг' in meta, meta
         assert aid == [['raise', 'Воскрешение', 1, 2], ['raise', 'Воскрешение', 1, 3]], aid
         assert pg.locator('#rrest').inner_text() == 'Отдохнуть'
-        pg.locator('#rnext').click(); pg.wait_for_function('()=>window.__starts.length===2', timeout=30000)
+        pg.locator('#rnext').click(); play_for(pg, '()=>window.__starts.length===2')
         assert all(x > 0 for x in pg.evaluate('()=>window.__starts[1]')), 'everybody fights the next room'
         pg, meta, aid = room(['paladin'], [0], 'paladin')
         assert '0 воды' in meta and [a[:2] for a in aid] == [['raise', 'Искупление']], (meta, aid)
         pg, meta, aid = room(['rogue'], [1], 'nobody', items={'4541': 9}, meals=[4541, 0], vitals={'at': 9e12, 'who': {'me': {'hp': 0.1, 'mana': 1}}})
         assert aid[-1] == ['return', '', -1, 1] and re.search(r'[5-9] еды', meta), (aid, meta)  # on the map the wounded hero has eaten already
-        eaten = "()=>JSON.parse(localStorage.getItem('%s')).chars[0].items['4541']" % KEY; assert not pg.locator('#runvitals .vit-buff').count(), 'nobody eats before the rest'; had = pg.evaluate(eaten); pg.wait_for_timeout(1500); assert pg.evaluate(eaten) == had
-        pg.locator('#rrest').click(); pg.wait_for_function('()=>document.querySelector("#rrest").textContent==="Отдохнуть"', timeout=30000); assert pg.evaluate(eaten) < had, 'the wounded eat at the rest'
+        eaten = "()=>JSON.parse(localStorage.getItem('%s')).chars[0].items['4541']" % KEY; assert not pg.locator('#runvitals .vit-buff').count(), 'nobody eats before the rest'; had = pg.evaluate(eaten); later(pg, 1500); assert pg.evaluate(eaten) == had
+        pg.locator('#rrest').click(); play_for(pg, '()=>document.querySelector("#rrest").textContent==="Отдохнуть"'); assert pg.evaluate(eaten) < had, 'the wounded eat at the rest'
         # no mage: bread and water from the merchant go into the slots and are eaten between the rooms
         SAVED = "()=>{const h=JSON.parse(localStorage.getItem('%s')).chars[0];return [h.items,h.money]}" % KEY
         def shop(pg):

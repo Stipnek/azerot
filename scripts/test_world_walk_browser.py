@@ -3,7 +3,7 @@ on foot — along the road to the crossing, over the border at the same spot, on
 on the continent map. «Остановиться» leaves the hero on the road, «Повернуть назад» between the zones brings him back (owner 2026-12-27); an ambush stops it and the trip goes on after the fight."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve, settle
+from browser_test_page import game_clock, later, play_until, serve, settle, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256&ambush=1' % srv.server_port
@@ -22,7 +22,7 @@ def enter(pg, h, rnd=0.9, **s):
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click()
     pg.evaluate("(r)=>{Math.random=()=>r}", rnd)
 def choose(pg, zone):
-    pg.locator('[data-wm]').first.click(); pg.wait_for_timeout(200); pg.evaluate("(z)=>{document.querySelector('[data-wmz=\"'+z+'\"]').click();document.querySelector('[data-zgo]')?.click();}", zone)
+    pg.locator('[data-wm]').first.click(); later(pg, 200); pg.evaluate("(z)=>{document.querySelector('[data-wmz=\"'+z+'\"]').click();document.querySelector('[data-zgo]')?.click();}", zone)
 def follow(pg, limit, shot=None):
     """Sample the hero until the trip ends: the maps he crossed, in order, and his steps on each of them."""
     seen = []
@@ -32,30 +32,30 @@ def follow(pg, limit, shot=None):
         if s and s['walk']:
             if not seen or seen[-1][0] != s['on']:
                 seen.append((s['on'], []))
-                if shot: pg.wait_for_timeout(900); pg.screenshot(path=str(out / ('%s-%d-%s.png' % (shot, len(seen), s['on']))))
+                if shot: later(pg, 900); pg.screenshot(path=str(out / ('%s-%d-%s.png' % (shot, len(seen), s['on']))))
             seen[-1][1].append((s['x'], s['y']))
-        pg.wait_for_timeout(100)
+        later(pg, 100)
     raise AssertionError('the trip did not end: ' + str([z for z, _ in seen]))
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(); errors = []
         def page():
-            pg = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2).new_page()
+            pg = game_clock(b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2).new_page())
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); return pg
         pg = page(); enter(pg, hero('elwynn', 'goldshire'))
         # the world map: the Classic picture, the hero stands on it in Elwynn
-        pg.locator('[data-wm]').first.click(); pg.wait_for_timeout(400); pg.screenshot(path=str(out / 'world.png'))
+        pg.locator('[data-wm]').first.click(); later(pg, 400); pg.screenshot(path=str(out / 'world.png'))
         assert 'webp' in pg.evaluate("()=>getComputedStyle(document.querySelector('.wm-land')).backgroundImage")
         x, y = pg.evaluate("()=>{const e=document.querySelector('#wm-me');return [parseFloat(e.style.left),parseFloat(e.style.top)]}")
         assert 34 < x < 39 and 70 < y < 74, ('hero on the world map', x, y)
         pg.locator('#wmclose').click()
         # a zone is only opened, as in Classic: the hero stands where he stood; the quests he has not reached are listed as closed, with what they wait for (owner 2026-12-28)
         ZONE = "()=>[document.querySelector('#map').dataset.zone,!!document.querySelector('#me'),document.querySelectorAll('#jl .jq.lock').length]"
-        look = lambda z: (pg.locator('[data-wm]').first.click(), pg.wait_for_timeout(200), pg.evaluate("(z)=>document.querySelector('[data-wmz=\"'+z+'\"]').click()", z), pg.wait_for_timeout(200))
+        look = lambda z: (pg.locator('[data-wm]').first.click(), later(pg, 200), pg.evaluate("(z)=>document.querySelector('[data-wmz=\"'+z+'\"]').click()", z), later(pg, 200))
         look('badlands'); seen = pg.evaluate(ZONE); assert seen[0] == 'badlands' and not seen[1] and seen[2] > 5 and pg.evaluate(SAVED) == ['elwynn', 'goldshire'], seen
         pg.locator('#jhandle').click(); row = pg.locator('#jl .jq.lock').first; wait = row.locator('small').inner_text(); assert 'уровня' in wait or 'осле' in wait, wait
         row.click(); card = pg.locator('#jd').inner_text(); assert 'пока закрыт' in card and wait in card and 'Награда' in card and pg.locator('#q-take').count() == 0, card; pg.screenshot(path=str(out / 'look.png'))
-        pg.keyboard.press('Escape'); pg.locator('#qsheet').wait_for(state='hidden'); pg.locator('#jhandle').click(); pg.locator('[data-zhome]').click(); assert pg.evaluate(ZONE) == ['elwynn', True, 0], pg.evaluate(ZONE)
+        pg.keyboard.press('Escape'); play_until(pg, pg.locator('#qsheet').is_hidden); pg.locator('#jhandle').click(); pg.locator('[data-zhome]').click(); assert pg.evaluate(ZONE) == ['elwynn', True, 0], pg.evaluate(ZONE)
         look('westfall'); pg.locator('.mzb [data-mz="0"]').click(); assert pg.evaluate(ZONE)[:2] == ['elwynn', True], pg.evaluate(ZONE)
         # next zone: Goldshire - the bridge - Sentinel Hill, no jump at the border
         choose(pg, 'westfall'); seen = follow(pg, 40, 'near')
@@ -71,14 +71,14 @@ try:
         assert [z for z, _ in seen] == ['elwynn', 'world', 'dunmorogh', 'lochmodan', 'world', 'wetlands_route'], [z for z, _ in seen]
         assert pg.evaluate(SAVED) == ['wetlands_route', 'wt_inn'] and settle(pg).locator('#wmsheet').is_hidden(), pg.evaluate(SAVED)
         # stop: the whole trip is off on the zone map; between the zones he turns back to where he left his zone; then a new trip goes on
-        pg = page(); enter(pg, hero('alterac', 'al_gallows')); choose(pg, 'elwynn'); pg.wait_for_timeout(500); pg.locator('#mapv [data-walkstop]').click(); pg.wait_for_timeout(1500)
+        pg = page(); enter(pg, hero('alterac', 'al_gallows')); choose(pg, 'elwynn'); later(pg, 500); pg.locator('#mapv [data-walkstop]').click(); later(pg, 1500)
         assert pg.evaluate(SAVED) == ['alterac', None] and not pg.evaluate(STATE)['walk'], pg.evaluate(SAVED)
-        pg = page(); enter(pg, hero('lochmodan', 'lm_gate')); choose(pg, 'wetlands_route'); turn = pg.locator('#wm-cap [data-walkstop]'); turn.wait_for(timeout=30000); assert turn.inner_text() == 'Повернуть назад'; pg.wait_for_timeout(400); pg.screenshot(path=str(out / 'turn.png')); turn.click()
-        assert 'Идём назад' in pg.locator('#wm-cap').inner_text() and turn.count() == 0; pg.locator('#wmsheet').wait_for(state='hidden', timeout=20000); pg.wait_for_timeout(500); back = pg.evaluate(SAVED)
+        pg = page(); enter(pg, hero('lochmodan', 'lm_gate')); choose(pg, 'wetlands_route'); turn = pg.locator('#wm-cap [data-walkstop]'); shown(turn); assert turn.inner_text() == 'Повернуть назад'; later(pg, 400); pg.screenshot(path=str(out / 'turn.png')); turn.click()
+        assert 'Идём назад' in pg.locator('#wm-cap').inner_text() and turn.count() == 0; play_until(pg, pg.locator('#wmsheet').is_hidden); later(pg, 500); back = pg.evaluate(SAVED)
         assert back[0] == 'lochmodan' and back[1] and not pg.evaluate(STATE)['walk'], back
         choose(pg, 'wetlands_route'); follow(pg, 40); assert pg.evaluate(SAVED) == ['wetlands_route', 'wt_inn'], pg.evaluate(SAVED)
         # ambush: the trip stops for the fight, then goes on to the chosen zone
-        pg = page(); enter(pg, hero('elwynn', 'westbrook'), ambTest=True); choose(pg, 'westfall'); pg.locator('#battle:not([hidden])').wait_for(timeout=20000)
+        pg = page(); enter(pg, hero('elwynn', 'westbrook'), ambTest=True); choose(pg, 'westfall'); shown(pg.locator('#battle:not([hidden])'))
         assert pg.evaluate(SAVED)[0] == 'elwynn', 'the ambush is met on the way, before the border'
         assert not errors, errors
         b.close()

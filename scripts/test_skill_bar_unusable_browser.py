@@ -4,7 +4,7 @@ darkened (colour ×0.4); a skill short of mana, rage or energy turns blue (×0.5
 isolated synthetic save. Presentation only."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
@@ -18,16 +18,16 @@ CELL = """(sk)=>{const c=document.querySelector('#skillbar .ab[data-sk="'+sk+'"]
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
-        pg = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2).new_page(); errors = []
+        pg = game_clock(b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2).new_page()); errors = []
         pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
         pg.goto(URL, wait_until='load', timeout=180000)
         pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
         pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-        pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
+        pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); shown(pg.locator('#poly-go'))
         pg.locator('#poly-go').click(); pg.locator('[data-speed="4"]').click()
         # after the warrior's first turn (Charge) the Charge cell is darkened for the rest of the fight
-        pg.wait_for_function("()=>{const c=document.querySelector('#skillbar .ab[data-sk=\"charge\"]');if(!c||!c.classList.contains('unusable'))return false;document.getElementById('pause').click();return true}", timeout=60000)
-        pg.wait_for_timeout(400)  # paused in the same moment: a fight against one enemy may end before a click from outside
+        play_for(pg, "()=>{const c=document.querySelector('#skillbar .ab[data-sk=\"charge\"]');if(!c||!c.classList.contains('unusable'))return false;document.getElementById('pause').click();return true}")
+        later(pg, 400)  # paused in the same moment: a fight against one enemy may end before a click from outside
         c = pg.evaluate(CELL, 'charge')
         assert c and 'unusable' in c['cls'] and c['tint'] == 'rgb(102, 102, 102)' and c['blend'] == 'multiply', c
         assert 'только в начале боя' in c['title'] and c['op'] == '1', c

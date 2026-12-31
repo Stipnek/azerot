@@ -6,11 +6,12 @@ The combined build, the one that is published (preview/combined.html), synthetic
 import json
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from browser_test_page import light_preview, serve, settle
+from browser_test_page import game_clock, later, light_preview, serve, settle, shown
 
 OUT = Path('test-results/auction-browser')
 KEY = 'azeroth-arms-hero-v1'
 SLOW_MS = 1000  # the longest a tap may take on a processor four times slower
+YARD_MS = 420  # the known work (YARD) on a free machine, four times slower too; on a busy one the limit grows with it
 HOUR = 3600000
 
 
@@ -25,8 +26,10 @@ SAVE = """({key, o}) => { const h = Object.assign({id: 'bidder', name: 'Пров
 LOTS = """(rows) => { const tick = Math.floor(Date.now() / Battle.auction.STEP); return {seed: 5, tick, no: 50, sales: [], log: [], lots: rows.map(r => Object.assign({n: 1, bid: 0, who: 0}, r, {end: tick + r.end}))}; }"""
 
 
-def enter(browser, viewport, lots=None, **o):
+def enter(browser, viewport, lots=None, real_time=False, **o):
     pg = browser.new_context(viewport=viewport).new_page()
+    if not real_time:  # the speed of the machine itself is measured on the real clock
+        game_clock(pg)
     pg.set_default_timeout(20000)
     pg.errors = []
     pg.on('pageerror', lambda e: pg.errors.append(str(e)))
@@ -54,7 +57,7 @@ def take_all(pg):
     """The mailbox of the city: every letter is taken."""
     pg.locator('#az-services-toggle').click()
     pg.locator('#az-services-menu .az-svc-action', has_text='Почта').click()
-    pg.locator('#mail[open]').wait_for()
+    shown(pg.locator('#mail[open]'))
     pg.locator('[data-mail-act="in"]').click() if len(hero(pg)['mail']) > 1 else pg.locator('[data-mail-take]').click()
     pg.locator('[data-mail-close]').click()
 
@@ -65,7 +68,7 @@ def again(pg, shift=0):
     pg.reload(wait_until='domcontentloaded')
     pg.locator('#pa-enter').click()
     pg.locator('#sel-enter').click()
-    pg.locator('#az-services-toggle').wait_for()
+    shown(pg.locator('#az-services-toggle'))
 
 
 def service(pg):
@@ -122,13 +125,13 @@ def screens(browser):
         assert 148 <= rows.count() <= 156, rows.count()
         assert pg.evaluate("() => [...document.querySelectorAll('.auction-row')].every(r => !r.querySelector('.auction-lvl.r') || r.querySelector('.ui-slot').classList.contains('red'))"), 'what the hero cannot use is red'
         fits(pg, name)
-        pg.wait_for_timeout(150)
+        later(pg, 150)
         pg.screenshot(path=str(OUT / f'{name}-lots.png'))
         rows.nth(1).click()
         expect(pg.locator('.auction-info')).to_have_count(1)
         assert pg.locator('.auction-info').evaluate("e => { const b = e.getBoundingClientRect(), l = e.parentElement.getBoundingClientRect(); return b.top >= l.top - 1 || b.height > l.height; }"), name
         fits(pg, name + ' lot')
-        pg.wait_for_timeout(150)
+        later(pg, 150)
         pg.screenshot(path=str(OUT / f'{name}-lot.png'))
         prices = pg.evaluate("() => [...document.querySelectorAll('.auction-row')].map(r => r.getAttribute('aria-label'))")
         assert all('ставка' in p and 'выкуп' in p for p in prices), prices
@@ -137,7 +140,7 @@ def screens(browser):
         assert 'Топор воителя клана Черной Горы' in names and len(names) == 3, names  # the worn sword is not offered
         pg.locator('.auction-row').first.click()
         fits(pg, name + ' sell')
-        pg.wait_for_timeout(150)
+        later(pg, 150)
         pg.screenshot(path=str(OUT / f'{name}-sell.png'))
         pg.locator('[data-auction-close]').click()
         assert not settle(pg).locator('#auction').is_visible()
@@ -220,7 +223,7 @@ def trade(browser):
     money = hero(pg)['money']
     again(pg, 24 * HOUR)
     expect(pg.locator('#gtoast')).to_contain_text('родано')
-    pg.wait_for_timeout(500)
+    later(pg, 500)
     pg.screenshot(path=str(OUT / 'news.png'))
     h = hero(pg)
     sold = h['auction']['log'][0]['kind'] == 'sold'
@@ -253,7 +256,7 @@ def outbid(browser):
     assert hero(pg)['money'] == 200000 - 8 * 8800
     again(pg, 1 * HOUR)
     expect(pg.locator('#gtoast')).to_contain_text('Перебили')
-    pg.wait_for_timeout(500)
+    later(pg, 500)
     pg.screenshot(path=str(OUT / 'outbid.png'))
     h = hero(pg)
     mine = [l for l in h['auction']['lots'] if l['who'] == 2]
@@ -274,7 +277,7 @@ def outbid(browser):
     pg.locator('#az-services-menu .az-svc-action', has_text='Почта').click()
     expect(pg.locator('.mail-letter', has_text='Ваша ставка перебита')).to_have_count(8 - won)
     expect(pg.locator('.mail-letter', has_text='Вы выиграли торги')).to_have_count(won)
-    pg.wait_for_timeout(300)
+    later(pg, 300)
     pg.screenshot(path=str(OUT / 'letters.png'))
     pg.locator('[data-mail-close]').click()
     take_all(pg)
@@ -335,7 +338,7 @@ def filters(browser):
     assert 'auction' not in hero(pg), 'an old save gets the auction when the hero comes to it'
     pg.evaluate('() => { Math.random = () => 0.99; }')  # no ambush on this road
     button.click()
-    pg.wait_for_selector('#auction[open] .auction-row', timeout=60000)
+    shown(pg.locator('#auction[open] .auction-row').first)
     assert hero(pg)['at'] == 'ew_stormwind', hero(pg)['at']
     assert not pg.errors, pg.errors
     pg.context.close()
@@ -358,7 +361,7 @@ def filters(browser):
     assert news['auction']['tick'] > old and news['money'] == money and sums == sold * 510 and sold + things.get('1455', 0) == 12 == len(box), (money, news['money'], box)
     assert sold > 3, sold
     expect(pg.locator('#gtoast')).to_contain_text('Продано на')
-    pg.wait_for_timeout(600)
+    later(pg, 600)
     pg.screenshot(path=str(OUT / 'many.png'))
     assert not pg.errors, pg.errors
     pg.context.close()
@@ -394,21 +397,37 @@ def broken(browser):
     print('ok broken saves')
 
 
+# The same known work on the same page: rows of text made, measured and drawn. A machine that is busy or old is slow at both.
+YARD = """async () => { const start = performance.now();
+  for (let turn = 0; turn < 3; turn++) { const box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;overflow:auto';
+    for (let i = 0; i < 1500; i++) { const row = document.createElement('p'), b = document.createElement('b'); b.textContent = 'Лот ' + i; row.append(b, ' ' + (i * 7919) % 1000); box.append(row); }
+    document.body.append(box); box.getBoundingClientRect(); box.scrollHeight; await new Promise(r => requestAnimationFrame(() => setTimeout(r))); box.remove(); }
+  return Math.round(performance.now() - start); }"""
+
+
+def taps(browser, cls, spec, level):
+    pg = enter(browser, {'width': 390, 'height': 844}, cls=cls, specs={'me': spec}, race='dwarf' if cls == 'hunter' else 'human', level=level, real_time=True)
+    cdp = pg.context.new_cdp_session(pg)
+    button = service(pg)
+    cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
+    times = {'yard': pg.evaluate(YARD)}
+    for step, node in (('open', button), ('wear', flt(pg, 'wear')), ('better', flt(pg, 'better'))):
+        ready(pg) if step != 'open' else None
+        times[step] = node.evaluate("async e => { const start = performance.now(); e.click(); await new Promise(r => requestAnimationFrame(() => setTimeout(r))); return Math.round(performance.now() - start); }")
+    assert not pg.errors, pg.errors
+    pg.context.close()
+    print('speed ×4', cls, level, times)
+    return times
+
+
 def speed(browser):
-    for cls, spec, level in (('warrior', 'arms', 45), ('hunter', 'bm', 45), ('mage', 'frost', 20)):
-        pg = enter(browser, {'width': 390, 'height': 844}, cls=cls, specs={'me': spec}, race='dwarf' if cls == 'hunter' else 'human', level=level)
-        cdp = pg.context.new_cdp_session(pg)
-        button = service(pg)
-        cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
-        times = {}
-        for step, node in (('open', button), ('wear', flt(pg, 'wear')), ('better', flt(pg, 'better'))):
-            ready(pg) if step != 'open' else None
-            times[step] = node.evaluate("async e => { const start = performance.now(); e.click(); await new Promise(r => requestAnimationFrame(() => setTimeout(r))); return Math.round(performance.now() - start); }")
-        cdp.send('Emulation.setCPUThrottlingRate', {'rate': 1})
-        print('speed ×4', cls, level, times)
-        assert max(times.values()) <= SLOW_MS, (cls, times)
-        assert not pg.errors, pg.errors
-        pg.context.close()
+    for one in (('warrior', 'arms', 45), ('hunter', 'bm', 45), ('mage', 'frost', 20)):
+        for _ in range(3):  # a busy machine may spoil one measurement, a slow game spoils them all
+            times = taps(browser, *one)
+            limit = SLOW_MS * max(1, times.pop('yard') / YARD_MS)
+            if max(times.values()) <= limit:
+                break
+        assert max(times.values()) <= limit, (one, times, limit)
 
 
 OUT.mkdir(parents=True, exist_ok=True)

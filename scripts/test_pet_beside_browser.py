@@ -3,7 +3,7 @@ to the next one. No pet covers a hero, also while the warrior strikes. The imp s
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
@@ -33,22 +33,22 @@ try:
         b = p.chromium.launch()
         for name, vp, motion in (('phone-rogue', {'width': 412, 'height': 915}, 'no-preference'), ('desktop-rogue', {'width': 1280, 'height': 800}, 'no-preference'), ('phone-rogue-three', {'width': 412, 'height': 915}, 'no-preference'), ('phone-five', {'width': 412, 'height': 915}, 'no-preference'), ('desktop-five', {'width': 1280, 'height': 800}, 'no-preference'), ('phone-five-three', {'width': 412, 'height': 915}, 'no-preference'), ('phone', {'width': 412, 'height': 915}, 'no-preference'), ('phone-four', {'width': 412, 'height': 915}, 'no-preference'), ('desktop-four', {'width': 1280, 'height': 800}, 'no-preference'), ('phone-four-three', {'width': 412, 'height': 915}, 'no-preference'), ('phone-three', {'width': 412, 'height': 915}, 'no-preference'), ('desktop-three', {'width': 1280, 'height': 800}, 'no-preference'), ('desktop', {'width': 1280, 'height': 800}, 'no-preference'), ('calm', {'width': 412, 'height': 915}, 'reduce')):
             if sys.argv[1:] and name not in sys.argv[1:]: continue # some scenes by name: several runs side by side
-            c = b.new_context(viewport=vp, reduced_motion=motion, device_scale_factor=2); pg = c.new_page(); errors = []
+            c = b.new_context(viewport=vp, reduced_motion=motion, device_scale_factor=2); pg = game_clock(c.new_page()); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL, wait_until='load', timeout=180000)
             pg.evaluate("(h)=>{for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem('azeroth-arms-hero-v1',JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", rogue if 'rogue' in name else five if 'five' in name else four if 'four' in name else hero)
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
+            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); shown(pg.locator('#poly-go'))
             pg.locator('[data-pmode="%s"]' % ('dps' if 'three' in name else 'tank')).click()
             if 'three' in name: pg.locator('[data-pcount="3"]').click()
             pg.evaluate("()=>{const make=Battle.createBattle;Battle.createBattle=function(a){const st=make.call(this,Object.assign({seed:7},a));window.__st=st;return st}}")
-            pg.locator('#poly-go').click(); pg.wait_for_function('()=>document.querySelector(".tok[data-beside]")', timeout=60000)
+            pg.locator('#poly-go').click(); play_for(pg, '()=>document.querySelector(".tok[data-beside]")')
             most, looks = 0, 0
             # «Танк впереди должен быть» (the owner, 2026-12-30): on a phone the tank is nearer to the enemies than everybody, on a wide screen too
             ahead = pg.evaluate("()=>{const at=h=>{const e=document.getElementById('t-'+h.id);return innerWidth<innerHeight?-parseFloat(e.style.top):parseFloat(e.style.left)},t=__st.heroes.find(h=>h.role==='tank');return !t||__st.heroes.every(h=>h===t||at(h)<at(t)-1)}")
             assert ahead, (name, 'the tank is not in front')
             for i in range(24):
-                pg.wait_for_timeout(250); r = pg.evaluate(LOOK); most = max(most, r['n']); looks += 1
+                later(pg, 250); r = pg.evaluate(LOOK); most = max(most, r['n']); looks += 1
                 assert not r['hidden'], (name, 'a pet covers a hero, also in the lunge', r)
                 assert not r['above'], (name, 'over the effect icons', r)
                 assert not r['bad'], (name, 'a pet lies on another token', r); assert not r['off'], (name, 'off the screen', r); assert not r['far'], (name, 'not at the side of its enemy', r)

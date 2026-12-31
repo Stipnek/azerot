@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, serve
+from browser_test_page import game_clock, later, page_dir, play_for, serve
 
 OUT = Path('test-results/quest-group-foes')
 OUT.mkdir(parents=True, exist_ok=True)
@@ -41,7 +41,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, w, h in (('phone', 390, 844), ('narrow', 320, 640), ('pc', 1366, 768)):
-            pg = b.new_context(viewport={'width': w, 'height': h}).new_page()
+            pg = game_clock(b.new_context(viewport={'width': w, 'height': h}).new_page())
             errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
             pg.route('https://**/*', lambda r: r.abort())
@@ -49,12 +49,12 @@ try:
             pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:false,compAll:false,allQ:false}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='load')
             pg.locator('#sel-enter').click(timeout=30000)
-            pg.wait_for_function('()=>window.__foesReady()', timeout=30000)
+            play_for(pg, '()=>window.__foesReady()')
             for k in QUESTS:
                 foes = pg.evaluate('(k)=>window.__foesStart(k)', k)
                 assert foes == FIGHTS[k]['enc']['enemies'], (k, foes)
-                pg.wait_for_function("()=>!document.getElementById('battle').hidden")
-                pg.wait_for_timeout(700)
+                play_for(pg, "()=>!document.getElementById('battle').hidden")
+                later(pg, 700)
                 pg.screenshot(path=str(OUT / f'{k}-{name}.png'))
                 box = pg.evaluate('()=>window.__foesBoxes()')
                 assert box['heroes'] == 3 and len(box['foes']) == 5, box

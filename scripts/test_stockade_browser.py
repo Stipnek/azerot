@@ -4,7 +4,7 @@ the six quests are taken, count every kill of the rooms at once and are turned i
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, play_for, serve, shown
 from dungeon_rooms_page import KEY, VIEWS, check_rooms, enter
 
 srv = serve()
@@ -33,21 +33,21 @@ def quests(_):
     with sync_playwright() as p:
         b = p.chromium.launch(); errors = []
         def world(**o):
-            pg = b.new_context(viewport=VIEWS['phone'], device_scale_factor=2).new_page(); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
+            pg = game_clock(b.new_context(viewport=VIEWS['phone'], device_scale_factor=2).new_page()); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL + '&testspeed=256', wait_until='load', timeout=180000); h = dict(HERO, **o)
             enter(pg, h); pg.locator('#bnav [data-tab="map"]').click(); return pg
         # level 14: the door is closed as in Classic; the entrance is seen, no quest is offered yet
-        pg = world(level=14); pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby[open]'); lobby.wait_for(); assert 'Вход с 15 уровня' in lobby.inner_text() and lobby.locator('[data-dm-start]').is_disabled(); pg.screenshot(path=str(out / 'level-14.png')); pg.context.close()
+        pg = world(level=14); pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby[open]'); shown(lobby); assert 'Вход с 15 уровня' in lobby.inner_text() and lobby.locator('[data-dm-start]').is_disabled(); pg.screenshot(path=str(out / 'level-14.png')); pg.context.close()
         # the gate offers its three quests; one is taken from the journal and leads to the lobby
-        pg = world(); pg.screenshot(path=str(out / 'map.png')); pg.locator('#map [data-pl="ew_stormwind"]').click(); pg.locator('#jd [data-q]').first.wait_for()
+        pg = world(); pg.screenshot(path=str(out / 'map.png')); pg.locator('#map [data-pl="ew_stormwind"]').click(); shown(pg.locator('#jd [data-q]').first)
         assert {'ew_uprising', 'ew_bandanas', 'ew_riots'} <= set(pg.evaluate("()=>[...document.querySelectorAll('#jd [data-q]')].map(e=>e.dataset.q)")); pg.screenshot(path=str(out / 'gate.png'))
-        pg.locator('#jd [data-q="ew_uprising"]').click(); pg.screenshot(path=str(out / 'quest.png')); pg.locator('#q-take').click(); pg.locator('#q-fight').wait_for(timeout=30000)
-        assert pg.evaluate(SAVED)['q']['ew_uprising'] == 1; pg.locator('#q-fight').click(); pg.locator('#dm-lobby[open]').wait_for(timeout=30000); assert pg.evaluate(SAVED)['at'] == 'ew_stockade'; pg.context.close()
+        pg.locator('#jd [data-q="ew_uprising"]').click(); pg.screenshot(path=str(out / 'quest.png')); pg.locator('#q-take').click(); shown(pg.locator('#q-fight'))
+        assert pg.evaluate(SAVED)['q']['ew_uprising'] == 1; pg.locator('#q-fight').click(); shown(pg.locator('#dm-lobby[open]')); assert pg.evaluate(SAVED)['at'] == 'ew_stockade'; pg.context.close()
         # one run with all six taken, «Подавление бунта» begun before the rooms grew (a run is never saved, only its kills are): enemies fall at the first blow, every bandana drops
         pg = world(q=dict({k: 1 for k in QUESTS}, wt_ironwar=3), qprog={'ew_uprising': BEGUN}); pg.evaluate("()=>{const B=Battle,make=B.createBattle;Math.random=()=>0;window.__fights=[];B.createBattle=function(o){const st=make(o);if(o.party.length>1&&!o.preview){st.enemies.forEach(e=>{e.hp=1});__fights.push(st)}return st}}")
         pg.locator('#dm-map-entry').click(); pg.locator('[data-dm-start]').click()
         for n in range(10):
-            pg.locator('#result:not([hidden])').wait_for(timeout=60000); text = pg.locator('#result').inner_text(); q = pg.evaluate(SAVED)
+            shown(pg.locator('#result:not([hidden])')); text = pg.locator('#result').inner_text(); q = pg.evaluate(SAVED)
             if n == 0: assert '«Подавление бунта»: ' in text and 'Что происходит?' not in text and pg.locator('#rnext').inner_text() == 'Дальше', text; pg.screenshot(path=str(out / 'between.png'))
             if n == 1: assert 'Задание «Что происходит?» выполнено.' in text and pg.locator('#rnext').inner_text() == 'Дальше' and q['q']['rr_stockade'] == 2, text; pg.screenshot(path=str(out / 'done.png'))
             # stones: ten a boss, fifty for the whole run with its last room, and the 1% of the kills, which always comes here
@@ -60,12 +60,12 @@ def quests(_):
         want = [kills['stockPrisoner'], kills['stockConvict'], kills['stockInsurgent']]; assert hero['q']['ew_uprising'] == 1 and hero['qprog']['ew_uprising'] == [min(a + n, b) for a, n, b in zip(BEGUN, want, QUESTS['ew_uprising'])], (hero['qprog'], kills)
         # turn-in at the gate: Classic money and experience, once
         pg.locator('#back').click(); pg.locator('#map [data-pl="ew_stormwind"]').click(); pg.locator('#jd [data-q="ew_riots"]').click(); before = pg.evaluate(SAVED); pg.locator('#q-turn').click()
-        pg.wait_for_function("()=>JSON.parse(localStorage.getItem('%s')).chars[0].q.ew_riots===3" % KEY, timeout=30000); after = pg.evaluate(SAVED)
+        play_for(pg, "()=>JSON.parse(localStorage.getItem('%s')).chars[0].q.ew_riots===3" % KEY); after = pg.evaluate(SAVED)
         assert after['money'] - before['money'] == 2500 and after['hxp']['me'] > before['hxp']['me'], (before['money'], after['money'])
         pg.context.close()
         # «Пропустить забег» (the test switch): a cleared run stands past its last room, so there is no room to draw; the summary counts the five bosses
         pg = world(); pg.evaluate("()=>{const c=document.getElementById('chk-test');c.checked=true;c.dispatchEvent(new Event('change'));const B=Battle;B.simulateRun=function(r){r.kills=r.rooms.length;r.idx=r.rooms.length;r.state='cleared'}}")
-        pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby[open]').wait_for(); pg.evaluate("()=>document.getElementById('skipbtn').click()"); pg.locator('#result:not([hidden])').wait_for(timeout=30000)
+        pg.locator('#dm-map-entry').click(); shown(pg.locator('#dm-lobby[open]')); pg.evaluate("()=>document.getElementById('skipbtn').click()"); shown(pg.locator('#result:not([hidden])'))
         text = pg.locator('#result').inner_text(); assert 'Подземелье пройдено' in text and 'Боссов убито: 5 из 5' in text, text; pg.context.close()
         assert not errors, errors; b.close(); return 'quests'
 try:

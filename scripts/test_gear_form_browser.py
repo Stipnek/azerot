@@ -4,7 +4,7 @@ Frames: test-results/gear-form."""
 import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, serve
 
 srv = serve(); URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'; OUT = Path('test-results/gear-form'); OUT.mkdir(parents=True, exist_ok=True)
@@ -17,21 +17,21 @@ def row(text, label):
 with sync_playwright() as p:
     b = p.chromium.launch(); errors = []
     for spec, level, form in (('bear', 15, 'облик медведя'), ('cat', 15, 'облик медведя'), ('cat', 20, 'облик кошки'), ('balance', 15, None)):
-        c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2); pg = c.new_page(); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
+        c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2); pg = game_clock(c.new_page()); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
         pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'h': hero(spec, level), 'k': KEY})
         pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="hero"]').click(); pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click()
-        gear = pg.locator('dialog.az-full-gear[open]'); gear.locator('.az-cb-slot[data-item-id="%d"]' % REAPER).click(); text = gear.locator('.az-cf-tip').inner_text(); pg.wait_for_timeout(200); pg.screenshot(path=str(OUT / ('%s-%d.png' % (spec, level))))
+        gear = pg.locator('dialog.az-full-gear[open]'); gear.locator('.az-cb-slot[data-item-id="%d"]' % REAPER).click(); text = gear.locator('.az-cf-tip').inner_text(); later(pg, 200); pg.screenshot(path=str(OUT / ('%s-%d.png' % (spec, level))))
         if form:
             assert 'Если надеть (%s):' % form in text, text
             for label in ('Урон в секунду', 'Броня, %', 'Крит, %', 'Уклонение, %'): old, new = row(text, label); assert new > old, (spec, level, label, text)
         else: assert row(text, 'Броня, %') and 'Если надеть:' in text and 'облик' not in text and 'Урон в секунду' not in text, text
         c.close()
     # the gloves of his picture: «≈» on the icon and why in the tip
-    c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2); pg = c.new_page(); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
+    c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2); pg = game_clock(c.new_page()); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
     pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'h': hero('bear', 16) | {'items': {'2036': 1, '2976': 1}, 'gear': {'hands': 2036}}, 'k': KEY})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="hero"]').click(); pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click()
     gear = pg.locator('dialog.az-full-gear[open]'); slot = gear.locator('.az-cb-slot[data-item-id="2976"]'); assert slot.locator('.ui-cmp.even').inner_text() == '≈'; slot.click(); text = gear.locator('.az-cf-tip').inner_text(); assert '≈ Примерно равны: больше живучести, меньше урона' in text, text
-    pg.wait_for_timeout(200); pg.screenshot(path=str(OUT / 'even.png')); c.close()
+    later(pg, 200); pg.screenshot(path=str(OUT / 'even.png')); c.close()
     assert not errors, errors
     b.close()
 print('PASS the forecast of a thing: the form of the specialization, crit in the damage')

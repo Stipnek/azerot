@@ -1,4 +1,4 @@
-"""The battle moves without counting the page anew (owner 2026-12-26: «замеры размеров в бою, лишние перерисовки»). Combined build, phone 390x844, a room
+"""The battle moves without counting the page anew (owner 2026-12-26: «замеры размеров в бою, лишние перерисовки»). Combined build on the clock of the game (60 frames a second on any machine), phone 390x844, a room
 of the Stockade with five heroes, isolated synthetic save:
 - health, mana and cast bars change by transform only, never by width or left;
 - a figure that stands is measured once, not at every blow: few getBoundingClientRect calls for a frame;
@@ -9,7 +9,7 @@ of the Stockade with five heroes, isolated synthetic save:
 - no style rule asks the whole page at every change (body:has)."""
 import json
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview, serve
+from browser_test_page import game_clock, hold, later, light_preview, play_for, serve, shown
 
 KEY = 'azeroth-arms-hero-v1'
 
@@ -33,19 +33,20 @@ WATCH = """() => { const w = window.__w = {rects: 0, frames: 0, moved: {}, far: 
 
 COUNT = "()=>{window.__s=0;const step=Battle.step;Battle.step=function(st){if(st.test)__s++;return step.apply(this,arguments)}}"
 LATE = "()=>{const own=Element.prototype.animate;Element.prototype.animate=function(){const a=own.apply(this,arguments);if(this.matches('.tok')){a.pause();setTimeout(()=>{if(a.playState==='paused')a.play()},400)}return a}}"
+SAVED = "([key,n])=>Object.keys(JSON.parse(localStorage.getItem(key)).chars[0].skillBars).length===n"
 BARS = "key=>JSON.stringify(JSON.parse(localStorage.getItem(key)).chars[0].skillBars)"
 
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True).new_page(); errors = []
+    b = p.chromium.launch(); pg = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True).new_page(); errors = []; game_clock(pg, fps=60)
     pg.set_default_timeout(30000); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
     pg.goto(f'http://127.0.0.1:{srv.server_port}/combined.html?ambush=0&testentry=1', wait_until='domcontentloaded', timeout=90000); pg.wait_for_function('!!window.Battle'); pg.evaluate(SEED, {'key': KEY, 'hero': HERO})
-    pg.reload(wait_until='domcontentloaded'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click()
+    pg.reload(wait_until='domcontentloaded'); pg.locator('#pa-enter').click(); hold(pg); pg.locator('#sel-enter').click(); shown(pg.locator('#bnav [data-tab="map"]')).click()
     pg.evaluate("()=>{const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=['stock_hall'];return r}}")
     # reckoned ahead: nothing is left for the start
-    pg.evaluate(COUNT); pg.locator('#dm-map-entry').click(); pg.wait_for_function('()=>{const n=__s,was=window.__was;window.__was=n;return n>0&&n===was}', polling=700, timeout=60000); ahead = pg.evaluate('()=>__s')
-    pg.locator('#dm-lobby [data-dm-start]').click(); pg.locator('#battle').wait_for(state='visible', timeout=60000); assert pg.evaluate('()=>__s') == ahead > 1000, ('nothing is left for the start', ahead, pg.evaluate('()=>__s'))
-    pg.wait_for_function('([key,n])=>Object.keys(JSON.parse(localStorage.getItem(key)).chars[0].skillBars).length===n', arg=[KEY, len(PARTY)]); bars = pg.evaluate(BARS, KEY); pg.wait_for_timeout(1500)
-    pg.evaluate(WATCH); pg.wait_for_function('()=>__w.floats>=6&&__w.frames>240', timeout=60000); r = pg.evaluate('()=>__w')
+    pg.evaluate(COUNT); pg.locator('#dm-map-entry').click(); play_for(pg, '()=>{const n=__s,was=window.__was;window.__was=n;return n>0&&n===was}', step=700); ahead = pg.evaluate('()=>__s')
+    shown(pg.locator('#dm-lobby [data-dm-start]')).click(); shown(pg.locator('#battle')); assert pg.evaluate('()=>__s') == ahead > 1000, ('nothing is left for the start', ahead, pg.evaluate('()=>__s'))
+    play_for(pg, SAVED, [KEY, len(PARTY)]); bars = pg.evaluate(BARS, KEY); later(pg, 1500)
+    pg.evaluate(WATCH); play_for(pg, '()=>__w.floats>=6&&__w.frames>240'); r = pg.evaluate('()=>__w')
     assert r['moved'].get('transform', 0) > 5 and not {'width', 'left', 'top', 'height'} & set(r['moved']), ('bars go by transform', r['moved'])
     assert r['rects'] / r['frames'] < 9, ('few measures for a frame', r['rects'], r['frames']); assert not r['far'], ('numbers over their figures', r['far'])
     assert r['again'] <= 2, ('the icons of the effects stay, only their seconds change', r['again'])
@@ -53,21 +54,22 @@ with sync_playwright() as p:
     assert r['icons'] <= 12, ('the icons of the skill bar stay', r['icons']); print('ok phone', {k: r[k] for k in ('rects', 'frames', 'floats', 'icons')})
     # the page under the battle has been scrolled: the numbers go with the stage
     pg.evaluate("()=>{const d=document.createElement('div');d.id='tall';d.style.height='900px';document.body.append(d);scrollTo(0,150);__w.floats=0;__w.far=[]}"); assert pg.evaluate('()=>scrollY') > 100
-    pg.wait_for_function("()=>__w.floats>=4||!document.getElementById('result').hidden", timeout=60000); r = pg.evaluate('()=>__w'); assert not r['far'], ('numbers over their figures on a scrolled page', r['far']); print('ok scrolled', r['floats'])
+    play_for(pg, "()=>__w.floats>=4||!document.getElementById('result').hidden"); r = pg.evaluate('()=>__w'); assert not r['far'], ('numbers over their figures on a scrolled page', r['far']); print('ok scrolled', r['floats'])
     pg.evaluate("()=>{document.getElementById('tall').remove();scrollTo(0,0)}")
-    pg.set_viewport_size({'width': 844, 'height': 390}); pg.wait_for_timeout(700); pg.evaluate('()=>{__w.floats=0;__w.far=[]}')
+    pg.set_viewport_size({'width': 844, 'height': 390}); later(pg, 700); pg.evaluate('()=>{__w.floats=0;__w.far=[]}')
     if pg.locator('#result').is_hidden():
-        pg.wait_for_function("()=>__w.floats>=4||!document.getElementById('result').hidden", timeout=60000); r = pg.evaluate('()=>__w'); assert not r['far'], ('numbers over their figures after the turn', r['far']); print('ok turned', r['floats'])
+        play_for(pg, "()=>__w.floats>=4||!document.getElementById('result').hidden"); r = pg.evaluate('()=>__w'); assert not r['far'], ('numbers over their figures after the turn', r['far']); print('ok turned', r['floats'])
     # the same party by one who leaves at once: reckoned at the start and in the fight
-    q = b.new_context(viewport={'width': 390, 'height': 844}).new_page(); q.route('https://**/*', lambda r: r.abort()); q.goto(pg.url, wait_until='domcontentloaded', timeout=90000); q.wait_for_function('!!window.Battle'); q.evaluate(SEED, {'key': KEY, 'hero': HERO}); q.reload(wait_until='domcontentloaded')
-    q.locator('#pa-enter').click(); q.locator('#sel-enter').click(); q.locator('#bnav [data-tab="map"]').click(); q.evaluate(COUNT); q.evaluate("()=>{const t=window.setTimeout;window.setTimeout=function(f,ms){return ms===250&&/slice/.test(f.toString()+f.name)?0:t.apply(this,arguments)}}")
-    q.locator('#dm-map-entry').click(); q.wait_for_timeout(500); assert q.evaluate('()=>__s') == 0; q.locator('#dm-lobby [data-dm-start]').click(); q.locator('#battle').wait_for(state='visible', timeout=60000)
-    start = q.evaluate('()=>__s'); assert 0 < start < ahead / 2, ('only the own hero holds the start', start, ahead); q.wait_for_function('n=>__s>=n', arg=ahead, timeout=60000); q.wait_for_timeout(200)
-    assert q.evaluate('()=>__s') == ahead and json.loads(q.evaluate(BARS, KEY)) == json.loads(bars), 'the same bars'; assert set(json.loads(bars)) == set(PARTY); q.context.close(); print('ok bars reckoned ahead', ahead)
+    q = game_clock(b.new_context(viewport={'width': 390, 'height': 844}).new_page(), fps=60); q.route('https://**/*', lambda r: r.abort()); q.goto(pg.url, wait_until='domcontentloaded', timeout=90000); q.wait_for_function('!!window.Battle'); q.evaluate(SEED, {'key': KEY, 'hero': HERO}); q.reload(wait_until='domcontentloaded')
+    q.locator('#pa-enter').click(); hold(q); q.locator('#sel-enter').click(); shown(q.locator('#bnav [data-tab="map"]')).click(); q.evaluate(COUNT); q.evaluate("()=>{const t=window.setTimeout;window.setTimeout=function(f,ms){return ms===250&&/slice/.test(f.toString()+f.name)?0:t.apply(this,arguments)}}")
+    q.locator('#dm-map-entry').click(); later(q, 500); assert q.evaluate('()=>__s') == 0; shown(q.locator('#dm-lobby [data-dm-start]')).click(); shown(q.locator('#battle'))
+    start = q.evaluate('()=>__s'); assert 0 < start < ahead / 2, ('only the own hero holds the start', start, ahead); play_for(q, 'n=>__s>=n', ahead); play_for(q, SAVED, [KEY, len(PARTY)])
+    made = q.evaluate('()=>__s'); assert made == ahead, ('as many steps as ahead', made, ahead)
+    late, early = json.loads(q.evaluate(BARS, KEY)), json.loads(bars); assert late == early, ('the same bars', {k: (late[k], early[k]) for k in early if late.get(k) != early[k]}); assert set(json.loads(bars)) == set(PARTY); q.context.close(); print('ok bars reckoned ahead', ahead)
     # a busy browser begins a move late: by the clock it is over, while the figure has not set off yet or stands at the end of its lunge
-    q = b.new_context(viewport={'width': 390, 'height': 844}).new_page(); q.route('https://**/*', lambda r: r.abort()); q.goto(pg.url, wait_until='domcontentloaded', timeout=90000); q.wait_for_function('!!window.Battle'); q.evaluate(SEED, {'key': KEY, 'hero': HERO}); q.reload(wait_until='domcontentloaded')
-    q.locator('#pa-enter').click(); q.locator('#sel-enter').click(); q.locator('#bnav [data-tab="map"]').click(); q.locator('#dm-map-entry').click(); q.locator('#dm-lobby [data-dm-start]').click(); q.locator('#battle').wait_for(state='visible', timeout=60000)
-    q.evaluate(WATCH); q.evaluate(LATE); q.wait_for_function("()=>__w.floats>=45||!document.getElementById('result').hidden", timeout=60000); r = q.evaluate('()=>__w')
+    q = game_clock(b.new_context(viewport={'width': 390, 'height': 844}).new_page(), fps=60); q.route('https://**/*', lambda r: r.abort()); q.goto(pg.url, wait_until='domcontentloaded', timeout=90000); q.wait_for_function('!!window.Battle'); q.evaluate(SEED, {'key': KEY, 'hero': HERO}); q.reload(wait_until='domcontentloaded')
+    q.locator('#pa-enter').click(); hold(q); q.locator('#sel-enter').click(); shown(q.locator('#bnav [data-tab="map"]')).click(); q.locator('#dm-map-entry').click(); shown(q.locator('#dm-lobby [data-dm-start]')).click(); shown(q.locator('#battle'))
+    q.evaluate(WATCH); q.evaluate(LATE); play_for(q, "()=>__w.floats>=45||!document.getElementById('result').hidden"); r = q.evaluate('()=>__w')
     assert r['floats'] >= 20 and not r['far'], ('numbers over their figures when a move begins late', r['floats'], r['far']); q.context.close(); print('ok late moves', r['floats'])
     assert not errors, errors; b.close()
 print('Smooth battle: bars by transform, figures measured once, numbers over their figures, icons stay')

@@ -5,7 +5,7 @@ with a forced result, so no combat balance is tested. The full wood scenario sta
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, serve  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import game_clock, page_dir, play_for, serve, shown  # instrumented page served from disk, not through page.route (12 s a load)
 
 OUT = Path('test-results/quest-gather')
 OUT.mkdir(parents=True, exist_ok=True)
@@ -48,15 +48,15 @@ def T(page, expr):
     return page.evaluate('()=>{const t=window.__qg;'+expr+'}')
 def enter(page):
     page.locator('#sel-enter').click(timeout=30000)
-    page.locator('#bnav [data-tab="map"]').wait_for(state='visible', timeout=30000)
+    shown(page.locator('#bnav [data-tab="map"]'))
 def settle(page, k):
-    page.wait_for_function('(k)=>{const i=window.__qg.info(k);return !i.walking&&!i.busy;}', arg=k, timeout=20000)
+    play_for(page, '(k)=>{const i=window.__qg.info(k);return !i.walking&&!i.busy;}', k)
 try:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         try:
             context = browser.new_context(viewport={'width':1280,'height':900})
-            page = context.new_page(); errors = []
+            page = game_clock(context.new_page()); errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.add_init_script('Math.random=()=>0.99;')  # no road ambush; gather rolls set explicitly
             page.goto(url, wait_until='load', timeout=90000)
@@ -78,7 +78,7 @@ try:
                 # attack on the first node: no item, fight, win frees the node
                 n = next(x for x in i1['nodes'] if i1['places'][x] == i1['at'])
                 T(page, 't.roll(0); t.click(%d,%s);' % (n, json.dumps(k)))
-                page.wait_for_function('(k)=>window.__qg.info(k).battle', arg=k, timeout=20000)
+                play_for(page, '(k)=>window.__qg.info(k).battle', k)
                 assert I()['have'] == 0 and I()['pending'] == n
                 T(page, 't.endBattle(true); t.roll(0.99);')
                 assert I()['pending'] == -1 and I()['have'] == 0
@@ -92,7 +92,7 @@ try:
                 assert I()['have'] == need and I()['state'] == 2, ('items survive the save cleaner on reload', I())
                 xp0 = T(page, 'return t.xp();')
                 T(page, 't.turn(%s);' % json.dumps(k)); settle(page, k)
-                page.wait_for_function('(k)=>window.__qg.info(k).state===3', arg=k, timeout=20000)
+                play_for(page, '(k)=>window.__qg.info(k).state===3', k)
                 assert I()['have'] == 0 and T(page, 'return t.xp();') > xp0
                 assert T(page, 'return t.saved(%s);' % json.dumps(k))['items'].get(i0['item']) is None
                 checks.append({'quest': k, 'passed': ['%d items, known to save cleaner' % need, 'accept then travel then markers', 'item icon embedded', 'attack interrupts without item, win frees node', 'all gathered across places', 'items survive reload', 'hand-in takes items, gives XP']})

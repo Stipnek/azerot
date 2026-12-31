@@ -2,7 +2,7 @@
 stood, nothing of the window lies under them, a tab leads to its screen, the button of the open tab leads back to it, a cross and Escape give them back."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview, serve
+from browser_test_page import game_clock, later, light_preview, play_for, play_until, serve, shown
 
 srv = serve(light_preview('combined.html'))
 URL, KEY = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port, 'azeroth-arms-hero-v1'
@@ -15,7 +15,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, w, h in (('phone', 412, 892), ('small', 360, 640), ('side', 844, 390), ('pc', 1920, 1080)):
-            pg = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True).new_page(); errors = []; pg.set_default_timeout(15000)
+            pg = game_clock(b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True).new_page()); errors = []; pg.set_default_timeout(15000)
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=60000)
             pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
@@ -23,31 +23,31 @@ try:
             gear = pg.locator('dialog.az-full-gear[open]')
             def open_gear():
                 if tab('hero').get_attribute('aria-current') != 'page': tab('hero').click()
-                pg.locator('#w-hero .ui-tab').nth(1).click(); gear.wait_for(); pg.wait_for_timeout(300)
-            tab('hero').click(); pg.wait_for_timeout(200); at = pg.evaluate(BOX); order = pg.evaluate("()=>{const n=document.getElementById('bnav');return [n.previousElementSibling,n.nextElementSibling].map(e=>e&&(e.id||e.className)).join()}")
+                pg.locator('#w-hero .ui-tab').nth(1).click(); shown(gear); later(pg, 300)
+            tab('hero').click(); later(pg, 200); at = pg.evaluate(BOX); order = pg.evaluate("()=>{const n=document.getElementById('bnav');return [n.previousElementSibling,n.nextElementSibling].map(e=>e&&(e.id||e.className)).join()}")
             if name != 'pc':
                 open_gear(); assert pg.evaluate(BOX) == at, (name, 'the buttons moved', at, pg.evaluate(BOX)); pg.screenshot(path=str(OUT / (name + '.png')))
                 for t in pg.locator('#bnav button').all():
                     r = t.bounding_box(); assert t.evaluate("(e,at)=>e.contains(document.elementFromPoint(...at))", [r['x'] + r['width'] / 2, r['y'] + r['height'] / 2]), (name, 'covered', t.inner_text())
                 low = gear.evaluate("d=>Math.max(...[...d.querySelectorAll('.az-cf-wrap,.az-cb-scroll')].map(e=>e.getBoundingClientRect().bottom))"); assert low <= at[1] + 1, (name, 'the window goes under the buttons', low, at)
-                tab('hero').click(); pg.wait_for_function(HOME); assert pg.locator('#w-hero').is_visible() and tab('hero').get_attribute('aria-current') == 'page'
-                open_gear(); tab('party').click(); pg.wait_for_function(HOME); assert pg.locator('#prep').is_visible()
-                open_gear(); tab('map').click(); pg.wait_for_function(HOME); assert pg.locator('#w-map').is_visible()
-                open_gear(); pg.locator('#az-services-toggle').click(); pg.wait_for_function(HOME); assert pg.locator('#az-services-menu').is_visible(), 'the town menu, the window closed'; pg.keyboard.press('Escape'); pg.locator('#az-services-menu').wait_for(state='hidden')
-                open_gear(); pg.locator('.az-cf-close').click(); pg.wait_for_function(HOME); open_gear(); pg.keyboard.press('Escape'); pg.wait_for_function(HOME)
+                tab('hero').click(); play_for(pg, HOME); assert pg.locator('#w-hero').is_visible() and tab('hero').get_attribute('aria-current') == 'page'
+                open_gear(); tab('party').click(); play_for(pg, HOME); assert pg.locator('#prep').is_visible()
+                open_gear(); tab('map').click(); play_for(pg, HOME); assert pg.locator('#w-map').is_visible()
+                open_gear(); pg.locator('#az-services-toggle').click(); play_for(pg, HOME); assert pg.locator('#az-services-menu').is_visible(), 'the town menu, the window closed'; pg.keyboard.press('Escape'); play_until(pg, pg.locator('#az-services-menu').is_hidden)
+                open_gear(); pg.locator('.az-cf-close').click(); play_for(pg, HOME); open_gear(); pg.keyboard.press('Escape'); play_for(pg, HOME)
             for town, sel, cross in (('Почта', '#mail', '[data-mail-close]'), ('Аукцион', '#auction', '[data-auction-close]'), ('Торговец', '.az-mf-dialog', '.az-mf-close')):
                 def open_town():
-                    pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text=town).click(); pg.locator(sel + '[open]').wait_for(); pg.wait_for_timeout(300)
+                    pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text=town).click(); shown(pg.locator(sel + '[open]')); later(pg, 300)
                 tab('map').click() if tab('map').get_attribute('aria-current') != 'page' else None
                 if name == 'side':  # too low for the buttons: the window as before, over them
-                    open_town(); assert not pg.evaluate("()=>!!document.getElementById('bnav').closest('dialog')"); pg.keyboard.press('Escape'); pg.wait_for_function(HOME); continue
+                    open_town(); assert not pg.evaluate("()=>!!document.getElementById('bnav').closest('dialog')"); pg.keyboard.press('Escape'); play_for(pg, HOME); continue
                 open_town(); now = pg.evaluate(BOX); assert now == at, (name, town, 'the buttons moved', at, now); pg.screenshot(path=str(OUT / f'{name}-{sel.strip("#.")}.png'))
                 low = pg.evaluate("s=>(document.querySelector(s+' .az-mf-wrap')||document.querySelector(s)).getBoundingClientRect().bottom", sel); assert low <= at[1] + 1, (name, town, 'goes under the buttons', low, at)
                 for t in pg.locator('#bnav button').all():
                     r = t.bounding_box(); assert t.evaluate("(e,at)=>e.contains(document.elementFromPoint(...at))", [r['x'] + r['width'] / 2, r['y'] + r['height'] / 2]), (name, town, 'covered', t.inner_text())
-                tab('map').click(); pg.wait_for_function(HOME); assert pg.locator('#w-map').is_visible(), 'back to the map'
-                open_town(); tab('hero').click(); pg.wait_for_function(HOME); assert pg.locator('#w-hero').is_visible(); tab('map').click()
-                open_town(); pg.locator(sel).locator(cross).first.click(); pg.wait_for_function(HOME); open_town(); pg.keyboard.press('Escape'); pg.wait_for_function(HOME)
+                tab('map').click(); play_for(pg, HOME); assert pg.locator('#w-map').is_visible(), 'back to the map'
+                open_town(); tab('hero').click(); play_for(pg, HOME); assert pg.locator('#w-hero').is_visible(); tab('map').click()
+                open_town(); pg.locator(sel).locator(cross).first.click(); play_for(pg, HOME); open_town(); pg.keyboard.press('Escape'); play_for(pg, HOME)
             tab('book').click(); assert pg.locator('#w-book').is_visible(), 'the buttons work as before'
             assert pg.evaluate(BOX) == at and pg.evaluate("()=>{const n=document.getElementById('bnav');return [n.previousElementSibling,n.nextElementSibling].map(e=>e&&(e.id||e.className)).join()}") == order and not errors, (name, errors); print('ok', name, at); pg.context.close()
         b.close()

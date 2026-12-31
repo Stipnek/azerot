@@ -3,7 +3,7 @@ taken; group quests are listed below), not the first visible quest in QUESTS ord
 Built game (preview/index.html), synthetic save, test-only hook injected into the served HTML."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, serve  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import game_clock, later, page_dir, serve# instrumented page served from disk, not through page.route (12 s a load)
 
 KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -31,7 +31,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, vp in (('phone', {'width': 412, 'height': 915}), ('desktop', {'width': 1280, 'height': 800})):
-            ctx = b.new_context(viewport=vp); pg = ctx.new_page(); errors = []
+            ctx = b.new_context(viewport=vp); pg = game_clock(ctx.new_page()); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
             pg.route('https://**/*', lambda r: r.abort())
             pg.add_init_script('Math.random=()=>0.99;')

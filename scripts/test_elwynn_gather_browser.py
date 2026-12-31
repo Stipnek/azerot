@@ -4,7 +4,7 @@ game's own toPrep() after forcing the result, so no combat balance is tested her
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, serve  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import game_clock, later, page_dir, play_for, serve, shown  # instrumented page served from disk, not through page.route (12 s a load)
 
 OUT = Path('test-results/elwynn-gather')
 OUT.mkdir(parents=True, exist_ok=True)
@@ -48,9 +48,9 @@ def info(page):
     return T(page, 'return t.info();')
 def enter(page):
     page.locator('#sel-enter').click(timeout=30000)
-    page.locator('#bnav [data-tab="map"]').wait_for(state='visible', timeout=30000)
+    shown(page.locator('#bnav [data-tab="map"]'))
 def settle(page):
-    page.wait_for_function('()=>{const i=window.__gatherTest.info();return !i.walking&&!i.busy;}', timeout=20000)
+    play_for(page, '()=>{const i=window.__gatherTest.info();return !i.walking&&!i.busy;}')
 def gather(page, i):
     T(page, 't.click(%d);' % i); settle(page)
 try:
@@ -60,7 +60,7 @@ try:
             for name, width, height in [('desktop',1280,900),('mobile',390,844)]:
                 context = browser.new_context(viewport={'width':width,'height':height})
                 try:
-                    page = context.new_page(); errors = []
+                    page = game_clock(context.new_page()); errors = []
                     page.on('pageerror', lambda e: errors.append(str(e)))
                     page.add_init_script('Math.random=()=>0.99;')  # no road ambush; gather rolls set explicitly
                     page.goto(url, wait_until='load', timeout=90000)
@@ -85,7 +85,7 @@ try:
                     T(page, 't.click(%d); t.click(%d);' % (first, i1['nodes'][1]))
                     assert info(page)['have'] == 0, 'no item before the bar completes'
                     page.locator('.az-gather-bar').wait_for(state='attached')
-                    page.wait_for_timeout(900); page.locator('#map').screenshot(path=str(OUT / (name + '-gathering.png')))
+                    later(page, 900); page.locator('#map').screenshot(path=str(OUT / (name + '-gathering.png')))
                     settle(page)
                     i2 = info(page); assert i2['have'] == 1 and first not in i2['nodes'] and len(i2['nodes']) == 7, i2
                     assert T(page, 'return t.saved();')['items'].get('quest:ef_bundle:wood') == 1
@@ -95,7 +95,7 @@ try:
                     i3 = info(page); assert i3['have'] == 1 and n in i3['nodes'], i3
                     # 5. attack interrupts: no item, pending saved, fight opens; reload keeps it and does not reroll
                     T(page, 't.roll(0); t.click(%d);' % n)
-                    page.wait_for_function('()=>window.__gatherTest.info().battle', timeout=20000)
+                    play_for(page, '()=>window.__gatherTest.info().battle')
                     i4 = info(page); assert i4['have'] == 1 and i4['pending'] == n, i4
                     assert T(page, 'return t.saved();')['g'][1] == n + 1
                     page.reload(wait_until='load'); enter(page)
@@ -105,11 +105,11 @@ try:
                     other = [x for x in i5['nodes'] if x != n][0]
                     T(page, 't.click(%d);' % other); assert not info(page)['busy'], 'other nodes wait for the pending fight'
                     T(page, 't.click(%d);' % n)
-                    page.wait_for_function('()=>window.__gatherTest.info().battle', timeout=20000)
+                    play_for(page, '()=>window.__gatherTest.info().battle')
                     T(page, 't.endBattle(false);')
                     i6 = info(page); assert i6['pending'] == n and i6['have'] == 1, ('loss keeps the mandatory fight', i6)
                     T(page, 't.click(%d);' % n)
-                    page.wait_for_function('()=>window.__gatherTest.info().battle', timeout=20000)
+                    play_for(page, '()=>window.__gatherTest.info().battle')
                     T(page, 't.endBattle(true);')
                     i7 = info(page); assert i7['pending'] == -1 and i7['have'] == 1 and n in i7['nodes'], ('win frees the node, no free item', i7)
                     # 6. save failure stops gathering without an item
@@ -127,7 +127,7 @@ try:
                     assert info(page)['have'] == 8 and info(page)['state'] == 2, 'progress survives reload'
                     page.screenshot(path=str(OUT / (name + '-ready.png')))
                     T(page, 't.turn();'); settle(page)
-                    page.wait_for_function('()=>window.__gatherTest.info().state===3', timeout=20000)
+                    play_for(page, '()=>window.__gatherTest.info().state===3')
                     after = T(page, 'return t.rewards();')
                     assert info(page)['have'] == 0 and after != before, (info(page), before, after)
                     T(page, 't.turn(); t.turnNow();'); settle(page)

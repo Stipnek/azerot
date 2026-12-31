@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 from lib_journal import pick_quest
-from browser_test_page import page_dir, serve  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import game_clock, page_dir, play_for, play_until, serve, shown# instrumented page served from disk, not through page.route (12 s a load)
 
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/quest-loot-browser')
@@ -46,7 +46,7 @@ try:
         b = p.chromium.launch()
         for name, vp in (('phone', {'width': 412, 'height': 915}), ('desktop', {'width': 1280, 'height': 800})):
             ctx = b.new_context(viewport=vp)
-            pg = ctx.new_page()
+            pg = game_clock(ctx.new_page())
             pg.set_default_timeout(30000)
             errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
@@ -61,7 +61,7 @@ try:
             assert r == {'visible': True, 'done': True}, r
             pg.locator('#bnav [data-tab="map"]').click()
             pick_quest(pg, 'hogger')
-            pg.locator('#qsheet:not([hidden])').wait_for()
+            shown(pg.locator('#qsheet:not([hidden])'))
             box = pg.locator('.az-quest-loot-box')
             expect(box).to_contain_text('Выбери одну награду')
             rows = box.locator('.az-quest-loot')
@@ -78,9 +78,9 @@ try:
             rows.nth(0).locator('input[type=radio]').check()
             expect(turn).to_be_enabled()
             turn.click()
-            fit = pg.wait_for_function("()=>{const e=document.querySelector('.az-loot-receipt');if(!e)return null;const r=e.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect(),n=e.querySelector('.ui-name b').getBoundingClientRect();return {ok:n.width>120&&n.height<40&&r.left>=p.left&&r.right<=p.right+.5,r:[r.left,r.right,p.left,p.right,n.width,n.height]}}").json_value()
+            box = {}; play_until(pg, lambda: box.update(fit=pg.evaluate("()=>{const e=document.querySelector('.az-loot-receipt');if(!e)return null;const r=e.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect(),n=e.querySelector('.ui-name b').getBoundingClientRect();return {ok:n.width>120&&n.height<40&&r.left>=p.left&&r.right<=p.right+.5,r:[r.left,r.right,p.left,p.right,n.width,n.height]}}")) or box['fit'], 'the receipt', step=50); fit = box['fit']
             assert fit['ok'], ('карточка полученной вещи не шире своего окна', fit)
-            pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].q.hogger===3", arg=KEY)
+            play_for(pg, "(k)=>JSON.parse(localStorage.getItem(k)).chars[0].q.hogger===3", KEY)
             assert saved(pg)['items'].get('6085') == 1, saved(pg)['items']
             # Morbent Fel: choice plus a fixed torch
             pg.evaluate("()=>window.__lootMove('duskwood','dw_town')")
@@ -91,12 +91,12 @@ try:
             assert r['done'], r
             pg.locator('#bnav [data-tab="map"]').click()
             pick_quest(pg, 'cl_sven15')
-            pg.locator('#qsheet:not([hidden])').wait_for()
+            shown(pg.locator('#qsheet:not([hidden])'))
             expect(pg.locator('.az-quest-loot-box')).to_contain_text('Ты также получишь')
             expect(pg.locator('.az-quest-loot-box')).to_contain_text('Факел Божественного пламени')
             pg.locator('.az-quest-loot[data-item-id="2953"] input[type=radio]').check()
             pg.locator('#q-turn').click()
-            pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].q.cl_sven15===3", arg=KEY)
+            play_for(pg, "(k)=>JSON.parse(localStorage.getItem(k)).chars[0].q.cl_sven15===3", KEY)
             items = saved(pg)['items']
             assert items.get('2953') == 1 and items.get('7344') == 1 and '2954' not in items, items
             # gear window (SLOT-01): the cloak goes to the back slot; a two-hand staff (added to the bag) frees the off hand
@@ -114,7 +114,7 @@ try:
             expect(action).to_be_enabled()
             assert dialog.locator('.az-cb-slot img.az-item-icon').count() >= 3
             action.click()
-            pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].gear.back===2953", arg=KEY)
+            play_for(pg, "(k)=>JSON.parse(localStorage.getItem(k)).chars[0].gear.back===2953", KEY)
             expect(dialog.locator('.az-cf-slot[data-slot="back"]')).to_have_attribute('data-item-id', '2953')
             expect(tip).to_contain_text('Плащ начальника караула')
             pg.screenshot(path=str(OUT / (name + '-gear-cloak.png')), full_page=False)
@@ -123,7 +123,7 @@ try:
             assert 'рон оружия' not in tip.inner_text(), 'урон надетого оружия в бою работает (Э2а)'
             expect(action).to_be_enabled()
             action.click()
-            pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].gear.mainhand===6215", arg=KEY)
+            play_for(pg, "(k)=>JSON.parse(localStorage.getItem(k)).chars[0].gear.mainhand===6215", KEY)
             assert 'offhand' not in saved(pg)['gear'] and saved(pg)['gear'].get('back') == 2953, saved(pg)['gear']
             assert not errors, errors
             print('ok', name)

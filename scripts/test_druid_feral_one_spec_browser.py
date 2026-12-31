@@ -3,7 +3,7 @@ changed at once and saved; one talent build for both forms, also for an old save
 Synthetic isolated saves, Chromium, phone and desktop."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve, until
+from browser_test_page import game_clock, later, serve, shown, until
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
@@ -19,32 +19,32 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, w, h in (('phone', 390, 844), ('desktop', 1280, 800)):
-            pg = b.new_page(viewport={'width': w, 'height': h}); errors = []
+            pg = game_clock(b.new_page(viewport={'width': w, 'height': h})); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL, wait_until='load', timeout=180000)
             def enter(hr):
                 if hr: pg.evaluate("(d)=>{d.h.hxp.me=Battle.xpAt(d.h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:false}))}", {'k': KEY, 'h': hr})
-                pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="book"]').wait_for(timeout=30000)
-            enter(hero(30, 'cat')); pg.locator('#bnav [data-tab="book"]').click(); pg.wait_for_timeout(400)
+                pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); shown(pg.locator('#bnav [data-tab="book"]'))
+            enter(hero(30, 'cat')); pg.locator('#bnav [data-tab="book"]').click(); later(pg, 400)
             box = pg.locator('#w-book [data-spec-switch="book"]'); names = box.locator('[data-spec-pick] > span').all_inner_texts()
             assert names == ['Баланс', 'Сила зверя', 'Исцеление'], names
             form = lambda k: box.locator('[data-feral-form="%s"]' % k)
             assert form('cat').get_attribute('aria-pressed') == 'true' and form('bear').inner_text() == 'Медведь · танк' or form('bear').inner_text().lower() == 'медведь · танк', form('bear').inner_text()
             assert box.evaluate('e=>e.scrollWidth<=e.clientWidth+1'); box.screenshot(path=str(out / (name + '-forms.png')))
-            form('bear').click(); pg.wait_for_timeout(300); s = saved(pg)
+            form('bear').click(); later(pg, 300); s = saved(pg)
             assert s['specs']['me'] == 'bear' and form('bear').get_attribute('aria-pressed') == 'true' and pg.locator('#az-spec-cast').count() == 0, 'the form changes at once'
             assert s['specTalents']['bear'] == s['specTalents']['cat'] == CAT, ('the build of the form in use stays, for both', s['specTalents'])
-            pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tree-view]').first.click(); dlg = pg.locator('dialog.az-talents'); dlg.wait_for()
-            dlg.locator('[data-tw-node="sharpclaws"]').click(); dlg.locator('[data-tw-add]').click(); pg.wait_for_timeout(200); s = saved(pg)
-            assert s['specTalents']['bear'] == s['specTalents']['cat'] == dict(CAT, sharpclaws=1), s['specTalents']; pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+            pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tree-view]').first.click(); dlg = pg.locator('dialog.az-talents'); shown(dlg)
+            dlg.locator('[data-tw-node="sharpclaws"]').click(); dlg.locator('[data-tw-add]').click(); later(pg, 200); s = saved(pg)
+            assert s['specTalents']['bear'] == s['specTalents']['cat'] == dict(CAT, sharpclaws=1), s['specTalents']; pg.keyboard.press('Escape'); later(pg, 300)
             enter(None); assert saved(pg)['specTalents']['cat'] == dict(CAT, sharpclaws=1)
             # from another specialization: the card and the form are chosen first, then the usual cast
-            enter(hero(30, 'balance', specTalents={})); pg.locator('#bnav [data-tab="book"]').click(); pg.wait_for_timeout(300)
+            enter(hero(30, 'balance', specTalents={})); pg.locator('#bnav [data-tab="book"]').click(); later(pg, 300)
             assert box.locator('[data-feral-form]').count() == 0
             box.locator('[data-spec-pick="cat"]').click(); form('bear').click(); assert saved(pg)['specs']['me'] == 'balance' and box.locator('[data-spec-pick]').count() == 3
             box.locator('[data-spec-activate="bear"]').click(); until(pg, lambda: saved(pg)['specs']['me'] == 'bear')
             # level 10: three cards
-            enter(hero(10, 'cat', specTalents={}, autoSpec15={'version': 1, 'roll': .3, 'chosen': None})); win = pg.locator('#az-specpick'); win.locator('[data-spec-first]').first.wait_for(timeout=9000)
+            enter(hero(10, 'cat', specTalents={}, autoSpec15={'version': 1, 'roll': .3, 'chosen': None})); win = pg.locator('#az-specpick'); shown(win.locator('[data-spec-first]').first)
             assert win.locator('[data-spec-first]').count() == 3; pg.screenshot(path=str(out / (name + '-level10.png'))); win.locator('[data-spec-first="cat"]').click()
             pg.locator('#bnav [data-tab="book"]').click(); until(pg, lambda: 'с 20 уровня' in box.inner_text())
             assert form('cat').is_disabled() and form('cat').get_attribute('aria-pressed') == 'false' and form('bear').get_attribute('aria-pressed') == 'true', 'no cat before 20 (owner 2026-12-28)'; box.screenshot(path=str(out / (name + '-level10-forms.png')))

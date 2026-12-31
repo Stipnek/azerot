@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, serve  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import game_clock, later, page_dir, play_for, serve, shown  # instrumented page served from disk, not through page.route (12 s a load)
 
 OUT = Path('results/elwynn-dialogue')
 OUT.mkdir(parents=True, exist_ok=True)
@@ -46,7 +46,7 @@ def dialog(page):
     return page.locator('#elwynn-story-dialog[open]')
 def enter(page):
     page.locator('#sel-enter').click(timeout=30000)
-    page.locator('#bnav [data-tab="map"]').wait_for(state='visible',timeout=30000)
+    shown(page.locator('#bnav [data-tab="map"]'))
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch()
@@ -54,7 +54,7 @@ try:
             for name,width,height in [('desktop',1280,900),('mobile',390,844)]:
                 context=browser.new_context(viewport={'width':width,'height':height})
                 try:
-                    page=context.new_page()
+                    page=game_clock(context.new_page())
                     errors=[]
                     page.on('pageerror',lambda error:errors.append(str(error)))
                     page.add_init_script('Math.random=()=>0.99;')
@@ -69,13 +69,13 @@ try:
                     assert evaluate(page,'return t.state();')==0
                     evaluate(page,'t.prepare(true,0);')
                     story=page.locator('#jd .az-quest-story')
-                    story.wait_for(timeout=15000)
+                    shown(story)
                     assert 'Иган' in story.inner_text(), 'Eagan card shows the short retelling'
                     assert page.locator('#jd .az-quest-story + p').count()==0, 'PLAY-10: card shows only the retelling, not the old line'
                     assert story.evaluate('(p)=>{const r=p.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;}'), 'Retelling must fit the viewport width'
                     page.screenshot(path=str(OUT/(name+'-card.png')),full_page=True)
                     page.locator('#jd #q-take').click()
-                    page.wait_for_function('()=>window.__elwynnTest.state()===1',timeout=15000)
+                    play_for(page, '()=>window.__elwynnTest.state()===1')
                     assert dialog(page).count()==0, 'Accepting must not open a dialogue window'
                     page.reload(wait_until='load')
                     enter(page)
@@ -83,12 +83,12 @@ try:
                     before=evaluate(page,'return t.rewards();')
                     evaluate(page,'t.open();')
                     page.locator('#jd #q-go').click()
-                    page.wait_for_function('()=>window.__elwynnTest.state()===3',timeout=20000)
+                    play_for(page, '()=>window.__elwynnTest.state()===3')
                     assert dialog(page).count()==0, 'Completing must not open a dialogue window'
                     after=evaluate(page,'return t.rewards();')
                     assert after!=before, 'First hand-in must grant reward'
                     evaluate(page,'t.turn(); t.perform();')
-                    page.wait_for_timeout(1500)
+                    later(page, 1500)
                     assert evaluate(page,'return t.rewards();')==after, 'Repeat calls must not duplicate rewards'
                     page.reload(wait_until='load')
                     enter(page)

@@ -4,7 +4,7 @@ for the companions too, and says how much; a quest and a new place are not doubl
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, later, serve, shown
 from lib_journal import pick_quest
 
 srv = serve()
@@ -20,13 +20,13 @@ def hero(**more):
                  'q': {'hogger': 1}, 'zone': 'elwynn', 'at': 'goldshire', 'explored': {'goldshire': 1, 'fedge': 1}, 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'starterMeals': 1, 'tav': {'st': 0, 'coll': {}}}, **more)
 
 with sync_playwright() as p:
-    b = p.chromium.launch(); c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2); pg = c.new_page(); errors = []
+    b = p.chromium.launch(); c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2); pg = game_clock(c.new_page()); errors = []
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000); pg.set_default_timeout(15000)
     saved = lambda: pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0]", KEY)
     def enter(h, rest=None, cur=3000):
         pg.evaluate(SEED, {'h': h, 'k': KEY, 'rest': rest, 'cur': cur}); pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav').wait_for(state='visible'); pg.evaluate(OBS)
     def fight():
-        pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); pg.locator('#result').wait_for(state='visible', timeout=60000); return pg.locator('#result .res-gain').inner_text().replace('\n', ' ')
+        pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); shown(pg.locator('#result')); return pg.locator('#result .res-gain').inner_text().replace('\n', ' ')
     bar = pg.locator('#w-head [data-xpbar]'); need = pg.evaluate('()=>Battle.xpNeed(12)')
     # an old save without the field: nothing saved up, the hero rests in Goldshire; the violet bar
     enter(hero()); assert bar.inner_text() == '3000 / %d · отдыхаете' % need, bar.inner_text(); assert 'rested' not in bar.get_attribute('class') and bar.locator('em').count() == 0
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     enter(hero(level=60), [48, 500], 0); assert pg.locator('#w-head .xpbar').inner_text() == 'Максимальный уровень'
     # the longest text fits the narrow phone and the desktop
     for w, h in ((320, 568), (844, 390), (1366, 768)):
-        pg.set_viewport_size({'width': w, 'height': h}); enter(hero(level=59), [9000, 0], 100000); pg.wait_for_timeout(200)
+        pg.set_viewport_size({'width': w, 'height': h}); enter(hero(level=59), [9000, 0], 100000); later(pg, 200)
         assert bar.locator('span').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().height<=22'), (w, bar.inner_text()); pg.screenshot(path=str(OUT / ('map-%d.png' % w)))
     assert not errors, errors
     b.close()
