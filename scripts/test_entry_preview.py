@@ -42,7 +42,7 @@ def run(browser, label, options):
     passed = False
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.route('https://**/*', lambda route: route.abort())
-    expect.set_options(timeout=20000)
+    expect.set_options(timeout=60000)
     root = page.locator('#pa-entry')
     try:
         page.goto(url, wait_until='domcontentloaded', timeout=90000)

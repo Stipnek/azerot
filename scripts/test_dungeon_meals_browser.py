@@ -28,12 +28,13 @@ with sync_playwright() as p:
     res = pg.locator('#result:not([hidden])'); shown(res); assert res.locator('#rnext').inner_text() == 'Дальше'
     # nobody drinks before the rest; at the rest only those with mana, nobody eats: only water is in the slots
     full = lambda: play_for(pg, '()=>document.querySelector("#rrest").textContent==="Отдохнуть"')
-    later(pg, 1500); assert not pg.locator('#runvitals .vit-buff').count() and saved()['items'][str(MILK)] == 20; assert saved()['gear'] == {'finger1': RING}, saved()['gear']; shot('between')
-    pg.locator('#rrest').click(); shown(pg.locator('#runvitals .vit-buff').first); shot('rest'); full(); milk = saved()['items'][str(MILK)]; assert milk < 20 and saved()['items'][str(BREAD)] == 20, saved()['items']
+    has = lambda item: saved()['items'][str(item)]  # an enemy may drop milk too: compared with what there was before
+    milk, bread = has(MILK), has(BREAD); later(pg, 1500); assert not pg.locator('#runvitals .vit-buff').count() and (has(MILK), has(BREAD)) == (milk, bread) and milk >= 20 and bread >= 20, saved()['items']; assert saved()['gear'] == {'finger1': RING}, saved()['gear']; shot('between')
+    pg.locator('#rrest').click(); shown(pg.locator('#runvitals .vit-buff').first); shot('rest'); full(); assert has(MILK) < milk and has(BREAD) == bread, saved()['items']
     # bread and a scroll go into free slots on the spot; the next rest uses the bread
     def put(slot, item): res.locator('[data-con-slot="%d"]' % slot).click(); bag = pg.locator('#az-con-bag'); bag.locator('[data-con-item="%d"]' % item).click(); bag.locator('[data-con-put]').click(); later(pg, 300)
-    put(2, BREAD); put(3, STAMINA); assert saved()['items'][str(BREAD)] == 20; res.locator('#rnext').click(); play_for(pg, '()=>__starts.length===2'); c = pg.evaluate('()=>__starts[1]'); assert max(x['mana'] for x in c) > .9, c
-    shown(res.locator('#rnext')); assert [b['who'] for b in saved()['buffs']] == ['warrior'], saved()['buffs']; pg.locator('#rrest').click(); full(); assert saved()['items'][str(BREAD)] < 20; shot('bread')
+    put(2, BREAD); put(3, STAMINA); assert has(BREAD) == bread; res.locator('#rnext').click(); play_for(pg, '()=>__starts.length===2'); c = pg.evaluate('()=>__starts[1]'); assert max(x['mana'] for x in c) > .9, c
+    shown(res.locator('#rnext')); bread = has(BREAD); assert [b['who'] for b in saved()['buffs']] == ['warrior'], saved()['buffs']; pg.locator('#rrest').click(); full(); assert has(BREAD) < bread; shot('bread')
     # «Авто»: rests and goes on by itself; a touch stops it
     pg.locator('#rauto').click(); play_for(pg, '()=>__starts.length>=4'); assert min(x['mana'] for x in pg.evaluate('()=>__starts[3]')) > .7, pg.evaluate('()=>__starts[3]')
     shown(pg.locator('#rauto')); pg.locator('#rnextname').click(); assert pg.locator('#rauto').inner_text() == 'Авто'; n = pg.evaluate('()=>__starts.length'); later(pg, 4000); assert pg.evaluate('()=>__starts.length') == n, 'it stands'

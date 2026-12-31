@@ -107,6 +107,26 @@ Distinguish ordinary startup smoke, subsystem regressions, combined-candidate ch
 
 For each change report source revision, files changed, tests actually run, CI result, deployment evidence and remaining acceptance. No background execution or monitoring between chat turns is implied.
 
+### Browser tests
+
+A browser test plays the time of the game, it does not wait for it (`scripts/browser_test_page.py`, `scripts/lib_game_clock.js`):
+- `game_clock(page)` before the page is opened: timers, frames, dates and movements belong to the test, and chance is the same in every run.
+- `later(page, ms)` plays so much of the game at once; `shown(locator)`, `play_until(page, check)` and `play_for(page, js)` play until something has come.
+- `hold(page)` after a load: the game stands still between two questions of the test. Use it for a fight, a road or a cast that must not go on meanwhile.
+- `until(page, check)` is for real time only: sound, files, a network answer. `settle` and `still` wait for the end of a movement.
+- No pauses: `scripts/test_browser_waits.cjs` fails on a new `wait_for_timeout` or `sleep`. Compare loot with what was there before, not with a number: an enemy may drop the same thing.
+- A test of speed compares with known work on the same machine (`YARD` in `test_auction_browser.py`).
+
+Where only the Node Playwright is installed (a cloud session), run a Python test through `scripts/local_playwright`, before a push:
+
+```
+python3 scripts/build_combined_preview.py
+PYTHONPATH=scripts/local_playwright python3 scripts/test_hearth_browser.py
+PW_SLOW=3 PYTHONPATH=scripts/local_playwright python3 scripts/test_hearth_browser.py   # a processor three times slower
+```
+
+`test_root_loader_browser.py` needs the real Python library and runs on GitHub only. A new test is run slowed down too, and once against a game broken on purpose: it must fail.
+
 ## Safety and workflow
 
 Use a focused branch from current main and a bounded issue. Preserve approved game design and original assets. Documentation cleanup does not authorize combat, XP, talent, quest, save-schema, localization or balance changes. Read the linked subsystem records before proposing changes; old pending labels alone do not prove a missing implementation.

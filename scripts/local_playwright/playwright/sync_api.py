@@ -14,7 +14,7 @@ class Error(Exception):
 class TimeoutError(Error): pass
 
 
-def camel(s): p = s.strip('_').split('_'); return p[0] + ''.join({'cdp': 'CDP', 'url': 'URL'}.get(x, x.capitalize()) for x in p[1:])
+def camel(s): p = s.strip('_').split('_'); return p[0] + ''.join({'cdp': 'CDP', 'url': 'URL', 'html': 'HTML'}.get(x, x.capitalize()) for x in p[1:])
 
 
 # Properties of the Python API that take no brackets.
