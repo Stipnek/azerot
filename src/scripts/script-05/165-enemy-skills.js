@@ -80,6 +80,8 @@
       const from = f.dur - f.sec, n = Math.floor(Math.min(f.dur, from + CLASSIC.TURN_SECONDS) / f.every + 1e-9) - Math.floor(from / f.every + 1e-9);
       for (let i = 0; i < n && e.hp > 0 && alive(st.heroes).length; i++) foeLand(st, e, foeSpell(f.pulse), e, f.pulse);
     });
+    /* Задержка сигнала (Техбот): через after секунд чары на цели оглушают; снятые раньше — нет. */
+    st.heroes.forEach(function (h) { h.effects.filter(function (f) { return f.kind === 'flate' && f.src === e.id && e.foe.t >= f.due; }).forEach(function (f) { h.effects.splice(h.effects.indexOf(f), 1); if (h.hp > 0) foeApply(st, e, foeSpell(f.then), h, f.then); }); });
   }
   /* Ходячая бомба и мина (Гномреган): не бьют и ни за кем не бегут — срок вышел, взрыв, и их нет. Бомба идёт к Термоштепселю (walks):
      оглушённая и скованная стоит, её срок не идёт. Срок — полосой над врагом. */
@@ -528,6 +530,7 @@
         case 'openerPct': addEffect(t, { kind: 'fopener', amt: pts() / 100, sec: x.secs, src: e.id, spell: spell, name: name, icon: '🐾' }); return;
         case 'proc': e.foe.procs = e.foe.procs.filter(function (p) { return p.left > 0; }); if (!e.foe.procs.some(function (p) { return p.spell === (x.spell || spell); })) e.foe.procs.push(Object.assign({ chance: x.chance, spell: x.spell || spell, on: x.on, left: x.charges || Infinity }, x.spell ? {} : { own: x })); return;
         case 'absorb': addEffect(t, { kind: 'shield', school: x.all ? undefined : 'phys', amt: pts(), sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Моховая шкура: поглощает физический урон; Слово силы: Щит — любой */
+        case 'late': addEffect(t, { kind: 'flate', then: x.spell, due: e.foe.t + x.after, sec: x.after + 2 * CLASSIC.TURN_SECONDS, src: e.id, spell: spell, magic: magic, name: name, icon: '⏳' }); emit(st, { t: 'debuff', tgt: t.id }); return; /* foePulses */
         case 'pulse': addEffect(t, { kind: 'fpulse', pulse: x.spell, every: x.every, dur: x.secs || FOE_PULSE_ENDLESS, sec: x.secs || FOE_PULSE_ENDLESS, src: e.id, spell: spell, magic: magic, name: name, icon: '🔥' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Огненный щит (foePulses) */
         case 'spellReflect': addEffect(t, { kind: 'spellreflect', chance: pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🪞' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Оберег от сглаза (damage, 120) */
         case 'castSpeed': addEffect(t, { kind: 'castslow', amt: -pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, disease: sp.dispel === 'disease' || undefined, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🐢' }); emit(st, { t: 'debuff', tgt: t.id }); return; /* каст дольше (castSeconds, 130) */
@@ -700,6 +703,7 @@
       case 'spellReflect': return 'отражает заклинания (' + n + '%), ' + foeSecs(x.secs) + ' с';
       case 'castSpeed': return 'заклинания цели читаются на ' + (-p.min) + '% дольше, ' + foeSecs(x.secs) + ' с';
       case 'silence': return 'цель не может читать заклинания ' + foeSecs(x.secs) + ' с';
+      case 'late': { const t = foeSpell(x.spell); return 'через ' + foeSecs(x.after) + ' с: ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).join(', ') + (sp.dispel === 'magic' ? ' (магия, можно снять)' : ''); }
       case 'pulse': { const t = foeSpell(x.spell); return 'каждые ' + foeSecs(x.every) + ' с бьёт всех вплотную: ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).join(', ') + ', ' + foeSecs(x.secs) + ' с' + (sp.dispel === 'magic' ? ' (магия)' : ''); }
       case 'totem': { const t = foeSpell(x.spell); return 'тотем на ' + foeSecs(x.secs) + ' с, каждые ' + foeSecs(x.every) + ' с: ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).filter(Boolean).join(', ') + (t.lands === 'area' ? ' по всем вплотную' : t.lands === 'allies' ? ' всем своим' : ''); }
       case 'interrupt': return 'прерывает заклинание цели';

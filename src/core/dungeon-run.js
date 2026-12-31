@@ -19,11 +19,16 @@
     return { dk: run.dk, rooms: run.rooms.slice(), idx: run.idx, left: Object.assign({}, run.left), found: run.found.slice(), used: run.usedRest, xp: run.xp, kills: run.kills,
       loot: run.loot.map(function (l) { return [l.room, l.itemId, l.count]; }), cd: cd };
   }
+  /* Обязательные комнаты похода: все или без пропущенных прыжком (jump, 180). */
+  function whole(D, rooms) {
+    const has = rooms.join(), skips = D.jump ? D.jump.skips : [];
+    return has === D.rooms.join() || skips.length > 0 && has === D.rooms.filter(function (k) { return skips.indexOf(k) === -1; }).join();
+  }
   function count(v, most) { return Number.isInteger(v) && v >= 0 && v <= most; }
   /* Порченая запись или другой набор комнат после обновления — похода нет: герой встаёт у входа и начинает заново. */
   function clean(r, dungeons, enemies, skills) {
     const own = Object.prototype.hasOwnProperty, D = r && typeof r === 'object' && typeof r.dk === 'string' && own.call(dungeons, r.dk) ? dungeons[r.dk] : null, more = D && D.optional || [];
-    if (!D || !Array.isArray(r.rooms) || r.rooms.filter(function (k) { return more.indexOf(k) === -1; }).join() !== D.rooms.join() || more.some(function (k) { return r.rooms.indexOf(k) !== r.rooms.lastIndexOf(k); })) return null;
+    if (!D || !Array.isArray(r.rooms) || !whole(D, r.rooms.filter(function (k) { return more.indexOf(k) === -1; })) || more.some(function (k) { return r.rooms.indexOf(k) !== r.rooms.lastIndexOf(k); })) return null;
     if (!count(r.idx, r.rooms.length - 1) || !count(r.used, 1e6) || !count(r.xp, 1e9)) return null;
     const cd = {}, still = {};
     r.rooms.slice(r.idx).forEach(function (room) {

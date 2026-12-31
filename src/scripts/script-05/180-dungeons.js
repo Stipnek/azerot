@@ -1,5 +1,6 @@
   /* Всё, чем одно подземелье отличается от другого, — здесь, код общий. at — место входа (PLACES);
-     into — «куда» для фразы об отряде; detours — кнопка и имя необязательной комнаты перед последним боссом. */
+     into — «куда» для фразы об отряде; detours — кнопка и имя необязательной комнаты перед последним боссом;
+     jump — короткий путь: после комнаты after можно пропустить skips. */
   const DUNGEONS = {
     deadmines: { name: 'Мёртвые копи', place: 'Западный край', type: 'dungeon', size: 5, level: 19, minLevel: 10, elite: true, xpNote: true,
       rooms: ['dm_mine', 'dm_rhahk', 'dm_sneed', 'dm_mast', 'dm_gilnid', 'dm_tunnel', 'dm_deck', 'dm_smite', 'dm_green', 'vancleef'], optional: ['dm_johnson', 'dm_cookie'], rare: { dm_johnson: 20 }, /* Джонсон стоит в 20% походов (pool_creature VMaNGOS) */
@@ -13,9 +14,11 @@
       detours: { stock_bruegal: { button: 'Напасть на Бругала перед Треддом', name: 'Бругал Железный Кулак' } },
       text: 'Десять комнат, пять боссов, ХП и мана переносятся, между боями отряд отдыхает со своей едой и водой' },
     /* Вход с 15 — areatrigger_teleport 324; уровень — по замеру (docs/evidence/gnomeregan-2026-12-31/README.md). Посол стоит в 30% походов (pool_creature VMaNGOS). */
-    gnomeregan: { name: 'Гномреган', place: 'Дун Морог', type: 'dungeon', size: 5, level: 29, minLevel: 15, elite: true, xpNote: true, /* at: 'dun_gnomeregan' появится вместе со входом, заданиями и картинками комнат */
+    gnomeregan: { name: 'Гномреган', place: 'Дун Морог', type: 'dungeon', size: 5, level: 29, minLevel: 15, elite: true, xpNote: true, at: 'dun_gnomeregan',
       rooms: ['gn_caverns', 'gn_dormitory', 'gn_grubbis', 'gn_gears', 'gn_fallout', 'gn_quarters', 'gn_electro', 'gn_workshops', 'gn_pummeler', 'gn_labs', 'gn_court', 'gn_thermaplugg'], optional: ['gn_ambassador'], rare: { gn_ambassador: 30 },
       into: 'В Гномреган',
+      /* Прыжок на шестерёнку в колодце за Пещерами, как прыгали игроки Classic (владелец 2026-12-31): две комнаты позади, их добычи нет, поход считается полным. */
+      jump: { after: 'gn_caverns', skips: ['gn_dormitory', 'gn_grubbis'], button: 'Прыгнуть на шестерёнку', hint: 'Внизу колодца лежит шестерёнка. По-нормальному тут никто не ходит.', done: 'Отряд спрыгнул: Спальни и Грязнюк остались наверху.' },
       detours: { gn_ambassador: { button: 'Напасть на Посла перед Термоштепселем', name: 'Посол из клана Черного Железа' } },
       text: 'Двенадцать комнат, пять боссов, ХП и мана переносятся, между боями отряд отдыхает со своей едой и водой' },
   };

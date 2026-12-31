@@ -164,6 +164,7 @@ PHASE_SET = {813}
 ADAPTED = {(1200, 8909): "Morbent Fel's Unholy Shield (resistance 10000 to every school) is taken off by Morbent's Bane, the quest item; "
                          "in the fight the bane does it at the pull (owner 2026-12-22): the shield is never on him",
            (12138, 18986): "Lunaclaw leaves his spirit (12144) when he falls: it only talks and ends quest 6001; in the game his death ends it",
+           (6231, 10860): "Techbot's Patch only destroys his own Dupe Bugs (targets 7 and 8: script targets); the bugs live a minute at most",
            }
 BANES = {1200: {'spell': 8909, 'item': 'Погибель Морбента'}}  # the shield taken off at the pull, for the fight log (165)
 DATA_ERRORS = {(334, 11792): "Gath'Ilzogg casts Opening Cage (11792: open lock, activate object, send event; nothing in a fight) on his "
@@ -580,6 +581,9 @@ def typed_effects(sid, d, snap):
                 if e['period'] == d['durationMs']:  # one pulse: the triggered spell itself (Whirlwind of the Kurzen Elite)
                     out.append({'type': 'trigger', 'spell': e['trigger']})
                     continue
+                if d['durationMs'] < 2 * e['period'] and all(y['effect'] == 6 and y['aura'] == 12 for y in tr['effects']):  # one late pulse: a stun if the aura is still there (Techbot's Lag)
+                    out.append({'type': 'late', 'spell': e['trigger'], 'after': e['period'] / 1000})
+                    continue
                 hits = [y for y in tr['effects'] if y['effect'] == 2]
                 if len(hits) != 1 or any(y is not hits[0] and y['aura'] not in IGNORED_AURAS for y in tr['effects']):
                     raise SystemExit(f'spell {sid}: periodic trigger of {e["trigger"]} that does more than damage')
@@ -749,7 +753,7 @@ def zone_skills(db, creatures, snap, extra=()):
         if entry in SCRIPTED or c.get('scriptName') and c['scriptName'] not in LIST_SCRIPTS:
             out[key] = (entry, scripted_skills(c, entry), None)
             continue
-        skills = list_skills(c['list'])
+        skills = list_skills([r for r in c['list'] if (entry, r['spellId']) not in ADAPTED])
         ev, flee = event_skills(c['events'], entry) if c['aiName'] == 'EventAI' else ([], None)
         for s in skills + ev:
             if s.get('spell') in SCRIPT_TARGETS:

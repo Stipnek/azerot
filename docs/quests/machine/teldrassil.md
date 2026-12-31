@@ -39,10 +39,16 @@
 | `td_return` | Return to Denalan | 9 | 4 | td_tumors | None |
 | `td_seeds` | Timberling Seeds (Classic) | 7 | 4 | — | None |
 | `td_tumors` | Tumors | 9 | 4 | td_rellian | None |
+| `td_bounty` | The Bounty of Teldrassil | 10 | 10 | td_nessa | None |
 | `td_claw` | Druid of the Claw (quest) | 10 | 3 | td_sleeping | None |
 | `td_frond` | The Shimmering Frond | 10 | 4 | — | None |
 | `td_fronds` | The Sprouted Fronds | 10 | 4 | td_frond | None |
 | `td_fruit` | The Glowing Fruit | 10 | 4 | — | None |
+| `td_heed` | Heeding the Call (Alliance) | 10 | 10 | — | None |
+| `td_heed_dolanaar` | Heeding the Call (Alliance) | 10 | 10 | — | None |
+| `td_heed_storm` | Heeding the Call (Alliance) | 10 | 10 | — | None |
+| `td_moonglade` | Moonglade (Alliance) | 10 | 10 | — | None |
+| `td_nessa` | Nessa Shadowsong (quest) | 10 | 10 | — | None |
 | `td_temple` | The Temple of the Moon (Classic) | 10 | 5 | — | None |
 | `td_crown5` | Crown of the Earth (5) | 11 | 1 | td_crown4 | None |
 | `td_crown6` | Crown of the Earth (6) | 11 | 1 | td_crown5 | None |
@@ -110,18 +116,20 @@
 | Destiny Calls (2242) | 10 | классовый (D24) | — | Rogue |
 | Druid of the Claw (quest) (2561) | 10 | в игре | `td_claw` |  |
 | Elanaria (quest) (1684) | 10 | классовый (D24) | — | Warrior |
-| Flight to Auberdine (6342) | 10 | позже | — | Темные берега: Аубердин |
-| Heeding the Call (Alliance) (5923) | 10 | позже | — | облик медведя: Лунная поляна |
-| Moonglade (Alliance) (5921) | 10 | позже | — | облик медведя: Лунная поляна |
-| Nessa Shadowsong (quest) (6344) | 10 | позже | — | Темные берега: Аубердин |
-| Return to Nessa (6343) | 10 | позже | — | Темные берега: Аубердин |
+| Flight to Auberdine (6342) | 10 | в игре | `ds_flight` |  |
+| Heeding the Call (Alliance) (5923) | 10 | в игре | `td_heed` |  |
+| Heeding the Call (Alliance) (5924) | 10 | в игре | `td_heed_storm` |  |
+| Heeding the Call (Alliance) (5925) | 10 | в игре | `td_heed_dolanaar` |  |
+| Moonglade (Alliance) (5921) | 10 | в игре | `td_moonglade` |  |
+| Nessa Shadowsong (quest) (6344) | 10 | в игре | `td_nessa` |  |
+| Return to Nessa (6343) | 10 | в игре | `ds_nessa` |  |
 | Returning Home (Teldrassil) (5629) | 10 | классовый (D24) | — | Priest |
 | Stars of Elune (5627) | 10 | классовый (D24) | — | Priest |
 | Taming the Beast (night elf 2) (6101) | 10 | классовый (D24) | — | Hunter |
 | Taming the Beast (night elf 3) (6102) | 10 | классовый (D24) | — | Hunter |
 | Taming the Beast (night elf) (6063) | 10 | классовый (D24) | — | Hunter |
 | The Apple Falls (2241) | 10 | классовый (D24) | — | Rogue |
-| The Bounty of Teldrassil (6341) | 10 | позже | — | Темные берега: Аубердин |
+| The Bounty of Teldrassil (6341) | 10 | в игре | `td_bounty` |  |
 | The Glowing Fruit (930) | 10 | в игре | `td_fruit` |  |
 | The Hunter's Path (night elf) (6071) | 10 | классовый (D24) | — | Hunter |
 | The Shimmering Frond (931) | 10 | в игре | `td_frond` |  |
@@ -155,4 +163,4 @@
 | Eranikus, Tyrant of the Dream (quest) (8733) | 60 | позже | — | 60-й уровень: цепочка Врат Ан'Киража |
 | Tyrande and Remulos (8734) | 60 | позже | — | 60-й уровень: цепочка Врат Ан'Киража |
 
-Итого: классовый (D24) 20, не нужен 7, в игре 48, позже 20.
+Итого: классовый (D24) 20, не нужен 7, в игре 56, позже 14.

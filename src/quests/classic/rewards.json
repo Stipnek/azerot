@@ -2522,6 +2522,59 @@
     18957
    ]
   },
+  "2904": {
+   "title": "A Fine Mess",
+   "choice": [
+    9535,
+    9536
+   ]
+  },
+  "2922": {
+   "title": "Save Techbot's Brain!"
+  },
+  "2924": {
+   "title": "Essential Artificials"
+  },
+  "2926": {
+   "title": "Gnogaine"
+  },
+  "2928": {
+   "title": "Gyrodrillmatic Excavationators",
+   "choice": [
+    9608,
+    9609
+   ]
+  },
+  "2929": {
+   "title": "The Grand Betrayal",
+   "choice": [
+    9623,
+    9624,
+    9625
+   ]
+  },
+  "2930": {
+   "title": "Data Rescue",
+   "fixed": [
+    [
+     9605,
+     1
+    ],
+    [
+     9604,
+     1
+    ]
+   ]
+  },
+  "2945": {
+   "title": "Grime-Encrusted Ring (quest)"
+  },
+  "2947": {
+   "title": "Return of the Ring (Alliance)"
+  },
+  "2962": {
+   "title": "The Only Cure is More Green Glow"
+  },
   "3361": {
    "title": "A Refugee's Quandary (Classic)"
   },
@@ -7209,6 +7262,34 @@
    "sellPrice": 4938,
    "englishName": "Energized Stone Circle"
   },
+  "9535": {
+   "name": "Огнесварные наручи",
+   "quality": 2,
+   "icon": "inv_bracer_02",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 87,
+   "agility": 6,
+   "stamina": 1,
+   "bind": "pickup",
+   "sellPrice": 1406,
+   "englishName": "Fire-welded Bracers"
+  },
+  "9536": {
+   "name": "Волшебнокрылое оплечье",
+   "quality": 2,
+   "icon": "inv_shoulder_02",
+   "invType": "shoulder",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 32,
+   "intellect": 8,
+   "stamina": 1,
+   "bind": "pickup",
+   "sellPrice": 1411,
+   "englishName": "Fairywing Mantle"
+  },
   "9598": {
    "name": "Ночная рубашка",
    "quality": 2,
@@ -7275,6 +7356,113 @@
    "bind": "pickup",
    "sellPrice": 302,
    "englishName": "Gritroot Staff"
+  },
+  "9604": {
+   "name": "Трубомолот махника",
+   "quality": 2,
+   "icon": "inv_mace_04",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "mace2h",
+   "intellect": 3,
+   "stamina": 10,
+   "dmg": [
+    45,
+    69
+   ],
+   "speed": 2.8,
+   "bind": "pickup",
+   "sellPrice": 5632,
+   "englishName": "Mechanic's Pipehammer"
+  },
+  "9605": {
+   "name": "Накидка ремонтника",
+   "quality": 2,
+   "icon": "inv_misc_cape_06",
+   "invType": "back",
+   "armor": 21,
+   "intellect": 1,
+   "spirit": 6,
+   "bind": "pickup",
+   "sellPrice": 1356,
+   "englishName": "Repairman's Cape"
+  },
+  "9608": {
+   "name": "Обезоруживающий инструмент Шони",
+   "quality": 2,
+   "icon": "inv_misc_wrench_01",
+   "invType": "offhand",
+   "itemClass": "weapon",
+   "subtype": "axe",
+   "dmg": [
+    21,
+    40
+   ],
+   "speed": 1.9,
+   "bind": "pickup",
+   "sellPrice": 5028,
+   "englishName": "Shoni's Disarming Tool"
+  },
+  "9609": {
+   "name": "Полуперчатки Нерешительности",
+   "quality": 2,
+   "icon": "inv_gauntlets_27",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 27,
+   "intellect": 6,
+   "spirit": 6,
+   "bind": "pickup",
+   "sellPrice": 1009,
+   "englishName": "Shilly Mitts"
+  },
+  "9623": {
+   "name": "Одеяния Сивинада",
+   "quality": 3,
+   "icon": "inv_chest_cloth_18",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 54,
+   "spirit": 18,
+   "stamina": 7,
+   "bind": "pickup",
+   "sellPrice": 4198,
+   "englishName": "Civinad Robes"
+  },
+  "9624": {
+   "name": "Шаровары бегуна",
+   "quality": 3,
+   "icon": "inv_pants_08",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 101,
+   "agility": 18,
+   "strength": 3,
+   "stamina": 6,
+   "bind": "pickup",
+   "sellPrice": 5267,
+   "englishName": "Triprunner Dungarees"
+  },
+  "9625": {
+   "name": "Двойные усиленные поножи",
+   "quality": 3,
+   "icon": "inv_pants_03",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 391,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Увеличение рейтинга защиты на 5 ед."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 6344,
+   "englishName": "Dual Reinforced Leggings"
   },
   "10358": {
    "name": "Дюрациновые наручи",

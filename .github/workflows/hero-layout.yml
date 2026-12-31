@@ -28,7 +28,7 @@ jobs:
           - part: 4
             tests: test_spirit_browser test_world_walk_browser test_dungeon_aid_browser test_pc_windows_browser test_druid_feral_one_spec_browser test_bear_form_quest_browser test_map_names_browser test_starter_kit_browser
           - part: 5
-            tests: test_party_of_three_browser test_battle_calm_browser test_deadmines_browser test_druid_step_browser test_hero_card_browser test_class_choices_browser test_enemy_icons_browser
+            tests: test_gnomeregan_browser test_party_of_three_browser test_battle_calm_browser test_deadmines_browser test_druid_step_browser test_hero_card_browser test_class_choices_browser test_enemy_icons_browser
           - part: 6
             tests: test_live_battle_browser test_hero_layout test_loot_wear_browser test_consumable_slots_browser test_hero_stats_browser test_battle_summary_browser test_skill_sounds_play_browser test_skill_bar_unusable_browser test_battle_smooth_browser
           - part: 7

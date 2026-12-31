@@ -6,7 +6,9 @@
 
 | Ключ | Classic | Ур. Classic | Треб. ур. у нас | Нужны | Опыт |
 |---|---|---|---|---|---|
+| `dun_grimering` | Grime-Encrusted Ring (quest) | 34 | 28 | — | None |
 | `dun_herd` | Protecting the Herd | 12 | 6 | — | None |
+| `dun_ringback` | Return of the Ring (Alliance) | 34 | 28 | dun_grimering | None |
 | `dun_outfitters` | Dwarven Outfitters | 1 | 1 | — | None |
 | `dun_threat` | A New Threat (Dun Morogh) | 2 | 1 | dun_outfitters | None |
 | `dun_boarhunt` | The Boar Hunter | 3 | 1 | — | None |
@@ -40,6 +42,14 @@
 | `dun_revenge` | A Pilot's Revenge (Classic) | 11 | 8 | dun_pilot | None |
 | `dun_servant` | The Public Servant (Classic) | 11 | 6 | — | None |
 | `dun_stash` | Tundra MacGrann's Stolen Stash | 12 | 7 | — | None |
+| `dun_techbot` | Save Techbot's Brain! | 26 | 20 | — | None |
+| `dun_gnogaine` | Gnogaine | 27 | 20 | — | None |
+| `dun_artificials` | Essential Artificials | 30 | 24 | — | None |
+| `dun_greenglow` | The Only Cure is More Green Glow | 30 | 20 | dun_gnogaine | None |
+| `dun_kernobee` | A Fine Mess | 30 | 20 | — | None |
+| `dun_punchcard` | Data Rescue | 30 | 25 | — | None |
+| `dun_robotguts` | Gyrodrillmatic Excavationators | 30 | 20 | — | None |
+| `dun_betrayal` | The Grand Betrayal | 35 | 25 | — | None |
 
 ## Квесты Classic зоны и решения
 
@@ -121,10 +131,17 @@
 | Search for Incendicite (466) | 22 | позже | — | 20+ уровень, вместе с правкой Болотины |
 | The Test of Righteousness (2) (1654) | 22 | классовый (D24) | — | Paladin |
 | The Test of Righteousness (3) (1806) | 22 | классовый (D24) | — | Paladin |
-| Gnogaine (2926) | 27 | позже | — | Гномреган |
-| The Day After (2927) | 27 | позже | — | Гномреган |
-| The Only Cure is More Green Glow (2962) | 30 | позже | — | Гномреган |
+| Save Techbot's Brain! (2922) | 26 | в игре | `dun_techbot` |  |
+| Gnogaine (2926) | 27 | в игре | `dun_gnogaine` |  |
+| The Day After (2927) | 27 | не нужен | — | разговор перед 2926: оба у входа в Гномреган (владелец 2026-12-31) |
+| Data Rescue (2930) | 30 | в игре | `dun_punchcard` |  |
+| Essential Artificials (2924) | 30 | в игре | `dun_artificials` |  |
+| Gyrodrillmatic Excavationators (2928) | 30 | в игре | `dun_robotguts` |  |
+| The Only Cure is More Green Glow (2962) | 30 | в игре | `dun_greenglow` |  |
+| Grime-Encrusted Ring (quest) (2945) | 34 | в игре | `dun_grimering` |  |
+| Return of the Ring (Alliance) (2947) | 34 | в игре | `dun_ringback` |  |
+| The Grand Betrayal (2929) | 35 | в игре | `dun_betrayal` |  |
 | Hurley Blackbreath (quest) (4126) | 55 | позже | — | Глубины Черной горы |
 | Ragnar Thunderbrew (quest) (4128) | 55 | позже | — | Глубины Черной горы |
 
-Итого: классовый (D24) 33, не нужен 9, в игре 33, позже 6.
+Итого: классовый (D24) 33, не нужен 10, в игре 42, позже 3.

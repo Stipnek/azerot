@@ -26071,6 +26071,131 @@
    ],
    "events": []
   },
+  "6231": {
+   "name": "Techbot",
+   "unitClass": 1,
+   "spellListId": 62310,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 10852,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 5,
+     "delayInitialMax": 5,
+     "delayRepeatMin": 19,
+     "delayRepeatMax": 19,
+     "scriptId": 0
+    },
+    {
+     "spellId": 10855,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 4,
+     "delayInitialMax": 8,
+     "delayRepeatMin": 15,
+     "delayRepeatMax": 25,
+     "scriptId": 0
+    },
+    {
+     "spellId": 10858,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 10,
+     "delayInitialMax": 10,
+     "delayRepeatMin": 22,
+     "delayRepeatMax": 22,
+     "scriptId": 0
+    },
+    {
+     "spellId": 10860,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 20,
+     "delayInitialMax": 30,
+     "delayRepeatMin": 30,
+     "delayRepeatMax": 60,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 623101,
+     "type": 0,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 3,
+     "params": [
+      1000,
+      1000,
+      11000,
+      11000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2426,
+        "dataint2": 2427,
+        "dataint3": 2428,
+        "dataint4": 2429
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2430,
+        "dataint2": 2431,
+        "dataint3": 2433,
+        "dataint4": 2434
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2435,
+        "dataint2": 2436,
+        "dataint3": 2437,
+        "dataint4": 2438
+       }
+      ]
+     ]
+    }
+   ]
+  },
   "6232": {
    "name": "Arcane Nullifier X-21",
    "unitClass": 1,
@@ -26601,6 +26726,14 @@
      ]
     }
    ]
+  },
+  "7732": {
+   "name": "Dupe Bug",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
   },
   "7738": {
    "name": "Burning Servant",

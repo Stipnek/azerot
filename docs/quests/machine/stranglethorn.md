@@ -77,7 +77,7 @@
 | Arena Grandmaster (7838) | — | не нужен | — | арена Гурубаши (PvP) |
 | Arena Master (quest) (7810) | — | не нужен | — | арена Гурубаши (PvP) |
 | The Captain's Chest (quest) (8551) | — | в игре | `st_chest` |  |
-| A Fine Mess (2904) | 30 | позже | — | подземелье (Гномреган) |
+| A Fine Mess (2904) | 30 | в игре | `dun_kernobee` |  |
 | Passage to Booty Bay (1040) | 30 | позже | — | начинается или сдается в Калимдоре |
 | Welcome to the Jungle (Classic) (583) | 30 | в игре | `st_welcome` |  |
 | Hemet Nesingwary (quest) (5762) | 31 | позже | — | начинается или сдается в Калимдоре |
@@ -276,4 +276,4 @@
 | Zanza's Potent Potables (8243) | 60 | позже | — | рейд Зул'Гуруб, ур. 58–60 |
 | Zulian, Razzashi, and Hakkari Coins (Classic) (8195) | 60 | позже | — | рейд Зул'Гуруб, ур. 58–60 |
 
-Итого: не нужен 31, в игре 59, позже 111.
+Итого: не нужен 31, в игре 60, позже 110.

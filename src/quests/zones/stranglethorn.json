@@ -70,7 +70,7 @@
   {"id": 7838, "title": "Arena Grandmaster", "level": null, "status": "cut", "why": "арена Гурубаши (PvP)"},
   {"id": 7810, "title": "Arena Master (quest)", "level": null, "status": "cut", "why": "арена Гурубаши (PvP)"},
   {"id": 8551, "title": "The Captain's Chest (quest)", "level": null, "status": "game", "key": "st_chest"},
-  {"id": 2904, "title": "A Fine Mess", "level": 30, "status": "later", "why": "подземелье (Гномреган)"},
+  {"id": 2904, "title": "A Fine Mess", "level": 30, "status": "game", "key": "dun_kernobee"},
   {"id": 1040, "title": "Passage to Booty Bay", "level": 30, "status": "later", "why": "начинается или сдается в Калимдоре"},
   {"id": 583, "title": "Welcome to the Jungle (Classic)", "level": 30, "status": "game", "key": "st_welcome"},
   {"id": 5762, "title": "Hemet Nesingwary (quest)", "level": 31, "status": "later", "why": "начинается или сдается в Калимдоре"},
