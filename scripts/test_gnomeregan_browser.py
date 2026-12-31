@@ -46,7 +46,7 @@ def quests(_):
             assert pg.evaluate(SAVED)['tav']['st'] == bosses * 10 + n + 1 + (50 if last else 0), (room, pg.evaluate(SAVED)['tav'])
             if n == 0:
                 assert '1 из 12' in text and 'По-нормальному тут никто не ходит' in text, text; pg.screenshot(path=str(out / 'jump.png')); pg.locator('#rjump').click()
-                text = pg.locator('#result').inner_text(); assert '1 из 10' in text and 'Отряд спрыгнул' in text and 'Дальше: Зал механизмов' in text and pg.locator('#rjump').is_hidden(), text; pg.screenshot(path=str(out / 'jumped.png'))
+                text = pg.locator('#result').inner_text(); assert pg.locator('#room').text_content().startswith('Комната 2 из 10') and 'Отряд спрыгнул' in text and pg.locator('#rnextname').inner_text() == 'Зал механизмов' and pg.locator('#rjump').is_hidden(), text; pg.screenshot(path=str(out / 'jumped.png'))
             else: assert pg.locator('#rjump').count() == 0, room
             if last: assert 'Подземелье пройдено' in text and 'за прохождение 50' in text, text; pg.screenshot(path=str(out / 'cleared.png'))
             else: pg.locator('#result').evaluate('e=>{e.hidden=true}'); pg.evaluate("()=>document.getElementById('rnext').click()")

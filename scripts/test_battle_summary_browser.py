@@ -62,7 +62,7 @@ try:
                 assert r['first'] == (i == 0) and r['badge'] and r['ic'], ('death row', r)
                 at = re.search(r'(?:(\d+) мин ?)?(?:(\d+) с)?$', r['txt'].strip()); secs = int(at.group(1) or 0) * 60 + int(at.group(2) or 0); assert 0 < secs <= d['sec'] + 6, (r, d['sec'])
             pg.screenshot(path=str(out / (name + '-summary.png')))
-            sizes = pg.evaluate("()=>[...document.querySelectorAll('#result .btns>button, #result .res-more>button')].map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.height),getComputedStyle(b).fontSize,Math.round(r.width)]})")
+            sizes = pg.evaluate("()=>[...document.querySelectorAll('#result .btns>button')].map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.height),getComputedStyle(b).fontSize,Math.round(r.width)]})")
             assert len({(h, f) for h, f, _ in sizes}) == 1, ('the buttons of the results are of one size', sizes)
             assert name != 'phone' or len({w for _, _, w in sizes if w > 200}) == 1, ('and of one width', sizes)
             pg.locator('[data-fight-more="stats"]').click()

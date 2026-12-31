@@ -371,16 +371,21 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 #stage:has(> #result:not([hidden]))::after { content: ''; position: absolute; inset: 0; z-index: 13; background: #000a; pointer-events: none; }
 .res-body { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 0 2px; }
 .res-body p { margin: 4px 0; } .res h3 { font-size: 20px; line-height: 1.15; margin: 10px 0 4px; } .res .ui-line + h3 { font-size: 23px; margin-top: 0; }
-.res-gain { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 16px; font-size: 17px; } .res-gain p { flex: 1 1 100%; font-size: 14px; }
+.res-gain { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 12px; font-size: 15px; } .res-gain p { margin: 0; }
+.res-quest { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; cursor: pointer; } .res-quest.open { -webkit-line-clamp: none; } #runstat:empty { display: none; }
 .res [role="alert"] { color: var(--bad); }
 .res-body .ui-item { text-align: left; }
 .res-body > * { flex: none; } .res-body > .az-loot-receipt { flex: 0 1 auto; min-height: 100px; display: flex; flex-direction: column; } .res-body > .az-loot-receipt > * { flex: none; } .res-body > .az-loot-receipt > .ui-items { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.res-more { display: flex; flex-wrap: wrap; gap: 8px 6px; margin-top: 10px; } .res-more > .btn { flex: 1 1 40%; min-width: 0; } .ui-item > * { box-sizing: border-box; }
+.res-more { flex: none; display: flex; justify-content: center; gap: 2px; padding: 8px 2px 0; }
+.res-tool { flex: 1 1 0; max-width: 76px; min-width: 0; min-height: 58px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 2px 0 0; border: 0; background: none; color: #f3e9d0; font: inherit; cursor: pointer; } .res-tool img { width: 36px; height: 36px; box-sizing: border-box; border: 1px solid #8a6a32; border-radius: 4px; } .res-tool small { font-size: 11px; line-height: 14px; white-space: nowrap; }
+.res-tool:disabled { opacity: .4; filter: grayscale(1); cursor: default; } .res-tool:not(:disabled):hover img { border-color: var(--gold); }
+[data-fight-win] .res-slots { display: none; } [data-fight-win] .res-more { padding-top: 2px; } [data-fight-win] .res-tool { flex-direction: row; justify-content: center; gap: 6px; max-width: 110px; min-height: 36px; } [data-fight-win] .res-tool img { width: 28px; height: 28px; } /* бой в малом окне ПК: ячейки — в окне героя */
+.res .go small { display: block; font-size: 12px; line-height: 14px; opacity: .85; } .ui-item > * { box-sizing: border-box; }
 /* Статистика и журнал боя (fightSheet, script-06/210): почти весь экран, прокручивается только текст, крестик на месте. */
 #fightsheet { align-items: center; background: #000a; } #fightsheet .qs-in { display: flex; flex-direction: column; gap: 6px; width: calc(100% - 20px); max-width: 620px; height: calc(86dvh - env(safe-area-inset-top, 0px)); max-height: none; overflow: visible; padding: 8px 8px 6px; }
 #fightsheet h3 { flex: none; margin: 4px 44px 4px 8px; font-size: 22px; } #fightsheet-body { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; outline: none; }
 .res > .btns { flex: none; display: flex; flex-wrap: wrap; gap: 8px 6px; padding: 8px 2px 0; } .res .btn, .res .go { min-height: 48px; font-size: 16px; } /* все кнопки итогов одного размера (владелец 2026-12-25) */
-.res .btns > button { flex: 1 1 40%; } .res .btns > :is(.go, #rdetour) { flex-basis: 100%; } .res #rexit { order: 1; } .res #rdetour { order: 2; } .res .btns > .go { order: 3; }
+.res .btns > button { flex: 1 1 40%; } .res .btns > :is(.go, #rdetour, #rjump) { flex-basis: 100%; } .res :is(#rdetour, #rjump) { order: 2; } .res .btns > .go { order: 3; }
 .mrow { position: relative; height: 26px; margin: 0 4px 9px; cursor: pointer; }
 .mfill { position: absolute; inset: 0 auto 0 0; background: var(--az-sb) 0 0 / 100% 100%, var(--cc); background-blend-mode: multiply; opacity: .8; }
 .mtxt { position: absolute; inset: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: 0 8px; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 0 2px #000, 1px 1px 1px #000; }
@@ -401,8 +406,8 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
   [data-screen="party"] #fsb { display: none; } /* на «Отряде» его место занимают вкладки */
   [data-screen="battle"] #fsb { display: none; }
 }
-@media (orientation: portrait) and (max-height: 620px) { .res .btns > .btn:not(#rdetour) { flex-basis: 28%; font-size: 14px; } }
-@media (orientation: landscape) { .res { width: min(100% - 12px, 680px); } .res .btns > :is(button, #rdetour) { flex: 1 1 18%; } .res .btns > .go { flex: 1 0 auto; white-space: nowrap; } }
+@media (orientation: portrait) and (max-height: 620px) { .res .btns > .btn:not(#rdetour, #rjump) { flex-basis: 28%; font-size: 14px; } }
+@media (orientation: landscape) { .res { width: min(100% - 12px, 680px); } .res .btns > :is(button, #rdetour, #rjump) { flex: 1 1 18%; } .res .btns > .go { flex: 1 0 auto; white-space: nowrap; } }
 [data-screen="battle"][data-fight-over] #fsb { display: none; }
 #fsb { position: fixed; right: max(6px, env(safe-area-inset-right)); bottom: max(6px, env(safe-area-inset-bottom)); z-index: 70; width: 44px; height: 44px; padding: 0; }
 body.navon .wrap { padding-bottom: 78px; }
@@ -714,7 +719,10 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .mend-row > img, .mend-row > span { flex: none; width: 20px; height: 20px; } .mend-row img { width: 20px; height: 20px; object-fit: cover; }
 .mend-row .ui-bar { flex: 1; height: 100%; min-height: 14px; min-width: 0; } .mend-after .ui-bar { height: 20px; } .mend-row .ui-bar i { position: absolute; inset: 0 auto 0 0; background: var(--az-sb) 0 0/100% 100%, #ffb200; background-blend-mode: multiply; animation: hearth-cast linear both; }
 .mend-row .ui-bar > span { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vit-after { margin: 8px 0; } .vit-row { display: flex; align-items: center; gap: 10px; margin: 6px 4px; } .vit-row b { flex: 0 0 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.vit-after { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; margin: 10px 6px 8px; } .vit-after > :is(p, .vit-me) { grid-column: 1 / -1; } .vit-row { position: relative; display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
+.vit-row b { position: absolute; z-index: 2; left: 8px; top: 0; max-width: 50%; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: #fff; text-shadow: 1px 1px 1px #000; }
+.vit-two { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 5px; } .vit-two > .vit-bar { flex: none; } .vit-two > .vit-bar > span { text-align: right; padding-right: 8px; } .vit-two > .vit-mp { height: 5px; } .vit-two > .vit-mp > span { display: none; } .vit-row:not(.vit-me) .vit-mp::after { inset: -2px; border-width: 3px; border-image-width: 4px 5px; }
+.vit-me .vit-two { gap: 6px; } .vit-me .vit-hp { height: 24px; } .vit-me b, .vit-me .vit-hp > span { font-size: 15px; line-height: 24px; } .vit-me .vit-mp { height: 14px; } .vit-me .vit-mp > span { display: block; font-size: 11px; line-height: 14px; }
 /* Окно задания (renderJournal, script-06/350): шапка и кнопки на месте, прокручивается пергамент. */
 #qsheet .qs-in { display: flex; flex-direction: column; gap: 0; width: min(100% - 6px, 460px); min-height: min(560px, 100dvh - 12px); max-height: calc(100dvh - 12px - env(safe-area-inset-top, 0px)); padding: 0; overflow: visible; margin-bottom: max(3px, env(safe-area-inset-bottom)); }
 .jd { display: contents; }

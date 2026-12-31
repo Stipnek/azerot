@@ -67,7 +67,7 @@
         (i ? '<img src="' + esc(azItemIconSrc(i.icon)) + '" alt="" decoding="async"><small>' + left + '</small>' + (on ? '<i>' + battlesWord(on.left) + '</i>' : '') : '<span aria-hidden="true">+</span>') + '</button>';
     }).join('');
   }
-  function slotRow() { return S.hero ? '<div class="az-con"><p class="sect">Расходники</p><div class="az-con-row" role="group" aria-label="Расходники">' + slotButtons() + '</div><p class="hint">Герой сам решает, когда тратить</p></div>' : ''; }
+  function slotRow(short) { return S.hero ? '<div class="az-con">' + (short ? '' : '<p class="sect">Расходники</p>') + '<div class="az-con-row" role="group" aria-label="Расходники">' + slotButtons() + '</div>' + (short ? '' : '<p class="hint">Герой сам решает, когда тратить</p>') + '</div>' : ''; }
   function slotPanel(k) { return !S.hero ? '' : k !== 'me' ? buffLine(k) : '<div class="az-spec az-spec-party" data-prep="consumables">' + slotRow() + '</div>'; }
   function slotRefresh() { document.querySelectorAll('.az-con-row').forEach(function (d) { MOTION.patch(d, slotButtons()); }); lobbyStockDraw(); }
   /* Что сейчас действует — линия над характеристиками героя и в карточке спутника. */

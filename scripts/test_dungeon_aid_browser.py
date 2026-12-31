@@ -25,6 +25,11 @@ try:
         b = p.chromium.launch(); errors = []
         # owner 2026-12-29, Deadmines: «открыл журнал боя, статистику — все перемешалось и не могу даже закрыть… выводить отдельно поверх своим и закрывать тапом вне окна»
         def details(pg):
+            # owner 2026-12-31: the loot, the health and the slots are the window; one big button, the rest is a row of icons; the hero is wide, the companions stand by two
+            assert pg.locator('#result .btns button').count() == 1 and pg.locator('#result .res-tool').all_inner_texts() == ['Отдохнуть', 'Сумка', 'Статистика', 'Журнал', 'Авто', 'Выйти']
+            assert pg.locator('#result .az-con-slot').count() == 6; w = pg.evaluate("()=>[...document.querySelectorAll('#runvitals .vit-row')].map(e=>{const r=e.getBoundingClientRect();return [e.classList.contains('vit-me'),Math.round(r.width),Math.round(r.top)]})")
+            assert [x[0] for x in w] == [True] + [False] * 3 and w[0][1] > 1.9 * w[1][1] and w[1][2] == w[2][2] < w[3][2], w
+            assert all(x['w'] >= 44 and x['h'] >= 44 for x in pg.evaluate("()=>[...document.querySelectorAll('.res-tool')].map(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height}})"))
             BOX = "()=>{const r=document.querySelector('#result').getBoundingClientRect();return [r.top,r.height]}"; before = pg.evaluate(BOX); sheet, body = pg.locator('#fightsheet'), pg.locator('#fightsheet-body')
             for what, close in (('log', 'outside'), ('stats', 'cross'), ('log', 'escape')):
                 pg.locator('[data-fight-more="%s"]' % what).click(); r = pg.locator('#fightsheet .qs-in').bounding_box(); assert r['height'] > 915 * .8 and r['width'] > 412 * .9 and r['y'] > 8, r

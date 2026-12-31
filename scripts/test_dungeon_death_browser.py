@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from browser_test_page import game_clock, later, light_preview, play_for, serve, shown
+hp = lambda pg: pg.evaluate("()=>{const r=[...document.querySelectorAll('#runvitals .vit-hp')].map(e=>e.textContent.split(' / ')).map(x=>x[0]/x[1]);return r.reduce((a,x)=>a+x,0)/r.length}")  # the party's health by the bars
 
 srv = serve(light_preview('combined.html'))
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
@@ -60,9 +61,9 @@ def scenario(b, view, **ctx):
     shot('run'); enter(pg); assert near(road(pg)['body'], p['door'])
     # the entrance: the same room, a half for everybody, nothing given twice
     shown(pg.locator('#rnext')); text = pg.locator('#result').inner_text(); shot('risen'); s = saved(pg)
-    assert p['name'] in text and f" · {p['won']} из 10" in text and re.search(r'ХП [5-9]\d%', text) and 'врагов: 1' in text, text
+    assert p['name'] in text and f" · {p['won']} из 10" in text and hp(pg) >= .48 and 'врагов: 1' in text, text
     assert not s['spirit'] and s['at'] == p['at'] and s['zone'] == p['zone'] and same() == was, (same(), was); assert starts(pg) == []
-    enter(pg); shown(pg.locator('#rnext')); assert same() == was and re.search(r'ХП ([5-9]\d|100)%', pg.locator('#result').inner_text()), 'closed on this screen: the same screen'
+    enter(pg); shown(pg.locator('#rnext')); assert same() == was and hp(pg) >= .48, 'closed on this screen: the same screen'
     pg.evaluate("()=>{window.__lost=[]}"); pg.locator('#rnext').click(); over(pg, 1); assert starts(pg)[0][0] == p['second'] and starts(pg)[0][2] == p['left'] and all(.48 < x <= 1 for x in starts(pg)[0][1]), starts(pg)
     s = saved(pg); assert s['dungeon'] is None and s['tav']['st'] == 20 and s['hxp']['me'] > was['hxp']['me'], 'the second boss gives its own'
     pg.locator('#rnext').click(); over(pg, 2); assert starts(pg)[1][0] == p['next'] and len(starts(pg)[1][2]) >= 4, starts(pg)
@@ -70,8 +71,8 @@ def scenario(b, view, **ctx):
     lose(); n = p['won'] + 1; assert pg.locator('#again').count() == 0; pg.locator('#back').click(); pg.locator('#rnext').click(); text = over(pg, n + 1); a = starts(pg)[n]; assert a[0] == p['second'] and a[2] == p['left'] and all(.48 < x <= 1 for x in a[1]) and 'раненым' not in text, (a, text)
     assert saved(pg)['spirit']['at'] == p['at'] and saved(pg)['dungeon']['idx'] == p['won'] and saved(pg)['tav']['st'] == 10
     # the rest is kept over a reload; the exit ends the run
-    pg.locator('#back').click(); rest = pg.locator('#rrest'); shown(rest); rest.click(); play_for(pg, '()=>document.querySelector("#rrest").textContent==="Отдохнуть"'); assert 'ХП 100%' in pg.locator('#runstat').inner_text()
-    enter(pg); shown(rest); assert saved(pg)['dungeon']['used'] == 1 and 'ХП 100%' in pg.locator('#runstat').inner_text(), pg.locator('#result').inner_text()
+    pg.locator('#back').click(); rest = pg.locator('#rrest'); shown(rest); rest.click(); play_for(pg, '()=>document.querySelector("#rrest").textContent==="Отдохнуть"'); assert hp(pg) == 1
+    enter(pg); shown(rest); assert saved(pg)['dungeon']['used'] == 1 and hp(pg) == 1, pg.locator('#result').inner_text()
     pg.locator('#rexit').click(); assert 'Вы вышли'.upper() in pg.locator('#result').inner_text().upper(); pg.locator('#back').click(); pg.locator('#bnav').wait_for(state='visible'); s = saved(pg); assert s['dungeon'] is None and s['at'] == p['at'] and not pg.evaluate(LOOK)['grey']
     pg.locator('#dm-map-entry').click(); pg.locator('[data-dm-start]').click(); over(pg, 1); assert starts(pg)[0][0] != p['second'], 'a new run starts from the first room'
     if view == 'phone':
