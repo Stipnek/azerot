@@ -39,7 +39,28 @@ stockade 25 quests 4 new ratio 0.39 clear 100% dead/run 0.0 hp 92% mana 36% rest
 stockade 25 quests 4 now ratio 0.65 clear 100% dead/run 0.0 hp 92% mana 43% rests 9.0 | war100 mag100 rog100 pri100
 ```
 
-На рекомендуемом уровне Тюрьма и Гномреган проходятся в 100% при обоих расчётах; ниже его новый лимит заметно труднее. Лишний враг в комнате на своём уровне ничего не менял (таблица внизу). Почему бои на своём уровне лёгкие — не найдено.
+На рекомендуемом уровне Тюрьма и Гномреган проходятся в 100% при обоих расчётах; ниже его новый лимит заметно труднее. Лишний враг в комнате на своём уровне ничего не менял (таблица внизу). 
+
+Промежуточные уровни, новый лимит:
+
+```
+deadmines 20 quests 0 new ratio 0.32 clear 79% dead/run 1.8 hp 85% mana 22% rests 9.0 | mag83 rog100 pri50 war83
+deadmines 20 quests 4 new ratio 0.32 clear 95% dead/run 1.2 hp 86% mana 24% rests 9.0 | mag83 rog100 war100 pri100
+deadmines 21 quests 0 new ratio 0.30 clear 100% dead/run 0.9 hp 88% mana 25% rests 9.0 | war100 rog100 mag100 pri100
+deadmines 21 quests 4 new ratio 0.30 clear 100% dead/run 0.5 hp 89% mana 28% rests 9.0 | mag100 war100 rog100 pri100
+gnomeregan 27 quests 0 new ratio 0.44 clear 87% dead/run 2.0 hp 80% mana 26% rests 10.9 | war100 mag50 pri100 rog100
+gnomeregan 27 quests 4 new ratio 0.44 clear 91% dead/run 1.4 hp 81% mana 29% rests 10.9 | mag83 rog100 war83 pri100
+gnomeregan 28 quests 0 new ratio 0.42 clear 100% dead/run 0.0 hp 84% mana 36% rests 11.0 | war100 rog100 mag100 pri100
+gnomeregan 28 quests 4 new ratio 0.42 clear 100% dead/run 0.0 hp 84% mana 38% rests 11.0 | mag100 war100 rog100 pri100
+stockade 23 quests 0 new ratio 0.30 clear 100% dead/run 0.5 hp 91% mana 19% rests 9.0 | mag100 war100 pri100 rog100
+stockade 23 quests 4 new ratio 0.30 clear 100% dead/run 0.2 hp 92% mana 22% rests 9.0 | mag100 war100 pri100 rog100
+```
+
+## Сверка чисел с VMaNGOS
+
+Здоровье и броня в бою совпали с базой (creature_classlevelstats × множители) у проверенных: Гоблин-корабел 1452/822, Ветроплет 1215/654, Черный страж 1452/781, ван Клиф 4168/815, Каторжник и Заключенный 2097/992, Базиль Тредд 2715/1127, Обнулятор 32 уровня 5285, Механический страж 3171/1844. Урон удара берётся генератором по той же формуле, что в Creature.cpp; отдельно в бою не сверялся. Ван Клиф: в базе рядом два Черных стража, на 50% здоровья зовёт союзников (5200), как у нас. Ошибки в числах не найдено.
+
+Предположение, не замер: на своём уровне легко, потому что отряд отдыхает до полного после каждой комнаты, не собирает лишних врагов и почти не ошибается (ловушка, разоружение, урон по площади вовремя). В Classic на палубе гибли чаще, вероятно, от лишних врагов.
 
 ## Где гибли живые игроки Classic (Deathlog)
 
