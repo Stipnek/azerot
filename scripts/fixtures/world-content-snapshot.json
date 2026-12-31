@@ -27331,11 +27331,11 @@
    "land": "eastern-kingdoms",
    "lv": "55–60",
    "name": "Перевал Мертвого Ветра",
-   "short": "Перевал Мертвого Ветра",
+   "short": "Перевал",
    "side": "contested",
    "wm": [
-    55,
-    77.4
+    56.5,
+    81
    ]
   },
   "dunmorogh": {
@@ -27389,7 +27389,7 @@
    "land": "eastern-kingdoms",
    "lv": "20–30",
    "name": "Сумеречный лес",
-   "short": "Сумеречный лес",
+   "short": "Сум. лес",
    "side": "contested",
    "wm": [
     43,
@@ -27515,10 +27515,10 @@
    "land": "eastern-kingdoms",
    "lv": "35–45",
    "name": "Болото Печали",
-   "short": "Болото Печали",
+   "short": "Болото",
    "side": "contested",
    "wm": [
-    66,
+    68,
     76.1
    ]
   },
