@@ -74,11 +74,13 @@ ok('the fight is for one hero: with a pet Dominate Mind takes the hero, who stri
   const on = () => h.effects.find(f => f.kind === 'herocharm'); assert.ok(until(st, on, 900)); let blows = 0; for (let i = 0; i < 10 / B.TURN_SEC; i++) { on().sec += B.TURN_SEC; e.foe.cast = null; blows += turnOf(st, h).filter(x => x.t === 'dmg' && x.src === h.id && x.tgt === p.id).length; }
   assert.ok(blows > 1); p.hp = 1; B.creatureSchools.damage(st, e, p, 1, { flat: 1e6, type: 'magic', school: 'fire', noMiss: true }); assert.ok(p.hp <= 0); assert.ok(!on());
 });
-ok('Polymorph: Sheep (851): 10 s neither blows nor spells; damage does not end it; the sheep still dodges', () => {
+ok('Polymorph: Sheep (851): 10 s neither blows nor spells; the sheep still dodges; enemies leave it alone while there is anybody else; any damage ends it (owner 2026-12-31)', () => {
   const L = B.ENCOUNTERS.rare_zalas.level, st = alone('rare_zalas', trio(L), 2); st.heroes.concat(st.enemies).forEach(giant); const sheep = () => st.heroes.find(h => h.effects.some(f => f.pacify));
-  assert.ok(until(st, sheep)); const h = sheep(), f = h.effects.find(x => x.pacify); assert.ok(f.sec <= 10 && !f.brk && f.magic); assert.equal(turnOf(st, h).filter(x => x.src === h.id && (x.t === 'skill' || x.t === 'auto')).length, 0);
-  f.sec = 60; B.creatureSchools.damage(st, st.enemies[0], h, 1, { flat: 500, type: 'magic', school: 'fire', blow: true, noMiss: true }); assert.ok(h.effects.includes(f), 'held after damage');
-  h.dodgeBase = 1; const from = st.events.length; B.creatureSchools.damage(st, st.enemies[0], h, 1, { flat: 5, type: 'phys', blow: true, noMiss: true }); assert.ok(st.events.slice(from).some(x => x.dodge));
+  assert.ok(until(st, sheep)); const h = sheep(), f = h.effects.find(x => x.pacify); assert.ok(f.sec <= 10 && f.brk && f.magic); assert.equal(turnOf(st, h).filter(x => x.src === h.id && (x.t === 'skill' || x.t === 'auto')).length, 0);
+  const e = st.enemies[0], others = st.heroes.filter(x => x !== h); f.sec = 60; e.foe.cast = null; e.threat[h.id] = 1e6; B.step(st); assert.ok(e.aggro && e.aggro !== h.id, 'the sheep is not struck, though it has the most threat');
+  others.forEach(x => { x.kept = x.effects; x.effects = x.effects.concat({ kind: 'stun', brk: true, sec: 60, src: e.id, name: 'Сон' }); }); B.step(st); e.threat[h.id] = 1e9; B.step(st); assert.equal(e.aggro, h.id, 'nobody else is free: the sheep it is'); others.forEach(x => { x.effects = x.kept; });
+  h.dodgeBase = 1; const from = st.events.length; B.creatureSchools.damage(st, st.enemies[0], h, 1, { flat: 5, type: 'phys', blow: true, noMiss: true }); assert.ok(st.events.slice(from).some(x => x.dodge)); assert.ok(h.effects.includes(f), 'no damage, still a sheep');
+  h.dodgeBase = 0; B.creatureSchools.damage(st, st.enemies[0], h, 1, { flat: 5, type: 'magic', school: 'fire', blow: true, noMiss: true }); assert.ok(!h.effects.includes(f), 'the first damage turns it back');
 });
 ok('Felstrom Resurrection (3488): at 10% health, after 3 s, a new Felstrom comes and the old one dies; loot and experience once', () => {
   const st = alone('rare_felstrom'), e = st.enemies[0]; giant(st.heroes[0]); giant(e); until(st, () => false, 6); e.hp = e.maxHp * .1; assert.ok(until(st, () => e.foe.cast, 20)); assert.equal(st.enemies.length, 1);

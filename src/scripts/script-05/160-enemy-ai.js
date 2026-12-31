@@ -3,7 +3,7 @@
     let t = e.aggro ? byId(st, e.aggro) : null;
     if (charmOf(e)) return t;
     if (!t || t.hp <= 0) {
-      const a = targetsOf(st);
+      const a = foeTargets(st);
       t = a[Math.floor(st.rnd() * a.length)];
       if (t) { e.threat[t.id] = (e.threat[t.id] || 0) + 1; e.aggro = t.id; }
     }

@@ -11,11 +11,14 @@
      всю угрозу — берёт первого по угрозе. */
   const THREAT_SWITCH = Object.freeze({ near: 1.1, far: 1.3 });
   function threatFar(e, t) { return t.pet ? !!RANGED_PETS[t.spec] : rangedHero(t) && !(e.near === t.id && !(e.approach > 0)); }
+  /* Того, кого урон освободит (овца, сон, Парализующий удар), враг не бьёт, пока есть кого ещё (владелец 2026-12-31; так в AzerothCore 3.3.5a,
+     ThreatContainer::SelectNextVictim, second choice target; по VMaNGOS 1.12 не сверено). */
+  function foeTargets(st) { const a = targetsOf(st), free = a.filter(function (h) { return !h.effects.some(function (f) { return f.brk; }); }); return free.length ? free : a; }
   function refreshAggro(st, e) {
     const rival = charmOf(e) ? charmVictim(st, e) : charmRival(st, e); if (rival || charmOf(e)) { e.aggro = rival ? rival.id : null; return; } /* Контроль над разумом (225) */
     const taunt = e.effects.find(function (f) { return f.kind === 'taunt'; });
     if (taunt) { const t = byId(st, taunt.target); if (t && t.hp > 0) { e.aggro = t.id; return; } }
-    const list = targetsOf(st), held = list.find(function (h) { return h.id === e.aggro; }), hold = held ? e.threat[held.id] || 0 : 0;
+    const list = foeTargets(st), held = list.find(function (h) { return h.id === e.aggro; }), hold = held ? e.threat[held.id] || 0 : 0;
     let best = hold > 0 ? held : null, bestV = 0;
     list.forEach(function (h) { const v = e.threat[h.id] || 0; if (v > bestV && h !== held && (!hold || v > hold * (threatFar(e, h) ? THREAT_SWITCH.far : THREAT_SWITCH.near))) { bestV = v; best = h; } });
     e.aggro = best ? best.id : null;

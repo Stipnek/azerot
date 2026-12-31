@@ -28,7 +28,7 @@ with sync_playwright() as p:
     # the spell ends: the face of the enemy comes back with the same turn; and the mage may turn him again
     pg.evaluate('(id)=>{const e=__st.enemies.find(x=>x.id===id);e.effects=e.effects.filter(f=>!f.poly)}', foe); play_for(pg, "(id)=>__turns.some(t=>t[0]===id&&t[1]==='')", foe)
     # a hero turned by a creature, then himself again
-    pg.evaluate("()=>{const h=__st.heroes[1];h.effects.push({kind:'stun',pacify:true,sec:6,src:__st.enemies[0].id,name:'Превращение',icon:'x'})}"); tank = pg.evaluate('()=>__st.heroes[1].id')
+    pg.evaluate("()=>{const h=__st.heroes[1];h.effects.push({kind:'stun',brk:true,pacify:true,sec:6,src:__st.enemies[0].id,name:'Превращение',icon:'x'})}"); tank = pg.evaluate('()=>__st.heroes[1].id')
     play_for(pg, "(id)=>__face(id)==='Овца'", tank); pg.locator('#pause').click(); settle(pg); pg.screenshot(path=str(OUT / 'hero.png')); pg.locator('#pause').click()
     play_for(pg, "(id)=>__face(id)!=='Овца'", tank); assert [t[1] for t in pg.evaluate('()=>__turns') if t[0] == tank] == ['Овца', 'Воин'], pg.evaluate('()=>__turns')
     assert not errors, errors
