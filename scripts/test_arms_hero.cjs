@@ -17,7 +17,7 @@ const S = { hero: {id:'first',cls:'warrior',race:'human',name:'First',level:30,h
 const specs = {me:'arms',low:'arms',healer:'holy'}, levels = {me:30,low:14,healer:30};
 const context = vm.createContext({B,S,SPEC_LEVEL:10,st:null,esc,
   clsOf:k=>k==='me'?S.main:k==='healer'?'priest':'warrior',specKey:k=>specs[k],hLevel:k=>levels[k],
-  battleParty:()=>S.party,tavRec:()=>null,petFor:()=>null,trapFor:()=>undefined,poisonsFor:()=>undefined,consumablesArg:()=>undefined,prepArg:()=>undefined,sacFor:()=>false,heroName:k=>k,equipmentStats:()=>({}),equippedWeapon:()=>undefined,equippedWeapons:()=>undefined,equippedLevel:()=>undefined,companionRarity:()=>undefined,hasMorbentsBane:()=>false,tavBonus:()=>0
+  battleParty:()=>S.party,tavRec:()=>null,petFor:()=>null,trapFor:()=>undefined,poisonsFor:()=>undefined,consumablesArg:()=>undefined,prepArg:()=>undefined,sacFor:()=>false,heroName:k=>k,equipmentStats:()=>({}),equippedWeapon:()=>undefined,equippedWeapons:()=>undefined,companionRarity:()=>undefined,hasMorbentsBane:()=>false,tavBonus:()=>0
 });
 vm.runInContext(funcs+'\n'+partySource[0],context);
 const call = code => vm.runInContext(code,context);

@@ -16,12 +16,15 @@ import json
 import sys
 import tempfile
 
-from build_item_levels import gear
-
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'src/generated/durability.json'
 COSTS = ROOT / 'scripts/data/classic-durability-costs.json'
 WEAPON, ARMOUR, WEAPONS = 2, 4, 21  # item classes; armour columns stand after the 21 weapon subclasses
+
+
+def gear():
+    items = json.loads((ROOT / 'src/generated/quest-data.json').read_text(encoding='utf-8'))['items']
+    return sorted(int(i) for i, x in items.items() if x['kind'] == 'gear')
 
 
 def export(costs, quality):
