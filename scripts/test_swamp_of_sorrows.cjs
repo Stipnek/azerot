@@ -40,4 +40,10 @@ const totem = st.enemies.find(u => u.totem); assert.ok(totem && totem.hp === 22,
 // The hero breaks a totem before its first pulse; here every one holds (the seer sets it anew).
 let rooted = 0; for (let i = 0; i < 2000 && !st.over; i++) { for (const u of st.enemies) if (u.totem && u.hp > 0) u.hp = u.maxHp = 1e6; B.step(st); rooted += st.heroes[0].effects.some(x => x.kind === 'root'); }
 assert.ok(st.over, 'the battle ends'); assert.ok(rooted > 0, 'the totem roots the hero');
+// Every sound at once (owner 2026-12-31): the place, its music, the skills of ordinary and rare enemies; the three left out are silent in the client itself
+const places = json('scripts/data/classic-battle-sounds.json'), spells = json('scripts/data/classic-spell-sounds.json').creatures, rare = json('src/generated/rare-enemies.json');
+for (const h of ['swampofsorrows', 'deadwind']) assert.ok(places.zones[h].day.length && places.zones[h].night.length && places.music[places.zones[h].music].all.length, h);
+const rares = Object.keys(rare.rares).filter(k => rare.rares[k].zone === 'swampofsorrows'); assert.equal(rares.length, 7);
+const used = [...Object.keys(DATA.enemies).filter(k => k.startsWith('sw_')).map(k => DATA.enemies[k]), ...rares.map(k => rare.skills.enemies[k])].flatMap(x => x.skills.map(s => s.spell));
+assert.deepEqual([...new Set(used)].filter(id => !spells[id]).sort((x, y) => x - y), [3391, 3616, 6660], 'Thrash, Poison Proc, Shoot');
 console.log(`Swamp of Sorrows: ${swamp.game.length} quests, the way through the pass, nobody by its road, the Earthgrab Totem; rooted steps ${rooted}.`);
