@@ -1,7 +1,3 @@
-  function statusLine() {
-    const x = B.runStatus(run);
-    return 'ХП ' + Math.round(x.avgHp * 100) + '%' + (x.dead ? ' · павших ' + x.dead : '') + (x.minMana === null ? '' : ' · мана от ' + Math.round(x.minMana * 100) + '%');
-  }
   /* Вода и еда для отдыха: всё, что стоит в ячейках героя (кончится одно — отряд берётся за следующее, mealOf), или от мага отряда. */
   function lobbyStock() {
     const mage = S.party.reduce(function (a, k) { return clsOf(k) === 'mage' ? Math.max(a, hLevel(k)) : a; }, 0);
@@ -9,7 +5,7 @@
   }
   /* Ячейку поменяли, что-то съели — запас в открытом окне подземелья пересчитан (slotRefresh, 184; владелец 2026-12-31). */
   function lobbyStockDraw() { const el = dmLobby && dmLobby.open && dmLobby.querySelector('[data-dm-stock]'); if (el) MOTION.patch(el, lobbyStock()); }
-  /* Итог забега и экран между комнатами: [середина окна, кнопки] для resultShow. */
+  /* Итог забега и экран между комнатами для resultShow: [середина окна, кнопки, значки до статистики и после]. */
   function runSummaryHtml(worn) {
     if (run.state === 'cleared') setCleared(run.dk);
     const bosses = function (rooms) { return rooms.filter(function (k) { return B.DUNGEON_LOOT[k]; }).length; };
@@ -20,15 +16,14 @@
   }
   /* После победы цели задания ещё не выполнены: следующий бой сразу, без карты (владелец 2026-12-24: «кнопку „Следующий бой“ делай»). */
   function questNextFight() { return !!(st && st.questK && st.questK === S.enc && !S.amb && qState(S.enc) === 1 && !questKillsDone(QUESTS[qIdx(S.enc)])); }
-  function foesLeft() { const l = run.left[B.roomKey(run)]; return l ? ' · врагов: ' + l.length : ''; }
-  function runCount() { return esc(B.DUNGEONS[run.dk].name) + ' · ' + run.kills + ' из ' + run.rooms.length + foesLeft(); }
   function tailHtml() {
     if (run && run.state === 'wipe' && S.hero && S.hero.dungeon) return ['', deathButtons()]; /* поход не окончен (187) */
     if (run && run.state === 'between') {
       const next = B.ENCOUNTERS[B.roomKey(run)];
-      return ['<div class="ui-line"></div><h3 id="rnextname">Дальше: ' + esc(next ? next.name : 'следующий босс') + '</h3><p class="hint" id="rcount">' + runCount() + '</p>' + (dmJump() ? '<p class="hint" id="rjumphint">' + esc(dmJump().hint) + '</p>' : '') +
-        '<p class="hint" id="runstat">' + statusLine() + roomShort() + '</p><div class="vit-after" id="runvitals">' + roomRows() + '</div>' + slotRow(),
-        '<button class="btn" id="rrest"' + (roomRestCan() ? '' : ' disabled') + '>Отдохнуть</button><button class="btn" id="rauto"' + (wasCleared(run.dk) ? '' : ' disabled') + '>' + autoLabel() + '</button><button class="btn" id="rexit">Выйти с добычей</button><button class="go" id="rnext">' + 'Дальше' + '</button>'];
+      return ['<div class="vit-after" id="runvitals">' + roomRows() + '</div>' + slotRow(true) + '<p class="hint" id="runstat">' + roomShort() + '</p>' + (dmJump() ? '<p class="hint" id="rjumphint">' + esc(dmJump().hint) + '</p>' : ''),
+        '<button class="go" id="rnext">Дальше<small id="rnextname">' + esc(next ? next.name : 'Следующий босс') + '</small></button>',
+        resTool('spell_fire_fire', 'Отдохнуть', 'id="rrest"' + (roomRestCan() ? '' : ' disabled')) + resTool('inv_misc_bag_08', 'Сумка', 'id="rgear"'),
+        resTool('inv_misc_gear_01', autoLabel(), 'id="rauto"' + (wasCleared(run.dk) ? '' : ' disabled')) + resTool('inv_boots_05', 'Выйти', 'id="rexit"')];
     }
     if (run && (run.state === 'cleared' || run.state === 'wipe')) return runSummaryHtml();
     const win = !!st && st.result === 'win';
@@ -38,15 +33,15 @@
   let dungeonGearDialog=null;
   function dmCanGear(){return !!S.hero&&!!run&&['between','cleared'].includes(run.state);}
   /* Смена вещей между комнатами останавливает автопереход до следующего боя — из сумки и кнопкой «Надеть» у добычи (360). */
-  function dmGearPause(){if(!dmCanGear())return;clearTimeout(autoTimer);run.dmAutoPaused=true;if(S.auto&&$('runstat'))$('runstat').textContent=statusLine();}
+  function dmGearPause(){if(!dmCanGear())return;clearTimeout(autoTimer);run.dmAutoPaused=true;if(S.auto&&$('runstat'))$('runstat').textContent=roomShort();}
   function dmOpenGear(item){if(!dmCanGear())return false;dmGearPause();const activeRun=run,hero=S.hero;if(!dungeonGearDialog){dungeonGearDialog=document.createElement('dialog');dungeonGearDialog.className='az-sheet';dungeonGearDialog.setAttribute('aria-label','Экипировка между боями');document.body.append(dungeonGearDialog);}const d=dungeonGearDialog;d.innerHTML='<p role="status"></p><div data-dm-bag data-close-label="Вернуться к забегу"></div>';const repaint=(saved,pick=null)=>{if(run!==activeRun||S.hero!==hero||!dmCanGear()){d.close();return;}const warn=d.querySelector('[role=status]');warn.hidden=saved!==false;warn.textContent=saved===false?'Не удалось сохранить изменения. Не закрывайте игру.':'';renderGearPanel(d.querySelector('[data-dm-bag]'),pick,repaint);};if(!d.open)d.showModal();if(typeof window!=='undefined')window.AzerotEquipmentWindow?.decorate(d,d.querySelector('[data-dm-bag]'));repaint(undefined,item);return true;}
   /* Необязательная комната, которую предлагают прямо перед последним боссом, пока в неё не зашли. */
   function dmDetour(){if(!run||run.state!=='between'||run.idx!==run.rooms.length-1)return null;const d=B.DUNGEONS[run.dk],key=run.found.find(k=>!run.rooms.includes(k)&&B.ENCOUNTERS[k]);return key?Object.assign({key},d.detours[key]):null;}
-  function dmAddDetour(){const way=dmDetour();if(!way||dungeonGearDialog?.open)return false;clearTimeout(autoTimer);run.dmAutoPaused=true;run.rooms.splice(run.idx,0,way.key);if($('rdetour'))$('rdetour').disabled=true;if($('rnextname'))$('rnextname').textContent='Дальше: '+way.name;if($('runstat'))$('runstat').textContent=statusLine();renderRoom();return true;}
+  function dmAddDetour(){const way=dmDetour();if(!way||dungeonGearDialog?.open)return false;clearTimeout(autoTimer);run.dmAutoPaused=true;run.rooms.splice(run.idx,0,way.key);if($('rdetour'))$('rdetour').disabled=true;if($('rnextname'))$('rnextname').textContent=way.name;if($('runstat'))$('runstat').textContent=roomShort();renderRoom();return true;}
   /* Короткий путь (jump, 05/180): предлагается между комнатами, пока пропускаемые впереди; «Авто» само не прыгает. */
   function dmJump(){if(!run||run.state!=='between')return null;const j=B.DUNGEONS[run.dk].jump;return j&&run.rooms[run.idx-1]===j.after&&j.skips.every((k,i)=>run.rooms[run.idx+i]===k)?j:null;}
-  function dmTakeJump(){const j=dmJump();if(!j||dungeonGearDialog?.open)return false;clearTimeout(autoTimer);run.dmAutoPaused=true;run.rooms.splice(run.idx,j.skips.length);if($('rjump'))$('rjump').hidden=true;if($('rjumphint'))$('rjumphint').textContent=j.done;if($('rnextname'))$('rnextname').textContent='Дальше: '+B.ENCOUNTERS[B.roomKey(run)].name;if($('rcount'))$('rcount').textContent=runCount();if($('runstat'))$('runstat').textContent=statusLine();renderRoom();return true;}
-  function dmMountControls(){if(!dmCanGear())return;const host=$('result'),put=(id,text,fn)=>{if(host.querySelector('#'+id))return;const b=gearButton(text,fn);b.id=id;(host.querySelector('#rnext')?.parentElement||host.querySelector('.btns')||host).append(b);};put('rgear','Сумка и вещи',()=>dmOpenGear());const way=dmDetour();if(way)put('rdetour',way.button,dmAddDetour);const j=dmJump();if(j)put('rjump',j.button,dmTakeJump);}
+  function dmTakeJump(){const j=dmJump();if(!j||dungeonGearDialog?.open)return false;clearTimeout(autoTimer);run.dmAutoPaused=true;run.rooms.splice(run.idx,j.skips.length);if($('rjump'))$('rjump').hidden=true;if($('rjumphint'))$('rjumphint').textContent=j.done;if($('rnextname'))$('rnextname').textContent=B.ENCOUNTERS[B.roomKey(run)].name;if($('runstat'))$('runstat').textContent=roomShort();renderRoom();return true;}
+  function dmMountControls(){if(!dmCanGear())return;const host=$('result'),tools=host.querySelector('.res-more');if($('rgear'))$('rgear').onclick=()=>dmOpenGear();else if(tools){tools.insertAdjacentHTML('afterbegin',resTool('inv_misc_bag_08','Сумка','id="rgear"'));$('rgear').onclick=()=>dmOpenGear();}const put=(id,text,fn)=>{if(host.querySelector('#'+id))return;const b=gearButton(text,fn);b.id=id;(host.querySelector('.btns')||host).append(b);};const way=dmDetour();if(way)put('rdetour',way.button,dmAddDetour);const j=dmJump();if(j)put('rjump',j.button,dmTakeJump);}
   /* Все вещи комнаты из таблиц движка (один источник) с шансом за победу. */
   function dmLootList(room){return tableLootList((B.DUNGEON_LOOT[room]||[]).map(boss=>boss.loot));}
   /* Вещи таблиц добычи с шансом: сначала группы, потом строки со своим шансом; одинаковые вещи складываются. named — заходить и в именные общие таблицы. */
@@ -128,13 +123,13 @@
   }
   /* Авто похода (владелец 2026-12-30: «если нет, надо сделать, чтобы садились пить и восстанавливались»): бой за боем до конца; кому-то не хватает здоровья или
      маны (B.restNeed) — отдых, нет еды и воды — ждёт, пока восстановит дух. Касание экрана выключает, как авто задания (autoTap, 225); гибель отряда — тоже. */
-  function autoLabel() { return S.auto ? 'Остановить авто' : 'Авто'; }
-  function autoSet(on) { S.auto = on; clearTimeout(autoTimer); const b = $('rauto'); if (b) b.textContent = autoLabel(); if (!on && $('runstat')) $('runstat').textContent = statusLine(); }
+  function autoLabel() { return S.auto ? 'Стоп' : 'Авто'; }
+  function autoSet(on) { S.auto = on; clearTimeout(autoTimer); resToolText('rauto', autoLabel()); if (!on && $('runstat')) $('runstat').textContent = roomShort(); }
   /* Подземелье ещё не пройдено до конца — «Авто» выключено, как и у входа (владелец 2026-12-31). */
   function dungeonAuto() { if (!wasCleared(run.dk)) return; autoSet(!S.auto); if (S.auto) { run.dmAutoPaused = false; autoStep(); } }
   function autoStep() {
     clearTimeout(autoTimer); if (!S.auto || !run || run.state !== 'between' || !$('runstat')) return;
-    const say = function (text, ms, next) { $('runstat').innerHTML = statusLine() + ' <b>Авто: ' + text + '</b>'; autoTimer = setTimeout(next || autoStep, ms); };
+    const say = function (text, ms, next) { $('runstat').innerHTML = '<b>Авто: ' + text + '</b>'; autoTimer = setTimeout(next || autoStep, ms); };
     if (autoBusy()) say('ждём', 1000);
     else if (run.resting) say('отдыхаем', 300);
     else if (B.restNeed(run) && runRest()) say('отдыхаем', 300);

@@ -189,14 +189,15 @@
     let ambTxt = '';
     if (S.amb && win) { const ae = B.ENCOUNTERS.ambush, acu = rollCoins(st, []), ar = giveXp(ae); S.money += acu; syncLevel(); save(); ambTxt = (S.amb.sneak ? 'Враги побеждены: +' : 'Засада отбита: +') + ar.main + ' опыта' + restGainText(ar.rest) + (acu ? ', +' + moneyTxt(acu) : '') + '. Путь свободен.'; }
     $('skillbar').innerHTML = ''; $('cast').hidden = true; logOpen(false);
-    const all = st.heroes.length, fight = !S.amb && B.ENCOUNTERS[st.encounter], tail = tailHtml();
+    const all = st.heroes.length, fight = !S.amb && B.ENCOUNTERS[st.encounter], tail = tailHtml(), between = !!run && run.state === 'between', questTxt = dungeonQuestText(st);
     const gain = (S.amb ? '' : xp ? '<span>Опыт за бой: <b>' + xp + '</b>' + restGainText(st.restXp) + '</span>' : win ? '<span>Опыта за бой нет</span>' : '') + battleCoinsHtml(battleCoins) + stoneDropHtml(stoneDrop);
     resultShow(win ? 'Победа' : 'Поражение',
-      '<p>' + [fight ? esc(fight.name) : '', all < 2 ? '' : aliveN === all ? 'все живы' : aliveN ? 'выжили ' + aliveN + ' из ' + all : 'никто не выжил', 'бой ' + secTxt(Math.round(st.sec || 0))].filter(Boolean).join(' · ') + '</p>' +
-      (gain ? '<div class="res-gain">' + gain + '</div>' : '') + (run && run.state === 'between' ? '' : vitalsHtml('after') + mendPlace()) +
-      givenHtml(st) + [ambTxt, worn, tip && tip.text, qDone ? 'Задание выполнено' : '', dungeonQuestText(st), dropTxt].filter(Boolean).map(function (x) { return '<p class="hint">' + esc(x) + '</p>'; }).join('') + (tip && tip.fix ? '<div class="row res-fix"><button type="button" class="btn" id="teamfix">' + esc(tip.fix.text) + '</button></div>' : '') +
-      lootBoxHtml([dmReceipt(st), worldDrop]) + bdDeathsHtml() +
-      '<div class="res-more"><button type="button" class="btn" data-fight-more="stats">Статистика</button><button type="button" class="btn" data-fight-more="log">Журнал боя</button></div>' + tail[0], tail[1]);
+      '<p>' + [fight ? esc(fight.name) : '', between ? run.kills + ' из ' + run.rooms.length : '', all < 2 || aliveN === all ? '' : aliveN ? 'выжили ' + aliveN + ' из ' + all : 'никто не выжил', between ? '' : 'бой ' + secTxt(Math.round(st.sec || 0))].filter(Boolean).join(' · ') + '</p>' +
+      (gain ? '<div class="res-gain">' + gain + '</div>' : '') +
+      givenHtml(st) + [ambTxt, worn, tip && tip.text, qDone ? 'Задание выполнено' : '', dropTxt].filter(Boolean).map(function (x) { return '<p class="hint">' + esc(x) + '</p>'; }).join('') + (tip && tip.fix ? '<div class="row res-fix"><button type="button" class="btn" id="teamfix">' + esc(tip.fix.text) + '</button></div>' : '') +
+      (questTxt ? '<p class="hint res-quest">' + esc(questTxt) + '</p>' : '') + lootBoxHtml([dmReceipt(st), worldDrop]) + bdDeathsHtml() +
+      (between ? '' : vitalsHtml('after') + mendPlace() + (win && !run ? slotRow(true) : '')) + tail[0], tail[1],
+      (tail[2] || '') + FIGHT_TOOLS() + (tail[3] || ''));
     if (tip && tip.fix) $('teamfix').onclick = function () { const p = document.createElement('p'); p.className = 'hint'; p.setAttribute('role', 'status'); p.innerHTML = teamFixDo(tip.fix); this.parentElement.replaceWith(p); };
   }
   /* Статистика и журнал боя — своё большое окно поверх итогов: закрывают касание мимо, крестик и Escape (владелец 2026-12-29: «выводить отдельно поверх своим и закрывать
@@ -212,9 +213,13 @@
     if ($('fightsheet').hidden) return;
     $('fightsheet').hidden = true; $('fightsheet-body').innerHTML = ''; if (fightSheetFrom && fightSheetFrom.isConnected) fightSheetFrom.focus({ preventScroll: true }); fightSheetFrom = null;
   }
-  /* Окно итогов: табличка на рамке, середина прокручивается, кнопки всегда внизу. */
-  function resultShow(title, body, buttons) {
-    $('result').innerHTML = '<h2 class="ui-title">' + title + '</h2><div class="res-body">' + body + '</div><div class="btns">' + buttons + '</div>';
+  /* Окно итогов: табличка на рамке, середина прокручивается, кнопки всегда внизу. tools — строка значков с подписями вместо кнопок, как микроменю WoW
+     (владелец 2026-12-31: «овер дохрена кнопок… может, вместо кнопок как-то ещё»); большой кнопкой остаётся только следующий шаг. */
+  function resTool(icon, label, attrs) { return '<button type="button" class="res-tool" ' + attrs + '><img src="' + esc(azItemIconSrc(icon)) + '" alt=""><small>' + esc(label) + '</small></button>'; }
+  function resToolText(id, text) { const el = $(id) && $(id).querySelector('small'); if (el && el.textContent !== text) el.textContent = text; }
+  const FIGHT_TOOLS = function () { return resTool('inv_misc_spyglass_03', 'Статистика', 'data-fight-more="stats"') + resTool('inv_misc_book_09', 'Журнал', 'data-fight-more="log"'); };
+  function resultShow(title, body, buttons, tools) {
+    $('result').innerHTML = '<h2 class="ui-title">' + title + '</h2><div class="res-body">' + body + '</div>' + (tools ? '<div class="res-more">' + tools + '</div>' : '') + '<div class="btns">' + buttons + '</div>';
     $('result').hidden = false; fightOver(); vitalsRefresh($('result'));
     bindTail();
   }

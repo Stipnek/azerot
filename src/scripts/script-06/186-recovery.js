@@ -93,7 +93,7 @@
   function roomShort() {
     if (run.resting) return '';
     const none = MEAL_KINDS.filter(function (kind) { return run.carry.some(function (m) { const max = kind === 'health' ? m.maxHp : m.maxMana, f = max && (kind === 'health' ? m.hp : m.mana) < max * 0.8 && roomPantry(m, kind); return f === null || f && (!f.count || f.level > m.level); }); });
-    return none.length ? ' · нет ' + none.map(function (kind) { return kind === 'health' ? 'еды' : 'воды'; }).join(' и ') : '';
+    return none.length ? 'Для отдыха нет ' + none.map(function (kind) { return kind === 'health' ? 'еды' : 'воды'; }).join(' и ') : '';
   }
   function mealsNow() { if (run && run.state === 'between') roomDraw(); else vitalsNow(); }
   /* Дальше: еда обрывается, вода допивается в бою, как в vitalsFight. */
@@ -192,18 +192,20 @@
     if (kind === 'card') return vitalsBars(m, true) + '<span class="vit-food">' + mealBuffs(m) + '</span>';
     if (kind === 'mini') return vitalsBars(m, false);
     return units.filter(function (x) { return vitalsNear().indexOf(x.key) !== -1 && (x.key === 'me' || !B.recovery.full(x)); }).map(function (x) {
-      return '<div class="vit-row"><b>' + esc(heroName(x.key) || B.CLASSES[x.hero.cls].name) + '</b>' + vitalsBars(x, true) + mealBuffs(x) + '</div>'; }).join('') + ateLine();
+      return vitalsCell(x); }).join('') + ateLine();
   }
   function ateLine() { const ate = Object.keys(vitalsAte).map(function (id) { return '«' + mealItem(+id).name + '» ×' + vitalsAte[id]; }); return ate.length ? '<p>Из сумки: ' + esc(ate.join(', ')) + '</p>' : ''; }
-  /* Экран между комнатами: кто ещё не полон и что ест; раз в секунду. */
+  /* Боец одной ячейкой: имя на полоске здоровья, под ней мана; что ест — рядом (владелец 2026-12-31: в итогах главное — добыча, здоровье с маной и расходники). */
+  function vitalsCell(m) { return '<div class="vit-row"><b>' + esc(heroName(m.key) || B.CLASSES[clsOf(m.key)].name) + '</b><span class="vit-two">' + vitalsBars(m, true) + '</span>' + mealBuffs(m) + '</div>'; }
+  /* Экран между комнатами: весь отряд и что кто ест; раз в секунду. */
   function roomRows() {
-    return roomMeals().filter(function (m) { return !B.recovery.full(m); }).map(function (m) { return '<div class="vit-row"><b>' + esc(heroName(m.key) || B.CLASSES[clsOf(m.key)].name) + '</b>' + vitalsBars(m, true) + mealBuffs(m) + '</div>'; }).join('') + ateLine();
+    return roomMeals().map(vitalsCell).join('') + ateLine();
   }
   let restTimer = null;
   function roomDraw() {
     const el = $('runvitals'), html = roomRows(); if (el && el._html !== html) { el._html = html; MOTION.patch(el, html); }
-    const line = $('runstat'); if (line && !line.querySelector('b')) line.textContent = statusLine() + roomShort(); /* «Авто: …» не трогает */ vitalsLiveFight();
-    const rest = $('rrest'); if (rest) { rest.disabled = !roomRestCan(); const text = run.resting ? 'Отдыхаем…' : 'Отдохнуть'; if (rest.textContent !== text) rest.textContent = text; }
+    const line = $('runstat'); if (line && !line.querySelector('b')) line.textContent = roomShort(); /* «Авто: …» не трогает */ vitalsLiveFight();
+    const rest = $('rrest'); if (rest) { rest.disabled = !roomRestCan(); const text = run.resting ? 'Отдыхаем…' : 'Отдохнуть'; resToolText('rrest', text); }
     clearTimeout(restTimer); if (run && run.resting) restTimer = setTimeout(roomDraw, 200);
   }
   function vitalsRefresh(root) {

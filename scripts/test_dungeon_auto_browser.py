@@ -33,7 +33,7 @@ try:
         phone, pc = {'width': 390, 'height': 844}, {'width': 1366, 'height': 768}
         pg, auto, start = lobby(phone, False); assert auto.count() == 0, 'not finished yet: no «Авто»'
         start.click(); shown(pg.locator('#rnext')); later(pg, 4000)
-        assert pg.evaluate('()=>window.__starts.length') == 1 and pg.locator('#rauto').inner_text() == 'Авто', 'a run by hand waits for the player'
+        assert pg.evaluate('()=>window.__starts.length') == 1 and pg.locator('#rauto').text_content() == 'Авто', 'a run by hand waits for the player'
         assert pg.locator('#rauto').is_disabled(), 'not finished yet: «Авто» between the rooms is off (owner 2026-12-31)'; pg.evaluate("()=>document.getElementById('rauto').click()"); later(pg, 4000); assert pg.evaluate('()=>window.__starts.length') == 1; pg.screenshot(path=str(OUT / 'phone-off.png')); assert not pg.errors, pg.errors; pg.context.close()
 
         for name, view in (('phone', phone), ('pc', pc)):
@@ -47,7 +47,7 @@ try:
             assert not pg.errors, pg.errors; print(name, 'rooms', len(starts)); pg.context.close()
 
         pg, auto, start = lobby(phone, True); auto.click(); pg.locator('#runvitals').click(timeout=60000); later(pg, 4000); assert pg.locator('#rauto').is_enabled()
-        assert pg.evaluate('()=>window.__starts.length') == 1 and pg.locator('#rauto').inner_text() == 'Авто', 'a tap stops it'
+        assert pg.evaluate('()=>window.__starts.length') == 1 and pg.locator('#rauto').text_content() == 'Авто', 'a tap stops it'
         assert not pg.errors, pg.errors; b.close()
 finally:
     srv.shutdown()

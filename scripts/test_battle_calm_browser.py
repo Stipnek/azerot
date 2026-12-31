@@ -10,7 +10,7 @@ Chromium, isolated synthetic saves, one engine event list against the screen:
 - «Журнал»: opens while the fight goes on, grows, «Пауза» works with it; the window after the fight has the whole log with seconds."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_until, serve, shown
+from browser_test_page import game_clock, later, more, play_until, serve, shown
 from lib_journal import pick_quest
 
 srv = serve()
@@ -105,7 +105,7 @@ try:
             other = {round(e['amt']) for e in r['ev'] if e['t'] in ('dmg', 'heal') and e.get('amt') and not e['mine'] and not e.get('dot') and not e.get('hot')} - own
             ticks = [n for n in r['nums'] if n in other]
             assert r['nums'] and len(ticks) <= 0.1 * len(r['nums']) and len(other) > 20, (name, 'numbers of others', ticks, len(r['nums']), len(other))
-            pg.locator('[data-fight-more="log"]').click(); log = pg.locator('.res-log p').all_text_contents()
+            more(pg); pg.locator('[data-fight-more="log"]').click(); log = pg.locator('.res-log p').all_text_contents()
             assert len(log) > 40 and all(x[:1].isdigit() and ':' in x[:3] for x in log) and any('погибает' in x for x in log), log[-5:]
             assert pg.evaluate("()=>{const l=document.querySelector('#fightsheet-body');return l.scrollHeight-l.scrollTop-l.clientHeight}") < 24, 'the log of the result opens at its end'
             pg.screenshot(path=str(out / (name + '-result.png'))); assert not errors, errors
@@ -114,7 +114,7 @@ try:
         for _try in range(3):
             pg, errors = fight(b, {'width': 1280, 'height': 800}, {'cls': 'hunter', 'race': 'dwarf', 'level': 15, 'party': ['me'], 'specs': {'me': 'bm'}, 'at': 'beach'}, None, 4)
             pg.evaluate("()=>{__c.st.heroes.concat(__c.st.pets,__c.st.enemies).forEach(u=>{u.maxHp*=3;u.hp*=3})}")
-            r = result(pg); pg.locator('[data-fight-more="log"]').click(); log = pg.locator('.res-log p').all_text_contents(); assert pg.locator('#log p').count() <= 100, 'the live log is short: a long one slows every frame'; assert not errors, errors
+            r = result(pg); more(pg); pg.locator('[data-fight-more="log"]').click(); log = pg.locator('.res-log p').all_text_contents(); assert pg.locator('#log p').count() <= 100, 'the live log is short: a long one slows every frame'; assert not errors, errors
             casts = [e for e in r['ev'] if e['t'] == 'dmg' and e.get('fx') == 'Огненный шар' and not e.get('dot') and e.get('amt') and str(e['src']).startswith('e')]
             pg.context.close()
             if casts:

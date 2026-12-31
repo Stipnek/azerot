@@ -223,7 +223,8 @@
   });
   $('logbtn').addEventListener('click', function () { logOpen(!$('log').classList.contains('open')); });
   $('log').addEventListener('click', function () { logOpen(false); });
-  $('result').addEventListener('click', function (ev) { const b = ev.target.closest('[data-fight-more]'); if (b) fightSheet(b.dataset.fightMore, b); });
+  $('result').addEventListener('click', function (ev) { const b = ev.target.closest('[data-fight-more]'); if (b) fightSheet(b.dataset.fightMore, b);
+    const q = ev.target.closest('.res-quest'); if (q) q.classList.toggle('open'); });
   $('fightsheet').addEventListener('click', function (ev) { if (ev.target.id === 'fightsheet' || ev.target.closest('#fightsheetclose')) fightSheetClose(); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('fightsheet').hidden) { ev.preventDefault(); fightSheetClose(); } });
 
