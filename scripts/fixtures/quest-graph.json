@@ -5811,6 +5811,81 @@
    ],
    "minLevel": 10,
    "goals": []
+  },
+  {
+   "k": "sw_wildlife",
+   "z": "swampofsorrows",
+   "need": [],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "sw_youngcroc",
+     "count": 8,
+     "foes": 8
+    },
+    {
+     "enemy": "sw_spinner",
+     "count": 10,
+     "foes": 10
+    },
+    {
+     "enemy": "sw_jaguar",
+     "count": 10,
+     "foes": 10
+    }
+   ]
+  },
+  {
+   "k": "sw_caravan",
+   "z": "swampofsorrows",
+   "need": [
+    "sw_wildlife"
+   ],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "sw_driftwood",
+   "z": "swampofsorrows",
+   "need": [
+    "sw_caravan"
+   ],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "sw_crystals",
+   "z": "swampofsorrows",
+   "need": [],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "sw_noboru",
+   "z": "swampofsorrows",
+   "need": [],
+   "minLevel": 29,
+   "goals": [
+    {
+     "enemy": "sw_noboru",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "sw_galen",
+   "z": "swampofsorrows",
+   "need": [],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "sw_temple",
+   "z": "swampofsorrows",
+   "need": [],
+   "minLevel": 38,
+   "goals": []
   }
  ]
 }

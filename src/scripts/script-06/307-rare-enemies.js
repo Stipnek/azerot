@@ -1,8 +1,8 @@
   /* Редкие враги на карте (план 2.4): метка стоит, пока враг на месте (src/core/rare-spawns.js), её окно — то же, что у задания (#jd), дорога и бой — те же.
      Данные — B.rares (scripts/build_rare_enemies.py). hero.rares = { враг: мс победы }. S.rare — чьё окно открыто: { key, n — номер места }.
      Дракон вокруг портрета — рамка цели Classic, как в бою (130): редкий — серебряный, редкий элитный — золотой (владелец 2026-12-27).
-     Портрет — враг того же вида (look): своих портретов у редких в игре нет. */
-  Object.keys(B.rares).forEach(function (key) { ENEMY_WOW_ICON[key] = ENEMY_WOW_ICON[B.rares[key].look]; B.ENCOUNTERS[key].place = ZONES[B.rares[key].zone].name; });
+     Портрет — враг того же вида (look): свой портрет только у того, для кого похожего врага в игре нет. */
+  Object.keys(B.rares).forEach(function (key) { ENEMY_WOW_ICON[key] = ENEMY_WOW_ICON[key] || ENEMY_WOW_ICON[B.rares[key].look]; B.ENCOUNTERS[key].place = ZONES[B.rares[key].zone].name; });
   Object.keys(B.rareMinions).forEach(function (key) { ENEMY_WOW_ICON[key] = ENEMY_WOW_ICON[B.rareMinions[key].look]; });
   function cleanRares(killed) { return B.rareSpawns.clean(killed, B.rares, Date.now()); }
   function rareSpot(key) { return B.rareSpawns.spot(key, B.rares[key], S.hero.rares = S.hero.rares || {}, Date.now()); }

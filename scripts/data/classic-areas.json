@@ -1,5 +1,5 @@
 {
- "source": {"dump": {"repo": "https://github.com/brotalnia/database", "commit": "fc4af48", "file": "world_full_14_june_2021.7z", "sha256": "56040a3edecd9a9dabe328ba368f609933a2501a3ecabe68080892266f8c4212"}, "core": {"repo": "https://github.com/vmangos/core", "commit": "6ac8a74", "migrations": "sql/migrations/*_world.sql", "server": "src/game/AI/CreatureAI.cpp, CreatureEventAI.cpp, Maps/ScriptCommands.cpp, Objects/Creature.cpp, Spells/Spell.cpp"}, "table": "area_template, locales_area", "retrieved": "2026-12-29"},
+ "source": {"dump": {"repo": "https://github.com/brotalnia/database", "commit": "fc4af48", "file": "world_full_14_june_2021.7z", "sha256": "56040a3edecd9a9dabe328ba368f609933a2501a3ecabe68080892266f8c4212"}, "core": {"repo": "https://github.com/vmangos/core", "commit": "6ac8a74", "migrations": "sql/migrations/*_world.sql", "server": "src/game/AI/CreatureAI.cpp, CreatureEventAI.cpp, Maps/ScriptCommands.cpp, Objects/Creature.cpp, Spells/Spell.cpp"}, "table": "area_template, locales_area", "retrieved": "2026-12-31"},
  "areas": {
   "18": {"name": "Crystal Lake", "nameRu": "Озеро Хрустальное", "zone": 12, "level": 7},
   "20": {"name": "Moonbrook", "nameRu": "Луноречье", "zone": 40, "level": 14},
@@ -17,6 +17,8 @@
   "69": {"name": "Lakeshire", "nameRu": "Приозерье", "zone": 44, "level": 15},
   "70": {"name": "Stonewatch", "nameRu": "Крепость Каменной Стражи", "zone": 44, "level": 24},
   "71": {"name": "Stonewatch Falls", "nameRu": "Водопад Каменной Стражи", "zone": 44, "level": 20},
+  "74": {"name": "Pool of Tears", "nameRu": "Озеро Слез", "zone": 8, "level": 43},
+  "76": {"name": "Fallow Sanctuary", "nameRu": "Болотное пристанище", "zone": 8, "level": 37},
   "86": {"name": "Stone Cairn Lake", "nameRu": "Озеро Каменных Столбов", "zone": 12, "level": 8},
   "87": {"name": "Goldshire", "nameRu": "Златоземье", "zone": 12, "level": 5},
   "88": {"name": "Eastvale Logging Camp", "nameRu": "Лесопилка Восточной долины", "zone": 12, "level": 6},
@@ -40,6 +42,7 @@
   "111": {"name": "Jangolode Mine", "nameRu": "Рудник Янго", "zone": 40, "level": 12},
   "113": {"name": "Gold Coast Quarry", "nameRu": "Прииск на Золотом Берегу", "zone": 40, "level": 15},
   "115": {"name": "Westfall Lighthouse", "nameRu": "Маяк в Западном Крае", "zone": 40, "level": 17},
+  "116": {"name": "Misty Valley", "nameRu": "Туманная долина", "zone": 8, "level": 39},
   "118": {"name": "Whelgar's Excavation Site", "nameRu": "Раскопки Вельгара", "zone": 11, "level": 22},
   "120": {"name": "Westbrook Garrison", "nameRu": "Гарнизон у Западного ручья", "zone": 12, "level": 8},
   "121": {"name": "Tranquil Gardens Cemetery", "nameRu": "Безмятежное кладбище", "zone": 10, "level": 28},
@@ -93,6 +96,7 @@
   "290": {"name": "Dun Garok", "nameRu": "Дун Гарок", "zone": 267, "level": 30},
   "294": {"name": "Eastern Strand", "nameRu": "Восточное побережье", "zone": 267, "level": 30},
   "295": {"name": "Western Strand", "nameRu": "Западное побережье", "zone": 267, "level": 30},
+  "300": {"name": "Misty Reed Strand", "nameRu": "Тростниковый берег", "zone": 8, "level": 41},
   "309": {"name": "Ironbeard's Tomb", "nameRu": "Гробница Железноборода", "zone": 11, "level": 24},
   "311": {"name": "Ruins of Aboraz", "nameRu": "Руины Абораза", "zone": 33, "level": 44},
   "313": {"name": "Northfold Manor", "nameRu": "Северное поместье", "zone": 45, "level": 31},
@@ -132,6 +136,7 @@
   "536": {"name": "Addle's Stead", "nameRu": "Участок Эддла", "zone": 10, "level": 24},
   "556": {"name": "The Loch", "nameRu": "Озеро Лок", "zone": 38, "level": 12},
   "656": {"name": "Lake Elune'ara", "nameRu": "Озеро Элуне'ара", "zone": 493, "level": 15},
+  "657": {"name": "The Harborage", "nameRu": "Убежище", "zone": 8, "level": 37},
   "702": {"name": "Rut'theran Village", "nameRu": "Деревня Рут'теран", "zone": 141, "level": 11},
   "736": {"name": "Ban'ethil Hollow", "nameRu": "Лощина Бен'этиль", "zone": 141, "level": 8},
   "799": {"name": "The Darkened Bank", "nameRu": "Темный берег", "zone": 10, "level": 10},
@@ -179,12 +184,18 @@
   "1739": {"name": "Bloodsail Compound", "nameRu": "Лагерь Кровавого Паруса", "zone": 33, "level": 42},
   "1740": {"name": "Venture Co. Base Camp", "nameRu": "Главный лагерь Торговой Компании", "zone": 33, "level": 36},
   "1741": {"name": "Gurubashi Arena", "nameRu": "Арена Гурубаши", "zone": 33, "level": 43},
+  "1777": {"name": "Itharius's Cave", "nameRu": "Пещера Итара", "zone": 8, "level": 36},
+  "1778": {"name": "Sorrowmurk", "nameRu": "Горемрак", "zone": 8, "level": 41},
+  "1780": {"name": "Splinterspear Junction", "nameRu": "Развилка Расщепленного Копья", "zone": 8, "level": 36},
+  "1797": {"name": "Stagalbog", "nameRu": "Вязкая топь", "zone": 8, "level": 41},
+  "1798": {"name": "The Shifting Mire", "nameRu": "Ползучая трясина", "zone": 8, "level": 36},
   "1857": {"name": "Thoradin's Wall", "nameRu": "Стена Торадина", "zone": 45, "level": 32},
   "1877": {"name": "Valley of Fangs", "nameRu": "Долина Клыков", "zone": 3, "level": 42},
   "1878": {"name": "The Dustbowl", "nameRu": "Знойные Пески", "zone": 3, "level": 39},
   "1879": {"name": "Mirage Flats", "nameRu": "Маревые равнины", "zone": 3, "level": 40},
   "1897": {"name": "The Maker's Terrace", "nameRu": "Терраса Творца", "zone": 3, "level": 36},
   "1898": {"name": "Dustwind Gulch", "nameRu": "Лощина Суховея", "zone": 3, "level": 39},
-  "2361": {"name": "Nighthaven", "nameRu": "Ночная Гавань", "zone": 493, "level": 15}
+  "2361": {"name": "Nighthaven", "nameRu": "Ночная Гавань", "zone": 493, "level": 15},
+  "2697": {"name": "Deadman's Crossing", "nameRu": "Перекресток Мертвеца", "zone": 41, "level": 50}
  }
 }

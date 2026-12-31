@@ -2,7 +2,8 @@
  "about": "Редкие враги зон игры (creature_template.rank 2 «rare elite» и 4 «rare»): какое существо — какой враг. region — карта в classic-map-regions.json, look — враг игры того же вида: от него портрет, значок и запасные числа; остальное берёт scripts/build_rare_enemies.py из базы. Новое редкое существо на карте зоны без строки здесь останавливает генератор.",
  "names": {"573": ["Врагорез-4000", "в базе «Врагорез-4»: по-английски Foe Reaper 4000, число обрезано"], "14224": ["7:XT", "в базе русского имени нет; так он зовётся в русском клиенте (Wowhead Classic ruRU)"]},
  "left": {
-  "в другой зоне: прямоугольник карты захватывает соседнюю землю": {"7104": "Warpwood Thunder Caller", "7137": "Immolatus", "10197": "Mezzir the Howler", "14339": "Death Howl", "14340": "Alshirr Banebreath", "14343": "Olm the Wise", "14344": "Mongress", "14345": "The Ongar", "763": "Lost One Chieftain", "1106": "Lost One Cook", "1837": "Scarlet Judge", "1848": "Lord Maldazzar", "1850": "Putridius", "1885": "Scarlet Smith", "1920": "Dalaran Spellscribe", "1944": "Rot Hide Bruiser", "1948": "Snarlmane", "2283": "Ravenclaw Regent", "3581": "Sewer Beast", "8211": "Old Cliff Jumper", "8216": "Retherokk the Berserker", "8217": "Mith'rethis the Enchanter", "8218": "Witherheart the Stalker", "8278": "Smoldar", "8279": "Faulty War Golem", "8280": "Shleipnarr", "8281": "Scald", "8282": "Highlord Mastrogonde", "8283": "Slave Master Blackheart", "8297": "Magronos the Unyielding", "8298": "Akubar the Seer", "8299": "Spiteflayer", "8300": "Ravage", "8301": "Clack the Reaver", "8303": "Grunter", "8304": "Dreadscorn", "8976": "Hematos", "12431": "Gorefang", "12432": "Old Vicejaw", "12433": "Krethis Shadowspinner"},
+  "в другой зоне: прямоугольник карты захватывает соседнюю землю": {"7104": "Warpwood Thunder Caller", "7137": "Immolatus", "10197": "Mezzir the Howler", "14339": "Death Howl", "14340": "Alshirr Banebreath", "14343": "Olm the Wise", "14344": "Mongress", "14345": "The Ongar", "8296": "Mojo the Twisted", "8302": "Deatheye", "1837": "Scarlet Judge", "1848": "Lord Maldazzar", "1850": "Putridius", "1885": "Scarlet Smith", "1920": "Dalaran Spellscribe", "1944": "Rot Hide Bruiser", "1948": "Snarlmane", "2283": "Ravenclaw Regent", "3581": "Sewer Beast", "8211": "Old Cliff Jumper", "8216": "Retherokk the Berserker", "8217": "Mith'rethis the Enchanter", "8218": "Witherheart the Stalker", "8278": "Smoldar", "8279": "Faulty War Golem", "8280": "Shleipnarr", "8281": "Scald", "8282": "Highlord Mastrogonde", "8283": "Slave Master Blackheart", "8297": "Magronos the Unyielding", "8298": "Akubar the Seer", "8299": "Spiteflayer", "8300": "Ravage", "8301": "Clack the Reaver", "8303": "Grunter", "8304": "Dreadscorn", "8976": "Hematos", "12431": "Gorefang", "12432": "Old Vicejaw", "12433": "Krethis Shadowspinner"},
+  "внутри храма Атал'Хаккара (коридоры перед входом): место подземелья, а не болота": {"5399": "Veyzhak the Cannibal", "5400": "Zekkis"},
   "друг Альянса (фракция 88, Штормпайки)": {"14275": "Tamra Stormpike"}
  },
  "minions": {
@@ -153,6 +154,15 @@
    "rare_flagglemurk": {"entry": 7015, "name": "Flagglemurk the Cruel", "look": "ds_raider"},
    "rare_vespira": {"entry": 7016, "name": "Lady Vespira", "look": "st_naga"},
    "rare_sinslayer": {"entry": 7017, "name": "Lord Sinslayer", "look": "st_naga"}
+  }},
+  "swampofsorrows": {"region": "swamp-of-sorrows", "enemies": {
+   "rare_chieftain": {"entry": 763, "name": "Lost One Chieftain", "look": "sw_muckdweller"},
+   "rare_cook": {"entry": 1106, "name": "Lost One Cook", "look": "sw_hunter"},
+   "rare_moltthorn": {"entry": 14448, "name": "Molt Thorn", "look": "wt_fen"},
+   "rare_fingat": {"entry": 14446, "name": "Fingat", "look": "murloc"},
+   "rare_gilmorian": {"entry": 14447, "name": "Gilmorian", "look": "murloc"},
+   "rare_wyrmak": {"entry": 14445, "name": "Lord Captain Wyrmak", "look": "bl_guardian"},
+   "rare_jade": {"entry": 1063, "name": "Jade", "look": "bl_guardian"}
   }}
  }
 }

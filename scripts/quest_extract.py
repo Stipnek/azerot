@@ -55,6 +55,7 @@ ZONES = {
     'teldrassil': ('Teldrassil', 'Teldrassil quests'),
     'darkshore': ('Darkshore', 'Darkshore quests'),
     'moonglade': ('Moonglade', 'Moonglade quests'),
+    'swamp-of-sorrows': ('Swamp of Sorrows', 'Swamp of Sorrows quests'),
 }
 
 

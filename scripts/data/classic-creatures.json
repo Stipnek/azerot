@@ -1890,6 +1890,49 @@
   "ds_moonkin": {
    "entry": 12138,
    "basis": "named"
+  },
+  "sw_youngcroc": {
+   "entry": 1084,
+   "basis": "quest",
+   "quest": 1396
+  },
+  "sw_spinner": {
+   "entry": 858,
+   "basis": "quest",
+   "quest": 1396
+  },
+  "sw_jaguar": {
+   "entry": 767,
+   "basis": "quest",
+   "quest": 1396
+  },
+  "sw_muckdweller": {
+   "entry": 760,
+   "basis": "name"
+  },
+  "sw_hunter": {
+   "entry": 759,
+   "basis": "name"
+  },
+  "sw_seer": {
+   "entry": 761,
+   "basis": "name"
+  },
+  "sw_fisherman": {
+   "entry": 757,
+   "basis": "name"
+  },
+  "sw_mudlurker": {
+   "entry": 755,
+   "basis": "name"
+  },
+  "sw_noboru": {
+   "entry": 5477,
+   "basis": "named"
+  },
+  "sw_snapper": {
+   "entry": 1087,
+   "basis": "name"
   }
  },
  "called": {

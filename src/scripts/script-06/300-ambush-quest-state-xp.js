@@ -1,7 +1,9 @@
   /* Случайная встреча по дороге к заданию: соло-бой мейна с 1–3 обычными врагами зоны его уровня (AMBUSH_MAX). */
   /* 2026-12-10: zones from the quest machine (Wetlands, Hillsbrad, Alterac) had no ambush pool and fell back to Elwynn's wolves and kobolds.
      Their pool is the ordinary enemies of the zone's one-hero quest fights (no bosses). */
-  const AMBUSH_ZONE_POOL = {};
+  const AMBUSH_ZONE_POOL = {}, AMBUSH_OWN = ['elwynn', 'duskwood', 'westfall', 'redridge']; /* у этих зон свои списки, ambushFoes */
+  /* Нападать некому: у дороги этой земли в Classic врагов нет (Перевал Мертвого Ветра), и заданий в ней нет. */
+  function ambushNobody(hz) { return AMBUSH_OWN.indexOf(hz) === -1 && !ambushZonePool(hz).length; }
   function ambushZonePool(hz) {
     if (AMBUSH_ZONE_POOL[hz]) return AMBUSH_ZONE_POOL[hz];
     const seen = {};
@@ -18,7 +20,7 @@
   /* Случайные враги дороги: soloPack (030) одного вида из пула зоны. Их же видит незаметный разбойник (305). */
   function ambushFoes() {
     const p = mePos(), hz = heroZone();
-    const own = ['elwynn', 'duskwood', 'westfall', 'redridge'].indexOf(hz) === -1 && ambushZonePool(hz).length ? ambushZonePool(hz) : null;
+    const own = AMBUSH_OWN.indexOf(hz) === -1 && ambushZonePool(hz).length ? ambushZonePool(hz) : null;
     const pools = own || (hz === 'duskwood' ? ['starvingDireWolf', 'pygmyVenomSpider', 'skeletalHorror'] : hz === 'westfall' ? ['youngGoretusk', 'fleshripper', 'looter'] : hz === 'redridge' ? ['redridgeMongrel', 'tarantula', 'murlocShorestriker'] : p.y < 56 ? ['timberWolf', 'koboldVermin', 'defiasThug'] : p.x > 60 ? ['murloc', 'prowler', 'defiasBandit'] : p.x < 32 ? ['defiasThug', 'stonetuskBoar', 'riverpawRunt'] : ['stonetuskBoar', 'koboldTunneler', 'defiasThug']);
     const sp = pools[Math.floor(Math.random() * pools.length)];
     return Array(soloPack()).fill(sp);

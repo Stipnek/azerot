@@ -34,6 +34,7 @@ AREAS = {'stormwind': (-9160, -8280, 280, 1200), 'elwynn': (-10300, -8300, -1700
          'teldrassil': (8437, 11831, -1277, 3815, 1),  # with Darnassus: in the game it is a place of this zone
          'darkshore': (3967, 8333, -3608, 2942, 1),
          'moonglade': (6952, 8492, -3690, -1381, 1),
+         'deadwind': (-11533, -9867, -3333, -833), 'swampofsorrows': (-11150, -9621, -4517, -2223),
          'dunmorogh': (-7160, -5120, -1993, 1802)}  # north of -5120 stands Ironforge, a capital the game does not have
 FRIENDLY = (11, 12, 55, 875, 80, 35, 120)  # factions Stormwind, Ironforge, Gnomeregan, Darnassus, friendly to all, Booty Bay (neutral to the Alliance)
 LEFT_OUT = {12805: 'honour ranks'}
