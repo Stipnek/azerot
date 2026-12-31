@@ -684,6 +684,7 @@ body.navon #w-hero:not([hidden]) { flex: 1 1 auto; min-height: 0; overscroll-beh
 .jgh { position: sticky; top: 0; z-index: 1; background: var(--panel); color: var(--gold); font-weight: 700; font-size: 12.5px; padding: 4px 2px 2px; border-top: 1px solid var(--line); }
 .jq .gm { font-size: 12px; margin-left: 4px; } .jq small { display: block; color: var(--muted); font-size: 12px; }
 .qsheet { position: fixed; inset: 0; z-index: 90; background: #0008; display: flex; align-items: flex-end; } 
+.qs-in:has(> .ui-title) { display: flex; flex-direction: column; width: calc(100% - 12px); padding-top: 14px; overflow: visible; } .ui-win > .ui-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; } /* окно с табличкой: табличка и крестик стоят на рамке, листается содержимое */
 .qs-in { position: relative; width: 100%; max-height: 80dvh; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
 
 body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
@@ -768,7 +769,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .me.mw .me-form, .wmsheet.walking .me-form { display: block; }
 @media (prefers-reduced-motion: no-preference) { .me.turn .me-form { animation: me-form .38s ease-out; } } @keyframes me-form { from { transform: scaleX(0); filter: brightness(2.2); } } /* смена облика — как у фигурки в бою (155) */
 .me-flight { position: absolute; right: -35%; bottom: -35%; width: 70%; height: 70%; } .me-flight .game-ic { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 1px #000; } /* в полёте (308) */
-#flightbody h3, #autobody h3 { margin: 4px 44px 4px 0; } #autosheet .qs-in { max-width: 420px; } #autobody .go { width: 100%; } #flightbody p { margin: 4px 0; } .flight-list { display: grid; gap: 6px; margin: 8px 0; }
+#autobody h3 { margin: 4px 44px 4px 0; } #autosheet .qs-in { max-width: 420px; } #autobody .go { width: 100%; } #flightbody p { margin: 4px 0; } .flight-list { display: grid; gap: 6px; margin: 8px 0; }
 .flight-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 52px; padding: 4px 8px; font: inherit; text-align: left; }
 .flight-row b, .flight-row small { display: block; } .flight-row small { color: var(--muted); font-size: 12.5px; } .flight-cost { white-space: nowrap; }
 /* Окно, при котором нижние кнопки остаются (navIn, script-06/320), стоит над ними. */
@@ -776,7 +777,7 @@ dialog.az-mf-dialog.az-with-nav { inset: 0 0 var(--mobile-nav); }
 #auction.az-with-nav, #mail.az-with-nav { inset: 20px 0 calc(var(--mobile-nav) / var(--pc)); height: min(var(--win-h, 700px), (100dvh - 50px - var(--mobile-nav)) / var(--pc)); } :is(#auction, #mail) > .bnav { zoom: 1; font-size: 15px; line-height: 1.4; }
 /* Аукцион (script-06/365): список лотов, на широком экране подробности справа, на телефоне — под строкой. */
 #auction, #mail { zoom: var(--pc); box-sizing: border-box; width: min(378px, 100vw - 12px); max-width: none; height: min(700px, (100dvh - 44px) / var(--pc)); max-height: none; margin: auto; padding: 12px 4px 4px; overflow: visible; font: 400 14px/1.25 var(--ui-text); }
-:is(#auction, #mail) { inset: 20px 0 0; } :is(#auction, #mail) > .ui-close { top: -24px; right: -12px; }
+:is(#auction, #mail) { inset: 20px 0 0; } :is(#auction, #mail, .qs-in):has(> .ui-title) > .ui-close { top: -24px; right: -12px; }
 .auction-in { display: grid; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; height: 100%; }
 .auction-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .auction-filter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; } .auction-filter select { width: 100%; min-width: 0; }
@@ -821,8 +822,8 @@ dialog.az-mf-dialog.az-with-nav { inset: 0 0 var(--mobile-nav); }
   .mail-foot { grid-template-columns: minmax(0, 1fr) auto minmax(200px, auto); } .mail-foot > .btn { grid-column: auto; }
 }
 .wm-in { max-width: 560px; }
-.wmz { position: absolute; display: grid; gap: 3px; justify-items: center; padding: 0; background: none; border: 0; cursor: pointer; font: inherit; }
-.wmz .mk { position: relative; width: 32px; height: 32px; border-radius: 50%; box-shadow: 0 2px 10px #000c; }
+.wmz { position: absolute; padding: 0; background: none; border: 0; cursor: pointer; font: inherit; }
+.wmz .mk { position: relative; display: block; width: 32px; height: 32px; border-radius: 50%; box-shadow: 0 2px 10px #000c; }
 .game-ic { width: 1.25em; height: 1.25em; vertical-align: -.25em; border-radius: 3px; }
 .game-ic.gem { border-radius: 0; clip-path: polygon(36% 4%, 61% 12%, 97% 37%, 97% 67%, 67% 97%, 36% 97%, 8% 74%, 4% 60%, 3% 21%); } /* камень призыва без чёрного фона значка: по граням камня */
 .si .game-ic, .st .game-ic, .gm .game-ic, .az-mf-portrait .game-ic, .az-mf-gem .game-ic, .az-card-emo .game-ic { display: block; }
@@ -832,6 +833,11 @@ dialog.az-mf-dialog.az-with-nav { inset: 0 0 var(--mobile-nav); }
 .side-crest.split::after { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; margin-left: -.5px; background: #ffd75e; }
 .wmz .side-crest { width: 100%; height: 100%; }
 .wmz .mk b { position: absolute; top: -5px; right: -8px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #b3261e; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+.wmz-t { position: absolute; left: 50%; top: calc(100% + 2px); translate: -50% 0; display: grid; gap: 2px; justify-items: center; } /* сторону выбирает placeNames (src/core/world-maps.js) */
+.wmz[data-name="up"] .wmz-t { top: auto; bottom: calc(100% + 2px); }
+.wmz[data-name="right"] .wmz-t { left: calc(100% + 2px); top: 50%; translate: 0 -50%; } .wmz[data-name="right"]:has(.mk b) .wmz-t { left: calc(100% + 10px); }
+.wmz[data-name="left"] .wmz-t { left: auto; right: calc(100% + 2px); top: 50%; translate: 0 -50%; }
+.wm-cv.whole .wmz .mk { width: 26px; height: 26px; } .wm-cv.whole .wmz-n { font-size: 16px; } /* весь материк: меньше, чтобы земли не закрывали друг друга (владелец 2026-12-31) */
 .wmz .wmz-n { font: 18px/1.05 var(--ui-map); color: #fff1cf; text-shadow: var(--ui-map-ink); white-space: nowrap; }
 .wmz .wmz-l { font-size: 11.5px; font-weight: 700; color: #ffd75e; text-shadow: 0 1px 3px #000; white-space: nowrap; }
 .wmz .wmz-h { font-size: 10.5px; color: #9fe08a; text-shadow: 0 1px 3px #000; white-space: nowrap; }
@@ -929,10 +935,9 @@ body.navon #prep .roster { flex: 1 1 auto; grid-template-columns: repeat(4, minm
 @keyframes lvz { 0% { transform: scale(.6); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { #lvup.on, #lvup.on .lv-in { animation: none; opacity: 1; } }
 
-.wm-tt { margin: 0 0 6px; padding: 0 44px; font-size: clamp(17px, 5vw, 20px); line-height: 32px; text-align: center; white-space: nowrap; }
 .wm-lands { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 8px 4px; }
 .wmsheet.walking .wm-lands { pointer-events: none; }
-@media (orientation: landscape) and (max-height: 599px) { .wm-tt { display: none; } .wm-lands { margin: 0 44px 4px 8px; } }
+@media (orientation: landscape) and (max-height: 599px) { #wmsheet .ui-title { display: none; } .wm-lands { margin: 0 44px 4px 8px; } }
 .wm-vp { position: relative; width: 100%; height: min(62vh, 560px); box-sizing: border-box; overflow: hidden; border: 5px solid transparent; border-image: var(--ui-panel) 48 / 13px / 2px round; border-radius: 5px; background: #0d0b09; touch-action: none; user-select: none; -webkit-user-select: none; }
 @media (orientation: portrait) { .wm-vp { max-height: calc(100dvh - 230px); } } /* подпись под картой видна целиком */
 .wm-vp.drag { cursor: grabbing; }

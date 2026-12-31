@@ -76,8 +76,7 @@ def run(browser,url,label,size,profile,identity):
    if cls=='warrior' and sid!='auto':assert 'В WoW Classic' in text,('warrior Classic note',sid)
    if not pc:card.get_by_role('button',name='Закрыть',exact=True).click();expect(card).to_be_hidden()
   if cls=='warrior':
-   book.locator('[data-book-tab="talents"]').click()
-   expect(book.locator('[data-tw-launch]')).to_have_count(1)
+   book.locator('[data-book-tab="talents"][data-tw-launch]').click();expect(page.locator('dialog.az-talents')).to_be_visible();page.locator('dialog.az-talents [data-tw-close]').first.click()  # one tap opens the window (owner 2026-12-31)
    book.locator('[data-book-tab="main"]').click()
   assert page.locator('#w-book').evaluate('e=>e.scrollWidth<=e.clientWidth'),'Horizontal clipping in the book'
   expect(overview.locator('[data-arms-panel]')).to_have_count(0)

@@ -18,7 +18,7 @@ with sync_playwright() as p:
     pg.goto(URL,wait_until='load',timeout=180000)
     pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}",{'k':KEY,'h':h})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-    pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tw-launch] [data-tree-view]').click()
+    pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click()
     d=pg.locator('dialog.az-talents[open]'); shown(d)
     assert d.locator('[data-spec-activate]').count()==0 and d.locator('[data-tw-reset]').count()==1
     d.locator('[data-tw-tab="fury"]').click(); later(pg, 200)

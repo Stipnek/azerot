@@ -31,7 +31,7 @@
   function flightRender() {
     const from = flightFrom(), here = from === S.hero.at, known = flightKnown(), points = B.flightPaths.points;
     const rows = B.flights.list(points, B.flightPaths.paths, known, from), rest = Object.keys(points).filter(function (k) { return !known[k] && k !== from && points[k].land === points[from].land && B.flightPaths.paths.some(function (p) { return p[1] === k; }); /* в Ночную Гавань никто не летает */ });
-    $('flightbody').innerHTML = '<h3>Полёты</h3><p class="hint">' + (here ? '' : 'Идти к: ') + esc(flightMaster(from)) + ' · ' + moneyHtml(S.money) + '</p>'
+    $('flightbody').innerHTML = '<p class="hint">' + (here ? '' : 'Идти к: ') + esc(flightMaster(from)) + ' · ' + moneyHtml(S.money) + '</p>'
       + (rows.length ? '<div class="flight-list">' + rows.map(flightRow).join('') + '</div>' : '<p>Лететь некуда</p>')
       + (rest.length ? '<p class="hint">Не открыты: ' + rest.map(function (k) { return esc(hearthName(k)); }).join(', ') + '</p>' : '');
   }

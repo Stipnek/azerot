@@ -10,7 +10,7 @@
     if (dlg) { if (ev.code === 'KeyN' && dlg === talentDlg) dlg.close(); return; }
     if (ev.key === 'Escape') { if (sheet) $(SHEET_CLOSE[sheet]).click(); else if (!$('tabwin').hidden) $('tabwin-x').click(); return; }
     if (sheet && sheet !== 'qsheet') { if (ev.code === 'KeyM' && sheet === 'wmsheet') $('wmclose').click(); return; }
-    if (ev.code === 'KeyN') { if (S.hero && !S.walk && !S.amb && talentLauncher()) openTalentWindow(talentTrees().find(talentLive).id, null); return; }
+    if (ev.code === 'KeyN') { if (S.hero && !S.walk && !S.amb && talentTrees().some(talentLive)) openTalentWindow(talentTrees().find(talentLive).id, null); return; }
     const tab = TAB_KEYS[ev.code]; if (!tab) return;
     const world = tab === 'map' && S.tab === 'map' && $('mapui').querySelector('.wmb');
     (world || $('bnav').querySelector('[data-tab="' + tab + '"]')).click();

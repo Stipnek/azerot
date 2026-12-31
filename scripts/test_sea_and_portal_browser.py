@@ -38,8 +38,12 @@ try:
         # the tabs: the map opens on the hero's continent, the other one shows its own zones and not him
         pg.locator('[data-wm]').first.click(); look = "()=>[document.querySelector('#wm-map').dataset.land,document.querySelector('[data-wmland][aria-selected=true]').textContent,!!document.querySelector('#wm-me'),document.querySelectorAll('[data-wmz]').length]"
         assert pg.evaluate(look) == ['eastern-kingdoms', 'Восточные королевства', True, 15], pg.evaluate(look)
+        full = pg.evaluate("()=>Array.from(document.querySelectorAll('.wmx b, .wmz'),e=>(e.getAttribute('aria-label')||e.textContent).split(',')[0])"); assert len(full) == len(set(full)), 'a land is named once'
+        over = pg.evaluate("""()=>{const v=[...document.querySelectorAll('.wmz-n, .wmz .mk')].map(e=>[e.closest('.wmz').dataset.wmz,e.getBoundingClientRect()]),o=[];
+          v.forEach((a,i)=>v.slice(i+1).forEach(b=>{if(a[0]!==b[0]&&Math.min(a[1].right,b[1].right)-Math.max(a[1].left,b[1].left)>2&&Math.min(a[1].bottom,b[1].bottom)-Math.max(a[1].top,b[1].top)>2)o.push(a[0]+'/'+b[0])}));return o}""")
+        assert not over, ('names of the lands lie on each other', over)
         pg.locator('[data-wmland="kalimdor"]').click(); assert pg.evaluate(look) == ['kalimdor', 'Калимдор', False, 3], pg.evaluate(look); later(pg, 300); pg.screenshot(path=str(out / 'kalimdor.png')); pg.locator('#wmclose').click()
-        names = pg.evaluate("()=>Array.from(document.querySelectorAll('.wmx b, .wmz-n'),e=>e.textContent)"); assert len(names) == len(set(names)), 'a land is named once'
+        names = pg.evaluate("()=>Array.from(document.querySelectorAll('.wmx b, .wmz'),e=>(e.getAttribute('aria-label')||e.textContent).split(',')[0])"); assert len(names) == len(set(names)), 'a land is named once'
         # Menethil - Auberdine, to the town itself
         seen = sail(pg, 'kalimdor', 'darkshore', 'auberdine'); assert [z for z, _ in seen] == ['eastern-kingdoms', 'kalimdor'], [z for z, _ in seen]; assert pg.evaluate(SAVED) == ['darkshore', 'ds_auberdine'], pg.evaluate(SAVED)
         seen = sail(pg, 'eastern-kingdoms', 'wetlands_route', 'menethil'); assert [z for z, _ in seen] == ['kalimdor', 'eastern-kingdoms'], [z for z, _ in seen]

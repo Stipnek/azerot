@@ -29,7 +29,7 @@
       if(mountedBar!==bar||!dialog?.isConnected){
         dialog?.remove();trigger.setAttribute('aria-expanded','false');
         const panel=document.createElement('dialog');dialog=panel;panel.id='az-services-menu';panel.className='az-sheet az-review ui-win';panel.setAttribute('aria-labelledby','az-services-title');
-        panel.innerHTML='<header><h2 id="az-services-title">Город</h2></header><div class="az-svc-list"></div>';
+        panel.innerHTML='<strong class="ui-title" id="az-services-title">Город</strong><div class="az-svc-list ui-scroll"></div>';
         document.body.append(panel);
         panel.addEventListener('close',()=>{if(dialog===panel&&!panel.open)trigger.setAttribute('aria-expanded','false');});
         panel.addEventListener('click',event=>{const button=event.target.closest('.az-svc-action');if(button&&!button.disabled)panel.close();},true);

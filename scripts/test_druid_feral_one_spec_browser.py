@@ -34,7 +34,7 @@ try:
             form('bear').click(); later(pg, 300); s = saved(pg)
             assert s['specs']['me'] == 'bear' and form('bear').get_attribute('aria-pressed') == 'true' and pg.locator('#az-spec-cast').count() == 0, 'the form changes at once'
             assert s['specTalents']['bear'] == s['specTalents']['cat'] == CAT, ('the build of the form in use stays, for both', s['specTalents'])
-            pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tree-view]').first.click(); dlg = pg.locator('dialog.az-talents'); shown(dlg)
+            pg.locator('#w-book [data-book-tab="talents"]').click(); dlg = pg.locator('dialog.az-talents'); shown(dlg)
             dlg.locator('[data-tw-node="sharpclaws"]').click(); dlg.locator('[data-tw-add]').click(); later(pg, 200); s = saved(pg)
             assert s['specTalents']['bear'] == s['specTalents']['cat'] == dict(CAT, sharpclaws=1), s['specTalents']; pg.keyboard.press('Escape'); later(pg, 300)
             enter(None); assert saved(pg)['specTalents']['cat'] == dict(CAT, sharpclaws=1)

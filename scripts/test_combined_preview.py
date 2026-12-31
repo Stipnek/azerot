@@ -54,7 +54,6 @@ def run(browser, label, viewport):
     rank_button = talents.locator('[data-tw-node="ihs"]')
     def open_talents():
         page.locator('#bnav [data-tab="book"]').click(); page.locator('#w-book [data-book-tab="talents"]').click()  # talents live in «Умения»
-        page.locator('#w-book [data-tw-launch] [data-tree-view]').click()
         expect(talents).to_be_visible()
     try:
         page.goto(URL, wait_until='domcontentloaded', timeout=90000)

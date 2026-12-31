@@ -294,9 +294,7 @@ def flow(c, cls, folder):
     has_tree = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'talents', cls + '.json'))
     if pg.locator('#w-book [data-book-tab="talents"]').count() != (1 if has_tree else 0):
         failures.append('%s / book 10: talents tab %s' % (cls, 'missing' if has_tree else 'without a talent window'))
-    if pg.locator('#w-book [data-book-tab="talents"]').count():
-        pg.locator('#w-book [data-book-tab="talents"]').click(); later(pg, 300)
-    tw = pg.locator('#w-book [data-tw-launch] [data-tree-view]')
+    tw = pg.locator('#w-book [data-book-tab="talents"]')
     if tw.count():
         tw.first.click(); later(pg, 800)
         bg = pg.evaluate("(()=>{const d=[...document.querySelectorAll('dialog[open], [role=dialog]')].filter(e=>e.offsetParent||e.open).pop();return d?getComputedStyle(d).backgroundColor:'none'})()")

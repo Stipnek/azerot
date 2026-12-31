@@ -125,7 +125,7 @@ def live_battle(page,cls,folder):
     book=page.evaluate("""()=>{const d=document.getElementById('az-book-dlg'),out=[];for(const t of ['main','passive','race']){const b=d.querySelector('[data-book-tab="'+t+'"]');if(!b)continue;b.click();
      d.querySelectorAll('.az-book-tile b').forEach(n=>out.push(n.textContent));}return out;}""")
     for name in page.evaluate('(ids)=>ids.map(id=>Battle.SKILLS[id].name)',actor['skills']):
-        assert name in book,(name,book)
+        assert name in [b.replace('\u00ad','') for b in book],(name,book)
     page.locator('#az-book-dlg [data-book-close]').click()
     stage(page,'battle: verify actions and capture screenshot')
     play_for(page, 'window.__neutralLiveBattle.actions>0')
@@ -204,7 +204,7 @@ def run_case(browser,label,options,cls):
                 assert sorted(k for k in got if k!='auto' and not (k[:1]=='p' and k[1:].isdigit()))==sorted(s['id'] for s in slots),(sorted(got),slots)  # CLASS-01: warrior and priest have the whole Classic trainer list; p<N> are whole-fight effect tiles (step 4: priest ids start with p too)
                 for slot in slots:
                     t=got[slot['id']]
-                    assert t['locked']==(not slot['available']) and slot['name'] in t['text'],(slot,t)
+                    assert t['locked']==(not slot['available']) and slot['name'] in t['text'].replace('\u00ad',''),(slot,t)  # a long name carries soft hyphens
                     if not slot['available']:
                         assert ('с '+str(slot['unlockLevel'])+' ур.') in t['text'],(slot,t)
                 assert book.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'),'Horizontal book overflow'

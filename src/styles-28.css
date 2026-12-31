@@ -10,14 +10,14 @@
 .looks-stage{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#343026,#11100d);height:clamp(180px,43vh,410px);min-height:160px;flex:1 0 160px;overflow:hidden;border:1px solid #75603a;border-radius:7px}.looks-stage img{display:block;max-width:100%!important;max-height:100%!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center center!important}.looks-stage img[hidden]{display:none}.looks-stage p{color:#e8d9b3;padding:15px}.looks-caption{min-height:32px;text-align:center;flex:none}.looks-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}.looks-nav span{font-variant-numeric:tabular-nums}.looks-chips{display:flex;gap:5px;overflow:auto;max-height:98px;flex:none;padding:2px}.looks-chips button{white-space:nowrap;font-size:12px;min-height:34px}
 @media(max-height:500px) and (orientation:landscape){.looks-dialog{display:none;max-height:calc(100vh - 8px);height:calc(100vh - 8px);padding:8px}.looks-dialog{grid-template-columns:minmax(0,1fr) minmax(220px,.8fr);grid-template-rows:auto auto 1fr auto;gap:5px 10px}.looks-dialog[open]{display:grid}.looks-dialog header{grid-column:1/3}.looks-note{grid-column:2;grid-row:2}.looks-filters{grid-column:2;grid-row:3;align-self:start}.looks-stage{grid-column:1;grid-row:2/5;height:100%;min-height:0}.looks-caption{grid-column:2;grid-row:3;align-self:end;pointer-events:none;padding-top:65px}.looks-nav{grid-column:2;grid-row:4}.looks-chips{display:none}}
 
-/* Portrait phone artwork: deliberate close crop, not stretched full-body thumbnails. */
+/* Portrait phone artwork: the whole picture, no cut heads (owner 2026-12-31). */
 @media (max-width:700px) and (orientation:portrait){
  #create #cr-stage,#select #sel-stage{background:#090909!important;border:0!important;box-shadow:none!important}
  #create .screen-shell>.cr>.cr-fig,#select .screen-shell>.sel>.sel-fig{border-color:transparent!important;box-shadow:none!important}
  #create #cr-stage .faction-slide,#select #sel-stage .charsel-slide{
   inset:0!important;left:0!important;top:0!important;bottom:0!important;
   width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
-  object-fit:cover!important;object-position:50% 20%!important;transform:none!important;filter:none!important;
+  object-fit:contain!important;object-position:50% 50%!important;mix-blend-mode:lighten;transform:none!important;filter:none!important;
  }
  #create #cr-stage::after,#select #sel-stage::after{
   content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
