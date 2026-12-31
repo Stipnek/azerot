@@ -124,8 +124,18 @@ def game_clock(page, seed=7, fps=20):
     return page
 
 
+def asked(page, js, arg=None):
+    """The page may load itself anew just now (a save from another device): what was asked of the old one is gone with it."""
+    from playwright.sync_api import Error
+    try:
+        page.evaluate(js, arg)
+    except Error as e:
+        if 'navigation' not in str(e):
+            raise
+
+
 def later(page, ms):
-    page.evaluate('(ms)=>window.__clock?__clock.later(ms):new Promise(r=>setTimeout(r,ms))', ms)  # a page without the clock of the game: in real time
+    asked(page, '(ms)=>window.__clock?__clock.later(ms):new Promise(r=>setTimeout(r,ms))', ms)  # a page without the clock of the game: in real time
     return page
 
 
@@ -162,4 +172,4 @@ def until(page, check, what='', seconds=10):
     while not check():
         assert time.monotonic() < end, what or 'did not come in %s s' % seconds
         page.wait_for_timeout(50)
-        page.evaluate('()=>window.__clock&&__clock.stands()&&__clock.later(50)')  # a fight or a road goes on meanwhile, as fast as in life
+        asked(page, '()=>window.__clock&&__clock.stands()&&__clock.later(50)')  # a fight or a road goes on meanwhile, as fast as in life
