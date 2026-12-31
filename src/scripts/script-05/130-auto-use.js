@@ -253,6 +253,7 @@
     for (let i = 0; i < 20 && (h.swingAt || 0) <= to && h.hp > 0 && !st.over && alive(st.enemies).length; i++) {
       if (heroHidden(h)) { h.swingAt = Math.max(h.swingAt || 0, h.clock || 0); return; }
       if (heroHeld(h)) { h.swingAt = h.holdSec; continue; }
+      const calm = foePacified(h); if (calm > 0) { h.swingAt = Math.max(h.swingAt || 0, h.clock || 0) + calm; continue; } /* Умиротворение врага (165) */
       if (staffOnly(h) && !staffTarget(st, h)) { h.swingAt = Math.max(h.swingAt || 0, h.clock || 0); return; }
       const every = autoSwingSec(h), at = h.swingAt || 0, clock = h.clock, o = { target: staffOnly(h) ? staffTarget(st, h) : h.swingOn, secs: every };
       h.clock = at;
@@ -276,6 +277,7 @@
   function staffOnly(h) { return rangedHero(h) && (h.cls === 'hunter' ? !!h.classic && !h.classic.shoots : !heroAuto(h).ranged); }
   /* Жезл или посох заклинателя в свободные секунды: копятся до целого выстрела или удара; пока посохом некого достать, готовый удар ждёт. */
   function freeShots(st, h, sec) {
+    if (foePacified(h) > 0) return;
     const every = autoSwingSec(h); h.shotSec = (h.shotSec || 0) + sec;
     const staff = staffOnly(h);
     while (h.shotSec >= every - 1e-9 && alive(st.enemies).length && h.hp > 0) {
@@ -393,7 +395,7 @@
     const rounds = Math.max(1, (h.stats && h.stats.turnSec ? h.stats.turnSec / TURN_SEC : 0)), rate = done / rounds;
     return freeFoes(st).filter(function (e) { return e !== t && !has(e) && (!(rate > 0) || e.hp / rate >= turns / 2); }).sort(function (a, b) { return b.hp - a.hp; })[0] || null;
   }
-  function focusEnemy(st) { const f = freeFoes(st), tanks = pullTanks(st); f.sort(function (a, b) { return a.hp - b.hp; }); return tanks.length && f.find(function (e) { return tankStruck(e, tanks); }) || f[0]; } /* цель отряда: слабейший из тех, кого танк уже ударил (120) */
+  function focusEnemy(st) { const f = freeFoes(st), fused = f.filter(function (e) { return e.foe && e.foe.cf.fuse; })[0]; if (fused) return fused; /* бомбу и мину — первыми, пока не взорвались (165) */ const tanks = pullTanks(st); f.sort(function (a, b) { return a.hp - b.hp; }); return tanks.length && f.find(function (e) { return tankStruck(e, tanks); }) || f[0]; } /* цель отряда: слабейший из тех, кого танк уже ударил (120) */
   function tankTarget(st, h) { const f = freeFoes(st), tanks = pullTanks(st); return f.find(function (e) { return e.aggro !== h.id; }) || (tanks.length && f.find(function (e) { return !tankStruck(e, tanks); })) || f.sort(function (a, b) { return a.hp - b.hp; })[0]; } /* сначала — кто бьёт других, потом — кого танк ещё не ударил */
   function lowestAlly(st) { const a = alive(st.heroes); a.sort(function (x, y) { return pct(x) - pct(y); }); return a[0]; }
 

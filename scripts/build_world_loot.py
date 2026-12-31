@@ -45,7 +45,7 @@ def export(socket, client, cache):
     for e, cls in sql(socket, f'select entry, class from item_template i where entry in ({",".join(items)}) and patch = (select max(patch) from item_template x where x.entry = i.entry and x.patch <= {boss.PATCH})'):
         items[e]['server']['class'] = int(cls)
     lists = {}
-    for p in sorted({i['server']['randomProperty'] for i in items.values() if i['server'].get('randomProperty')}):
+    for p in sorted({i['server']['randomProperty'] for i in [*items.values(), *boss_items().values()] if i['server'].get('randomProperty')}):
         lists[p] = [[int(e), float(c)] for e, c in sql(socket, f'select ench, chance from item_enchantment_template where entry = {p} and patch_min <= {boss.PATCH} and patch_max >= {boss.PATCH} order by ench')]
     rd = lambda t: {r['ID']: r for r in csv.DictReader(open(client / (t + '.csv'), encoding='utf-8'))}
     prop, ench = rd('ItemRandomProperties'), rd('SpellItemEnchantment')
@@ -110,7 +110,7 @@ def left_out(row, item):
         return 'начинает задание'
     if row['condition']:
         return 'только при условии'
-    return LOOT_CUT.get(loot_kind(item))
+    return boss.NO_USE.get(row['item']) or LOOT_CUT.get(loot_kind(item))
 
 
 def table(rows, snap, shared, only=None):
@@ -150,9 +150,16 @@ def build(snap):
     data = {'creatures': {k: v for k, v in creatures.items() if v}, 'shared': dict(sorted((k, v) for k, v in shared.items() if v))}
     data['coins'] = {k: c['gold'] for k, c in snap['creatures'].items() if c['gold'][1]}
     data['random'] = {i: snap['items'][str(i)]['server']['randomProperty'] for i in used(data) if snap['items'][str(i)]['server'].get('randomProperty')}
+    data['random'].update({int(i): it['server']['randomProperty'] for i, it in boss_items().items() if it['server'].get('randomProperty')})  # the suffixes of what only bosses drop (Charged Gear)
+    data['random'] = dict(sorted(data['random'].items()))
     data['lists'] = {p: snap['lists'][str(p)] for p in sorted(set(data['random'].values()))}
     data['suffixes'] = {e: suffix(*snap['suffixes'][str(e)]) for e in sorted({e for l in data['lists'].values() for e, _ in l})}
     return data
+
+
+def boss_items():
+    """Items of the bosses' own tables (scripts/build_dungeon_loot.py --db, run before this script)."""
+    return json.loads(boss.SNAPSHOT.read_text(encoding='utf-8'))['items']
 
 
 def world_items():

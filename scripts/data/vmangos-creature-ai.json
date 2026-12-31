@@ -24573,6 +24573,1762 @@
    ],
    "totemHealth": 22
   },
+  "6206": {
+   "name": "Caverndeep Burrower",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 620601,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 1,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 620602,
+     "type": 0,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 13,
+     "params": [
+      0,
+      13000,
+      182900,
+      184500
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 7164,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 12,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 620603,
+     "type": 0,
+     "phaseMask": 5,
+     "chance": 100,
+     "flags": 13,
+     "params": [
+      3000,
+      20000,
+      6000,
+      14000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 7405,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 1,
+        "data_flags": 8,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 620604,
+     "type": 24,
+     "phaseMask": 5,
+     "chance": 100,
+     "flags": 1,
+     "params": [
+      7405,
+      5,
+      5000,
+      5000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 1,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 620605,
+     "type": 28,
+     "phaseMask": 3,
+     "chance": 100,
+     "flags": 1,
+     "params": [
+      7405,
+      1,
+      5000,
+      5000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 1,
+        "datalong2": 2,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 620606,
+     "type": 8,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      9798,
+      -1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 3367,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 620607,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 620608,
+     "type": 7,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "6207": {
+   "name": "Caverndeep Ambusher",
+   "unitClass": 1,
+   "spellListId": 62070,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 2590,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 10,
+     "delayRepeatMin": 3,
+     "delayRepeatMax": 13,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 620701,
+     "type": 8,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      9798,
+      -1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 3367,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 620702,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "6211": {
+   "name": "Caverndeep Reaver",
+   "unitClass": 1,
+   "spellListId": 62110,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 7366,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 3,
+     "delayRepeatMin": 240,
+     "delayRepeatMax": 241,
+     "scriptId": 0
+    },
+    {
+     "spellId": 8374,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 7,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 12,
+     "scriptId": 0
+    },
+    {
+     "spellId": 845,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 6,
+     "delayInitialMax": 28,
+     "delayRepeatMin": 11,
+     "delayRepeatMax": 17,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 621101,
+     "type": 8,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      9798,
+      -1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 3367,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 621102,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "6212": {
+   "name": "Dark Iron Agent",
+   "unitClass": 1,
+   "spellListId": 62120,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 11802,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 15,
+     "delayInitialMax": 30,
+     "delayRepeatMin": 21,
+     "delayRepeatMax": 34,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 621201,
+     "type": 8,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      9798,
+      -1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 3367,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 621202,
+     "type": 1,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 3,
+     "params": [
+      1000,
+      28000,
+      12000,
+      28000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 1,
+        "datalong": 1,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 39,
+        "datalong": 621201,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 100,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0,
+        "generic": [
+         [
+          {
+           "delay": 0,
+           "command": 1,
+           "datalong": 5,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 2,
+           "command": 1,
+           "datalong": 1,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          }
+         ]
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "6215": {
+   "name": "Chomper",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "6218": {
+   "name": "Irradiated Slime",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 621801,
+     "type": 6,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 10341,
+        "datalong2": 7,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "6219": {
+   "name": "Corrosive Lurker",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "6220": {
+   "name": "Irradiated Horror",
+   "unitClass": 2,
+   "spellListId": 62200,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 8211,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 8,
+     "delayInitialMax": 19,
+     "delayRepeatMin": 9,
+     "delayRepeatMax": 21,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "6222": {
+   "name": "Leprous Technician",
+   "unitClass": 1,
+   "spellListId": 62220,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 10732,
+     "probability": 80,
+     "castTarget": 18,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 30,
+     "delayRepeatMax": 30,
+     "scriptId": 0
+    },
+    {
+     "spellId": 13398,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 1,
+     "delayRepeatMax": 3,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 622201,
+     "type": 1,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 1,
+     "params": [
+      10000,
+      45000,
+      30000,
+      70000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 10348,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 622202,
+     "type": 8,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      9798,
+      -1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 3367,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 622203,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 10,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2425,
+        "dataint2": 2424,
+        "dataint3": 2422,
+        "dataint4": 2423
+       }
+      ]
+     ]
+    },
+    {
+     "id": 622204,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 50,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "6223": {
+   "name": "Leprous Defender",
+   "unitClass": 1,
+   "spellListId": 62230,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 14443,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 11,
+     "delayInitialMax": 33,
+     "delayRepeatMin": 15,
+     "delayRepeatMax": 45,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 622301,
+     "type": 9,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 1,
+     "params": [
+      5,
+      30,
+      2000,
+      2700
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 6660,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 1,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 51,
+        "datalong": 2,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 622302,
+     "type": 9,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 1,
+     "params": [
+      0,
+      5,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 51,
+        "datalong": 1,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 42,
+        "datalong": 1,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 622303,
+     "type": 8,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      9798,
+      -1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 3367,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 622304,
+     "type": 7,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 51,
+        "datalong": 1,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 622305,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 10,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2425,
+        "dataint2": 2424,
+        "dataint3": 2423,
+        "dataint4": 2422
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "6224": {
+   "name": "Leprous Machinesmith",
+   "unitClass": 1,
+   "spellListId": 62240,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 10732,
+     "probability": 80,
+     "castTarget": 18,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 30,
+     "delayRepeatMax": 30,
+     "scriptId": 0
+    },
+    {
+     "spellId": 13398,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 1,
+     "delayRepeatMax": 3,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 622401,
+     "type": 1,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 1,
+     "params": [
+      10000,
+      45000,
+      30000,
+      70000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 10348,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 622402,
+     "type": 8,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      9798,
+      -1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 3367,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 622403,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 10,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2425,
+        "dataint2": 2424,
+        "dataint3": 2423,
+        "dataint4": 2422
+       }
+      ]
+     ]
+    },
+    {
+     "id": 622404,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 50,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "6225": {
+   "name": "Mechano-Tank",
+   "unitClass": 1,
+   "spellListId": 62250,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 17174,
+     "probability": 20,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 1,
+     "delayRepeatMin": 20,
+     "delayRepeatMax": 20,
+     "scriptId": 0
+    },
+    {
+     "spellId": 10346,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 8,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "6226": {
+   "name": "Mechano-Flamewalker",
+   "unitClass": 1,
+   "spellListId": 62260,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 11970,
+     "probability": 100,
+     "castTarget": 4,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 6,
+     "delayInitialMax": 20,
+     "delayRepeatMin": 14,
+     "delayRepeatMax": 25,
+     "scriptId": 0
+    },
+    {
+     "spellId": 10733,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 6,
+     "delayInitialMax": 20,
+     "delayRepeatMin": 11,
+     "delayRepeatMax": 20,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "6227": {
+   "name": "Mechano-Frostwalker",
+   "unitClass": 2,
+   "spellListId": 62270,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 11264,
+     "probability": 100,
+     "castTarget": 4,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 17,
+     "delayInitialMax": 17,
+     "delayRepeatMin": 21,
+     "delayRepeatMax": 34,
+     "scriptId": 0
+    },
+    {
+     "spellId": 10737,
+     "probability": 100,
+     "castTarget": 4,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 16,
+     "delayInitialMax": 25,
+     "delayRepeatMin": 27,
+     "delayRepeatMax": 31,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "6228": {
+   "name": "Dark Iron Ambassador",
+   "unitClass": 2,
+   "spellListId": 62280,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 184,
+     "probability": 100,
+     "castTarget": 19,
+     "targetParam1": 0,
+     "targetParam2": 184,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 1,
+     "delayRepeatMin": 16,
+     "delayRepeatMax": 26,
+     "scriptId": 0
+    },
+    {
+     "spellId": 9053,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 1,
+     "delayInitialMax": 2,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 2,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 622801,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 10870,
+        "datalong2": 2,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 622802,
+     "type": 8,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      9798,
+      -1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 3367,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "6229": {
+   "name": "Crowd Pummeler 9-60",
+   "unitClass": 1,
+   "spellListId": 62290,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 5568,
+     "probability": 100,
+     "castTarget": 4,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 9,
+     "delayInitialMax": 22,
+     "delayRepeatMin": 16,
+     "delayRepeatMax": 33,
+     "scriptId": 0
+    },
+    {
+     "spellId": 8374,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 11,
+     "delayInitialMax": 13,
+     "delayRepeatMin": 8,
+     "delayRepeatMax": 18,
+     "scriptId": 0
+    },
+    {
+     "spellId": 10887,
+     "probability": 100,
+     "castTarget": 4,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 9,
+     "delayInitialMax": 17,
+     "delayRepeatMin": 17,
+     "delayRepeatMax": 34,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "6230": {
+   "name": "Peacekeeper Security Suit",
+   "unitClass": 1,
+   "spellListId": 62300,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 10730,
+     "probability": 100,
+     "castTarget": 4,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 8,
+     "delayInitialMax": 24,
+     "delayRepeatMin": 18,
+     "delayRepeatMax": 32,
+     "scriptId": 0
+    },
+    {
+     "spellId": 6533,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 11,
+     "delayInitialMax": 25,
+     "delayRepeatMin": 20,
+     "delayRepeatMax": 25,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "6232": {
+   "name": "Arcane Nullifier X-21",
+   "unitClass": 1,
+   "spellListId": 62320,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 10831,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 10,
+     "delayInitialMax": 30,
+     "delayRepeatMin": 20,
+     "delayRepeatMax": 43,
+     "scriptId": 0
+    },
+    {
+     "spellId": 10832,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 17,
+     "delayInitialMax": 32,
+     "delayRepeatMin": 24,
+     "delayRepeatMax": 32,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "6233": {
+   "name": "Mechanized Sentry",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "6234": {
+   "name": "Mechanized Guardian",
+   "unitClass": 1,
+   "spellListId": 62340,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 11820,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 15,
+     "delayRepeatMin": 14,
+     "delayRepeatMax": 23,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "6235": {
+   "name": "Electrocutioner 6000",
+   "unitClass": 1,
+   "spellListId": 62350,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 11084,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 15,
+     "delayInitialMax": 26,
+     "delayRepeatMin": 10,
+     "delayRepeatMax": 27,
+     "scriptId": 0
+    },
+    {
+     "spellId": 11085,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 17,
+     "delayInitialMax": 33,
+     "delayRepeatMin": 17,
+     "delayRepeatMax": 38,
+     "scriptId": 0
+    },
+    {
+     "spellId": 11082,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 5,
+     "delayInitialMax": 20,
+     "delayRepeatMin": 14,
+     "delayRepeatMax": 28,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 623501,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 6177,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "6329": {
+   "name": "Irradiated Pillager",
+   "unitClass": 2,
+   "spellListId": 63290,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 9771,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 2,
+     "delayRepeatMin": 3,
+     "delayRepeatMax": 7,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 632901,
+     "type": 6,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 3131,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 9798,
+        "datalong2": 7,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 632902,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      50,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8269,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2384,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
   "6788": {
    "name": "Den Mother",
    "unitClass": 1,
@@ -24612,6 +26368,28 @@
      "delayInitialMax": 20,
      "delayRepeatMin": 20,
      "delayRepeatMax": 50,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "7079": {
+   "name": "Viscous Fallout",
+   "unitClass": 1,
+   "spellListId": 70790,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 21687,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 4,
+     "delayInitialMin": 5,
+     "delayInitialMax": 8,
+     "delayRepeatMin": 11,
+     "delayRepeatMax": 14,
      "scriptId": 0
     }
    ],
@@ -24662,6 +26440,14 @@
    "events": [],
    "weapon": true
   },
+  "7266": {
+   "name": "Ember",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
   "7318": {
    "name": "Rageclaw",
    "unitClass": 2,
@@ -24705,6 +26491,726 @@
    "aiName": "",
    "list": [],
    "events": []
+  },
+  "7361": {
+   "name": "Grubbis",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "7603": {
+   "name": "Leprous Assistant",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 760301,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 50,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 760302,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 20,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2425,
+        "dataint2": 2422,
+        "dataint3": 2423,
+        "dataint4": 2424
+       }
+      ]
+     ]
+    },
+    {
+     "id": 760303,
+     "type": 8,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      9798,
+      -1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 3367,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "7738": {
+   "name": "Burning Servant",
+   "unitClass": 1,
+   "spellListId": 77380,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 10869,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 4,
+     "delayInitialMax": 7,
+     "delayRepeatMin": 20,
+     "delayRepeatMax": 30,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "7800": {
+   "name": "Mekgineer Thermaplugg",
+   "unitClass": 1,
+   "spellListId": 78000,
+   "aiName": "EventAI",
+   "scriptName": "boss_thermaplugg",
+   "list": [
+    {
+     "spellId": 10101,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 12,
+     "delayInitialMax": 20,
+     "delayRepeatMin": 17,
+     "delayRepeatMax": 20,
+     "scriptId": 0
+    },
+    {
+     "spellId": 11511,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 10,
+     "delayInitialMax": 15,
+     "delayRepeatMin": 12,
+     "delayRepeatMax": 17,
+     "scriptId": 11511
+    }
+   ],
+   "events": [
+    {
+     "id": 780001,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 6173,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 37,
+        "datalong": 1,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 780002,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      50,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 6174,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 55,
+        "datalong": 78001,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 100,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 780003,
+     "type": 5,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 1,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 6175,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 780004,
+     "type": 21,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 37,
+        "datalong": 1,
+        "datalong2": 2,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "7915": {
+   "name": "Walking Bomb",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 791501,
+     "type": 11,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 39,
+        "datalong": 791501,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 100,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0,
+        "generic": [
+         [
+          {
+           "delay": 1,
+           "command": 3,
+           "datalong": 1,
+           "datalong2": 0,
+           "datalong3": 3,
+           "datalong4": 0,
+           "target_type": 10,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          }
+         ]
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "8035": {
+   "name": "Dark Iron Land Mine",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 803501,
+     "type": 11,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 42,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 43,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 4,
+        "datalong": 46,
+        "datalong2": 262144,
+        "datalong3": 1,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 11816,
+        "datalong2": 2,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 803502,
+     "type": 0,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      2000,
+      2000,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 3541,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 803503,
+     "type": 0,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      8700,
+      8700,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 3542,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 803504,
+     "type": 0,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      15000,
+      15000,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 14,
+        "datalong": 11816,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 1,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 3543,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 803505,
+     "type": 0,
+     "phaseMask": 1,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 4043,
+        "datalong2": 3,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 18,
+        "datalong": 2000,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 803506,
+     "type": 6,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 18,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 803507,
+     "type": 7,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 18,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 803508,
+     "type": 1,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      1000,
+      1000,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 18,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
   },
   "8996": {
    "name": "Voidwalker Minion",

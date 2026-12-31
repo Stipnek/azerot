@@ -36,6 +36,8 @@ DUNGEONS = {
                   'vancleef': ['vancleef'], 'dm_cookie': ['cookie']},
     'stockade': {'stock_targorr': ['targorr'], 'stock_ward': ['dextrenWard'], 'stock_kam': ['kamDeepfury'], 'stock_hamhock': ['hamhock'], 'stock_thredd': ['bazilThredd'],
                  'stock_bruegal': ['bruegal']},
+    'gnomeregan': {'gn_grubbis': ['grubbis'], 'gn_fallout': ['fallout'], 'gn_electro': ['electrocutioner'], 'gn_pummeler': ['pummeler'], 'gn_thermaplugg': ['thermaplugg'],
+                   'gn_ambassador': ['gnAmbassador']},
 }
 # Tables many creatures of the world share (random suffixes among them) live in world-loot.json: a boss names them, as an ordinary enemy does.
 WORLD_SNAPSHOT, WORLD = ROOT / 'scripts/data/classic-world-loot.json', ROOT / 'src/generated/world-loot.json'
@@ -115,15 +117,17 @@ def export(socket, cache):
     print(f'{SNAPSHOT.relative_to(ROOT)}: {len(creatures)} creatures, {len(tables)} references, {len(items)} items')
 
 
+# Things of Gnomeregan with nothing to use them on yet: the Sparklematic 5200 (owner 2026-12-31: later), the back door and the security terminals.
+NO_USE = {9308: 'машины «Чистер 5200» в игре пока нет', 6893: 'дверей в подземелье нет', 9327: 'терминалов в подземелье нет'}
+
+
 def left_out(row, item):
     """Why a row has no place in the game, or None."""
     if row['chance'] < 0:
         return 'предмет задания'
     if item['server'].get('startQuest'):
         return 'начинает задание, которого в игре нет'
-    if item['server'].get('randomProperty'):
-        return 'случайный суффикс («…обезьяны»): в игре их пока нет (LOOT-05)'
-    return LOOT_CUT.get(loot_kind(item))
+    return NO_USE.get(row['item']) or LOOT_CUT.get(loot_kind(item))
 
 
 def table(rows, snap, where, only=None):

@@ -33,6 +33,9 @@
   const FOE_DISARMED = 0.4;
   /* Заклинание по площади дальше этого (ярды) достаёт и героев дальнего боя (Топот Смайта — 45), ближе — только тех, кто вплотную. */
   const FOE_FAR = 30;
+  const FOE_SEATS = 5; /* мест для врагов на экране боя (placePulled, script-06/130) */
+  const FOE_PULSE_ENDLESS = 3600; /* излучение погромщика висит до конца боя */
+  const DISPEL_SCHOOLS = ['holy', 'fire', 'nature', 'frost', 'shadow', 'arcane'];
   /* Бегство: VMaNGOS — паника без подмоги; владелец 2026-12-20: подмога приходит не всегда («Адаптации Classic»); 2026-12-29: «уменьшение вероятности… до 30%». */
   const FOE_FLEE_HELP = 0.3;
   /* Значение блока существа (Creature.h GetShieldBlockValue): уровень / 2 (+ сила / 20; силы у существ игры нет). */
@@ -68,7 +71,7 @@
   function foeTurnBegin(st, e) {
     const f = e.foe; f.t += CLASSIC.TURN_SECONDS; f.turns++;
     if (f.cast && (stunCover(e) > 0 || stunned(e) || foeSpell(f.cast.k.spell).school !== 'phys' && e.effects.some(function (x) { return x.kind === 'silence'; }))) { log(st, e.name + ': «' + (foeSpell(f.cast.k.spell).nameRu || foeSpell(f.cast.k.spell).name) + '» прервано', 'good'); emit(st, { t: 'castEnd', id: e.id, cut: true }); f.cast = null; } /* каст длится несколько ходов: оглушение и немота его сбивают */
-    foePulses(st, e);
+    foePulses(st, e); foeFaces(st, e);
     if (f.flee === 'running' && f.turns - f.fledAt >= ROUND_TURNS) foeReturn(st, e);
   }
   /* Огненный щит на враге: каждые every секунд заклинание бьёт тех, кто вплотную к носителю, — и пока тот оглушён. Секунды — срок эффекта (effectsEnd, 120). */
@@ -78,9 +81,34 @@
       for (let i = 0; i < n && e.hp > 0 && alive(st.heroes).length; i++) foeLand(st, e, foeSpell(f.pulse), e, f.pulse);
     });
   }
+  /* Ходячая бомба и мина (Гномреган): не бьют и ни за кем не бегут — срок вышел, взрыв, и их нет. Бомба идёт к Термоштепселю (walks):
+     оглушённая и скованная стоит, её срок не идёт. Срок — полосой над врагом. */
+  function foeFuse(st, e) {
+    const f = e.foe, u = f.cf.fuse, k = f.cf.skills[0], T = CLASSIC.TURN_SECONDS;
+    if (u.walks && e.effects.some(function (x) { return x.kind === 'root'; })) { f.fuseSaid = 0; return; }
+    if (f.fuse === undefined) f.fuse = foeRoll(st, u.secs);
+    st.secHold = heroSecAhead(e, Math.min(T, f.fuse));
+    if (f.fuse > T + 1e-9) {
+      f.fuse -= T;
+      if (f.fuseTurn !== f.turns - 1 || !f.fuseSaid) emit(st, { t: 'eskill', src: e.id, id: 'fuse', spell: k.spell, name: u.walks ? 'Идёт взрываться' : 'Взрыв', end: Math.round((st.secHold + f.fuse * (e.secRate || 1)) * 1000) / 1000 });
+      f.fuseSaid = 1; f.fuseTurn = f.turns; battleRelease(st); return;
+    }
+    foeCast(st, e, k, 0);
+    if (e.hp > 0) kill(st, e);
+    battleRelease(st);
+  }
+  /* Лица на стенах у Термоштепселя (instance_gnomeregan.cpp): включённое роняет бомбу через first секунд и потом каждые every, что бы с боссом
+     ни было. Погасить лицо в игре нечем (владелец 2026-12-31). */
+  function foeFaces(st, e) {
+    (e.foe.faces || []).forEach(function (x) {
+      x.left -= CLASSIC.TURN_SECONDS; if (x.left > 0) return;
+      x.left += x.every; foeSummon(st, e, { enemy: x.enemy }, 'Лицо на стене');
+    });
+  }
   /* Ход врага Classic (enemyAct, 160): с секунды, когда кончилось оглушение, до конца хода — проверки списка и EventAI, удары. Каст длиннее
      хода идёт через ходы остальных, как у героя (130), и его можно прервать. */
   function foeTurn(st, e) {
+    if (e.foe.cf.fuse) { foeFuse(st, e); return; }
     const f = e.foe, T = CLASSIC.TURN_SECONDS, from = e.turnFrac !== undefined ? (1 - e.turnFrac) * T : 0;
     if (f.flee === 'running' || foeFlee(st, e)) return;
     const n0 = Math.round(from / FOE_CHECK.step), n1 = Math.round(T / FOE_CHECK.step);
@@ -203,8 +231,10 @@
   /* Смерть врага (kill, 120; CreatureEventAI::JustDied): призыв (Снид из Крошилки) или заклинание по своим — их событие spellHit (огр
      Дробящего Хребта погиб — Вожак в исступлении). */
   function foeDeath(st, e) {
+    if (e.foe.faces) { e.foe.faces = null; alive(st.enemies).forEach(function (a) { if (a.foe && a.foe.cf.fuse) totemGone(st, a); }); } /* с Термоштепселем пропадают и бомбы */
     e.foe.cf.skills.forEach(function (k) {
       if (k.event !== 'death' || !foeChance(st, k.chance)) return;
+      const last = foeSpell(k.spell); if (last.lands === 'area' || last.lands === 'allies') foeCast(st, e, k, 0); /* облако слизи — по тем, кто вплотную; излучение погромщика — на своих */
       foeSpell(k.spell).effects.forEach(function (x) { if (x.type === 'summon') foeSummon(st, e, x, foeSpell(k.spell).nameRu); });
       alive(st.enemies).forEach(function (a) {
         if (a.foe) a.foe.timers.forEach(function (x) { if (x.s.event === 'spellHit' && x.s.hitBy === k.spell && !x.done) { x.done = x.s.eventFlags.indexOf('repeatable') === -1; if (foeChance(st, x.s.chance)) foeCast(st, a, x.s, 0); } });
@@ -241,6 +271,10 @@
   function foeTarget(st, e, k, sp) {
     if (sp.lands === 'pet') return alive(st.enemies).find(function (x) { return x.summoner === e.id; }) || null; /* питомец врага (Атака пирата) */
     if (k.target === 'self' || sp.lands === 'self' || sp.lands === 'area') return e;
+    if (k.target === 'friendOf') { /* ближайшая из машин списка (spell_script_target); в бою — когда кому-то из своих не хватает больше hpMissing % */
+      const own = foeAllies(st, e).filter(function (x) { return x !== e; }), m = own.filter(function (x) { return k.friends.indexOf(x.key) !== -1; });
+      return m.length && (!k.hpMissing || own.some(function (x) { return 100 - pct(x) * 100 > k.hpMissing; })) ? m.find(function (x) { return !foeHasAura(x, k.spell); }) || m[0] : null;
+    }
     if (k.target === 'friendInjured') return foeAllies(st, e).filter(function (x) { return k.hpLost ? x.maxHp - x.hp >= k.hpLost : 100 - pct(x) * 100 > k.hpMissing; }).sort(function (a, b) { return pct(a) - pct(b); })[0] || null;
     if (k.target === 'friendMissingBuff') return foeAllies(st, e).find(function (x) { return !foeHasAura(x, k.spell); }) || null; /* и сам тоже (FindFriendlyUnitMissingBuff) */
     if (k.target === 'random' || k.target === 'randomNotTop') {
@@ -494,7 +528,7 @@
         case 'openerPct': addEffect(t, { kind: 'fopener', amt: pts() / 100, sec: x.secs, src: e.id, spell: spell, name: name, icon: '🐾' }); return;
         case 'proc': e.foe.procs = e.foe.procs.filter(function (p) { return p.left > 0; }); if (!e.foe.procs.some(function (p) { return p.spell === (x.spell || spell); })) e.foe.procs.push(Object.assign({ chance: x.chance, spell: x.spell || spell, on: x.on, left: x.charges || Infinity }, x.spell ? {} : { own: x })); return;
         case 'absorb': addEffect(t, { kind: 'shield', school: x.all ? undefined : 'phys', amt: pts(), sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Моховая шкура: поглощает физический урон; Слово силы: Щит — любой */
-        case 'pulse': addEffect(t, { kind: 'fpulse', pulse: x.spell, every: x.every, dur: x.secs, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🔥' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Огненный щит (foePulses) */
+        case 'pulse': addEffect(t, { kind: 'fpulse', pulse: x.spell, every: x.every, dur: x.secs || FOE_PULSE_ENDLESS, sec: x.secs || FOE_PULSE_ENDLESS, src: e.id, spell: spell, magic: magic, name: name, icon: '🔥' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Огненный щит (foePulses) */
         case 'spellReflect': addEffect(t, { kind: 'spellreflect', chance: pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🪞' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Оберег от сглаза (damage, 120) */
         case 'castSpeed': addEffect(t, { kind: 'castslow', amt: -pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, disease: sp.dispel === 'disease' || undefined, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🐢' }); emit(st, { t: 'debuff', tgt: t.id }); return; /* каст дольше (castSeconds, 130) */
         case 'interrupt': { /* Classic: прерывает заклинание, которое цель читает, и запирает его школу на x.secs. Между ходами герой читает канал или
@@ -520,6 +554,21 @@
           Object.keys(SKILL_SCHOOL).forEach(function (k) { t.cd[k] = Math.max(t.cd[k] || 0, x.secs / TURN_SEC); });
           addEffect(t, { kind: 'fsilence', sec: x.secs, src: holder, spell: spell, name: name, icon: '🤐' }); emit(st, { t: 'debuff', tgt: t.id });
           log(st, t.name + ': «' + name + '» — без заклинаний ' + foeSecs(x.secs) + ' с', 'bad'); return;
+        }
+        case 'face': { /* лицо на стене (Активировать бомбу): уже включённое остаётся включённым */
+          const f = e.foe, n = Math.floor(st.rnd() * x.faces); f.faces = f.faces || []; if (f.faces.some(function (y) { return y.n === n; })) return;
+          f.faces.push({ n: n, enemy: x.enemy, every: x.every, left: foeRoll(st, x.first) }); log(st, 'Лицо на стене включилось: оно роняет ходячие бомбы', 'yell'); return;
+        }
+        case 'dropThreat': if (t.id in e.threat) { e.threat[t.id] = 0; refreshAggro(st, e); } return; /* Отталкивание: угроза цели пропадает, враг берёт следующего */
+        case 'dispel': { /* Массовое рассеивание: со своих — вредные чары, проклятия, яды и болезни отряда */
+          const bad = function (y) { return String(y.src || '').charAt(0) === 'h' && (y.magic || y.curse || y.poison || y.disease || DISPEL_SCHOOLS.indexOf(y.school || (y.skill && SKILL_SCHOOL[y.skill])) !== -1); };
+          const had = t.effects.length; t.effects = t.effects.filter(function (y) { return !bad(y); }); if (t.effects.length < had) log(st, t.name + ': «' + name + '» снимает чары отряда', 'bad'); return;
+        }
+        case 'pacify': { /* SPELL_AURA_MOD_PACIFY (Умиротворение): ни ударов, ни физических умений; заклинания можно */
+          if (!hostile || t.side === 'enemy') return;
+          if (!t.pet && t.cd) Object.keys(SKILLS).forEach(function (k) { if (!SKILL_SCHOOL[k]) t.cd[k] = Math.max(t.cd[k] || 0, x.secs / TURN_SEC); }); /* умения без школы — физические */
+          addEffect(t, { kind: 'fpacify', sec: x.secs, src: holder, spell: spell, magic: magic, name: name, icon: '🕊️' }); emit(st, { t: 'debuff', tgt: t.id });
+          log(st, t.name + ': «' + name + '» — ' + foeSecs(x.secs) + ' с без ударов', 'bad'); return;
         }
         case 'suicide': return; /* после урона по всем целям — foeLand */
         case 'trigger': { const tr = foeSpell(x.spell); if (tr && tr.lands === 'area') foeLand(st, e, tr, t, x.spell); else if (tr && tr.effects.length) foeApply(st, e, tr, tr.lands === 'self' ? e : t, x.spell); return; }
@@ -555,7 +604,7 @@
   /* Призыв (SUMMON_GUARDIAN, SUMMON_PET; владелец 2026-12-20: суккуб и Прислужник Морганта — как в Classic): существо входит в бой на уровне
      боя, как все враги; призыв вне боя (таймер вне боя, foeState) — уже в бою при пулле. */
   function foeSummon(st, e, x, name) {
-    if (!ENEMIES[x.enemy]) return;
+    if (!ENEMIES[x.enemy] || alive(st.enemies).length >= FOE_SEATS) return; /* нет места на экране боя — не выходит */
     const a = spawnEnemy(st, x.enemy); if (x.pet) a.summoner = e.id; /* питомец (SUMMON_PET): ему приказывает хозяин (Атака пирата) */
     tankMeets(st, a);
     if (st.heroes.length) refreshAggro(st, a);
@@ -570,6 +619,7 @@
      заклинанием со временем произнесения не физической школы (Огненный шар, Божественная кара, Летучая зараза). */
   function enemyCaster(e) { return WARRIOR_CLASSIC.casters.indexOf(e.ai) !== -1 || !!(e.foe && e.foe.cf.skills.some(function (k) { const sp = foeSpell(k.spell); return sp && sp.cast > 0 && sp.school !== 'phys'; })); }
   /* Эффекты врагов на героях: разоружение, сила −N (Разрыв мышц: сила атаки по формуле класса), броня ±N за слой. */
+  function foePacified(h) { return (h.effects || []).reduce(function (a, f) { return f.kind === 'fpacify' ? Math.max(a, f.sec || 0) : a; }, 0); }
   function disarmed(h) { return !!(h.effects && h.effects.some(function (f) { return f.kind === 'disarm'; })); }
   /* Характеристики −N от умений врагов (SPELL_AURA_MOD_STAT: Разрыв мышц — сила, Бродячая чума — выносливость, Проклятие Сталвана — все):
      сумма по характеристике; сила и ловкость — сила атаки по формуле класса (на лету), остальное — foeStatSync. */
@@ -654,6 +704,10 @@
       case 'totem': { const t = foeSpell(x.spell); return 'тотем на ' + foeSecs(x.secs) + ' с, каждые ' + foeSecs(x.every) + ' с: ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).filter(Boolean).join(', ') + (t.lands === 'area' ? ' по всем вплотную' : t.lands === 'allies' ? ' всем своим' : ''); }
       case 'interrupt': return 'прерывает заклинание цели';
       case 'suicide': return 'заклинатель погибает';
+      case 'face': return 'включает одно из ' + x.faces + ' лиц на стенах: оно роняет ходячую бомбу сразу и потом каждые ' + x.every + ' с';
+      case 'dropThreat': return 'сбрасывает угрозу цели';
+      case 'dispel': return 'снимает со своих все вредные чары, яды, проклятия и болезни';
+      case 'pacify': return 'цель не бьёт и не применяет физические умения ' + foeSecs(x.secs) + ' с';
       case 'stance': { const ps = foeSpell(x.passive), y = ps && ps.effects[0]; return !y ? '' : y.type === 'apFlat' ? 'сила атаки +' + CLASSIC.creatureSpellPoints(y, ps.levels, e.level).min + foeForSecs(x) : 'наносит и получает на ' + (-CLASSIC.creatureSpellPoints(y, ps.levels, e.level).min) + '% меньше урона'; }
       case 'proc': { const t = foeSpell(x.spell); return x.chance + (x.on === 'struck' ? '% когда его бьют вплотную' + (x.charges ? ' (зарядов: ' + x.charges + ')' : '') + ': ' : '% за удар: ') + (!t ? n + ' урона' + FOE_SCHOOL_RU[sp.school] : t ? (t.nameRu || t.name) + ' — ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).join(', ') : ''); }
       case 'extraAttack': return n + ' дополнительных удара';
@@ -692,6 +746,8 @@
     if (k.event === 'swap') return 'при здоровье ниже ' + k.below + '%, после ' + k.pause + ' с у сундука' + (k.offhand ? ': бьёт двумя топорами' : '');
     if (k.event === 'stepTimer') return rep + ' с новым оружием, первый раз через ' + foeRange(k.init[0], k.init[1]) + ' с';
     if (k.event === 'death') return 'при гибели';
+    if (k.event === 'fuse') return 'когда выйдет срок, и сразу исчезает';
+    if (k.phaseMask && k.init && k.via === 'script') return (k.phaseMask & 1 ? 'ниже 50% здоровья ' : 'выше 50% здоровья ') + rep;
     if (k.event === 'spellHit') return 'когда рядом гибнет другой огр Дробящего Хребта';
     const who = k.target === 'friendMissingBuff' ? ' на себя или союзника без этой защиты' : k.target === 'friendInjured' ? ' на союзника, у которого не хватает больше ' + k.hpMissing + '% здоровья' : k.target === 'random' ? ' на случайного героя' : k.target === 'randomNotTop' ? ' на случайного героя, кроме своей цели' : '';
     const flag = (k.flags.indexOf('targetCasting') !== -1 ? ', когда цель читает заклинание' : '') + (k.flags.indexOf('auraNotPresent') !== -1 ? ', если на цели его ещё нет' : '');
