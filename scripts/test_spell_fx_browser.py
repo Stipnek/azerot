@@ -1,7 +1,7 @@
 """Owner 2026-12-23 (PLAN item 7): spell effects on a canvas in the real battle of the combined build, Chromium, isolated synthetic saves.
 Three parties of five (all nine classes) against packs of five Classic enemies, level 40, phone and desktop: abilities play their recipe (#fx-over data-play:
 recipe, who, targets), the canvases really draw and are clean once nothing plays, the health bar drops together with the number and not before the
-missile lands, Consecration stays on the ground after the paladin has stepped back, no old flying icons or rings. Reduced motion: no
+missile lands, Consecration stays on the ground after the paladin has stepped back, no old flying icons or rings, whoever is held keeps his sign. Reduced motion: no
 effects, numbers stay. The five-a-side fight reports the cost of a frame (headless, no GPU: a number to compare, not a phone)."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -64,6 +64,12 @@ try:
         for j in range(8): pg.screenshot(path=str(out / ('consecrate-%d.png' % j))); later(pg, 150)
         play_for(pg, "()=>__lit()[0]>20&&!document.getElementById('t-'+__w.plays.find(x=>/^pconsecrate/.test(x)).split(' ')[1]).getAnimations().length")
         assert not pg.errors, pg.errors; print('ok consecration burns on after the paladin is back'); pg.context.close()
+        # the whole party held for 10 s (Smite Stomp, 6432; owner 2026-12-31: «все стоят, а как будто зависло»): the signs burn as long as the stun, not 1.6 s
+        pg = page(b, PHONE); fight(pg, 'a', 'rr_morganth'); pg.locator('[data-speed="1"]').click()
+        pg.evaluate("()=>{const step=Battle.step;Battle.step=st=>{if(!st.held){st.held=1;st.heroes.concat(st.enemies).forEach(u=>u.effects.push({kind:'stun',sec:60,name:'Топот',icon:'🔨'}))}return step(st)}}"); later(pg, 5000)
+        dark = 0
+        for j in range(20): later(pg, 250); dark += pg.evaluate('()=>__lit()[1]') <= 2
+        assert dark == 0 and not pg.errors, ('stars over the held', dark, pg.errors); print('ok the held keep their sign'); pg.context.close()
         pg = page(b, PHONE, 'reduce'); fight(pg, 'a', 'rr_morganth'); pg.locator('[data-speed="4"]').click(); later(pg, 6000); w = pg.evaluate('()=>({w:__w,lit:__lit()})')
         assert w['lit'] == [0, 0] and not w['w']['cost'] and w['w']['numbers'] > 3 and not pg.errors, ('reduced motion: numbers only', w['lit'], w['w']['numbers'], pg.errors); print('ok reduced motion')
         b.close()

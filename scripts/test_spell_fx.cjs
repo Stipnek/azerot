@@ -31,4 +31,11 @@ for (const id of ids) for (const crit of [false, true]) {
   play(5); assert.equal(bad, '', id + ': ' + bad); assert.equal(fx.load(), 0, id + ': everything ends within 5 s'); n++;
 }
 assert.ok(most < 900, 'particles stay under the cap: ' + most);
+// Whoever cannot act keeps his sign for as long as he is held (owner 2026-12-31: a stunned party looked like a frozen game), one sign, not one over another.
+for (const kind of ['stun', 'fear', 'roots', 'frozen', 'bubble']) {
+  fx.clear(); bad = ''; fx.state('a', kind, 1.6, 'shadow'); const one = kind === 'fear' ? 2 : 1; let least = 99;
+  for (let t = 0; t < 10; t += .2) { fx.held([['a', kind, 'shadow']], .7); for (let i = 0; i < 6; i++) { fx.step(1 / 30); fx.draw(ctx, 'over'); } least = Math.min(least, fx.signs('a')); assert.equal(fx.signs('a'), one, kind + ': one sign at ' + t.toFixed(1)); }
+  assert.equal(least, one, kind + ' burns for all 10 s'); fx.held([], .7); for (let i = 0; i < 9; i++) fx.step(1 / 30);
+  assert.equal(fx.signs('a'), 0, kind + ' goes out with the effect'); assert.equal(bad, '', kind + ': ' + bad);
+}
 console.log('Spell effects: ' + Object.keys(B.SKILLS).length + ' abilities and ' + Object.keys(spells).length + ' enemy spells have recipes; ' + n + ' plays, at most ' + most + ' objects.');

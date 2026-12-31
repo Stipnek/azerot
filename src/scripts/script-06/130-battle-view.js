@@ -321,7 +321,7 @@ const SPR = {};
       if (u.side === 'enemy') t.el.classList.toggle('warn', hp > 0 && u.eskills.some(function (s) { return !s.cond && (u.cd[s.id] || 0) <= 1; }));
       if (u.side === 'hero' && !u.pet && !u.dummy && hp > 0 && hp / u.maxHp < 0.25 && !saidLow[u.id]) { saidLow[u.id] = true; say(u, 'low'); }
     });
-    updateBoss(); if (!playing) drawAggro();
+    heldFx(); /* 150 */ updateBoss(); if (!playing) drawAggro();
   }
   /* Рамка цели сверху: у босса и у редкого врага. Дракон — как TargetFrame_CheckClassification 1.12.1: редкий — серебряный, босс и редкий элитный — золотой. */
   function framed(e) { return e.boss || !!B.rares[e.key]; }
