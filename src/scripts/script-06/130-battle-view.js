@@ -239,7 +239,7 @@ const SPR = {};
   function syncFoes() {
     if (st.enemies.length <= shownFoes) return;
     st.enemies.slice(shownFoes).forEach(function (e, j) {
-      if ((st.foePair || e.totem) && e.slot == null) placePulled(e);
+      if ((st.foePair || e.totem || shownFoes + j > 4) && e.slot == null) placePulled(e);
       const idx = foeSlotOf(e, shownFoes + j);
       $('tokens').insertAdjacentHTML('beforeend', tokHtml(e, foePos(idx)));
       bindTok(e);

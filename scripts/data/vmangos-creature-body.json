@@ -3020,6 +3020,755 @@
     }
    }
   },
+  "6206": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.25,
+   "levels": {
+    "25": {
+     "health": 2272,
+     "mana": 0,
+     "minDamage": 60.9,
+     "maxDamage": 80.73,
+     "armor": 992,
+     "meleeAP": 86
+    },
+    "26": {
+     "health": 2438,
+     "mana": 0,
+     "minDamage": 62.82,
+     "maxDamage": 83.28,
+     "armor": 1026,
+     "meleeAP": 90
+    },
+    "27": {
+     "health": 2600,
+     "mana": 0,
+     "minDamage": 65.35,
+     "maxDamage": 86.62,
+     "armor": 1061,
+     "meleeAP": 92
+    }
+   }
+  },
+  "6207": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 0.9,
+   "levels": {
+    "25": {
+     "health": 629,
+     "mana": 0,
+     "minDamage": 39.41,
+     "maxDamage": 52.24,
+     "armor": 992,
+     "meleeAP": 86
+    },
+    "26": {
+     "health": 675,
+     "mana": 0,
+     "minDamage": 40.65,
+     "maxDamage": 53.88,
+     "armor": 1026,
+     "meleeAP": 90
+    },
+    "27": {
+     "health": 720,
+     "mana": 0,
+     "minDamage": 42.28,
+     "maxDamage": 56.05,
+     "armor": 1061,
+     "meleeAP": 92
+    }
+   }
+  },
+  "6211": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "levels": {
+    "27": {
+     "health": 2400,
+     "mana": 0,
+     "minDamage": 65.35,
+     "maxDamage": 86.62,
+     "armor": 1061,
+     "meleeAP": 92
+    },
+    "28": {
+     "health": 2559,
+     "mana": 0,
+     "minDamage": 67.24,
+     "maxDamage": 89.13,
+     "armor": 1093,
+     "meleeAP": 96
+    }
+   }
+  },
+  "6212": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "levels": {
+    "32": {
+     "health": 3171,
+     "mana": 0,
+     "minDamage": 76.27,
+     "maxDamage": 101.1,
+     "armor": 1229,
+     "meleeAP": 108
+    },
+    "33": {
+     "health": 3330,
+     "mana": 0,
+     "minDamage": 78.19,
+     "maxDamage": 103.64,
+     "armor": 1261,
+     "meleeAP": 112
+    }
+   }
+  },
+  "6215": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 1.0,
+   "levels": {
+    "30": {
+     "health": 955,
+     "mana": 0,
+     "minDamage": 42.47,
+     "maxDamage": 56.3,
+     "armor": 1160,
+     "meleeAP": 102
+    }
+   }
+  },
+  "6218": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "levels": {
+    "27": {
+     "health": 2400,
+     "mana": 0,
+     "minDamage": 67.27,
+     "maxDamage": 89.17,
+     "armor": 1008,
+     "meleeAP": 92
+    },
+    "28": {
+     "health": 2559,
+     "mana": 0,
+     "minDamage": 69.22,
+     "maxDamage": 91.75,
+     "armor": 1038,
+     "meleeAP": 96
+    }
+   }
+  },
+  "6219": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "levels": {
+    "28": {
+     "health": 2559,
+     "mana": 0,
+     "minDamage": 67.54,
+     "maxDamage": 84.23,
+     "armor": 1038,
+     "meleeAP": 96
+    },
+    "29": {
+     "health": 2715,
+     "mana": 0,
+     "minDamage": 69.96,
+     "maxDamage": 87.26,
+     "armor": 1071,
+     "meleeAP": 100
+    }
+   }
+  },
+  "6220": {
+   "unitClass": 2,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "bleed"
+   ],
+   "levels": {
+    "28": {
+     "health": 2196,
+     "mana": 756,
+     "minDamage": 62.53,
+     "maxDamage": 82.89,
+     "armor": 903,
+     "meleeAP": 90
+    },
+    "29": {
+     "health": 2319,
+     "mana": 811,
+     "minDamage": 64.78,
+     "maxDamage": 85.87,
+     "armor": 931,
+     "meleeAP": 94
+    }
+   }
+  },
+  "6222": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 1.05,
+   "levels": {
+    "29": {
+     "health": 950,
+     "mana": 0,
+     "minDamage": 36.88,
+     "maxDamage": 48.88,
+     "armor": 1071,
+     "meleeAP": 100
+    },
+    "30": {
+     "health": 1003,
+     "mana": 0,
+     "minDamage": 38.23,
+     "maxDamage": 50.67,
+     "armor": 1102,
+     "meleeAP": 102
+    }
+   }
+  },
+  "6223": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "levels": {
+    "28": {
+     "health": 2559,
+     "mana": 0,
+     "minDamage": 67.24,
+     "maxDamage": 89.13,
+     "armor": 1038,
+     "meleeAP": 96
+    },
+    "29": {
+     "health": 2715,
+     "mana": 0,
+     "minDamage": 69.66,
+     "maxDamage": 92.33,
+     "armor": 1071,
+     "meleeAP": 100
+    }
+   }
+  },
+  "6224": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 1.05,
+   "levels": {
+    "29": {
+     "health": 950,
+     "mana": 0,
+     "minDamage": 36.88,
+     "maxDamage": 48.88,
+     "armor": 1071,
+     "meleeAP": 100
+    },
+    "30": {
+     "health": 1003,
+     "mana": 0,
+     "minDamage": 38.23,
+     "maxDamage": 50.67,
+     "armor": 1102,
+     "meleeAP": 102
+    }
+   }
+  },
+  "6225": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "fear",
+    "bleed",
+    "horror"
+   ],
+   "levels": {
+    "29": {
+     "health": 2715,
+     "mana": 0,
+     "minDamage": 69.66,
+     "maxDamage": 92.33,
+     "armor": 1127,
+     "meleeAP": 100
+    },
+    "30": {
+     "health": 2865,
+     "mana": 0,
+     "minDamage": 72.2,
+     "maxDamage": 95.71,
+     "armor": 1160,
+     "meleeAP": 102
+    }
+   }
+  },
+  "6226": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 2.5,
+   "mechanicImmune": [
+    "fear",
+    "bleed",
+    "horror"
+   ],
+   "levels": {
+    "30": {
+     "health": 2388,
+     "mana": 0,
+     "minDamage": 72.2,
+     "maxDamage": 95.71,
+     "armor": 1160,
+     "meleeAP": 102
+    },
+    "31": {
+     "health": 2515,
+     "mana": 0,
+     "minDamage": 74.02,
+     "maxDamage": 98.12,
+     "armor": 1194,
+     "meleeAP": 106
+    }
+   }
+  },
+  "6227": {
+   "unitClass": 2,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "bleed",
+    "horror"
+   ],
+   "levels": {
+    "31": {
+     "health": 2550,
+     "mana": 878,
+     "minDamage": 68.84,
+     "maxDamage": 91.25,
+     "armor": 986,
+     "meleeAP": 98
+    },
+    "32": {
+     "health": 2664,
+     "mana": 935,
+     "minDamage": 70.93,
+     "maxDamage": 94.03,
+     "armor": 1016,
+     "meleeAP": 100
+    }
+   }
+  },
+  "6228": {
+   "unitClass": 2,
+   "attackTime": 2000,
+   "healthMultiplier": 5.0,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "root",
+    "sleep",
+    "snare",
+    "knockout",
+    "polymorph",
+    "banish"
+   ],
+   "levels": {
+    "33": {
+     "health": 4640,
+     "mana": 1926,
+     "minDamage": 113.35,
+     "maxDamage": 150.25,
+     "armor": 938,
+     "meleeAP": 104
+    }
+   }
+  },
+  "6229": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 5.0,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "root",
+    "sleep",
+    "snare",
+    "knockout",
+    "bleed",
+    "polymorph",
+    "banish"
+   ],
+   "levels": {
+    "32": {
+     "health": 5285,
+     "mana": 0,
+     "minDamage": 107.68,
+     "maxDamage": 142.73,
+     "armor": 2458,
+     "meleeAP": 108
+    }
+   }
+  },
+  "6230": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "fear",
+    "bleed",
+    "horror"
+   ],
+   "levels": {
+    "30": {
+     "health": 2865,
+     "mana": 0,
+     "minDamage": 72.2,
+     "maxDamage": 95.71,
+     "armor": 1160,
+     "meleeAP": 102
+    },
+    "31": {
+     "health": 3018,
+     "mana": 0,
+     "minDamage": 74.02,
+     "maxDamage": 98.12,
+     "armor": 1194,
+     "meleeAP": 106
+    }
+   }
+  },
+  "6232": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 5.0,
+   "mechanicImmune": [
+    "fear",
+    "bleed",
+    "horror"
+   ],
+   "levels": {
+    "32": {
+     "health": 5285,
+     "mana": 0,
+     "minDamage": 107.68,
+     "maxDamage": 142.73,
+     "armor": 1229,
+     "meleeAP": 108
+    },
+    "33": {
+     "health": 5550,
+     "mana": 0,
+     "minDamage": 110.38,
+     "maxDamage": 146.32,
+     "armor": 1261,
+     "meleeAP": 112
+    }
+   }
+  },
+  "6233": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 4.0,
+   "mechanicImmune": [
+    "fear",
+    "bleed",
+    "horror"
+   ],
+   "levels": {
+    "28": {
+     "health": 3412,
+     "mana": 0,
+     "minDamage": 67.24,
+     "maxDamage": 89.13,
+     "armor": 1640,
+     "meleeAP": 96
+    },
+    "29": {
+     "health": 3620,
+     "mana": 0,
+     "minDamage": 69.66,
+     "maxDamage": 92.33,
+     "armor": 1691,
+     "meleeAP": 100
+    }
+   }
+  },
+  "6234": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "fear",
+    "bleed",
+    "horror"
+   ],
+   "levels": {
+    "31": {
+     "health": 3018,
+     "mana": 0,
+     "minDamage": 74.02,
+     "maxDamage": 98.12,
+     "armor": 1791,
+     "meleeAP": 106
+    },
+    "32": {
+     "health": 3171,
+     "mana": 0,
+     "minDamage": 76.27,
+     "maxDamage": 101.1,
+     "armor": 1844,
+     "meleeAP": 108
+    }
+   }
+  },
+  "6235": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 5.0,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "root",
+    "sleep",
+    "snare",
+    "knockout",
+    "bleed",
+    "polymorph",
+    "banish"
+   ],
+   "levels": {
+    "32": {
+     "health": 5285,
+     "mana": 0,
+     "minDamage": 107.68,
+     "maxDamage": 142.73,
+     "armor": 1844,
+     "meleeAP": 108
+    }
+   }
+  },
+  "6329": {
+   "unitClass": 2,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "levels": {
+    "25": {
+     "health": 1830,
+     "mana": 655,
+     "minDamage": 56.64,
+     "maxDamage": 75.08,
+     "armor": 818,
+     "meleeAP": 80
+    },
+    "26": {
+     "health": 1953,
+     "mana": 693,
+     "minDamage": 58.43,
+     "maxDamage": 77.45,
+     "armor": 846,
+     "meleeAP": 84
+    }
+   }
+  },
+  "7079": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "root",
+    "sleep",
+    "snare",
+    "knockout",
+    "bleed",
+    "polymorph",
+    "banish"
+   ],
+   "levels": {
+    "30": {
+     "health": 2865,
+     "mana": 0,
+     "minDamage": 70.08,
+     "maxDamage": 92.9,
+     "armor": 1102,
+     "meleeAP": 102
+    }
+   }
+  },
+  "7266": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 0.25,
+   "mechanicImmune": [
+    "disarm",
+    "sleep",
+    "knockout",
+    "bleed"
+   ],
+   "levels": {
+    "30": {
+     "health": 239,
+     "mana": 0,
+     "minDamage": 42.47,
+     "maxDamage": 56.3,
+     "armor": 1044,
+     "meleeAP": 102
+    }
+   }
+  },
+  "7361": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 5.0,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "root",
+    "sleep",
+    "snare",
+    "knockout",
+    "polymorph",
+    "banish"
+   ],
+   "levels": {
+    "32": {
+     "health": 5285,
+     "mana": 0,
+     "minDamage": 107.68,
+     "maxDamage": 142.73,
+     "armor": 1106,
+     "meleeAP": 108
+    }
+   }
+  },
+  "7603": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 1.05,
+   "levels": {
+    "28": {
+     "health": 896,
+     "mana": 0,
+     "minDamage": 37.58,
+     "maxDamage": 49.81,
+     "armor": 1038,
+     "meleeAP": 96
+    },
+    "29": {
+     "health": 950,
+     "mana": 0,
+     "minDamage": 38.92,
+     "maxDamage": 51.6,
+     "armor": 1071,
+     "meleeAP": 100
+    }
+   }
+  },
+  "7738": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 0.25,
+   "mechanicImmune": [
+    "disarm",
+    "sleep",
+    "knockout",
+    "bleed"
+   ],
+   "levels": {
+    "30": {
+     "health": 239,
+     "mana": 0,
+     "minDamage": 40.35,
+     "maxDamage": 53.49,
+     "armor": 1044,
+     "meleeAP": 102
+    }
+   }
+  },
+  "7800": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 8.0,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "root",
+    "sleep",
+    "snare",
+    "knockout",
+    "bleed",
+    "polymorph",
+    "banish"
+   ],
+   "levels": {
+    "34": {
+     "health": 9304,
+     "mana": 0,
+     "minDamage": 113.56,
+     "maxDamage": 150.54,
+     "armor": 2592,
+     "meleeAP": 114
+    }
+   }
+  },
+  "7915": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 0.1,
+   "mechanicImmune": [
+    "fear",
+    "bleed",
+    "horror"
+   ],
+   "levels": {
+    "30": {
+     "health": 96,
+     "mana": 0,
+     "minDamage": 42.47,
+     "maxDamage": 56.3,
+     "armor": 2320,
+     "meleeAP": 102
+    }
+   }
+  },
+  "8035": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 0.2,
+   "mechanicImmune": [
+    "fear",
+    "bleed",
+    "horror"
+   ],
+   "levels": {
+    "32": {
+     "health": 211,
+     "mana": 0,
+     "minDamage": 65.05,
+     "maxDamage": 86.23,
+     "armor": 1229,
+     "meleeAP": 108
+    },
+    "33": {
+     "health": 222,
+     "mana": 0,
+     "minDamage": 66.69,
+     "maxDamage": 88.4,
+     "armor": 1261,
+     "meleeAP": 112
+    }
+   }
+  },
   "8996": {
    "unitClass": 1,
    "attackTime": 2000,

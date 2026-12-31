@@ -34,7 +34,8 @@ AREA = {'elwynn': 12, 'redridge': 44, 'westfall': 40, 'lochmodan': 38, 'duskwood
 # The Stockade is building 723 (map 34, docs/evidence/dungeon-render-2026-12-24/README.md). Its boss rooms with music of their own: the part of the building
 # (WMO group, MOGP uniqueID) the boss stands in (`creature` of VMaNGOS); Kam's and Bruegal's cells have none, there the music of the building plays.
 # The Deadmines are building 500 (map 36, docs/evidence/deadmines-2026-12-25/README.md): the hall of Rhahk'Zor, the Mast Room, the Goblin Foundry and VanCleef's cabin.
-WMO = {'stockade': (723, -1), 'stock_targorr': (723, 2815), 'stock_ward': (723, 7267), 'stock_hamhock': (723, 2821), 'stock_thredd': (723, 2822),
+# Gnomeregan is building 1220 (map 90, kz_gnomeragon.wmo): no room of it has music of its own.
+WMO = {'gnomeregan': (1220, -1), 'stockade': (723, -1), 'stock_targorr': (723, 2815), 'stock_ward': (723, 7267), 'stock_hamhock': (723, 2821), 'stock_thredd': (723, 2822),
        'dm_rhahk': (500, 203), 'dm_sneed': (500, 246), 'dm_mast': (500, 246), 'dm_gilnid': (500, 214), 'vancleef': (500, 210)}
 
 # Music that belongs to no area: the spirit runs to its body (script-06/187) -> ZoneMusic of the client, sound records 3820 and 3821. The ambience is the zone's.
@@ -60,6 +61,8 @@ def main(folder, build):
     areas, amb, mus = ({r['ID']: r for r in rd(t)} for t in ('AreaTable', 'SoundAmbience', 'ZoneMusic'))
     zones, music = {}, {}
     parts = {(int(r['WMOID']), int(r['WMOGroupID'])): r for r in rd('WMOAreaTable') if r['NameSetID'] == '0'}
+    for m in mus.values():  # a dungeon with one set of music plays it at night too (Gnomeregan)
+        if m['SetName'] == 'Zone-Gnomeragon': m['Sounds_1'] = m['Sounds_0']
     for zone, area in [*AREA.items(), *WMO.items()]:
         a = areas[str(area)] if zone in AREA else parts[area]; whole = a if zone in AREA else parts[area[0], -1]
         s, m = amb[whole['AmbienceID']], mus[a['ZoneMusic']]; mood = m['SetName'].replace('Zone-', '')

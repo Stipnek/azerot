@@ -13,7 +13,7 @@
    "server": "src/game/LootMgr.cpp"
   },
   "items": "https://nether.wowhead.com/classic/tooltip/item/{id}?dataEnv=4&locale={loc}",
-  "retrieved": "2026-12-25"
+  "retrieved": "2026-12-31"
  },
  "creatures": {
   "vancleef": {
@@ -1949,6 +1949,306 @@
      "condition": 0
     }
    ]
+  },
+  "gnAmbassador": {
+   "entry": 6228,
+   "name": "Dark Iron Ambassador",
+   "gold": [
+    57,
+    286
+   ],
+   "rows": [
+    {
+     "item": 2592,
+     "chance": 8.0,
+     "group": 0,
+     "min": 1,
+     "max": 3,
+     "condition": 0
+    },
+    {
+     "item": 4306,
+     "chance": 16.0,
+     "group": 0,
+     "min": 1,
+     "max": 3,
+     "condition": 0
+    },
+    {
+     "item": 9308,
+     "chance": 15.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30175,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30175,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "pummeler": {
+   "entry": 6229,
+   "name": "Crowd Pummeler 9-60",
+   "gold": [
+    0,
+    0
+   ],
+   "rows": [
+    {
+     "item": 9309,
+     "chance": -5.0,
+     "group": 0,
+     "min": 8,
+     "max": 10,
+     "condition": 0
+    },
+    {
+     "item": 9327,
+     "chance": 1.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30176,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30176,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "electrocutioner": {
+   "entry": 6235,
+   "name": "Electrocutioner 6000",
+   "gold": [
+    281,
+    372
+   ],
+   "rows": [
+    {
+     "item": 2592,
+     "chance": 6.0,
+     "group": 0,
+     "min": 1,
+     "max": 3,
+     "condition": 0
+    },
+    {
+     "item": 4306,
+     "chance": 12.0,
+     "group": 0,
+     "min": 1,
+     "max": 3,
+     "condition": 0
+    },
+    {
+     "item": 6893,
+     "chance": 100.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 9309,
+     "chance": -5.0,
+     "group": 0,
+     "min": 8,
+     "max": 10,
+     "condition": 0
+    },
+    {
+     "item": 9327,
+     "chance": 1.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30177,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30177,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "fallout": {
+   "entry": 7079,
+   "name": "Viscous Fallout",
+   "gold": [
+    0,
+    0
+   ],
+   "rows": [
+    {
+     "item": 7070,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 9451,
+     "chance": 30.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 30199,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30199,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "grubbis": {
+   "entry": 7361,
+   "name": "Grubbis",
+   "gold": [
+    70,
+    626
+   ],
+   "rows": [
+    {
+     "item": 2592,
+     "chance": 6.0,
+     "group": 0,
+     "min": 1,
+     "max": 3,
+     "condition": 0
+    },
+    {
+     "item": 4306,
+     "chance": 18.0,
+     "group": 0,
+     "min": 1,
+     "max": 3,
+     "condition": 0
+    },
+    {
+     "item": 7422,
+     "chance": 2.75634,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 9308,
+     "chance": 15.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 9445,
+     "chance": 10.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "thermaplugg": {
+   "entry": 7800,
+   "name": "Mekgineer Thermaplugg",
+   "gold": [
+    446,
+    723
+   ],
+   "rows": [
+    {
+     "item": 4371,
+     "chance": 0.504756,
+     "group": 0,
+     "min": 2,
+     "max": 2,
+     "condition": 0
+    },
+    {
+     "item": 4411,
+     "chance": 1.2,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 9299,
+     "chance": -100.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 9309,
+     "chance": -5.0,
+     "group": 0,
+     "min": 8,
+     "max": 10,
+     "condition": 0
+    },
+    {
+     "item": 9327,
+     "chance": 1.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 9836,
+     "chance": 1.20365,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 9871,
+     "chance": 0.407688,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30213,
+     "chance": 8.0,
+     "group": 0,
+     "min": -30213,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30214,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30214,
+     "max": 1,
+     "condition": 0
+    }
+   ]
   }
  },
  "references": {
@@ -2316,6 +2616,170 @@
    {
     "item": 5444,
     "chance": 65.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30175": [
+   {
+    "item": 9455,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 9456,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 9457,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30176": [
+   {
+    "item": 9449,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 9450,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30177": [
+   {
+    "item": 9446,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 9447,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 9448,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30199": [
+   {
+    "item": 9452,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 9453,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 9454,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30213": [
+   {
+    "item": 4411,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 4413,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 4415,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7742,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30214": [
+   {
+    "item": 9458,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 9459,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 9461,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 9492,
+    "chance": 0.0,
     "group": 1,
     "min": 1,
     "max": 1,
@@ -3448,6 +3912,18 @@
     "sellPrice": 12
    }
   },
+  "4371": {
+   "name": "Бронзовая трубка",
+   "quality": 1,
+   "icon": "inv_gizmo_pipe_01",
+   "stack": 10,
+   "sellPrice": 200,
+   "englishName": "Bronze Tube",
+   "server": {
+    "quality": 1,
+    "sellPrice": 200
+   }
+  },
   "4409": {
    "name": "Чертеж: малый сефориевый заряд",
    "quality": 2,
@@ -3472,6 +3948,18 @@
    "recipe": true,
    "sellPrice": 250
   },
+  "4411": {
+   "name": "Чертеж: отражатель пламени",
+   "quality": 2,
+   "icon": "inv_scroll_03",
+   "englishName": "Schematic: Flame Deflector",
+   "server": {
+    "quality": 2,
+    "sellPrice": 275
+   },
+   "recipe": true,
+   "sellPrice": 275
+  },
   "4412": {
    "name": "Чертеж: лунная винтовка",
    "quality": 2,
@@ -3484,6 +3972,18 @@
    "recipe": true,
    "sellPrice": 375
   },
+  "4413": {
+   "name": "Чертеж: анти-перенаправляющий луч",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Schematic: Discombobulator Ray",
+   "server": {
+    "quality": 2,
+    "sellPrice": 450
+   },
+   "recipe": true,
+   "sellPrice": 450
+  },
   "4414": {
    "name": "Чертеж: портативный бронзовый миномет",
    "quality": 2,
@@ -3495,6 +3995,18 @@
    },
    "recipe": true,
    "sellPrice": 462
+  },
+  "4415": {
+   "name": "Чертеж: монокль ремесленника",
+   "quality": 3,
+   "icon": "inv_scroll_03",
+   "englishName": "Schematic: Craftsman's Monocle",
+   "server": {
+    "quality": 3,
+    "sellPrice": 550
+   },
+   "recipe": true,
+   "sellPrice": 550
   },
   "4538": {
    "name": "Дикий арбуз",
@@ -4178,6 +4690,28 @@
    "recipe": true,
    "sellPrice": 225
   },
+  "6893": {
+   "name": "Ключ от мастерской",
+   "quality": 1,
+   "icon": "inv_misc_key_06",
+   "bind": "pickup",
+   "englishName": "Workshop Key",
+   "server": {
+    "quality": 1
+   }
+  },
+  "7070": {
+   "name": "Первородная вода",
+   "quality": 1,
+   "icon": "inv_potion_03",
+   "stack": 10,
+   "sellPrice": 400,
+   "englishName": "Elemental Water",
+   "server": {
+    "quality": 1,
+    "sellPrice": 400
+   }
+  },
   "7090": {
    "name": "Выкройка: зеленая шелковая броня",
    "quality": 2,
@@ -4255,6 +4789,26 @@
     "quality": 1
    }
   },
+  "7422": {
+   "name": "Строевой ремень",
+   "quality": 2,
+   "icon": "inv_belt_05",
+   "invType": "waist",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 115,
+   "requiredLevel": 27,
+   "bind": "equip",
+   "sellPrice": 1622,
+   "englishName": "Phalanx Girdle",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 27,
+    "sellPrice": 1622,
+    "armor": 115,
+    "randomProperty": 923
+   }
+  },
   "7449": {
    "name": "Выкройка: мглистые кожаные поножи",
    "quality": 2,
@@ -4266,6 +4820,18 @@
    },
    "recipe": true,
    "sellPrice": 625
+  },
+  "7742": {
+   "name": "Чертеж: маскировочный механизм гномов",
+   "quality": 1,
+   "icon": "inv_scroll_03",
+   "englishName": "Schematic: Gnomish Cloaking Device",
+   "server": {
+    "quality": 1,
+    "sellPrice": 600
+   },
+   "recipe": true,
+   "sellPrice": 600
   },
   "8490": {
    "name": "Кошачья клетка (сиамская кошка)",
@@ -4282,6 +4848,541 @@
    "server": {
     "quality": 1,
     "sellPrice": 1500
+   }
+  },
+  "9299": {
+   "name": "Код от сейфа Термоштепселя",
+   "quality": 1,
+   "icon": "inv_misc_note_05",
+   "questItem": true,
+   "englishName": "Thermaplugg's Safe Combination",
+   "server": {
+    "quality": 1
+   }
+  },
+  "9308": {
+   "name": "Предмет, покрытый грязью",
+   "quality": 1,
+   "icon": "inv_ammo_firetar",
+   "flavor": "Корка грязи скрывает истинную сущность этого предмета",
+   "stack": 20,
+   "sellPrice": 38,
+   "englishName": "Grime-Encrusted Object",
+   "server": {
+    "quality": 1,
+    "sellPrice": 38
+   }
+  },
+  "9309": {
+   "name": "Механические внутренности робота",
+   "quality": 1,
+   "icon": "inv_gizmo_02",
+   "questItem": true,
+   "stack": 20,
+   "englishName": "Robo-mechanical Guts",
+   "server": {
+    "quality": 1
+   }
+  },
+  "9327": {
+   "name": "Карта безопасного доступа ДЕЛЬТА",
+   "quality": 2,
+   "icon": "inv_ingot_04",
+   "sellPrice": 625,
+   "englishName": "Security DELTA Data Access Card",
+   "server": {
+    "quality": 2,
+    "sellPrice": 625
+   }
+  },
+  "9445": {
+   "name": "Лапы грязнюка",
+   "quality": 3,
+   "icon": "inv_gauntlets_17",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 144,
+   "agility": 5,
+   "strength": 6,
+   "spirit": 9,
+   "requiredLevel": 29,
+   "bind": "pickup",
+   "sellPrice": 2260,
+   "englishName": "Grubbis Paws",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 29,
+    "sellPrice": 2260,
+    "armor": 144,
+    "agility": 5,
+    "strength": 6,
+    "spirit": 9
+   }
+  },
+  "9446": {
+   "name": "Нога Электроразителя",
+   "quality": 3,
+   "icon": "inv_sword_30",
+   "invType": "mainhand",
+   "itemClass": "weapon",
+   "subtype": "sword",
+   "dmg": [
+    26,
+    49
+   ],
+   "speed": 1.7,
+   "requiredLevel": 29,
+   "bind": "pickup",
+   "sellPrice": 7564,
+   "englishName": "Electrocutioner Leg",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 29,
+    "sellPrice": 7564,
+    "speed": 1.7,
+    "dmg": [
+     26,
+     49
+    ]
+   }
+  },
+  "9447": {
+   "name": "Гайка Электроразителя",
+   "quality": 3,
+   "icon": "inv_misc_gear_04",
+   "invType": "finger",
+   "itemClass": "armor",
+   "subtype": "misc",
+   "spirit": 9,
+   "stamina": 4,
+   "requiredLevel": 29,
+   "bind": "pickup",
+   "sellPrice": 3237,
+   "englishName": "Electrocutioner Lagnut",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 29,
+    "sellPrice": 3237,
+    "spirit": 9,
+    "stamina": 4
+   }
+  },
+  "9448": {
+   "name": "Масляная тряпка Паучатника",
+   "quality": 2,
+   "icon": "inv_misc_bandage_09",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 20,
+   "requiredLevel": 28,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Восполнение 3 ед. маны раз в 5 сек."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 1154,
+   "englishName": "Spidertank Oilrag",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 28,
+    "sellPrice": 1154,
+    "armor": 20
+   }
+  },
+  "9449": {
+   "name": "Ручной пробойник толпы",
+   "quality": 3,
+   "icon": "inv_mace_14",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "mace2h",
+   "agility": 5,
+   "strength": 16,
+   "dmg": [
+    46,
+    70
+   ],
+   "speed": 2.0,
+   "requiredLevel": 29,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Увеличение скорости атаки на 50% на 30 сек."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 9564,
+   "englishName": "Manual Crowd Pummeler",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 29,
+    "sellPrice": 9564,
+    "speed": 2.0,
+    "dmg": [
+     46,
+     70
+    ],
+    "strength": 16,
+    "agility": 5
+   }
+  },
+  "9450": {
+   "name": "Рабочие сапоги гнома-робота",
+   "quality": 2,
+   "icon": "inv_boots_03",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 68,
+   "spirit": 3,
+   "stamina": 8,
+   "requiredLevel": 28,
+   "bind": "pickup",
+   "sellPrice": 2181,
+   "englishName": "Gnomebot Operating Boots",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 28,
+    "sellPrice": 2181,
+    "armor": 68,
+    "stamina": 8,
+    "spirit": 3
+   }
+  },
+  "9451": {
+   "name": "Вода с пузырьками",
+   "quality": 1,
+   "icon": "inv_potion_01",
+   "requiredLevel": 15,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполнение 835.2 ед. маны за 24 сек. Действие эффекта прерывается, если персонаж встает с места."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 25,
+   "englishName": "Bubbling Water",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 15,
+    "sellPrice": 25
+   }
+  },
+  "9452": {
+   "name": "Гидротрость",
+   "quality": 3,
+   "icon": "inv_staff_15",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "staff",
+   "dmg": [
+    48,
+    73
+   ],
+   "speed": 2.8,
+   "requiredLevel": 27,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Возможность дышать под водой."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 8210,
+   "englishName": "Hydrocane",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 27,
+    "sellPrice": 8210,
+    "speed": 2.8,
+    "dmg": [
+     48,
+     73
+    ]
+   }
+  },
+  "9453": {
+   "name": "Отравляющий мститель",
+   "quality": 3,
+   "icon": "inv_weapon_shortblade_02",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "dagger",
+   "dmg": [
+    27,
+    51
+   ],
+   "speed": 1.9,
+   "requiredLevel": 27,
+   "bind": "pickup",
+   "sellPrice": 6592,
+   "englishName": "Toxic Revenger",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 27,
+    "sellPrice": 6592,
+    "speed": 1.9,
+    "dmg": [
+     27,
+     51
+    ]
+   }
+  },
+  "9454": {
+   "name": "Кислотоступы",
+   "quality": 3,
+   "icon": "inv_boots_05",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 34,
+   "intellect": 8,
+   "spirit": 4,
+   "requiredLevel": 27,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Увеличение урона и целительного действия магических заклинаний и эффектов не более чем на 5 ед."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 1984,
+   "englishName": "Acidic Walkers",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 27,
+    "sellPrice": 1984,
+    "armor": 34,
+    "intellect": 8,
+    "spirit": 4
+   }
+  },
+  "9455": {
+   "name": "Посольские манжеты",
+   "quality": 3,
+   "icon": "inv_bracer_09",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 47,
+   "requiredLevel": 28,
+   "bind": "pickup",
+   "sellPrice": 1825,
+   "englishName": "Emissary Cuffs",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 28,
+    "sellPrice": 1825,
+    "armor": 47,
+    "randomProperty": 1072
+   }
+  },
+  "9456": {
+   "name": "Стеклянный пистолет",
+   "quality": 3,
+   "icon": "inv_weapon_rifle_02",
+   "invType": "ranged",
+   "itemClass": "weapon",
+   "subtype": "gun",
+   "dmg": [
+    36,
+    68
+   ],
+   "speed": 2.9,
+   "requiredLevel": 30,
+   "bind": "pickup",
+   "sellPrice": 6652,
+   "englishName": "Glass Shooter",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 30,
+    "sellPrice": 6652,
+    "speed": 2.9,
+    "dmg": [
+     36,
+     68
+    ]
+   }
+  },
+  "9457": {
+   "name": "Королевский дипломатический скипетр",
+   "quality": 3,
+   "icon": "inv_mace_08",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "mace",
+   "spirit": 7,
+   "stamina": 2,
+   "dmg": [
+    37,
+    69
+   ],
+   "speed": 2.3,
+   "requiredLevel": 30,
+   "bind": "pickup",
+   "sellPrice": 8902,
+   "englishName": "Royal Diplomatic Scepter",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 30,
+    "sellPrice": 8902,
+    "speed": 2.3,
+    "dmg": [
+     37,
+     69
+    ],
+    "spirit": 7,
+    "stamina": 2
+   }
+  },
+  "9458": {
+   "name": "Центральное ядро Термоштепселя",
+   "quality": 3,
+   "icon": "inv_shield_10",
+   "invType": "shield",
+   "itemClass": "armor",
+   "subtype": "shield",
+   "armor": 795,
+   "spirit": 3,
+   "requiredLevel": 32,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Тому, кто наносит удар заклинателю, с вероятностью 5% наносится урон от сил природы в 35 в 65 ед. (Вероятность срабатывания: 5%)"
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 6917,
+   "englishName": "Thermaplugg's Central Core",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 32,
+    "sellPrice": 6917,
+    "armor": 795,
+    "spirit": 3
+   }
+  },
+  "9459": {
+   "name": "Левая рука Термоштепселя",
+   "quality": 3,
+   "icon": "inv_axe_03",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "axe2h",
+   "strength": 18,
+   "stamina": 7,
+   "dmg": [
+    70,
+    106
+   ],
+   "speed": 2.7,
+   "requiredLevel": 32,
+   "bind": "pickup",
+   "sellPrice": 13560,
+   "englishName": "Thermaplugg's Left Arm",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 32,
+    "sellPrice": 13560,
+    "speed": 2.7,
+    "dmg": [
+     70,
+     106
+    ],
+    "strength": 18,
+    "stamina": 7
+   }
+  },
+  "9461": {
+   "name": "Заряженная шестеренка",
+   "quality": 3,
+   "icon": "inv_misc_gear_01",
+   "invType": "finger",
+   "itemClass": "armor",
+   "subtype": "misc",
+   "requiredLevel": 32,
+   "bind": "pickup",
+   "sellPrice": 4586,
+   "englishName": "Charged Gear",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 32,
+    "sellPrice": 4586,
+    "randomProperty": 3481
+   }
+  },
+  "9492": {
+   "name": "Электромагнитный реактиватор Гигафлюса",
+   "quality": 3,
+   "icon": "inv_gizmo_01",
+   "invType": "head",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 44,
+   "intellect": 15,
+   "spirit": 12,
+   "requiredLevel": 32,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Вызывает молнию и направляет ее на всех противников, находящихся перед заклинателем, нанося 152 в 172 ед. урона от сил природы. Заклинатель окружен электрическим барьером в течение 10 мин. (30 Мин Восстановление)"
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 3172,
+   "englishName": "Electromagnetic Gigaflux Reactivator",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 32,
+    "sellPrice": 3172,
+    "armor": 44,
+    "spirit": 12,
+    "intellect": 15
+   }
+  },
+  "9836": {
+   "name": "Пластинчатая броня",
+   "quality": 2,
+   "icon": "inv_chest_plate04",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 207,
+   "requiredLevel": 28,
+   "bind": "equip",
+   "sellPrice": 3677,
+   "englishName": "Banded Armor",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 28,
+    "sellPrice": 3677,
+    "armor": 207,
+    "randomProperty": 503
+   }
+  },
+  "9871": {
+   "name": "Поножи отступника",
+   "quality": 2,
+   "icon": "inv_pants_03",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 192,
+   "requiredLevel": 32,
+   "bind": "equip",
+   "sellPrice": 5425,
+   "englishName": "Renegade Leggings",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 32,
+    "sellPrice": 5425,
+    "armor": 192,
+    "randomProperty": 589
    }
   },
   "10399": {

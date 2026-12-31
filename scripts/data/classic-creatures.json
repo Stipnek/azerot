@@ -1933,6 +1933,156 @@
   "sw_snapper": {
    "entry": 1087,
    "basis": "name"
+  },
+  "gnBurrower": {
+   "entry": 6206,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnAmbusher": {
+   "entry": 6207,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnReaver": {
+   "entry": 6211,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnPillager": {
+   "entry": 6329,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "grubbis": {
+   "entry": 7361,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "chomper": {
+   "entry": 6215,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnSlime": {
+   "entry": 6218,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnLurker": {
+   "entry": 6219,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnHorror": {
+   "entry": 6220,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "fallout": {
+   "entry": 7079,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnDefender": {
+   "entry": 6223,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnAssistant": {
+   "entry": 7603,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnTechnician": {
+   "entry": 6222,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnMachinesmith": {
+   "entry": 6224,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "electrocutioner": {
+   "entry": 6235,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnSentry": {
+   "entry": 6233,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnGuardian": {
+   "entry": 6234,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnTank": {
+   "entry": 6225,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnPeacekeeper": {
+   "entry": 6230,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "pummeler": {
+   "entry": 6229,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnFlamewalker": {
+   "entry": 6226,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnFrostwalker": {
+   "entry": 6227,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnAgent": {
+   "entry": 6212,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnNullifier": {
+   "entry": 6232,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnAmbassador": {
+   "entry": 6228,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "thermaplugg": {
+   "entry": 7800,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnBomb": {
+   "entry": 7915,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnServant": {
+   "entry": 7738,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnEmber": {
+   "entry": 7266,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "gnMine": {
+   "entry": 8035,
+   "basis": "name",
+   "body": "vmangos"
   }
  },
  "called": {
