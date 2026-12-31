@@ -46,6 +46,24 @@
   function fxClear() { if (spellFx) { spellFx.clear(); fxAt = {}; fxDo(function () {}); } }
   function fxCast(actor, key, ms) { if (key) fxDo(function (fx) { fx.cast(actor.id, key, ms / 1000 * speed); }, isMine(actor.id)); }
   function fxSelf(id, key) { if (toks[id]) fxDo(function (fx) { fx.launch(key, id, [id]); fx.land(key, id, id); }, isMine(id)); }
+  /* Кто не может действовать или идти: звёзды оглушения, череп страха, лёд, корни, пузырь изгнания горят, пока держит сам эффект (владелец
+     2026-12-31: «все стоят, а как будто зависло»). Овца видна по лицу фигурки (155). Зовётся с каждой перерисовкой фигурок (130). */
+  function heldLook(f) {
+    const spell = f.spell && B.enemySkills.DATA.spells[f.spell], ice = f.frozen || f.freeze || spell && spell.school === 'frost';
+    if (f.kind === 'root') return [ice ? 'frozen' : 'roots'];
+    if (f.kind !== 'stun' || f.poly || f.pacify) return null;
+    return f.banish ? ['bubble', 'shadow'] : f.fear || f.turn ? ['fear'] : ice ? ['frozen'] : ['stun'];
+  }
+  let fxHeld = false;
+  function heldFx() {
+    if (!spellFx) return; const list = [];
+    st.heroes.concat(st.pets, st.enemies).forEach(function (u) {
+      if (hpOf(u) <= 0 || u.ghost || !toks[u.id]) return; const had = {};
+      efsOf(u).forEach(function (f) { const l = heldLook(f); if (l && !had[l[0]]) { had[l[0]] = true; list.push([u.id].concat(l)); } });
+    });
+    if (!list.length && !fxHeld) return; fxHeld = list.length > 0;
+    fxDo(function (fx) { fx.held(list, 0.3 + 0.4 * speed); }); /* знак спутника так же ярок, как свой */
+  }
   /* Рецепт заклинания врага: Classic (cs + номер, script-05/165) — по данным заклинания, прежние умения — по смыслу. */
   const FX_ENEMY = { bolt: 'wrath', curse: 'weakness', molten: 'immolate', heal: 'htouch', smash: 'slam', crush: 'slam' };
   function fxFoeKey(id) { const n = /^cs(\d+)$/.exec(id || ''), sp = n && B.enemySkills.DATA.spells[n[1]]; return sp && spellFx ? spellFx.foe(n[1], sp) : FX_ENEMY[id] || null; }
