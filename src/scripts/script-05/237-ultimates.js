@@ -18,16 +18,16 @@
     shade: Object.freeze({ blow: 4, wait: 4 }), /* Матиас: удар — «Внезапный удар» (Ambush) его уровня, во столько раз сильнее и всегда крит */
     treants: 3 /* Фандрал: древни-союзники (5806; «Summon Treant Allies» 20702 зовёт двух, они служат, пока их не отпустят) */
   });
-  /* soundLike — своих звуков у ульт в Classic нет: звук ближайшего умения (script-06/175). */
+  /* Звуки ульт — SPELL, MIX и LATER в scripts/build_classic_spell_sounds.py: заклинания Classic; у «Аватары» — звук воина из более поздней версии (владелец 2026-12-31). */
   Object.assign(SKILLS, {
-    ultraise: { name: 'Воскрешение', icon: '✨', cd: 0, cast: CLASSIC_SPELLS.redemption.ranks[0].cast, soundLike: 'layhands', text: 'Павший союзник встает с половиной здоровья и маны.' },
-    ulthunt: { name: 'Большая охота', icon: '🐅', cd: 0, soundLike: 'pgrowl', text: 'Тигр, пантера и ящер из Тернистой долины дерутся за отряд до конца боя.' },
-    ultstorm: { name: 'Ледяная буря', icon: '🌨️', cd: 0, rankOf: 'blizzard', soundLike: 'blizzard', text: 'Бьет всех в 2,5 раза сильнее «Снежной бури» и держит врагов замороженными. Боссы лишь бьют реже.' },
-    ultstars: { name: 'Звездопад', icon: '🌠', cd: 0, rankOf: 'starshards', soundLike: 'starshards', text: 'Звезды 6 секунд падают на всех врагов.' },
-    ultinfernal: { name: 'Инфернал', icon: '☄️', cd: 0, cast: ULTIMATE.infernal.cast, soundLike: 'rainfire', text: 'Инфернал падает с неба, оглушает врагов, потом дерется за отряд и обжигает всех вокруг.' },
-    ultavatar: { name: 'Аватара', icon: '🗿', cd: 0, soundLike: 'wall', text: 'На 15 с урон и броня +50%, а получаемый урон меньше на 75%.' },
-    ultshade: { name: 'Удар из тени', icon: '🗡️', cd: 0, soundLike: 'ambush', text: 'Исчезает и бьет самого крепкого врага вчетверо сильнее «Внезапного удара», всегда крит.' },
-    ultgrove: { name: 'Сила природы', icon: '🌳', cd: 0, soundLike: 'entangle', text: 'Три древня дерутся за отряд до конца боя.' }
+    ultraise: { name: 'Воскрешение', icon: '✨', cd: 0, cast: CLASSIC_SPELLS.redemption.ranks[0].cast, text: 'Павший союзник встает с половиной здоровья и маны.' },
+    ulthunt: { name: 'Большая охота', icon: '🐅', cd: 0, text: 'Тигр, пантера и ящер из Тернистой долины дерутся за отряд до конца боя.' },
+    ultstorm: { name: 'Ледяная буря', icon: '🌨️', cd: 0, rankOf: 'blizzard', text: 'Бьет всех в 2,5 раза сильнее «Снежной бури» и держит врагов замороженными. Боссы лишь бьют реже.' },
+    ultstars: { name: 'Звездопад', icon: '🌠', cd: 0, rankOf: 'starshards', text: 'Звезды 6 секунд падают на всех врагов.' },
+    ultinfernal: { name: 'Инфернал', icon: '☄️', cd: 0, cast: ULTIMATE.infernal.cast, text: 'Инфернал падает с неба, оглушает врагов, потом дерется за отряд и обжигает всех вокруг.' },
+    ultavatar: { name: 'Аватара', icon: '🗿', cd: 0, text: 'На 15 с урон и броня +50%, а получаемый урон меньше на 75%.' },
+    ultshade: { name: 'Удар из тени', icon: '🗡️', cd: 0, text: 'Исчезает и бьет самого крепкого врага вчетверо сильнее «Внезапного удара», всегда крит.' },
+    ultgrove: { name: 'Сила природы', icon: '🌳', cd: 0, text: 'Три древня дерутся за отряд до конца боя.' }
   });
   Object.assign(SKILL_SCHOOL, { ultstorm: 'frost', ultstars: 'arcane', ultinfernal: 'shadow' });
   SKILL_SCHOOL.ultraise = 'holy'; /* немота и прерывание врага (165) сбивают каст, как любое заклинание Света */
