@@ -86,13 +86,15 @@
   function mailTake(no) {
     if (!retryVendorSave()) { mailDraw(); return; }
     const hero = S.hero, letters = (hero.mail || []).filter(function (l) { return !no || l.no === no; }); if (!letters.length) { mailDraw(); return; }
-    mailGot = [];
+    mailGot = []; let coins = 0;
     letters.forEach(function (l) {
       if (l.n && !addInventoryItem(hero, l.id, l.n)) return; /* вещь не легла в сумку — письмо остаётся целым */
-      S.money += l.money; tavOf().st += l.stones; if (l.n) mailGot.push({ item: suffixItem(l.id), count: l.n });
+      S.money += l.money; tavOf().st += l.stones; coins += l.money + l.stones; if (l.n) mailGot.push({ item: suffixItem(l.id), count: l.n });
       hero.mail = MAIL.drop(hero.mail, l.no);
     });
-    tradeSave(); mailDraw(); mailDialog.querySelector('.mail-body').scrollTop = 0;
+    tradeSave();
+    if (coins) spellSound('mail', 'coin'); if (mailGot.length) spellSound('mail', 'item'); /* как в Classic: монеты и вещь в сумку; письма разом звучат один раз */
+    mailDraw(); mailDialog.querySelector('.mail-body').scrollTop = 0;
   }
   function mailAll(key) {
     if (key === 'stones') { mailDraft.stones = String(tavOf().st || ''); return; }

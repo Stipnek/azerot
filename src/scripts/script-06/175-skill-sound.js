@@ -11,7 +11,7 @@
      'shot:bow', 'shot:gun', 'shot:wand:<школа>' издали. Своего звука у арбалета и метательного в клиенте нет — лук. */
   const BATTLE_SOUND = __AZEROT_DATA_BATTLE_SOUND__;
   const BLOW_GAIN = { swing: 0.32, fire: 0.36, load: 0.18, impact: 0.36, block: 0.36, parry: 0.36 };
-  const MAP_SOUND = /^(mount:|item:6948$|summon$)/; /* грифон (308), камень возвращения (189) и призыв (190): звучат вне боя, скорость боя их не глушит */
+  const MAP_SOUND = /^(mount:|item:6948$|summon$|mail$)/; /* грифон (308), камень возвращения (189), призыв (190) и почта (366): звучат вне боя, скорость боя их не глушит */
   const blowHand = {};
   const soundBufs = {}, soundHeld = {};
   let soundVoices = [];
@@ -40,7 +40,7 @@
     if (!u || u.side !== 'hero' || u.pet || (u.classic && u.classic.form)) return 'flesh';
     return u.cls === 'warrior' || u.cls === 'paladin' ? (u.level >= 40 ? 'plate' : 'chain') : u.cls === 'hunter' && u.level >= 40 ? 'chain' : 'flesh';
   }
-  function soundEvents(key) { if (key === 'summon') return SPELL_SOUND.summon; if (isBlow(key)) return blowTable(key); if (/^mount:/.test(key || '')) return SPELL_SOUND.mounts[key.slice(6)].sounds; const n = /^foe:(\d+)$/.exec(key || ''); return n ? SPELL_SOUND.creatures[n[1]] : /^item:/.test(key) ? (SPELL_SOUND.items[key.slice(5)] || {}).sounds : (SPELL_SOUND.skills[key] || {}).sounds; }
+  function soundEvents(key) { if (key === 'summon' || key === 'mail') return SPELL_SOUND[key]; if (isBlow(key)) return blowTable(key); if (/^mount:/.test(key || '')) return SPELL_SOUND.mounts[key.slice(6)].sounds; const n = /^foe:(\d+)$/.exec(key || ''); return n ? SPELL_SOUND.creatures[n[1]] : /^item:/.test(key) ? (SPELL_SOUND.items[key.slice(5)] || {}).sounds : (SPELL_SOUND.skills[key] || {}).sounds; }
   function soundFile(id) { return SPELL_SOUND.files[id] || BATTLE_SOUND.files[id]; }
   function soundBuf(ctx, id) {
     if (!soundBufs[id]) {

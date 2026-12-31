@@ -69,6 +69,11 @@ SUMMON = dict(paper=[567406],  # UnwrapGift
     star=[567568],  # PickUpGems
     coin=[567413])  # LootCoinLarge
 
+# A letter taken from the mail (script-06/366, the owner from play 2026-12-31): the SoundKit of the client, names from SoundKitName 7.3.5.25864.
+MAIL = {'coin': 120,  # LOOTWINDOWCOINSOUND: the coins of a corpse
+    'item': 1200}  # PutDownBag: a thing goes into the bag
+
+
 def main(folder, build):
     rd = lambda t: list(csv.DictReader(open(Path(folder) / (t + '.csv'), encoding='utf-8')))
     by = lambda rows, key: [d := collections.defaultdict(list), [d[r[key]].append(r) for r in rows]][0]
@@ -111,14 +116,15 @@ def main(folder, build):
         d = display[str(m['display'])]
         own = voice[d['SoundID'] if d['SoundID'] != '0' else model[d['ModelID']]['SoundID']]
         mounts[k] = dict(m, sounds={e: [int(f['FileDataID']) for f in entry[own[c]]] for e, c in (('flap', 'SoundWingFlapID'), ('glide', 'SoundWingGlideID'))})
-    ids = sorted({f for s in [x['sounds'] for x in list(skills.values()) + list(items.values()) + list(mounts.values())] + list(creatures.values()) + [SUMMON] for v in s.values() for f in v})
+    mail = {event: [int(f['FileDataID']) for f in entry[str(kit)]] for event, kit in MAIL.items()}
+    ids = sorted({f for s in [x['sounds'] for x in list(skills.values()) + list(items.values()) + list(mounts.values())] + list(creatures.values()) + [SUMMON, mail] for v in s.values() for f in v})
     AUDIO.mkdir(parents=True, exist_ok=True); files = {}
     for f in ids:
         path = AUDIO / (str(f) + '.ogg')
         if not path.is_file() and not any(subprocess.run(['curl', '-sf', '-m', '60', '-o', str(path), 'https://wow.zamimg.com/sound-ids/%s/enus/%d/%d/%d.ogg' % (src, f % 256, f, f)]).returncode == 0 for src in ('live', 'classic')):
             raise SystemExit('%d: not on wow.zamimg.com' % f)
         files[str(f)] = round(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(path)], capture_output=True, text=True, check=True).stdout), 2)
-    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-23', 'skills': skills, 'silent': silent, 'items': items, 'mounts': mounts, 'summon': SUMMON, 'creatures': creatures, 'files': files}
+    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-23', 'skills': skills, 'silent': silent, 'items': items, 'mounts': mounts, 'summon': SUMMON, 'mail': mail, 'creatures': creatures, 'files': files}
     rows = lambda d: '{\n' + ',\n'.join('  %s: %s' % (json.dumps(k), json.dumps(v, separators=(',', ':'))) for k, v in d.items()) + '\n }'
     OUT.write_text('{\n' + ',\n'.join(' %s: %s' % (json.dumps(k), rows(v) if isinstance(v, dict) else json.dumps(v)) for k, v in data.items()) + '\n}\n', encoding='utf-8')
     print({i: x['sounds'] for i, x in items.items()})
