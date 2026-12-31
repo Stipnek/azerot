@@ -33,7 +33,7 @@
     });
     /* Спутники одеты как главный герой (companionOutfit, 060): его вещи против зелёных его уровня. */
     const mi = st.heroes.findIndex(function (h) { return h.isMain; }), mp = mi >= 0 ? opts.party[mi] : null, mh = mi >= 0 ? st.heroes[mi] : null;
-    const heroRatio = mp && (mp.outfit === undefined || mp.outfit === null) ? gearRatio(mh.level, mp.gearLevel) : null;
+    const heroRatio = mp && (mp.outfit === undefined || mp.outfit === null) ? gearRatio(mp.cls, mh.spec, mh.level, mp.statBonuses) : null;
     opts.party.forEach(function (p,i) { applyNeutralTraining(st.heroes[i],p); applyClassicHero(st.heroes[i],p,heroRatio); });
     /* Заряд боями (владелец 2026-12-06): незаряженное умение в этом бою недоступно; pkey — ключ героя для счётчика после боя. */
     opts.party.forEach(function (p, i) { const h = st.heroes[i]; if (p.key !== undefined) h.pkey = p.key; if (p.legend) h.legend = true; /* ульта (237) */ const fc = p.fightCharges; if (!fc || typeof fc !== 'object') return;
@@ -112,7 +112,7 @@
      (until their ranks); crit — physical crit from agility (talents add to it), spellCrit — the spec's crit for spells and heals
      until Э2б. weapons: { main, off, ranged } — numbers of the equipped items (party arg); without them the hero fights unarmed.
      outfit: a companion's rarity (party arg) — the companion wears its Classic full set (companionOutfit, 060) instead of items;
-     stars — its stars in the rarity; heroRatio — the main hero's items against the greens of its level (gearLevel): the companion is dressed like him. */
+     stars — its stars in the rarity; heroRatio — the main hero's items against the greens of its level (gearRatio): the companion is dressed like him. */
   function applyClassicHero(h, p, heroRatio) {
     const spec = h.neutralTraining ? NEUTRAL_BASE_SPEC[p.cls] : h.spec, outfit = p.outfit !== undefined && p.outfit !== null ? companionOutfit(p.cls, spec, h.level, p.outfit, p.stars, heroRatio, h.prep.style) : null;
     const ch = classicHero(p.cls, h.beast ? null : spec /* облик друида — druidFormOn (223) */, h.level, outfit ? outfit.bonuses : p.statBonuses, p.race, outfit ? outfit.weapons : p.weapons);

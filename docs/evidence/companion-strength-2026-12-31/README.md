@@ -6,7 +6,40 @@
 - **new** — сумма пяти характеристик героя ÷ сумма полного зелёного комплекта его уровня, пустая ячейка 0, не ниже 0,3 (0,3 — наше число). Сила заклинаний и прочие свойства вещей в сумму не входят.
 - ratio — лимит; dead/run — гибели за поход; hp и mana — остаток после комнаты.
 
-Вывод: лимит почти не меняет проходимость. На рекомендуемом уровне Тюрьма и Гномреган проходятся в 100% при обоих расчётах, гибелей почти нет. Лишний враг в каждой комнате, где меньше пяти, на этих уровнях тоже ничего не меняет. Почему бои на своём уровне лёгкие — не найдено.
+**Поправка.** Первые таблицы внизу («new») считались с пределом движка 0,5, а не 0,3: `lib_engine_load.cjs` берёт исходники из текущей папки, а скрипт запускался не из копии. Верная таблица — следующая.
+
+## Итог: main против нового лимита в коде
+
+rar 0 — серые 1★, 4 — легендарные 1★; 6 походов на героя, 24 на строку; now — `57eb341a`. Лимит считает и силу атаки, лечения и заклинаний.
+
+```
+deadmines 17 quests 0 new ratio 0.44 clear 0% dead/run 6.6 hp 72% mana 12% rests 7.9 | mag0 war0 rog0 pri0
+deadmines 17 quests 0 now ratio 0.63 clear 0% dead/run 6.0 hp 76% mana 15% rests 8.1 | rog0 mag0 war0 pri0
+deadmines 17 quests 4 new ratio 0.44 clear 0% dead/run 6.0 hp 75% mana 15% rests 7.9 | mag0 rog0 war0 pri0
+deadmines 17 quests 4 now ratio 0.63 clear 25% dead/run 5.3 hp 78% mana 17% rests 8.9 | rog33 war67 mag0 pri0
+deadmines 19 quests 0 new ratio 0.33 clear 16% dead/run 5.5 hp 78% mana 14% rests 9.0 | pri0 war33 mag0 rog33
+deadmines 19 quests 0 now ratio 0.59 clear 33% dead/run 4.2 hp 81% mana 19% rests 9.0 | war50 rog50 mag33 pri0
+deadmines 19 quests 4 new ratio 0.33 clear 16% dead/run 5.3 hp 79% mana 15% rests 9.0 | mag0 war33 pri0 rog33
+deadmines 19 quests 4 now ratio 0.59 clear 66% dead/run 2.6 hp 85% mana 22% rests 9.0 | war83 rog100 mag33 pri50
+gnomeregan 26 quests 0 new ratio 0.40 clear 33% dead/run 5.0 hp 74% mana 21% rests 10.5 | war33 pri17 mag0 rog83
+gnomeregan 26 quests 0 now ratio 0.67 clear 79% dead/run 1.8 hp 80% mana 28% rests 10.8 | war83 mag67 pri83 rog83
+gnomeregan 26 quests 4 new ratio 0.40 clear 45% dead/run 3.5 hp 77% mana 25% rests 10.5 | mag0 war83 pri17 rog83
+gnomeregan 26 quests 4 now ratio 0.67 clear 83% dead/run 1.5 hp 81% mana 32% rests 10.9 | mag83 war100 pri67 rog83
+gnomeregan 29 quests 0 new ratio 0.39 clear 100% dead/run 0.1 hp 85% mana 40% rests 11.0 | mag100 war100 pri100 rog100
+gnomeregan 29 quests 0 now ratio 0.63 clear 100% dead/run 0.1 hp 86% mana 46% rests 11.0 | war100 mag100 pri100 rog100
+gnomeregan 29 quests 4 new ratio 0.39 clear 100% dead/run 0.2 hp 85% mana 43% rests 11.0 | mag100 war100 rog100 pri100
+gnomeregan 29 quests 4 now ratio 0.63 clear 100% dead/run 0.0 hp 86% mana 50% rests 11.0 | war100 mag100 pri100 rog100
+stockade 21 quests 0 new ratio 0.30 clear 75% dead/run 3.5 hp 84% mana 10% rests 8.7 | war100 mag33 rog83 pri83
+stockade 21 quests 0 now ratio 0.57 clear 95% dead/run 1.1 hp 90% mana 15% rests 9.0 | war100 mag83 rog100 pri100
+stockade 21 quests 4 new ratio 0.30 clear 87% dead/run 2.3 hp 86% mana 11% rests 8.7 | war100 mag83 rog67 pri100
+stockade 21 quests 4 now ratio 0.57 clear 100% dead/run 0.6 hp 91% mana 19% rests 9.0 | war100 rog100 mag100 pri100
+stockade 25 quests 0 new ratio 0.39 clear 100% dead/run 0.0 hp 92% mana 32% rests 9.0 | mag100 war100 rog100 pri100
+stockade 25 quests 0 now ratio 0.65 clear 100% dead/run 0.0 hp 92% mana 39% rests 9.0 | war100 mag100 rog100 pri100
+stockade 25 quests 4 new ratio 0.39 clear 100% dead/run 0.0 hp 92% mana 36% rests 9.0 | mag100 war100 pri100 rog100
+stockade 25 quests 4 now ratio 0.65 clear 100% dead/run 0.0 hp 92% mana 43% rests 9.0 | war100 mag100 rog100 pri100
+```
+
+На рекомендуемом уровне Тюрьма и Гномреган проходятся в 100% при обоих расчётах; ниже его новый лимит заметно труднее. Лишний враг в комнате на своём уровне ничего не менял (таблица внизу). Почему бои на своём уровне лёгкие — не найдено.
 
 ## Где гибли живые игроки Classic (Deathlog)
 

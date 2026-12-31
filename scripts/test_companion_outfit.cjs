@@ -12,6 +12,8 @@ const O = B.CLASSIC_OUTFITS, C = B.classic;
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 const plain = x => JSON.parse(JSON.stringify(x));
 const dps = w => (w.dmg[0] + w.dmg[1]) / 2 / w.speed;
+/* The green set as things of the hero: its spell power is a bonus of the things. */
+const greens = (cls, spec, l) => { const o = B.companionOutfit(cls, spec, l, 1); return Object.assign({}, o.bonuses, o.power ? { spellDamage: { all: o.power.dmg }, healing: o.power.heal } : {}); };
 const stats = (o) => o.bonuses.strength + o.bonuses.agility + o.bonuses.stamina + o.bonuses.intellect + o.bonuses.spirit;
 B.ENCOUNTERS.__co = { name: 'co', place: 'co', type: 'solo', size: 1, level: 30, enemies: ['riverpawRunt'] };
 
@@ -58,11 +60,11 @@ ok('every quality is the green set times its ratio at every level: blue > green,
 
 ok('in a fight: a companion (party arg outfit) has the set; the main hero keeps its own items; no outfit = no items', () => {
   const st = B.createBattle({ encounter: '__co', level: 30, main: 'warrior', seed: 3, party: [
-    { cls: 'warrior', spec: 'arms', level: 30, race: 'human', main: true, gearLevel: 20, statBonuses: { stamina: 5 } },
+    { cls: 'warrior', spec: 'arms', level: 30, race: 'human', main: true, statBonuses: { strength: 40, stamina: 40 } },
     { cls: 'warrior', spec: 'arms', level: 30, race: 'human', outfit: 2 },
     { cls: 'warrior', spec: 'arms', level: 30, race: 'human' }] });
-  const [me, mate, bare] = st.heroes, o = B.companionOutfit('warrior', 'arms', 30, 2, 1, B.gearRatio(30, 20)), base = C.baseStats('human', 'warrior', 30);
-  assert.equal(me.maxHp, C.health('warrior', 30, base.sta + 5)); assert.equal(me.classic.main, null, 'main hero: own (no) weapon');
+  const [me, mate, bare] = st.heroes, o = B.companionOutfit('warrior', 'arms', 30, 2, 1, B.gearRatio('warrior', 'arms', 30, { strength: 40, stamina: 40 })), base = C.baseStats('human', 'warrior', 30);
+  assert.equal(me.maxHp, C.health('warrior', 30, base.sta + 40)); assert.equal(me.classic.main, null, 'main hero: own (no) weapon');
   assert.equal(mate.maxHp, C.health('warrior', 30, base.sta + o.bonuses.stamina), 'companion: stamina of the set');
   assert.equal(mate.armorValue, o.bonuses.armorFlat + 2 * (base.agi + o.bonuses.agility), 'companion: armor of the set');
   assert.equal(mate.classic.main.min, o.weapons.main.dmg[0]); assert.equal(mate.classic.main.type, 'twoHand');
@@ -79,10 +81,10 @@ ok('spell power of a caster set (owner 2026-12-13): casters only, higher rarity 
   for (const key of ['dmg', 'heal']) for (let l = 1; l <= 60; l++) for (let q = 1; q < 5; q++) assert.ok(D[key][q][l - 1] >= D[key][q - 1][l - 1], key + ' rarity order at ' + l);
   assert.ok(D.dmg[3][59] > 300 && D.dmg[3][59] < 700, 'epic set at 60 in Classic raid range: ' + D.dmg[3][59]);
   const st = B.createBattle({ encounter: '__co', level: 60, main: 'mage', seed: 3, party: [
-    { cls: 'mage', spec: 'fire', level: 60, race: 'human', main: true, gearLevel: 116, statBonuses: B.companionOutfit('mage', 'fire', 60, 4).bonuses },
+    { cls: 'mage', spec: 'fire', level: 60, race: 'human', main: true, statBonuses: B.companionOutfit('mage', 'fire', 60, 4).bonuses },
     { cls: 'mage', spec: 'fire', level: 60, race: 'human', outfit: 3, rb: 0.5 },
     { cls: 'mage', spec: 'fire', level: 60, race: 'human', outfit: 0, rb: 0.5 }] });
-  const [me, mate, grey] = st.heroes, bare = B.spellParts('mage', 'fireball', 60), dressed = B.spellParts('mage', 'fireball', 60, B.companionOutfit('mage', 'fire', 60, 3, 1, B.gearRatio(60, 116)).power);
+  const [me, mate, grey] = st.heroes, bare = B.spellParts('mage', 'fireball', 60), dressed = B.spellParts('mage', 'fireball', 60, B.companionOutfit('mage', 'fire', 60, 3, 1, B.gearRatio('mage', 'fire', 60, B.companionOutfit('mage', 'fire', 60, 4).bonuses)).power);
   assert.ok(Math.abs(mate.spellBook.fireball.d.ref - dressed.d.ref) < 1e-9 && dressed.d.ref > bare.d.ref, 'set power in the fireball rank');
   assert.ok(Math.abs(mate.atk / mate.atkBase - 1) < 1e-9 && Math.abs(grey.atk / grey.atkBase - 1) < 1e-9, 'no tavern bonus over the set');
   assert.ok(Math.abs(me.spellBook.fireball.d.ref - bare.d.ref) < 1e-9, 'the main hero: no set');
@@ -102,9 +104,9 @@ ok('a companion is dressed like the main hero; rarity and stars add per cent on 
       if (was) { assert.ok(dps(o.weapons.main) > dps(was.weapons.main), at + ' weapon'); assert.ok(o.bonuses.armorFlat >= was.bonuses.armorFlat && stats(o) >= stats(was), at + ' stats'); if (o.power) assert.ok(o.power.dmg >= was.power.dmg, at + ' power'); }
       was = o; } }
   const naked = B.companionOutfit('mage', 'fire', 60, 0, 1, 0);
-  assert.ok(Math.abs(score(naked.bonuses) / set(1) - 0.505) < 0.01, 'a naked hero counts as half a green set');
+  assert.ok(Math.abs(score(naked.bonuses) / set(1) - 0.303) < 0.01, 'a naked hero has the floor, 0.3 of a green set');
   const st = B.createBattle({ encounter: '__co', level: 60, main: 'mage', seed: 3, party: [
-    { cls: 'mage', spec: 'fire', level: 60, race: 'human', main: true, gearLevel: 65, statBonuses: B.companionOutfit('mage', 'fire', 60, 1).bonuses },
+    { cls: 'mage', spec: 'fire', level: 60, race: 'human', main: true, statBonuses: greens('mage', 'fire', 60) },
     { cls: 'mage', spec: 'fire', level: 60, race: 'human', outfit: 4, stars: 5 }] });
   const legend = B.companionOutfit('mage', 'fire', 60, 4, 5, 1);
   /* Э7 mage 1.12: Arcane Intellect of the party's mage adds its Classic rank to everyone's Intellect (31 at 60, spell 10157). */
@@ -113,17 +115,31 @@ ok('a companion is dressed like the main hero; rarity and stars add per cent on 
   assert.equal(st.heroes[1].classic.stats.int, C.baseStats('human', 'mage', 60).int + legend.bonuses.intellect + ai.amt, 'in a fight: the set of the hero +50%');
 });
 
-ok('the hero\'s gear is measured by the average Classic item level and the colour of what he wears (owner 2026-12-30), whatever the stats are and however many slots are empty', () => {
-  const level = require('../src/generated/item-levels.json'), ids = [872, 3400];
-  assert.deepEqual(ids.map(id => level[id]), [21, 25], 'Rockslicer and Lucine Longsword, item_template');
-  assert.equal(B.gearLevel(ids.map(id => ({ id }))), 23); assert.equal(B.gearLevel([{ id: 5000000872, baseId: 872 }]), 21, 'a thing with a random property'); assert.equal(B.gearLevel([]), 0);
-  const worn = color => +(B.gearLevel([{ id: 872, color }]) / 21).toFixed(6), R = O.ratio;
-  assert.deepEqual(['#9d9d9d', '#ffffff', '#1eff00', '#0070dd', '#a335ee', '#ff8000'].map(worn), [0.5, 0.5, 1, R.rare.stats, R.epic.stats, R.legendary.stats], 'the level says nothing of the colour: white things have no stats');
-  assert.equal(B.gearRatio(20, 25), 1, 'the greens of 20 are of level 25'); assert.equal(B.gearRatio(20), 0, 'nothing worn');
+ok('a companion is never dressed better than the hero (owner 2026-12-31): everything his things give against the full green set of the level, an empty slot is nothing', () => {
+  for (const cls of Object.keys(B.CLASSES)) for (const spec of Object.keys(B.CLASSES[cls].specs)) for (const l of [5, 10, 19, 30, 45, 60]) assert.ok(Math.abs(B.gearRatio(cls, spec, l, greens(cls, spec, l)) - 1) < 1e-9, cls + ' ' + spec + ' L' + l);
+  const r = b => B.gearRatio('warrior', 'arms', 30, b), full = stats(B.companionOutfit('warrior', 'arms', 30, 1)), near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + ' ' + b);
+  assert.equal(r(undefined), 0); assert.equal(r({ armorFlat: 900, block: 9 }), 0, 'white things have no stats');
+  near(r({ strength: 20, intellect: 10 }), 30 / full); near(r({ attackPower: 20, rangedAttackPower: 20 }), 10 / full); near(r({ healing: 20 }), 9 / full); near(r({ spellDamage: { fire: 10 } }), 7 / full); near(r({ spellDamage: { all: 10 }, healing: 10 }), 7 / full);
+  /* The prices are those of Classic itself: one thing rolls either +N to a stat or +M to a power (the lists of random properties, 1.12). */
+  const D = require('../src/generated/world-loot.json'), seen = { attackPower: [], healing: [], spellDamage: [] }, mean = a => a.reduce((x, y) => x + y, 0) / a.length, FIVE = ['strength', 'agility', 'stamina', 'intellect', 'spirit'];
+  for (const list of Object.values(D.lists)) {
+    const got = { stat: [], attackPower: [], healing: [], spellDamage: [] };
+    for (const [e] of list) { const s = D.suffixes[e], keys = Object.keys(s).filter(k => k !== 'name' && k !== 'effects'), b = s.bonus || {}, bk = Object.keys(b); if (keys.length !== 1) continue;
+      if (FIVE.includes(keys[0])) got.stat.push(s[keys[0]]); else if (keys[0] === 'bonus' && b.attackPower) got.attackPower.push(b.attackPower); else if (bk.length === 1 && b.healing) got.healing.push(b.healing); else if (bk.length === 1 && b.spellDamage && Object.keys(b.spellDamage).length === 1) got.spellDamage.push(Object.values(b.spellDamage)[0]); }
+    if (got.stat.length) for (const k of Object.keys(seen)) if (got[k].length) seen[k].push(mean(got.stat) / mean(got[k]));
+  }
+  for (const [k, want] of [['attackPower', .5], ['healing', .45], ['spellDamage', .7]]) { const a = seen[k].sort((x, y) => x - y); assert.ok(a.length > 100 && Math.abs(a[a.length >> 1] - want) < .02, k + ' ' + a[a.length >> 1]); }
+  /* What quests and vendors give: the companions of the fight have the share of the hero and the per cent of the table, the floor for a badly dressed one. */
+  const G = require('./lib_reference_gear.cjs')(B), P = require('./lib_sim_party.cjs')(B);
+  for (const [cls, spec, l] of [['warrior', 'prot', 19], ['mage', 'fire', 29], ['priest', 'holy', 33], ['rogue', 'combat', 38]]) for (const rar of [0, 1, 3]) {
+    const own = G.bonuses(cls, spec, l), share = Math.max(.3, B.gearRatio(cls, spec, l, own)), mates = P.party(cls, spec, l, 5, G, rar), st = B.createBattle({ encounter: '__co', level: l, main: cls, seed: 3, party: mates });
+    assert.ok(share < .8, 'things of quests are not a green set ' + share);
+    st.heroes.slice(1, 5).filter(h => !h.pet).forEach(h => { const o = B.companionOutfit(h.cls, h.spec, l, rar, 1, share), want = stats(B.companionOutfit(h.cls, h.spec, l, 1)) * share * (1 + B.companionBonus(rar, 1)); assert.ok(Math.abs(stats(o) - want) <= 3, `${cls} ${l}, ${h.cls} of rarity ${rar}: ${stats(o)} of ${want}`); assert.equal(h.maxHp, C.health(h.cls, l, C.baseStats(h.race, h.cls, l).sta + o.bonuses.stamina + (h.effects.filter(e => e.kind === 'fort').reduce((a, e) => a + (e.amt || 0), 0))), h.cls); });
+  }
   const mate = statBonuses => B.createBattle({ encounter: '__co', level: 30, main: 'druid', seed: 3, party: [
-    { cls: 'druid', spec: 'resto', level: 30, race: 'nelf', main: true, gearLevel: 35, statBonuses }, { cls: 'warrior', spec: 'prot', level: 30, race: 'human', outfit: 1 }] }).heroes[1];
-  const own = mate(B.companionOutfit('druid', 'resto', 30, 1).bonuses), bear = mate(B.companionOutfit('druid', 'bear', 30, 1).bonuses);
-  assert.equal(bear.maxHp, own.maxHp, 'a healer in the leather of a bear does not undress the party'); assert.equal(bear.armorValue, own.armorValue);
+    { cls: 'druid', spec: 'resto', level: 30, race: 'nelf', main: true, statBonuses }, { cls: 'warrior', spec: 'prot', level: 30, race: 'human', outfit: 1 }] }).heroes[1];
+  const own = mate(greens('druid', 'resto', 30)), bear = mate(B.companionOutfit('druid', 'bear', 30, 1).bonuses);
+  assert.ok(bear.maxHp / own.maxHp > .9, `a healer in the leather of a bear does not undress the party: ${bear.maxHp} of ${own.maxHp}`);
 });
 
 ok('a set is never worse than half way from grey to green in armor and weapons, and a legendary beyond the best set grows by its share', () => {
@@ -140,7 +156,6 @@ ok('game: companions get their rarity, the main hero none (script-06 companionRa
   const src = load.source('src/scripts/script-06.txt');
   assert.match(src, /function companionRarity\(k\)\{if\(!S\.hero\|\|k==='me'\)return undefined;/);
   assert.equal((src.match(/outfit: ?companionRarity\(/g) || []).length, 2, 'prep roster and battle start');
-  assert.equal((src.match(/gearLevel: ?equippedLevel\(/g) || []).length, 2, 'and the item level of what the hero wears');
 });
 
 console.log('Companion outfit passed:', n, 'groups');

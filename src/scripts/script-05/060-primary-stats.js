@@ -111,18 +111,21 @@
     const power = primaryKey(cls, spec) === 'intellect' ? { dmg: SP[heals ? 'healDmg' : 'dmg'][q][l - 1], heal: SP[heals ? 'heal' : 'dmg'][q][l - 1] } : null;
     return { bonuses: bonuses, weapons: weapons, power: power };
   }
-  /* Сила вещей главного героя (владелец 2026-12-30: «по среднему уровню надетой шмотки», «full эпик — значит full эпик»): среднее по надетым вещам
-     «уровень предмета Classic × сила цвета». Уровень предмета от цвета не зависит (у зелёной и эпической вещи одного требуемого уровня он один), поэтому
-     цвет — отдельно: шаг характеристик комплектов (CLASSIC_OUTFITS.ratio). Серая и белая вещь характеристик не несёт: полкомплекта зелёных, как герой без вещей.
-     Какие на вещах характеристики — всё равно, пустые ячейки не в счёт. ITEM_LEVELS — scripts/build_item_levels.py. 0 — вещей нет. */
-  const ITEM_LEVELS = __AZEROT_DATA_ITEM_LEVELS__;
+  /* Сила вещей главного героя (владелец 2026-12-31: спутник не одет лучше героя; проценты редкости — сверх вещей героя): сумма всех характеристик надетого против
+     полного зелёного комплекта Classic того же уровня, пустая ячейка — ноль. Какие именно характеристики — всё равно: чужие вещи отряд не раздевают. Броня и
+     оружие сюда не входят: у комплекта они не бывают хуже серых. Прочие свойства — по цене характеристик Classic: у одной вещи выпадает либо +N силы, либо
+     2N силы атаки, N/0,45 лечения, N/0,7 силы заклинаний (списки случайных свойств 1.12, src/generated/world-loot.json). */
   const OUTFIT_RATIO = ['poor', 'uncommon', 'rare', 'epic', 'legendary'].map(function (q) { return CLASSIC_OUTFITS.ratio[q]; });
-  const GEAR_FLOOR = 0.5;
-  const COLOR_STEP = { '#9d9d9d': GEAR_FLOOR, '#ffffff': GEAR_FLOOR, '#0070dd': OUTFIT_RATIO[2].stats, '#a335ee': OUTFIT_RATIO[3].stats, '#ff8000': OUTFIT_RATIO[4].stats }; /* зелёная — 1 */
-  function gearLevel(items) { return items.length ? items.reduce(function (sum, i) { return sum + (ITEM_LEVELS[i.baseId || i.id] || 0) * (COLOR_STEP[i.color] || 1); }, 0) / items.length : 0; }
-  const GREEN_ITEM_LEVEL = 5; /* Classic: у зелёной вещи уровень предмета на 5 выше требуемого уровня (медиана item_template на каждом уровне 5–60) */
-  /* Вещи героя против зелёных его уровня: 1 — как в зелёных. */
-  function gearRatio(level, itemLevel) { return (itemLevel || 0) / (level + GREEN_ITEM_LEVEL); }
+  const GEAR_FLOOR = 0.3; /* наше число: в белых вещах характеристик нет, а отряд голым не остаётся */
+  const STAT_PRICE = Object.freeze({ attackPower: 0.5, healing: 0.45, spellDamage: 0.7 });
+  function gearSum(b, power) {
+    const n = function (v) { return Number(v) > 0 ? Number(v) : 0; }, own = b || {}, sp = power || ITEM_BONUSES.spellPower(own) || { dmg: 0, heal: 0 };
+    const dmg = n(sp.dmg) + Object.keys(sp.school || {}).reduce(function (m, k) { return Math.max(m, n(sp.school[k])); }, 0);
+    return ['strength', 'agility', 'stamina', 'intellect', 'spirit'].reduce(function (sum, k) { return sum + n(own[k]); }, 0)
+      + Math.max(n(own.attackPower), n(own.rangedAttackPower)) * STAT_PRICE.attackPower + dmg * STAT_PRICE.spellDamage + Math.max(0, n(sp.heal) - dmg) * STAT_PRICE.healing;
+  }
+  /* 1 — как в зелёных своего уровня; bonuses — сумма вещей (src/core/item-bonuses.js). */
+  function gearRatio(cls, spec, level, bonuses) { const green = outfitSet(cls, spec, level, 1); return gearSum(bonuses) / gearSum(green.bonuses, green.power); }
   /* Владелец 2026-12-30: спутник одет как главный герой, редкость и звёзды прибавляют проценты сверху: +1% за каждую звезду (серый 1★ +1% … эпический
      5★ +20%), легендарный 1★ +30% и дальше +5% за звезду (5★ +50%). */
   function companionBonus(rarity, stars) {
