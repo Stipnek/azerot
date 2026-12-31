@@ -340,7 +340,7 @@
         if (after >= 0.4 && sk('renew') && !hasEff(x, 'hot', h.id)) { go('renew'); hot(st, h, x, 'renew', h.healPow * PRIEST_CLASSIC.renew * (1 + 0.05 * (T.imprenew || 0)) * healMul('renew'), 3, classicRankOf(h, 'renew').dur); emit(st, { t: 'buff', tgt: x.id }); return finish(); }
         if (bestHeal(x, after < 0.35 || need[0].inc >= x.maxHp * 0.25, Math.max(0, (0.8 - after) * x.maxHp))) return finish(); /* срочно: ниже 35% по прогнозу или удары на четверть ХП; заклинание — по ране (bestHeal) */
       }
-      if (sk('powerinf')) { const al = allies.filter(function (a) { return a !== h && a.role === 'dd'; }).sort(function (a, b) { return b.atk - a.atk; })[0]; if (al && !hasEff(al, 'pi')) { go('powerinf'); addEffect(al, { kind: 'pi', sec: classicRankOf(h, 'powerinf').secs, src: h.id, name: SKILLS.powerinf.name, icon: SKILLS.powerinf.icon }); emit(st, { t: 'buff', tgt: al.id }); return finish(); } }
+      if (sk('powerinf')) { const al = allies.filter(function (a) { return a !== h && a.role === 'dd' && a.type === 'magic'; }).sort(function (a, b) { return b.atk - a.atk; })[0] || h; if (al && !hasEff(al, 'pi')) { go('powerinf'); addEffect(al, { kind: 'pi', sec: classicRankOf(h, 'powerinf').secs, src: h.id, name: SKILLS.powerinf.name, icon: SKILLS.powerinf.icon }); emit(st, { t: 'buff', tgt: al.id }); return finish(); } }
       /* В отряде урон — только с почти полной маной: остальное для лечения. */
       if (h.maxMana && h.mana < h.maxMana * HEAL.dps && others.length) return finish();
     }

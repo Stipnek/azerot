@@ -33,6 +33,8 @@ TABS = {
     'mage': {'arcane': 81, 'fire': 41, 'frost': 61},
     'druid': {'balance': 283, 'feral': 281, 'resto': 282},
     'rogue': {'assn': 182, 'combat': 181, 'subt': 183},
+    'paladin': {'holy': 382, 'prot': 383, 'ret': 381},
+    'priest': {'disc': 201, 'holy': 202, 'shadow': 203},
 }
 
 

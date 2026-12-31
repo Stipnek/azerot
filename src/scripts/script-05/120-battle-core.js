@@ -90,7 +90,7 @@
     const hit = ((src.hitBonus || 0) + ((opt && opt.hitBonus) || 0) - hexed) * 100, victimIsPlayer = tgt.side === 'hero', sl = unitLevel(src), tl = unitLevel(tgt);
     if (type === 'magic') return 1 - CLASSIC.spellHitChance(sl, tl, { victimIsPlayer: victimIsPlayer, school: schoolOf(src, opt), hitBonus: hit }) / 100 + (tgt.spellMiss || 0); /* spellMiss — Обострённые чувства разбойника (240) */
     const dual = !!(opt && opt.auto && (src.foe ? src.foe.offhand : src.classic && src.classic.off && !src.classic.shoots)); /* foe.offhand: враг с оружием в обеих руках (165) */
-    return CLASSIC.meleeMissChance(sl, tl, { victimIsPlayer: victimIsPlayer, dualWield: dual, hitBonus: hit + gearOf(src, 'hit'), weaponSkill: weaponSkillOf(src, opt), defense: gearOf(tgt, 'defense') }) / 100;
+    return CLASSIC.meleeMissChance(sl, tl, { victimIsPlayer: victimIsPlayer, dualWield: dual, hitBonus: hit + 100 * (src.meleeHit || 0) + gearOf(src, 'hit'), weaponSkill: weaponSkillOf(src, opt), defense: gearOf(tgt, 'defense') }) / 100;
   }
   /* Decision 11: a hero's miss at close range shows as the enemy's dodge (Overpower for every warrior); a shot or a spell misses. */
   function meleeDodge(src, type) { return src.side === 'hero' && !src.pet && type !== 'magic' && !(src.classic && src.classic.shoots); }
@@ -264,7 +264,7 @@
     if (type !== 'magic' && src.effects) src.effects.forEach(function (f) { if (f.kind === 'avatar') amt *= f.amt; }); /* «Аватара» Магни (237): физический урон */
     if (!opt.auto && !opt.dot && src.pushMul !== undefined) amt *= src.pushMul; /* канал, укороченный ударами (Spell::DelayedChannel) */
     if (src.deadZone && !opt.dot) amt *= DISTANCE.deadZone;
-    if (src.effects && src.effects.some(function (f) { return f.kind === 'pi'; })) amt *= 1.2;
+    if (src.effects && src.effects.some(function (f) { return f.kind === 'pi'; }) && type === 'magic') amt *= 1.2; /* Придание сил (10060): урон заклинаний, не оружия */
     if (src.side === 'enemy') { const wk = src.effects.find(function (f) { return f.kind === 'weak'; }); if (wk) amt *= 1 - (wk.amt || 0.15); } /* amt: Улучшенный деморализующий крик */
     if (src.side === 'enemy' && type !== 'magic') amt *= demoShare(src);
     if (src.side === 'enemy') amt = warlockWeakened(src, amt, opt, type); /* Проклятия слабости и безрассудства (229) */
@@ -276,7 +276,7 @@
     if (tgt.stanceTaken) amt *= tgt.stanceTaken;
     amt *= foeStanceMul(src, 'dealt') * foeStanceMul(tgt, 'taken'); /* стойка врага Classic (165) */
     if (tgt.effects.some(function (f) { return f.kind === 'reckless'; })) amt *= WARRIOR_CLASSIC.recklessTaken; /* Безрассудство: получаемый урон +20% (Classic) */
-    if (src.shadowform) amt *= 1.15;
+    if (src.shadowform && type === 'magic' && schoolOf(src, opt) === 'shadow') amt *= 1.15; /* 15473: урон Тьмой, не жезлом другой школы */
     if (src.mdAll) amt *= 1 + src.mdAll;
     const vgn = src.effects && src.effects.find(function (f) { return f.kind === 'veng'; }); if (vgn) amt *= 1 + 0.05 * vgn.stacks;
     if (tgt.mdTaken && type !== 'magic') amt *= 1 - tgt.mdTaken; /* Мастер-демонолог с демоном Бездны: физический урон (229) */

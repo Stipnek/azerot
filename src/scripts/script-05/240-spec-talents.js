@@ -59,7 +59,7 @@
       { id: 'impwall', tier: 5, max: 2, ru: 'Улучшенная глухая оборона', en: 'Improved Shield Wall', text: 'Глухая оборона действует на 3/5 с дольше.', note: 'Глухая оборона (−75% получаемого урона, 10 с) действует на 3/5 с дольше (Classic 12312/12803).' },
       { id: 'concussion', tier: 5, max: 1, ru: 'Оглушающий удар', en: 'Concussion Blow', active: 'concussion', text: 'Оглушает цель на 5 с. Не действует на боссов.', note: 'Открывает умение «Оглушающий удар» (Classic 12809): оглушение на 5 с — секунды отнимаются от времени врага (не босса); оглушения подряд убывают.' },
       { id: 'impshieldbash', tier: 5, max: 2, ru: 'Улучшенный удар щитом', en: 'Improved Shield Bash', text: 'Удар щитом с шансом 50/100% накладывает немоту на 3 с после запрета школы.', note: 'Classic 12311: 50/100% шанс немоты на 3 с. В Classic она идёт вместе с запретом школы на 6 с; у врагов игры одна школа, поэтому немота начинается после запрета.' },
-      { id: 'onehand', tier: 6, max: 5, ru: 'Специализация на одноручном оружии', en: 'One-Handed Weapon Specialization', text: 'Урон оружием +2/4/6/8/10%.', note: 'Физический урон оружием +2% за ранг (Classic: с одноручным оружием).' },
+      { id: 'onehand', tier: 6, max: 5, ru: 'Специализация на одноручном оружии', en: 'One-Handed Weapon Specialization', text: 'Урон одноручным оружием +2/4/6/8/10%.', note: 'Физический урон оружием +2% за ранг (Classic: с одноручным оружием).' },
       { id: 'shieldslam', tier: 7, max: 1, ru: 'Мощный удар щитом', en: 'Shield Slam', active: 'shieldslam', req: 'concussion', text: 'Удар щитом: урон ранга + значение блока щита, очень много угрозы; с шансом 50% снимает с врага магический эффект.', note: 'Открывает умение «Мощный удар щитом» (Classic 23922): 225–235 урона и значение блока щита, очень много угрозы. Нужен щит.' }
     ],
     /* Шаг 3б: линия спутника под 5 очков на ряд — Оглушающий удар на 30, Мощный удар щитом на 40 (как в Classic). */
@@ -84,7 +84,7 @@
       { id: 'silentresolve', tier: 2, max: 5, ru: 'Безмолвная решимость', en: 'Silent Resolve', text: 'Угроза от заклинаний −4/8/12/16/20%.', note: 'Угроза от заклинаний −4% за ранг (Classic).' },
       { id: 'impfort', tier: 2, max: 2, ru: 'Улучшенное слово силы: Стойкость', en: 'Improved Power Word: Fortitude', text: 'Слово силы: Стойкость даёт на 15/30% больше здоровья.', note: 'Слово силы: Стойкость даёт на 15/30% больше (Classic).' },
       { id: 'imppws', tier: 2, max: 3, ru: 'Улучшенное слово силы: Щит', en: 'Improved Power Word: Shield', text: 'Слово силы: Щит поглощает на 5/10/15% больше урона.', note: 'Щит поглощает на 5/10/15% больше (Classic).' },
-      { id: 'martyrdom', tier: 2, max: 2, ru: 'Мученичество', en: 'Martyrdom', text: 'После получения критического удара с шансом 50/100% 6 с заклинания не сбиваются.', note: 'После полученного критического удара с шансом 50/100% каст 6 с не сбивается (Classic: «Сосредоточенное заклинание»).' },
+      { id: 'martyrdom', tier: 2, max: 2, ru: 'Мученичество', en: 'Martyrdom', text: 'После получения критического удара с шансом 50/100% 6 с заклинания не сбиваются уроном, шанс устоять против прерывания +10/20%.', note: 'После полученного критического удара с шансом 50/100% каст 6 с не сбивается (Classic: «Сосредоточенное заклинание»).' },
       { id: 'innerfocus', tier: 3, max: 1, ru: 'Внутреннее сосредоточение', en: 'Inner Focus', active: 'innerfocus', text: 'Следующее заклинание бесплатно, шанс крита +25%. Времени не тратит.', note: 'Открывает умение «Внутреннее сосредоточение»: следующее заклинание бесплатно и с +25% к шансу крита; времени не тратит (Classic: перезарядка 3 мин).' },
       { id: 'meditation', tier: 3, max: 3, ru: 'Медитация', en: 'Meditation', text: '5/10/15% маны от духа восстанавливается и в первые 5 с после траты маны.', note: 'Classic: 5/10/15% восстановления маны продолжается во время чтения заклинаний (правило пяти секунд — решение 8 STAT-01).' },
       { id: 'impinnerfire', tier: 4, max: 3, ru: 'Улучшенный внутренний огонь', en: 'Improved Inner Fire', text: 'Внутренний огонь даёт на 10/20/30% больше брони.', note: 'Броня от Внутреннего огня +10/20/30% (Classic).' },
@@ -93,7 +93,7 @@
       { id: 'mentalstrength', tier: 5, max: 5, ru: 'Ментальная стойкость', en: 'Mental Strength', text: 'Запас маны +2/4/6/8/10%.', note: 'Максимум маны +2% за ранг (Classic).' },
       { id: 'divinespirit', tier: 5, max: 1, ru: 'Божественный дух', en: 'Divine Spirit', active: 'divinespirit', req: 'meditation', text: 'Дух союзников с маной +17 (с 40 ур. +23, с 50 +33, с 60 +40) до конца боя.', note: 'Открывает «Божественный дух» (Classic 14752…27841: +17/23/33/40 к духу на 30 мин).' },
       { id: 'forceofwill', tier: 6, max: 5, ru: 'Сила воли', en: 'Force of Will', text: 'Урон заклинаний +1/2/3/4/5%, шанс крита атакующих заклинаний +1/2/3/4/5%.', note: 'Урон заклинаний +1% и шанс крита атакующих заклинаний +1% за ранг (Classic).' },
-      { id: 'powerinf', tier: 7, max: 1, ru: 'Придание сил', en: 'Power Infusion', active: 'powerinf', req: 'mentalstrength', text: 'Союзник наносит и лечит на 20% больше 15 с.', note: 'Открывает «Придание сил»: союзник наносит и лечит на 20% больше 15 с (Classic).' }
+      { id: 'powerinf', tier: 7, max: 1, ru: 'Придание сил', en: 'Power Infusion', active: 'powerinf', req: 'mentalstrength', text: 'Урон и лечение заклинаний союзника +20% на 15 с.', note: 'Открывает «Придание сил»: урон и лечение заклинаний союзника +20% на 15 с (Classic 10060).' }
     ],
     line: ['wandspec', 'wandspec', 'wandspec', 'wandspec', 'wandspec', 'imppws', 'imppws', 'imppws', 'impfort', 'impfort',
       'innerfocus', 'meditation', 'meditation', 'meditation', 'silentresolve', 'mentalagility', 'mentalagility', 'mentalagility', 'mentalagility', 'mentalagility', 'divinespirit',
@@ -117,7 +117,7 @@
       { id: 'blessedrec', tier: 3, max: 3, ru: 'Благословенное восстановление', en: 'Blessed Recovery', text: 'После получения критического удара восстанавливает 8/16/25% его урона за 6 с.', note: 'Classic 27811…; 25% — warcraft.wiki.gg «Blessed Recovery (Classic)».' },
       { id: 'inspiration', tier: 3, max: 3, ru: 'Вдохновение', en: 'Inspiration', text: 'Критическое лечение даёт цели +8/16/25% брони на 15 с.', note: 'Критическое Быстрое исцеление, Исцеление или Молитва исцеления увеличивают броню цели на 8/16/25% на 15 с (Classic).' },
       { id: 'holyreach', tier: 4, max: 2, ru: 'Досягаемость Света', en: 'Holy Reach', text: 'Дальность +10/20%: враг дольше бежит к жрецу.', note: 'Classic: дальность заклинаний Света +10/20%. Владелец 2026-12-04: жрец стоит дальше — лишнее время подхода (модель дистанции шага 3б).' },
-      { id: 'impheal', tier: 4, max: 3, ru: 'Улучшенное исцеление', en: 'Improved Healing', text: 'Малое исцеление и Исцеление стоят на 5/10/15% маны меньше.', note: 'Малое исцеление и Исцеление стоят на 5/10/15% маны меньше (Classic).' },
+      { id: 'impheal', tier: 4, max: 3, ru: 'Улучшенное исцеление', en: 'Improved Healing', text: 'Малое исцеление, Исцеление и Великое исцеление стоят на 5/10/15% маны меньше.', note: 'Classic 14912….' },
       { id: 'searinglight', tier: 4, max: 2, ru: 'Опаляющий свет', en: 'Searing Light', req: 'divinefury', text: 'Урон Кары и Священного огня +5/10%.', note: 'Урон Кары и Священного огня +5/10% (Classic).' },
       { id: 'impprayer', tier: 5, max: 2, ru: 'Улучшенная молитва исцеления', en: 'Improved Prayer of Healing', text: 'Молитва исцеления стоит на 10/20% маны меньше.', note: 'Молитва исцеления стоит на 10/20% маны меньше (Classic).' },
       { id: 'spiritredemption', tier: 5, max: 1, ru: 'Дух воздаяния', en: 'Spirit of Redemption', text: 'После смерти жрец 10 с остаётся духом: враги его не трогают, а заклинания лечения бесплатны.', note: 'Classic 20711.' },
@@ -153,7 +153,7 @@
       { id: 'vampembrace', tier: 5, max: 1, ru: 'Объятия вампира', en: 'Vampiric Embrace', active: 'vampembrace', text: 'Отряд лечится на 20% урона Тьмой, который наносит жрец, 60 с.', note: 'Открывает «Объятия вампира» (Classic 15286: 20% урона Тьмой, 1 мин).' },
       { id: 'impve', tier: 5, max: 2, ru: 'Улучшенные объятия вампира', en: 'Improved Vampiric Embrace', req: 'vampembrace', text: 'Объятия вампира лечат на 25/30% урона Тьмой вместо 20%.', note: 'Classic: +5/10% к 20%.' },
       { id: 'darkness', tier: 6, max: 5, ru: 'Тьма', en: 'Darkness', text: 'Урон заклинаний Тьмы +2/4/6/8/10%.', note: 'Урон заклинаний Тьмы +2% за ранг (Classic).' },
-      { id: 'shadowform', tier: 7, max: 1, ru: 'Облик Тьмы', en: 'Shadowform', req: 'vampembrace', text: 'Урон +15%, получаемый физический урон −15%. Заклинания Света недоступны. Действует весь бой.', note: 'Облик Тьмы на весь бой: +15% наносимого урона и −15% получаемого физического урона; заклинания Света недоступны (Classic; облик — состояние, без кнопки).' }
+      { id: 'shadowform', tier: 7, max: 1, ru: 'Облик Тьмы', en: 'Shadowform', req: 'vampembrace', text: 'Урон Тьмой +15%, получаемый физический урон −15%. Заклинания Света недоступны. Действует весь бой.', note: 'Облик Тьмы на весь бой: +15% урона Тьмой и −15% получаемого физического урона; заклинания Света недоступны (Classic; облик — состояние, без кнопки).' }
     ],
     line: ['spirittap', 'spirittap', 'spirittap', 'spirittap', 'spirittap', 'impswp', 'impswp', 'shadowfocus', 'shadowfocus', 'shadowfocus',
       'mindflay', 'shadowfocus', 'shadowfocus', 'impmindblast', 'impmindblast', 'shadowweaving', 'shadowweaving', 'shadowweaving', 'shadowweaving', 'shadowweaving', 'vampembrace',
@@ -180,7 +180,7 @@
       { id: 'unyieldingfaith', tier: 3, max: 2, ru: 'Непоколебимая вера', en: 'Unyielding Faith', text: 'Сопротивление страху и дезориентации +5/10%.', note: 'Classic 9453/25836. Дезориентации у врагов игры нет.' },
       { id: 'illumination', tier: 4, max: 5, ru: 'Просветление', en: 'Illumination', text: 'Критическое лечение Светом небес, Вспышкой Света или Шоком Света с шансом 20/40/60/80/100% возвращает его ману.', note: 'Classic: после критического лечения шанс 20% за ранг вернуть базовую цену заклинания.' },
       { id: 'impwisdom', tier: 4, max: 2, ru: 'Улучшенное благословение мудрости', en: 'Improved Blessing of Wisdom', text: 'Благословение мудрости сильнее на 10/20%.', note: 'Эффект Благословения мудрости +10% за ранг (Classic).' },
-      { id: 'divinefavor', tier: 5, max: 1, ru: 'Божественное одобрение', en: 'Divine Favor', active: 'divinefavor', req: 'illumination', text: 'Следующее лечение гарантированно критует.', note: 'Открывает «Божественное одобрение»: следующая Вспышка Света, Свет небес или Шок Света критует (Classic); времени не тратит.' },
+      { id: 'divinefavor', tier: 5, max: 1, ru: 'Божественное одобрение', en: 'Divine Favor', active: 'divinefavor', req: 'illumination', text: 'Следующий Свет небес, Вспышка Света или Шок Света — критический.', note: 'Открывает «Божественное одобрение»: следующая Вспышка Света, Свет небес или Шок Света критует (Classic); времени не тратит.' },
       { id: 'lastingjudgement', tier: 5, max: 3, ru: 'Долгое правосудие', en: 'Lasting Judgement', text: 'Правосудие Света и мудрости действует на 10/20/30 с дольше.', note: 'Classic: +10 с за ранг к Правосудию Света и мудрости (из 10 с).' },
       { id: 'holypower', tier: 6, max: 5, ru: 'Сила Света', en: 'Holy Power', text: 'Шанс крита заклинаний Света +1/2/3/4/5%.', note: 'Шанс критического эффекта заклинаний Света +1% за ранг (Classic).' },
       { id: 'hshock', tier: 7, max: 1, ru: 'Шок Света', en: 'Holy Shock', active: 'hshock', req: 'divinefavor', text: 'Мгновенно лечит союзника или бьёт врага Светом; перезарядка 30 с.', note: 'Classic 20473…: числа ранга.' }
@@ -207,10 +207,10 @@
       { id: 'shieldspec', tier: 3, max: 3, ru: 'Специализация на щитах', en: 'Shield Specialization', req: 'redoubt', text: 'Блок щитом поглощает на 10/20/30% больше урона.', note: 'Поглощение щита +10% за ранг (Classic).' },
       { id: 'anticipation', tier: 3, max: 5, ru: 'Предчувствие', en: 'Anticipation', text: 'Защита +2/4/6/8/10.', note: 'Каждая единица — 0,04% к уклонению, парированию, блоку и промаху врага и столько же от шанса его крита.' },
       { id: 'imphoj', tier: 4, max: 3, ru: 'Улучшенный молот правосудия', en: 'Improved Hammer of Justice', text: 'Перезарядка Молота правосудия −5/10/15 с.', note: 'Classic: −5/10/15 с из 60 с, на часах боя.' },
-      { id: 'impconc', tier: 4, max: 3, ru: 'Улучшенная аура сосредоточенности', en: 'Improved Concentration Aura', text: 'Аура сосредоточенности бережёт касты ещё на 5/10/15%, а союзники под ней противятся немоте на 5/10/15%.', note: 'Classic 20254….' },
+      { id: 'impconc', tier: 4, max: 3, ru: 'Улучшенная аура сосредоточенности', en: 'Improved Concentration Aura', text: 'Аура сосредоточенности бережёт касты ещё на 5/10/15%, а союзники под ней противятся немоте и прерыванию на 5/10/15%.', note: 'Classic 20254….' },
       { id: 'bsanct', tier: 5, max: 1, ru: 'Благословение неприкосновенности', en: 'Blessing of Sanctuary', active: 'bsanct', text: 'Каждый удар по союзнику слабее на 10 (с 40 ур. 14, с 50 — 19, с 60 — 24); блок щитом бьёт врага Светом.', note: 'Открывает «Благословение неприкосновенности» (Classic 20911…20914).' },
       { id: 'reckoning', tier: 5, max: 5, ru: 'Расплата', en: 'Reckoning', text: 'После полученного критического удара с шансом 20/40/60/80/100% лишняя автоатака.', note: 'Classic: шанс 20% за ранг на лишнюю атаку после крита по паладину.' },
-      { id: 'onehand', tier: 6, max: 5, ru: 'Специализация на одноручном оружии', en: 'One-Handed Weapon Specialization', text: 'Урон оружием +2/4/6/8/10%.', note: 'Урон одноручным оружием +2% за ранг (Classic).' },
+      { id: 'onehand', tier: 6, max: 5, ru: 'Специализация на одноручном оружии', en: 'One-Handed Weapon Specialization', text: 'Урон одноручным оружием +2/4/6/8/10%.', note: 'Урон одноручным оружием +2% за ранг (Classic).' },
       { id: 'holyshield', tier: 7, max: 1, ru: 'Святой щит', en: 'Holy Shield', active: 'holyshield', req: 'bsanct', text: 'Шанс блока +30% на 10 с (до 4 блоков); каждый блок наносит врагу 65 урона Светом (с 50 ур. 95, с 60 — 130).', note: 'Открывает «Святой щит» (Classic: +30% к блоку на 10 с, 4 заряда, урон Светом при блоке).' }
     ],
     /* Линия спутника: Благословение королей на 20, неприкосновенности на 30, Святой щит на 40. */
@@ -221,7 +221,7 @@
       'anticipation', 'anticipation', 'anticipation', 'anticipation', 'anticipation', 'impconc', 'impconc', 'impconc'],
     apply: function (h, T) {
       if (T.toughness) h.armorValue = (h.armorValue || 0) + toughnessArmor(h, T);
-      if (T.precision) h.hitBonus = 0.01 * T.precision;
+      if (T.precision) h.meleeHit = 0.01 * T.precision; /* 20189: только оружие ближнего боя */
       if (T.shieldspec) h.blockMul = 1 + 0.10 * T.shieldspec;
       if (T.anticipation) talentDefense(h, 2 * T.anticipation);
     } });
@@ -232,13 +232,13 @@
       { id: 'impjudgement', tier: 2, max: 2, ru: 'Улучшенное правосудие', en: 'Improved Judgement', text: 'Перезарядка Правосудия −1/2 с.', note: 'Classic: −1/2 с из 10 с, на часах боя.' },
       { id: 'impsotc', tier: 2, max: 3, ru: 'Улучшенная печать воина Света', en: 'Improved Seal of the Crusader', text: 'Печать воина Света и её Правосудие сильнее на 5/10/15%.', note: 'Эффект Печати и Правосудия воина Света +5% за ранг (Classic).' },
       { id: 'deflection', tier: 2, max: 5, ru: 'Отражение', en: 'Deflection', text: 'Шанс парировать +1/2/3/4/5%.', note: 'Шанс парирования +1% за ранг (Classic).' },
-      { id: 'vindication', tier: 3, max: 3, ru: 'Возмездие', en: 'Vindication', text: 'Удар оружием с шансом 20% ослабляет урон врага на 3/6/9% на 10 с.', classic: 'сила и ловкость врага ниже на 5/10/15%', note: 'Classic: удары с шансом снижают силу и ловкость цели на 5/10/15% на 10 с (адаптация: урон).' },
+      { id: 'vindication', tier: 3, max: 3, ru: 'Возмездие', en: 'Vindication', text: 'Удары оружием в среднем 3 раза в минуту ослабляют урон врага на 3/6/9% на 10 с.', classic: 'сила и ловкость врага ниже на 5/10/15%', note: 'Classic: удары с шансом снижают силу и ловкость цели на 5/10/15% на 10 с (адаптация: урон).' },
       { id: 'conviction', tier: 3, max: 5, ru: 'Убеждённость', en: 'Conviction', text: 'Шанс критического удара +1/2/3/4/5%.', note: 'Шанс крита в ближнем бою +1% за ранг (Classic).' },
       { id: 'sealcommand', tier: 3, max: 1, ru: 'Печать повиновения', en: 'Seal of Command', active: 'seal', text: 'Печать: удары в среднем 7 раз в минуту добавляют 70% урона оружия Светом. Правосудие бьёт Светом, по оглушённому вдвое сильнее.', note: 'Classic 20375….' },
       { id: 'pursuit', tier: 3, max: 2, ru: 'Стремление к справедливости', en: 'Pursuit of Justice', text: 'Скорость передвижения по карте +4/8%.', note: 'Classic 26022/26023; с другим ускорением не складывается.' },
       { id: 'eyeforaneye', tier: 4, max: 2, ru: 'Око за око', en: 'Eye for an Eye', text: 'Критическое заклинание по паладину возвращает заклинателю 15/30% урона.', note: 'Classic: 15/30% урона от крита заклинанием, не больше половины здоровья паладина.' },
       { id: 'impretaura', tier: 4, max: 2, ru: 'Улучшенная аура воздаяния', en: 'Improved Retribution Aura', text: 'Аура воздаяния бьёт на 25/50% сильнее.', note: 'Урон Ауры воздаяния +25% за ранг (Classic).' },
-      { id: 'twohand', tier: 5, max: 3, ru: 'Специализация на двуручном оружии', en: 'Two-Handed Weapon Specialization', text: 'Урон оружием +2/4/6%.', note: 'Урон двуручным оружием +2% за ранг (Classic).' },
+      { id: 'twohand', tier: 5, max: 3, ru: 'Специализация на двуручном оружии', en: 'Two-Handed Weapon Specialization', text: 'Урон двуручным оружием +2/4/6%.', note: 'Урон двуручным оружием +2% за ранг (Classic).' },
       { id: 'sanctaura', tier: 5, max: 1, ru: 'Аура святости', en: 'Sanctity Aura', text: 'Аура Воздаяния становится Аурой святости: урон Светом всего отряда +10%.', note: 'Classic: аура +10% урона Светом группы; в автобое — аура спека Воздаяние вместо Ауры воздаяния.' },
       { id: 'vengeance', tier: 6, max: 5, ru: 'Отмщение', en: 'Vengeance', req: 'conviction', text: 'После критического удара физический урон и урон Светом +3/6/9/12/15% на 8 с.', note: 'Classic: +3% за ранг на 8 с после крита.' },
       { id: 'repentance', tier: 7, max: 1, ru: 'Покаяние', en: 'Repentance', active: 'repentance', text: 'Гуманоид (не босс) 6 с не действует; урон будит его.', note: 'Открывает «Покаяние» (Classic: только гуманоиды, до 6 с, урон снимает эффект).' }
@@ -743,7 +743,7 @@
   function talentCritTaken(st, h, dealt) {
     const T = h.wt;
     if (T.blessedrec && dealt > 0) addEffect(h, { kind: 'hot', amt: Math.max(1, Math.round(dealt * [0.08, 0.16, 0.25][T.blessedrec - 1])), sec: 6, dur: 6, src: h.id, name: 'Благословенное восстановление', icon: '✨' });
-    if (T.martyrdom && st.rnd() < 0.5 * T.martyrdom) addEffect(h, { kind: 'focused', sec: 6, src: h.id, name: 'Сосредоточенное заклинание', icon: '🧘' });
+    if (T.martyrdom && st.rnd() < 0.5 * T.martyrdom) addEffect(h, { kind: 'focused', sec: 6, ward: 0.10 * T.martyrdom, src: h.id, name: 'Сосредоточенное заклинание', icon: '🧘' });
     if (T.enrage) addEffect(h, { kind: 'wtenrage', amt: 0.05 * T.enrage, sec: 12, swings: 12, src: h.id, name: 'Исступление', icon: '😤' });
     if (T.bloodcraze) addEffect(h, { kind: 'hot', amt: Math.max(1, Math.round(h.maxHp * 0.01 * T.bloodcraze)), sec: 6, dur: 6, src: h.id, name: 'Кровавое бешенство', icon: '🩸' });
   }

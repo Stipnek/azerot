@@ -502,6 +502,8 @@
            ИИ классов откат соблюдают, полоса умений его показывает. */
           if (hostile && t.side === 'enemy') { if (!enemyCaster(t)) return; addEffect(t, { kind: 'silence', sec: x.secs, src: holder, name: name, icon: '🤐' }); emit(st, { t: 'debuff', tgt: t.id }); return; } /* цель подконтрольного: немота, как от прерываний героев */
           const c = hostile && (t.chan || t.casting), sch = c && SKILL_SCHOOL[c.skill]; if (!c || (!sch && !t.chan)) return;
+          const foc = t.effects.find(function (f) { return f.kind === 'focused'; }), ward = (foc && foc.ward || 0) + paladinSilenceWard(st, t); /* Мученичество (14743, 27828) и Улучшенная аура сосредоточенности: устоять против прерывания */
+          if (ward && st.rnd() < ward) { emit(st, { t: 'immune', tgt: t.id, name: name }); log(st, t.name + ' сопротивляется: «' + name + '»', 'good'); return; }
           log(st, e.name + ': «' + name + '» прерывает «' + SKILLS[c.skill].name + '» (' + t.name + ')' + (sch ? ', школа заперта на ' + foeSecs(x.secs) + ' с' : ''), 'bad'); if (t.chan) chanStop(st, t, true); else castCut(st, t);
           if (sch && t.cd) Object.keys(SKILL_SCHOOL).forEach(function (k) { if (SKILL_SCHOOL[k] === sch) t.cd[k] = Math.max(t.cd[k] || 0, x.secs / TURN_SEC); });
           return;

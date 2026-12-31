@@ -1,12 +1,12 @@
 'use strict';
 // REPORT, not a gate: the racials of every race and class it may play, one seed list for all, so two versions of the engine compare fight by fight.
-// Run: node scripts/sim_races.cjs [N=20] [--levels 10,20,30,40] [--root <another checkout: the engine to measure>] [--json out.json]
+// Run: node scripts/sim_races.cjs [N=20] [--levels 10,20,30,40] [--classes priest,paladin] [--root <another checkout: the engine to measure>] [--json out.json]
 // Everybody wears the greens of the level (scripts/lib_sim_party.cjs). solo - the hero against the solo quest fights of the level; party - the same race for
 //   all five where the class allows it (the companions' racials count too), against the group quests of the level.
 // Columns: win %, seconds, damage a second of the hero (with the pet), health left of the hero and of the party at the end (a dead one: 0).
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads'), path = require('node:path');
 const args = isMainThread ? process.argv.slice(2) : workerData, opt = (k, d) => args.includes(k) ? args[args.indexOf(k) + 1] : d;
-const N = +(/^\d+$/.test(args[0]) ? args[0] : 20), ROOT = path.resolve(opt('--root', path.join(__dirname, '..'))), LEVELS = opt('--levels', '10,20,30,40').split(',').map(Number);
+const N = +(/^\d+$/.test(args[0]) ? args[0] : 20), ROOT = path.resolve(opt('--root', path.join(__dirname, '..'))), LEVELS = opt('--levels', '10,20,30,40').split(',').map(Number), ONLY = opt('--classes');
 const B = require(path.join(ROOT, 'scripts/lib_engine_load.cjs'))(path.join(ROOT, 'src/scripts/script-05.txt')), SIM = require(path.join(ROOT, 'scripts/lib_sim_party.cjs'))(B), G = require('./fixtures/quest-graph.json');
 const CLASSES = { human: ['warrior', 'paladin', 'rogue', 'priest', 'mage', 'warlock'], dwarf: ['warrior', 'paladin', 'hunter', 'rogue', 'priest'], gnome: ['warrior', 'rogue', 'mage', 'warlock'], nelf: ['warrior', 'hunter', 'rogue', 'priest', 'druid'] };
 const pick = (list, n) => list.length <= n ? list : Array.from({ length: n }, (_, i) => list[Math.floor(i * list.length / n)]);
@@ -38,7 +38,7 @@ function job({ race, cls, spec, L, kind }) {
 if (!isMainThread) parentPort.on('message', j => parentPort.postMessage(Object.assign(job(j), { i: j.i })));
 else (async () => {
   const jobs = [], rows = [];
-  for (const race in CLASSES) for (const cls of CLASSES[race]) for (const spec of Object.keys(B.CLASSES[cls].specs)) for (const L of LEVELS) for (const kind of ['solo', 'party']) jobs.push({ race, cls, spec, L, kind, i: jobs.length });
+  for (const race in CLASSES) for (const cls of CLASSES[race]) if (!ONLY || ONLY.split(',').includes(cls)) for (const spec of Object.keys(B.CLASSES[cls].specs)) for (const L of LEVELS) for (const kind of ['solo', 'party']) jobs.push({ race, cls, spec, L, kind, i: jobs.length });
   await Promise.all(Array.from({ length: require('node:os').availableParallelism() }, () => new Promise((done, fail) => {
     const w = new Worker(__filename, { workerData: args }), next = () => { const j = jobs.shift(); if (j) w.postMessage(j); else w.terminate().then(done); };
     w.on('error', fail); w.on('message', r => { rows[r.i] = r; next(); }); next();
