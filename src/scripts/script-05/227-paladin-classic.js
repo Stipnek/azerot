@@ -35,7 +35,7 @@
     /* Печать — 30 с = 5 ходов; срабатываний в минуту (spell_proc_event MaNGOS): Повиновение 7, Свет и Мудрость 20 (не чаще раза в 3 с), Справедливость 5.
        Урон Праведности за удар (подсказка ранга «от X до Y»): X — одноручное 1,5 с, Y — двуручное 4 с, между ними — по скорости. Правосудие — 10 с,
        удары паладина его продлевают. */
-    jor: 1.0, socPpm: 7, solPpm: 20, sojPpm: 5, sorFast: 1.5, sorSlow: 4, judgeSecs: 10,
+    jor: 1.0, socPpm: 7, vindPpm: 3, /* 9452: spell_proc_event VMaNGOS, ppmRate 3 */ solPpm: 20, sojPpm: 5, sorFast: 1.5, sorSlow: 4, judgeSecs: 10,
     holylight: 1.6, flash: 0.85, exorcism: 2.2, hammer: 2.0, holywrath: 1.2, hshockHeal: 1.3, hshockDmg: 1.4, 
     forbear: 10, bopTurns: 2, offHealGap: 2 * ROUND_TURNS,
     undead: ['undead', 'demon'], cast: ['holylight', 'flash', 'hammer', 'holywrath', 'turnundead'] };
@@ -324,9 +324,9 @@
       const T = src.wt || {};
       if (crit && T.vengeance) addEffect(src, { kind: 'pveng', amt: 0.03 * T.vengeance, sec: PALADIN_CLASSIC.secs.vengeance, src: src.id, name: 'Отмщение', icon: '😠' });
       if ((opt.auto || opt.weapon) && type !== 'magic' && !opt.seal && tgt.hp > 0) {
-        if (T.vindication && st.rnd() < 0.2) addEffect(tgt, { kind: 'vind', amt: 0.03 * T.vindication, sec: PALADIN_CLASSIC.secs.vindication, src: src.id, name: 'Возмездие', icon: '⚖️' });
-        const sl = sealOf(src); tgt.effects.forEach(function (f) { if ((f.kind === 'jotc' || f.kind === 'jol' || f.kind === 'jow') && f.src === src.id) f.sec = Math.max(f.sec, f.full); }); /* Classic: удары паладина продлевают его Правосудие */
         const ppm = function (n) { return n * (opt.secs === undefined ? TURN_SEC : opt.secs) / 60; }; /* срабатываний за секунды удара */
+        if (T.vindication && st.rnd() < ppm(PALADIN_CLASSIC.vindPpm)) addEffect(tgt, { kind: 'vind', amt: 0.03 * T.vindication, sec: PALADIN_CLASSIC.secs.vindication, src: src.id, name: 'Возмездие', icon: '⚖️' });
+        const sl = sealOf(src); tgt.effects.forEach(function (f) { if ((f.kind === 'jotc' || f.kind === 'jol' || f.kind === 'jow') && f.src === src.id) f.sec = Math.max(f.sec, f.full); }); /* Classic: удары паладина продлевают его Правосудие */
         if (sl) {
           if (sl.seal === 'crusader') damage(st, src, tgt, 1 + 0.03 * (T.impsor || 0), { flat: paladinSorDmg(src, opt), sealHits: 0.1 * paladinSwings(src, opt), type: 'magic', school: 'holy', seal: true, noCrit: true, fx: SKILLS.crusader.name });
           else if (sl.seal === 'seal' && st.rnd() < ppm(PALADIN_CLASSIC.socPpm)) damage(st, src, tgt, classicRankOf(src, 'seal').pct / 100 * (1 + 0.02 * (holdsTwoHand(src) && T.twohand || 0)), { flat: classicHit(st, src, { real: true }, tgt), type: 'magic', school: 'holy', seal: true, fx: SKILLS.seal.name });

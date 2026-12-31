@@ -94,6 +94,25 @@ ok('Improved Concentration Aura: allies under it resist Silence, 5% a rank', () 
   assert.ok(h.effects.some(f => f.kind === 'aura' && f.aura === 'concaura'), 'the aura is on'); const held = r => { p.wt = { impconc: r }; let n = 0; for (let i = 0; i < 1000; i++) { st.events = []; B.enemySkills.apply(st, st.enemies[0], S, h, id); if (st.events.some(x => x.t === 'immune' && x.tgt === h.id)) n++; } return n; };
   assert.equal(held(0), 0); const n = held(3); assert.ok(n > 110 && n < 190, n + ' of 1000');
 });
+ok('Vindication: 3 times a minute of blows (9452, ppmRate 3 of VMaNGOS), not a share of the blows', () => {
+  const st = fight('paladin', 'ret', {}), h = st.heroes[0], e = st.enemies[0]; e.hp = e.maxHp = 1e9; h.wt = { vindication: 3 }; let n = 0; const secs = 2, N = 6000; st.test = true; st.series = [];
+  for (let i = 0; i < N; i++) { e.effects = []; hit(st, h, e, 1, { auto: true, secs, noDodge: true }); if (fx(e, 'vind')) { n++; near(fx(e, 'vind').amt, 0.09); } }
+  const landed = n / (N * secs / 60); assert.ok(landed > 2.2 && landed < 3.2, landed + ' a minute');
+});
+ok('Shadowform: Shadow damage only; Power Infusion: spells, not weapons; Precision of the paladin: weapons, not spells', () => {
+  const mean = (cls, spec, set, opt) => { const st = fight(cls, spec, {}), h = st.heroes[0], e = st.enemies[0]; e.hp = e.maxHp = 1e9; h.crit = h.spellCrit = 0; h.effects = []; h.wt = {}; h.shadowform = false; set(h); st.test = !(opt.auto || opt.school === 'holy'); st.series = []; let a = 0; for (let i = 0; i < 4000; i++) { e.effects = []; a += hit(st, h, e, 1, Object.assign({ flat: 1000, noCrit: true }, opt)); } return a / 4000; };
+  const no = () => {}, sf = h => { h.shadowform = true; }, pi = h => { h.effects = [{ kind: 'pi', sec: 1e9, src: h.id, name: 'x' }]; }, pr = h => { h.meleeHit = 0.03; };
+  const magic = school => ({ type: 'magic', school }), up = (cls, spec, set, opt) => mean(cls, spec, set, opt) / mean(cls, spec, no, opt);
+  near(up('priest', 'shadow', sf, magic('shadow')), 1.15, .001); near(up('priest', 'shadow', sf, magic('fire')), 1, .001);
+  near(up('mage', 'fire', pi, magic('fire')), 1.2, .001); near(up('warrior', 'arms', pi, { type: 'phys' }), 1, .001);
+  near(up('paladin', 'prot', pr, magic('holy')), 1, .001, 'Precision, a spell'); assert.ok(up('paladin', 'prot', pr, { type: 'phys', auto: true, secs: 2 }) > 1.015);
+});
+ok('An interrupt: Martyrdom 10% a rank to stand, Improved Concentration Aura 5% a rank', () => {
+  const st = B.createBattle({ encounter: '__tq', level: 60, main: 'priest', seed: 7, party: [{ cls: 'priest', spec: 'holy', level: 60, main: true }, { cls: 'paladin', spec: 'holy', level: 60 }] }), h = st.heroes[0], p = st.heroes[1]; h.shrug = null; h.spellMiss = -1;
+  const id = Object.keys(B.enemySkills.DATA.spells).find(k => B.enemySkills.DATA.spells[k].effects.some(x => x.type === 'interrupt')), D = B.enemySkills.DATA.spells[id], S = Object.assign({}, D, { effects: D.effects.filter(x => x.type === 'interrupt') });
+  const held = (ward, aura) => { p.wt = { impconc: aura }; let n = 0; for (let i = 0; i < 1000; i++) { h.effects = h.effects.filter(f => f.kind !== 'focused'); if (ward) h.effects.push({ kind: 'focused', ward, sec: 6, src: h.id, name: 'x' }); h.cd = {}; h.chan = null; h.casting = { skill: 'pheal', left: 9, sec: 9 }; st.events = []; B.enemySkills.apply(st, st.enemies[0], S, h, id); if (st.events.some(x => x.t === 'immune' && x.tgt === h.id)) n++; } return n; };
+  assert.equal(held(0, 0), 0); let n = held(.2, 0); assert.ok(n > 150 && n < 250, 'Martyrdom ' + n); n = held(0, 3); assert.ok(n > 110 && n < 190, 'aura ' + n);
+});
 ok('Stealth at the start: an equal enemy notices 15% of rogues, cats and elves in Shadowmeld; the talent takes it to nobody; the noticed one is struck at once', () => {
   const N = 600, seen = (cls, spec, tal, more, pal) => { let n = 0, hurt = 0; for (let s = 1; s <= N; s++) {
     const party = [Object.assign({ cls, spec, level: 60, main: true, talents: tal }, more)]; if (pal) party.push({ cls: 'warrior', spec: 'prot', level: 60 });

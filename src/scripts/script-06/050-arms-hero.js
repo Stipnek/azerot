@@ -38,7 +38,7 @@
     const effects = {
       ihs: 'Удар героя стоит на ' + C.ihs.join('/') + ' ярости меньше.',
       impcharge: 'Рывок даёт на 3/6 ярости больше.',
-      mortal: 'Удар на 180% урона; лечение цели −50% на 10 с.',
+      mortal: 'Урон оружием + число ранга; лечение цели −50% на 10 с.',
       deflection: 'Шанс парировать +' + [1, 2, 3, 4, 5].map(r => Math.round(C.deflectionPerRank * 100 * r)).join('/') + '%.',
       imprend: 'Урон Кровопускания +' + C.impRend.map(x => Math.round(x * 100)).join('/') + '%.',
       impthunder: 'Удар грома стоит на ' + C.impThunder.join('/') + ' ярости меньше.',

@@ -1,0 +1,1264 @@
+{
+ "source": "Talent and TalentTab tables of the WoW Classic Era client, build 1.15.9.71313 (wago.tools db2 CSV); texts: Wowhead Classic tooltips (nether.wowhead.com/classic/tooltip/spell/<id>, locale 0), Season of Discovery notes \"[ S03 … : SoD text / Classic text]\" reduced to the Classic text",
+ "fetched": "2026-12-31",
+ "trees": {
+  "holy": 382,
+  "prot": 383,
+  "ret": 381
+ },
+ "talents": [
+  {
+   "id": 1450,
+   "tree": "holy",
+   "tier": 1,
+   "column": 2,
+   "name": "Divine Strength",
+   "ru": "Божественная сила",
+   "icon": "ability_golemthunderclap",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20262,
+     "text": "Divine Strength Talent Requires Paladin Increases your Strength by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 20263,
+     "text": "Divine Strength Talent Requires Paladin Increases your Strength by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 20264,
+     "text": "Divine Strength Talent Requires Paladin Increases your Strength by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 20265,
+     "text": "Divine Strength Talent Requires Paladin Increases your Strength by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 20266,
+     "text": "Divine Strength Talent Requires Paladin Increases your Strength by 10%."
+    }
+   ]
+  },
+  {
+   "id": 1449,
+   "tree": "holy",
+   "tier": 1,
+   "column": 3,
+   "name": "Divine Intellect",
+   "ru": "Божественный интеллект",
+   "icon": "spell_nature_sleep",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20257,
+     "text": "Divine Intellect Talent Requires Paladin Increases your total Intellect by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 20258,
+     "text": "Divine Intellect Talent Requires Paladin Increases your total Intellect by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 20259,
+     "text": "Divine Intellect Talent Requires Paladin Increases your total Intellect by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 20260,
+     "text": "Divine Intellect Talent Requires Paladin Increases your total Intellect by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 20261,
+     "text": "Divine Intellect Talent Requires Paladin Increases your total Intellect by 10%."
+    }
+   ]
+  },
+  {
+   "id": 1432,
+   "tree": "holy",
+   "tier": 2,
+   "column": 2,
+   "name": "Spiritual Focus",
+   "ru": "Духовное концентрация",
+   "icon": "spell_arcane_blink",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20205,
+     "text": "Spiritual Focus Talent Requires Paladin Gives your Flash of Light and Holy Light spells a 14% chance to not lose casting time when you take damage."
+    },
+    {
+     "rank": 2,
+     "spell": 20206,
+     "text": "Spiritual Focus Talent Requires Paladin Gives your Flash of Light and Holy Light spells a 28% chance to not lose casting time when you take damage."
+    },
+    {
+     "rank": 3,
+     "spell": 20207,
+     "text": "Spiritual Focus Talent Requires Paladin Gives your Flash of Light and Holy Light spells a 42% chance to not lose casting time when you take damage."
+    },
+    {
+     "rank": 4,
+     "spell": 20209,
+     "text": "Spiritual Focus Talent Requires Paladin Gives your Flash of Light and Holy Light spells a 56% chance to not lose casting time when you take damage."
+    },
+    {
+     "rank": 5,
+     "spell": 20208,
+     "text": "Spiritual Focus Talent Requires Paladin Gives your Flash of Light and Holy Light spells a 70% chance to not lose casting time when you take damage."
+    }
+   ]
+  },
+  {
+   "id": 1463,
+   "tree": "holy",
+   "tier": 2,
+   "column": 3,
+   "name": "Improved Seal of Righteousness",
+   "ru": "Улучшенная печать праведности",
+   "icon": "ability_thunderbolt",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20224,
+     "text": "Improved Seal of Righteousness Talent Requires Paladin Increases the damage done by your Seal of Righteousness and Judgement of Righteousness by 3%."
+    },
+    {
+     "rank": 2,
+     "spell": 20225,
+     "text": "Improved Seal of Righteousness Talent Requires Paladin Increases the damage done by your Seal of Righteousness and Judgement of Righteousness by 6%."
+    },
+    {
+     "rank": 3,
+     "spell": 20330,
+     "text": "Improved Seal of Righteousness Talent Requires Paladin Increases the damage done by your Seal of Righteousness and Judgement of Righteousness by 9%."
+    },
+    {
+     "rank": 4,
+     "spell": 20331,
+     "text": "Improved Seal of Righteousness Talent Requires Paladin Increases the damage done by your Seal of Righteousness and Judgement of Righteousness by 12%."
+    },
+    {
+     "rank": 5,
+     "spell": 20332,
+     "text": "Improved Seal of Righteousness Talent Requires Paladin Increases the damage done by your Seal of Righteousness and Judgement of Righteousness by 15%."
+    }
+   ]
+  },
+  {
+   "id": 1444,
+   "tree": "holy",
+   "tier": 3,
+   "column": 1,
+   "name": "Healing Light",
+   "ru": "Исцеляющий Свет",
+   "icon": "spell_holy_holybolt",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20237,
+     "text": "Healing Light Talent Requires Paladin Increases the amount healed by your Holy Light and Flash of Light spells by 4%."
+    },
+    {
+     "rank": 2,
+     "spell": 20238,
+     "text": "Healing Light Talent Requires Paladin Increases the amount healed by your Holy Light and Flash of Light spells by 8%."
+    },
+    {
+     "rank": 3,
+     "spell": 20239,
+     "text": "Healing Light Talent Requires Paladin Increases the amount healed by your Holy Light and Flash of Light spells by 12%."
+    }
+   ]
+  },
+  {
+   "id": 1435,
+   "tree": "holy",
+   "tier": 3,
+   "column": 2,
+   "name": "Consecration",
+   "ru": "Освящение",
+   "icon": "spell_holy_innerfire",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 26573,
+     "text": "Consecration Talent 135 Mana Instant <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Paladin Consecrates the land beneath Paladin, doing 64 Holy damage over 8 sec to enemies who enter the area."
+    }
+   ]
+  },
+  {
+   "id": 1443,
+   "tree": "holy",
+   "tier": 3,
+   "column": 3,
+   "name": "Improved Lay on Hands",
+   "ru": "Улучшенное наложение рук",
+   "icon": "spell_holy_layonhands",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20234,
+     "text": "Improved Lay on Hands Talent Requires Paladin Gives the target of your Lay on Hands spell a 15% bonus to their armor value from items for 2 min. In addition, the cooldown for your Lay on Hands spell is reduced by 10 min."
+    },
+    {
+     "rank": 2,
+     "spell": 20235,
+     "text": "Improved Lay on Hands Talent Requires Paladin Gives the target of your Lay on Hands spell a 30% bonus to their armor value from items for 2 min. In addition, the cooldown for your Lay on Hands spell is reduced by 20 min."
+    }
+   ]
+  },
+  {
+   "id": 1628,
+   "tree": "holy",
+   "tier": 3,
+   "column": 4,
+   "name": "Unyielding Faith",
+   "ru": "Непоколебимая вера",
+   "icon": "spell_holy_unyieldingfaith",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 9453,
+     "text": "Unyielding Faith Talent Requires Paladin Increases your chance to resist Fear and Disorient effects by an additional 5%."
+    },
+    {
+     "rank": 2,
+     "spell": 25836,
+     "text": "Unyielding Faith Talent Requires Paladin Increases your chance to resist Fear and Disorient effects by an additional 10%."
+    }
+   ]
+  },
+  {
+   "id": 1461,
+   "tree": "holy",
+   "tier": 4,
+   "column": 2,
+   "name": "Illumination",
+   "ru": "Свечение",
+   "icon": "spell_holy_greaterheal",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20210,
+     "text": "Illumination Talent Requires Paladin After getting a critical effect from your Flash of Light, Holy Light, or Holy Shock heal spell, gives you a 20% chance to gain Mana equal to the base cost of the spell. (Proc chance: 20%)"
+    },
+    {
+     "rank": 2,
+     "spell": 20212,
+     "text": "Illumination Talent Requires Paladin After getting a critical effect from your Flash of Light, Holy Light, or Holy Shock heal spell, gives you a 40% chance to gain Mana equal to the base cost of the spell. (Proc chance: 40%)"
+    },
+    {
+     "rank": 3,
+     "spell": 20213,
+     "text": "Illumination Talent Requires Paladin After getting a critical effect from your Flash of Light, Holy Light, or Holy Shock heal spell, gives you a 60% chance to gain Mana equal to the base cost of the spell. (Proc chance: 60%)"
+    },
+    {
+     "rank": 4,
+     "spell": 20214,
+     "text": "Illumination Talent Requires Paladin After getting a critical effect from your Flash of Light, Holy Light, or Holy Shock heal spell, gives you a 80% chance to gain Mana equal to the base cost of the spell. (Proc chance: 80%)"
+    },
+    {
+     "rank": 5,
+     "spell": 20215,
+     "text": "Illumination Talent Requires Paladin After getting a critical effect from your Flash of Light, Holy Light, or Holy Shock heal spell, gives you a 100% chance to gain Mana equal to the base cost of the spell."
+    }
+   ]
+  },
+  {
+   "id": 1446,
+   "tree": "holy",
+   "tier": 4,
+   "column": 3,
+   "name": "Improved Blessing of Wisdom",
+   "ru": "Улучшенное благословение мудрости",
+   "icon": "spell_holy_sealofwisdom",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20244,
+     "text": "Improved Blessing of Wisdom Talent Requires Paladin Increases the effect of your Blessing of Wisdom spell by 10%."
+    },
+    {
+     "rank": 2,
+     "spell": 20245,
+     "text": "Improved Blessing of Wisdom Talent Requires Paladin Increases the effect of your Blessing of Wisdom spell by 20%."
+    }
+   ]
+  },
+  {
+   "id": 1433,
+   "tree": "holy",
+   "tier": 5,
+   "column": 2,
+   "name": "Divine Favor",
+   "ru": "Божественное одобрение",
+   "icon": "spell_holy_heal",
+   "prereq": [
+    {
+     "talent": 1461,
+     "rank": 5
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20216,
+     "text": "Divine Favor Talent 4% of base mana Instant <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Paladin When activated, gives your next Flash of Light, Holy Light, or Holy Shock spell a 100% critical effect chance."
+    }
+   ]
+  },
+  {
+   "id": 1465,
+   "tree": "holy",
+   "tier": 5,
+   "column": 3,
+   "name": "Lasting Judgement",
+   "ru": "Долгое правосудие",
+   "icon": "spell_holy_healingaura",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20359,
+     "text": "Lasting Judgement Talent Requires Paladin Increases the duration of your Judgement of Light and Judgement of Wisdom by 10 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 20360,
+     "text": "Lasting Judgement Talent Requires Paladin Increases the duration of your Judgement of Light and Judgement of Wisdom by 20 sec."
+    },
+    {
+     "rank": 3,
+     "spell": 20361,
+     "text": "Lasting Judgement Talent Requires Paladin Increases the duration of your Judgement of Light and Judgement of Wisdom by 30 sec."
+    }
+   ]
+  },
+  {
+   "id": 1627,
+   "tree": "holy",
+   "tier": 6,
+   "column": 3,
+   "name": "Holy Power",
+   "ru": "Священная сила",
+   "icon": "spell_holy_power",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 5923,
+     "text": "Holy Power Talent Requires Paladin Increases the critical effect chance of your Holy spells by 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 5924,
+     "text": "Holy Power Talent Requires Paladin Increases the critical effect chance of your Holy spells by 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 5925,
+     "text": "Holy Power Talent Requires Paladin Increases the critical effect chance of your Holy spells by 3%."
+    },
+    {
+     "rank": 4,
+     "spell": 5926,
+     "text": "Holy Power Talent Requires Paladin Increases the critical effect chance of your Holy spells by 4%."
+    },
+    {
+     "rank": 5,
+     "spell": 25829,
+     "text": "Holy Power Talent Requires Paladin Increases the critical effect chance of your Holy spells by 5%."
+    }
+   ]
+  },
+  {
+   "id": 1502,
+   "tree": "holy",
+   "tier": 7,
+   "column": 2,
+   "name": "Holy Shock",
+   "ru": "Шок небес",
+   "icon": "spell_holy_searinglight",
+   "prereq": [
+    {
+     "talent": 1433,
+     "rank": 1
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20473,
+     "text": "Holy Shock Talent 225 Mana 20 yd range Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Paladin Blasts the target with Holy energy, causing 204 to 220 Holy damage to an enemy, or 204 to 220 healing to an ally."
+    }
+   ]
+  },
+  {
+   "id": 1422,
+   "tree": "prot",
+   "tier": 1,
+   "column": 2,
+   "name": "Improved Devotion Aura",
+   "ru": "Улучшенная аура благочестия",
+   "icon": "spell_holy_devotionaura",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20138,
+     "text": "Improved Devotion Aura Talent Requires Paladin Increases the armor bonus of your Devotion Aura by 5%."
+    },
+    {
+     "rank": 2,
+     "spell": 20139,
+     "text": "Improved Devotion Aura Talent Requires Paladin Increases the armor bonus of your Devotion Aura by 10%."
+    },
+    {
+     "rank": 3,
+     "spell": 20140,
+     "text": "Improved Devotion Aura Talent Requires Paladin Increases the armor bonus of your Devotion Aura by 15%."
+    },
+    {
+     "rank": 4,
+     "spell": 20141,
+     "text": "Improved Devotion Aura Talent Requires Paladin Increases the armor bonus of your Devotion Aura by 20%."
+    },
+    {
+     "rank": 5,
+     "spell": 20142,
+     "text": "Improved Devotion Aura Talent Requires Paladin Increases the armor bonus of your Devotion Aura by 25%."
+    }
+   ]
+  },
+  {
+   "id": 1421,
+   "tree": "prot",
+   "tier": 1,
+   "column": 3,
+   "name": "Redoubt",
+   "ru": "Оплот",
+   "icon": "ability_defend",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20127,
+     "text": "Redoubt Talent Requires Paladin Increases your chance to block attacks with your shield by 6% after being the victim of a critical strike. Lasts 10 sec or 5 blocks."
+    },
+    {
+     "rank": 2,
+     "spell": 20130,
+     "text": "Redoubt Talent Requires Paladin Increases your chance to block attacks with your shield by 12% after being the victim of a critical strike. Lasts 10 sec or 5 blocks."
+    },
+    {
+     "rank": 3,
+     "spell": 20135,
+     "text": "Redoubt Talent Requires Paladin Increases your chance to block attacks with your shield by 18% after being the victim of a critical strike. Lasts 10 sec or 5 blocks."
+    },
+    {
+     "rank": 4,
+     "spell": 20136,
+     "text": "Redoubt Talent Requires Paladin Increases your chance to block attacks with your shield by 24% after being the victim of a critical strike. Lasts 10 sec or 5 blocks."
+    },
+    {
+     "rank": 5,
+     "spell": 20137,
+     "text": "Redoubt Talent Requires Paladin Increases your chance to block attacks with your shield by 30% after being the victim of a critical strike. Lasts 10 sec or 5 blocks."
+    }
+   ]
+  },
+  {
+   "id": 1630,
+   "tree": "prot",
+   "tier": 2,
+   "column": 1,
+   "name": "Precision",
+   "ru": "Точность",
+   "icon": "ability_rogue_ambush",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20189,
+     "text": "Precision Requires Paladin Increases your chance to hit with melee weapons by 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 20192,
+     "text": "Precision Requires Paladin Increases your chance to hit with melee weapons by 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 20193,
+     "text": "Precision Requires Paladin Increases your chance to hit with melee weapons by 3%."
+    }
+   ]
+  },
+  {
+   "id": 1425,
+   "tree": "prot",
+   "tier": 2,
+   "column": 2,
+   "name": "Guardian's Favor",
+   "ru": "Помощь стража",
+   "icon": "spell_holy_sealofprotection",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20174,
+     "text": "Guardian's Favor Talent Requires Paladin Reduces the cooldown of your Blessing of Protection by 60 sec and increases the duration of your Blessing of Freedom by 3 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 20175,
+     "text": "Guardian's Favor Talent Requires Paladin Reduces the cooldown of your Blessing of Protection by 120 sec and increases the duration of your Blessing of Freedom by 6 sec."
+    }
+   ]
+  },
+  {
+   "id": 1423,
+   "tree": "prot",
+   "tier": 2,
+   "column": 4,
+   "name": "Toughness",
+   "ru": "Крепость",
+   "icon": "spell_holy_devotion",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20143,
+     "text": "Toughness Talent Requires Paladin Increases your armor value from items by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 20144,
+     "text": "Toughness Talent Requires Paladin Increases your armor value from items by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 20145,
+     "text": "Toughness Talent Requires Paladin Increases your armor value from items by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 20146,
+     "text": "Toughness Talent Requires Paladin Increases your armor value from items by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 20147,
+     "text": "Toughness Talent Requires Paladin Increases your armor value from items by 10%."
+    }
+   ]
+  },
+  {
+   "id": 1442,
+   "tree": "prot",
+   "tier": 3,
+   "column": 1,
+   "name": "Blessing of Kings",
+   "ru": "Благословение королей",
+   "icon": "spell_magic_magearmor",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20217,
+     "text": "Blessing of Kings Talent 8% of base mana 30 yd range Instant Requires Paladin Places a Blessing on the friendly target, increasing total stats by 10% for 5 min. Players may only have one Blessing on them per Paladin at any one time."
+    }
+   ]
+  },
+  {
+   "id": 1501,
+   "tree": "prot",
+   "tier": 3,
+   "column": 2,
+   "name": "Improved Righteous Fury",
+   "ru": "Улучшенное праведное неистовство",
+   "icon": "spell_holy_sealoffury",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20468,
+     "text": "Improved Righteous Fury Talent Requires Paladin Increases the amount of threat generated by your Righteous Fury spell by 16%."
+    },
+    {
+     "rank": 2,
+     "spell": 20469,
+     "text": "Improved Righteous Fury Talent Requires Paladin Increases the amount of threat generated by your Righteous Fury spell by 33%."
+    },
+    {
+     "rank": 3,
+     "spell": 20470,
+     "text": "Improved Righteous Fury Talent Requires Paladin Increases the amount of threat generated by your Righteous Fury spell by 50%."
+    }
+   ]
+  },
+  {
+   "id": 1424,
+   "tree": "prot",
+   "tier": 3,
+   "column": 3,
+   "name": "Shield Specialization",
+   "ru": "Специализация на щитах",
+   "icon": "inv_shield_06",
+   "prereq": [
+    {
+     "talent": 1421,
+     "rank": 5
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20148,
+     "text": "Shield Specialization Talent Requires Paladin Increases the amount of damage absorbed by your shield by 10%."
+    },
+    {
+     "rank": 2,
+     "spell": 20149,
+     "text": "Shield Specialization Talent Requires Paladin Increases the amount of damage absorbed by your shield by 20%."
+    },
+    {
+     "rank": 3,
+     "spell": 20150,
+     "text": "Shield Specialization Talent Requires Paladin Increases the amount of damage absorbed by your shield by 30%."
+    }
+   ]
+  },
+  {
+   "id": 1629,
+   "tree": "prot",
+   "tier": 3,
+   "column": 4,
+   "name": "Anticipation",
+   "ru": "Предчувствие",
+   "icon": "spell_magic_lesserinvisibilty",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20096,
+     "text": "Anticipation Talent Requires Paladin Increases your Defense skill by 2."
+    },
+    {
+     "rank": 2,
+     "spell": 20097,
+     "text": "Anticipation Talent Requires Paladin Increases your Defense skill by 4."
+    },
+    {
+     "rank": 3,
+     "spell": 20098,
+     "text": "Anticipation Talent Requires Paladin Increases your Defense skill by 6."
+    },
+    {
+     "rank": 4,
+     "spell": 20099,
+     "text": "Anticipation Talent Requires Paladin Increases your Defense skill by 8."
+    },
+    {
+     "rank": 5,
+     "spell": 20100,
+     "text": "Anticipation Talent Requires Paladin Increases your Defense skill by 10."
+    }
+   ]
+  },
+  {
+   "id": 1521,
+   "tree": "prot",
+   "tier": 4,
+   "column": 2,
+   "name": "Improved Hammer of Justice",
+   "ru": "Улучшенный молот правосудия",
+   "icon": "spell_holy_sealofmight",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20487,
+     "text": "Improved Hammer of Justice Talent Requires Paladin Decreases the cooldown of your Hammer of Justice spell by 5 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 20488,
+     "text": "Improved Hammer of Justice Talent Requires Paladin Decreases the cooldown of your Hammer of Justice spell by 10 sec."
+    },
+    {
+     "rank": 3,
+     "spell": 20489,
+     "text": "Improved Hammer of Justice Talent Requires Paladin Decreases the cooldown of your Hammer of Justice spell by 15 sec."
+    }
+   ]
+  },
+  {
+   "id": 1626,
+   "tree": "prot",
+   "tier": 4,
+   "column": 3,
+   "name": "Improved Concentration Aura",
+   "ru": "Улучшенная аура сосредоточенности",
+   "icon": "spell_holy_mindsooth",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20254,
+     "text": "Improved Concentration Aura Talent Requires Paladin Increases the effect of your Concentration Aura by an additional 5% and gives all group members affected by the aura an additional 5% chance to resist Silence and Interrupt effects."
+    },
+    {
+     "rank": 2,
+     "spell": 20255,
+     "text": "Improved Concentration Aura Talent Requires Paladin Increases the effect of your Concentration Aura by an additional 10% and gives all group members affected by the aura an additional 10% chance to resist Silence and Interrupt effects."
+    },
+    {
+     "rank": 3,
+     "spell": 20256,
+     "text": "Improved Concentration Aura Talent Requires Paladin Increases the effect of your Concentration Aura by an additional 15% and gives all group members affected by the aura an additional 15% chance to resist Silence and Interrupt effects."
+    }
+   ]
+  },
+  {
+   "id": 1431,
+   "tree": "prot",
+   "tier": 5,
+   "column": 2,
+   "name": "Blessing of Sanctuary",
+   "ru": "Благословение неприкосновенности",
+   "icon": "spell_nature_lightningshield",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20911,
+     "text": "Blessing of Sanctuary Talent 60 Mana 30 yd range Instant Requires Paladin Places a Blessing on the friendly target, reducing damage dealt from all sources by up to 10 for 5 min. In addition, when the target blocks a melee attack the attacker will take 14 Holy damage. Players may only have one Blessing on them per Paladin at any one time."
+    }
+   ]
+  },
+  {
+   "id": 1426,
+   "tree": "prot",
+   "tier": 5,
+   "column": 3,
+   "name": "Reckoning",
+   "ru": "Расплата",
+   "icon": "spell_holy_blessingofstrength",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20177,
+     "text": "Reckoning Talent Requires Paladin Gives you a 20% chance to gain an extra attack after being the victim of a critical strike. (Proc chance: 20%)"
+    },
+    {
+     "rank": 2,
+     "spell": 20179,
+     "text": "Reckoning Talent Requires Paladin Gives you a 40% chance to gain an extra attack after being the victim of a critical strike. (Proc chance: 40%)"
+    },
+    {
+     "rank": 3,
+     "spell": 20181,
+     "text": "Reckoning Talent Requires Paladin Gives you a 60% chance to gain an extra attack after being the victim of a critical strike. (Proc chance: 60%)"
+    },
+    {
+     "rank": 4,
+     "spell": 20180,
+     "text": "Reckoning Talent Requires Paladin Gives you a 80% chance to gain an extra attack after being the victim of a critical strike. (Proc chance: 80%)"
+    },
+    {
+     "rank": 5,
+     "spell": 20182,
+     "text": "Reckoning Talent Requires Paladin Gives you a 100% chance to gain an extra attack after being the victim of a critical strike."
+    }
+   ]
+  },
+  {
+   "id": 1429,
+   "tree": "prot",
+   "tier": 6,
+   "column": 3,
+   "name": "One-Handed Weapon Specialization",
+   "ru": "Специализация на одноручном оружии",
+   "icon": "inv_sword_20",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20196,
+     "text": "One-Handed Weapon Specialization Talent Requires Paladin Increases the damage you deal with one-handed melee weapons by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 20197,
+     "text": "One-Handed Weapon Specialization Talent Requires Paladin Increases the damage you deal with one-handed melee weapons by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 20198,
+     "text": "One-Handed Weapon Specialization Talent Requires Paladin Increases the damage you deal with one-handed melee weapons by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 20199,
+     "text": "One-Handed Weapon Specialization Talent Requires Paladin Increases the damage you deal with one-handed melee weapons by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 20200,
+     "text": "One-Handed Weapon Specialization Talent Requires Paladin Increases the damage you deal with one-handed melee weapons by 10%."
+    }
+   ]
+  },
+  {
+   "id": 1430,
+   "tree": "prot",
+   "tier": 7,
+   "column": 2,
+   "name": "Holy Shield",
+   "ru": "Щит небес",
+   "icon": "classic_spell_holy_blessingofprotection",
+   "prereq": [
+    {
+     "talent": 1431,
+     "rank": 1
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20925,
+     "text": "Holy Shield Level <!--lvl-->60 Talent 150 Mana Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Paladin Increases chance to block by 30% for 10 sec, and deals 65 Holy damage for each attack blocked while active. Damage caused by Holy Shield causes 20% additional threat.<!--sp456541:0--> Each block expends a charge. 4 charges.<!--sp456541--> "
+    }
+   ]
+  },
+  {
+   "id": 1401,
+   "tree": "ret",
+   "tier": 1,
+   "column": 2,
+   "name": "Improved Blessing of Might",
+   "ru": "Улучшенное благословение могущества",
+   "icon": "spell_holy_fistofjustice",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20042,
+     "text": "Improved Blessing of Might Talent Requires Paladin Increases the melee attack power bonus of your Blessing of Might by 4%."
+    },
+    {
+     "rank": 2,
+     "spell": 20045,
+     "text": "Improved Blessing of Might Talent Requires Paladin Increases the melee attack power bonus of your Blessing of Might by 8%."
+    },
+    {
+     "rank": 3,
+     "spell": 20046,
+     "text": "Improved Blessing of Might Talent Requires Paladin Increases the melee attack power bonus of your Blessing of Might by 12%."
+    },
+    {
+     "rank": 4,
+     "spell": 20047,
+     "text": "Improved Blessing of Might Talent Requires Paladin Increases the melee attack power bonus of your Blessing of Might by 16%."
+    },
+    {
+     "rank": 5,
+     "spell": 20048,
+     "text": "Improved Blessing of Might Talent Requires Paladin Increases the melee attack power bonus of your Blessing of Might by 20%."
+    }
+   ]
+  },
+  {
+   "id": 1407,
+   "tree": "ret",
+   "tier": 1,
+   "column": 3,
+   "name": "Benediction",
+   "ru": "Благодарение",
+   "icon": "spell_frost_windwalkon",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20101,
+     "text": "Benediction Talent Requires Paladin Reduces the Mana cost of your Judgement and Seal spells by 3%."
+    },
+    {
+     "rank": 2,
+     "spell": 20102,
+     "text": "Benediction Talent Requires Paladin Reduces the Mana cost of your Judgement and Seal spells by 6%."
+    },
+    {
+     "rank": 3,
+     "spell": 20103,
+     "text": "Benediction Talent Requires Paladin Reduces the Mana cost of your Judgement and Seal spells by 9%."
+    },
+    {
+     "rank": 4,
+     "spell": 20104,
+     "text": "Benediction Talent Requires Paladin Reduces the Mana cost of your Judgement and Seal spells by 12%."
+    },
+    {
+     "rank": 5,
+     "spell": 20105,
+     "text": "Benediction Talent Requires Paladin Reduces the Mana cost of your Judgement and Seal spells by 15%."
+    }
+   ]
+  },
+  {
+   "id": 1631,
+   "tree": "ret",
+   "tier": 2,
+   "column": 1,
+   "name": "Improved Judgement",
+   "ru": "Улучшенное провосудие",
+   "icon": "spell_holy_righteousfury",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 25956,
+     "text": "Improved Judgement Talent Requires Paladin Decreases the cooldown of your Judgement spell by 1 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 25957,
+     "text": "Improved Judgement Talent Requires Paladin Decreases the cooldown of your Judgement spell by 2 sec."
+    }
+   ]
+  },
+  {
+   "id": 1464,
+   "tree": "ret",
+   "tier": 2,
+   "column": 2,
+   "name": "Improved Seal of the Crusader",
+   "ru": "Улучшенная печать воина Света",
+   "icon": "spell_holy_holysmite",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20335,
+     "text": "Improved Seal of the Crusader Talent Requires Paladin Increases the melee attack power bonus of your Seal of the Crusader and the Holy damage increase of your Judgement of the Crusader by 5%."
+    },
+    {
+     "rank": 2,
+     "spell": 20336,
+     "text": "Improved Seal of the Crusader Talent Requires Paladin Increases the melee attack power bonus of your Seal of the Crusader and the Holy damage increase of your Judgement of the Crusader by 10%."
+    },
+    {
+     "rank": 3,
+     "spell": 20337,
+     "text": "Improved Seal of the Crusader Talent Requires Paladin Increases the melee attack power bonus of your Seal of the Crusader and the Holy damage increase of your Judgement of the Crusader by 15%."
+    }
+   ]
+  },
+  {
+   "id": 1403,
+   "tree": "ret",
+   "tier": 2,
+   "column": 3,
+   "name": "Deflection",
+   "ru": "Отражение",
+   "icon": "ability_parry",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20060,
+     "text": "Deflection Talent Requires Paladin Increases your Parry chance by 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 20061,
+     "text": "Deflection Talent Requires Paladin Increases your Parry chance by 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 20062,
+     "text": "Deflection Talent Requires Paladin Increases your Parry chance by 3%."
+    },
+    {
+     "rank": 4,
+     "spell": 20063,
+     "text": "Deflection Talent Requires Paladin Increases your Parry chance by 4%."
+    },
+    {
+     "rank": 5,
+     "spell": 20064,
+     "text": "Deflection Talent Requires Paladin Increases your Parry chance by 5%."
+    }
+   ]
+  },
+  {
+   "id": 1633,
+   "tree": "ret",
+   "tier": 3,
+   "column": 1,
+   "name": "Vindication",
+   "ru": "Подтверждение",
+   "icon": "spell_holy_vindication",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 9452,
+     "text": "Vindication Level <!--lvl-->60 Talent Requires Paladin Gives the Paladin's damaging melee attacks a chance to reduce the target's Strength and Agility by 5% 10 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 26016,
+     "text": "Vindication Level <!--lvl-->60 Talent Requires Paladin Gives the Paladin's damaging melee attacks a chance to reduce the target's Strength and Agility by 10% 10 sec."
+    },
+    {
+     "rank": 3,
+     "spell": 26021,
+     "text": "Vindication Level <!--lvl-->60 Talent Requires Paladin Gives the Paladin's damaging melee attacks a chance to reduce the target's Strength and Agility by 15% 10 sec."
+    }
+   ]
+  },
+  {
+   "id": 1411,
+   "tree": "ret",
+   "tier": 3,
+   "column": 2,
+   "name": "Conviction",
+   "ru": "Приговор",
+   "icon": "spell_holy_retributionaura",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20117,
+     "text": "Conviction Talent Requires Paladin Requires Melee Weapon Increases your chance to get a critical strike with melee weapons by 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 20118,
+     "text": "Conviction Talent Requires Paladin Requires Melee Weapon Increases your chance to get a critical strike with melee weapons by 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 20119,
+     "text": "Conviction Talent Requires Paladin Requires Melee Weapon Increases your chance to get a critical strike with melee weapons by 3%."
+    },
+    {
+     "rank": 4,
+     "spell": 20120,
+     "text": "Conviction Talent Requires Paladin Requires Melee Weapon Increases your chance to get a critical strike with melee weapons by 4%."
+    },
+    {
+     "rank": 5,
+     "spell": 20121,
+     "text": "Conviction Talent Requires Paladin Requires Melee Weapon Increases your chance to get a critical strike with melee weapons by 5%."
+    }
+   ]
+  },
+  {
+   "id": 1481,
+   "tree": "ret",
+   "tier": 3,
+   "column": 3,
+   "name": "Seal of Command",
+   "ru": "Печать повиновения",
+   "icon": "ability_warrior_innerrage",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20375,
+     "text": "Seal of Command Level <!--lvl-->60 Talent 65 Mana Instant Requires Paladin Gives the Paladin a chance to deal additional Holy damage equal to 70% of normal weapon damage. Only one Seal can be active on the Paladin at any one time. Lasts 30 sec. Unleashing this Seal's energy will judge an enemy, instantly causing <!--ppl20375:20:28:46:280-->68 to <!--ppl20375:20:28:50:280:1-->73 Holy damage, <!--ppl20375:20:28:93:560-->137 to <!--ppl20375:20:28:101:560:1-->146 if the target is stunned or incapacitated. (1s cooldown)"
+    }
+   ]
+  },
+  {
+   "id": 1634,
+   "tree": "ret",
+   "tier": 3,
+   "column": 4,
+   "name": "Pursuit of Justice",
+   "ru": "Погоня за справедливостью",
+   "icon": "spell_holy_persuitofjustice",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 26022,
+     "text": "Pursuit of Justice Talent Requires Paladin Increases movement and mounted movement speed by 4%. This does not stack with other movement speed increasing effects."
+    },
+    {
+     "rank": 2,
+     "spell": 26023,
+     "text": "Pursuit of Justice Talent Requires Paladin Increases movement and mounted movement speed by 8%. This does not stack with other movement speed increasing effects."
+    }
+   ]
+  },
+  {
+   "id": 1632,
+   "tree": "ret",
+   "tier": 4,
+   "column": 1,
+   "name": "Eye for an Eye",
+   "ru": "Око за око",
+   "icon": "spell_holy_eyeforaneye",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 9799,
+     "text": "Eye for an Eye Talent Requires Paladin All spell criticals against you cause 15% of the damage taken to the caster as well. The damage caused by Eye for an Eye will not exceed 50% of the Paladin's total health."
+    },
+    {
+     "rank": 2,
+     "spell": 25988,
+     "text": "Eye for an Eye Talent Requires Paladin All spell criticals against you cause 30% of the damage taken to the caster as well. The damage caused by Eye for an Eye will not exceed 50% of the Paladin's total health."
+    }
+   ]
+  },
+  {
+   "id": 1405,
+   "tree": "ret",
+   "tier": 4,
+   "column": 3,
+   "name": "Improved Retribution Aura",
+   "ru": "Улучшенная аура воздаяния",
+   "icon": "spell_holy_auraoflight",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20091,
+     "text": "Improved Retribution Aura Talent Requires Paladin Increases the damage done by your Retribution Aura by 25%."
+    },
+    {
+     "rank": 2,
+     "spell": 20092,
+     "text": "Improved Retribution Aura Talent Requires Paladin Increases the damage done by your Retribution Aura by 50%."
+    }
+   ]
+  },
+  {
+   "id": 1410,
+   "tree": "ret",
+   "tier": 5,
+   "column": 1,
+   "name": "Two-Handed Weapon Specialization",
+   "ru": "Специализация на двуручном оружии",
+   "icon": "inv_hammer_04",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20111,
+     "text": "Two-Handed Weapon Specialization Talent Requires Paladin Increases the damage you deal with two-handed melee weapons by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 20112,
+     "text": "Two-Handed Weapon Specialization Talent Requires Paladin Increases the damage you deal with two-handed melee weapons by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 20113,
+     "text": "Two-Handed Weapon Specialization Talent Requires Paladin Increases the damage you deal with two-handed melee weapons by 6%."
+    }
+   ]
+  },
+  {
+   "id": 1409,
+   "tree": "ret",
+   "tier": 5,
+   "column": 3,
+   "name": "Sanctity Aura",
+   "ru": "Аура святости",
+   "icon": "spell_holy_mindvision",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20218,
+     "text": "Sanctity Aura Talent Instant Requires Paladin Increases Holy damage done by party members within 30 yards by 10%. Players may only have one Aura on them per Paladin at any one time."
+    }
+   ]
+  },
+  {
+   "id": 1402,
+   "tree": "ret",
+   "tier": 6,
+   "column": 2,
+   "name": "Vengeance",
+   "ru": "Отмщение",
+   "icon": "ability_racial_avatar",
+   "prereq": [
+    {
+     "talent": 1411,
+     "rank": 5
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20049,
+     "text": "Vengeance Talent Requires Paladin Gives you a 3% bonus to Physical and Holy damage you deal for 8 sec after dealing a critical strike from a weapon swing, spell, or ability. "
+    },
+    {
+     "rank": 2,
+     "spell": 20056,
+     "text": "Vengeance Talent Requires Paladin Gives you a 6% bonus to Physical and Holy damage you deal for 8 sec after dealing a critical strike from a weapon swing, spell, or ability. "
+    },
+    {
+     "rank": 3,
+     "spell": 20057,
+     "text": "Vengeance Talent Requires Paladin Gives you a 9% bonus to Physical and Holy damage you deal for 8 sec after dealing a critical strike from a weapon swing, spell, or ability. "
+    },
+    {
+     "rank": 4,
+     "spell": 20058,
+     "text": "Vengeance Talent Requires Paladin Gives you a 12% bonus to Physical and Holy damage you deal for 8 sec after dealing a critical strike from a weapon swing, spell, or ability. "
+    },
+    {
+     "rank": 5,
+     "spell": 20059,
+     "text": "Vengeance Talent Requires Paladin Gives you a 15% bonus to Physical and Holy damage you deal for 8 sec after dealing a critical strike from a weapon swing, spell, or ability. "
+    }
+   ]
+  },
+  {
+   "id": 1441,
+   "tree": "ret",
+   "tier": 7,
+   "column": 2,
+   "name": "Repentance",
+   "ru": "Покаяние",
+   "icon": "spell_holy_prayerofhealing",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 20066,
+     "text": "Repentance Talent 60 Mana 20 yd range Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Paladin Puts the enemy target in a state of meditation, incapacitating them for up to 6 sec. Any damage caused will awaken the target. Only works against Humanoids."
+    }
+   ]
+  }
+ ]
+}
