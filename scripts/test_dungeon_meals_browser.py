@@ -11,9 +11,9 @@ SEED = "(d)=>{const h=d.h;['me'].concat(h.party).forEach(k=>h.hxp[k]=Battle.xpAt
 # Every room is won at the first blow; its end leaves the party with a tenth of health and mana.
 OBS = """()=>{const B=Battle,make=B.createBattle,end=B.endRoom;window.__starts=[];B.createBattle=function(o){const s=make.call(this,Object.assign({seed:7},o));if(o.party.length===5&&!o.preview&&B.ENCOUNTERS[o.encounter].room){__starts.push(o.carry&&o.carry.map(c=>({hp:c.hp/c.maxHp,mana:c.maxMana?c.mana/c.maxMana:1,drink:c.drink})));s.enemies.forEach(e=>{e.hp=1})}return s};
 B.endRoom=function(run,st){const r=end.apply(this,arguments);if(run.carry)run.carry.forEach(c=>{c.hp=c.maxHp*.1;c.mana=c.maxMana*.1});return r}}"""
-RING, MILK, BREAD, POTION, STAMINA = 1156, 1179, 4541, 858, 1180
+RING, MILK, BREAD, POTION, STAMINA, CHEESE = 1156, 1179, 4541, 858, 1180, 414
 def hero(**more):
-    return dict({'id': 'dm-1', 'name': 'Проверка', 'race': 'nelf', 'cls': 'druid', 'level': 18, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'warrior', 'priest', 'rogue', 'hunter'], 'specs': {'me': 'resto'}, 'items': {str(MILK): 20, str(BREAD): 20, str(POTION): 2, str(RING): 2, str(STAMINA): 1},
+    return dict({'id': 'dm-1', 'name': 'Проверка', 'race': 'nelf', 'cls': 'druid', 'level': 18, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'warrior', 'priest', 'rogue', 'hunter'], 'specs': {'me': 'resto'}, 'items': {str(MILK): 20, str(BREAD): 20, str(CHEESE): 3, str(POTION): 2, str(RING): 2, str(STAMINA): 1},
                  'slots': [POTION, MILK, 0, 0, 0, 0], 'starterMeals': 1, 'gear': {'finger1': RING, 'finger2': RING}, 'money': 500, 'q': {}, 'zone': 'westfall', 'at': 'deadm', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}, **more)
 
 with sync_playwright() as p:
@@ -24,7 +24,10 @@ with sync_playwright() as p:
     # two unique rings of an old save: one is taken off and stays in the bag; the other finger does not take it
     pg.locator('#bnav [data-tab="hero"]').click(); pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click(); pg.locator('.az-cb-slot:visible[aria-label*="Щедро"]').click(); tip = pg.locator('.az-cf-tip:visible')
     assert 'Уникальный' in tip.inner_text() and 'второе носить нельзя' in tip.inner_text() and tip.get_by_role('button', name='Надеть', exact=True).is_disabled(), tip.inner_text(); shot('ring')
-    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby'); assert lobby.locator('[data-con-slot]').count() == 6; later(pg, 500); at = [x.bounding_box() for x in lobby.locator('[data-con-slot]').all()]; assert len({round(x['y']) for x in at}) == 1 and all(x['height'] >= 43.5 for x in at), at; shot('lobby'); lobby.locator('[data-dm-start]').click()
+    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby'); assert lobby.locator('[data-con-slot]').count() == 6; later(pg, 500); at = [x.bounding_box() for x in lobby.locator('[data-con-slot]').all()]; assert len({round(x['y']) for x in at}) == 1 and all(x['height'] >= 43.5 for x in at), at; shot('lobby')
+    # the stock over the party follows the slots at once (owner 2026-12-31: «сразу не обновляется наверху количество»): all the food and all the water of the slots
+    def slot(n, item=None): lobby.locator('[data-con-slot="%d"]' % n).click(); bag = pg.locator('#az-con-bag'); item and bag.locator('[data-con-item="%d"]' % item).click(); bag.locator('[data-con-put]').click(); later(pg, 300); return ' '.join(lobby.locator('[data-dm-stock]').inner_text().split())
+    assert [slot(1), slot(2, BREAD), slot(3, CHEESE), slot(1, MILK), slot(2), slot(3)] == ['0 воды 0 еды', '0 воды 20 еды', '0 воды 23 еды', '20 воды 23 еды', '20 воды 3 еды', '20 воды 0 еды']; lobby.locator('[data-dm-start]').click()
     res = pg.locator('#result:not([hidden])'); shown(res); assert res.locator('#rnext').inner_text() == 'Дальше'
     # nobody drinks before the rest; at the rest only those with mana, nobody eats: only water is in the slots
     full = lambda: play_for(pg, '()=>document.querySelector("#rrest").textContent==="Отдохнуть"')
@@ -35,8 +38,9 @@ with sync_playwright() as p:
     def put(slot, item): res.locator('[data-con-slot="%d"]' % slot).click(); bag = pg.locator('#az-con-bag'); bag.locator('[data-con-item="%d"]' % item).click(); bag.locator('[data-con-put]').click(); later(pg, 300)
     put(2, BREAD); put(3, STAMINA); assert has(BREAD) == bread; res.locator('#rnext').click(); play_for(pg, '()=>__starts.length===2'); c = pg.evaluate('()=>__starts[1]'); assert max(x['mana'] for x in c) > .9, c
     shown(res.locator('#rnext')); bread = has(BREAD); assert [b['who'] for b in saved()['buffs']] == ['warrior'], saved()['buffs']; pg.locator('#rrest').click(); full(); assert has(BREAD) < bread; shot('bread')
-    # «Авто»: rests and goes on by itself; a touch stops it
-    pg.locator('#rauto').click(); play_for(pg, '()=>__starts.length>=4'); assert min(x['mana'] for x in pg.evaluate('()=>__starts[3]')) > .7, pg.evaluate('()=>__starts[3]')
+    # «Авто»: off until the dungeon is finished once (owner 2026-12-31), then it rests and goes on by itself; a touch stops it
+    assert pg.locator('#rauto').is_disabled(); pg.evaluate("()=>localStorage.setItem('azeroth-ab-cleared-v1','{\"deadmines\":true}')"); res.locator('#rnext').click(); play_for(pg, '()=>__starts.length===3'); shown(res.locator('#rnext'))
+    pg.locator('#rauto').click(); play_for(pg, '()=>__starts.length>=5'); assert min(x['mana'] for x in pg.evaluate('()=>__starts[4]')) > .7, pg.evaluate('()=>__starts[4]')
     shown(pg.locator('#rauto')); pg.locator('#rnextname').click(); assert pg.locator('#rauto').inner_text() == 'Авто'; n = pg.evaluate('()=>__starts.length'); later(pg, 4000); assert pg.evaluate('()=>__starts.length') == n, 'it stands'
     shown(res); assert not errors, errors
     b.close()

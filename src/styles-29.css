@@ -33,6 +33,7 @@
 #dm-lobby .az-dm-scroll>section[hidden]{display:none!important}
 .az-dm-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin-bottom:.72rem}
 .az-dm-stat { display:grid; align-content:start; gap:.16rem; padding:3px 4px; font-size:14px; }
+[data-dm-stock]{display:grid;gap:.16rem}
 .az-dm-stat small{font-size:13px}.az-dm-stat strong{font-size:1.14rem;color:var(--ui-gold);line-height:1.1}
 .az-dm-stat strong span{font-size:.83rem;color:var(--ink)}
 

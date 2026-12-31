@@ -255,9 +255,10 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .tok.dead .tc { transform: rotate(80deg); }
 .bf.bad > .az-skill-icon { border-color: var(--bad); box-shadow: 0 0 0 1.5px var(--bad), 0 0 5px var(--bad); } /* рамка по виду вредного: цвета DebuffTypeColor 1.12.1 */
 .bad.plain { --bad: #c00; } .bad.magic { --bad: #39f; } .bad.curse { --bad: #90f; } .bad.disease { --bad: #960; } .bad.poison { --bad: #090; }
-.tok.hero .bfs { max-width: calc(8 * var(--u)); } /* три в ряд: ряды соседей не налезают */
-.tok .bgs { position: absolute; top: calc(100% - .2 * var(--u)); left: 50%; translate: -50% 0; height: calc(1.9 * var(--u)); display: flex; gap: calc(.25 * var(--u)); justify-content: center; align-items: center; }
-.bgs .bf { font-size: calc(1.35 * var(--u)); }
+/* У своих: полезное над полосками, мельче; вредное под фигуркой, три в ряд — ряды соседей не налезают, новый ряд ниже. */
+.tok.hero .bfs { height: calc(1.9 * var(--u)); flex-wrap: nowrap; align-items: center; gap: calc(.25 * var(--u)); }
+.tok.hero .bfs .bf { font-size: calc(1.35 * var(--u)); }
+.tok .bgs { position: absolute; top: calc(100% - .1 * var(--u)); left: 50%; translate: -50% 0; width: calc(8 * var(--u)); display: flex; flex-wrap: wrap; gap: calc(.5 * var(--u)) calc(.3 * var(--u)); justify-content: center; }
 .tok.dead .bars, .tok.dead .bfs, .tok.dead .bgs { visibility: hidden; }
 .tok.low .tc { position: relative; } .tok.low .tc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #f00; mix-blend-mode: multiply; pointer-events: none; } /* 1.12 TargetHealthCheck: портрет красный, когда здоровья 20% и меньше */
 /* Полоса каста в стиле WoW (смена спека, 040-spec-switch.js; бой — под героем, владелец 2026-12-13): жёлтая заполняется, канал зелёный и тает. */

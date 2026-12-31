@@ -286,9 +286,9 @@ const SPR = {};
     return { bad: all.filter(function (g) { return byFoe(u, g); }).map(function (g) { const k = auraKind(g); return { g: g, f: g[0], kind: k, cls: ' bad ' + k }; }),
       good: all.filter(function (g) { return !byFoe(u, g); }).sort(function (a, b) { return left(a) - left(b); }).map(function (g) { return { g: g, f: g[0], cls: '' }; }) };
   }
-  /* Ряд значков фигурки: bf — над полосками, bg — полезное, мельче, под портретом, время только в последнюю минуту; картинки не пересоздаются без изменений: секунды идут отдельно, коротко («2м» и «10»), чтобы подписи соседей не налезали. */
+  /* Ряд значков фигурки: bf — над полосками, bg — вредное у своих, под портретом; у полезного время только в последнюю минуту; картинки не пересоздаются без изменений: секунды идут отдельно, коротко («2м» и «10»), чтобы подписи соседей не налезали. */
   function auraRow(t, row, list, most) {
-    const times = [], html = list.slice(0, most).map(function (a) { const s = row === 'bg' && a.f.sec >= 60 ? '' : B.effTimeText(a.f); if (s) times.push(s.replace(/\s*мин/, 'м').replace(/\s*с$/, '')); return '<span class="bf' + a.cls + '">' + cardEffIcon(a.f) + (s ? '<i></i>' : '') + '</span>'; }).join('') + (list.length > most ? '<span class="bf">+' + (list.length - most) + '</span>' : '');
+    const own = !!t.bg, times = [], html = list.slice(0, most).map(function (a) { const s = own && !a.kind && a.f.sec >= 60 ? '' : B.effTimeText(a.f); if (s) times.push(s.replace(/\s*мин/, 'м').replace(/\s*с$/, '')); return '<span class="bf' + a.cls + '">' + cardEffIcon(a.f) + (s ? '<i></i>' : '') + '</span>'; }).join('') + (list.length > most ? '<span class="bf">+' + (list.length - most) + '</span>' : '');
     const was = t[row + 'Html']; if (was !== html) { t[row].innerHTML = html; t[row + 'Html'] = html; t[row + 'Times'] = t[row].querySelectorAll('.bf > i'); }
     times.forEach(function (s, i) { putText(t[row + 'Times'][i], s); });
   }
@@ -314,10 +314,10 @@ const SPR = {};
       stealthLook(u); formLook(u); /* 155 */
       t.el.classList.toggle('aim', u.id === aimId && hp > 0);
       /* Значки — у врагов все до одного (владелец 2026-12-27) и у всего своего отряда (2026-12-30: «понятно, что хорошее, а что плохое повесили»):
-         вредное крупнее и в рамке цвета его вида, полезное — отдельным рядом (foeAuras, ownAuras). Иконки WoW, как в карточке (cardEffIcon, 230). */
+         полезное над полосками, вредное под фигуркой, крупнее и в рамке цвета его вида (владелец 2026-12-31: «хорошее сверху, плохое снизу»; foeAuras, ownAuras). Иконки WoW, как в карточке (cardEffIcon, 230). */
       const efs = hp > 0 ? efsOf(u) : [];
       if (u.side === 'enemy') auraRow(t, 'bf', foeAuras(u, efs), 99);
-      else { const own = ownAuras(u, efs); auraRow(t, 'bf', own.bad, 99); auraRow(t, 'bg', u.pet || u.dummy ? [] : own.good, 3); }
+      else { const own = ownAuras(u, efs); auraRow(t, 'bf', u.pet || u.dummy ? [] : own.good, 3); auraRow(t, 'bg', own.bad, 99); }
       if (u.side === 'enemy') t.el.classList.toggle('warn', hp > 0 && u.eskills.some(function (s) { return !s.cond && (u.cd[s.id] || 0) <= 1; }));
       if (u.side === 'hero' && !u.pet && !u.dummy && hp > 0 && hp / u.maxHp < 0.25 && !saidLow[u.id]) { saidLow[u.id] = true; say(u, 'low'); }
     });
