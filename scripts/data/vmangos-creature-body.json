@@ -3446,6 +3446,26 @@
     }
    }
   },
+  "6231": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 6.0,
+   "mechanicImmune": [
+    "fear",
+    "bleed",
+    "horror"
+   ],
+   "levels": {
+    "26": {
+     "health": 4500,
+     "mana": 0,
+     "minDamage": 62.82,
+     "maxDamage": 83.28,
+     "armor": 1026,
+     "meleeAP": 90
+    }
+   }
+  },
   "6232": {
    "unitClass": 1,
    "attackTime": 2000,
@@ -3671,6 +3691,21 @@
      "maxDamage": 51.6,
      "armor": 1071,
      "meleeAP": 100
+    }
+   }
+  },
+  "7732": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 1.0,
+   "levels": {
+    "1": {
+     "health": 42,
+     "mana": 0,
+     "minDamage": 1.77,
+     "maxDamage": 2.34,
+     "armor": 0,
+     "meleeAP": 24
     }
    }
   },

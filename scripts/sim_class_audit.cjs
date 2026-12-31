@@ -20,7 +20,7 @@ const N = +(args[0] && /^\d+$/.test(args[0]) ? args[0] : 10), ONLY = opt('--only
 const B = require('./lib_engine_load.cjs')(), G = require('./fixtures/quest-graph.json');
 const SIM = require('./lib_sim_party.cjs')(B), POOR = opt('--gear', 'green') === 'quest', GEAR = POOR ? require('./lib_reference_gear.cjs')(B) : SIM.green;
 const CLS = opt('--cls', Object.keys(B.CLASSES).join()).split(','), RARITY = +opt('--rarity', 1), WITHOUT = opt('--without', '').split(','), OOM = 0.1, GUARD = 60000;
-const DUNGEON_LEVELS = { deadmines: [19, 21, 24], stockade: [25, 27, 30] };
+const DUNGEON_LEVELS = { deadmines: [19, 21, 24], stockade: [25, 27, 30], gnomeregan: [29, 32, 35] };
 const seedOf = s => s * 7919 + 13;
 
 // One measured fight: B.step to the end, the numbers of every hero go to `out[index]`.

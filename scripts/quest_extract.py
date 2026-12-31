@@ -33,7 +33,8 @@ ID_FIX = {'Rest and Relaxation': 2158, 'An Unwelcome Guest': 34, 'Princess Must 
           # Darkshore: the page carries the id of The Powers Below.
           'Tools of the Highborne': 958}
 # Classic 1.12 quests that the zone page of the wiki does not list (found by their givers in the VMaNGOS 1.12 database): quest page titles.
-UNLISTED = {'elwynn': ['Quell The Uprising', 'The Color of Blood', 'The Stockade Riots'],  # Stormwind has no map in the game: the Stockade quests are given at its gate in Elwynn (owner 2026-12-24)
+UNLISTED = {'dun-morogh': ["Save Techbot's Brain!", 'Essential Artificials', 'Gyrodrillmatic Excavationators', 'The Grand Betrayal', 'Data Rescue', 'Grime-Encrusted Ring (quest)', 'Return of the Ring (Alliance)'],  # Gnomeregan: given next to its entrance (owner 2026-12-31)
+            'elwynn': ['Quell The Uprising', 'The Color of Blood', 'The Stockade Riots'],  # Stormwind has no map in the game: the Stockade quests are given at its gate in Elwynn (owner 2026-12-24)
             'westfall': ['Collecting Memories', 'Oh Brother. . .', 'Underground Assault'],  # given in Stormwind too: in Moonbrook, at the entrance of the Deadmines (owner 2026-12-25)
             'duskwood': ['Awaiting Word'], 'stranglethorn': ['Hunting in Stranglethorn'],
             'badlands': ['Power Stones', 'Reclaimed Treasures (Alliance)', 'The Shattered Necklace', 'The Black Box']}  # their pages are of Uldaman or without a zone; objectives and givers stand in the Badlands (VMaNGOS)

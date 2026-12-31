@@ -12749,6 +12749,267 @@
     }
    ]
   },
+  "10852": {
+   "name": "Battle Net",
+   "nameRu": "Боевая сеть",
+   "castMs": 0,
+   "durationMs": 10000,
+   "range": [
+    0.0,
+    20.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 7,
+   "defense": 2,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    14,
+    14,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 26,
+     "bp": -1,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      15
+     ],
+     "radius": 10.0
+    }
+   ]
+  },
+  "10855": {
+   "name": "Lag",
+   "nameRu": "Задержка сигнала",
+   "castMs": 0,
+   "durationMs": 10000,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 8,
+   "attributes0": 67584,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 11,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    28,
+    28,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 138,
+     "bp": -55,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 6,
+     "aura": 33,
+     "bp": -61,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 6,
+     "aura": 23,
+     "bp": 0,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 7000,
+     "trigger": 10856,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
+  "10856": {
+   "name": "Link Dead",
+   "nameRu": "Обрыв связи",
+   "castMs": 0,
+   "durationMs": 8000,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 8,
+   "attributes0": 67176448,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 12,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    28,
+    28,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 12,
+     "bp": 0,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  "10858": {
+   "name": "Summon Dupe Bug",
+   "nameRu": "Призыв дубликата",
+   "castMs": 0,
+   "durationMs": 60000,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    0,
+    0,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 41,
+     "aura": 0,
+     "bp": 0,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 7732,
+     "targets": [
+      32,
+      0
+     ]
+    }
+   ]
+  },
+  "10860": {
+   "name": "Patch",
+   "nameRu": "Исправление ошибок",
+   "castMs": 0,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    0,
+    0,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 9,
+     "aura": 0,
+     "bp": 999,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      18,
+      8
+     ],
+     "mult": 0.0,
+     "radius": 100.0
+    },
+    {
+     "effect": 1,
+     "aura": 0,
+     "bp": 0,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      7
+     ],
+     "radius": 100.0
+    }
+   ]
+  },
   "10869": {
    "name": "Summon Embers",
    "nameRu": "Призыв Огнезолов",

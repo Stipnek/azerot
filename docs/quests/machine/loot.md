@@ -2,7 +2,7 @@
 
 Сгенерировано `scripts/build_quest_data.py --report` из снимка `src/quests/classic/rewards.json` (вики + Wowhead Classic) и правок `src/quests/loot.json`. Не править руками.
 
-Квестов с наградой: 175; предметов: 329.
+Квестов с наградой: 185; предметов: 349.
 
 ## Награды по квестам
 
@@ -33,16 +33,25 @@
 | `bl_tremors2` | Tremors of the Earth (2) (717) | Кираса Порыва ветра, Хауберк с призматической чешуей, Закаленная в битве бригантина, Медальон Пламени Разума | — |
 | `bl_urns` | Agmond's Fate (704) | — | Перчатки геолога |
 | `bl_wings` | Barbecued Buzzard Wings (703) | — | Жареное крыло канюка ×2, Рецепт: жареное крыло канюка |
+| `ds_anaya` | For Love Eternal (963) | — | Слеза Горя |
+| `ds_ashore2` | Washed Ashore (2) (4681) | Сапоги Пескохода, Пояс из сухих водорослей, Наручи из раковины | — |
+| `ds_bashal4` | Bashal'Aran (4) (957) | Жилет исследователя, Поножи босяка, Эльфийский жезл | — |
+| `ds_denmother` | Tharnariun's Hope (quest) (2139) | Вечнозеленые перчатки, Накидка лесов | — |
+| `ds_tools` | Tools of the Highborne (958) | — | Манжеты Плюща |
+| `dun_betrayal` | The Grand Betrayal (2929) | Одеяния Сивинада, Шаровары бегуна, Двойные усиленные поножи | — |
 | `dun_boarhunt` | The Boar Hunter (183) | Дворфийские матерчатые брюки, Дворфийские кожаные штаны | — |
 | `dun_evershine2` | Return to Bellowfiz (320) | Острый топор, Корявый короткий посох, Лагерный нож | — |
 | `dun_herd` | Protecting the Herd (314) | Брюки фермера, Мягкий кожаный мундир, Молот Холодной долины | — |
 | `dun_hold` | Frostmane Hold (quest) (287) | Одеяние Теплой Зимы, Каменный кулачный щит | — |
 | `dun_journal` | The Stolen Journal (218) | Дворфийский каплевидный щит, Гладкий дорожный посох | — |
+| `dun_kernobee` | A Fine Mess (2904) | Огнесварные наручи, Волшебнокрылое оплечье | — |
 | `dun_outfitters` | Dwarven Outfitters (179) | Перчатки охотника на кроликов, Перчатки охотника на волков, Перчатки охотника на вепрей | — |
 | `dun_pilot` | The Lost Pilot (Classic) (419) | — | Дружинный осадный жилет |
+| `dun_punchcard` | Data Rescue (2930) | — | Накидка ремонтника, Трубомолот махника |
 | `dun_recomb` | Operation Recombobulation (Classic) (412) | Перчатки водителя, Заляпанный маслом плащ | — |
 | `dun_revenge` | A Pilot's Revenge (Classic) (417) | Кинжал ремесленника, Компактный молот | — |
 | `dun_ribs` | Beer Basted Boar Ribs (quest) (384) | — | Кабаньи ребрышки в пиве ×5, Рецепт: кабаньи ребрышки в пиве |
+| `dun_robotguts` | Gyrodrillmatic Excavationators (2928) | Обезоруживающий инструмент Шони, Полуперчатки Нерешительности | — |
 | `dun_stash` | Tundra MacGrann's Stolen Stash (312) | Железнокованные наручи, Шерстяные полуперчатки | — |
 | `dun_stout` | The Perfect Stout (315) | Плащ из козьего меха, Сплетенные из плюща наручи | — |
 | `dun_supplies` | Supplies to Tannok (2160) | Жесткая солонина, Освежающая ключевая вода | — |
@@ -135,6 +144,7 @@
 | `st_tides` | The Curse of the Tides (611) | — | Одеяние Прозрачных вод |
 | `st_tiger4` | Tiger Mastery (4) (188) | — | Перчатки охотника на тигров |
 | `st_zanzil` | Zanzil's Secret (Classic) (621) | — | Пояс проклятия |
+| `sw_galen` | Galen's Escape (1393) | — | Провидческий кулачный щит |
 | `td_antidote2` | Iverron's Antidote (2) (3522) | Брюки из осоки, Лубяной кольчужный жилет | — |
 | `td_balance` | The Balance of Nature (Classic) (456) | Тренировочные перчатки лучника, Наручи Стеблелиста | — |
 | `td_balance2` | The Balance of Nature (2) (457) | Мятый плащ, Черненый кожаный пояс | — |
@@ -204,4 +214,4 @@
 | `wf_sander4` | Мешок для добычи капитана Сандерса (3343) | сумка в игре одна: вместо вещи — монеты, её цена продажи Classic (владелец 2026-12-26) |
 | `wt_ooze` | Сумка, покрытая грязью (3352) | сумка в игре одна: вместо вещи — монеты, её цена продажи Classic (владелец 2026-12-26) |
 
-Виды предметов: buff 4, food 23, gear 269, misc 15, potion 4, recipe 14.
+Виды предметов: buff 4, food 23, gear 289, misc 15, potion 4, recipe 14.

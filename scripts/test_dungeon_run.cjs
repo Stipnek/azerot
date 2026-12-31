@@ -41,9 +41,9 @@ ok('a broken record or other rooms after an update: no run, and nothing falls', 
   const odd = clean({ ...rec, left: { dm_sneed: ['nobody', 5], dm_mast: 'x' }, found: ['dm_cookie', 'zzz'], loot: [['dm_mine', 'x', 1], ['zzz', 1, 1], ['dm_mine', 2589, 2]], cd: { me: ['zzz', 'evasion'], x: 5 } });
   same(odd.left, {}); same(odd.found, ['dm_cookie']); same(odd.loot, [['dm_mine', 2589, 2]]); same(odd.cd, { me: ['evasion'] });
 });
-ok('the graveyards of the entrances, as the server picks them (game_graveyard_zone 1581 and 717, map_template.ghost_entrance): Westfall 4, Goldshire 106', () => {
+ok('the graveyards of the entrances, as the server picks them (game_graveyard_zone 1581, 717 and 721, map_template.ghost_entrance): Westfall 4, Goldshire 106, Kharanos 101', () => {
   const G = JSON.parse(fs.readFileSync(__dirname + '/../src/generated/graveyards.json', 'utf8')), P = JSON.parse(fs.readFileSync(__dirname + '/../src/generated/quest-data.json', 'utf8')).places;
-  for (const [dk, id] of [['deadmines', 4], ['stockade', 106]]) { const k = B.DUNGEONS[dk].at; same(B.spirit.yard(P[k].z, k, P[k]), G.yards[id], dk); }
+  for (const [dk, id] of [['deadmines', 4], ['stockade', 106], ['gnomeregan', 101]]) { const k = B.DUNGEONS[dk].at; same(B.spirit.yard(P[k].z, k, P[k]), G.yards[id], dk); }
 });
 ok('simulateRun: a skipped run ends with the wipe; with retries it goes on', () => {
   const a = B.newRun('deadmines', party(18), 'warrior', 18, 3), b = B.newRun('deadmines', party(18), 'warrior', 18, 3); B.simulateRun(a); assert.equal(a.state, 'wipe'); assert.equal(a.wipes, 1); B.simulateRun(b, 3); assert.ok(b.wipes > 1 && b.kills >= a.kills);

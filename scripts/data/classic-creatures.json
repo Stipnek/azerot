@@ -2019,6 +2019,16 @@
    "basis": "name",
    "body": "vmangos"
   },
+  "dun_techbot": {
+   "entry": 6231,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "dun_dupebug": {
+   "entry": 7732,
+   "basis": "name",
+   "body": "vmangos"
+  },
   "gnTank": {
    "entry": 6225,
    "basis": "name",

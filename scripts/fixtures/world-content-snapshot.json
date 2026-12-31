@@ -2308,6 +2308,34 @@
    "type": "talk",
    "verb": "Искать"
   },
+  "dun_artificials": {
+   "classicXp": 3050,
+   "elite": true,
+   "enemies": [
+    "gnMachinesmith",
+    "gnTechnician",
+    "gnSentry"
+   ],
+   "level": 30,
+   "name": "Базовый элемент",
+   "place": "Гномреган",
+   "size": 5,
+   "text": "Клацморту Гайкокруту для опытов нужны 12 базовых элементов. Они лежат в приборах жилого блока, цехов и лабораторий Гномрегана.",
+   "type": "dungeon"
+  },
+  "dun_betrayal": {
+   "classicXp": 2750,
+   "elite": true,
+   "enemies": [
+    "thermaplugg"
+   ],
+   "level": 35,
+   "name": "Великое предательство",
+   "place": "Гномреган",
+   "size": 5,
+   "text": "Мекжинер Термоштепсель предал свой народ и правит пустым Гномреганом. Меггакрут просит убить его.",
+   "type": "dungeon"
+  },
   "dun_boarhunt": {
    "classicXp": 250,
    "enemies": [
@@ -2374,6 +2402,47 @@
    "size": 1,
    "text": "Регольд отдаст бочонок за услугу: звери подходят к самому поселку. Перебей медведей, вепрей и леопардов у озера.",
    "type": "solo"
+  },
+  "dun_gnogaine": {
+   "classicXp": 2200,
+   "elite": true,
+   "enemies": [
+    "gnPillager"
+   ],
+   "level": 27,
+   "name": "Новая формула",
+   "place": "Гномреган",
+   "size": 5,
+   "text": "Оззи Триггервольт ищет средство от облучения. Нужен радиоактивный осадок с Облученных погромщиков в Гномрегане: собери его в свинцовый фиал.",
+   "type": "dungeon"
+  },
+  "dun_greenglow": {
+   "classicXp": 2450,
+   "elite": true,
+   "enemies": [
+    "gnSlime",
+    "gnLurker",
+    "gnHorror"
+   ],
+   "level": 30,
+   "name": "Сильное зеленое свечение",
+   "place": "Гномреган",
+   "size": 5,
+   "text": "Первого образца не хватило. Оззи просит осадок посильнее: он есть у слизи, скрытней и ужасов Гномрегана.",
+   "type": "dungeon"
+  },
+  "dun_grimering": {
+   "classicXp": 2700,
+   "elite": true,
+   "enemies": [
+    "gnAgent"
+   ],
+   "level": 34,
+   "name": "Кольцо, покрытое грязью",
+   "place": "Гномреган",
+   "size": 5,
+   "text": "Посланники Черного Железа в Гномрегане носят странное кольцо под слоем грязи. Добудь его: Чистер 5200 его отмоет.",
+   "type": "dungeon"
   },
   "dun_herd": {
    "classicXp": 910,
@@ -2459,6 +2528,19 @@
    "text": "Велларт распробовал портер и хочет угостить товарища. Горный пехотинец Кэдрелл ходит дозором по дороге через Телсамар: туннель на юго-восток, за развилкой — на северо-восток.",
    "type": "talk"
   },
+  "dun_kernobee": {
+   "classicXp": 2450,
+   "elite": true,
+   "enemies": [
+    "gnHorror"
+   ],
+   "level": 30,
+   "name": "Катавасия",
+   "place": "Гномреган",
+   "size": 5,
+   "text": "В Гномрегане пропал Керноби. Его похитили дворфы Черного Железа и бросили троггам. Найди его в Зале механизмов и выведи наружу.",
+   "type": "dungeon"
+  },
   "dun_mail": {
    "classicXp": 190,
    "enemies": [],
@@ -2535,6 +2617,19 @@
    "text": "Пилот Мори Хилдельв искал в холмах редкую руду, разбил машину и ушел дальше пешком. Прошло уже несколько дней, а по ночам в холмах кто-то рычит. Найди его.",
    "type": "talk"
   },
+  "dun_punchcard": {
+   "classicXp": 3650,
+   "elite": true,
+   "enemies": [
+    "gnFrostwalker"
+   ],
+   "level": 30,
+   "name": "Спасение данных",
+   "place": "Гномреган",
+   "size": 5,
+   "text": "Чугонотрубзу нужны данные из машин Гномрегана. Добудь призматическую перфокарту: ее выдает последний матричный перфограф, внизу, среди механических ходоков.",
+   "type": "dungeon"
+  },
   "dun_recomb": {
    "classicXp": 840,
    "enemies": [
@@ -2599,6 +2694,16 @@
    "text": "Охотник, который носил Рагнару Громовару дичь, ушел на войну. Принеси шесть ребер скального вепря, пиво он нальет сам.",
    "type": "solo"
   },
+  "dun_ringback": {
+   "classicXp": 2700,
+   "enemies": [],
+   "level": 34,
+   "name": "Возвращение кольца",
+   "place": "Врата Стальгорна",
+   "size": 1,
+   "text": "На отмытом кольце клеймо Стальгорна и буквы «ТдК». Ювелир Талваш де Киссель в Стальгорне узнает свою работу.",
+   "type": "talk"
+  },
   "dun_rivals": {
    "classicXp": 135,
    "enemies": [],
@@ -2618,6 +2723,21 @@
    "size": 1,
    "text": "Подмена удалась. Захвати бочонок «Громового эля» как доказательство и отнеси Марлетте.",
    "type": "talk"
+  },
+  "dun_robotguts": {
+   "classicXp": 2450,
+   "elite": true,
+   "enemies": [
+    "gnSentry",
+    "gnTank",
+    "gnGuardian"
+   ],
+   "level": 30,
+   "name": "Сооружение автогиробуророек",
+   "place": "Гномреган",
+   "size": 5,
+   "text": "Шони Молшунье не хватает деталей на автогиробуроройки. Собери 24 горсти механических внутренностей роботов в Гномрегане.",
+   "type": "dungeon"
   },
   "dun_senir": {
    "classicXp": 335,
@@ -2700,6 +2820,20 @@
    "size": 1,
    "text": "Ручник Ржавозубчик не может пройти через перевал: туннель заняли трогги. Отнеси ящик с припасами Танноку Молот Стужи, в таверну Караноса.",
    "type": "talk"
+  },
+  "dun_techbot": {
+   "classicXp": 2650,
+   "elite": true,
+   "enemies": [
+    "dun_techbot"
+   ],
+   "level": 26,
+   "name": "Промыть мозг Техботу",
+   "place": "Туннель Гномрегана",
+   "size": 5,
+   "text": "Техбот, старый помощник гномов, взбесился и бродит у ворот Гномрегана. Замыкалец просит принести его ядро памяти.",
+   "tip": "Групповой: Техбот — элита.",
+   "type": "solo"
   },
   "dun_threat": {
    "classicXp": 170,
@@ -7495,6 +7629,7 @@
   "dun_wreck",
   "dun_southpost",
   "dun_southgate",
+  "dun_techgate",
   "bl_pass",
   "bl_uldaman",
   "bl_angor",
@@ -8582,6 +8717,14 @@
    "name": "Поселок Сталежара",
    "x": 49.8,
    "y": 48.9,
+   "z": "dunmorogh"
+  },
+  "dun_techgate": {
+   "lx": 0,
+   "ly": -3.2,
+   "name": "Туннель Гномрегана",
+   "x": 19.8,
+   "y": 31.9,
    "z": "dunmorogh"
   },
   "dun_trollcave": {
@@ -17610,6 +17753,250 @@
    "t": "dun_southpost"
   },
   {
+   "d": "dun_gnomeregan",
+   "dungeon": "gnomeregan",
+   "e": "dun_brewnall",
+   "englishName": "Gnogaine",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "gnPillager",
+     "kind": "collect",
+     "label": "Полный свинцовый фиал"
+    }
+   ],
+   "k": "dun_gnogaine",
+   "minLevel": 20,
+   "need": [],
+   "npc": "Оззи Триггервольт",
+   "t": "dun_brewnall"
+  },
+  {
+   "d": "dun_gnomeregan",
+   "dungeon": "gnomeregan",
+   "e": "dun_brewnall",
+   "englishName": "The Only Cure is More Green Glow",
+   "goals": [
+    {
+     "also": [
+      "gnLurker",
+      "gnHorror"
+     ],
+     "count": 1,
+     "enemy": "gnSlime",
+     "kind": "collect",
+     "label": "Высокорадиоактивный образец"
+    }
+   ],
+   "k": "dun_greenglow",
+   "minLevel": 20,
+   "need": [
+    "dun_gnogaine"
+   ],
+   "npc": "Оззи Триггервольт",
+   "t": "dun_brewnall"
+  },
+  {
+   "d": "dun_gnomeregan",
+   "dungeon": "gnomeregan",
+   "e": "dun_brewnall",
+   "englishName": "Essential Artificials",
+   "goals": [
+    {
+     "also": [
+      "gnDefender",
+      "gnAssistant",
+      "gnTechnician",
+      "gnSentry",
+      "gnGuardian",
+      "gnTank",
+      "gnPeacekeeper",
+      "gnFlamewalker",
+      "gnFrostwalker",
+      "gnAgent",
+      "gnNullifier"
+     ],
+     "count": 12,
+     "enemy": "gnMachinesmith",
+     "kind": "collect",
+     "label": "Базовый элемент"
+    }
+   ],
+   "k": "dun_artificials",
+   "minLevel": 24,
+   "need": [],
+   "npc": "Клацморт Гайкокрут",
+   "t": "dun_brewnall"
+  },
+  {
+   "d": "dun_gnomeregan",
+   "dungeon": "gnomeregan",
+   "e": "dun_brewnall",
+   "englishName": "Gyrodrillmatic Excavationators",
+   "goals": [
+    {
+     "also": [
+      "gnGuardian",
+      "gnTank",
+      "gnPeacekeeper",
+      "gnFlamewalker",
+      "gnFrostwalker",
+      "gnNullifier",
+      "gnBurrower",
+      "gnAmbusher",
+      "gnReaver",
+      "gnAgent",
+      "gnSlime",
+      "gnLurker",
+      "gnHorror",
+      "gnDefender",
+      "gnAssistant",
+      "gnTechnician",
+      "gnMachinesmith"
+     ],
+     "count": 24,
+     "drops": {
+      "gnAgent": 80,
+      "gnAmbusher": 80,
+      "gnAssistant": 80,
+      "gnBurrower": 80,
+      "gnDefender": 80,
+      "gnFlamewalker": 80,
+      "gnFrostwalker": 80,
+      "gnGuardian": 80,
+      "gnHorror": 80,
+      "gnLurker": 80,
+      "gnMachinesmith": 80,
+      "gnNullifier": 80,
+      "gnPeacekeeper": 80,
+      "gnReaver": 80,
+      "gnSentry": 80,
+      "gnSlime": 80,
+      "gnTank": 80,
+      "gnTechnician": 80
+     },
+     "enemy": "gnSentry",
+     "icon": "inv_gizmo_02",
+     "kind": "collect",
+     "label": "Механические внутренности робота"
+    }
+   ],
+   "k": "dun_robotguts",
+   "minLevel": 20,
+   "need": [],
+   "npc": "Шони Молшунья",
+   "t": "dun_brewnall"
+  },
+  {
+   "d": "dun_gnomeregan",
+   "dungeon": "gnomeregan",
+   "e": "dun_brewnall",
+   "englishName": "The Grand Betrayal",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "thermaplugg",
+     "kind": "kill",
+     "label": "Мекжинер Термоштепсель"
+    }
+   ],
+   "k": "dun_betrayal",
+   "minLevel": 25,
+   "need": [],
+   "npc": "Главный механик Меггакрут",
+   "t": "dun_brewnall"
+  },
+  {
+   "d": "dun_gnomeregan",
+   "dungeon": "gnomeregan",
+   "e": "dun_brewnall",
+   "englishName": "Data Rescue",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "gnFrostwalker",
+     "kind": "collect",
+     "label": "Призматическая перфокарта"
+    }
+   ],
+   "k": "dun_punchcard",
+   "minLevel": 25,
+   "need": [],
+   "npc": "Главный механик Чугонотрубз",
+   "t": "dun_brewnall"
+  },
+  {
+   "d": "dun_gnomeregan",
+   "dungeon": "gnomeregan",
+   "e": "dun_brewnall",
+   "englishName": "A Fine Mess",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "gnHorror",
+     "kind": "kill",
+     "label": "Облученный ужас"
+    }
+   ],
+   "k": "dun_kernobee",
+   "minLevel": 20,
+   "need": [],
+   "npc": "Скути",
+   "t": "dun_brewnall"
+  },
+  {
+   "d": "dun_gnomeregan",
+   "dungeon": "gnomeregan",
+   "e": "dun_brewnall",
+   "englishName": "Grime-Encrusted Ring",
+   "goals": [
+    {
+     "count": 1,
+     "drop": 35,
+     "enemy": "gnAgent",
+     "icon": "inv_stone_04",
+     "kind": "collect",
+     "label": "Кольцо, покрытое грязью"
+    }
+   ],
+   "k": "dun_grimering",
+   "minLevel": 28,
+   "need": [],
+   "npc": "Чистер 5200",
+   "t": "dun_brewnall"
+  },
+  {
+   "d": "dun_ironforge",
+   "e": "dun_ironforge",
+   "englishName": "Return of the Ring",
+   "goals": [],
+   "k": "dun_ringback",
+   "minLevel": 28,
+   "need": [
+    "dun_grimering"
+   ],
+   "npc": "Чистер 5200",
+   "t": "dun_brewnall"
+  },
+  {
+   "d": "dun_techgate",
+   "e": "dun_brewnall",
+   "englishName": "Save Techbot's Brain!",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "dun_techbot",
+     "kind": "collect",
+     "label": "Ядро памяти Техбота"
+    }
+   ],
+   "k": "dun_techbot",
+   "minLevel": 20,
+   "need": [],
+   "npc": "Мехмастер Замыкалец",
+   "t": "dun_brewnall"
+  },
+  {
    "d": "bl_hammertoe",
    "e": "bl_ryedol",
    "englishName": "A Dwarf and His Tools",
@@ -25713,6 +26100,20 @@
     [
      87.4,
      50.4
+    ]
+   ]
+  ],
+  [
+   "dun_gnomeregan",
+   "dun_techgate",
+   [
+    [
+     22.6,
+     38.2
+    ],
+    [
+     20.4,
+     35.4
     ]
    ]
   ],

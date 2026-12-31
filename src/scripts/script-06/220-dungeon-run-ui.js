@@ -21,11 +21,12 @@
   /* После победы цели задания ещё не выполнены: следующий бой сразу, без карты (владелец 2026-12-24: «кнопку „Следующий бой“ делай»). */
   function questNextFight() { return !!(st && st.questK && st.questK === S.enc && !S.amb && qState(S.enc) === 1 && !questKillsDone(QUESTS[qIdx(S.enc)])); }
   function foesLeft() { const l = run.left[B.roomKey(run)]; return l ? ' · врагов: ' + l.length : ''; }
+  function runCount() { return esc(B.DUNGEONS[run.dk].name) + ' · ' + run.kills + ' из ' + run.rooms.length + foesLeft(); }
   function tailHtml() {
     if (run && run.state === 'wipe' && S.hero && S.hero.dungeon) return ['', deathButtons()]; /* поход не окончен (187) */
     if (run && run.state === 'between') {
       const next = B.ENCOUNTERS[B.roomKey(run)];
-      return ['<div class="ui-line"></div><h3 id="rnextname">Дальше: ' + esc(next ? next.name : 'следующий босс') + '</h3><p class="hint">' + esc(B.DUNGEONS[run.dk].name) + ' · ' + run.kills + ' из ' + run.rooms.length + foesLeft() + '</p>' +
+      return ['<div class="ui-line"></div><h3 id="rnextname">Дальше: ' + esc(next ? next.name : 'следующий босс') + '</h3><p class="hint" id="rcount">' + runCount() + '</p>' + (dmJump() ? '<p class="hint" id="rjumphint">' + esc(dmJump().hint) + '</p>' : '') +
         '<p class="hint" id="runstat">' + statusLine() + roomShort() + '</p><div class="vit-after" id="runvitals">' + roomRows() + '</div>' + slotRow(),
         '<button class="btn" id="rrest"' + (roomRestCan() ? '' : ' disabled') + '>Отдохнуть</button><button class="btn" id="rauto"' + (wasCleared(run.dk) ? '' : ' disabled') + '>' + autoLabel() + '</button><button class="btn" id="rexit">Выйти с добычей</button><button class="go" id="rnext">' + 'Дальше' + '</button>'];
     }
@@ -42,7 +43,10 @@
   /* Необязательная комната, которую предлагают прямо перед последним боссом, пока в неё не зашли. */
   function dmDetour(){if(!run||run.state!=='between'||run.idx!==run.rooms.length-1)return null;const d=B.DUNGEONS[run.dk],key=run.found.find(k=>!run.rooms.includes(k)&&B.ENCOUNTERS[k]);return key?Object.assign({key},d.detours[key]):null;}
   function dmAddDetour(){const way=dmDetour();if(!way||dungeonGearDialog?.open)return false;clearTimeout(autoTimer);run.dmAutoPaused=true;run.rooms.splice(run.idx,0,way.key);if($('rdetour'))$('rdetour').disabled=true;if($('rnextname'))$('rnextname').textContent='Дальше: '+way.name;if($('runstat'))$('runstat').textContent=statusLine();renderRoom();return true;}
-  function dmMountControls(){if(!dmCanGear())return;const host=$('result'),put=(id,text,fn)=>{if(host.querySelector('#'+id))return;const b=gearButton(text,fn);b.id=id;(host.querySelector('#rnext')?.parentElement||host.querySelector('.btns')||host).append(b);};put('rgear','Сумка и вещи',()=>dmOpenGear());const way=dmDetour();if(way)put('rdetour',way.button,dmAddDetour);}
+  /* Короткий путь (jump, 05/180): предлагается между комнатами, пока пропускаемые впереди; «Авто» само не прыгает. */
+  function dmJump(){if(!run||run.state!=='between')return null;const j=B.DUNGEONS[run.dk].jump;return j&&run.rooms[run.idx-1]===j.after&&j.skips.every((k,i)=>run.rooms[run.idx+i]===k)?j:null;}
+  function dmTakeJump(){const j=dmJump();if(!j||dungeonGearDialog?.open)return false;clearTimeout(autoTimer);run.dmAutoPaused=true;run.rooms.splice(run.idx,j.skips.length);if($('rjump'))$('rjump').hidden=true;if($('rjumphint'))$('rjumphint').textContent=j.done;if($('rnextname'))$('rnextname').textContent='Дальше: '+B.ENCOUNTERS[B.roomKey(run)].name;if($('rcount'))$('rcount').textContent=runCount();if($('runstat'))$('runstat').textContent=statusLine();renderRoom();return true;}
+  function dmMountControls(){if(!dmCanGear())return;const host=$('result'),put=(id,text,fn)=>{if(host.querySelector('#'+id))return;const b=gearButton(text,fn);b.id=id;(host.querySelector('#rnext')?.parentElement||host.querySelector('.btns')||host).append(b);};put('rgear','Сумка и вещи',()=>dmOpenGear());const way=dmDetour();if(way)put('rdetour',way.button,dmAddDetour);const j=dmJump();if(j)put('rjump',j.button,dmTakeJump);}
   /* Все вещи комнаты из таблиц движка (один источник) с шансом за победу. */
   function dmLootList(room){return tableLootList((B.DUNGEON_LOOT[room]||[]).map(boss=>boss.loot));}
   /* Вещи таблиц добычи с шансом: сначала группы, потом строки со своим шансом; одинаковые вещи складываются. named — заходить и в именные общие таблицы. */

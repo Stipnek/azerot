@@ -46,4 +46,23 @@ assert.ok(suffixed > 350, 'Charged Gear with a suffix ' + suffixed);
 const script = L.source('src/scripts/script-06.txt'), size = f => fs.statSync(path.join(__dirname, '..', f)).size;
 for (const k of new Set(all.flatMap(foes).concat('gnBomb'))) { const icon = new RegExp('\\b' + k + ": '(creature_\\d+)'").exec(script); assert.ok(icon, k); assert.ok(size('src/assets/icons/' + icon[1] + '.jpg') && size('src/assets/icons/sharp/' + icon[1] + '.webp')); }
 const zone = require('./data/classic-battle-sounds.json').zones.gnomeregan; assert.equal(zone.music, 'Gnomeragon'); assert.ok(zone.day.length && zone.night.length);
+const art = JSON.parse(/const ROOM_ART = (\{.*?\});/.exec(script)[1]); all.forEach(k => assert.ok(/^data:image\/webp/.test(art[k].phone) && /^data:image\/webp/.test(art[k].pc), k + ' has a phone and a PC picture'));
+
+// the jump onto the gear: after the first room two rooms can be left behind; the shortened run is kept after a wipe, another set of rooms is not a run
+{ const R = B.dungeonRun, J = D.jump, short = D.rooms.filter(k => !J.skips.includes(k)); assert.deepEqual(D.rooms.slice(0, 3), [J.after, ...J.skips]); assert.equal(short.length, 10);
+  const kept = rooms => { const r = B.newRun('gnomeregan', party(), 'warrior', 32, 5); r.rooms = rooms; r.idx = 1; return R.clean(R.keep(r), B.DUNGEONS, B.ENEMIES, B.SKILLS); };
+  assert.equal(kept(short).rooms.length, 10); assert.equal(kept([...short.slice(0, -1), 'gn_ambassador', 'gn_thermaplugg']).rooms.length, 11); assert.equal(kept(D.rooms.slice()).rooms.length, 12);
+  assert.equal(kept(D.rooms.filter(k => k !== J.skips[0])), null); assert.equal(kept(short.filter(k => k !== 'gn_electro')), null); }
+
+// the quests: taken in Brewnall next to the entrance, done in the rooms; what the jump leaves behind is only the fallout of the pillagers
+const zoneFile = require('../src/quests/zones/dun-morogh.json'), quests = zoneFile.game.filter(g => g.quest.dungeon === 'gnomeregan'), inside = new Set(all.flatMap(foes));
+assert.equal(quests.length, 8); assert.equal(D.at, 'dun_gnomeregan'); assert.ok(zoneFile.places[D.at]);
+for (const g of quests) { assert.equal(g.quest.t, 'dun_brewnall'); assert.equal(g.quest.d, D.at); for (const x of g.quest.goals) for (const k of [x.enemy, ...(x.also || [])]) assert.ok(inside.has(k), g.k + ' ' + k); }
+{ const left = new Set(D.rooms.filter(k => !D.jump.skips.includes(k)).flatMap(foes)); assert.deepEqual(quests.filter(g => g.quest.goals.some(x => ![x.enemy, ...(x.also || [])].some(k => left.has(k)))).map(g => g.k), ['dun_gnogaine']); }
+
+// Techbot at the gate: his Lag stuns seven seconds later if nobody lifts it, and he calls his bug
+for (const healer of [true, false]) { const st = B.createBattle({ encounter: 'dun_techbot', level: 26, main: 'warrior', seed: 3, party: party().filter(p => healer || p.cls !== 'priest') }), e = st.enemies[0]; assert.equal(e.key, 'dun_techbot'); assert.equal(e.level, 26); e.hp = e.maxHp = 1e7; st.heroes.forEach(h => { h.hp = h.maxHp = 1e6; });
+  const late = SPELLS[10855].effects.find(x => x.type === 'late'); assert.deepEqual([late.spell, late.after], [10856, 7]); let marked = false, stunned = false, bug = false;
+  run(st, s => { s.heroes.forEach(h => h.effects.forEach(f => { marked = marked || f.kind === 'flate'; stunned = stunned || f.kind === 'stun' && f.spell === 10856; })); bug = bug || s.enemies.some(x => x.key === 'dun_dupebug'); return marked && stunned && bug; }, 6000);
+  assert.deepEqual([marked, stunned, bug], [true, !healer, true], 'the priest lifts the Lag in time, without one it stuns'); }
 console.log('Gnomeregan: ' + D.rooms.flatMap(foes).length + ' enemies in 12 rooms at Classic levels, the Ambassador in ' + (seen / N * 100).toFixed(1) + '% of runs, walking bombs, new skills, loot, faces and sounds.');
