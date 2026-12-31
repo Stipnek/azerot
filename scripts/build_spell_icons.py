@@ -45,7 +45,9 @@ SPELL.update({'passive:' + k: v for k, v in {
     'druid:bear:0': 16929, 'druid:resto:0': 17104, 'druid:cat:0': 16958, 'druid:balance:0': 16880, 'priest:holy:0': 14893, 'priest:disc:0': 14748, 'priest:shadow:0': 15473,
     'mage:fire:0': 11119, 'mage:arcane:0': 11213, 'mage:arcane:1': 15058, 'mage:frost:0': 11170, 'hunter:mm:0': 19485, 'hunter:bm:0': 19621, 'hunter:surv:0': 3127, 'rogue:combat:0': 13715,
     'rogue:assn:0': 14156, 'rogue:subt:0': 14057, 'rogue:subt:1': 13976, 'warlock:aff:0': 18094, 'warlock:demo:0': 23785, 'warlock:demo:1': 18769, 'warlock:destro:0': 17959}.items()})
-SPELL.update({'racepassive:human': 20598, 'racepassive:dwarf': 20596, 'racepassive:gnome': 20591, 'racepassive:nelf': 20582, 'talent:flurry': 12319,
+SPELL.update({'racepassive:' + k: v for k, v in dict(humanspirit=20598, swordspec=20597, macespec=20864, frostresistance=20596, gunspec=20595, expansivemind=20591, arcaneresistance=20592,
+                                                     quickness=20582, natureresistance=20583, wispspirit=20585).items()})
+SPELL.update({'talent:flurry': 12319,
               'auto:mage': 5019, 'auto:priest': 5019, 'auto:warlock': 5019, 'auto:warrior:fury': 674, 'auto:rogue:combat': 674, 'auto:pet:imp': 3110})
 
 WEAPON = 'an auto attack: «Attack» 6603 has no icon in Classic, the client shows the weapon in the hand'

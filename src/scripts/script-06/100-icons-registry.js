@@ -241,7 +241,7 @@
       passivesOf(sp).forEach(function(p,i) { registerAz(p,'passive:'+cls+':'+spec+':'+i); });
     });
   });
-  Object.keys(B.RACES).forEach(function(race) { registerAz(B.RACES[race].passive,'racepassive:'+race); });
+  Object.keys(B.RACES).forEach(function(race) { B.RACES[race].passives.forEach(function(p) { registerAz(p,'racepassive:'+p.id); }); });
   ['turtle', 'cat', 'owl'].forEach(function (pet) { AZ_ASSET_REGISTRY.assets['auto:pet:' + pet] = AZ_ASSET_REGISTRY.assets['auto:pet:wolf']; }); /* удар любого зверя — та же иконка */
   Object.keys(B.PETS).forEach(function(pet) { registerAz(B.PETS[pet].auto,'auto:pet:'+pet); });
   /* Заклинания существ Classic (165): иконка Wowhead Classic каждого (scripts/data/creature-spell-icons.json, вшиты icon_assets.py) — ключ cspell:<id>.

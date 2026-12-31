@@ -1586,6 +1586,10 @@ RESOURCE_SPELLS = {
 }
 
 
+# The active racials (script-05/090): cooldown and cast time like the abilities above. The human one is not Classic (docs/PLAN.md).
+RACE_SPELLS = {'r_stoneform': 20594, 'r_escape': 20589, 'r_meld': 20580}
+
+
 # STAT-01 E4 (warrior ranks): a rage ability's ranks are its rank 1 (RESOURCE_SPELLS) and the spells of the same name the class
 # trainer teaches (MaNGOS Zero npc_trainer; the trainer's row holds the teaching spell, which learns the rank through its
 # SPELL_EFFECT_LEARN_SPELL: scripts/data/classic-trainer-teach.json from the Classic Era client's SpellEffect table on wago.tools).
@@ -1647,7 +1651,7 @@ def resource_chains(texts, teach_csv=None):
 
 
 def resource_ids(learned):
-    return set(RESOURCE_SPELLS.values()) | {sid for spells in learned.values() for sid in spells}
+    return set(RESOURCE_SPELLS.values()) | set(RACE_SPELLS.values()) | {sid for spells in learned.values() for sid in spells}
 
 
 def rage_rank(tip, mode):
@@ -1715,7 +1719,7 @@ def build_cooldowns(texts, refresh=False, teach_csv=None):
     if missing:
         raise SystemExit(f'{RESOURCE_TOOLTIPS.relative_to(ROOT)} lacks spells {missing}: run with --refresh-tooltips')
     out = {}
-    for skill, sid in RESOURCE_SPELLS.items():
+    for skill, sid in {**RESOURCE_SPELLS, **RACE_SPELLS}.items():
         text = tooltip_text(tips[str(sid)]['text'])
         cd = re.search(r'([\d.]+) (sec|min) cooldown', text)
         cast = re.search(r'([\d.]+) sec cast', text)

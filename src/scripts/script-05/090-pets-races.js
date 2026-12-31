@@ -42,17 +42,28 @@
     pshell: { name: 'Панцирный щит', icon: '🐢', cd: petCd('pshell'), text: 'Получаемый урон −50%, атаки на 43% реже, 12 с; когда меньше половины ХП (с 20 ур.)' },
     pscreech: { name: 'Визг', icon: '🦉', cd: petCd('pscreech'), text: 'Урон ранга цели и −сила атаки ранга врагам вплотную к сове на 4 с (с 8 ур.)' },
   });
-  /* ===== Расовые способности: у мейна, одна пассивка и (у трёх рас) одна активная с перезарядкой ===== */
+  /* ===== Расовые способности: пассивки Classic 1.12 (числа — RACE_BONUS, 060, и RACE_RESIST, 205; скорость огонька — core/spirit.js) и одна активная с перезарядкой =====
+     Чему в игре нет места: Дипломатия и Внимательность людей, Поиск сокровищ дворфов, Инженерное дело гномов, пассивная часть Слияния с тенью (docs/PLAN.md, «Адаптации Classic»). */
   const RACES = {
-    human: { name: 'Человек', passive: { name: 'Человеческий дух', icon: '🙏', text: '+3% к наносимому урону и лечению' }, active: 'r_emfh' },
-    dwarf: { name: 'Дварф', passive: { name: 'Сопротивление льду', icon: '❄️', text: '+10 к сопротивлению льду' }, active: 'r_stoneform' },
-    gnome: { name: 'Гном', passive: { name: 'Пытливый ум', icon: '🧠', text: '+2% к главной характеристике класса' }, active: 'r_escape' },
-    nelf: { name: 'Ночной эльф', passive: { name: 'Проворство', icon: '🍃', text: '+1% к уклонению' }, active: 'r_meld' },
+    human: { name: 'Человек', passives: [
+      { id: 'humanspirit', name: 'Человеческий дух', icon: '🙏', text: '+5% к духу' },
+      { id: 'swordspec', name: 'Специализация на владении мечами', icon: '⚔️', text: '+5 к навыку мечей и двуручных мечей: реже промах, чаще крит' },
+      { id: 'macespec', name: 'Специализация на ударном оружии', icon: '🔨', text: '+5 к навыку одноручного и двуручного дробящего оружия: реже промах, чаще крит' }], active: 'r_emfh' },
+    dwarf: { name: 'Дварф', passives: [
+      { id: 'frostresistance', name: 'Сопротивление магии льда', icon: '❄️', text: '+10 к сопротивлению магии льда' },
+      { id: 'gunspec', name: 'Специализация по стрелковому оружию', icon: '🔫', text: '+5 к навыку огнестрельного оружия: реже промах, чаще крит' }], active: 'r_stoneform' },
+    gnome: { name: 'Гном', passives: [
+      { id: 'expansivemind', name: 'Пытливый ум', icon: '🧠', text: '+5% к интеллекту' },
+      { id: 'arcaneresistance', name: 'Сопротивление тайной магии', icon: '🔮', text: '+10 к сопротивлению тайной магии' }], active: 'r_escape' },
+    nelf: { name: 'Ночной эльф', passives: [
+      { id: 'quickness', name: 'Расторопность', icon: '🍃', text: '+1% к уклонению' },
+      { id: 'natureresistance', name: 'Сопротивление силам природы', icon: '🌿', text: '+10 к сопротивлению силам природы' },
+      { id: 'wispspirit', name: 'Дух огонька', icon: '✨', text: 'После смерти — огонёк: бежит к телу на 50% быстрее' }], active: 'r_meld' },
   };
   Object.assign(SKILLS, {
     r_emfh: { name: 'Каждый за себя', icon: '🛡️', cd: 10, text: 'Снимает все эффекты замедления движения и все эффекты, вызывающие потерю контроля над персонажем.' },
-    r_stoneform: { name: 'Каменная форма', icon: '🗿', cd: 8, text: 'Снимает кровотечения и яды, +10% к броне на 8 с' },
-    r_escape: { name: 'Мастер побега', icon: '🪢', cd: 6, text: 'Снимает замедление и обездвиживание' },
+    r_stoneform: { name: 'Каменная форма', icon: '🗿', cd: 30, text: 'Снимает яды, болезни и кровотечения и не пускает новые, +10% к броне на 8 с' },
+    r_escape: { name: 'Мастер побега', icon: '🪢', cd: 10, text: 'Снимает замедление и обездвиживание' },
     r_meld: { name: 'Слияние с тенью', icon: '👤', cd: 2, text: 'Начинает бой незаметным: до первого действия враги выбирают других' },
   });
   /* Слияние с тенью (20580, Classic): незаметность вне боя, пока эльф стоит на месте; в бою не применяется. Стоящий эльф начинает бой
@@ -63,20 +74,35 @@
     if (!alive(st.heroes).some(function (h) { return !h.dummy && !can(h) && !heroHidden(h); })) return;
     alive(st.heroes).forEach(function (h) { if (!h.dummy && can(h)) addEffect(h, { kind: 'hidden', meld: true, turns: 999, permanent: true, desc: 'Враги не выбирают его целью, пока он не начал действовать', src: h.id, name: SKILLS.r_meld.name, icon: SKILLS.r_meld.icon }); });
   }
+  const STONEFORM = Object.freeze({ armor: 0.10, secs: 8 }); /* 20594: время действия — SpellDuration 31, вместе с невосприимчивостью */
+  function fromFoe(f) { return String(f.src || '').charAt(0) !== 'h'; }
+  function stoneEnds(f) { return !!(f.poison || f.disease || f.bleed) && fromFoe(f); }
+  /* Что снимает Мастер побега (20589, SPELL_EFFECT_DISPEL_MECHANIC: корни и замедление): snare — заклинание с механикой замедления (Замедляющий яд). */
+  function escapeEnds(f) { return (f.kind === 'root' || f.kind === 'slow' || f.snare) && fromFoe(f); }
+  /* Стоит ли тратить на это действие: корни мешают лишь тому, кто не достаёт до врага; медленные удары — тому, кто бьёт оружием. */
+  function escapeWorth(h, f) { return escapeEnds(f) && (f.kind === 'root' ? !f.inMelee : f.kind !== 'atkslow' || h.type !== 'magic') && !(f.sec <= GCD.base); }
   function racialAct(st, h) {
     const r = h.racial; if (!r || h.cd[r]) return;
     if (r === 'r_meld') { h.effects = h.effects.filter(function (f) { return !f.meld; }); return; } /* любое действие снимает Слияние с тенью */
-    const foes = alive(st.enemies); if (!foes.length) return;
-    const fromFoe = function (f) { const o = byId(st, f.src); return o && o.side === 'enemy'; };
-    const go = function () { h.cd[r] = SKILLS[r].cd * ROUND_TURNS; emit(st, { t: 'skill', src: h.id, skill: r }); };
+    if (!alive(st.enemies).length) return;
+    const drop = function (ends) { h.effects = h.effects.filter(function (f) { return !ends(f); }); emit(st, { t: 'buff', tgt: h.id }); };
     if (r === 'r_emfh') {
-      // WotLK exception: remove existing movement/control effects, never grant immunity.
+      /* «Каждый за себя» — не Classic: оставлено людям решением владельца 2026-12-31 (docs/PLAN.md). */
       const isRacialControl = function (f) { return ['stun', 'root', 'slow', 'silence'].indexOf(f.kind) !== -1; };
-      if (h.effects.some(isRacialControl)) { go(); h.effects = h.effects.filter(function (f) { return !isRacialControl(f); }); emit(st, { t: 'buff', tgt: h.id }); }
-    } else if (r === 'r_stoneform') {
-      if (h.effects.some(function (f) { return f.kind === 'dot' && fromFoe(f); }) || pct(h) < 0.55) { go(); h.effects = h.effects.filter(function (f) { return !(f.kind === 'dot' && fromFoe(f)); }); addEffect(h, { kind: 'armorup', amt: 0.10, sec: 8, src: h.id, name: 'Каменная форма', icon: '🗿' }); emit(st, { t: 'buff', tgt: h.id }); }
-    } else if (r === 'r_escape') {
-      if (h.effects.some(function (f) { return (f.kind === 'slow' || f.kind === 'root') && fromFoe(f); })) { go(); h.effects = h.effects.filter(function (f) { return !((f.kind === 'slow' || f.kind === 'root') && fromFoe(f)); }); emit(st, { t: 'buff', tgt: h.id }); }
+      if (h.effects.some(isRacialControl)) { h.cd[r] = SKILLS[r].cd * ROUND_TURNS; emit(st, { t: 'skill', src: h.id, skill: r }); drop(isRacialControl); }
+      return;
+    }
+    /* Остальные — обычные умения Classic: ждут конца каста и общей перезарядки, занимают время хода (use). Оглушённому, превращённому и напуганному
+       недоступны (Spell::CheckCasterAuras); Каменная форма — кроме случая, когда само оглушение она и снимает (яд). */
+    const held = h.effects.filter(function (f) { return f.kind === 'stun'; });
+    if (h.chan || h.casting && h.castReady !== r || turnLeft(h) <= 1e-9 || stunned(h) && !(r === 'r_stoneform' && held.length && held.every(stoneEnds))) return;
+    if (r === 'r_stoneform') {
+      const at = h.clock || 0;
+      if (!h.effects.some(function (f) { return stoneEnds(f) && !(f.sec <= GCD.base); }) || !use(st, h, r)) return;
+      drop(stoneEnds); addEffect(h, { kind: 'armorup', stone: true, /* 8 с — с нажатия, общая перезарядка идёт внутри */ amt: STONEFORM.armor, sec: STONEFORM.secs - ((h.clock || 0) - at), src: h.id, name: SKILLS[r].name, icon: SKILLS[r].icon });
+    } else if (r === 'r_escape' && (h.castReady === r || h.effects.some(function (f) { return escapeWorth(h, f); }))) {
+      try { if (!use(st, h, r)) return; } catch (x) { if (x !== CAST_HOLD) throw x; return; } /* чтение 0,5 с — ход целиком */
+      drop(escapeEnds);
     }
   }
   /* Пассивки, срабатывающие от критического удара героя */

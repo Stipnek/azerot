@@ -113,7 +113,7 @@
       cardEffIcons = {};
       const add = function (d) { if (d && d.name && azKey(d) && !cardEffIcons[d.name]) cardEffIcons[d.name] = d; };
       Object.keys(B.SKILLS).forEach(function (id) { add(B.SKILLS[id]); });
-      Object.keys(B.RACES).forEach(function (r) { add(B.RACES[r].passive); });
+      Object.keys(B.RACES).forEach(function (r) { B.RACES[r].passives.forEach(add); });
       /* эффект назван не как умение, которое его повесило */
       [['Щит', 'skill:pws'], ['Горение', 'skill:fireball'], ['Корни', 'skill:entangle']].forEach(function (a) { cardEffIcons[a[0]] = { name: a[0], azIconKey: a[1] }; });
       Object.keys(AZ_ASSET_REGISTRY.assets).forEach(function (key) { const a = AZ_ASSET_REGISTRY.assets[key]; if (/^(skill|effect|passive|racepassive):/.test(key) && a.name && !cardEffIcons[a.name]) cardEffIcons[a.name] = { name: a.name, azIconKey: key }; });
@@ -190,7 +190,7 @@
     if (sid === 'racial') sid = u.racial;
     let d, left;
     if (u.side === 'hero' && sid === 'auto') { const A = presentationAuto(u); d = { name: A.name, icon: A.icon, azIconKey: azKey(A), cd: 0, text: 'Автоатака. ' + B.autoAttackText(u.cls, u.spec, A) }; left = 0; }
-    else if (u.side === 'hero' && String(sid).indexOf('passive') === 0) { const ps = integratedUnitPassives(u).concat(u.racePassive ? [u.racePassive] : [])[Number(String(sid).split(':')[1]) || 0]; d = { name: ps.name, icon: ps.icon, azIconKey: azKey(ps), cd: 0, text: ps.text }; left = 0; }
+    else if (u.side === 'hero' && String(sid).indexOf('passive') === 0) { const ps = integratedUnitPassives(u).concat(u.racePassives || [])[Number(String(sid).split(':')[1]) || 0]; d = { name: ps.name, icon: ps.icon, azIconKey: azKey(ps), cd: 0, text: ps.text }; left = 0; }
     else if (u.side === 'hero') { d = B.SKILLS[sid]; left = Math.ceil((u.cd[sid] || 0) * B.TURN_SEC - 1e-6); }
     else if (sid === 'atk') { d = { name: 'Атака', id: 'atk', cd: 0, text: 'Обычный удар по цели, которую враг выбрал.' }; left = 0; }
     else { d = (u.eskills || []).find(function (x) { return x.id === sid; }); left = u.cd[sid] || 0; }

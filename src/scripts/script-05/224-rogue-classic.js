@@ -172,7 +172,7 @@
     if (crit && !opt.auto && T('sealfate') && ROGUE_CLASSIC.combo.indexOf(opt.skill) !== -1 && st.rnd() < 0.20 * T('sealfate')) comboAdd(h, tgt, 1);
     if (hasEff(h, 'bflurry') && dealt > 0) { /* 13877: каждый удар задевает ещё одного врага рядом на тот же урон */
       const x = freeFoes(st).filter(function (e) { return e !== tgt && !heldOff(e); })[0];
-      if (x) damage(st, h, x, 1, { flat: dealt / (1 + (h.raceAll || 0)), type: 'phys', refl: true, pure: true, noCrit: true, fx: SKILLS.flurry.name });
+      if (x) damage(st, h, x, 1, { flat: dealt, type: 'phys', refl: true, pure: true, noCrit: true, fx: SKILLS.flurry.name });
     }
     ['main', 'off'].forEach(function (hand) {
       const w = c[hand], id = h.coat && h.coat[hand], x = n[hand]; if (!w || !(x > 0) || (hand === 'main' && disarmed(h))) return;

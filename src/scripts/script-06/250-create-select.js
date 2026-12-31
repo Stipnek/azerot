@@ -117,7 +117,7 @@
   }
 
   
-window.__skillinfoDescribe=function(race,cls,level){const c=B.CLASSES[cls],r=B.RACES[race];return {race:race,cls:cls,level:Number(level)||1,name:c?c.name:'',initial:c?startSpec(cls):'',initialName:c?B.specOf(cls,startSpec(cls)).name:'',specLevel:SPEC_LEVEL,abilities:r?[{type:'Пассивная',name:r.passive.name,text:r.passive.text,cd:0,iconHtml:wowIcon(r.passive)},{type:'Активная',name:B.SKILLS[r.active].name,text:B.SKILLS[r.active].text,cd:B.SKILLS[r.active].cd,iconHtml:wowIcon(B.SKILLS[r.active])}]:[],specs:c?skillinfoSpecs(cls,c):[]};};
+window.__skillinfoDescribe=function(race,cls,level){const c=B.CLASSES[cls],r=B.RACES[race];return {race:race,cls:cls,level:Number(level)||1,name:c?c.name:'',initial:c?startSpec(cls):'',initialName:c?B.specOf(cls,startSpec(cls)).name:'',specLevel:SPEC_LEVEL,abilities:r?raceAbilities(r).map(function(a){return {type:a.type,name:a.data.name,text:a.data.text,cd:a.cd?secTxt(a.cd):'',iconHtml:wowIcon(a.data)};}):[],specs:c?skillinfoSpecs(cls,c):[]};};
 function skillinfoSpecs(cls,c){
   const out=Object.keys(c.specs).map(function(k){const q=c.specs[k];return {key:k,name:q.name,role:q.role,skills:q.skills.map(function(id){const d=B.SKILLS[id];return {name:d.name,text:d.text};}),kit:skillinfoKit(cls,k,q)};});
   if(cls!=='druid')return out;
@@ -137,7 +137,9 @@ function skillinfoKit(cls,spec,q){
   let tal=[];try{const r=B.specTalents.rules(cls,spec);if(r)tal=r.slots(60,{}).map(function(x){return one(x.id,x.unlockLevel,true);});}catch(_){}
   const seen={};return {base:base.filter(function(x){return x&&!seen[x.id]&&(seen[x.id]=1);}),talents:tal.filter(function(x){return x&&!seen[x.id]&&(seen[x.id]=1);})};
 }
-function skillinfoAbilityRow(race,er){const arr=[{type:'Пассивная',data:er.passive,cd:0},{type:'Активная',data:B.SKILLS[er.active],cd:B.SKILLS[er.active].cd}];return '<div class="skillinfo-abilities" role="group" aria-label="Расовые способности">'+arr.map(function(a,i){return '<button type="button" class="skillinfo-ability ui-card" data-skillinfo-kind="ability" data-skillinfo-race="'+race+'" data-skillinfo-index="'+i+'"><span aria-hidden="true">'+wowIcon(a.data)+'</span><span>'+esc(a.data.name)+'<small>'+a.type+(a.cd?' · '+secTxt(a.cd*B.ROUND_SEC):'')+'</small></span></button>';}).join('')+'</div>';}
+/* Расовые в окне создания: пассивки и активная; cd — секунды. */
+function raceAbilities(er){return er.passives.map(function(p){return {type:'Пассивная',data:p,cd:0};}).concat({type:'Активная',data:B.SKILLS[er.active],cd:B.skillCooldown(er.active).sec||B.SKILLS[er.active].cd*B.ROUND_SEC});}
+function skillinfoAbilityRow(race,er){const arr=raceAbilities(er);return '<div class="skillinfo-abilities" role="group" aria-label="Расовые способности">'+arr.map(function(a,i){return '<button type="button" class="skillinfo-ability ui-card" data-skillinfo-kind="ability" data-skillinfo-race="'+race+'" data-skillinfo-index="'+i+'"><span aria-hidden="true">'+wowIcon(a.data)+'</span><span>'+esc(a.data.name)+'<small>'+a.type+(a.cd?' · '+secTxt(a.cd):'')+'</small></span></button>';}).join('')+'</div>';}
 
 function renderCreate() {
 /*FACTION_CONTEXT*/Promise.resolve().then(function(){try{const c={race:CR.race,cls:CR.cls,step:CR.step};window.__factionInitialContext=c;window.dispatchEvent(new CustomEvent('faction-context',{detail:c}));}catch(e){console.warn('factionpick context',e);}});

@@ -52,10 +52,17 @@
     const type = RANGED_WEAPONS.indexOf(item.weaponType) !== -1 ? 'ranged' : item.twoHand ? 'twoHand' : item.weaponType === 'dagger' ? 'dagger' : 'oneHand';
     return { min: min, max: max, speed: Number(item.speed), type: type, kind: item.weaponType || null };
   }
+  /* Расовые пассивки Classic 1.12 (spell_template), числа для боя; названия и тексты — RACES (090), сопротивления — RACE_RESIST (205):
+     люди — дух +5% (20598), мечи и дробящее +5 навыка (20597, 20864); дворф — огнестрельное +5 (20595); гном — интеллект +5% (20591);
+     ночной эльф — уклонение +1% (20582). Процент считается от всей характеристики, вместе с вещами и баффами (aura 137). */
+  const RACE_BONUS = Object.freeze({
+    human: { stat: { spi: 0.05 }, weaponSkill: { sword: 5, sword2h: 5, mace: 5, mace2h: 5 } }, dwarf: { weaponSkill: { gun: 5 } }, gnome: { stat: { int: 0.05 } }, nelf: { dodge: 0.01 }
+  });
+  function raceStat(race, key) { const b = RACE_BONUS[race]; return 1 + (b && b.stat && b.stat[key] || 0); }
   function classicHero(cls, spec, level, bonuses, race, weapons) {
-    const r = classicRace(race, cls), b = CLASSIC.baseStats(r, cls, level), w = weapons || {}, hand = function (k) { const x = classicWeapon(w[k]), skill = ITEM_BONUSES.weaponSkill(bonuses, w[k]); if (x && skill) x.skill = skill; if (x && w[k].procs) x.procs = w[k].procs; return x; };
+    const r = classicRace(race, cls), b = CLASSIC.baseStats(r, cls, level), w = weapons || {}, hand = function (k) { const x = classicWeapon(w[k]), skill = ITEM_BONUSES.weaponSkill(bonuses, w[k]) + ITEM_BONUSES.weaponSkill(RACE_BONUS[race], w[k]); if (x && skill) x.skill = skill; if (x && w[k].procs) x.procs = w[k].procs; return x; };
     const add = function (k) { const v = Number(bonuses && bonuses[k]); return Number.isFinite(v) && v > 0 ? v : 0; };
-    const stats = { str: b.str + add('strength'), agi: b.agi + add('agility'), sta: b.sta + add('stamina'), int: b.int + add('intellect'), spi: b.spi + add('spirit') };
+    const stats = { str: b.str + add('strength'), agi: b.agi + add('agility'), sta: b.sta + add('stamina'), int: Math.floor((b.int + add('intellect')) * raceStat(race, 'int')), spi: Math.floor((b.spi + add('spirit')) * raceStat(race, 'spi')) };
     const form = druidBeast(cls, spec, level), out = {
       race: r, stats: stats, form: form,
       hp: CLASSIC.health(cls, level, stats.sta),

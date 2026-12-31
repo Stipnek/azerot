@@ -84,7 +84,7 @@
   function unitLevel(u) { return Math.max(1, Math.round(Number(u.level) || 1)); }
   /* Числа «Если на персонаже» надетых вещей (h.classic.gear, 110); навык — оружия, которым бьют: у ударов двух рук вместе — основной. */
   function gearOf(u, key) { return u.classic && u.classic.gear && u.classic.gear[key] || 0; }
-  function weaponSkillOf(h, opt) { const c = h.classic; if (!c || !c.gear || !c.gear.weaponSkill || c.form) return 0; const w = (h.cls === 'hunter' ? hunterShoots(h, opt || {}) : c.shoots) ? c.ranged : disarmed(h) ? null : c.main; return w && w.skill || 0; }
+  function weaponSkillOf(h, opt) { const c = h.classic; if (!c || c.form) return 0; const w = (h.cls === 'hunter' ? hunterShoots(h, opt || {}) : c.shoots) ? c.ranged : disarmed(h) ? null : c.main; return w && w.skill || 0; }
   function missChance(src, tgt, type, opt) {
     const hexed = type !== 'magic' && src.side === 'hero' && src.effects ? src.effects.reduce(function (a, f) { return a + (f.kind === 'miss' ? f.amt : 0); }, 0) : 0; /* Проклятие банши; промахи врагов от «miss» — в damage */
     const hit = ((src.hitBonus || 0) + ((opt && opt.hitBonus) || 0) - hexed) * 100, victimIsPlayer = tgt.side === 'hero', sl = unitLevel(src), tl = unitLevel(tgt);
@@ -277,7 +277,6 @@
     amt *= foeStanceMul(src, 'dealt') * foeStanceMul(tgt, 'taken'); /* стойка врага Classic (165) */
     if (tgt.effects.some(function (f) { return f.kind === 'reckless'; })) amt *= WARRIOR_CLASSIC.recklessTaken; /* Безрассудство: получаемый урон +20% (Classic) */
     if (src.shadowform) amt *= 1.15;
-    if (src.raceAll) amt *= 1 + src.raceAll;
     if (src.mdAll) amt *= 1 + src.mdAll;
     const vgn = src.effects && src.effects.find(function (f) { return f.kind === 'veng'; }); if (vgn) amt *= 1 + 0.05 * vgn.stacks;
     if (tgt.mdTaken && type !== 'magic') amt *= 1 - tgt.mdTaken; /* Мастер-демонолог с демоном Бездны: физический урон (229) */
@@ -394,7 +393,6 @@
     if (crit) amt *= 1.5;
     if (src.effects && src.effects.some(function (f) { return f.kind === 'pi'; })) amt *= 1.2;
     if (!opt.hot && src.pushMul !== undefined) amt *= src.pushMul;
-    if (src.raceAll) amt *= 1 + src.raceAll;
     if (st.pal) amt = paladinHealMod(st, src, tgt, opt, amt);
     if (crit && src.pids) { if (src.pids.indexOf('illum') !== -1 && src.maxMana) src.mana = Math.min(src.maxMana, src.mana + 5); } if (crit && opt.insp && src.inspireAmt) addEffect(tgt, { kind: 'armorup', amt: src.inspireAmt, sec: 15, src: src.id, name: 'Вдохновение', icon: '✨' }); /* шаг 4: талант жреца «Вдохновение» */
     const hr = tgt.effects.reduce(function (a, f) { return f.kind === 'healred' ? a + f.amt * (f.stacks || 1) : a; }, 0);
@@ -440,6 +438,7 @@
     if (eff.disease && String(eff.src || '').charAt(0) !== 'h' && u.effects.some(function (f) { return f.kind === 'abolish'; })) return;
     if ((eff.kind === 'root' || eff.kind === 'slow') && String(eff.src || '').charAt(0) !== 'h' && hasEff(u, 'freedom')) return; /* Благословение свободы (227): корни и замедления не ложатся */
     if (eff.poison && String(eff.src || '').charAt(0) !== 'h' && hasEff(u, 'abolishpoison')) return; /* Устранение яда (223) */
+    if (stoneEnds(eff) && u.effects.some(function (f) { return f.stone; })) return; /* Каменная форма (090): яды, болезни и кровотечения не ложатся */
     u.effects = u.effects.filter(function (f) { return !(f.kind === eff.kind && f.src === eff.src && f.name === eff.name); });
     if (eff.sec === null) { eff.sec = Infinity; eff.permanent = true; } /* без срока (длительность −1 в данных Classic): стойки, оружие Смайта (165) */
     if (eff.sec !== undefined && u.inTurn) eff.sec += u.clock || 0; /* наложен в свой ход: секунды идут с этого места хода (конец хода спишет весь ход) */

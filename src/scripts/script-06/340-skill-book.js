@@ -63,7 +63,7 @@
     if (ult) { const d = B.SKILLS[ult.skill]; list.splice(1, 0, { id: ult.skill, tab: 'main', name: d.name, icon: wowIcon(d), available: true, meta: 'раз за бой', cost: '', text: d.text, when: ult.say, classic: ult.classic }); }
     const race = isMain ? S.hero && S.hero.race : (tavRec(k) || {}).race, rd = race && B.RACES[race];
     if (rd) {
-      list.push({ id: 'race-passive', tab: 'race', name: rd.passive.name, icon: wowIcon(rd.passive), available: true, meta: 'пассивно · ' + rd.name, text: racePassText(race, cls, spec), when: '' });
+      rd.passives.forEach(function (p) { list.push({ id: 'race-' + p.id, tab: 'race', name: p.name, icon: wowIcon(p), available: true, meta: 'пассивно · ' + rd.name, text: p.text, when: '' }); });
       if (rd.active) { const d = B.SKILLS[rd.active], e = B.skillBook.entry(cls, rd.active) || {};
         list.push({ id: rd.active, tab: 'race', name: d.name, icon: wowIcon(d), available: true, meta: rd.name, cost: bookCost(cls, bookSpec, rd.active), text: d.text, when: B.skillBook.when(cls, bookSpec, rd.active, neutral), classic: e.classic || '' }); }
     }

@@ -104,7 +104,7 @@
   /* Начало хода: каст идёт дальше. */
   function castRun(st, h) {
     const c = h.casting; if (!c) return;
-    if (h.hp <= 0 || stunned(h) || stunCover(h) > 0 || h.cd[c.skill] > 0 || h.effects.some(function (f) { return f.kind === 'silence'; })) { castCut(st, h); return; }
+    if (h.hp <= 0 || stunned(h) || stunCover(h) > 0 || h.cd[c.skill] > 0 || c.skill !== 'r_escape' && h.effects.some(function (f) { return f.kind === 'silence'; })) { castCut(st, h); return; }
     const keep = castKeep(h, c.skill);
     for (; (h.pushback | 0) > 0; h.pushback--) { if (keep && st.rnd() < keep) continue; const d = Math.max(0.2, 1 - 0.2 * c.hits); c.end += d; c.hits++; if (h.swingAt !== undefined) h.swingAt += d; }
     const to = Math.min(TURN_SEC, c.end); cdTick(h, Math.max(0, to - h.clock)); h.clock = Math.max(h.clock, to);

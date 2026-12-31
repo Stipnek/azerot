@@ -442,6 +442,18 @@
    "name": "Cleave",
    "text": "Cleave 20 Rage Melee Range Next Melee Requires Warrior Requires level 60 Requires Melee Weapon A sweeping attack that does your weapon damage plus 50 to the target and his nearest ally."
   },
+  "20580": {
+   "name": "Shadowmeld",
+   "text": "Shadowmeld Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 1 Activate to slip into the shadows, reducing the chance for enemies to detect your presence. Lasts until cancelled or upon moving. Night Elf Rogues and Druids with Shadowmeld are more difficult to detect while stealthed or prowling."
+  },
+  "20589": {
+   "name": "Escape Artist",
+   "text": "Escape Artist 0.5 sec cast <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Escape the effects of any immobilization or movement speed reduction effect."
+  },
+  "20594": {
+   "name": "Stoneform",
+   "text": "Stoneform Instant <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> While active, grants immunity to Bleed, Poison, and Disease effects. In addition, Armor increased by 10%. Lasts 8 sec."
+  },
   "20616": {
    "name": "Intercept",
    "text": "Intercept 10 Rage 8 - 25 yd range Instant cast <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Warrior Requires level 42 Requires Berserker Stance Charge an enemy, causing 45 damage and stunning it for 3 sec.<!--cooldown:20504:25 sec cooldown--><!--cooldown:20505:20 sec cooldown-->"
