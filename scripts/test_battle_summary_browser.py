@@ -8,7 +8,7 @@ Combat rules are in scripts/test_battle_summary.cjs. SUMMARY_VIDEO=1 also record
 import os, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, more, serve, shown
+from browser_test_page import game_clock, later, serve, shown
 from lib_journal import pick_quest
 
 srv = serve()
@@ -62,7 +62,7 @@ try:
                 assert r['first'] == (i == 0) and r['badge'] and r['ic'], ('death row', r)
                 at = re.search(r'(?:(\d+) мин ?)?(?:(\d+) с)?$', r['txt'].strip()); secs = int(at.group(1) or 0) * 60 + int(at.group(2) or 0); assert 0 < secs <= d['sec'] + 6, (r, d['sec'])
             pg.screenshot(path=str(out / (name + '-summary.png')))
-            more(pg); sizes = pg.evaluate("()=>[...document.querySelectorAll('#result .btns>button, #result .res-more>button')].map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.height),getComputedStyle(b).fontSize,Math.round(r.width)]})")
+            sizes = pg.evaluate("()=>[...document.querySelectorAll('#result .btns>button')].map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.height),getComputedStyle(b).fontSize,Math.round(r.width)]})")
             assert len({(h, f) for h, f, _ in sizes}) == 1, ('the buttons of the results are of one size', sizes)
             assert name != 'phone' or len({w for _, _, w in sizes if w > 200}) == 1, ('and of one width', sizes)
             pg.locator('[data-fight-more="stats"]').click()

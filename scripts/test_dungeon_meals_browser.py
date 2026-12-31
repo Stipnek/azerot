@@ -3,7 +3,7 @@ The party eats and drinks from the hero's slots at the rest only (owner 2026-12-
 And two unique rings of Classic are never worn together (020). Frames: test-results/dungeon-meals."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, light_preview, more, play_for, serve, shown
+from browser_test_page import game_clock, later, light_preview, play_for, serve, shown
 
 srv = serve(light_preview('combined.html')); URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'; OUT = Path('test-results/dungeon-meals'); OUT.mkdir(parents=True, exist_ok=True)
@@ -28,7 +28,7 @@ with sync_playwright() as p:
     # the stock over the party follows the slots at once (owner 2026-12-31: «сразу не обновляется наверху количество»): all the food and all the water of the slots
     def slot(n, item=None): lobby.locator('[data-con-slot="%d"]' % n).click(); bag = pg.locator('#az-con-bag'); item and bag.locator('[data-con-item="%d"]' % item).click(); bag.locator('[data-con-put]').click(); later(pg, 300); return ' '.join(lobby.locator('[data-dm-stock]').inner_text().split())
     assert [slot(1), slot(2, BREAD), slot(3, CHEESE), slot(1, MILK), slot(2), slot(3)] == ['0 воды 0 еды', '0 воды 20 еды', '0 воды 23 еды', '20 воды 23 еды', '20 воды 3 еды', '20 воды 0 еды']; lobby.locator('[data-dm-start]').click()
-    res = pg.locator('#result:not([hidden])'); shown(res); assert res.locator('#rnext').inner_text() == 'Дальше'
+    res = pg.locator('#result:not([hidden])'); shown(res); assert res.locator('#rnext').inner_text().startswith('Дальше')
     # nobody drinks before the rest; at the rest only those with mana, nobody eats: only water is in the slots
     full = lambda: play_for(pg, '()=>document.querySelector("#rrest").textContent==="Отдохнуть"')
     has = lambda item: saved()['items'][str(item)]  # an enemy may drop milk too: compared with what there was before
@@ -40,8 +40,8 @@ with sync_playwright() as p:
     shown(res.locator('#rnext')); bread = has(BREAD); assert [b['who'] for b in saved()['buffs']] == ['warrior'], saved()['buffs']; pg.locator('#rrest').click(); full(); assert has(BREAD) < bread; shot('bread')
     # «Авто»: off until the dungeon is finished once (owner 2026-12-31), then it rests and goes on by itself; a touch stops it
     assert pg.locator('#rauto').is_disabled(); pg.evaluate("()=>localStorage.setItem('azeroth-ab-cleared-v1','{\"deadmines\":true}')"); res.locator('#rnext').click(); play_for(pg, '()=>__starts.length===3'); shown(res.locator('#rnext'))
-    more(pg); pg.locator('#rauto').click(); play_for(pg, '()=>__starts.length>=5'); assert min(x['mana'] for x in pg.evaluate('()=>__starts[4]')) > .7, pg.evaluate('()=>__starts[4]')
-    shown(pg.locator('#rnext')); pg.locator('#rnextname').click(); assert pg.locator('#rauto').text_content() == 'Авто'; n = pg.evaluate('()=>__starts.length'); later(pg, 4000); assert pg.evaluate('()=>__starts.length') == n, 'it stands'
+    pg.locator('#rauto').click(); play_for(pg, '()=>__starts.length>=5'); assert min(x['mana'] for x in pg.evaluate('()=>__starts[4]')) > .7, pg.evaluate('()=>__starts[4]')
+    shown(pg.locator('#rnext')); pg.locator('#runvitals').click(); assert pg.locator('#rauto').text_content() == 'Авто'; n = pg.evaluate('()=>__starts.length'); later(pg, 4000); assert pg.evaluate('()=>__starts.length') == n, 'it stands'
     shown(res); assert not errors, errors
     b.close()
 srv.shutdown()

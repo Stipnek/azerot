@@ -196,7 +196,7 @@
       (gain ? '<div class="res-gain">' + gain + '</div>' : '') +
       givenHtml(st) + [ambTxt, worn, tip && tip.text, qDone ? 'Задание выполнено' : '', dropTxt].filter(Boolean).map(function (x) { return '<p class="hint">' + esc(x) + '</p>'; }).join('') + (tip && tip.fix ? '<div class="row res-fix"><button type="button" class="btn" id="teamfix">' + esc(tip.fix.text) + '</button></div>' : '') +
       (questTxt ? '<p class="hint res-quest">' + esc(questTxt) + '</p>' : '') + lootBoxHtml([dmReceipt(st), worldDrop]) + bdDeathsHtml() +
-      (between ? '' : vitalsHtml('after') + mendPlace() + (win && !run ? slotRow(true) : '')) + tail[0], tail[1],
+      (between ? '' : vitalsHtml('after') + mendPlace() + (win && !run ? '<div class="res-slots">' + slotRow(true) + '</div>' : '')) + tail[0], tail[1],
       (tail[2] || '') + FIGHT_TOOLS() + (tail[3] || ''));
     if (tip && tip.fix) $('teamfix').onclick = function () { const p = document.createElement('p'); p.className = 'hint'; p.setAttribute('role', 'status'); p.innerHTML = teamFixDo(tip.fix); this.parentElement.replaceWith(p); };
   }

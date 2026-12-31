@@ -4,7 +4,7 @@ short (enemies at 1 health) and the losses are set by hand, only the screens are
 import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, more, play_for, serve, shown
+from browser_test_page import game_clock, later, play_for, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
@@ -25,11 +25,14 @@ try:
         b = p.chromium.launch(); errors = []
         # owner 2026-12-29, Deadmines: «открыл журнал боя, статистику — все перемешалось и не могу даже закрыть… выводить отдельно поверх своим и закрывать тапом вне окна»
         def details(pg):
-            assert pg.locator('#result .btns button:visible').all_inner_texts() == ['Ещё', 'Отдохнуть', 'Дальше'] and pg.locator('#resmorebox').is_hidden(), 'owner 2026-12-31: the loot, the bars and the slots are seen, the rest is behind «Ещё»'
-            assert pg.locator('#runvitals .vit-row').count() == 5 and pg.locator('#result .az-con-slot').count() == 6; more(pg); assert pg.locator('#resmorebox button').all_inner_texts() == ['Статистика', 'Журнал боя', 'Авто', 'Выйти с добычей', 'Сумка и вещи']
+            # owner 2026-12-31: the loot, the health and the slots are the window; one big button, the rest is a row of icons; the hero is wide, the companions stand by two
+            assert pg.locator('#result .btns button').count() == 1 and pg.locator('#result .res-tool').all_inner_texts() == ['Отдохнуть', 'Сумка', 'Статистика', 'Журнал', 'Авто', 'Выйти']
+            assert pg.locator('#result .az-con-slot').count() == 6; w = pg.evaluate("()=>[...document.querySelectorAll('#runvitals .vit-row')].map(e=>{const r=e.getBoundingClientRect();return [e.classList.contains('vit-me'),Math.round(r.width),Math.round(r.top)]})")
+            assert [x[0] for x in w] == [True] + [False] * 3 and w[0][1] > 1.9 * w[1][1] and w[1][2] == w[2][2] < w[3][2], w
+            assert all(x['w'] >= 44 and x['h'] >= 44 for x in pg.evaluate("()=>[...document.querySelectorAll('.res-tool')].map(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height}})"))
             BOX = "()=>{const r=document.querySelector('#result').getBoundingClientRect();return [r.top,r.height]}"; before = pg.evaluate(BOX); sheet, body = pg.locator('#fightsheet'), pg.locator('#fightsheet-body')
             for what, close in (('log', 'outside'), ('stats', 'cross'), ('log', 'escape')):
-                more(pg); pg.locator('[data-fight-more="%s"]' % what).click(); r = pg.locator('#fightsheet .qs-in').bounding_box(); assert r['height'] > 915 * .8 and r['width'] > 412 * .9 and r['y'] > 8, r
+                pg.locator('[data-fight-more="%s"]' % what).click(); r = pg.locator('#fightsheet .qs-in').bounding_box(); assert r['height'] > 915 * .8 and r['width'] > 412 * .9 and r['y'] > 8, r
                 if what == 'log': assert body.evaluate("e=>{e.firstChild.innerHTML+=e.firstChild.innerHTML.repeat(9);e.scrollTop=1e6;return e.scrollTop}") > 100
                 else: pg.locator('#fightsheet [data-bdtab="taken"]').click(); assert pg.locator('#fightsheet [data-bdtab="taken"]').get_attribute('aria-pressed') == 'true'; pg.locator('#fightsheet [data-bdtab="dmg"]').click(); pg.locator('#fightsheet .mrow').first.click()
                 assert pg.evaluate(BOX) == before, 'the results under it do not move'; x = pg.locator('#fightsheetclose').bounding_box(); assert x['x'] >= 0 and x['y'] >= 0 and x['x'] + x['width'] <= 412, x

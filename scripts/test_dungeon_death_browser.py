@@ -5,7 +5,7 @@ Rules: test_dungeon_run.cjs. Frames: test-results/dungeon-death."""
 import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, light_preview, more, play_for, serve, shown
+from browser_test_page import game_clock, later, light_preview, play_for, serve, shown
 hp = lambda pg: pg.evaluate("()=>{const r=[...document.querySelectorAll('#runvitals .vit-hp')].map(e=>e.textContent.split(' / ')).map(x=>x[0]/x[1]);return r.reduce((a,x)=>a+x,0)/r.length}")  # the party's health by the bars
 
 srv = serve(light_preview('combined.html'))
@@ -73,7 +73,7 @@ def scenario(b, view, **ctx):
     # the rest is kept over a reload; the exit ends the run
     pg.locator('#back').click(); rest = pg.locator('#rrest'); shown(rest); rest.click(); play_for(pg, '()=>document.querySelector("#rrest").textContent==="Отдохнуть"'); assert hp(pg) == 1
     enter(pg); shown(rest); assert saved(pg)['dungeon']['used'] == 1 and hp(pg) == 1, pg.locator('#result').inner_text()
-    more(pg); pg.locator('#rexit').click(); assert 'Вы вышли'.upper() in pg.locator('#result').inner_text().upper(); pg.locator('#back').click(); pg.locator('#bnav').wait_for(state='visible'); s = saved(pg); assert s['dungeon'] is None and s['at'] == p['at'] and not pg.evaluate(LOOK)['grey']
+    pg.locator('#rexit').click(); assert 'Вы вышли'.upper() in pg.locator('#result').inner_text().upper(); pg.locator('#back').click(); pg.locator('#bnav').wait_for(state='visible'); s = saved(pg); assert s['dungeon'] is None and s['at'] == p['at'] and not pg.evaluate(LOOK)['grey']
     pg.locator('#dm-map-entry').click(); pg.locator('[data-dm-start]').click(); over(pg, 1); assert starts(pg)[0][0] != p['second'], 'a new run starts from the first room'
     if view == 'phone':
         shown(pg.locator('#rnext'))

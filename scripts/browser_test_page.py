@@ -164,11 +164,6 @@ PICTURES = """async all=>{const own=all.flatMap(e=>[e,...e.querySelectorAll('img
   await new Promise(ok=>{const c=new MessageChannel();c.port1.onmessage=ok;c.port2.postMessage(0)});return own.every(i=>i.complete)}"""  # one turn of the page, for the load events to be heard
 
 
-def more(pg):
-    """Open what the results keep behind «Ещё» (a lost fight shows it at once)."""
-    if pg.locator('#resmore').count() and pg.locator('#resmorebox').is_hidden(): pg.locator('#resmore').click()
-
-
 def shown(locator, seconds=120):
     """Play the game on until this is on the screen: a window at the end of a road, the results of a fight. Its pictures are there too:
     until then an icon shows a stand-in («·»), which a slow machine would read as text. A picture that never comes (3 real seconds) is for the test to judge."""

@@ -16,12 +16,13 @@
   }
   /* После победы цели задания ещё не выполнены: следующий бой сразу, без карты (владелец 2026-12-24: «кнопку „Следующий бой“ делай»). */
   function questNextFight() { return !!(st && st.questK && st.questK === S.enc && !S.amb && qState(S.enc) === 1 && !questKillsDone(QUESTS[qIdx(S.enc)])); }
+  function foesLeft() { const l = run.left[B.roomKey(run)]; return l ? ' · врагов: ' + l.length : ''; }
   function tailHtml() {
     if (run && run.state === 'wipe' && S.hero && S.hero.dungeon) return ['', deathButtons()]; /* поход не окончен (187) */
     if (run && run.state === 'between') {
       const next = B.ENCOUNTERS[B.roomKey(run)];
       return ['<div class="vit-after" id="runvitals">' + roomRows() + '</div>' + slotRow(true) + '<p class="hint" id="runstat">' + roomShort() + '</p>' + (dmJump() ? '<p class="hint" id="rjumphint">' + esc(dmJump().hint) + '</p>' : ''),
-        '<button class="go" id="rnext">Дальше<small id="rnextname">' + esc(next ? next.name : 'Следующий босс') + '</small></button>',
+        '<button class="go" id="rnext">Дальше<small id="rnextname">' + esc(next ? next.name : 'Следующий босс') + foesLeft() + '</small></button>',
         resTool('spell_fire_fire', 'Отдохнуть', 'id="rrest"' + (roomRestCan() ? '' : ' disabled')) + resTool('inv_misc_bag_08', 'Сумка', 'id="rgear"'),
         resTool('inv_misc_gear_01', autoLabel(), 'id="rauto"' + (wasCleared(run.dk) ? '' : ' disabled')) + resTool('inv_boots_05', 'Выйти', 'id="rexit"')];
     }

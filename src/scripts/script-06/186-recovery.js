@@ -195,8 +195,8 @@
       return vitalsCell(x); }).join('') + ateLine();
   }
   function ateLine() { const ate = Object.keys(vitalsAte).map(function (id) { return '«' + mealItem(+id).name + '» ×' + vitalsAte[id]; }); return ate.length ? '<p>Из сумки: ' + esc(ate.join(', ')) + '</p>' : ''; }
-  /* Боец одной ячейкой: имя на полоске здоровья, под ней мана; что ест — рядом (владелец 2026-12-31: в итогах главное — добыча, здоровье с маной и расходники). */
-  function vitalsCell(m) { return '<div class="vit-row"><b>' + esc(heroName(m.key) || B.CLASSES[clsOf(m.key)].name) + '</b><span class="vit-two">' + vitalsBars(m, true) + '</span>' + mealBuffs(m) + '</div>'; }
+  /* Боец одной ячейкой: имя на полоске здоровья, под ней мана; что ест — рядом. Герой — во всю ширину, спутники — по двое, мана тонкой линией (владелец 2026-12-31: в итогах главное — добыча, здоровье с маной и расходники). */
+  function vitalsCell(m) { return '<div class="vit-row' + (m.key === 'me' ? ' vit-me' : '') + '"><b>' + esc(heroName(m.key) || B.CLASSES[clsOf(m.key)].name) + '</b><span class="vit-two">' + vitalsBars(m, true) + '</span>' + mealBuffs(m) + '</div>'; }
   /* Экран между комнатами: весь отряд и что кто ест; раз в секунду. */
   function roomRows() {
     return roomMeals().map(vitalsCell).join('') + ateLine();

@@ -76,7 +76,7 @@
   /* Экран между комнатами: сюда приводит дух и сюда же — вход в игру, закрытую на нём. */
   function dungeonResume() {
     if (run || !S.hero || !S.hero.dungeon) return;
-    dungeonBack(); runScreen(); resultShow('Отряд снова в подземелье', ...tailHtml());
+    dungeonBack(); runScreen(); const tail = tailHtml(); resultShow('Отряд снова в подземелье', '<p>' + esc(B.DUNGEONS[run.dk].name) + ' · ' + run.kills + ' из ' + run.rooms.length + '</p>' + tail[0], tail[1], (tail[2] || '') + (tail[3] || ''));
   }
   /* После отдыха: запись и здоровье — как стали. */
   function dungeonKeep() {

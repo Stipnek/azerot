@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, more, play_until, serve, shown, until
+from browser_test_page import game_clock, later, play_until, serve, shown, until
 from lib_journal import pick_quest
 
 srv = serve()
@@ -50,7 +50,7 @@ with sync_playwright() as p:
         pg.locator('#fight-size').click(); s = pg.evaluate(BOX, '#stage'); assert pg.locator('#world').is_hidden() and pg.locator('#bnav').is_hidden() and (s[2] - s[0] > w - 3 or s[3] - s[1] > h - 3), (w, s)
         m = pg.evaluate("()=>{const e=document.querySelector('.scene-map');if(!e)return null;const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]}"); assert not m or m[0] <= s[0] + 1 and m[1] <= s[1] + 1 and m[2] >= s[2] - 1 and m[3] >= s[3] - 1, ('the ground does not fill the stage', m, s)
         assert pg.evaluate("k=>JSON.parse(localStorage.getItem(k)).fightFull", KEY) is True; pg.locator('#fight-size').click(); assert pg.locator('#mapv').is_visible()
-        pg.locator('#battle [data-speed="8"]').click(); shown(pg.locator('#result')); later(pg, 400); more(pg); later(pg, 100)
+        pg.locator('#battle [data-speed="8"]').click(); shown(pg.locator('#result')); later(pg, 400)
         a, c = pg.evaluate(BOX, '#result'), pg.evaluate(BOX, '#stage'); assert a[1] >= c[1] - 30 and a[3] <= c[3] + 1, (w, 'the result leaves the window', a, c); f = pg.evaluate("()=>{const e=document.querySelector('.res-body'),t=[...document.querySelectorAll('.res-more button')].map(x=>Math.round(x.getBoundingClientRect().top));return [e.scrollHeight-e.clientHeight,t[0]-t[1]]}"); assert f[0] <= 1 and f[1] == 0, (w, 'a short result does not scroll, its two buttons stand in one row', f); pg.screenshot(path=str(OUT / f'result-{w}.png'))
         # much loot: only it scrolls; the journal is a window of its own; the window and its buttons stand (owner 2026-12-29: «должна ездить добыча… никак не все окно»)
         pg.evaluate("()=>{const m=document.querySelector('.res-body>.vit-after,.res-body>.vit')||document.querySelector('.res-body').lastElementChild,row='<div class=\"ui-item\" style=\"min-height:48px\">Вещь</div>';document.querySelector('.res-body .az-loot-receipt')?.remove();m.insertAdjacentHTML('beforebegin','<section class=\"az-loot-receipt\"><h3>Добыча</h3><div class=\"ui-items\">'+row.repeat(9)+'</div></section>')}")

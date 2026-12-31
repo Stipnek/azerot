@@ -4,7 +4,7 @@ Between the rooms of a dungeon: the worse of two hands is changed, health and ma
 The choice of the slot: test_loot_wear.cjs. Frames: test-results/loot-wear."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, more, play_for, serve, settle, shown
+from browser_test_page import game_clock, later, play_for, serve, settle, shown
 from lib_journal import pick_quest
 
 srv = serve()
@@ -75,7 +75,7 @@ with sync_playwright() as p:
                 shown(row(res, GLOVES).filter(has_text='Надето'))  # the list is redrawn by the dialog's `close` event, which comes after the click
                 assert 'Надето' in row(res, GLOVES).inner_text() and not res.locator('[data-loot-wear]').count(), 'the list follows the bag'
             else:
-                more(pg); pg.locator('#rgear').click(); gear.locator('.az-cb-slot[data-item-id="%d"]' % REAVER).click(); tip.locator('[data-gear-key="offhand"]').click()
+                pg.locator('#rgear').click(); gear.locator('.az-cb-slot[data-item-id="%d"]' % REAVER).click(); tip.locator('[data-gear-key="offhand"]').click()
                 gear.locator('.az-cb-slot[data-item-id="%d"]' % GLOVES).click(); tip.locator('button', has_text='Надеть').click(); cross.click()
             assert saved()['gear'] == {'mainhand': THIEF, 'offhand': REAVER, 'hands': GLOVES}, saved()['gear']
             pg.locator('#rnext').click(); play_for(pg, '()=>window.fights.length>1'); f = pg.evaluate('()=>window.fights[1]'); assert f['hp'] <= f['carry']['hp'] and f['weapons']['off']['weaponType'] == 'axe', f; start.append(f['maxHp'])
