@@ -45,7 +45,7 @@ class Device:
         until(self.pg, told, 'the cloud has answered', 30)
     def has(self, money): # what another device sent is here: the page loaded itself again with it
         def same():
-            try: return self.money() == money
+            try: return self.pg.evaluate("()=>performance.getEntriesByType('navigation')[0].type") == 'reload' and self.money() == money  # not the old page, which is about to go
             except (Error, TypeError): return False
         until(self.pg, same, 'the money of the other device: %d' % money, 30); self.ready(); assert self.money() == money, self.money()
     def load(self): self.pg.goto(URL, wait_until='domcontentloaded', timeout=60000); self.ready()
