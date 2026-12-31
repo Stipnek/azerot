@@ -110,11 +110,11 @@ For each change report source revision, files changed, tests actually run, CI re
 ### Browser tests
 
 A browser test plays the time of the game, it does not wait for it (`scripts/browser_test_page.py`, `scripts/lib_game_clock.js`):
-- `game_clock(page)` before the page is opened: timers, frames, dates and movements belong to the test, and chance is the same in every run.
-- `later(page, ms)` plays so much of the game at once; `shown(locator)`, `play_until(page, check)` and `play_for(page, js)` play until something has come.
-- `hold(page)` after a load: the game stands still between two questions of the test. Use it for a fight, a road or a cast that must not go on meanwhile.
-- `until(page, check)` is for real time only: sound, files, a network answer. `settle` and `still` wait for the end of a movement.
-- No pauses: `scripts/test_browser_waits.cjs` fails on a new `wait_for_timeout` or `sleep`. Compare loot with what was there before, not with a number: an enemy may drop the same thing.
+- `game_clock(page)` before the page is opened: timers, frames, dates and movements belong to the test. A fight, a road and a cast stand still until the test plays them, so nothing happens while the test is thinking, however slow the machine is. Chance starts anew with every load and press and is the same in every run.
+- `later(page, ms)` plays so much of the game at once; `shown(locator)`, `play_until(page, check)` and `play_for(page, js)` play until something has come. `click` and `wait_for` do it by themselves: a press waits for its button as a player does. `expect(...)` of Playwright does not play the game.
+- `hold(page)`: everything stands, not only a fight; `hold(page, False)`: nothing does, for sound, which is real. Both till the next load.
+- `until(page, check)` waits in real time: files, a network answer, sound. `settle` and `still` wait for the end of a movement: call one before measuring a window.
+- `scripts/test_browser_waits.cjs` fails on a new `wait_for_timeout` or `sleep` and on a page opened without `game_clock`; the few tests of real time are listed there with their reasons. Compare loot with what was there before, not with a number: an enemy may drop the same thing.
 - A test of speed compares with known work on the same machine (`YARD` in `test_auction_browser.py`).
 
 Where only the Node Playwright is installed (a cloud session), run a Python test through `scripts/local_playwright`, before a push:
@@ -125,7 +125,7 @@ PYTHONPATH=scripts/local_playwright python3 scripts/test_hearth_browser.py
 PW_SLOW=3 PYTHONPATH=scripts/local_playwright python3 scripts/test_hearth_browser.py   # a processor three times slower
 ```
 
-`test_root_loader_browser.py` needs the real Python library and runs on GitHub only. A new test is run slowed down too, and once against a game broken on purpose: it must fail.
+`test_root_loader_browser.py` needs the real Python library and runs on GitHub only. A new test is run slowed down, with another luck (`TEST_SEED=101`), and once against a game broken on purpose: there it must fail.
 
 ## Safety and workflow
 
