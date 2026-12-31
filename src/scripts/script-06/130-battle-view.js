@@ -311,7 +311,7 @@ const SPR = {};
       if (u.legend) t.el.classList.toggle('grown', hp > 0 && u.effects.some(function (f) { return f.kind === 'avatar'; })); /* «Аватара» */
       if (hp <= 0 && t.tc.dataset.pose && t.tc.dataset.pose !== 'dead') setPose(u.id, 'dead');
       t.el.classList.remove('act'); /* живой бой: «чей ход» нет */
-      stealthLook(u); formLook(u); /* 155 */
+      stealthLook(u); formLook(u); sheepLook(u); /* 155 */
       t.el.classList.toggle('aim', u.id === aimId && hp > 0);
       /* Значки — у врагов все до одного (владелец 2026-12-27) и у всего своего отряда (2026-12-30: «понятно, что хорошее, а что плохое повесили»):
          полезное над полосками, вредное под фигуркой, крупнее и в рамке цвета его вида (владелец 2026-12-31: «хорошее сверху, плохое снизу»; foeAuras, ownAuras). Иконки WoW, как в карточке (cardEffIcon, 230). */
@@ -332,7 +332,8 @@ const SPR = {};
     el.classList.add('on');
     if (!el.firstChild || !el.querySelector('.wtf')) { delete el.dataset.boss; el.innerHTML = '<div class="wtf" role="group"><div class="wtf-por" id="bn-por"></div><div class="wtf-name"><span id="bn-n"></span></div><div class="wtf-hp"><i id="bb-i"></i><span id="bb-p"></span><span class="bt" id="bb-t"></span></div><div class="wtf-mp"><i id="bb-m"></i></div><img class="wtf-img" alt="" aria-hidden="true" draggable="false"><span class="wtf-lv" id="bn-l"></span></div>'; }
     /* id врага ('e' + номер) повторяется от боя к бою — сверяем ещё и тип, иначе портрет оставался от прошлого босса */
-    if (el.dataset.boss !== boss.key + ':' + boss.id) { el.dataset.boss = boss.key + ':' + boss.id; $('bn-por').innerHTML = unitBadge(boss);
+    const face = boss.key + ':' + boss.id + (isSheep(boss) ? ':sheep' : '');
+    if (el.dataset.boss !== face) { el.dataset.boss = face; $('bn-por').innerHTML = unitFace(boss);
       el.querySelector('.wtf').setAttribute('aria-label', boss.boss ? 'Босс' : 'Редкий враг'); el.querySelector('.wtf-img').src = boss.boss || B.rares[boss.key].elite ? ELITE_FRAME.frame : ELITE_FRAME.frameRare; }
     putText($('bn-n'), boss.name);
     /* как в 1.12 (TargetFrame): враг на 10+ уровней выше — череп вместо уровня */
