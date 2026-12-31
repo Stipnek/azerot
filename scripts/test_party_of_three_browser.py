@@ -3,7 +3,7 @@ The combined build, phone 390x844 and desktop 1366x768, isolated synthetic saves
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from lib_journal import pick_quest
-from browser_test_page import game_clock, play_until, serve, settle, still
+from browser_test_page import game_clock, play_until, serve, settle, shown, still
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
@@ -48,7 +48,7 @@ with sync_playwright() as p:
             if not settle(pg).locator('#q-who').is_visible(): pick_quest(pg, k)
             return who().strip()
         def back():
-            pg.locator('#back').click(); pg.locator('#w-map').wait_for(state='visible')
+            pg.locator('#back').click(); shown(pg.locator('#w-map'))
             play_until(pg, lambda: not pg.locator('#mapui .wcap').count(), 'the way to the body') # a lost fight: the spirit runs to the body (script-06/187)
         def again(): # the same quest from the body
             back(); quest(); pg.locator('#q-fight').click()
@@ -65,7 +65,7 @@ with sync_playwright() as p:
         if pg.locator('#nextfight').count(): pg.locator('#nextfight').click(); done(); assert fights() == [three, three], fights()
         back(); tab('party'); assert pg.locator('#slots [data-leave]').count() == 4, 'the whole party is back'
         # a page closed in the middle of a fight and in the middle of the choice keeps the party
-        enter(hero(), speed='&testspeed=4'); pg.evaluate(HOOK, {'first': 'none'}); pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); pg.locator('#battle').wait_for(state='visible'); come(); assert saved()['party'] == five
+        enter(hero(), speed='&testspeed=4'); pg.evaluate(HOOK, {'first': 'none'}); pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); shown(pg.locator('#battle')); come(); assert saved()['party'] == five
         s = saved(); assert not {MAGE, ROGUE} & set(s.get('vitals', {}).get('who', {})), 'those who stayed are not hurt'
         pick_quest(pg, 'hogger'); pg.locator('#q-party').click(); assert pg.locator('#slots [data-leave]').count() == 2 and 'до 3 героев' in pg.locator('#pick-t').inner_text(); shot('choice')
         # «Сменить состав»: the choice of the player is stronger, for this quest only, and the party stays; «Назад» gives up the change
@@ -106,7 +106,7 @@ with sync_playwright() as p:
 
         # the notice with two buttons: one row
         for vw in ((360, 390) if name == 'phone' else (w,)):
-            pg.set_viewport_size({'width': vw, 'height': h}); enter(hero(party=['me'], meals=[0, 0], items={str(AXE): 1, '4542': 1, str(POTION): 1}), {'me': {'hp': 0.2, 'mana': 1}}); t = pg.locator('#gtoast.on.acts'); t.wait_for(); still(t)
+            pg.set_viewport_size({'width': vw, 'height': h}); enter(hero(party=['me'], meals=[0, 0], items={str(AXE): 1, '4542': 1, str(POTION): 1}), {'me': {'hp': 0.2, 'mana': 1}}); t = pg.locator('#gtoast.on.acts'); shown(t); still(t)
             r = [x.bounding_box() for x in t.locator('button').all()]; assert len(r) == 2 and abs(r[0]['y'] - r[1]['y']) < 2 and min(x['height'] for x in r) >= 44 and t.bounding_box()['x'] >= 0 and t.bounding_box()['height'] < 125, (vw, r, t.bounding_box(), t.inner_text())
         shot('notice'); print('ok', name); c.close()
     assert not errors, errors

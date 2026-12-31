@@ -4,7 +4,7 @@ game's own toPrep() after forcing the result, so no combat balance is tested her
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, page_dir, play_for, play_until, serve  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import game_clock, later, page_dir, play_for, serve, shown  # instrumented page served from disk, not through page.route (12 s a load)
 
 OUT = Path('test-results/elwynn-gather')
 OUT.mkdir(parents=True, exist_ok=True)
@@ -48,7 +48,7 @@ def info(page):
     return T(page, 'return t.info();')
 def enter(page):
     page.locator('#sel-enter').click(timeout=30000)
-    play_until(page, page.locator('#bnav [data-tab="map"]').is_visible)
+    shown(page.locator('#bnav [data-tab="map"]'))
 def settle(page):
     play_for(page, '()=>{const i=window.__gatherTest.info();return !i.walking&&!i.busy;}')
 def gather(page, i):

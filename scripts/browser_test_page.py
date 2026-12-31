@@ -116,6 +116,12 @@ def play_for(page, js, arg=None, what='', seconds=120, step=250):
     return play_until(page, lambda: page.evaluate(js, arg), what or 'did not come: ' + js[:160], seconds, step)
 
 
+def shown(locator, seconds=120):
+    """Play the game on until this is on the screen: a window at the end of a road, the results of a fight."""
+    play_until(locator.page, locator.is_visible, 'not on the screen: %s' % locator, seconds)
+    return locator
+
+
 def until(page, check, what='', seconds=10):
     """Wait for what must come (check() is true) instead of sleeping for as long as it usually takes; what must NOT come still needs a real pause."""
     end = time.monotonic() + seconds

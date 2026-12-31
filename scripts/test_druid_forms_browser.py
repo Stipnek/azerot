@@ -2,7 +2,7 @@
 Moonkin Form; the cat opens translucent (Prowl) and strikes from behind like the rogue; leaving the form to heal shows the class icon again."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, play_until, serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=4' % srv.server_port
@@ -23,10 +23,10 @@ def fight(pg, h, mode, count):
     pg.goto(URL, wait_until='load', timeout=180000)
     pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);h.talentsV=2;h.specTalents={[h.specs.me]:{...Battle.specTalents.rules('druid',h.specs.me).line(h.level)}};localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': h})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); play_until(pg, pg.locator('#poly-go').is_visible)
+    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); shown(pg.locator('#poly-go'))
     pg.locator('[data-pmode="%s"]' % mode).click()
     if count: pg.locator('[data-pcount="%d"]' % count).click()
-    pg.evaluate(WATCH); pg.locator('#poly-go').click(); play_until(pg, pg.locator(ME).is_visible)
+    pg.evaluate(WATCH); pg.locator('#poly-go').click(); shown(pg.locator(ME))
 CASES = (('bear', 20, ['me', 'g1', 'g2'], 'Облик медведя', 'mana,rage'), ('direbear', 40, ['me', 'g2'], 'Облик лютого медведя', 'mana,rage'),
          ('cat', 20, ['me', 'g1', 'g2'], 'Облик кошки', 'mana,energy'), ('moonkin', 40, ['me', 'g1', 'g2'], 'Облик лунного совуха', 'mana'))
 try:

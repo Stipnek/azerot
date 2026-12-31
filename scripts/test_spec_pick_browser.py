@@ -8,7 +8,7 @@ B) Rollout on live saves: an old level-12 hero without a spec (the random spec u
 C) An old level-20 hero keeps its spec, gets no window, its old build is reset and 11 points are free."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_until, serve
+from browser_test_page import game_clock, later, serve, shown
 from lib_journal import pick_quest
 
 srv = serve()
@@ -25,12 +25,12 @@ HERO = "(k)=>JSON.parse(localStorage.getItem(k)).chars[0]"
 
 def enter(pg):
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-    play_until(pg, pg.locator('#bnav [data-tab="hero"]').is_visible)
+    shown(pg.locator('#bnav [data-tab="hero"]'))
 
 def talents_free(pg):
     pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click()
     pg.locator('#w-book [data-tw-launch] [data-tree-view]').click()
-    dlg = pg.locator('dialog.az-talents'); dlg.wait_for(state='visible', timeout=5000); later(pg, 300)
+    dlg = pg.locator('dialog.az-talents'); shown(dlg); later(pg, 300)
     return dlg
 
 try:
@@ -49,10 +49,10 @@ try:
             assert pg.locator('#w-book [data-spec-later]').inner_text().strip() == 'Специализация — на 10 уровне' and pg.locator('#w-book [data-spec-pick]').count() == 0, 'before 10 the book header says when the spec opens'
             pg.screenshot(path=str(out / (name + '-A-book-9.png')))
             pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'wolves')
-            play_until(pg, pg.locator('#q-turn').is_visible); pg.locator('.az-quest-loot-box input[type=radio]').first.check() if pg.locator('.az-quest-loot-box input[type=radio]').count() else None; pg.locator('#q-turn').click()  # LOOT-01: Classic reward choice
-            play_until(pg, pg.locator('#lvup.on').is_visible)
+            shown(pg.locator('#q-turn')); pg.locator('.az-quest-loot-box input[type=radio]').first.check() if pg.locator('.az-quest-loot-box input[type=radio]').count() else None; pg.locator('#q-turn').click()  # LOOT-01: Classic reward choice
+            shown(pg.locator('#lvup.on'))
             assert pg.locator('#lvup .lv-n').inner_text().strip() == '10'
-            win = pg.locator('#az-specpick .az-ns-in'); win.wait_for(state='visible', timeout=6000); later(pg, 450)
+            win = pg.locator('#az-specpick .az-ns-in'); shown(win); later(pg, 450)
             assert not pg.locator('#lvup.on').count(), 'spec window comes after the level notice'
             assert pg.locator('#az-newskill:visible').count() == 0, 'at 10 the spec window replaces «Новое умение»'
             cards = pg.evaluate("()=>[...document.querySelectorAll('#az-specpick [data-spec-first]')].map(b=>[b.dataset.specFirst,!!b.querySelector('img.az-spec-icon')])")
@@ -61,7 +61,7 @@ try:
             pg.locator('#az-specpick [data-spec-first="fury"]').click()
             win.wait_for(state='hidden', timeout=3000)
             # owner 2026-12-24: after 10 the player is told once about «Хардкор» (2–3 enemies instead of one)
-            tip = pg.locator('#az-hardcore .az-ns-in'); tip.wait_for(state='visible', timeout=3000); later(pg, 450)
+            tip = pg.locator('#az-hardcore .az-ns-in'); shown(tip); later(pg, 450)
             assert '2–3 врага вместо одного' in tip.inner_text() and pg.evaluate(MODE, KEY) == [False, False]
             bx = tip.bounding_box(); assert bx['x'] >= 0 and bx['x'] + bx['width'] <= vp['width'] and bx['y'] >= 0 and bx['y'] + bx['height'] <= vp['height'], bx
             assert pg.evaluate("()=>[...document.querySelectorAll('#az-hardcore button')].map(b=>getComputedStyle(b).color)") == ['rgb(255, 209, 0)'] * 2, 'the gold of the shared button (src/styles.css, --ui-gold)'
@@ -86,13 +86,13 @@ try:
             # B) old hero 12 without a spec, old build
             h = dict(BASE, id='sp-b', specs={'me': 'arms', 'warrior': 'arms'}, autoSpec15={'version': 1, 'roll': 0.9, 'chosen': None}, armsTalents={'imprend': 3, 'tactical': 3})
             pg.evaluate(SAVE, {'k': KEY, 'h': h, 'lv': 12, 'short': False}); enter(pg)
-            win.wait_for(state='visible', timeout=6000)
+            shown(win)
             hero = pg.evaluate(HERO, KEY)
             assert hero['talentsV'] == 2 and hero['armsTalents'] == {} and hero['autoSpec15']['chosen'] is None, hero
             pg.screenshot(path=str(out / (name + '-B-old-hero-window.png')))
             pg.locator('#az-specpick [data-spec-first="prot"]').click(); win.wait_for(state='hidden', timeout=3000)
             assert pg.evaluate(HERO, KEY)['specs']['me'] == 'prot'
-            tip.wait_for(state='visible', timeout=3000); tip.locator('[data-hardcore="0"]').click(); tip.wait_for(state='hidden', timeout=3000)
+            shown(tip); tip.locator('[data-hardcore="0"]').click(); tip.wait_for(state='hidden', timeout=3000)
             assert pg.evaluate(MODE, KEY) == [False, True], 'left at 1–2'
             dlg = talents_free(pg)
             assert 'Свободно очков: 3' in dlg.inner_text(), dlg.inner_text()[:300]
@@ -101,7 +101,7 @@ try:
             h = dict(BASE, id='sp-c', specs={'me': 'fury', 'warrior': 'fury'}, autoSpec15={'version': 1, 'roll': 0.5, 'chosen': 'fury'}, specTalents={'fury': {'cruelty': 3, 'unbridled': 3}})
             pg.evaluate(SAVE, {'k': KEY, 'h': h, 'lv': 20, 'short': False}); enter(pg); later(pg, 900)
             assert not pg.locator('#az-specpick:visible').count(), 'a hero with a spec gets no window'
-            tip.wait_for(state='visible', timeout=3000); tip.locator('[data-hardcore="0"]').click(); tip.wait_for(state='hidden', timeout=3000)  # an old hero above 10 is told on entering the world
+            shown(tip); tip.locator('[data-hardcore="0"]').click(); tip.wait_for(state='hidden', timeout=3000)  # an old hero above 10 is told on entering the world
             hero = pg.evaluate(HERO, KEY)
             assert hero['specs']['me'] == 'fury' and hero['specTalents'] == {} and hero['talentsV'] == 2, hero
             dlg = talents_free(pg)

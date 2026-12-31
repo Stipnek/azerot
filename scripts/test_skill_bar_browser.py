@@ -5,7 +5,7 @@ does not add to the history. Rules (+20%, last 10 battles) are in test_skill_bar
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, play_until, serve
+from browser_test_page import game_clock, later, play_until, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=8' % srv.server_port
@@ -23,14 +23,15 @@ try:
             pg.goto(URL, wait_until='load', timeout=180000)
             pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': KEY, 'v': json.dumps({'chars': [hero], 'cur': 'bar-1', 'hardcoreTold': True, 'sound': False, 'compAll': False}, ensure_ascii=False)})
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); play_until(pg, pg.locator('#poly-go').is_visible); pg.locator('#poly-go').click()
+            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); shown(pg.locator('#poly-go')); pg.locator('#poly-go').click()
             seen = set()
             for i in range(4):
                 # one call: the square of the next skill is lit only ~0.4 s at x1 — read it in the same poll that sees it (Х9, 2026-12-19)
-                info = play_for(pg, """()=>{const row=document.querySelector('#skillbar .abrow'),pre=row&&row.querySelector('.ab.pre');
+                box = {}
+                play_until(pg, lambda: box.update(info=pg.evaluate("""()=>{const row=document.querySelector('#skillbar .abrow'),pre=row&&row.querySelector('.ab.pre');
                   if(!pre||pre.dataset.sk==='atk')return null;const cells=[...row.querySelectorAll('.ab')];
                   return {cells:cells.length,skills:cells.filter(c=>c.dataset.sk).map(c=>c.dataset.sk),auto:!!row.querySelector('[data-sk="auto"]'),pas:!!document.querySelector('#skillbar .pasrow'),
-                    sit:cells.filter(c=>c.classList.contains('sit')).length,last:cells[cells.length-1].classList.contains('sit'),pre:pre.dataset.sk,outline:getComputedStyle(pre).outlineColor}}""").json_value()
+                    sit:cells.filter(c=>c.classList.contains('sit')).length,last:cells[cells.length-1].classList.contains('sit'),pre:pre.dataset.sk,outline:getComputedStyle(pre).outlineColor}}""")) or box['info'], 'the next skill is lit', step=100); info = box['info']
                 assert info['cells'] <= 8 and info['sit'] == 2 and info['last'], info  # owner 2026-12-05: 6 rotation cells + 2 floating cells
                 assert not info['auto'] and not info['pas'], 'no auto-attack cell and no passive row: %s' % info
                 assert info['outline'] == 'rgb(255, 215, 94)', 'gold frame on the next skill: %s' % info

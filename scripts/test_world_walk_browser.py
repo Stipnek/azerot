@@ -3,7 +3,7 @@ on foot — along the road to the crossing, over the border at the same spot, on
 on the continent map. «Остановиться» leaves the hero on the road, «Повернуть назад» between the zones brings him back (owner 2026-12-27); an ambush stops it and the trip goes on after the fight."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_until, serve, settle
+from browser_test_page import game_clock, later, play_until, serve, settle, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256&ambush=1' % srv.server_port
@@ -73,12 +73,12 @@ try:
         # stop: the whole trip is off on the zone map; between the zones he turns back to where he left his zone; then a new trip goes on
         pg = page(); enter(pg, hero('alterac', 'al_gallows')); choose(pg, 'elwynn'); later(pg, 500); pg.locator('#mapv [data-walkstop]').click(); later(pg, 1500)
         assert pg.evaluate(SAVED) == ['alterac', None] and not pg.evaluate(STATE)['walk'], pg.evaluate(SAVED)
-        pg = page(); enter(pg, hero('lochmodan', 'lm_gate')); choose(pg, 'wetlands_route'); turn = pg.locator('#wm-cap [data-walkstop]'); turn.wait_for(timeout=30000); assert turn.inner_text() == 'Повернуть назад'; later(pg, 400); pg.screenshot(path=str(out / 'turn.png')); turn.click()
+        pg = page(); enter(pg, hero('lochmodan', 'lm_gate')); choose(pg, 'wetlands_route'); turn = pg.locator('#wm-cap [data-walkstop]'); shown(turn); assert turn.inner_text() == 'Повернуть назад'; later(pg, 400); pg.screenshot(path=str(out / 'turn.png')); turn.click()
         assert 'Идём назад' in pg.locator('#wm-cap').inner_text() and turn.count() == 0; play_until(pg, pg.locator('#wmsheet').is_hidden); later(pg, 500); back = pg.evaluate(SAVED)
         assert back[0] == 'lochmodan' and back[1] and not pg.evaluate(STATE)['walk'], back
         choose(pg, 'wetlands_route'); follow(pg, 40); assert pg.evaluate(SAVED) == ['wetlands_route', 'wt_inn'], pg.evaluate(SAVED)
         # ambush: the trip stops for the fight, then goes on to the chosen zone
-        pg = page(); enter(pg, hero('elwynn', 'westbrook'), ambTest=True); choose(pg, 'westfall'); play_until(pg, pg.locator('#battle:not([hidden])').is_visible)
+        pg = page(); enter(pg, hero('elwynn', 'westbrook'), ambTest=True); choose(pg, 'westfall'); shown(pg.locator('#battle:not([hidden])'))
         assert pg.evaluate(SAVED)[0] == 'elwynn', 'the ambush is met on the way, before the border'
         assert not errors, errors
         b.close()

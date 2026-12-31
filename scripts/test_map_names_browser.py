@@ -2,7 +2,7 @@
 of Classic (rest: inn); a tap walks the hero there and opens «Город» with the mail. Every zone, a wide screen and a phone: names do not cover each other."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, page_dir, play_until, serve
+from browser_test_page import game_clock, later, page_dir, serve, shown
 
 html = Path('preview/index.html').read_text(encoding='utf-8')
 anchor = '  if (S.chars.length) showSelect(); else openCreate();'
@@ -43,16 +43,16 @@ try:
             pg = game_clock(b.new_context(viewport=vp).new_page()); errors = []; pg.on('pageerror', lambda e: errors.append(str(e)))
             pg.route('https://**/*', lambda r: r.abort()); pg.goto('http://127.0.0.1:%d/?ambush=0&testspeed=256' % srv.server_port, wait_until='load', timeout=90000)
             pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:false}))}", {'k': KEY, 'h': HERO})
-            pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000); pg.locator('#mapv').wait_for(); pg.evaluate("()=>document.fonts.load('20px Ponomar','Ж')"); later(pg, 500)
+            pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000); shown(pg.locator('#mapv')); pg.evaluate("()=>document.fonts.load('20px Ponomar','Ж')"); later(pg, 500)
             m = pg.evaluate('()=>window.__marks()'); assert not m['bad'] and min(m['fight'], m['talk'], m['gather']) > 20, m
             for z in pg.evaluate('()=>window.__zones()'):
                 r = pg.evaluate('(z)=>window.__names(z)', z['z'])
                 assert r['plain'], (name, z['z'], 'font or plate'); assert r['inns'] == z['inns'], (name, z, r['inns'])
                 bad += ['%s %s: %s' % (name, z['z'], o) for o in r['over']]; hid += ['%s %s: %s' % (name, z['z'], o) for o in r['hid']]
             r = pg.evaluate("()=>window.__names('elwynn')"); pg.screenshot(path=str(out / (name + '.png')))
-            pg.locator('[data-inn="goldshire"]').click(); play_until(pg, pg.locator('#az-services-menu[open]').is_visible)
+            pg.locator('[data-inn="goldshire"]').click(); shown(pg.locator('#az-services-menu[open]'))
             assert pg.evaluate('(k)=>JSON.parse(localStorage.getItem(k)).chars[0].at', KEY) == 'goldshire'
-            pg.locator('#az-services-menu .az-svc-action', has_text='Почта').click(); pg.locator('#mail[open]').wait_for(timeout=5000); assert not errors, errors
+            pg.locator('#az-services-menu .az-svc-action', has_text='Почта').click(); shown(pg.locator('#mail[open]')); assert not errors, errors
         b.close()
 finally:
     srv.shutdown()

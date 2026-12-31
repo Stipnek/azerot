@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, page_dir, play_for, play_until, serve# instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import game_clock, later, page_dir, play_for, serve, shown  # instrumented page served from disk, not through page.route (12 s a load)
 
 OUT = Path('results/elwynn-dialogue')
 OUT.mkdir(parents=True, exist_ok=True)
@@ -46,7 +46,7 @@ def dialog(page):
     return page.locator('#elwynn-story-dialog[open]')
 def enter(page):
     page.locator('#sel-enter').click(timeout=30000)
-    play_until(page, page.locator('#bnav [data-tab="map"]').is_visible)
+    shown(page.locator('#bnav [data-tab="map"]'))
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch()
@@ -69,7 +69,7 @@ try:
                     assert evaluate(page,'return t.state();')==0
                     evaluate(page,'t.prepare(true,0);')
                     story=page.locator('#jd .az-quest-story')
-                    story.wait_for(timeout=15000)
+                    shown(story)
                     assert 'Иган' in story.inner_text(), 'Eagan card shows the short retelling'
                     assert page.locator('#jd .az-quest-story + p').count()==0, 'PLAY-10: card shows only the retelling, not the old line'
                     assert story.evaluate('(p)=>{const r=p.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;}'), 'Retelling must fit the viewport width'

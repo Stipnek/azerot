@@ -5,7 +5,7 @@ Synthetic isolated save; Chromium only, not physical-device acceptance. Screensh
 import json, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, open_tab, page_dir, play_for, play_until, serve# instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import game_clock, later, open_tab, page_dir, play_for, serve, shown  # instrumented page served from disk, not through page.route (12 s a load)
 
 html = Path('preview/index.html').read_text(encoding='utf-8')
 out = Path('test-results/spec-switch'); out.mkdir(parents=True, exist_ok=True)
@@ -32,7 +32,7 @@ try:
             pg.goto(url, wait_until='load', timeout=90000)
             pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': KEY, 'v': json.dumps({'chars': [hero], 'cur': 'ss-hero', 'hardcoreTold': True, 'compAll': False, 'sound': True}, ensure_ascii=False)})
             pg.reload(wait_until='load')
-            pg.locator('#sel-enter').click(timeout=30000); play_until(pg, pg.locator('#bnav [data-tab="hero"]').is_visible)
+            pg.locator('#sel-enter').click(timeout=30000); shown(pg.locator('#bnav [data-tab="hero"]'))
             tab(pg, 'hero')
             assert pg.locator('#w-hero [data-spec-switch], #w-hero [data-spec-pick], #w-hero [data-hero-spec], #w-hero [data-tw-launch]').count() == 0, 'owner 2026-12-04: no spec block in «Герой»'
             assert pg.locator('#w-hero .hstats').count() == 1 and 'Специализация' not in pg.locator('#w-hero').inner_text(), 'hero tab keeps the stats, no spec title'
@@ -52,7 +52,7 @@ try:
             go = pg.locator('#w-book [data-spec-activate="fury"]'); assert go.count() == 1 and go.inner_text().strip() == 'Активировать «Неистовство»'
             assert stored(pg)[0]['specs']['me'] == 'prot', 'picking alone changes nothing'
             go.click()
-            bar = pg.locator('#az-spec-cast'); bar.wait_for(state='visible')
+            bar = pg.locator('#az-spec-cast'); shown(bar)
             assert 'data:audio/ogg' not in pg.evaluate('window.__plays') and pg.evaluate('window.__fx') == 0, 'no spec sound during the cast'
             later(pg, 500)
             assert pg.locator('#w-book [data-spec-pick]').first.is_disabled(), 'cards locked during the cast'
@@ -76,7 +76,7 @@ try:
             ps = pg.locator('[data-spec-switch="party"]')
             assert ps.count() == 1 and ps.locator('[data-tree-view]').count() == 1 and ps.locator('[data-spec-pick="fury"]').get_attribute('aria-checked') == 'true'
             assert ps.locator('[data-tree-view]').inner_text().strip() == 'Таланты «Неистовство»' and 'свободно' not in ps.inner_text() and 'активна' not in ps.inner_text(), ps.inner_text()
-            ps.locator('[data-tree-view]').click(); pg.locator('dialog.az-talents[open]').wait_for(timeout=5000)
+            ps.locator('[data-tree-view]').click(); shown(pg.locator('dialog.az-talents[open]'))
             assert 'Свободно очков: 21' in pg.locator('dialog.az-talents[open]').inner_text(), 'points are shown in the talent window'
             pg.keyboard.press('Escape'); pg.locator('dialog.az-talents[open]').wait_for(state='detached', timeout=5000)
             assert pg.evaluate("document.activeElement && !!document.activeElement.closest('[data-spec-switch=\"party\"]')"), 'focus returns to the party launcher'

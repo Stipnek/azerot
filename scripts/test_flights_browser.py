@@ -4,7 +4,7 @@ less motion, no money, a closed page in the air, old and broken saves. Frames: t
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, serve, settle
+from browser_test_page import game_clock, later, play_for, serve, settle, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
@@ -31,9 +31,9 @@ with sync_playwright() as p:
         def enter(h):
             pg.evaluate(SEED, {'h': h, 'k': KEY}); login()
         def menu():
-            pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu').wait_for(state='visible')
+            pg.locator('#az-services-toggle').click(); shown(pg.locator('#az-services-menu'))
         def window():
-            menu(); pg.locator('#az-services-menu .az-svc-action', has_text='Полёты').click(); pg.locator('#flightsheet').wait_for(state='visible')
+            menu(); pg.locator('#az-services-menu .az-svc-action', has_text='Полёты').click(); shown(pg.locator('#flightsheet'))
         row = lambda k: pg.locator('[data-fly="%s"]' % k); rows = lambda: pg.locator('[data-fly]').evaluate_all('l=>l.map(x=>x.dataset.fly)')
         at = lambda: (saved()['zone'], saved()['at'], saved()['money']); skip = pg.locator('#wm-cap')
         landed = lambda k: play_for(pg, "(d)=>JSON.parse(localStorage.getItem(d[0])).chars[0].at===d[1]", [KEY, k])
@@ -43,7 +43,7 @@ with sync_playwright() as p:
         assert 'через Штормград, Стальгорн' in row('lm_thelsamar').inner_text(); boxes = [row(k).bounding_box() for k in rows()]; assert all(x['height'] >= 44 and x['x'] >= 0 and x['x'] + x['width'] <= pg.viewport_size['width'] for x in boxes), boxes
         assert pg.evaluate("()=>document.querySelector('#flightsheet .qs-in').scrollWidth<=document.querySelector('#flightsheet .qs-in').clientWidth")
         # one tap: the gryphon is on the world map, the money is still here; a page closed in the air loses nothing
-        row('lm_thelsamar').click(); skip.wait_for(); assert len(pg.locator('.wm-route polyline').get_attribute('points').split()) > 80, 'the curves of the client'; assert 'Летим: Телсамар' in pg.locator('#wm-cap').inner_text() and pg.locator('#wm-me .me-flight').count() == 1; later(pg, 900); pg.screenshot(path=str(OUT / ('flight-%s.png' % name)))
+        row('lm_thelsamar').click(); shown(skip); assert len(pg.locator('.wm-route polyline').get_attribute('points').split()) > 80, 'the curves of the client'; assert 'Летим: Телсамар' in pg.locator('#wm-cap').inner_text() and pg.locator('#wm-me .me-flight').count() == 1; later(pg, 900); pg.screenshot(path=str(OUT / ('flight-%s.png' % name)))
         assert at() == ('westfall', 'sentinel', 1000), at(); login(); assert at() == ('westfall', 'sentinel', 1000)
         # the whole flight: place and money together, the hero stands on the new map, the head shows the money
         window(); row('ew_stormwind').click(); landed('ew_stormwind'); assert at() == ('elwynn', 'ew_stormwind', 890), at(); assert settle(pg).locator('#wmsheet').is_hidden() and pg.locator('#map').get_attribute('data-zone') == 'elwynn'
@@ -55,7 +55,7 @@ with sync_playwright() as p:
         enter(hero(flights=SOME)); window(); off = skip.locator('button'); a, c, label = pg.evaluate("()=>{document.querySelector('[data-fly=lm_thelsamar]').click();const f=%s,b=document.querySelector('[data-walkstop]');document.querySelector('#wm-me').getAnimations()[0].currentTime=400;const a=f();b.click();return [a,f(),b.textContent]}" % ME); assert label == 'Сойти: Штормград', label; assert abs(a[0] - c[0]) < 2 and abs(a[1] - c[1]) < 2, ('the gryphon jumped', a, c)
         assert 'Летим: Штормград' in skip.inner_text() and off.count() == 0; landed('ew_stormwind'); assert at() == ('elwynn', 'ew_stormwind', 890), at(); assert settle(pg).locator('#wmsheet').is_hidden()
         enter(hero(flights=SOME)); window(); row('lm_thelsamar').click(); play_for(pg, "()=>{const b=document.querySelector('#wm-off button');return b&&b.textContent==='Сойти: Стальгорн'}"); off.click(); landed('dun_ironforge'); assert at() == ('dunmorogh', 'dun_ironforge', 840), at()
-        enter(hero(flights=SOME)); window(); row('ew_stormwind').click(); skip.wait_for(); later(pg, 300); assert off.count() == 0; landed('ew_stormwind')
+        enter(hero(flights=SOME)); window(); row('ew_stormwind').click(); shown(skip); later(pg, 300); assert off.count() == 0; landed('ew_stormwind')
         # not at a master: the hero walks to the nearest one and flies; the visited point opens
         enter(hero(at='wf_elwynn', flights={'ew_stormwind': 1})); window(); assert 'Идти к: ' in pg.locator('#flightbody').inner_text() and rows() == ['ew_stormwind']; row('ew_stormwind').click()
         assert pg.locator('.wcap').inner_text().startswith('Идём: Тор, Сторожевой холм'); landed('ew_stormwind'); assert at()[2] == 890 and saved()['flights'] == {'ew_stormwind': 1, 'sentinel': 1}, saved()['flights']

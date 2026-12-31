@@ -4,7 +4,7 @@ middle. Built game (preview/index.html), synthetic save, test-only hook."""
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, page_dir, play_for, play_until, serve
+from browser_test_page import game_clock, later, page_dir, play_for, serve, shown
 
 KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -59,7 +59,7 @@ try:
             box = pg.locator('#chk-hardcore')
             assert box.is_checked(), 'kept after a reload'
             pg.evaluate('()=>{const r=Math.random;Math.random=()=>0.3;window.__cg.start();Math.random=r}')
-            play_until(pg, pg.locator('#skillbar #pull').first.is_visible); later(pg, 700)
+            shown(pg.locator('#skillbar #pull').first); later(pg, 700)
             f = pg.evaluate('()=>window.__cg.foes()')
             assert [e['slot'] for e in f] == [1, 2] and f[0]['y'] == f[1]['y'], ('two enemies on one line', f)
             if name == 'phone': assert abs(f[0]['x'] + f[1]['x'] - 100) <= 2 and f[0]['x'] < 35, ('left and right, evenly', f)

@@ -4,7 +4,7 @@ sound on; the real files are decoded by Chromium and started through WebAudio. W
 Test-only hook injected into the served HTML."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, page_dir, play_for, serve# instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import game_clock, later, page_dir, play_for, serve, until# instrumented page served from disk, not through page.route (12 s a load)
 
 KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -37,13 +37,14 @@ try:
         pg.goto(url, wait_until='load', timeout=90000)
         pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:true,compAll:false,allQ:false}))}", {'k': KEY, 'h': hero})
         pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000); pg.locator('#bnav [data-tab="map"]').click()
+        heard = lambda n: until(pg, lambda: pg.evaluate('window.__snd.length') >= n, 'sound %d' % n, 60)  # sounds are real: read from the disk and set by the clock of the sound card
         k = pg.evaluate('()=>window.__qs.pick()'); assert k, 'no quest to take'
         pg.evaluate('(k)=>window.__qs.take(k)', k)
         play_for(pg, '(k)=>window.__qs.state(k)===1', k)
-        play_for(pg, '()=>window.__snd.length>=1')
+        heard(1)
         assert pg.evaluate('window.__snd') == [4.0], ('accept sound: iQuestActivate, 4.0 s', pg.evaluate('window.__snd'))
         pg.evaluate('(k)=>window.__qs.turn(k)', k)
-        play_for(pg, '()=>window.__snd.length>=2')
+        heard(2)
         assert pg.evaluate('window.__snd')[1] == 8.6, ('turn-in sound: Quest Complete, 8.6 s', pg.evaluate('window.__snd'))
         # owner 2026-12-05: «сдаёшь квест — звук сдачи, получаешь уровень — музыка уровня»: the level-up sound follows the audible part of the
         # turn-in sound (5.5 s), not on top of it
@@ -51,7 +52,7 @@ try:
         pg.evaluate('(k)=>window.__qs.take(k)', k3); play_for(pg, '(k)=>window.__qs.state(k)===1', k3)
         n0 = len(pg.evaluate('window.__snd')); L0 = pg.evaluate('()=>window.__qs.nearLevel()')
         pg.evaluate('(k)=>window.__qs.turn(k)', k3)
-        play_for(pg, '(n)=>window.__snd.length>=n+2', n0)
+        heard(n0 + 2)
         assert pg.evaluate('()=>window.__qs.level()') == L0 + 1, 'the turn-in gave a level'
         snd, at = pg.evaluate('window.__snd')[n0:], pg.evaluate('window.__sndAt')[n0:]
         assert snd == [8.6, 4.4] and 5.0 <= at[1] - at[0] <= 5.6, ('quest sound first, level-up after it', snd, at[1] - at[0])

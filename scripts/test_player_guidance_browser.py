@@ -5,7 +5,7 @@ dungeon run is not offered to a player; the marks of the map stay under the open
 import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, play_until, serve, until
+from browser_test_page import game_clock, later, play_for, serve, shown, until
 from lib_journal import pick_quest
 
 srv = serve()
@@ -56,7 +56,7 @@ with sync_playwright() as p:
         listed = lambda: pg.locator('.compbag-pick [data-candidate]').evaluate_all('(n)=>n.map(x=>x.dataset.candidate)')
         slot('g2').click(); pg.locator('[data-replace="g2"]').click(); assert pg.locator('.compbag-pick[open]').is_visible() and pg.locator('.compbag-pick [data-remove]').count() == 0, 'the cross removes, the old button is gone'; assert listed()[:2] == ['g4', 'g3']; pg.locator('.compbag-pick [data-candidate="g3"]').click(); assert saved()['party'] == ['me', 'g1', 'g3']
         cross('g3').click(); pg.locator('#slots [data-empty-slot="2"]').click(); assert listed()[0] == 'g3', listed(); pg.locator('.compbag-pick [data-candidate="g3"]').click(); assert saved()['party'] == ['me', 'g1', 'g3']
-        tab('map'); pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); pg.locator('#battle').wait_for(state='visible')
+        tab('map'); pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); shown(pg.locator('#battle'))
 
         # taken quests of other zones: at the foot of the journal with the place; the window opens and leads there
         enter(hero(q={'ef_deed': 1, 'wf_pie': 2}), speed=FAST); open_journal(); heads = pg.locator('#jl .jgh').all_inner_texts(); assert heads[-1] == 'В других зонах', heads
@@ -69,7 +69,7 @@ with sync_playwright() as p:
 
         # a lost solo fight: the advice fits the hero
         def lost(h, who=None):
-            enter(h, who, FAST); pg.evaluate(LOSE); pick_quest(pg, 'gold_dust'); pg.locator('#q-fight').click(); play_until(pg, pg.locator('#result').is_visible)
+            enter(h, who, FAST); pg.evaluate(LOSE); pick_quest(pg, 'gold_dust'); pg.locator('#q-fight').click(); shown(pg.locator('#result'))
             tip = pg.locator('#result').inner_text(); assert 'Поражение' in tip and 'танк' not in tip and 'лекар' not in tip.lower(), tip; return tip
         q = {'gold_dust': 1}
         assert re.search(r'Ты был ранен: здоровья [2-6]\d%', lost(hero(q=q), {'me': {'hp': 0.2, 'mana': 1}})), 'he heals a little on the way'
@@ -82,19 +82,19 @@ with sync_playwright() as p:
         # an old save: food and drink come first in the one row; food and potions of the slots ran out: the best of the same kind from the bag takes the slot for good (owner 2026-12-30)
         food = pg.locator('#w-head .vit-food'); toast = pg.locator('#gtoast.on.acts'); acts = lambda: toast.locator('button').all_inner_texts(); bag = pg.locator('#az-con-bag')
         enter(hero(meals=[BREAD, 0], slots=[POTION, 0, 0, 0], items={str(AXE): 1, str(MUFFIN): 4, '4540': 2, str(POTION2): 2}), {'me': {'hp': 0.2, 'mana': 1}})
-        food.locator('.vit-buff').wait_for(); s = saved(); assert s['items'][str(MUFFIN)] == 3 and s['items']['4540'] == 2 and s['slots'] == [MUFFIN, 0, POTION2, 0, 0, 0] and 'meals' not in s, s
+        shown(food.locator('.vit-buff')); s = saved(); assert s['items'][str(MUFFIN)] == 3 and s['items']['4540'] == 2 and s['slots'] == [MUFFIN, 0, POTION2, 0, 0, 0] and 'meals' not in s, s
         later(pg, 1500); assert toast.count() == 0, 'food and a potion work'
         tab('party'); pg.locator('.az-modes button', has_text='Состав').first.click(); assert 'в сумке 2' in pg.locator('.pt-card:visible [data-con-slot="2"]').get_attribute('aria-label')
         # nothing in the slots: no lasting button on the map; below 35% of health a short notice adds food and a potion, once for a fall
         enter(hero(meals=[0, 0], items={str(AXE): 1, str(MUFFIN): 1, str(POTION): 1})); later(pg, 1500); assert not pg.locator('#w-head button').count() and toast.count() == 0, 'full health'
-        enter(hero(meals=[0, 0], items={str(AXE): 1, str(MUFFIN): 1, str(POTION): 1}), {'me': {'hp': 0.2, 'mana': 1}}); toast.wait_for(); assert acts() == ['Добавить еду', 'Добавить зелье'], acts(); later(pg, 500); shot('low-health')
+        enter(hero(meals=[0, 0], items={str(AXE): 1, str(MUFFIN): 1, str(POTION): 1}), {'me': {'hp': 0.2, 'mana': 1}}); shown(toast); assert acts() == ['Добавить еду', 'Добавить зелье'], acts(); later(pg, 500); shot('low-health')
         r = toast.bounding_box(); assert r['x'] >= 0 and r['x'] + r['width'] <= w and all(x.bounding_box()['height'] >= 44 for x in toast.locator('button').all())
         toast.locator('button').last.click(); assert bag.is_visible() and toast.count() == 0; bag.locator('[data-con-item="%d"]' % POTION).click(); bag.locator('[data-con-put]').click(); assert saved()['slots'][0] == POTION
         hidden = pg.locator('#gtoast'); assert hidden.evaluate("(e)=>e.inert&&getComputedStyle(e).pointerEvents==='none'"); later(pg, 1500); assert toast.count() == 0, 'once for a fall'
-        enter(hero(meals=[BREAD, 0]), {'me': {'hp': 0.2, 'mana': 1}}); toast.wait_for(); assert acts() == ['К торговцу за едой']; until(pg, lambda: toast.count() == 0, 'it leaves by itself', 15)
+        enter(hero(meals=[BREAD, 0]), {'me': {'hp': 0.2, 'mana': 1}}); shown(toast); assert acts() == ['К торговцу за едой']; until(pg, lambda: toast.count() == 0, 'it leaves by itself', 15)
         enter(hero(meals=[BREAD, 0]), {'me': {'hp': 0.2, 'mana': 1}}); toast.locator('button').click(); assert pg.locator('dialog.az-mf-dialog').is_visible()
         enter(hero(meals=[0, 0], party=['me', 'g4']), {'me': {'hp': 0.2, 'mana': 1}}); later(pg, 1500); assert toast.count() == 0, 'the mage of the party feeds everybody'
-        enter(hero(meals=[BREAD, 0], q={'gold_dust': 1}), {'me': {'hp': 0.2, 'mana': 1}}, FAST); toast.wait_for(); pick_quest(pg, 'gold_dust'); pg.locator('#q-fight').click(); pg.locator('#battle').wait_for(state='visible'); assert toast.count() == 0, 'not over a fight'
+        enter(hero(meals=[BREAD, 0], q={'gold_dust': 1}), {'me': {'hp': 0.2, 'mana': 1}}, FAST); shown(toast); pick_quest(pg, 'gold_dust'); pg.locator('#q-fight').click(); shown(pg.locator('#battle')); assert toast.count() == 0, 'not over a fight'
 
         # the skip of a dungeon run is switched in «Ещё» → «Тест» only, never in the window of the quest, opened «Ещё» before or not
         dungeon = dict(zone='westfall', at='moonbrook', q={'dungeon:deadmines': 1, 'db4': 3})

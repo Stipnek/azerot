@@ -3,7 +3,7 @@ The combined build, phone and desktop, isolated synthetic saves. Frames: test-re
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, play_until, serve
+from browser_test_page import game_clock, later, play_for, play_until, serve, shown
 
 
 srv = serve()
@@ -31,7 +31,7 @@ with sync_playwright() as p:
             if t is not None:
                 pg.evaluate("(d)=>{d.h.hxp.me=Battle.xpAt(20);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],hardcoreTold:true}))}", {'k': KEY, 'h': hero(t)})
             pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav').wait_for(state='visible')
-            pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').click(); pg.locator('#tavsheet').wait_for(state='visible')
+            pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').click(); shown(pg.locator('#tavsheet'))
 
         # An old save has no count: fifty summons are left. The next one never is the hero at the limit.
         enter({'st': 10000, 'coll': {'g1': MATE, 'g2': FULL}})
@@ -81,7 +81,7 @@ with sync_playwright() as p:
         pg.goto(URL, wait_until='load', timeout=180000)
         pg.evaluate("(d)=>{d.h.hxp.me=Battle.xpAt(20);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],hardcoreTold:true,sound:d.s}))}", {'k': KEY, 's': sound, 'h': hero({'st': 10000, 'since': since, 'coll': {'g1': MATE}})})
         pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav').wait_for(state='visible')
-        pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').click(); pg.locator('#tavsheet').wait_for(state='visible')
+        pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').click(); shown(pg.locator('#tavsheet'))
         pg.evaluate("(x)=>{Math.random=()=>x;window.__asked=[]}", dice); pg.locator('#tav-pull').click()
         if skip: later(pg, 200); pg.locator('#tav-pull').click()
         play_for(pg, "()=>document.querySelector('#tv-stage.done')"); later(pg, 300)
@@ -91,7 +91,7 @@ with sync_playwright() as p:
         """Ten at once with the motion on: one sound for all, of the best card; closed in the middle — paid and kept."""
         heard(0, 0, sound=False); pg.evaluate("(d)=>{const s=JSON.parse(localStorage.getItem(d.k));s.sound=true;s.chars[0].tav.st=1000;s.chars[0].tav.since=d.n;localStorage.setItem(d.k,JSON.stringify(s))}", {'k': KEY, 'n': since})
         pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav').wait_for(state='visible')
-        pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').click(); pg.locator('#tavsheet').wait_for(state='visible')
+        pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').click(); shown(pg.locator('#tavsheet'))
         pg.evaluate("()=>{Math.random=()=>0;window.__asked=[]}"); assert pg.evaluate("()=>{const e=i=>document.getElementById(i);e('tav-pull10').click();return [document.querySelectorAll('.tv-mini').length,document.querySelectorAll('.tv-mini.flip').length,e('tav-pull5').disabled]}") == [10, 0, True], 'face down at first'
         play_for(pg, "()=>document.querySelectorAll('.tv-mini.done.flip').length===10"); later(pg, 300); got = {url[u] for u in pg.evaluate('()=>window.__asked') if u in url}
         pg.evaluate("()=>{document.getElementById('tav-pull10').click();document.getElementById('tavclose').click()}")  # in one step: on a slow machine the cards open before a second click

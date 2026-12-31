@@ -4,7 +4,7 @@ Combined build, Chromium, isolated synthetic save."""
 import os
 os.makedirs("test-results/talent-activate", exist_ok=True)
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, serve, until
+from browser_test_page import game_clock, later, serve, shown, until
 OUT='test-results/talent-activate/'; KEY='azeroth-arms-hero-v1'
 srv = serve()
 URL='http://127.0.0.1:%d/combined.html?testspeed=256'%srv.server_port
@@ -19,12 +19,12 @@ with sync_playwright() as p:
     pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}",{'k':KEY,'h':h})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
     pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tw-launch] [data-tree-view]').click()
-    d=pg.locator('dialog.az-talents[open]'); d.wait_for()
+    d=pg.locator('dialog.az-talents[open]'); shown(d)
     assert d.locator('[data-spec-activate]').count()==0 and d.locator('[data-tw-reset]').count()==1
     d.locator('[data-tw-tab="fury"]').click(); later(pg, 200)
     assert d.locator('[data-tw-reset]').count()==0
     btn=d.locator('[data-spec-activate="fury"]'); assert btn.inner_text()=='Активировать'
-    pg.screenshot(path=OUT+vname+'-1.png'); btn.click(); d.locator('#az-spec-cast').wait_for()  # cast bar inside the window
+    pg.screenshot(path=OUT+vname+'-1.png'); btn.click(); shown(d.locator('#az-spec-cast'))  # cast bar inside the window
     pg.screenshot(path=OUT+vname+'-2.png'); until(pg, lambda: pg.locator('#az-spec-cast').count()==0)
     spec=pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].specs.me",KEY); assert spec=='fury',spec
     assert d.locator('[data-tw-reset]').count()==1 and d.locator('[data-spec-activate]').count()==0

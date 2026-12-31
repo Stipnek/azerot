@@ -3,7 +3,7 @@ numbers beside it; the text of a skill is beside the list; the party is a column
 a Russian keyboard; nothing leaves the screen on five monitors. A phone keeps its own layout. Built game, synthetic save."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, serve, settle, until
+from browser_test_page import game_clock, later, play_for, serve, settle, shown, until
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
@@ -22,7 +22,7 @@ try:
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL, wait_until='load', timeout=180000); play_for(pg, '!!(window.Battle&&Battle.armsIntegrated)')
             pg.evaluate("(d)=>{const h=d.h;h.party.forEach(k=>{h.hxp[k]=Battle.xpAt(18)});localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true}))}", {'k': KEY, 'h': HERO})
-            pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#w-map .jq').first.wait_for()
+            pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); shown(pg.locator('#w-map .jq').first)
             return pg
 
         def inside(pg, sel, size):
@@ -92,15 +92,15 @@ try:
         # a 4K monitor at 175% (owner 2026-12-27): the game is small and reaches both sides, the full-screen button covers nothing
         c = b.new_context(viewport={'width': 2194, 'height': 1234}, device_scale_factor=1.75); pg = game_clock(c.new_page()); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load')
         saved = start(1366, 768); state = saved.evaluate("()=>Object.entries(localStorage)"); saved.context.close(); pg.evaluate("(s)=>s.forEach(([k,v])=>localStorage.setItem(k,v))", state)
-        pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#mapv').wait_for(); r = settle(pg).evaluate("""()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),f=q('#fsb');
+        pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); shown(pg.locator('#mapv')); r = settle(pg).evaluate("""()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),f=q('#fsb');
           return {left:q('#mapv').left,right:innerWidth-q('#journal').right,tab:q('#bnav [data-tab=map]').height,under:[...document.querySelectorAll('.ui-bar')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&b.right>f.left&&b.left<f.right&&b.bottom>f.top&&b.top<f.bottom}).length}}""")
         assert r['left'] < 40 and abs(r['left'] - r['right']) < 2 and r['tab'] < 34 and not r['under'], r; c.close()
         # the choice and the creation of a hero have two windows only: on a big monitor they grow with the screen (owner 2026-12-28, 4K: a small list in the middle of a black screen)
         for w, h, dots in ((1920, 950, 1), (2194, 1234, 1.75), (2648, 1485, 1.45), (3840, 2160, 1)):
             c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=dots); pg = game_clock(c.new_page()); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load')
-            pg.evaluate("(s)=>s.forEach(([k,v])=>localStorage.setItem(k,v))", state); pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').wait_for()
+            pg.evaluate("(s)=>s.forEach(([k,v])=>localStorage.setItem(k,v))", state); pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); shown(pg.locator('#sel-enter'))
             for name in ('select', 'create'):
-                if name == 'create': pg.locator('#select').get_by_role('button', name='Создать персонажа').click(); pg.locator('#cr-go').wait_for()
+                if name == 'create': pg.locator('#select').get_by_role('button', name='Создать персонажа').click(); shown(pg.locator('#cr-go'))
                 middle(pg, f'#{name} .screen-shell', (w, h)); r = pg.evaluate(BOX, f'#{name} .screen-shell'); assert .64 < r['h'] / h < .85 and r['w'] < w * .75, (w, h, name, r)
                 gear, full = (pg.evaluate(BOX, s) for s in ('#settings-open', '#fsb')); assert abs(gear['w'] - full['w']) < 1 and abs(gear['t'] - full['t']) < 1 and gear['r'] <= full['l'], (w, name, gear, full)
             c.close()

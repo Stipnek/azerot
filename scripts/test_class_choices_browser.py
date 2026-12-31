@@ -3,7 +3,7 @@ Combined build, isolated synthetic saves, phone 412x915: the priest's Mind Contr
 a companion's set changes), the druid's backup, the paladin's aura; the choices are saved, survive a reload and reach the battle; an old save without them opens; the
 quest card says when the enemies are undead. Frames: test-results/class-choices. The engine rules: scripts/test_battle_prep.cjs."""
 from pathlib import Path
-from browser_test_page import game_clock, later, open_tab, play_for, play_until, serve
+from browser_test_page import game_clock, later, open_tab, play_for, serve, shown
 from playwright.sync_api import sync_playwright
 from lib_journal import pick_quest
 
@@ -60,7 +60,7 @@ with sync_playwright() as p:
     card('g4', 'aura', 'devotion').click(); assert on('g4', 'aura', 'devotion') and hint.inner_text() != was; shot('paladin', 'g4', 'aura')
     want = {'g4': {'aura': 'devotion'}, 'g3': {'style': 'dual'}, 'g1': {'mc': False}, 'g2': {'backup': 'tank'}}; assert saved()[0] == want, saved()
     enter(); party('g2'); assert on('g2', 'backup', 'tank') and saved()[0] == want, 'the choices survive a reload'
-    pg.locator('dialog[open] button', has_text='Закрыть').first.click(); pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'hogger'); play_until(pg, pg.locator('#q-take, #q-fight').first.is_visible)
+    pg.locator('dialog[open] button', has_text='Закрыть').first.click(); pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'hogger'); shown(pg.locator('#q-take, #q-fight').first)
     assert pg.locator('#jd [data-undead]').count() == 0, 'Hogger is no undead'
     if pg.locator('#q-take').is_visible(): pg.locator('#q-take').click()
     pg.locator('#q-fight').click(); play_for(pg, '()=>!!window.__arg'); a = pg.evaluate('()=>window.__arg')

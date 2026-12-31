@@ -2,7 +2,7 @@
 (on a phone — above it, on a desktop — to its right), lunges from there, stays there while he strikes from behind and is back in his place after it; hidden he is translucent."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, play_until, serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
@@ -21,7 +21,7 @@ def fight(pg, mode, count):
     pg.goto(URL, wait_until='load', timeout=180000)
     pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); play_until(pg, pg.locator('#poly-go').is_visible)
+    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); shown(pg.locator('#poly-go'))
     pg.locator('[data-pmode="%s"]' % mode).click()
     if count: pg.locator('[data-pcount="%d"]' % count).click()
     pg.evaluate(WATCH); pg.locator('#poly-go').click()
@@ -32,7 +32,7 @@ try:
             c = b.new_context(viewport=vp, reduced_motion=motion, device_scale_factor=2); pg = game_clock(c.new_page()); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             fight(pg, 'tank', 0)
-            play_until(pg, pg.locator('.tok.stealthed').first.is_visible); pg.screenshot(path=str(out / (name + '-hidden.png')))
+            shown(pg.locator('.tok.stealthed').first); pg.screenshot(path=str(out / (name + '-hidden.png')))
             play_for(pg, '()=>document.querySelector(".tok[data-behind]")'); later(pg, 150); pg.screenshot(path=str(out / (name + '-walk.png')))
             if motion == 'no-preference': play_for(pg, '()=>__hit()')
             else: later(pg, 500)

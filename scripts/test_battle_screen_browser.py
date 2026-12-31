@@ -3,7 +3,7 @@ seven screens: portraits, bars and the boss frame do not cover each other, the c
 chosen speed is kept after a reload; the window after the fight keeps its buttons inside while the middle scrolls. Built game, synthetic save."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, play_until, serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
@@ -42,14 +42,14 @@ try:
             for w, h in SCREENS:
                 pg.set_viewport_size({'width': w, 'height': h}); later(pg, 250); got = pg.evaluate(js)
                 pg.screenshot(path=str(out / f'{name}-{w}x{h}.png')); yield (w, h), got
-        fight(URL); play_until(pg, pg.locator('#tokens .tok').first.is_visible)
+        fight(URL); shown(pg.locator('#tokens .tok').first)
         assert pg.locator('[data-speed="1"]').get_attribute('aria-pressed') == 'true', 'the first fight goes in real time'
         pg.locator('[data-speed="4"]').click(); play_for(pg, "()=>document.querySelectorAll('#log p').length>8"); pg.locator('#pause').click()
         for size, got in screens('fight', LAYOUT):
             assert got['n'] >= 7 and not got['bad'], (size, got)
         fight(URL + '&testspeed=256')
         assert pg.locator('[data-speed="4"]').get_attribute('aria-pressed') == 'true', 'the chosen speed is kept in the save'
-        play_until(pg, pg.locator('#rnext, #back').first.is_visible)
+        shown(pg.locator('#rnext, #back').first)
         for size, bad in screens('result', RESULT):
             assert not bad, (size, bad)
         assert not errors, errors

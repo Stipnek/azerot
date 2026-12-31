@@ -9,7 +9,7 @@ Chromium, isolated synthetic saves, one engine event list against the screen:
 - «Журнал»: opens while the fight goes on, grows, «Пауза» works with it; the window after the fight has the whole log with seconds."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_until, serve
+from browser_test_page import game_clock, later, play_until, serve, shown
 from lib_journal import pick_quest
 
 srv = serve()
@@ -45,7 +45,7 @@ def fight(b, vp, hero, room, speed):
         pg.evaluate("(room)=>{const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=[room];return r}}", room)
         pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()
     else:
-        pick_quest(pg, 'wf_militia2'); play_until(pg, pg.locator('#q-take, #q-fight').first.is_visible)
+        pick_quest(pg, 'wf_militia2'); shown(pg.locator('#q-take, #q-fight').first)
         if pg.locator('#q-take').is_visible():
             pg.locator('#q-take').click()
         play_until(pg, pg.locator('#q-fight').is_visible, 'the way to the place'); pg.locator('#q-fight').click()

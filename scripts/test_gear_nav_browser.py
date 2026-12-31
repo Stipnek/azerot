@@ -2,7 +2,7 @@
 stood, nothing of the window lies under them, a tab leads to its screen, the button of the open tab leads back to it, a cross and Escape give them back."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, light_preview, play_for, play_until, serve
+from browser_test_page import game_clock, later, light_preview, play_for, play_until, serve, shown
 
 srv = serve(light_preview('combined.html'))
 URL, KEY = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port, 'azeroth-arms-hero-v1'
@@ -23,7 +23,7 @@ try:
             gear = pg.locator('dialog.az-full-gear[open]')
             def open_gear():
                 if tab('hero').get_attribute('aria-current') != 'page': tab('hero').click()
-                pg.locator('#w-hero .ui-tab').nth(1).click(); gear.wait_for(); later(pg, 300)
+                pg.locator('#w-hero .ui-tab').nth(1).click(); shown(gear); later(pg, 300)
             tab('hero').click(); later(pg, 200); at = pg.evaluate(BOX); order = pg.evaluate("()=>{const n=document.getElementById('bnav');return [n.previousElementSibling,n.nextElementSibling].map(e=>e&&(e.id||e.className)).join()}")
             if name != 'pc':
                 open_gear(); assert pg.evaluate(BOX) == at, (name, 'the buttons moved', at, pg.evaluate(BOX)); pg.screenshot(path=str(OUT / (name + '.png')))
@@ -37,7 +37,7 @@ try:
                 open_gear(); pg.locator('.az-cf-close').click(); play_for(pg, HOME); open_gear(); pg.keyboard.press('Escape'); play_for(pg, HOME)
             for town, sel, cross in (('Почта', '#mail', '[data-mail-close]'), ('Аукцион', '#auction', '[data-auction-close]'), ('Торговец', '.az-mf-dialog', '.az-mf-close')):
                 def open_town():
-                    pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text=town).click(); pg.locator(sel + '[open]').wait_for(); later(pg, 300)
+                    pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text=town).click(); shown(pg.locator(sel + '[open]')); later(pg, 300)
                 tab('map').click() if tab('map').get_attribute('aria-current') != 'page' else None
                 if name == 'side':  # too low for the buttons: the window as before, over them
                     open_town(); assert not pg.evaluate("()=>!!document.getElementById('bnav').closest('dialog')"); pg.keyboard.press('Escape'); play_for(pg, HOME); continue

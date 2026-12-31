@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 ROUND_TURNS = 12  # the enrage of a battle is written in rounds of 6 s, a turn is 0.5 s
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, hold, later, page_dir, play_for, play_until, serve, settle  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import game_clock, hold, later, page_dir, play_for, serve, settle, shown  # instrumented page served from disk, not through page.route (12 s a load)
 
 KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -58,7 +58,7 @@ try:
             ng = pg.evaluate('()=>window.__soloGoals()'); print('solo quests with a kill counter:', ng); assert ng >= 40, ng
             pg.evaluate("()=>window.__pullStart('ef_candles')")
             play_for(pg, "()=>!document.getElementById('battle').hidden")
-            play_until(pg, pg.locator('#skillbar #pull').first.is_visible)  # the 9th cell, on the right end of the skill bar
+            shown(pg.locator('#skillbar #pull').first)  # the 9th cell, on the right end of the skill bar
             pg.evaluate('()=>window.__pullPause(true)')
             i = pg.evaluate('()=>window.__pullInfo()')
             assert i['last'] == 'pull' and i['cells'] == 9, ('pull is the 9th cell at the right end', i)
@@ -98,7 +98,7 @@ try:
             j = pg.evaluate('()=>window.__pullInfo()')
             assert j['n'] == i['n'] + 1 and len(set(j['slots'])) == len(j['slots']), ('pulled onto a free place', j)
             play_for(pg, '()=>window.__pullInfo().over')
-            play_until(pg, pg.locator('#result:not([hidden])').first.is_visible)
+            shown(pg.locator('#result:not([hidden])').first)
             i = pg.evaluate('()=>window.__pullInfo()')
             print('ok', name, i['result'], 'kills', i['prog'], 'quest state', i['q'])
             assert i['result'] == 'win' and i['prog'] == 6, ('3 + 2 + 1 pulls = 6 kobolds', i)
@@ -109,7 +109,7 @@ try:
                 pg.evaluate("()=>window.__pullPrep()")
                 pg.evaluate("(k)=>window.__pullStart(k)", k)
                 play_for(pg, "()=>!document.getElementById('battle').hidden")
-                play_until(pg, pg.locator('#skillbar #pull').first.is_visible)
+                shown(pg.locator('#skillbar #pull').first)
                 i = pg.evaluate('()=>window.__pullInfo()')
                 assert i['n'] == 3 and not i['disabled'], ('elite group: 3 to start, pull lit', k, i)
                 pg.locator('#pull').click(); i = pg.evaluate('()=>window.__pullInfo()')
@@ -118,7 +118,7 @@ try:
             pg.evaluate("()=>window.__pullPrep()")
             pg.evaluate("()=>window.__pullStart('cl_watch1')")
             play_for(pg, "()=>!document.getElementById('battle').hidden")
-            play_until(pg, pg.locator('#skillbar #pull').first.is_visible)
+            shown(pg.locator('#skillbar #pull').first)
             pg.evaluate('()=>window.__pullPause(true)')
             i = pg.evaluate('()=>window.__pullInfo()')
             assert i['n'] == 5 and i['alive'] == 5 and i['disabled'], ('group: 5 to start, pull off while 5 are alive', i)

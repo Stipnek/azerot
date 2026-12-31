@@ -4,7 +4,7 @@ short (enemies at 1 health) and the losses are set by hand, only the screens are
 import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, play_until, serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
@@ -41,14 +41,14 @@ try:
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL, wait_until='load', timeout=180000)
             pg.evaluate("(d)=>{const h=d.h;h.party.forEach(k=>{h.hxp[k]=Battle.xpAt(24)});localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true}))}", {'k': KEY, 'h': hero(party, **o)})
-            pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); play_until(pg, pg.locator('#bnav [data-tab="map"]').is_visible)
+            pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); shown(pg.locator('#bnav [data-tab="map"]'))
             if before: before(pg)
             pg.locator('#bnav [data-tab="map"]').click(); pg.evaluate(SHORT, lost)
-            pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby[open]'); lobby.wait_for()
+            pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby[open]'); shown(lobby)
             meta = ' '.join(lobby.locator('.az-dm-meta').text_content().split()); pg.screenshot(path=str(out / (shot + '-lobby.png')))
             lobby.locator('nav button', has_text='Правила').click(); assert 'Здоровье и мана — сколько осталось' in lobby.inner_text() and 'Павшие: 50%' in lobby.inner_text() and 'сколько угодно' in lobby.inner_text(); pg.screenshot(path=str(out / (shot + '-rules.png')))
             pg.evaluate('()=>{Math.random=()=>0.99}'); lobby.locator('[data-dm-start]').click()
-            play_until(pg, pg.locator('#rnext').is_visible); pg.locator('#rnext').scroll_into_view_if_needed(); later(pg, 300); pg.screenshot(path=str(out / (shot + '-between.png')))
+            shown(pg.locator('#rnext')); pg.locator('#rnext').scroll_into_view_if_needed(); later(pg, 300); pg.screenshot(path=str(out / (shot + '-between.png')))
             aid = pg.evaluate('()=>window.__aid'); assert 'лечит' not in pg.locator('#result').inner_text()  # who helped is not told: only the numbers
             if shot == 'priest': details(pg)
             print('ok', shot, '|', meta, '|', aid); return pg, meta, aid

@@ -7,7 +7,7 @@ in the same notice, and the book card of Fireball says «ранг 2». STAT-01 �
 (Classic trainer rank of Heroic Strike at 8)."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_until, serve, settle
+from browser_test_page import game_clock, later, serve, settle, shown
 from lib_journal import pick_quest
 
 srv = serve()
@@ -33,27 +33,27 @@ try:
             pg.locator('#bnav [data-tab="book"]').click()
             assert pg.locator('#w-book [data-book-skill="thunder"].az-book-locked').count() == 1, 'Thunder Clap is locked at 5'
             pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'wolves')
-            play_until(pg, pg.locator('#q-turn').is_visible); pg.locator('.az-quest-loot-box input[type=radio]').first.check() if pg.locator('.az-quest-loot-box input[type=radio]').count() else None; pg.locator('#q-turn').click()  # LOOT-01: Classic reward choice
+            shown(pg.locator('#q-turn')); pg.locator('.az-quest-loot-box input[type=radio]').first.check() if pg.locator('.az-quest-loot-box input[type=radio]').count() else None; pg.locator('#q-turn').click()  # LOOT-01: Classic reward choice
             try:
-                play_until(pg, pg.locator('#lvup.on').is_visible)
+                shown(pg.locator('#lvup.on'))
             except Exception:
                 pg.screenshot(path=str(out / (name + '-fail.png'))); raise; later(pg, 600)
             assert pg.locator('#lvup .lv-n').inner_text().strip() == '6'
             pg.screenshot(path=str(out / (name + '-1-level.png')))
-            ns = pg.locator('#az-newskill .az-ns-in'); ns.wait_for(state='visible', timeout=6000); later(pg, 450)
+            ns = pg.locator('#az-newskill .az-ns-in'); shown(ns); later(pg, 450)
             assert not pg.locator('#lvup.on').count(), 'skill notice comes after the level notice'
             items = pg.evaluate("()=>[...document.querySelectorAll('#az-newskill .az-ns-list li')].map(li=>[li.innerText.trim(),!!li.querySelector('.az-ns-ic img')])")
             assert items == [['Удар грома', True]], items
             snd = pg.evaluate('window.__snd'); assert snd['ok'] >= 1 and snd['played'] >= 1, ('Level Up sound decoded and played', snd)
             pg.screenshot(path=str(out / (name + '-2-new-skill.png')))
             pg.locator('[data-ns-book]').click()
-            pg.locator('#az-book-dlg[open]').wait_for(state='visible', timeout=5000)
+            shown(pg.locator('#az-book-dlg[open]'))
             assert settle(pg).locator('#az-newskill').is_hidden()
             tile = pg.locator('#az-book-dlg [data-book-skill="thunder"]')
             assert 'az-book-new' in tile.get_attribute('class') and 'az-book-locked' not in tile.get_attribute('class')
             assert pg.locator('#az-book-dlg .az-book-new').count() == 1, 'only the new skill glows'
             later(pg, 300); pg.screenshot(path=str(out / (name + '-3-book.png')))
-            tile.click(); pg.locator('#az-skill-card[open]').wait_for(state='visible', timeout=5000)
+            tile.click(); shown(pg.locator('#az-skill-card[open]'))
             assert 'az-book-new' not in tile.get_attribute('class'), 'glow goes once the card is opened'
             assert not errors, errors
             print('ok', name, snd)
@@ -64,15 +64,15 @@ try:
         pg.goto(URL, wait_until='load', timeout=180000)
         pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(6)-1;localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false,allQ:true}))}", {'k': KEY, 'h': mage})
         pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-        pick_quest(pg, 'wolves'); play_until(pg, pg.locator('#q-turn').is_visible)
+        pick_quest(pg, 'wolves'); shown(pg.locator('#q-turn'))
         pg.locator('.az-quest-loot-box input[type=radio]').first.check() if pg.locator('.az-quest-loot-box input[type=radio]').count() else None; pg.locator('#q-turn').click()
-        play_until(pg, pg.locator('#lvup.on').is_visible)
-        pg.locator('#az-newskill .az-ns-in').wait_for(state='visible', timeout=6000)
+        shown(pg.locator('#lvup.on'))
+        shown(pg.locator('#az-newskill .az-ns-in'))
         items = pg.evaluate("()=>[...document.querySelectorAll('#az-newskill .az-ns-list li')].map(li=>li.innerText.trim())")
         assert 'Огненный шар — ранг 2' in items, items
         pg.screenshot(path=str(out / 'mage-rank.png'))
-        pg.locator('[data-ns-book]').click(); pg.locator('#az-book-dlg[open]').wait_for(state='visible', timeout=5000)
-        pg.locator('#az-book-dlg [data-book-skill="fireball"]').click(); pg.locator('#az-skill-card[open]').wait_for(state='visible', timeout=5000)
+        pg.locator('[data-ns-book]').click(); shown(pg.locator('#az-book-dlg[open]'))
+        pg.locator('#az-book-dlg [data-book-skill="fireball"]').click(); shown(pg.locator('#az-skill-card[open]'))
         assert 'ранг 2' in pg.locator('#az-skill-card[open] .az-book-card-h').inner_text(), 'Fireball card shows its rank'
         assert not errors, errors
         print('ok mage rank', items)
@@ -82,10 +82,10 @@ try:
         pg.goto(URL, wait_until='load', timeout=180000)
         pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(8)-1;localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false,allQ:true}))}", {'k': KEY, 'h': dict(hero, id='lvl-3', level=7)})
         pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-        pick_quest(pg, 'wolves'); play_until(pg, pg.locator('#q-turn').is_visible)
+        pick_quest(pg, 'wolves'); shown(pg.locator('#q-turn'))
         pg.locator('.az-quest-loot-box input[type=radio]').first.check() if pg.locator('.az-quest-loot-box input[type=radio]').count() else None; pg.locator('#q-turn').click()
-        play_until(pg, pg.locator('#lvup.on').is_visible)
-        pg.locator('#az-newskill .az-ns-in').wait_for(state='visible', timeout=6000)
+        shown(pg.locator('#lvup.on'))
+        shown(pg.locator('#az-newskill .az-ns-in'))
         items = pg.evaluate("()=>[...document.querySelectorAll('#az-newskill .az-ns-list li')].map(li=>li.innerText.trim())")
         assert 'Удар героя — ранг 2' in items, items
         pg.screenshot(path=str(out / 'warrior-rank.png'))

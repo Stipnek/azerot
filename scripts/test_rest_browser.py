@@ -4,7 +4,7 @@ for the companions too, and says how much; a quest and a new place are not doubl
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_until, serve
+from browser_test_page import game_clock, later, serve, shown
 from lib_journal import pick_quest
 
 srv = serve()
@@ -26,7 +26,7 @@ with sync_playwright() as p:
     def enter(h, rest=None, cur=3000):
         pg.evaluate(SEED, {'h': h, 'k': KEY, 'rest': rest, 'cur': cur}); pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav').wait_for(state='visible'); pg.evaluate(OBS)
     def fight():
-        pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); play_until(pg, pg.locator('#result').is_visible); return pg.locator('#result .res-gain').inner_text().replace('\n', ' ')
+        pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); shown(pg.locator('#result')); return pg.locator('#result .res-gain').inner_text().replace('\n', ' ')
     bar = pg.locator('#w-head [data-xpbar]'); need = pg.evaluate('()=>Battle.xpNeed(12)')
     # an old save without the field: nothing saved up, the hero rests in Goldshire; the violet bar
     enter(hero()); assert bar.inner_text() == '3000 / %d · отдыхаете' % need, bar.inner_text(); assert 'rested' not in bar.get_attribute('class') and bar.locator('em').count() == 0

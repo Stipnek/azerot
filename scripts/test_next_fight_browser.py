@@ -4,7 +4,7 @@ got in this fight, not the reward of the quest. Walking to a place for the first
 level just before a fight shows its windows on the map after the fight, not over it. Built game (preview/index.html), synthetic save, test-only hook."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, page_dir, play_for, play_until, serve
+from browser_test_page import game_clock, later, page_dir, play_for, serve, shown
 
 KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -77,10 +77,10 @@ try:
         pg.locator('#back').click(); play_for(pg, "()=>document.getElementById('battle').hidden")
         # a place that brings a new level right before a fight: its windows wait for the map
         pg.evaluate("()=>{window.__nf.level(8);window.__nf.explore('azora');window.__nf.start()}")
-        play_until(pg, pg.locator('#lvup.on').first.is_visible); pg.evaluate('()=>window.__nf.stop()'); pg.locator('#lvup').click(); later(pg, 300)
+        shown(pg.locator('#lvup.on').first); pg.evaluate('()=>window.__nf.stop()'); pg.locator('#lvup').click(); later(pg, 300)
         assert pg.locator('#az-newskill:not([hidden])').count() == 0, 'no window over the fight'
         pg.evaluate('()=>window.__nf.end(false)'); pg.locator('#back').click()
-        play_until(pg, pg.locator('#az-newskill:not([hidden])').first.is_visible)
+        shown(pg.locator('#az-newskill:not([hidden])').first)
         # a border place counts as well: Dun Algaz of the Wetlands
         pg.evaluate("()=>window.__nf.map()"); x0 = xp(); pg.evaluate("()=>window.__nf.cross('wt_algaz')"); x1 = xp(); assert x1 > x0, 'crossing into a zone discovers its border place'
         pg.evaluate("()=>window.__nf.cross('wt_algaz')"); assert xp() == x1

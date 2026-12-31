@@ -6,7 +6,7 @@ The combined build, the one that is published (preview/combined.html), synthetic
 import json
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from browser_test_page import game_clock, later, light_preview, play_until, serve, settle
+from browser_test_page import game_clock, later, light_preview, serve, settle, shown
 
 OUT = Path('test-results/mail-browser')
 KEY = 'azeroth-arms-hero-v1'
@@ -45,7 +45,7 @@ def again(pg, who=None):
     if who:
         pg.locator(f'#sel-chars [data-char="{who}"]').click()
     pg.locator('#sel-enter').click()
-    pg.locator('#az-services-toggle').wait_for()
+    shown(pg.locator('#az-services-toggle'))
 
 
 def service(pg):
@@ -210,7 +210,7 @@ def failures(browser):
     old.goto(URL, wait_until='domcontentloaded')
     old.locator('#pa-enter').click()
     old.locator('#sel-enter').click()
-    old.locator('#az-services-toggle').wait_for()
+    shown(old.locator('#az-services-toggle'))
     open_mail(pg)
     field(pg, 'gold').fill('1')
     act(pg).click()
@@ -245,7 +245,7 @@ def heroes(browser):
     pg.locator('#cr-go').click()
     pg.locator('#cr-name').fill('Новичок')
     pg.locator('#cr-go').click()
-    pg.locator('#select').wait_for()
+    shown(pg.locator('#select'))
     h = chars(pg)
     assert (h['Новичок']['money'], h['Новичок']['res'], h['Новичок']['tav']['st']) == (0, 0, 0), h['Новичок']
     assert (h['Ариан']['money'], h['Ариан']['res'], h['Ариан']['tav']['st']) == (28640, 4, 45), h['Ариан']
@@ -271,7 +271,7 @@ def heroes(browser):
     expect(button).to_contain_text('Златоземье')
     pg.evaluate('() => { Math.random = () => 0.99; }')  # no ambush on this road
     button.click()
-    play_until(pg, pg.locator('#mail[open]').first.is_visible)
+    shown(pg.locator('#mail[open]').first)
     assert chars(pg)['Ариан']['at'] == 'goldshire'
     assert not pg.errors, pg.errors
     pg.context.close()

@@ -3,7 +3,7 @@ At the place the window opens at once; away from it the hero walks there first a
 Combined build, synthetic isolated saves, phone and desktop."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, light_preview, play_until, serve
+from browser_test_page import game_clock, later, light_preview, serve, shown
 
 srv = serve(light_preview('combined.html'))
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256&ambush=0' % srv.server_port
@@ -22,7 +22,7 @@ def hero(zone, at, **more):
 saved = lambda pg: pg.evaluate('(k)=>JSON.parse(localStorage.getItem(k)).chars[0]', KEY)
 def enter(pg, h):
     pg.evaluate("(d)=>{d.h.hxp.me=Battle.xpAt(d.h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:false}))}", {'k': KEY, 'h': h})
-    pg.reload(wait_until='domcontentloaded'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#az-services-toggle').wait_for()
+    pg.reload(wait_until='domcontentloaded'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); shown(pg.locator('#az-services-toggle'))
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -35,7 +35,7 @@ try:
                 item = pg.locator('#az-services-menu .az-svc-action', has_text=what).first
                 assert ('az-svc-far' in item.get_attribute('class')) == (at != to), (zone, at, what, item.inner_text())
                 if at == 'fargo': pg.screenshot(path=str(OUT / (name + '-menu.png')))
-                item.click(); win = pg.locator(WINDOW[what]); win.wait_for(state='visible')
+                item.click(); win = pg.locator(WINDOW[what]); shown(win)
                 s = saved(pg); assert s['at'] == to, (zone, at, what, s['at'])
                 if who: assert win.get_attribute('aria-label') == who, (at, win.get_attribute('aria-label'))
                 assert not errors, errors
@@ -45,10 +45,10 @@ try:
             enter(pg, hero('elwynn', 'goldshire')); later(pg, 500); pg.screenshot(path=str(OUT / (name + '-map.png')))
             signs = pg.evaluate("()=>[...document.querySelectorAll('#map [data-inn]')].map(e=>e.dataset.inn+':'+e.getAttribute('aria-label').split(':')[0]).sort()")
             assert signs == ['abbey:Торговец', 'azora:Торговец', 'eastvale:Торговец', 'ew_stormwind:Таверна', 'goldshire:Таверна', 'westbrook:Торговец'], signs
-            pg.locator('[data-inn="abbey"]').click(); pg.locator(WINDOW['Торговец']).wait_for(); assert saved(pg)['at'] == 'abbey'; pg.locator('.az-mf-close').click()
-            pg.locator('[data-inn="ew_stormwind"]').click(); play_until(pg, pg.locator('#az-services-menu[open]').is_visible); assert saved(pg)['at'] == 'ew_stormwind'
-            pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').click(); pg.locator('#tavsheet').wait_for(state='visible')
-            pg.locator('#tavclose').click(); pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Почта').click(); pg.locator('#mail[open]').wait_for(); assert saved(pg)['at'] == 'ew_stormwind', 'a mailbox stands in Stormwind too'
+            pg.locator('[data-inn="abbey"]').click(); shown(pg.locator(WINDOW['Торговец'])); assert saved(pg)['at'] == 'abbey'; pg.locator('.az-mf-close').click()
+            pg.locator('[data-inn="ew_stormwind"]').click(); shown(pg.locator('#az-services-menu[open]')); assert saved(pg)['at'] == 'ew_stormwind'
+            pg.locator('#az-services-menu .az-svc-action', has_text='Таверна').click(); shown(pg.locator('#tavsheet'))
+            pg.locator('#tavclose').click(); pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu .az-svc-action', has_text='Почта').click(); shown(pg.locator('#mail[open]')); assert saved(pg)['at'] == 'ew_stormwind', 'a mailbox stands in Stormwind too'
             assert not errors, errors; print('ok', name); pg.close()
         b.close()
 finally:

@@ -8,7 +8,7 @@ Combined build, Chromium, isolated synthetic saves (no real save is touched), ph
 Screenshot of the block: test-results/warlock-sacrifice/phone-block.png. The engine rules are in scripts/test_warlock_classic.cjs."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, play_until, serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 from lib_journal import pick_quest
 
 srv = serve()
@@ -43,7 +43,7 @@ def saved(pg):
 
 def fight(pg):
     pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'hogger')
-    play_until(pg, pg.locator('#q-take, #q-fight').first.is_visible)
+    shown(pg.locator('#q-take, #q-fight').first)
     if pg.locator('#q-take').is_visible():
         pg.locator('#q-take').click()
     pg.locator('#q-fight').click()

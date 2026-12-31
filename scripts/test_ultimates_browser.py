@@ -4,7 +4,7 @@ apart, Uther casts under a bar, a fallen companion stands up again and is no lon
 Then Jaina, Tyrande and Gul'dan on a phone: the infernal lands among the enemies, the storm and the stars go under a bar."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?ambush=0&testentry=1' % srv.server_port
@@ -33,7 +33,7 @@ with sync_playwright() as p:
             pg.locator('#slots [data-sel="%s"]' % k).click(); pg.locator('#pt-card [data-book="%s"]' % k).click(); tiles = pg.locator('#az-book-dlg [data-book-skill^="ult"]')
             assert tiles.evaluate_all('(n)=>n.map(x=>x.dataset.bookSkill)') == ([ult] if ult else []), k
             if ult:
-                assert 'раз за бой' in tiles.inner_text() and tiles.locator('img').count(); tiles.click(); card = pg.locator('#az-skill-card'); card.wait_for(state='visible')
+                assert 'раз за бой' in tiles.inner_text() and tiles.locator('img').count(); tiles.click(); card = pg.locator('#az-skill-card'); shown(card)
                 assert 'Когда применяет' in card.inner_text(); pg.screenshot(path=str(OUT / ('%s-%s.png' % (name, ult)))); card.locator('[data-book-close]').click()
             pg.locator('#az-book-dlg [data-book-close]').click()
         pg.locator('#bnav [data-tab="map"]').click(); pg.evaluate(WATCH); pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()

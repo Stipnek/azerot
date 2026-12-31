@@ -2,7 +2,7 @@
 An old save is full and gets the starter food once; wounds go into the next fight and into the save; after a fight the wounded eat from the slot, the piece leaves
 the bag and ticks while the game stands; a new fight breaks the meal; after a fight a healer casts for mana, himself and the party (owner 2026-12-28); the polygon starts full and changes nothing. Frames: test-results/recovery."""
 from pathlib import Path
-from browser_test_page import game_clock, later, open_tab, play_for, play_until, serve
+from browser_test_page import game_clock, later, open_tab, play_for, serve, shown
 from playwright.sync_api import sync_playwright
 from lib_journal import pick_quest
 
@@ -30,7 +30,7 @@ with sync_playwright() as p:
         pick_quest(pg, quest); pg.locator('#q-fight').click()
         play_for(pg, "()=>window.__starts.length")
     def over():
-        play_until(pg, pg.locator('#result').is_visible); return pg.locator('#result').inner_text()
+        shown(pg.locator('#result')); return pg.locator('#result').inner_text()
     head = lambda: pg.locator('#w-head [data-vitals="head"]')
     # an old save: full, the food of a new Classic warrior once, in the slot at once
     enter(hero()); s = saved(); food = {k: v for k, v in s['items'].items()}
@@ -53,7 +53,7 @@ with sync_playwright() as p:
     enter(); now, full = head().locator('.vit-hp').inner_text().split(' / '); assert now == full, (now, full)
     # healing after the fight (owner 2026-12-28): the priest of the party casts for mana while the food stays in the bag
     enter(hero(items={'4541': 6}, slots=[4541, 0], starterMeals=1, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}), hp=0.3); fight(); text = over()
-    pg.locator('#result .mend-row').wait_for(); row = pg.locator('#result .mend-row').inner_text(); assert ': Малое исцеление' in row or ': Исцеление' in row, row; play_until(pg, pg.locator('#result .mend-row', has_text='→ Проверка').is_visible); assert 'Из сумки' not in text, text
+    shown(pg.locator('#result .mend-row')); row = pg.locator('#result .mend-row').inner_text(); assert ': Малое исцеление' in row or ': Исцеление' in row, row; shown(pg.locator('#result .mend-row', has_text='→ Проверка')); assert 'Из сумки' not in text, text
     later(pg, 700); pg.screenshot(path=str(OUT / 'healer.png')); low = saved(); assert low['items']['4541'] == 6, low['items']
     play_for(pg, "()=>{const t=document.querySelector('#result .vit-row .vit-hp').textContent.split(' / ');return +t[0]>=+t[1]}")
     # a solo task: the priest of the party was not there — not in the results, no cast from him, also on the map and after a reload (owner 2026-12-28)
@@ -67,10 +67,10 @@ with sync_playwright() as p:
         enter(hero(items={'4541': 6}, slots=[4541, 0], starterMeals=1, party=['me', 'g2'], tav={'st': 0, 'coll': MAGE}, q={ALONE: 1, 'hogger': 1}), hp=0.3); fight(quest); over(); f = saved()['vitals']['who']['me']['food'][0]
         assert saved()['items']['4541'] == own and f == (4541 if quest == ALONE else 'mage'), (quest, f, saved()['items'])
     # a group task after it: the whole party helps again
-    enter(hero(items={'4541': 6}, slots=[4541, 0], starterMeals=1, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}, vitals={'at': 1, 'solo': True, 'who': {}}), hp=0.3); fight(); over(); pg.locator('#result .mend-row').wait_for(); assert 'solo' not in saved()['vitals']
+    enter(hero(items={'4541': 6}, slots=[4541, 0], starterMeals=1, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}, vitals={'at': 1, 'solo': True, 'who': {}}), hp=0.3); fight(); over(); shown(pg.locator('#result .mend-row')); assert 'solo' not in saved()['vitals']
     # a druid in the bear form heals himself on the map: the bar in place of the experience; walking stops it
     bear = hero(cls='druid', race='nelf', specs={'me': 'bear'}, talentsV=2, level=12, items={}, starterMeals=1); enter(bear, {'me': {'hp': 0.25, 'mana': 1}})
-    pg.locator('#w-head .mend-row').wait_for(); assert 'Целительное прикосновение' in pg.locator('#w-head .mend').inner_text() and '→' not in pg.locator('#w-head .mend').inner_text(), pg.locator('#w-head .mend').inner_text()
+    shown(pg.locator('#w-head .mend-row')); assert 'Целительное прикосновение' in pg.locator('#w-head .mend').inner_text() and '→' not in pg.locator('#w-head .mend').inner_text(), pg.locator('#w-head .mend').inner_text()
     later(pg, 900); pg.screenshot(path=str(OUT / 'heal-map.png'))
     hpm = lambda: [int(x) for x in head().locator('.vit-hp').inner_text().split(' / ')]; mana = lambda: [int(x) for x in head().locator('.vit-mp').inner_text().split(' / ')]
     play_for(pg, "()=>{const t=document.querySelector('#w-head .vit-mp').textContent.split(' / ');return +t[0]<+t[1]}"); assert hpm()[0] > hpm()[1] * 0.3, (hpm(), mana())

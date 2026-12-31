@@ -6,7 +6,7 @@ The fight level is set to the hero's (2026-12-10): the polygon fight is level 20
 rolled the level-gap miss and the test failed when all five ticks missed (failed in CI on PR #95; locally 1 of 6 on main too)."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, play_until, serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 root=Path('.'); out=Path('test-results/dot-death'); out.mkdir(parents=True, exist_ok=True)
 srv = serve(str(root/'preview'))
 URL='http://127.0.0.1:%d/combined.html?testspeed=256'%srv.server_port; KEY='azeroth-arms-hero-v1'
@@ -19,7 +19,7 @@ try:
     pg.goto(URL,wait_until='load',timeout=180000)
     pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}",{'k':KEY,'h':hero})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); play_until(pg, pg.locator('#poly-go').is_visible)
+    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); shown(pg.locator('#poly-go'))
     pg.evaluate(HOOK); pg.locator('#poly-go').click()
     play_for(pg, "()=>/погибает/.test(document.getElementById('log').textContent)"); later(pg, 200)
     pg.screenshot(path=str(out/'phone.png'))

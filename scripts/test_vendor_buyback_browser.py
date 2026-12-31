@@ -5,7 +5,7 @@ The built game (preview/index.html), synthetic isolated saves, a phone and a com
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-from browser_test_page import game_clock, later, light_preview, serve, settle, until
+from browser_test_page import game_clock, later, light_preview, serve, settle, shown, until
 
 OUT = Path('test-results/vendor-buyback-browser')
 OUT.mkdir(parents=True, exist_ok=True)
@@ -26,7 +26,7 @@ def hero(pg):
 
 def enter(pg):
     pg.locator('#sel-enter').click()
-    pg.locator('#az-services-toggle').wait_for()
+    shown(pg.locator('#az-services-toggle'))
 
 
 def vendor(pg, tab):

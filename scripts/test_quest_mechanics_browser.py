@@ -6,7 +6,7 @@ through toPrep() with a forced result, so no combat balance is tested."""
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, page_dir, play_for, play_until, serve  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import game_clock, later, page_dir, play_for, serve, shown  # instrumented page served from disk, not through page.route (12 s a load)
 
 OUT = Path('test-results/quest-mechanics')
 OUT.mkdir(parents=True, exist_ok=True)
@@ -56,7 +56,7 @@ def T(page, expr):
     return page.evaluate('()=>{const t=window.__qg;'+expr+'}')
 def enter(page):
     page.locator('#sel-enter').click(timeout=30000)
-    play_until(page, page.locator('#bnav [data-tab="map"]').is_visible)
+    shown(page.locator('#bnav [data-tab="map"]'))
 def settle(page, k):
     play_for(page, '(k)=>{const i=window.__qg.info(k);return !i.walking&&!i.busy;}', k)
 def battle(page, k):
@@ -115,7 +115,7 @@ try:
             # LOOT-01: Missing In Action has a Classic reward choice: arrival completes the escort and opens the card with the choice
             play_for(page, '(k)=>window.__qg.info(k).state===2&&!window.__qg.info(k).walking', k)
             radios = page.locator('#qsheet:not([hidden]) .az-quest-loot-box input[type=radio]')
-            radios.first.wait_for(timeout=20000)
+            shown(radios.first)
             if page.locator('#pop:not([hidden])').count():  # first arrival in Redridge shows the zone intro over the card
                 page.locator('#pop-x').click()
             assert radios.count() == 3, radios.count()

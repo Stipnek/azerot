@@ -3,7 +3,7 @@ fits the screen in portrait, landscape and desktop. Synthetic isolated save; not
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, page_dir, play_until, serve, settle  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import game_clock, later, page_dir, serve, settle, shown  # instrumented page served from disk, not through page.route (12 s a load)
 
 html = Path('preview/index.html').read_text(encoding='utf-8')
 q = {k: 3 for k in ['tutorial_train', 'tutorial_hire', 'tutorial_party', 'tutorial_team']}
@@ -16,7 +16,7 @@ srv = serve(page_dir(html))
 url = 'http://127.0.0.1:%d/?testspeed=256' % srv.server_port  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 def enter(pg):
     pg.locator('#sel-enter').click(timeout=30000)
-    play_until(pg, pg.locator('#bnav [data-tab="hero"]').is_visible)
+    shown(pg.locator('#bnav [data-tab="hero"]'))
     pg.locator('#bnav [data-tab="hero"]').click(); later(pg, 500)
 def rank(pg, node):
     return pg.locator('[data-tw-node="%s"] span' % node).inner_text()
@@ -31,7 +31,7 @@ try:
             pg.reload(wait_until='load'); enter(pg)
             assert pg.locator('#w-hero [data-arms-panel]').count() == 0, 'old Arms panel is replaced by the launcher'
             pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tw-launch] [data-tree-view]').click()  # owner 2026-12-02: talents live in «Умения» (and «Отряд»), not «Герой»
-            dlg = pg.locator('dialog.az-talents[open]'); dlg.wait_for(); settle(pg)
+            dlg = pg.locator('dialog.az-talents[open]'); shown(dlg); settle(pg)
             box = pg.locator('.tw-box').bounding_box()
             assert box['x'] >= 0 and box['y'] >= 0 and box['x'] + box['width'] <= w + 1 and box['y'] + box['height'] <= h + 1, 'frame fits the screen: %s' % box
             for sel in ['.tw-tabs', '.tw-bar', '.tw-x']:
@@ -61,7 +61,7 @@ try:
             assert others and all(c.get('armsTalents') == {'imprend': 1} for c in others), 'second hero untouched: %s' % others
             pg.reload(wait_until='load'); enter(pg)
             pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tree-view="arms"]').click()
-            pg.locator('dialog.az-talents[open]').wait_for()
+            shown(pg.locator('dialog.az-talents[open]'))
             assert rank(pg, 'tactical') == '1/5', 'allocation persists after reload'
             pg.locator('[data-tw-reset]').click()
             assert rank(pg, 'imprend') == '0/3', 'reset clears ranks'

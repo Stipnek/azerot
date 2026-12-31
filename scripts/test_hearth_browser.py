@@ -4,7 +4,7 @@ and through a changed clock; a home is set in a tavern; the stone does not open 
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, play_until, serve, settle
+from browser_test_page import game_clock, later, play_for, play_until, serve, settle, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
@@ -50,7 +50,7 @@ with sync_playwright() as p:
     stone.click(); assert cast.locator('button').all_inner_texts() == ['Отмена']; play_until(pg, lambda: saved().get('at') == 'goldshire'); assert where() == ('elwynn', 'goldshire') and saved()['hearth']['used'] > 0
     # on the road the button is away; the road leads on after a stopped cast
     enter(hero(hearth=GOLD)); pg.evaluate("()=>{document.querySelector('[data-wm]').click();document.querySelector('[data-wmz=\"elwynn\"]').click()}"); pg.locator('[data-zgo]').click();
-    pg.locator('.wcap').first.wait_for(); assert not stone.is_visible(); play_until(pg, lambda: saved().get('at') == 'goldshire'); assert not saved()['hearth']['used']
+    shown(pg.locator('.wcap').first); assert not stone.is_visible(); play_until(pg, lambda: saved().get('at') == 'goldshire'); assert not saved()['hearth']['used']
     # a hero stopped between places (a lost ambush) can go home
     enter(hero(at=None, pos={'x': 50, 'y': 40}, hearth=GOLD)); stone.click(); play_until(pg, lambda: saved().get('at') == 'goldshire'); assert where() == ('elwynn', 'goldshire')
     # the clock (15 minutes): 5 minutes ago — 10 left; 15 minutes ago — ready; back — 15 minutes, not longer, and written down

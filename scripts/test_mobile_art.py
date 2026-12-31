@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, light_preview, play_for, play_until, serve
+from browser_test_page import game_clock, later, light_preview, play_for, serve, shown
 
 output=Path('results/mobile-art')
 output.mkdir(parents=True,exist_ok=True)
@@ -36,7 +36,7 @@ try:
                     try:
                         page.goto('http://127.0.0.1:%d/?testspeed=256' % server.server_port,wait_until='load',timeout=90000)
                         screen='select' if selected else 'create'
-                        play_until(page, page.locator('#'+screen+':visible').is_visible)
+                        shown(page.locator('#'+screen+':visible'))
                         for step in range(1 if selected else 3):
                             if not selected:play_for(page, 'step=>document.querySelector("#create").dataset.step===String(step)', step)
                             if step==2: # the last step shows the hero himself (owner 2026-12-24): the whole figure inside the stage
@@ -60,7 +60,7 @@ try:
             try:
                 page=game_clock(context.new_page());page.goto('http://127.0.0.1:%d/?testspeed=256' % server.server_port,wait_until='load',timeout=90000)
                 active='#cr-stage [data-cinema-active=true]'
-                play_until(page, page.locator(active).is_visible)
+                shown(page.locator(active))
                 first=page.locator(active).get_attribute('src')
                 before=page.locator(active).evaluate('(im)=>getComputedStyle(im).scale')
                 later(page, 1100)
@@ -79,7 +79,7 @@ try:
             context=browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce')
             try:
                 page=game_clock(context.new_page());page.goto('http://127.0.0.1:%d/?testspeed=256' % server.server_port,wait_until='load',timeout=90000)
-                play_until(page, page.locator('#cr-stage [data-cinema-active=true]').is_visible)
+                shown(page.locator('#cr-stage [data-cinema-active=true]'))
                 assert page.evaluate('window.AzerotCinema.isPaused(document.querySelector("#cr-stage"))')
                 assert page.locator('#cr-stage [data-cinema-toggle]').is_disabled()
                 assert page.evaluate('Array.from(document.querySelectorAll("#cr-stage .faction-slide")).every(im=>im.getAnimations().length===0)')

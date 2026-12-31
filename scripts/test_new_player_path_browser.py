@@ -8,7 +8,7 @@ Usage: python3 scripts/test_new_player_path_browser.py [class ...]; without clas
 import functools, http.server, json, os, re, sys, threading, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_until
+from browser_test_page import game_clock, later, shown
 from lib_journal import pick_quest
 
 CLASSES = ['warrior', 'paladin', 'druid', 'hunter', 'rogue', 'priest', 'mage', 'warlock']
@@ -75,7 +75,7 @@ def fight(pg, cls, where):
     t0 = time.time()
     n = pg.evaluate('window.__npBattles.length')
     pg.locator('[data-speed="8"]').click()
-    play_until(pg, pg.locator('#back').is_visible)
+    shown(pg.locator('#back'))
     check_text(pg, cls, where + ' result')
     res = pg.evaluate("""()=>{const s=window.__npBattles[window.__npBattles.length-1];if(!s)return null;
       const h=s.heroes.find(x=>x.isMain);const lines=(s.log||[]).map(l=>l.text||'');
@@ -125,7 +125,7 @@ def open_polygon(pg, cls, where):
             pg.locator('#qclose').click()
         pg.locator('[data-poly]').first.click(); skip_travel(pg, cls, where)
         later(pg, 600)
-    pg.locator('#poly-go').wait_for(state='visible', timeout=5000)
+    shown(pg.locator('#poly-go'))
 
 
 def quest(pg, qid, cls=''):
@@ -137,7 +137,7 @@ def quest(pg, qid, cls=''):
             return  # a talk quest reached after a road ambush is turned in on arrival and leaves the journal (CI PR 98, warrior)
         pick_quest(pg, qid)
         try:
-            pg.locator('#qsheet').locator('#q-take, #q-fight, #q-turn, #q-go').first.wait_for(state='visible', timeout=5000)
+            shown(pg.locator('#qsheet').locator('#q-take, #q-fight, #q-turn, #q-go').first)
             later(pg, 200)
             return
         except Exception:
@@ -172,7 +172,7 @@ def flow(c, cls, folder):
     pg.locator('[data-race="%s"]' % RACE.get(cls, 'human')).click(); pg.locator('#cr-go').click()
     pg.locator('[data-crcls="%s"]' % cls).click(); check_text(pg, cls, 'class preview'); pg.locator('#cr-go').click()
     pg.locator('#cr-name').fill('Новичок'); pg.locator('#cr-go').click()
-    pg.locator('#sel-enter').click(); play_until(pg, pg.locator('#bnav [data-tab="hero"]').is_visible)
+    pg.locator('#sel-enter').click(); shown(pg.locator('#bnav [data-tab="hero"]'))
     check_text(pg, cls, 'map')
     cold = RACE.get(cls, 'human') in COLDRIDGE; elf = RACE.get(cls) == 'nelf'
     if cold:  # the training stands where heroes begin (owner 2026-12-27): in Elwynn in Northshire, also for a dwarf of an older save
@@ -182,7 +182,7 @@ def flow(c, cls, folder):
             made = pg.evaluate(edit, [zone, at])
             if not n and made != ['dunmorogh', 'dun_coldridge']:
                 failures.append('%s: a new hero begins at %s' % (cls, made))
-            pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); play_until(pg, pg.locator('#bnav [data-tab="hero"]').is_visible)
+            pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); shown(pg.locator('#bnav [data-tab="hero"]'))
             if pg.locator('#jl .jgh').first.text_content() != 'Обучение':
                 failures.append('%s: no «Обучение» in the journal at %s' % (cls, place))
             quest(pg, 'tutorial_train')
@@ -238,7 +238,7 @@ def flow(c, cls, folder):
         open_polygon(pg, cls, 'polygon walk')
         pg.locator('#poly-go').click()
         pg.locator('[data-speed="8"]').click()
-        play_until(pg, pg.get_by_text('Полигон: итоги').is_visible)
+        shown(pg.get_by_text('Полигон: итоги'))
         check_text(pg, cls, 'polygon result'); pg.screenshot(path=str(folder / 'polygon.png'))
         pg.get_by_role('button', name='На карту').click(); later(pg, 500)
     STEP['now'] = 'hero tab'
@@ -264,10 +264,10 @@ def flow(c, cls, folder):
     STEP['now'] = 'level 10'
     pg.evaluate('''()=>{for(const k of Object.keys(localStorage)){let v;try{v=JSON.parse(localStorage.getItem(k));}catch(e){continue;}
       if(!v||!v.chars||!v.chars[0])continue;const h=v.chars[0];h.level=10;h.hxp={...h.hxp,me:Battle.xpAt(10)};if(h.zone!=='elwynn'){h.zone='elwynn';h.at='goldshire';h.pos=null;h.intro={...h.intro,elwynn:1};}localStorage.setItem(k,JSON.stringify(v));}}''')
-    pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); play_until(pg, pg.locator('#bnav [data-tab="hero"]').is_visible)
+    pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); shown(pg.locator('#bnav [data-tab="hero"]'))
     pick = pg.locator('#az-specpick [data-spec-first]')
     try:
-        pick.first.wait_for(state='visible', timeout=8000)
+        shown(pick.first)
     except Exception:
         failures.append('%s / level 10: no specialization window' % cls)
     else:
@@ -278,7 +278,7 @@ def flow(c, cls, folder):
         pick.first.click()
         tip = pg.locator('#az-hardcore [data-hardcore="0"]')  # owner 2026-12-24: after 10 the player is told once about «Хардкор»
         try:
-            tip.wait_for(state='visible', timeout=3000); check_text(pg, cls, 'hardcore hint'); tip.click()
+            shown(tip); check_text(pg, cls, 'hardcore hint'); tip.click()
         except Exception:
             failures.append('%s / level 10: no hint about «Хардкор»' % cls)
         later(pg, 400)
@@ -308,7 +308,7 @@ def flow(c, cls, folder):
     pg.locator('#bnav [data-tab="map"]').click(); later(pg, 400)
     open_polygon(pg, cls, 'polygon walk 10')
     pg.locator('#poly-go').click(); pg.locator('[data-speed="8"]').click()
-    play_until(pg, pg.get_by_text('Полигон: итоги').is_visible)
+    shown(pg.get_by_text('Полигон: итоги'))
     check_text(pg, cls, 'polygon 10'); pg.get_by_role('button', name='На карту').click()
     if errors:
         failures.append('%s: page errors %s' % (cls, errors))

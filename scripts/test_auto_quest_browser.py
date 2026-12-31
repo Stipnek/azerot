@@ -5,7 +5,7 @@ Same day: the health and mana on top of the map are those of the battle while it
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, page_dir, play_for, play_until, serve, settle
+from browser_test_page import game_clock, later, page_dir, play_for, serve, settle, shown
 
 KEY = 'azeroth-arms-hero-v1'
 PART = os.environ.get('AUTO_PART', '')  # phone, desktop, food, death: one part alone; all of them by default
@@ -76,7 +76,7 @@ try:
 
             # Wounded: he waits; «Остановить» ends it. The bars on top follow the battle.
             pg = page(vp, hero(items={}, meals=[0, 0])); pg.evaluate("()=>{window.__a.hurt(.3);window.__a.mode('plain')}"); start(pg)
-            note(pg, 'здоровье'); pg.locator('#autocap').wait_for(); settle(pg).screenshot(path=str(OUT / (name + '-wait.png')))
+            note(pg, 'здоровье'); shown(pg.locator('#autocap')); settle(pg).screenshot(path=str(OUT / (name + '-wait.png')))
             assert pg.evaluate('()=>window.__a.fights') == 0
             pg.locator('[data-autostop]').click(); assert not pg.evaluate('()=>window.__a.on()') and pg.locator('#autocap').count() == 0
             start(pg, 'hp'); play_for(pg, '()=>window.__a.fight()'); assert pg.evaluate('()=>window.__a.rules().hp') is False
@@ -89,7 +89,7 @@ try:
         # A tap anywhere: on the road the hero stops and no fight begins; a drag of the map is no tap; in the battle this one goes on to its end, the next does not begin.
         if PART in ('', 'tap'):
             ENDED = "()=>{const e=document.getElementById('gtoast');return !!e&&e.classList.contains('on')&&e.textContent==='Автобой окончен'}"
-            pg = page({'width': 390, 'height': 844}, hero()); start(pg); play_until(pg, pg.locator('[data-walkstop]').is_visible); box = pg.locator('#mapv').bounding_box(); x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] * .6
+            pg = page({'width': 390, 'height': 844}, hero()); start(pg); shown(pg.locator('[data-walkstop]')); box = pg.locator('#mapv').bounding_box(); x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] * .6
             pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 60, y, steps=4); pg.mouse.up(); assert pg.evaluate('()=>window.__a.on()'), 'a drag is no tap'
             pg.mouse.click(195, 12); assert not pg.evaluate('()=>window.__a.on()'); play_for(pg, ENDED); later(pg, 250); pg.screenshot(path=str(OUT / 'tap-road.png'))
             assert pg.locator('[data-walkstop]').count() == 0; later(pg, 2000); play_for(pg, '()=>!(' + ENDED + ')()'); later(pg, 1500); assert pg.evaluate('()=>window.__a.fights') == 0, 'no fight after the tap'

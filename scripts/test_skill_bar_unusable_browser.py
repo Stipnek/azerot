@@ -4,7 +4,7 @@ darkened (colour ×0.4); a skill short of mana, rage or energy turns blue (×0.5
 isolated synthetic save. Presentation only."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, play_until, serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
@@ -23,7 +23,7 @@ try:
         pg.goto(URL, wait_until='load', timeout=180000)
         pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
         pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-        pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); play_until(pg, pg.locator('#poly-go').is_visible)
+        pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); shown(pg.locator('#poly-go'))
         pg.locator('#poly-go').click(); pg.locator('[data-speed="4"]').click()
         # after the warrior's first turn (Charge) the Charge cell is darkened for the rest of the fight
         play_for(pg, "()=>{const c=document.querySelector('#skillbar .ab[data-sk=\"charge\"]');if(!c||!c.classList.contains('unusable'))return false;document.getElementById('pause').click();return true}")

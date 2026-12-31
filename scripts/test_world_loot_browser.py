@@ -4,7 +4,7 @@ The rolls and the tables are in scripts/test_world_drop.cjs."""
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, play_until, serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 from lib_journal import pick_quest
 
 srv = serve()
@@ -22,11 +22,11 @@ with sync_playwright() as p:
     pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false,allQ:true}))}", {'k': KEY, 'h': hero})
     pg.reload(wait_until='load'); pg.evaluate(DROPS); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
     pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'hogger')
-    play_until(pg, pg.locator('#q-take, #q-fight').first.is_visible)
+    shown(pg.locator('#q-take, #q-fight').first)
     if pg.locator('#q-take').is_visible():
         pg.locator('#q-take').click()
     pg.locator('#q-fight').click()
-    play_until(pg, pg.locator('#back').is_visible)
+    shown(pg.locator('#back'))
     box = pg.locator('.az-loot-receipt'); names = box.locator('[data-loot] b').all_inner_texts()
     assert names == ['Наточенный полуторный меч со знаком медведя', 'Льняной материал'], names
     assert box.locator('[data-loot] img').count() == 2, 'icons'

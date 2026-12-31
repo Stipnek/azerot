@@ -5,7 +5,7 @@ Rules and data: test_rare_enemies.cjs. Frames: test-results/rare-enemies."""
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_until, serve, settle
+from browser_test_page import game_clock, later, serve, settle, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256&testwalk=8' % srv.server_port
@@ -57,12 +57,12 @@ def check(p, kind, w, h, scale):
     # a quest opened after it is a quest again
     q = pg.locator('#jl [data-q]').first; q.evaluate('e=>e.click()'); assert pg.locator('#rare-fight').count() == 0 and pg.locator('#jd h3').inner_text(); pg.locator('#qclose').click()
     # the walk, the fight, the win
-    before = saved(); mark(THUROS).evaluate('e=>e.click()'); pg.locator('#rare-fight').click(); pg.locator('.wcap').wait_for(state='visible'); assert 'Идём: Турос Ловкорук' in pg.locator('.wcap').inner_text(), pg.locator('.wcap').inner_text(); shot('walk')
+    before = saved(); mark(THUROS).evaluate('e=>e.click()'); pg.locator('#rare-fight').click(); shown(pg.locator('.wcap')); assert 'Идём: Турос Ловкорук' in pg.locator('.wcap').inner_text(), pg.locator('.wcap').inner_text(); shot('walk')
     while pg.locator('#battle').is_hidden():
         later(pg, 50)
     # the light behind the fight is the place of the enemy
     assert pg.locator('.scene-map').evaluate('e=>[+e.dataset.x,+e.dataset.y]') == DATA['rares'][THUROS]['spots'][spot]
-    pg.locator('#pause').click(); shot('battle'); pg.locator('#pause').click(); play_until(pg, pg.locator('#back').is_visible)
+    pg.locator('#pause').click(); shot('battle'); pg.locator('#pause').click(); shown(pg.locator('#back'))
     text = ' '.join(pg.locator('#result').inner_text().split()); assert 'Победа' in text and f'Опыт за бой: {xp}' in text, text
     after = saved(); assert after['rares'] == {THUROS: here} and after['hxp']['me'] - before['hxp']['me'] == xp and after['q'] == before['q'] and after.get('qprog') == before.get('qprog'), after['rares']
     assert after['zone'] == 'elwynn' and after.get('at') is None and [after['pos']['x'], after['pos']['y']] == DATA['rares'][THUROS]['spots'][spot]
@@ -77,7 +77,7 @@ def check(p, kind, w, h, scale):
     LORD = 'rare_sakrasis'; there = when([LORD]); enter(hero(zone='stranglethorn', at='st_booty'), there); mark(LORD).evaluate('e=>e.click()'); pg.locator('#rare-fight').click()
     while pg.locator('#battle').is_hidden():
         later(pg, 50)
-    play_until(pg, pg.locator('#back').is_visible); assert 'Поражение' in pg.locator('#result').inner_text() and not saved().get('rares'); pg.locator('#back').click(); assert LORD in marks()
+    shown(pg.locator('#back')); assert 'Поражение' in pg.locator('#result').inner_text() and not saved().get('rares'); pg.locator('#back').click(); assert LORD in marks()
     # a rare elite is a fight for three; a zone without quests of ours has marks and the window too
     assert mark(LORD).locator('.rare-dragon').count() == 1; NOBLE = 'rare_narillasanz'; enter(hero(level=40, zone='alterac', at=next(z['entry'] for z in WORLD['zones'] if z['key'] == 'alterac'), party=['me', 'priest', 'mage', 'rogue']), when([NOBLE])); assert mark(NOBLE).locator('.rare-dragon.elite').count() == 1, 'a golden dragon for the elite, a silver one for the rest'; mark(NOBLE).evaluate('e=>e.click()')
     text = ' '.join(pg.locator('#jd').inner_text().split()); assert 'до 3 героев' in text and 'элита' in text and 'Пойдут:' in text, text; shot('elite'); pg.locator('#rare-party').click(); assert pg.locator('#prep').is_visible(); pg.locator('#pick-ok').click(); assert 'Нарилласанз' in pg.locator('#jd h3').inner_text()

@@ -5,7 +5,7 @@ missile lands, Consecration stays on the ground after the paladin has stepped ba
 effects, numbers stay. The five-a-side fight reports the cost of a frame (headless, no GPU: a number to compare, not a phone)."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, play_until, serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port; KEY = 'azeroth-arms-hero-v1'
@@ -32,7 +32,7 @@ def fight(pg, party, pack, level=40, count=5):
     pg.goto(URL, wait_until='load', timeout=180000)
     pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); play_until(pg, pg.locator('#poly-go').is_visible)
+    pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); shown(pg.locator('#poly-go'))
     pg.locator('[data-pmode="tank"]').click()
     if pack: pg.evaluate(PACK, [pack, count])
     pg.evaluate(WATCH); pg.locator('#poly-go').click()

@@ -3,8 +3,8 @@ Checks: no key, no request; the first device makes a SECRET Gist; the second one
 a public Gist is refused; a wrong key and no network change nothing; the key is in no save, copy or request body. Not covered: the real GitHub, Safari, physical phones."""
 import json
 from pathlib import Path
-from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, serve, until
+from playwright.sync_api import Error, sync_playwright
+from browser_test_page import game_clock, later, serve, settle, until
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
@@ -37,7 +37,17 @@ class Device:
     def __init__(self, browser, hub, size, name):
         self.c = browser.new_context(viewport=size); self.pg = game_clock(self.c.new_page()); self.errors, self.name = [], name
         self.pg.set_default_timeout(15000); self.pg.on('pageerror', lambda e: self.errors.append(str(e))); self.pg.route('https://**/*', lambda r: r.abort()); self.pg.route('https://api.github.com/**', hub); self.load()
-    def ready(self): self.pg.wait_for_function('!!window.Battle && document.readyState==="complete" && !!document.getElementById("az-cloud")', timeout=60000); later(self.pg, 700)
+    def ready(self): self.pg.wait_for_function('!!window.Battle && document.readyState==="complete" && !!document.getElementById("az-cloud")', timeout=60000); self.answered()
+    def answered(self): # the game has its answer from the cloud; a page that is loading again has none yet
+        def told():
+            try: return self.pg.evaluate("()=>{const s=document.getElementById('az-cloud-status');return !!s&&!s.textContent.startsWith('Сверяем')}")
+            except Error: return False
+        until(self.pg, told, 'the cloud has answered', 30)
+    def has(self, money): # what another device sent is here: the page loaded itself again with it
+        def same():
+            try: return self.money() == money
+            except (Error, TypeError): return False
+        until(self.pg, same, 'the money of the other device: %d' % money, 30); self.ready(); assert self.money() == money, self.money()
     def load(self): self.pg.goto(URL, wait_until='domcontentloaded', timeout=60000); self.ready()
     def seed(self, text): self.pg.evaluate('([k,t])=>{addEventListener("pagehide",()=>localStorage.setItem(k,t))}', [KEY, text]); self.pg.reload(wait_until='domcontentloaded'); self.ready()
     def get(self, k): return self.pg.evaluate('k=>localStorage.getItem(k)', k)
@@ -46,10 +56,10 @@ class Device:
     def more(self):
         self.pg.locator('#pa-enter').click()
         self.pg.locator('#sel-enter').click(); self.pg.locator('#bnav [data-tab="more"]').click(); self.pg.locator('#az-cloud').scroll_into_view_if_needed(); later(self.pg, 300)
-    def connect(self, token=TOKEN): self.pg.evaluate("t=>{document.getElementById('az-cloud-key').value=t;document.getElementById('az-cloud-on').click()}", token); later(self.pg, 700)
+    def connect(self, token=TOKEN): self.pg.evaluate("t=>{document.getElementById('az-cloud-key').value=t;document.getElementById('az-cloud-on').click()}", token); self.answered()
     def play(self, money): # the game's own save would bring the old number back, so the hero of the page is changed by a reload
         self.pg.evaluate("([k,m])=>{const s=JSON.parse(localStorage.getItem(k));s.chars[0].money=m;const t=JSON.stringify(s);addEventListener('pagehide',()=>localStorage.setItem(k,t))}", [KEY, money]); self.pg.reload(wait_until='domcontentloaded'); self.ready()
-    def sync(self): self.pg.evaluate("()=>document.getElementById('az-cloud-sync').click()"); later(self.pg, 700)
+    def sync(self): self.pg.evaluate("()=>document.getElementById('az-cloud-sync').click()"); self.answered()
     def status(self): return self.pg.evaluate("()=>document.getElementById('az-cloud-status').textContent")
 
 try:
@@ -73,10 +83,10 @@ try:
         pc.pg.locator('#pa-settings-open').click(); pc.pg.locator('#pa-settings #az-cloud').scroll_into_view_if_needed(); later(pc.pg, 300); pc.pg.screenshot(path=str(OUT / 'entry-pc.png'))
         # Played on the phone, then the computer is opened: it has the phone's progress; no question.
         phone.play(22); phone.sync(); assert hub.money() == 22, hub.money()
-        pc.load(); later(pc.pg, 1500); pc.ready(); assert pc.money() == 22 and pc.pg.locator('#az-cloud-ask').count() == 0, pc.money()
+        pc.load(); pc.has(22); assert pc.pg.locator('#az-cloud-ask').count() == 0
         n = hub.rev; pc.load(); pc.load(); assert hub.rev - n <= 1, 'opening the game does not send again and again'
         # A tab that was left open: back to it, it takes the newer save.
-        phone.load(); later(phone.pg, 1500); phone.ready(); phone.play(33); phone.sync(); assert hub.money() == 33
+        phone.load(); phone.play(33); phone.sync(); assert hub.money() == 33
         with pc.pg.expect_navigation(wait_until='domcontentloaded'): pc.pg.evaluate("()=>document.dispatchEvent(new Event('visibilitychange'))")
         pc.ready(); assert pc.money() == 33
         # Both played: the question; until the answer nothing is written, whatever is kept the other one stays a copy.
@@ -87,8 +97,8 @@ try:
         ask.locator('#az-cloud-keep').click(); until(pc.pg, lambda: hub.money() == 44 and pc.money() == 44 and ask.count() == 0)
         copies = pc.pg.evaluate("()=>Object.keys(localStorage).filter(k=>/^azeroth-backup-\\d{4}-/.test(k)).map(k=>JSON.parse(localStorage.getItem(k)))")
         assert [json.loads(c['data'])['chars'][0]['money'] for c in copies if c['why'] == 'cloud'] == [55], copies
-        hub.down = True; phone.play(66); hub.down = False; phone.load(); later(phone.pg, 500)
-        ask = phone.pg.locator('#az-cloud-ask'); assert ask.is_visible(), phone.status(); phone.pg.screenshot(path=str(OUT / 'ask-phone.png'))
+        hub.down = True; phone.play(66); hub.down = False; phone.load()
+        ask = phone.pg.locator('#az-cloud-ask'); until(phone.pg, ask.is_visible, 'the question'); settle(phone.pg); phone.pg.screenshot(path=str(OUT / 'ask-phone.png'))
         assert ask.evaluate('d=>d.scrollWidth<=d.clientWidth && d.getBoundingClientRect().right<=innerWidth')
         with phone.pg.expect_navigation(wait_until='domcontentloaded'): ask.locator('#az-cloud-take').click()
         phone.ready(); assert phone.money() == 44 and json.loads(json.loads(phone.get('azeroth-backup-undo-' + KEY))['data'])['chars'][0]['money'] == 66

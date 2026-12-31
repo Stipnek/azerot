@@ -4,7 +4,7 @@ The music of the dead plays on the road, the music of the zone after it. The roa
 Frames: test-results/spirit."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, light_preview, play_for, play_until, serve
+from browser_test_page import game_clock, later, light_preview, play_for, serve, shown
 from lib_journal import pick_quest
 
 srv = serve(light_preview('combined.html'))
@@ -36,7 +36,7 @@ def scenario(b, name, view, **ctx):
     def fight(k='hogger'):
         pick_quest(pg, k); pg.locator('#q-fight').click(); return over()
     def over():
-        play_until(pg, pg.locator('#result').is_visible); return pg.locator('#result').inner_text()
+        shown(pg.locator('#result')); return pg.locator('#result').inner_text()
     alive = lambda: play_for(pg, "()=>!document.getElementById('map').classList.contains('spirit')&&!document.querySelector('#mapui .wcap')")
     def risen(at, zone='elwynn', half=True):
         s = saved(); assert not s['spirit'] and s['zone'] == zone and s['at'] == at, (s['spirit'], s['zone'], s['at'])

@@ -5,7 +5,7 @@ phone and desktop. A level-12 warrior with worn Night Watch legs and a paladin c
 Owner 2026-12-09: on a phone the sheet fits the hero pane (two columns, no inner scroll), «Подробно» explains every stat."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_until, serve
+from browser_test_page import game_clock, later, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
@@ -29,7 +29,7 @@ try:
                 pg.goto(URL, wait_until='load', timeout=180000)
                 pg.evaluate("(d)=>{const h=d.h;for(const k of ['me','g1'])h.hxp[k]=Battle.xpAt(12);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero(gear, party)})
                 pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-                pg.locator('#bnav [data-tab="hero"]').click(); play_until(pg, pg.locator('#w-hero .az-stsheet').is_visible)
+                pg.locator('#bnav [data-tab="hero"]').click(); shown(pg.locator('#w-hero .az-stsheet'))
                 s = pg.evaluate(SHEET)
                 assert 'От экипировки' not in s['txt'], 'no «От экипировки» line'
                 assert s['secs'] == ['Основные', 'Атака', 'Защита', 'Сопротивления', 'Ресурс'], s['secs']

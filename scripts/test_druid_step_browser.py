@@ -2,7 +2,7 @@
 his figure goes away from the druid (on a wide screen past its place: in the close row the second one never leaves it) — while the free one stands by the druid. Built game, synthetic save, a phone and a desktop."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, light_preview, play_for, serve
+from browser_test_page import game_clock, later, light_preview, play_for, serve, shown
 
 srv = serve(light_preview('combined.html'))
 URL, KEY = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port, 'azeroth-arms-hero-v1'
@@ -21,9 +21,9 @@ try:
             c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2); pg = game_clock(c.new_page()); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=60000)
             pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
-            pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').wait_for()
+            pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); shown(pg.locator('#bnav [data-tab="map"]'))
             if name != 'pc': pg.locator('#bnav [data-tab="map"]').click()
-            pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(); pg.evaluate(WATCH.replace('SEED', '3')); pg.locator('#poly-go').click()
+            pg.locator('[data-poly]').first.click(); shown(pg.locator('#poly-go')); pg.evaluate(WATCH.replace('SEED', '3')); pg.locator('#poly-go').click()
             play_for(pg, "()=>__rows.some(r=>r.run)"); later(pg, 1700); pg.locator('#pause').click(); later(pg, 300); pg.screenshot(path=str(OUT / (name + '.png')))
             rows = pg.evaluate('()=>__rows'); k = next(i for i, r in enumerate(rows) if r['run']); far = lambda f: sum(float(x) ** 2 for x in f['at'].split(',')) ** .5
             who = next(i for i, f in enumerate(rows[k]['foes']) if f['root'] and f['left']); before, after = rows[max(0, k - 12)]['foes'], rows[-1]['foes']

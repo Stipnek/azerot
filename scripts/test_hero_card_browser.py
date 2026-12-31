@@ -6,7 +6,7 @@ in battle) and the fight stays paused until the card is closed, then it goes on.
 the pet's card has no «Умения»; an enemy gets the same card with its target and no book. Presentation only — combat rules are in the Node tests."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, play_until, serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=4' % srv.server_port
@@ -39,7 +39,7 @@ try:
             pg.goto(URL, wait_until='load', timeout=180000)
             pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); play_until(pg, pg.locator('#poly-go').is_visible)
+            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); shown(pg.locator('#poly-go'))
             # 20x health: the party fell within seconds of the page, and an enemy with nobody left to hit has no target on its card
             pg.evaluate("()=>{const f=Battle.createBattle;Battle.createBattle=function(a){const s=f.call(this,Object.assign({seed:7},a));s.heroes.forEach(u=>{u.hp*=20;u.maxHp*=20});return s}}")
             pg.locator('[data-pmode="tank"]').click(); pg.locator('#poly-go').click(); pg.locator('[data-speed="4"]').click()
@@ -59,7 +59,7 @@ try:
             assert still(pg), 'the fight goes on under the card'
             pg.screenshot(path=str(out / (name + '-card.png')))
             pg.locator('#card [data-book]').click()
-            dlg = pg.locator('#az-book-dlg'); dlg.wait_for(state='visible')
+            dlg = pg.locator('#az-book-dlg'); shown(dlg)
             assert pg.evaluate("()=>document.querySelector('#az-book-dlg [data-book-of]').dataset.bookOf") == 'me'
             assert pg.locator('#az-book-dlg [data-book-tab="talents"]').count() == 0, 'talent tab in battle'
             assert pg.locator('#az-book-dlg .az-book-tile').count() > 5
@@ -76,7 +76,7 @@ try:
             c = pg.evaluate(CARD)
             assert c['sub'] == 'Жрец · Свет · 20 ур.' and c['mana'] and c['rage'] is None and c['book'] == 'g1', c
             assert all(e['img'] for e in c['eff']), c['eff']
-            pg.locator('#card [data-book]').click(); dlg.wait_for(state='visible')
+            pg.locator('#card [data-book]').click(); shown(dlg)
             assert pg.evaluate("()=>document.querySelector('#az-book-dlg [data-book-of]').dataset.bookOf") == 'g1'
             pg.locator('#az-book-dlg [data-book-close]').click(); pg.locator('#cardx').click()
             # the pet's card: no book

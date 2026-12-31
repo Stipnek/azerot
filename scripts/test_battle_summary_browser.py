@@ -8,7 +8,7 @@ Combat rules are in scripts/test_battle_summary.cjs. SUMMARY_VIDEO=1 also record
 import os, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_until, serve
+from browser_test_page import game_clock, later, serve, shown
 from lib_journal import pick_quest
 
 srv = serve()
@@ -49,13 +49,13 @@ try:
             pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false,allQ:true}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='load'); pg.evaluate(OBS); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
             pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'hogger')
-            play_until(pg, pg.locator('#q-take, #q-fight').first.is_visible)
+            shown(pg.locator('#q-take, #q-fight').first)
             if pg.locator('#q-take').is_visible():
                 pg.locator('#q-take').click()
             pg.locator('#q-fight').click()
-            play_until(pg, pg.locator('[data-speed="8"]').is_visible)
+            shown(pg.locator('[data-speed="8"]'))
             pg.locator('[data-speed="%s"]' % ('2' if video and name == 'phone' else '8')).click()
-            play_until(pg, pg.locator('#back').is_visible); later(pg, 400)
+            shown(pg.locator('#back')); later(pg, 400)
             d = pg.evaluate(DEATHS)
             assert len(d['rows']) == d['dead'], ('every fallen hero is listed', d)
             for i, r in enumerate(d['rows']):

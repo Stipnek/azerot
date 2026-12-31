@@ -3,7 +3,7 @@ to the next one. No pet covers a hero, also while the warrior strikes. The imp s
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, play_until, serve
+from browser_test_page import game_clock, later, play_for, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
@@ -38,7 +38,7 @@ try:
             pg.goto(URL, wait_until='load', timeout=180000)
             pg.evaluate("(h)=>{for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem('azeroth-arms-hero-v1',JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", rogue if 'rogue' in name else five if 'five' in name else four if 'four' in name else hero)
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); play_until(pg, pg.locator('#poly-go').is_visible)
+            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); shown(pg.locator('#poly-go'))
             pg.locator('[data-pmode="%s"]' % ('dps' if 'three' in name else 'tank')).click()
             if 'three' in name: pg.locator('[data-pcount="3"]').click()
             pg.evaluate("()=>{const make=Battle.createBattle;Battle.createBattle=function(a){const st=make.call(this,Object.assign({seed:7},a));window.__st=st;return st}}")
