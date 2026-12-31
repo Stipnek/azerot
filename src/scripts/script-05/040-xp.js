@@ -1,5 +1,5 @@
   /* Опыт: на 1 уровень 350, дальше +10% от 350 за уровень; награда 100, +5% от 100 за уровень задания; уровень получателя не влияет */
-  const XPC = { first: 350, step: 0.10, base: 100, rew: 0.05, cap: 60, talk: 0.6, elite: 2.5, group: 2, room: 0.6, mainPct: 1, fightPct: 1.25, rosterPct: 1 };
+  const XPC = { first: 350, step: 0.10, base: 100, rew: 0.05, cap: 60, talk: 0.6, elite: 2.5, group: 2, room: 0.6, mainPct: 1, fightPct: 1.25, rosterPct: 1, catchLevels: 5, catchPct: 0.5 };
   /* Шаг 3б (2026-12-03): тестовые уровни 31–60 поверх XPC.cap (Battle.setTestCap). С 2026-12-10 потолок 60 (владелец), тестовый потолок ничего не добавляет. */
   const LEVEL_MAX = 60; let LEVEL_TEST_CAP = 0;
   function ownLevelCap() { return Math.max(XPC.cap, LEVEL_TEST_CAP); }
@@ -68,10 +68,12 @@
   const SPIRIT = __AZEROT_CORE_SPIRIT__(__AZEROT_DATA_GRAVEYARDS__); /* src/core/spirit.js: дух бежит от кладбища к телу */
   const DUNGEON_RUN = __AZEROT_CORE_DUNGEON_RUN__; /* src/core/dungeon-run.js: поход после гибели отряда */
   /* кто сколько получил за квест: мейн 100%, компаньон в бою 125% (пока ниже мейна), остальной ростер 100% */
+  /* Отставший догоняет (владелец 2026-12-31: «отрыв больше 10 уровней — 200%, 5 — 150 и т. д., пока не догонит»): +50% за каждые 5 уровней отрыва от мейна, в бою и в запасе; множится на долю в бою. */
+  function catchUp(level, mainLv) { return 1 + XPC.catchPct * Math.floor(Math.max(0, mainLv - level) / XPC.catchLevels); }
   function xpShares(enc, heroes) {
     const mainLv = (heroes.find(function (h) { return h.main; }) || { level: 1 }).level;
     return heroes.map(function (h) {
-      const k = h.main ? XPC.mainPct : (h.fights ? (h.level < mainLv ? XPC.fightPct : 1) : XPC.rosterPct);
+      const k = h.main ? XPC.mainPct : (h.fights ? (h.level < mainLv ? XPC.fightPct : 1) : XPC.rosterPct) * catchUp(h.level, mainLv);
       return { cls: h.cls, xp: Math.round(xpFor(h.level, enc) * k) };
     });
   }
