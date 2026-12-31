@@ -1,9 +1,9 @@
 
 /* Tavern sizing and verified Alliance lion crest image. */
 #tavsheet { box-sizing: border-box; padding: 12px; overflow: hidden; }
-#tavsheet .tav-in { box-sizing: border-box; width: min(520px, 100%); max-width: 100%; min-width: 0; max-height: calc(100dvh - 24px); margin: auto; padding: 16px; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
-#tavsheet .tav-in > * { min-width: 0; box-sizing: border-box; }
-#tavsheet .tav-h { margin: 0; padding-right: 42px; line-height: 1.3; overflow-wrap: anywhere; }
+#tavsheet .tav-in { box-sizing: border-box; width: min(520px, 100%); max-width: 100%; min-width: 0; max-height: calc(100dvh - 60px); margin: auto; padding: 16px; }
+#tavsheet .tav-body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; overflow-x: hidden; }
+#tavsheet .tav-body > * { min-width: 0; box-sizing: border-box; }
 
 #tavsheet .tav-top { display: flex; gap: 10px; margin: 4px 0; }
 #tavsheet #tav-pull{flex: 1 1 220px;min-width: 0;max-width: 100%;white-space: normal;overflow-wrap: anywhere}
@@ -18,4 +18,4 @@
 #tavsheet .tv-back .faction-name { filter: none; }
 #tavsheet .tv-back.crest-unavailable::after { content: 'Герб недоступен без сети'; color: #ecdcb3; font: 11px/1.3 var(--ui-text); }
 @media (max-width: 420px) { #tavsheet .tav-in { padding: 12px; } #tavsheet .tav-top { display: grid; grid-template-columns: minmax(0,1fr); } #tavsheet #tav-pull{width: 100%} }
-@media (max-height: 450px) { #tavsheet { padding: 6px; } #tavsheet .tav-in { max-height: calc(100dvh - 12px); } #tavsheet .tav-idle { padding: 10px; } #tavsheet .tav-ready-card { width: 100px; height: 124px; } #tavsheet .tav-ready-card .faction-name { font-size: 10px; } }
+@media (max-height: 450px) { #tavsheet { padding: 6px; } #tavsheet .tav-in { max-height: calc(100dvh - 40px); } #tavsheet .tav-idle { padding: 10px; } #tavsheet .tav-ready-card { width: 100px; height: 124px; } #tavsheet .tav-ready-card .faction-name { font-size: 10px; } }

@@ -4,8 +4,8 @@
   const WM_ZONES = {
     'eastern-kingdoms': [
       ['Серебряный бор', '10–20', 22, 33, 'horde'], ['Западные Чумные земли', '51–58', 52, 22], ['Восточные Чумные земли', '53–60', 74, 22],
-      ['Внутренние земли', '40–50', 67, 31], ['Тлеющее ущелье', '43–50', 47, 61], ['Пылающие степи', '50–58', 53, 66], ['Перевал Мёртвого Ветра', '55–60', 54, 78],
-      ['Болото Печали', '35–45', 67, 76], ['Выжженные земли', '45–55', 63, 82]
+      ['Внутренние земли', '40–50', 67, 31], ['Тлеющее ущелье', '43–50', 47, 61], ['Пылающие степи', '50–58', 53, 66], ['Перевал Мертвого Ветра', '55–60', 54, 78],
+      ['Болото Печали', '35–45', 67, 76], ['Выжженные земли', '45–55', 65, 87]
     ],
     kalimdor: [
       ['Зимние Ключи', '53–60', 64, 27], ['Оскверненный лес', '48–55', 43, 31],
@@ -34,6 +34,23 @@
     cv.style.transform = 'translate(' + WM.x + 'px,' + WM.y + 'px) scale(' + WM.z + ')';
     cv.style.setProperty('--iz', 1 / WM.z); cv.style.setProperty('--izb', (WM.z < 1 ? 0.7 : 1) / WM.z);
     cv.classList.toggle('far', WM.z < 1.6); cv.classList.toggle('whole', WM.z < 1);
+    wmNames(cv, cw, ch);
+  }
+  /* Подпись земли встаёт снизу, сверху или сбоку от своего герба — туда, где она никого не закрывает (владелец 2026-12-31).
+     Размеры меряются один раз на вид карты (весь материк, далеко, близко); место считает placeNames. */
+  function wmNames(cv, cw, ch) {
+    const mode = cv.className, k = (WM.z < 1 ? 0.7 : 1);
+    if (WM.names && WM.names.z === WM.z && WM.names.mode === mode && WM.names.cw === cw) return;
+    if (!WM.names || WM.names.mode !== mode) {
+      const at = function (el) { return [parseFloat(el.style.left) / 100, parseFloat(el.style.top) / 100]; };
+      WM.names = { mode: mode, sides: null,
+        zones: Array.from(cv.querySelectorAll('.wmz'), function (el) { const t = el.querySelector('.wmz-t'), b = el.querySelector('.mk b'); return { el: el, at: at(el), r: el.offsetWidth / 2, badge: b ? b.offsetWidth - 8 : 0, w: t.offsetWidth, h: t.offsetHeight }; }),
+        fixed: Array.from(cv.querySelectorAll('.wmx, .wm-me'), function (el) { return { at: at(el), w: el.offsetWidth, h: el.offsetHeight, k: el.classList.contains('wm-me') }; }).filter(function (f) { return f.w; }) };
+    }
+    const N = WM.names; N.z = WM.z; N.cw = cw;
+    N.sides = placeNames(N.zones.map(function (n) { return { x: n.at[0] * cw, y: n.at[1] * ch, r: n.r * k, badge: n.badge * k, w: n.w * k, h: n.h * k }; }),
+      N.fixed.map(function (f) { const s = f.k ? k : 1, w = f.w * s, h = f.h * s, x = f.at[0] * cw, y = f.at[1] * ch; return [x - w / 2, y - h / 2, x + w / 2, y + h / 2]; }), [cw, ch], N.sides);
+    N.zones.forEach(function (n, i) { n.el.dataset.name = N.sides[i]; });
   }
   function wmZoomAt(nz, px, py) {
     const vp = $('wm-vp'); nz = Math.max(Math.min(1, vp.clientHeight / (vp.clientWidth * 2)), Math.min(4, nz));
@@ -52,14 +69,14 @@
     const shown = at || (S.hero && ZONES[heroZone()].box && home === WM.land ? wmHero() : null);
     const hero = shown ? '<span class="wm-me" id="wm-me" style="' + wmAt(shown) + '; --cc: var(--c-' + S.hero.cls + ')" aria-hidden="true">' + classBadge(S.hero.cls, effectiveSpec(S.hero)) + travelFormHtml() + '</span>' : '';
     const deco = WM_ZONES[WM.land].map(function (w) { return '<span class="wmx" style="left: ' + w[2] + '%; top: ' + w[3] + '%">' + sideCrest(w[4]) + '<b>' + esc(w[0]) + '</b><small>' + w[1] + '</small></span>'; }).join('');
-    $('wm-map').dataset.land = WM.land;
+    $('wm-map').dataset.land = WM.land; WM.names = null;
     $('wm-lands').innerHTML = WM_LANDS.map(function (l) { return '<button type="button" class="ui-tab" role="tab" data-wmland="' + l[0] + '" aria-selected="' + (l[0] === WM.land) + '">' + l[1] + '</button>'; }).join('');
     $('wm-map').innerHTML = '<div class="wm-land"></div>' + deco + Object.keys(ZONES).filter(function (z) { return ZONES[z].land === WM.land; }).map(function (z) {
       const zn = ZONES[z], n = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === z; }).length;
       const lock = !PLACES[zn.entry] || PLACES[zn.entry].z !== z, here = heroZone() === z;
       const recommended = parseInt(zn.lv, 10), danger = Number.isFinite(recommended) && S.level < recommended;
       const pos = zn.wm || [50, 50];
-      return '<button type="button" class="wmz' + (z === Z ? ' cur' : '') + (lock ? ' lock' : '') + '" data-wmz="' + z + '"' + (lock ? ' disabled' : '') + ' style="left: ' + pos[0] + '%; top: ' + pos[1] + '%" aria-label="' + esc(zn.name) + ', рекомендуется ' + esc(zn.lv) + ' уровень' + (lock ? ', вход ещё не реализован' : danger ? ', опасно для текущего уровня, посещение разрешено' : ', посещение разрешено') + (n ? ', заданий: ' + n : '') + '"><span class="mk" aria-hidden="true">' + sideCrest(zn.side) + (n ? '<b>' + n + '</b>' : '') + '</span><span class="wmz-n">' + esc(zn.short || zn.name) + '</span><span class="wmz-l"><i>Реком. </i>' + esc(zn.lv) + ' ур.</span>' + (here || danger ? '<span class="wmz-h">' + (here ? 'Ты здесь' + (danger ? ' · опасно' : '') : 'Опасно') + '</span>' : '') + '</button>';
+      return '<button type="button" class="wmz' + (z === Z ? ' cur' : '') + (lock ? ' lock' : '') + '" data-wmz="' + z + '"' + (lock ? ' disabled' : '') + ' style="left: ' + pos[0] + '%; top: ' + pos[1] + '%" aria-label="' + esc(zn.name) + ', рекомендуется ' + esc(zn.lv) + ' уровень' + (lock ? ', вход ещё не реализован' : danger ? ', опасно для текущего уровня, посещение разрешено' : ', посещение разрешено') + (n ? ', заданий: ' + n : '') + '"><span class="mk" aria-hidden="true">' + sideCrest(zn.side) + (n ? '<b>' + n + '</b>' : '') + '</span><span class="wmz-t"><span class="wmz-n">' + esc(zn.short || zn.name) + '</span><span class="wmz-l"><i>Реком. </i>' + esc(zn.lv) + ' ур.</span>' + (here || danger ? '<span class="wmz-h">' + (here ? 'Ты здесь' + (danger ? ' · опасно' : '') : 'Опасно') + '</span>' : '') + '</span></button>';
     }).join('') + hero;
     S.qopen = false; S.hub = null; $('qsheet').hidden = true;
     $('wmsheet').hidden = false; document.body.classList.add('qlock');

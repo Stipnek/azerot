@@ -15,7 +15,7 @@ def inspect(page,stage,slide,mode,label):
     assert data['fit']==mode,(label,data)
     assert not data['overflow'],(label,data)
     assert data['stage']['width']>0 and data['stage']['height']>0,(label,data)
-    if mode=='cover':
+    if data['stage']['width']<700 and data['fit']=='contain' and 'landscape' not in label:  # phone: the picture fills the stage and is shown whole (owner 2026-12-31)
         assert abs(data['layout']['width']-data['stage']['width'])<=2,(label,data)
         assert abs(data['layout']['height']-data['stage']['height'])<=2,(label,data)
         assert abs(data['layout']['left'])<=1 and abs(data['layout']['top'])<=1,(label,data)
@@ -44,7 +44,7 @@ try:
                                 stage,figure=page.locator('#cr-stage').bounding_box(),page.locator('#cr-stage .az-look img').bounding_box()
                                 assert figure['height']>stage['height']*.8 and figure['x']>=stage['x'] and figure['y']>=stage['y'] and figure['y']+figure['height']<=stage['y']+stage['height']+1,(stage,figure)
                                 page.screenshot(path=str(output/f'{screen}-{width}x{height}-step-{step}.png'));records.append({'label':f'{screen}-{width}x{height}-step-{step}','stage':stage,'image':figure})
-                            else:inspect(page,'#sel-stage' if selected else '#cr-stage','#sel-stage .charsel-slide' if selected else '#cr-stage .faction-slide','cover',f'{screen}-{width}x{height}-step-{step}')
+                            else:inspect(page,'#sel-stage' if selected else '#cr-stage','#sel-stage .charsel-slide' if selected else '#cr-stage .faction-slide','contain',f'{screen}-{width}x{height}-step-{step}')
                             if not selected:
                                 button=page.locator('#cr-go');bounds=button.bounding_box()
                                 assert button.is_visible() and bounds and bounds['y']>=0 and bounds['y']+bounds['height']<=height+2
@@ -69,19 +69,14 @@ try:
                 play_for(page, 'src=>document.querySelector("#cr-stage [data-cinema-active=true]")?.src!==src', first)
                 later(page, 350)
                 assert page.evaluate('Array.from(document.querySelectorAll("#cr-stage .faction-slide")).some(im=>parseFloat(getComputedStyle(im).opacity)>.99)')
-                page.locator('#cr-stage [data-cinema-toggle]').click()
-                held=page.locator(active).evaluate('(im)=>getComputedStyle(im).scale')
-                later(page, 500)
-                assert held==page.locator(active).evaluate('(im)=>getComputedStyle(im).scale')
-                page.screenshot(path=str(output/'cinema-paused.png'))
-                records.append({'label':'cinema','motionChanged':True,'automaticImageChanged':True,'opaqueLayerDuringFade':True,'pauseHeld':True,'video':'video/'})
+                assert page.locator('#cr-stage button:visible, #sel-stage button:visible').count()==0,'no button over the art (owner 2026-12-31)'
+                records.append({'label':'cinema','motionChanged':True,'automaticImageChanged':True,'opaqueLayerDuringFade':True,'video':'video/'})
             finally:context.close()
             context=browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce')
             try:
                 page=game_clock(context.new_page());page.goto('http://127.0.0.1:%d/?testspeed=256' % server.server_port,wait_until='load',timeout=90000)
                 shown(page.locator('#cr-stage [data-cinema-active=true]'))
                 assert page.evaluate('window.AzerotCinema.isPaused(document.querySelector("#cr-stage"))')
-                assert page.locator('#cr-stage [data-cinema-toggle]').is_disabled()
                 assert page.evaluate('Array.from(document.querySelectorAll("#cr-stage .faction-slide")).every(im=>im.getAnimations().length===0)')
                 records.append({'label':'reduced-motion','noAnimation':True})
             finally:context.close()

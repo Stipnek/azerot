@@ -55,7 +55,7 @@ with sync_playwright() as p:
         assert len(got) == 1 and tav()['since'] == 0 and tav()['st'] == 7500, tav()
         assert 'наверняка — за 50 призывов' in line(), line()
         pg.screenshot(path=str(OUT / ('legend-%s.png' % name)))
-        assert pg.evaluate("document.querySelector('#tavsheet .tav-in').scrollWidth<=document.querySelector('#tavsheet .tav-in').clientWidth"), 'fits the width'
+        assert pg.evaluate("document.querySelector('#tavsheet .tav-body').scrollWidth<=document.querySelector('#tavsheet .tav-body').clientWidth"), 'fits the width'
         # Five and ten at once: the same summons one after another — the sure legend inside the ten, the stars, the raised rarity and the stones back; a tap on an open card pays nothing.
         five, ten, cards = pg.locator('#tav-pull5'), pg.locator('#tav-pull10'), pg.locator('.tv-mini.done')
         enter({'st': 800, 'since': 40, 'coll': {'g1': MATE, 'g2': dict(FULL, r=0, k=5)}})
@@ -64,7 +64,7 @@ with sync_playwright() as p:
         assert now['st'] == 300 and now['since'] == 0 and sum(g['br'] == 4 for g in now['coll'].values()) == 1 and (got['r'], got['k']) == (2, 4), now
         assert pg.locator('.tv-mini .tv-ribbon').all_inner_texts() == ['Редкость +1'] + ['+1 ★'] * 4 + ['Редкость +1'] + ['+1 ★'] * 3 + ['Новый'], 'every card says what came of it'
         assert 'наверняка — за 50 призывов' in line() and ten.is_disabled() and five.is_enabled(), line(); pg.screenshot(path=str(OUT / ('ten-%s.png' % name)))
-        assert pg.evaluate("(()=>{const s=document.querySelector('#tavsheet .tav-in');return s.scrollWidth<=s.clientWidth&&s.scrollHeight<=s.clientHeight+1})()"), 'ten cards fit the screen'
+        assert pg.evaluate("(()=>{const s=document.querySelector('#tavsheet .tav-body');return s.scrollWidth<=s.clientWidth&&s.scrollHeight<=s.clientHeight+1})()"), 'ten cards fit the screen'
         cards.first.click(); assert tav()['st'] == 300, 'an open card is not a summon'
         five.click(); assert cards.count() == 5 and tav()['st'] == 50 and five.is_disabled() and pull.is_enabled(); pull.click(); assert tav()['st'] == 0 and pull.is_disabled() and cards.count() == 0
         enter({'st': 1000, 'coll': {'g1': dict(MATE, r=4, k=5), **{'g%d' % (i + 10): dict(FULL, cls=c_, sp=s_, br=b_) for i, (c_, s_, b_) in enumerate(pg.evaluate("()=>Object.keys(Battle.CLASSES).flatMap(c=>Object.keys(Battle.CLASSES[c].specs).flatMap(s=>[0,1,2,3,4].map(b=>[c,s,b])))"))}}})

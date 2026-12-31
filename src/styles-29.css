@@ -9,9 +9,8 @@
 .az-review .az-eyebrow{font-size:.72rem;font-weight:850;letter-spacing:.12em;color:var(--ui-gold);margin-bottom:.22rem}
 .az-review .az-chip{color:var(--muted);font-size:.79rem;font-weight:700}
 #az-services-toggle .i{font-weight:800}
-#az-services-menu.az-review{position:fixed;inset:auto auto var(--svc-bottom,76px) max(8px,min(var(--svc-left,8px),100vw - 352px));margin:0;width:min(344px,calc(100vw - 16px));max-width:none;max-height:min(64dvh,calc(100dvh - var(--svc-bottom,76px) - 8px));overflow:auto;padding:0}
-#az-services-menu>header{padding:4px 6px 6px}
-.az-svc-list{display:grid;gap:.42rem;padding:.6rem}
+#az-services-menu.az-review{position:fixed;inset:auto auto var(--svc-bottom,76px) max(8px,min(var(--svc-left,8px),100vw - 352px));margin:0;width:min(344px,calc(100vw - 16px));max-width:none;max-height:min(64dvh,calc(100dvh - var(--svc-bottom,76px) - 32px));overflow:visible;padding:0}#az-services-menu[open]{display:flex;flex-direction:column}
+.az-svc-list{display:grid;gap:.42rem;padding:.8rem .6rem .6rem}
 #az-services-menu .az-svc-action{display:grid;align-items:center;grid-template-columns:2.25rem minmax(0,1fr) auto;gap:.58rem;text-align:left;margin:0;padding:.36rem .52rem;min-height:56px;width:100%;white-space:normal}
 #az-services-menu .az-svc-action{position:relative}#az-services-menu .cnt{top:2px;right:auto;left:1.85rem}
 .az-svc-action strong{display:block;overflow-wrap:anywhere}
@@ -67,14 +66,13 @@
 @media(max-width:580px){[data-dm-party],#dm-lobby [data-dm-bosses]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){#dm-lobby [data-dm-bosses]{grid-template-columns:1fr}.az-dm-nav,.az-dm-scroll,.az-dm-footer{padding-inline:.56rem}#dm-lobby .az-dm-head{padding-inline:.56rem}.az-dm-footer{grid-template-columns:minmax(0,1fr) minmax(5.75rem,auto)}}
 @media(max-width:355px){[data-dm-party]{grid-template-columns:1fr}.az-dm-meta{gap:2px}.az-dm-stat{padding:2px 1px}.az-dm-stat,.az-dm-stat small{font-size:12.5px;line-height:1.25}#dm-lobby .az-dm-nav{gap:1px}#dm-lobby .az-dm-nav button{padding-inline:0;border-inline-width:5px;font-size:13px;white-space:nowrap}#dm-lobby .az-dm-head p{letter-spacing:0}}
-@media(max-height:450px){#dm-lobby .az-dm-head{grid-template-columns:2.65rem minmax(0,1fr) auto;padding-block:.25rem}.az-dm-nav,.az-dm-footer,.az-dm-scroll{padding-block:.35rem}#az-services-menu>header{padding:4px 6px 6px}
-.az-svc-list{padding:.42rem}}
+@media(max-height:450px){#dm-lobby .az-dm-head{grid-template-columns:2.65rem minmax(0,1fr) auto;padding-block:.25rem}.az-dm-nav,.az-dm-footer,.az-dm-scroll{padding-block:.35rem}.az-svc-list{padding:.42rem}}
 @media(max-height:320px),(max-width:19rem){.az-dm-layout{max-height:none;display:block}.az-dm-scroll{overflow:visible}}
 #az-services-toggle .i{display:inline-flex;color:#775426}
 #az-services-toggle .i svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .az-dm-footer.az-dm-two{grid-template-columns:minmax(0,1fr) auto minmax(5.75rem,auto)}
 @media (max-width:19rem){.az-dm-footer,.az-dm-footer.az-dm-two{grid-template-columns:1fr}}
-@media (max-height:450px){#az-services-menu.az-review{max-height:min(78dvh,calc(100dvh - var(--svc-bottom,76px) - 8px))}}
+@media (max-height:450px){#az-services-menu.az-review{max-height:min(78dvh,calc(100dvh - var(--svc-bottom,76px) - 32px))}}
 /* Slice 1 step 3 sector 1: six-button bottom menu with WoW icons (В39). */
 #bnav .i img{display:block;width:26px;height:26px;border-radius:5px;border:1px solid #0006;box-shadow:0 1px 2px #0004}
 #bnav button{white-space:nowrap}
@@ -91,7 +89,7 @@
 .az-book-ic img{width:40px;height:40px;border-radius:5px;border:1px solid #0006}
 .az-book-ic .az-skill-icon{width:40px;height:40px}
 .az-book-nm{display:grid;min-width:0;line-height:1.2}
-.az-book-nm b{font-size:13.5px;overflow-wrap:anywhere}
+.az-book-nm b{font-size:13.5px;overflow-wrap:break-word}
 .az-book-nm small{font-size:11.5px;color:var(--muted)}
 .az-book-locked .az-book-ic{filter:grayscale(1);opacity:.55}
 .az-book-locked .az-book-nm b{color:var(--muted)}
@@ -506,7 +504,7 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
  .qsheet{align-items:center}
  .qs-in{zoom:var(--pc);max-height:calc((100dvh - 32px)/var(--pc))}
  .pop-b{zoom:var(--pc);max-height:calc((100dvh - 32px)/var(--pc))}
- #tavsheet .tav-in{max-height:calc((100dvh - 24px)/var(--pc))}
+ #tavsheet .tav-in{max-height:calc((100dvh - 60px)/var(--pc))}
  #wmsheet .wm-in{zoom:1;width:min(1100px,82vw);max-width:none;max-height:calc(100dvh - 24px)}
  #wmsheet .wm-vp{height:calc(100dvh - 190px)}
  dialog.az-sheet.ui-win{zoom:var(--pc);inset:0;margin:auto;height:fit-content;max-height:calc((100dvh - 32px)/var(--pc))}

@@ -69,6 +69,10 @@
     }
     return list;
   }
+  /* Длинное слово в узкой плитке переносится по слогам, а не где придётся: «Кровопуска-ние». */
+  function softWords(name) {
+    return esc(name).replace(/[а-яё]{12,}/gi, function (w) { return w.replace(/([аеёиоуыэюя])(?=[бвгджзклмнпрстфхцчшщ][аеёиоуыэюя])/gi, '$1&shy;'); });
+  }
   function bookHasTalents(k) {
     if (k !== 'me' || armsLoadout('me').neutralTraining === true || !$('battle').hidden) return false;
     const tree = talentTrees().find(function (t) { return talentLive(t); });
@@ -83,16 +87,16 @@
   function bookHtml(k, inTab) {
     const cls = clsOf(k), c = B.CLASSES[cls]; if (!c) return '';
     const neutral = armsLoadout(k).neutralTraining === true, sp = B.specOf(cls, specKey(k));
-    const talents = bookHasTalents(k), tab = bookTab[k] === 'talents' && !talents ? 'all' : bookTab[k] || 'all', all = bookEntries(k);
+    const talents = bookHasTalents(k), tab = bookTab[k] || 'all', all = bookEntries(k);
     const tabs = BOOK_TABS.filter(function (t) { return t[0] !== 'talents' || talents; }).map(function (t) { const n = t[0] === 'talents' ? 0 : t[0] === 'all' ? all.length : all.filter(function (e) { return e.tab === t[0]; }).length;
-      return '<button type="button" class="ui-tab" data-book-tab="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + t[1] + (n ? ' <small>' + n + '</small>' : '') + '</button>'; }).join('');
-    const tiles = tab === 'talents' ? talentLauncher() : (function () {
+      return '<button type="button" class="ui-tab" data-book-tab="' + t[0] + '"' + (t[0] === 'talents' ? ' data-tw-launch data-tree-view="' + esc(talentTrees().find(function (x) { return talentLive(x); }).id) + '" aria-haspopup="dialog"' : ' aria-pressed="' + (t[0] === tab) + '"') + '>' + t[1] + (n ? ' <small>' + n + '</small>' : '') + '</button>'; }).join('');
+    const tiles = (function () {
       /* Сначала то, что герой уже умеет, потом закрытое — по уровню открытия (владелец 2026-12-27: «полученные скиллы не должны быть внизу»). */
       const rows = all.filter(function (e) { return tab === 'all' || e.tab === tab; }).map(function (e, i) { return [e, i]; }).sort(function (a, b) { const x = a[0], y = b[0];
         return !x.available - !y.available || (x.available ? 0 : (x.unlock || 99) - (y.unlock || 99)) || BOOK_ORDER[x.tab] - BOOK_ORDER[y.tab] || a[1] - b[1]; }).map(function (a) { return a[0]; });
       if (!rows.length) return '<p class="hint">Пока пусто.</p>';
       return '<ul class="az-book-grid">' + rows.map(function (e) {
-        return (e.charge ? (fightChargeStyle(), '') : '') + '<li><button type="button" class="az-book-tile ui-card' + (e.charge && e.charge.have < e.charge.need ? ' charging' : '') + (e.available ? '' : ' az-book-locked') + (k === 'me' && e.available && bookNew[e.id] ? ' az-book-new' : '') + '" data-book-skill="' + esc(e.id) + '" aria-haspopup="dialog"><span class="az-book-ic" aria-hidden="true">' + e.icon + (e.charge && e.charge.have < e.charge.need ? '<i class="az-ch" style="--p:' + (1 - e.charge.have / e.charge.need) * 100 + '%"></i>' : '') + '</span><span class="az-book-nm"><b>' + esc(e.name) + '</b><small>' + esc([e.meta, e.short, e.charge && e.charge.have < e.charge.need ? 'заряд ' + e.charge.have + '/' + e.charge.need : ''].filter(Boolean).join(' · ')) + '</small></span></button></li>';
+        return (e.charge ? (fightChargeStyle(), '') : '') + '<li><button type="button" class="az-book-tile ui-card' + (e.charge && e.charge.have < e.charge.need ? ' charging' : '') + (e.available ? '' : ' az-book-locked') + (k === 'me' && e.available && bookNew[e.id] ? ' az-book-new' : '') + '" data-book-skill="' + esc(e.id) + '" aria-haspopup="dialog"><span class="az-book-ic" aria-hidden="true">' + e.icon + (e.charge && e.charge.have < e.charge.need ? '<i class="az-ch" style="--p:' + (1 - e.charge.have / e.charge.need) * 100 + '%"></i>' : '') + '</span><span class="az-book-nm"><b>' + softWords(e.name) + '</b><small>' + esc([e.meta, e.short, e.charge && e.charge.have < e.charge.need ? 'заряд ' + e.charge.have + '/' + e.charge.need : ''].filter(Boolean).join(' · ')) + '</small></span></button></li>';
       }).join('') + '</ul>';
     })();
     return '<section class="box az-skill-book" data-book-of="' + esc(k) + '"><div class="az-book-head">' + classBadge(cls, badgeSpec(k)) + '<div><b>' + esc(heroName(k) || c.name) + '</b><small>' + esc(c.name + ' · ' + (neutral ? 'без специализации' : sp.name) + ' · ' + hLevel(k) + ' ур.') + '</small></div></div>' +
@@ -137,7 +141,7 @@
     const close = ev.target.closest('[data-book-close]'); if (close) { close.closest('dialog').close(); return; }
     const opener = ev.target.closest('[data-book]'); if (opener) { ev.preventDefault(); openBook(opener.dataset.book, opener); return; }
     const root = ev.target.closest('[data-book-of]'); if (!root) return;
-    const tab = ev.target.closest('[data-book-tab]');
+    const tab = ev.target.closest('[data-book-tab]:not([data-tree-view])'); /* «Таланты» — не вкладка, а кнопка окна талантов (ниже) */
     if (tab) { bookTab[root.dataset.bookOf] = tab.dataset.bookTab; const keep = window.scrollY; rerenderBook(root); window.scrollTo(0, keep); MOTION.turn(document.querySelector('[data-book-of="' + root.dataset.bookOf + '"] .az-book-grid')); const again = document.querySelector('[data-book-of="' + root.dataset.bookOf + '"] [data-book-tab="' + tab.dataset.bookTab + '"]'); if (again) again.focus({ preventScroll: true }); return; }
     const tile = ev.target.closest('[data-book-skill]'); if (tile) openBookCard(root.dataset.bookOf, tile.dataset.bookSkill, tile);
   });

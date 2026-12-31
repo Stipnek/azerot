@@ -162,7 +162,7 @@
       talentDlg = document.createElement('dialog'); talentDlg.className = 'az-talents'; talentDlg.setAttribute('aria-label', 'Таланты'); talentDlg.innerHTML = '<div class="tw-body"></div>';
       document.body.append(talentDlg); talentStyle();
       talentDlg.addEventListener('click', talentClick);
-      talentDlg.addEventListener('close', function () { talentDlg.view = ''; const ret = talentDlg.ret, launch = ret && ret.closest && ret.closest('[data-tw-launch]'); if (talentDlg.changed) { talentDlg.changed = false; renderHero(); if (S.tab === 'book') renderBook(); if (S.tab === 'party') renderPrep(); } const back = ret && ret.isConnected ? ret : document.querySelector(launch ? '#w-book [data-tw-launch] [data-tree-view], #w-hero [data-tw-launch] [data-tree-view], #prep [data-tw-launch] [data-tree-view]' : '#w-hero [data-tree-view], #w-book [data-tree-view]'); if (back) setTimeout(function () { if (back.isConnected) back.focus({ preventScroll: true }); }, 0); });
+      talentDlg.addEventListener('close', function () { talentDlg.view = ''; const ret = talentDlg.ret, launch = ret && ret.closest && ret.closest('[data-tw-launch]'); if (talentDlg.changed) { talentDlg.changed = false; renderHero(); if (S.tab === 'book') renderBook(); if (S.tab === 'party') renderPrep(); } const back = ret && ret.isConnected ? ret : document.querySelector(launch ? '#w-book [data-tree-view], #prep [data-tree-view]' : '#w-hero [data-tree-view], #w-book [data-tree-view]'); if (back) setTimeout(function () { if (back.isConnected) back.focus({ preventScroll: true }); }, 0); });
       addEventListener('resize', talentFit);
     }
     talentDlg.view = view || '';
@@ -170,11 +170,6 @@
     talentDlg.tree = trees.some(function (t) { return t.id === id; }) ? id : trees[0].id; talentDlg.sel = null; talentDlg.msg = '';
     if (!talentDlg.open) { const pc = innerWidth >= 1000 && innerHeight >= 600; talentDlg.classList.toggle('tw-win', pc); if (pc) navIn(talentDlg); talentDlg.ret = trigger; talentDlg.showModal(); }
     talentRender();
-  }
-  function talentLauncher() {
-    const tree = talentTrees().find(function (t) { return talentLive(t); }); if (!tree) return '';
-    const s0 = talentState(tree);
-    return '<section class="box" data-tw-launch><p class="sect">Таланты</p><p class="hint">' + (s0.level < SPEC_LEVEL ? 'Откроются на ' + SPEC_LEVEL + ' уровне.' : '') + '</p><button type="button" class="btn" data-tree-view="' + esc(tree.id) + '">Открыть таланты</button></section>';
   }
   document.addEventListener('click', function (ev) { const b = ev.target.closest('[data-talent-view]'); if (b) { const v = b.dataset.talentView.split(':'); openTalentWindow(v[1] === 'feral' ? 'bear' : v[1], b, v[0]); } });
   /* TALENT_WINDOW_END */
@@ -234,7 +229,7 @@
     const cl = B.CLASSES[S.main], sk = specKey('me'), sp = B.specOf(S.main, sk), lv = hLevel('me'), view = kStats('me'), unit = view.unit, hs = unit.neutralTraining ? {primary:view.primary} : B.heroStats(S.main, sk, lv);
     const p = B.levelProgress(c.hxp.me || 0);
     $('w-hero').innerHTML =
-      '<div class="box"><div class="hhead" style="--cc: var(--c-' + S.main + ')"><span class="hpor" aria-hidden="true">' + classBadge(S.main, armsLoadout('me').neutralTraining === true ? '' : specKey('me')) + '</span><div><div class="hname">' + esc(c.name) + '</div><div class="hint">' + esc(RACES[c.race].name) + ', ' + esc(cl.name) + ' · ' + lv + ' ур.' + (p.need ? ' · опыт ' + p.cur + ' / ' + p.need : '') + '</div></div></div></div>' +
+      '<div class="box"><div class="hhead" style="--cc: var(--c-' + S.main + ')"><span class="hpor" aria-hidden="true">' + classBadge(S.main, armsLoadout('me').neutralTraining === true ? '' : specKey('me')) + '</span><div><div class="hname">' + esc(c.name) + '</div><div class="hint">' + esc(cl.name + ' · ' + (unit.neutralTraining ? 'без специализации' : sp.name)) + '</div></div></div></div>' +
       '<div class="box"><p class="sect">Характеристики</p>' + buffLine() + '<div class="hstats az-stsheet ui-panel">' + statSheetHtml('me', view, statBase('me')) +
         '</div>' + statHelpHtml(unit) + '<p class="hint az-st-help"><b>' + (view.mana ? 'Мана' : unit.maxRage ? 'Ярость' : 'Энергия') + '</b> — ' +
         (view.mana ? '+' + Math.round(unit.spiritMana === undefined ? B.MANA_CFG.regen : unit.spiritMana) + ' каждые ' + B.TURN_SEC + ' с от духа' + (unit.itemMana ? ', +' + statText(Math.round(unit.itemMana / B.TURN_SEC * 50) / 10) + ' каждые 5 с от вещей' : '') : unit.maxRage ? 'от ударов' : '+' + B.ENERGY_CFG.regen + ' каждые ' + B.TURN_SEC + ' с') + '</p></div>' +

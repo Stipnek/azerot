@@ -29,7 +29,6 @@ def enter(pg):
 
 def talents_free(pg):
     pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click()
-    pg.locator('#w-book [data-tw-launch] [data-tree-view]').click()
     dlg = pg.locator('dialog.az-talents'); shown(dlg); later(pg, 300)
     return dlg
 

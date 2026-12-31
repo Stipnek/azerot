@@ -236,7 +236,7 @@ def heroes(browser):
     # a new hero starts with nothing, the old one keeps all
     pg = enter(browser, {'width': 390, 'height': 844}, {**ARIAN, 'res': 4})
     open_mail(pg)
-    expect(pg.locator('.mail-empty')).to_have_text('Других героев нет')
+    expect(pg.locator('.mail-empty')).to_have_text('Письма ходят между вашими героями.Других героев пока нет')
     expect(act(pg)).to_be_hidden()
     pg.reload(wait_until='domcontentloaded')
     pg.locator('#pa-enter').click()

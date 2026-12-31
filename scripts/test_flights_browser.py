@@ -41,7 +41,7 @@ with sync_playwright() as p:
         enter(hero(flights=SOME)); menu(); later(pg, 200); assert pg.evaluate("()=>[...document.querySelectorAll('.az-svc-action')].find(x=>x.textContent.includes('Полёты')).querySelector('svg path').getBoundingClientRect().width") > 0; pg.screenshot(path=str(OUT / ('town-%s.png' % name))); pg.keyboard.press('Escape'); window(); later(pg, 150); pg.screenshot(path=str(OUT / ('list-%s.png' % name)))
         assert rows() == ['ew_stormwind', 'lakeshire', 'dun_ironforge', 'lm_thelsamar'], rows(); text = pg.locator('#flightbody').inner_text(); assert 'Тор, Сторожевой холм' in text and 'Темнолесье' in text, text
         assert 'через Штормград, Стальгорн' in row('lm_thelsamar').inner_text(); boxes = [row(k).bounding_box() for k in rows()]; assert all(x['height'] >= 44 and x['x'] >= 0 and x['x'] + x['width'] <= pg.viewport_size['width'] for x in boxes), boxes
-        assert pg.evaluate("()=>document.querySelector('#flightsheet .qs-in').scrollWidth<=document.querySelector('#flightsheet .qs-in').clientWidth")
+        assert pg.evaluate("()=>document.querySelector('#flightbody').scrollWidth<=document.querySelector('#flightbody').clientWidth")
         # one tap: the gryphon is on the world map, the money is still here; a page closed in the air loses nothing
         row('lm_thelsamar').click(); shown(skip); assert len(pg.locator('.wm-route polyline').get_attribute('points').split()) > 80, 'the curves of the client'; assert 'Летим: Телсамар' in pg.locator('#wm-cap').inner_text() and pg.locator('#wm-me .me-flight').count() == 1; later(pg, 900); pg.screenshot(path=str(OUT / ('flight-%s.png' % name)))
         assert at() == ('westfall', 'sentinel', 1000), at(); login(); assert at() == ('westfall', 'sentinel', 1000)

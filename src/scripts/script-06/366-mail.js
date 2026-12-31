@@ -45,7 +45,7 @@
   }
   function mailSendHtml() {
     const hero = S.hero, d = mailDraft, others = mailOthers(), item = mailItem(), part = item ? tradePart(hero, item) : 0;
-    if (!others.length) return '<p class="mail-empty">Других героев нет</p>';
+    if (!others.length) return '<p class="mail-empty">Письма ходят между вашими героями.<br>Других героев пока нет</p>';
     const field = function (key, label, icon) { return '<label class="mail-field"><input inputmode="numeric" autocomplete="off" maxlength="7" placeholder="0" data-mail-field="' + key + '" aria-label="' + label + '" value="' + esc(d[key]) + '">' + icon + '</label>'; };
     const all = function (key, label) { return '<button type="button" class="btn" data-mail-all="' + key + '" aria-label="' + label + '">Всё</button>'; };
     const coin = function (c) { return moneyHtml(c).match(/<img[^>]*>/)[0]; };

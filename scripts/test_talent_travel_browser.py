@@ -31,7 +31,7 @@ try:
             shown(pg.locator('#bnav [data-tab="book"]'))
             got = pg.evaluate('window.__walkMul()'); assert abs(got - want) < 1e-9, (h['id'], got, want)
             if h['cls'] == 'druid': assert pg.locator('#me .me-form').count() == (want > 1), h['id']
-        pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tw-launch] [data-tree-view]').click()
+        pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click()
         shown(pg.locator('dialog.az-talents[open]')); settle(pg)
         pg.locator('[data-tw-node="impeyes"]').click(); text = pg.locator('.tw-info').inner_text()
         assert 'Питомец реже промахивается' in text and 'Недоступно' not in text, text
