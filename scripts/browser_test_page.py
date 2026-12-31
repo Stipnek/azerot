@@ -160,9 +160,17 @@ def play_for(page, js, arg=None, what='', seconds=120, step=250):
     return play_until(page, lambda: page.evaluate(js, arg), what or 'did not come: ' + js[:160], seconds, step)
 
 
+PICTURES = """async all=>{const own=all.flatMap(e=>[e,...e.querySelectorAll('img')]).filter(i=>i.tagName==='IMG'&&i.loading!=='lazy'&&i.getClientRects().length);
+  await new Promise(ok=>{const c=new MessageChannel();c.port1.onmessage=ok;c.port2.postMessage(0)});return own.every(i=>i.complete)}"""  # one turn of the page, for the load events to be heard
+
+
 def shown(locator, seconds=120):
-    """Play the game on until this is on the screen: a window at the end of a road, the results of a fight."""
+    """Play the game on until this is on the screen: a window at the end of a road, the results of a fight. Its pictures are there too:
+    until then an icon shows a stand-in («·»), which a slow machine would read as text. A picture that never comes (3 real seconds) is for the test to judge."""
     play_until(locator.page, locator.is_visible, 'not on the screen: %s' % locator, seconds)
+    end = time.monotonic() + 3
+    while time.monotonic() < end and not locator.evaluate_all(PICTURES):
+        locator.page.wait_for_timeout(20)
     return locator
 
 
