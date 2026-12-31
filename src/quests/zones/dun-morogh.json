@@ -169,6 +169,7 @@
   ["dun_rumbleshot", "dun_boars"],
   ["dun_kharanos", "dun_steelgrill", [[46.5, 51.0], [47.6, 49.9]]],
   ["dun_kharanos", "dun_ironforge", [[46.4, 50.0], [47.1, 47.0], [47.2, 43.2], [47.4, 41.8], [49.2, 41.2], [51.2, 40.2], [51.9, 38.6], [51.8, 36.2], [52.8, 36.6]]],
+  ["dun_steelgrill", "dun_ironforge", [[49.6, 46.8], [48.4, 45.4], [47.2, 45.0], [47.2, 43.2], [47.4, 41.8], [49.2, 41.2], [51.2, 40.2], [51.9, 38.6], [51.8, 36.2], [52.8, 36.6]]],
   ["dun_kharanos", "dun_grizzled", [[44.6, 51.6]]],
   ["dun_grizzled", "dun_icebeard"],
   ["dun_icebeard", "dun_tundra"],

@@ -171,36 +171,65 @@
   /* Герой стоит ровно в месте и идёт ровно по дороге (координаты карты). Чтобы не закрывать маркер места, стоящий кружок сдвинут
      на постоянные пиксели в CSS (.me), а не в процентах карты: на увеличенной карте процентный сдвиг уводил его далеко от места. */
   function spot(pl) { const p = PLACES[pl]; return { x: p.x, y: p.y }; }
-  /* Сеть дорог зоны: узлы — места и точки дорог (настоящие дороги Classic, src/quests/zones/*.json roads). Там, где дороги идут через одну точку или вплотную
-     (JOIN), с одной можно свернуть на другую: не доходя до места, где обе кончаются (владелец 2026-12-30: от башни Азоры в Красногорье шёл через Златоземье).
-     Портал Classic между местами зоны (Дарнасс и Рут'теран) — шаг без пути, точка за ним с пометкой jump. */
-  const roadNets = {}, JOIN = 4; /* в единицах pdist: 1% ширины карты */
+  /* Сеть дорог зоны строится сама из дорог зоны (настоящие дороги Classic, src/quests/zones/*.json roads), для любой новой зоны так же. Узлы — места и точки дорог.
+     Перекрёсток есть везде, где дороги пересекаются, идут через одну точку или вплотную (JOIN): с одной можно свернуть на другую, не доходя до места, где обе
+     кончаются (владелец 2026-12-30: от башни Азоры в Красногорье шёл через Златоземье). Место в стороне от дороги идущий мимо обходит (passBy).
+     Портал Classic между местами зоны (Дарнасс и Рут'теран) — шаг без пути, точка за ним с пометкой jump.
+     Из почти равных путей герой берёт тот, где меньше чужих мест: каждое по пути при выборе считается за VISIT лишнего пути, проход мимо места — за половину; тропа — дорога без точек, прямо через поле, — на FIELD длиннее дороги по карте (extra).
+     Ответ: nodes — узлы по ключу, у каждого to — соседи; steps — куски дорог между соседними узлами. */
+  const roadNets = {}, JOIN = 4, ASIDE = .6, VISIT = 10, FIELD = .2; /* JOIN и VISIT — в единицах pdist: 1% и 2,5% ширины карты */
   function roadNodes(r) { return [Object.assign({ id: r[0] }, spot(r[0]))].concat(r[2].map(function (w) { return { id: w[0] + ' ' + w[1], x: w[0], y: w[1] }; }), Object.assign({ id: r[1] }, spot(r[1]))); }
+  /* Дороги к месту в стороне сворачивают с большой дороги в двух соседних точках: идущий мимо проходит между ними прямо (владелец 2026-12-31: «заворачивает во всякие
+     места, а не по дороге»). ASIDE — насколько прямая короче захода в место; у места на самой дороге или на перекрёстке она почти не короче, его так не обойти. */
+  function passBy(nodes, lines) {
+    Object.keys(nodes).filter(function (id) { return PLACES[id]; }).forEach(function (id) {
+      const at = nodes[id], near = lines.filter(function (s) { return s.a === at || s.b === at; }).map(function (s) { return s.a === at ? s.b : s.a; }).filter(function (n) { return !PLACES[n.id]; });
+      near.forEach(function (a, i) { near.slice(i + 1).forEach(function (b) { if (pdist(a, b) <= ASIDE * (pdist(a, at) + pdist(at, b))) lines.push({ a: a, b: b, on: [], extra: VISIT / 2 / pdist(a, b) }); }); });
+    });
+  }
+  /* Точка, где пересеклись отрезки s и t; нет — null. */
+  function crossing(s, t) {
+    const ax = s.b.x - s.a.x, ay = s.b.y - s.a.y, bx = t.b.x - t.a.x, by = t.b.y - t.a.y, d = ax * by - ay * bx, x = t.a.x - s.a.x, y = t.a.y - s.a.y;
+    const k = (x * by - y * bx) / d, m = (x * ay - y * ax) / d;
+    return d && k >= 0 && k <= 1 && m >= 0 && m <= 1 ? { x: s.a.x + ax * k, y: s.a.y + ay * k } : null;
+  }
   function roadNet(z) {
     if (roadNets[z]) return roadNets[z];
-    const nodes = {}, parts = [], node = function (p) { return nodes[p.id] = nodes[p.id] || Object.assign({ to: [] }, p); };
-    const link = function (a, b, jump) { const len = jump ? 0 : pdist(a, b); a.to.push({ n: b, len: len, jump: jump }); b.to.push({ n: a, len: len, jump: jump }); };
+    const nodes = {}, lines = [], steps = [], seen = {}, node = function (p) { return nodes[p.id] = nodes[p.id] || Object.assign({ to: [] }, p); };
+    const link = function (a, b, jump, extra) { const cost = (jump ? 0 : pdist(a, b)) * (1 + (extra || 0)); a.to.push({ n: b, cost: cost, jump: jump }); b.to.push({ n: a, cost: cost, jump: jump }); if (!jump) steps.push([a, b]); };
+    /* узел в точке p отрезка s: его конец или новый */
+    const mark = function (s, p) { const n = [s.a, s.b].concat(s.on).find(function (e) { return pdist(e, p) < .01; }) || p.to && p || node({ id: p.x.toFixed(3) + ' ' + p.y.toFixed(3), x: p.x, y: p.y }); if (n !== s.a && n !== s.b && s.on.indexOf(n) < 0) s.on.push(n); return n; };
     ROADS.forEach(function (r) {
       const a = PLACES[r[0]], b = PLACES[r[1]]; if (!a || !b || a.z !== z || b.z !== z) return;
       const line = roadNodes(r).map(node);
-      for (let i = 1; i < line.length; i++) { link(line[i - 1], line[i], !!r[3]); if (!r[3]) parts.push([line[i - 1], line[i]]); }
+      for (let i = 1; i < line.length; i++) {
+        const key = [line[i - 1].id, line[i].id].sort().join('|'); if (seen[key]) continue; seen[key] = 1; /* кусок, общий у нескольких дорог */
+        if (r[3]) link(line[i - 1], line[i], true); else lines.push({ a: line[i - 1], b: line[i], on: [], extra: r[2].length ? 0 : FIELD });
+      }
     });
-    Object.keys(nodes).forEach(function (id) {
-      const n = nodes[id];
-      parts.forEach(function (s) { if (s[0] !== n && s[1] !== n && pdist(B.spirit.nearest(s, n), n) <= JOIN) { link(n, s[0]); link(n, s[1]); } });
-    });
-    return roadNets[z] = nodes;
+    passBy(nodes, lines);
+    const own = Object.keys(nodes).map(function (id) { return nodes[id]; });
+    lines.forEach(function (s, i) { lines.slice(i + 1).forEach(function (t) {
+      if (s.a === t.a || s.a === t.b || s.b === t.a || s.b === t.b) return;
+      const p = crossing(s, t); if (p) mark(t, mark(s, p));
+    }); });
+    own.forEach(function (n) { lines.forEach(function (s) {
+      if (s.a === n || s.b === n || s.on.indexOf(n) >= 0) return;
+      const p = B.spirit.nearest([s.a, s.b], n); if (pdist(p, n) <= JOIN) { const m = mark(s, p); if (m !== n) link(n, m); }
+    }); });
+    lines.forEach(function (s) { [s.a].concat(s.on.sort(function (p, q) { return pdist(s.a, p) - pdist(s.a, q); }), s.b).forEach(function (n, i, all) { if (i) link(all[i - 1], n, false, s.extra); }); });
+    return roadNets[z] = { nodes: nodes, steps: steps };
   }
   function stepLen(a, b) { return b.jump ? 0 : pdist(a, b); }
-  /* Самый короткий путь по дорогам от места или узла a до места b: узлы сети; дороги нет — напрямик. */
-  function roadPath(a, b) {
-    const net = roadNet(PLACES[b].z), from = net[a], goal = net[b], straight = [from || PLACES[a], PLACES[b]].map(function (p) { return { n: p }; });
+  /* Самый короткий путь по дорогам от места или узла a до места b (или узла b зоны z): узлы сети; дороги нет — напрямик. */
+  function roadPath(a, b, z) {
+    const net = roadNet(z || PLACES[b].z).nodes, from = net[a], goal = net[b], straight = [from || PLACES[a], goal || PLACES[b]].map(function (p) { return { n: p }; });
     if (a === b) return straight.slice(0, 1); if (!from || !goal) return straight;
-    const best = new Map([[from, { n: from, len: 0 }]]), todo = new Set([from]);
+    const best = new Map([[from, { n: from, cost: 0 }]]), todo = new Set([from]);
     while (todo.size) {
-      let u = null; todo.forEach(function (n) { if (!u || best.get(n).len < best.get(u).len) u = n; });
+      let u = null; todo.forEach(function (n) { if (!u || best.get(n).cost < best.get(u).cost) u = n; });
       if (u === goal) break; todo.delete(u);
-      u.to.forEach(function (e) { const len = best.get(u).len + e.len, was = best.get(e.n); if (!was || len < was.len) { best.set(e.n, { n: e.n, len: len, prev: u, jump: e.jump }); todo.add(e.n); } });
+      u.to.forEach(function (e) { const cost = best.get(u).cost + e.cost + (PLACES[e.n.id] && e.n !== goal ? VISIT : 0), was = best.get(e.n); if (!was || cost < was.cost) { best.set(e.n, { n: e.n, cost: cost, prev: u, jump: e.jump }); todo.add(e.n); } });
     }
     if (!best.has(goal)) return straight;
     const out = []; for (let s = best.get(goal); s; s = s.prev && best.get(s.prev)) out.unshift(s);
@@ -240,21 +269,37 @@
     ROADS.forEach(function (r) {
       if (r[3] || PLACES[r[0]].z !== z || PLACES[r[1]].z !== z) return;
       const line = roadNodes(r), foot = B.spirit.nearest(line, p), d = pdist(foot, p);
-      if (d < bd) { bd = d; best = { a: r[0], b: r[1], line: line, ends: [line[foot.seg].id, line[foot.seg + 1].id], foot: foot }; }
+      if (d < bd) { bd = d; best = { a: r[0], b: r[1], line: line, foot: foot }; }
     });
+    return best;
+  }
+  /* Ближайший к точке p кусок сети дорог зоны z, вместе с проходами мимо мест: { ends — узлы на его концах, foot — где к нему выйти }; дорог нет — null. */
+  function nearStep(z, p) {
+    let best = null, bd = Infinity;
+    roadNet(z).steps.forEach(function (s) { const foot = B.spirit.nearest(s, p), d = pdist(foot, p); if (d < bd) { bd = d; best = { ends: [s[0].id, s[1].id], foot: foot }; } });
     return best;
   }
   /* Герой стоит не у места (у редкого врага, 307, или где его остановила засада): до ближайшей дороги и дальше по ней (владелец 2026-12-27). Напрямик —
      только если место ближе дороги или дороги к нему нет. */
   function offRoadLine(from, pl) {
-    const to = spot(pl), straight = [{ x: from.x, y: from.y }, to], r = nearRoad(PLACES[pl].z, from);
+    const to = spot(pl), straight = [{ x: from.x, y: from.y }, to], r = nearStep(PLACES[pl].z, from);
     if (!r || pdist(from, to) <= pdist(from, r.foot) || !ROADS.some(function (x) { return x[0] === pl || x[1] === pl; })) return straight;
     return r.ends.map(function (id) { return [{ x: from.x, y: from.y }, { x: r.foot.x, y: r.foot.y }].concat(roadLine(id, pl)).filter(function (p, i, all) { return !i || p.jump || pdist(p, all[i - 1]) > 1e-6; }); }) /* с середины дороги — в обе стороны, развилки на ней учтены */
       .sort(function (a, b) { return lineLen(a) - lineLen(b); })[0];
   }
+  /* Путь героя к точке p своей зоны (редкий враг, 307): по дорогам до ближайшего к ней куска дороги, оттуда напрямик; кто уже ближе дороги — сразу напрямик. */
+  function pointLine(p) {
+    const z = heroZone(), from = mePos(), me = { x: from.x, y: from.y }, end = { x: p.x, y: p.y }, to = nearStep(z, p);
+    if (!to || pdist(me, end) <= pdist(to.foot, end)) return [me, end];
+    const at = roadNet(z).nodes[S.hero.at] ? S.hero.at : null, out = at ? { ends: [at] } : nearStep(z, me), foot = function (s) { return s.foot ? [{ x: s.foot.x, y: s.foot.y }] : []; };
+    const ways = !at && out.ends.join() === to.ends.join() ? [[]] : []; /* уже на том же куске дороги */
+    out.ends.forEach(function (a) { to.ends.forEach(function (b) { ways.push(roadLine(a, b, z)); }); });
+    return ways.map(function (line) { return [me].concat(foot(out), line, foot(to), end).filter(function (q, i, all) { return !i || q.jump || pdist(q, all[i - 1]) > 1e-6; }); })
+      .sort(function (a, b) { return lineLen(a) - lineLen(b); })[0];
+  }
   /* Дорога от места a до места b точками, вместе с самими местами. */
-  function roadLine(a, b) {
-    return roadPath(a, b).map(function (s) { return Object.assign({ x: s.n.x, y: s.n.y }, s.jump ? { jump: 1 } : {}); });
+  function roadLine(a, b, z) {
+    return roadPath(a, b, z).map(function (s) { return Object.assign({ x: s.n.x, y: s.n.y }, s.jump ? { jump: 1 } : {}); });
   }
   function routeLen(pl) { return lineLen(routeTo(pl)); }
   /* Открытие места, как в Classic: опыт один раз на героя, когда он дошёл до места (B.exploreXp, область Classic — поле area места в файле зоны). */
@@ -384,11 +429,13 @@
   function travel(pl, done, goal) { autoTravel(); mapOnly(); S.trip = { goal: goal || (PLACES[pl].z === heroZone() ? '' : ZONES[PLACES[pl].z].name) };
     const by = wayText(bestWay(pl)); if (by) tvToast('Путь — ' + by, 4000);
     tripStep(pl, function () { S.trip = null; done(); }); }
+  /* Засада на дороге: на какой доле пути она ждёт; 0 — не в этот раз. */
+  function roadAmbush() { return S.ambTest || RANDOM_AMBUSH && Math.random() < AMBUSH_P ? 0.35 + Math.random() * 0.3 : 0; }
   function tripStep(pl, done) {
     const way = bestWay(pl), leg = way && way.legs[0], stop = leg ? leg.from : pl;
     S.view = heroZone();
     if (!way) { S.trip = null; renderMap(); tvToast('Дороги туда нет'); return; }
-    const amb = stop && routeLen(stop) >= 1 && (S.ambTest || (RANDOM_AMBUSH && Math.random() < AMBUSH_P));
+    const amb = stop && routeLen(stop) >= 1 ? roadAmbush() : 0;
     const arrive = function () {
       if (!leg) { done(); return; }
       const cross = function () { crossZone(leg.to, function () { tripStep(pl, done); }); };
@@ -400,7 +447,7 @@
     walkTo(stop, function (stopped) {
       if (stopped) { const trip = S.trip; S.trip = null; (sneakOn() ? sneakMeet : ambush)(function () { S.trip = trip; walkTo(stop, arrive, 0); }); return; }
       arrive();
-    }, amb ? 0.35 + Math.random() * 0.3 : 0);
+    }, amb);
   }
   /* Отправиться в зону с карты мира или кнопкой «Отправиться»: самым быстрым путём до её главного места. */
   function travelZone(z) { travel(ZONES[z].entry, function () { renderMap(); zoneIntro(z); }); }

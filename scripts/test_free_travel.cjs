@@ -56,13 +56,13 @@ assert.deepEqual(zonesOf('elwynn','alterac'),['dunmorogh','lochmodan','wetlands_
 {const path=w.roadPath,seen={};w.roadPath=(a,b)=>seen[a+' '+b]=seen[a+' '+b]||path(a,b);}
 const rares=JSON.parse(fs.readFileSync('src/generated/rare-enemies.json','utf8')).rares;let offRoad=0,direct=0;
 const far=(a,b)=>w.pdist(a,b);
-for(const key of Object.keys(rares)){const r=rares[key];hero.zone=r.zone;hero.at=null;for(const s of r.spots){hero.pos={x:s[0],y:s[1]};const road=w.nearRoad(r.zone,hero.pos);
+for(const key of Object.keys(rares)){const r=rares[key];hero.zone=r.zone;hero.at=null;for(const s of r.spots){hero.pos={x:s[0],y:s[1]};const road=w.nearStep(r.zone,hero.pos);
  for(const goal of Object.keys(data.places).filter(k=>data.places[k].z===r.zone)){w.goal=goal;const line=Array.from(vm.runInContext('routeTo(goal)',w)),end=w.spot(goal),name=key+' - '+goal;
   assert.ok(line.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)),name);assert.ok(far(line[0],hero.pos)<.01&&far(line[line.length-1],end)<.01,name);
   if(line.length===2&&far(line[1],end)<.01&&far(hero.pos,end)<=far(hero.pos,road?road.foot:end)+.01){direct++;continue;}
   if(!data.roads.some(x=>x[0]===goal||x[1]===goal)){assert.equal(line.length,2);direct++;continue;}
   assert.ok(far(line[1],road.foot)<.01,name+': off to the nearest point of a road');offRoad++;
-  for(let i=1;i<line.length-1;i++){if(line[i+1].jump)continue;const m={x:(line[i].x+line[i+1].x)/2,y:(line[i].y+line[i+1].y)/2};assert.ok(far(w.nearRoad(r.zone,m).foot,m)<2.01,name+': along the road, part '+i);}
+  for(let i=1;i<line.length-1;i++){if(line[i+1].jump)continue;const m={x:(line[i].x+line[i+1].x)/2,y:(line[i].y+line[i+1].y)/2};assert.ok(far(w.nearStep(r.zone,m).foot,m)<2.01,name+': along the road, part '+i);}
  }}}
 assert.ok(offRoad>direct*5,offRoad+' by road, '+direct+' straight');
 console.log('Free travel tests passed: actual world-map renderer, all four implemented-zone buttons for a level-one hero with no available quests, unavailable-entry guard, actual crossZone transitions, preserved quest/XP state, no automatic map redirection; '+pairs+' zone pairs joined by road crossings.');

@@ -73,20 +73,23 @@
     $('jmsg').textContent = ''; $('jmsg').classList.remove('ok'); $('runopts').hidden = true;
     fitQuestTitle();
   }
-  /* Дорогой до ближайшей к врагу точки дороги, оттуда напрямик (владелец 2026-12-27); кто уже ближе — сразу напрямик. */
+  /* По дорогам до ближайшей к врагу точки дороги, оттуда напрямик (владелец 2026-12-27), не заходя в место на конце этой дороги (2026-12-31); кто уже ближе — сразу напрямик. */
   function rareGo() {
     const r = S.rare; if (!r || !elwynnGatherFree() || S.trip) return;
     if (!battleParty().length) { pickParty(); return; }
     if (rareSpot(r.key) !== r.n) { S.qopen = false; renderMap(); tvToast(esc(B.ENEMIES[r.key].name) + ': уже ушёл.'); return; }
-    const p = rarePoint(r.key, r.n), here = heroZone() === p.z, road = nearRoad(p.z, p);
-    const fight = function (way) { walkTo(Object.assign({ way: way }, p), function () { S.enc = r.key; startBattle(); }); };
-    const byRoad = function () { fight(B.spirit.way(road.line, mePos(), p)); };
-    if (!road) { if (here) fight(); else travel(ZONES[p.z].entry, function () { fight(); }, p.name); return; }
-    if (here && pdist(mePos(), p) <= pdist(road.foot, p)) { fight(); return; }
-    const mine = here && !S.hero.at && nearRoad(p.z, mePos());
-    if (mine && mine.a === road.a && mine.b === road.b) { byRoad(); return; }
-    const len = function (k) { const w = worldWay(k); return w ? w.len : Infinity; };
-    travel(len(road.a) <= len(road.b) ? road.a : road.b, byRoad, p.name); /* конец этой дороги, который по пути раньше: назад не возвращаемся */
+    const p = rarePoint(r.key, r.n), road = nearRoad(p.z, p);
+    const go = function (calm) {
+      const way = pointLine(p);
+      walkTo(Object.assign({ way: way }, p), function (stopped) {
+        if (stopped) { (sneakOn() ? sneakMeet : ambush)(function () { go(true); }); return; }
+        S.enc = r.key; startBattle();
+      }, calm || way.length < 3 ? 0 : roadAmbush());
+    };
+    if (heroZone() === p.z && (!road || pointLine(p).length < 3)) { go(); return; }
+    /* другая зона, полёт или камень: до места, где герой окажется в зоне врага */
+    const len = function (k) { const w = worldWay(k); return w ? w.len : Infinity; }, near = !road ? ZONES[p.z].entry : len(road.a) <= len(road.b) ? road.a : road.b, trip = bestWay(near), leg = trip && trip.legs[trip.legs.length - 1];
+    if (trip && !leg) { autoTravel(); go(); } else travel(leg ? leg.to : near, function () { go(); }, p.name);
   }
   /* Победа над редким врагом: опыт за убийство, как за врага задания, и время возрождения. */
   function rareWon(state) {
