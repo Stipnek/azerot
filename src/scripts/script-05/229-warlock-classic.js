@@ -16,7 +16,7 @@
      — Связка души — с начала боя без маны и хода, как Шкура демона (перебаф «а»); после призыва — заново, по цене Classic;
      — Демоническое жертвоприношение — когда демон почти погиб (меньше 20% здоровья): бафф на 30 мин — до конца боя (таймер «в»). */
   const WARLOCK_CLASSIC = {
-    tapMana: 0.35, tapHp: 0.5, drainHp: 0.5, drainTalent: 3, drainFull: 0.9, funnelPet: 0.4, funnelHp: 0.5, coilHp: 0.6, hellfireHp: 0.7, aoe: 3, alsoCurseHp: 0.4, curseHits: 4,
+    tapMana: 0.35, tapHp: 0.5, drainHp: 0.5, drainTalent: 3, drainFull: 0.9, funnelPet: 0.4, funnelHp: 0.5, coilHp: 0.6, hellfireHp: 0.7, aoe: 3, alsoCurseHp: 0.4, curseHits: 4, amplSlow: 20, /* 18288, второй эффект */
     /* Ветки школ Classic: таланты «Колдовства» и «Разрушения» действуют на заклинания своей ветки. */
     affliction: ['corruption', 'agony', 'weakness', 'elements', 'cshadow', 'doom', 'drainlife', 'drainsoul', 'siphon', 'deathcoil', 'fear', 'howl', 'lifetap', 'darkpact', 'amplify'],
     destruction: ['shadowbolt', 'immolate', 'searing', 'rainfire', 'hellfire', 'soulfire', 'shadowburn', 'conflag'],
@@ -438,7 +438,7 @@
     }
     if (!t) return;
     /* По площади: Огненный ливень (три и больше врага), Адское пламя (трое вплотную, здоровья много: жжёт и чернокнижника). */
-    const pyro = function (x) { if (T.pyroclasm && x.hp > 0 && !x.boss && st.rnd() < 0.13 * T.pyroclasm) addEffect(x, { kind: 'stun', sec: stunSecs(x, 3, 'trigger'), src: h.id, name: 'Огнесдвиг', icon: SKILLS.rainfire.icon }); };
+    const pyro = function (x) { if (T.pyroclasm && x.hp > 0 && !stunImmune(x) && st.rnd() < 0.13 * T.pyroclasm) addEffect(x, { kind: 'stun', sec: stunSecs(x, 3, 'trigger'), src: h.id, name: 'Огнесдвиг', icon: SKILLS.rainfire.icon }); };
     if (foes.length >= WARLOCK_CLASSIC.aoe && !shackleUp(st) && sk('hellfire') && close.length >= WARLOCK_CLASSIC.aoe && pct(h) > WARLOCK_CLASSIC.hellfireHp && !h.chan) {
       const r = R('hellfire'); go('hellfire');
       channel(st, h, 'hellfire', function (f) { if (h.hp <= 0) return false; alive(st.enemies).forEach(function (e) { hit('hellfire', e, P.hellfire.d * f, { noCrit: true }); pyro(e); }); damage(st, h, h, 1, { type: 'magic', school: 'fire', dot: true, flat: warlockNum(h, r.self) * f * r.over.ticks, fx: SKILLS.hellfire.name }); });
@@ -467,7 +467,7 @@
     const slowMe = sk('exhaustion') ? foes.find(function (e) { return approachComing(st, e, h) && !myCurse(e) && !heldOff(e) && !heldByHeroes(e); }) : null;
     if (slowMe) {
       /* Замедляет только бег (amt 0, move — как Подрезать крылья охотника, 228): скорость действий врага не меняется. */
-      const r = R('exhaustion'), pc = r.slow + 5 * (T.impexhaustion || 0); go('exhaustion'); if (!landed('exhaustion', slowMe)) return;
+      const r = R('exhaustion'), pc = r.slow + 5 * (T.impexhaustion || 0) + (h.amplNow ? WARLOCK_CLASSIC.amplSlow : 0); h.amplNow = false; go('exhaustion'); if (!landed('exhaustion', slowMe)) return;
       addEffect(slowMe, { kind: 'slow', amt: 0, move: true, slowPct: pc, curse: true, sec: r.secs, src: h.id, name: SKILLS.exhaustion.name, icon: SKILLS.exhaustion.icon, desc: 'Бег медленнее на ' + pc + '%' }); emit(st, { t: 'debuff', tgt: slowMe.id }); return;
     }
     /* Без отряда — Агония на каждого (в отряде она уводит врагов у танка): на главной цели проклятие уже есть — следующему врагу, который проживёт ещё долго и не выключен контролем. */

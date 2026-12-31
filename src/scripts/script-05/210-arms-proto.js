@@ -13,7 +13,7 @@
     tacticalRage: 5, angerRage: 2,
     ihs: Object.freeze([1, 2, 3]), impThunder: Object.freeze([1, 2, 4]), impRend: Object.freeze([0.15, 0.25, 0.35]),
     deflectionPerRank: 0.01, impalePerRank: 0.10,
-    deepWounds: Object.freeze({ totalOfAtk: Object.freeze([0.20, 0.40, 0.60]), secs: 12 }), // Classic 12721: 12 с
+    deepWounds: Object.freeze({ ofHit: Object.freeze([0.20, 0.40, 0.60]), secs: 12, tick: 3 }), // Classic 12721: доля среднего удара оружием (12162, 12850, 12868) за 12 с
     twoHandPerRank: 0.01, // предложение: автоатака и удары оружием
     sweeping: Object.freeze({ rage: 30, cd: 5, charges: 5, secs: 20, consumeWithoutSecondTarget: false }), // Classic 12292 (Э4б): 30 ярости, перезарядка 30 с = 5 кругов по 6 с, 5 атак, 20 с (SpellDuration клиента); промах до хука не доходит и заряд не тратит
     saveKey: 'azerot.proto.arms.v1'
@@ -105,13 +105,15 @@
   /* Двуручное ли оружие в правой руке (12163…, 16538…): специализации действуют только со своим. */
   function holdsTwoHand(h) { const w = h.classic && h.classic.main; return !!w && w.type === 'twoHand'; }
   function protoWeaponMul(src, opt) { return src.proto && (opt.auto || opt.weapon) && !opt.dot && holdsTwoHand(src) ? 1 + ARMS_PROTO.twoHandPerRank * protoRank(src, 'twohand') : 1; }
+  /* Средний удар основной рукой с силой атаки (VMaNGOS SpellEffects.cpp, 12162: середина UNIT_FIELD_MINDAMAGE и MAXDAMAGE). */
+  function weaponMean(h) { const x = CLASSIC.weaponHit(h.classic.main, meleeAP(h), false); return (x.min + x.max) / 2 * protoWeaponMul(h, { weapon: true }); }
   function protoAfterHit(st, src, tgt, mult, opt, crit, dealt) {
     if (opt.dot || opt.refl || opt.sweep || opt.noProc || !(opt.auto || opt.weapon)) return;
     if (dealt > 0) weaponSpecAfterHit(st, src, tgt, opt);
     const dw = protoRank(src, 'deepwounds');
-    const dwTotal = src.integratedArms ? api.armsIntegrated.bleed(src.level, src.tal).totalOfAtk : (dw ? ARMS_PROTO.deepWounds.totalOfAtk[dw - 1] : 0);
+    const dwTotal = src.integratedArms ? api.armsIntegrated.bleed(src.level, src.tal).ofHit : (dw ? ARMS_PROTO.deepWounds.ofHit[dw - 1] : 0);
     if (crit && dwTotal > 0 && tgt.hp > 0) {
-      addEffect(tgt, { kind: 'dot', bleed: true, mult: dwTotal, sec: ARMS_PROTO.deepWounds.secs, dur: ARMS_PROTO.deepWounds.secs, src: src.id, name: 'Глубокие раны', icon: '🩸' });
+      addEffect(tgt, { kind: 'dot', bleed: true, mult: dwTotal, flat: weaponMean(src), sec: ARMS_PROTO.deepWounds.secs, dur: ARMS_PROTO.deepWounds.secs, every: ARMS_PROTO.deepWounds.tick, src: src.id, name: 'Глубокие раны', icon: '🩸' });
       emit(st, { t: 'proc', src: src.id, tgt: tgt.id, proc: 'deepwounds', via: opt.auto ? 'auto' : (opt.skill || 'weapon') });
     }
     if (src.sweepCharges > 0 && dealt > 0) {
@@ -123,7 +125,7 @@
     }
   }
   /* Специализации на оружии (Classic 1.12, владелец 2026-12-04): действуют только с оружием своего типа (h.weapon).
-     Меч: 1% за ранг на лишний удар после попадания оружием (лишний удар сам лишних не даёт). Дробящее: 1/2/3/4/6% оглушить не-босса
+     Меч: 1% за ранг на лишний удар после попадания оружием (лишний удар сам лишних не даёт). Дробящее: 1/2/3/4/6% оглушить
      на ход (Classic: 3 с). Топор и древковое: +1% крита за ранг (protoSetup). */
   const WEAPON_SPEC = Object.freeze({ critPerRank: 0.01, swordPerRank: 0.01, maceStun: Object.freeze([0.01, 0.02, 0.03, 0.04, 0.06]) });
   function weaponSpecAfterHit(st, src, tgt, opt) {
@@ -133,7 +135,7 @@
     if (src.weapon === 'sword' && st.rnd() < WEAPON_SPEC.swordPerRank * r) {
       emit(st, { t: 'proc', src: src.id, tgt: tgt.id, proc: 'swordspec' });
       damage(st, src, tgt, AUTO_MULT * (src.autoMul || 1), { type: 'phys', auto: true, extraSwing: true });
-    } else if (src.weapon === 'mace' && !tgt.boss && st.rnd() < WEAPON_SPEC.maceStun[r - 1]) {
+    } else if (src.weapon === 'mace' && !stunImmune(tgt) && st.rnd() < WEAPON_SPEC.maceStun[r - 1]) {
       addEffect(tgt, { kind: 'stun', sec: stunSecs(tgt, 3, 'trigger'), src: src.id, name: 'Специализация на дробящем оружии', icon: '🔨' });
       emit(st, { t: 'proc', src: src.id, tgt: tgt.id, proc: 'macespec' });
     }

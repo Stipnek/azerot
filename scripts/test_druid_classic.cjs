@@ -210,11 +210,11 @@ ok('bear tank: Growl on the enemy that hits another, Challenging Roar on three; 
   const d = mk(1); melee(d.st, d.h); d.h.rage = 100; d.h.cd = { demoroar: 9, feralfire: 9 }; assert.ok(used(turn(d.st, d.h), d.h).includes('maul'));
 });
 
-ok('bear in need: Bash on the attacker (4 s at rank 3, not a boss), Frenzied Regeneration turns rage into health', () => {
+ok('bear in need: Bash on the attacker (4 s at rank 3, a boss too), Frenzied Regeneration turns rage into health', () => {
   const st = battle([druid(60, 'bear', { talents: {} })]); tank(st); always(st); const h = st.heroes[0], e = st.enemies[0]; melee(st, h); e.atk = 0.01; h.cd = { regen: 99 }; h.rage = 100; h.hp = h.maxHp * 0.55;
   assert.ok(used(turn(st, h), h).includes('bash')); assert.equal(eff(e, 'stun').sec <= 4, true); assert.equal(rank('bash', 60).stun, 4);
   e.effects = []; h.cd = { bash: 99 }; h.rage = 100; h.hp = Math.round(h.maxHp * 0.45); const r0 = h.hp, ev = turn(st, h); assert.ok(used(ev, h).includes('regen')); assert.ok(h.hp > r0 + 100, 'health from rage'); assert.ok(h.rage < 100 && eff(h, 'furyregen'));
-  const b = battle([druid(60, 'bear', { talents: {} })]); tank(b); b.enemies[0].boss = true; melee(b, b.heroes[0]); b.heroes[0].cd = { regen: 99 }; b.heroes[0].rage = 100; b.heroes[0].hp = b.heroes[0].maxHp * 0.55; assert.ok(!used(turn(b, b.heroes[0]), b.heroes[0]).includes('bash'), 'a boss is not stunned');
+  const b = battle([druid(60, 'bear', { talents: {} })]); tank(b); b.enemies[0].boss = true; melee(b, b.heroes[0]); b.heroes[0].cd = { regen: 99 }; b.heroes[0].rage = 100; b.heroes[0].hp = b.heroes[0].maxHp * 0.55; assert.ok(used(turn(b, b.heroes[0]), b.heroes[0]).includes('bash'), 'a boss is stunned as well');
 });
 
 ok('Feral Charge interrupts an enemy caster for 4 s', () => {

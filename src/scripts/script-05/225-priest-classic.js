@@ -126,7 +126,7 @@
   function priestShadowHit(st, h, t) {
     const T = h.wt || {};
     if (!t || t.hp <= 0) return;
-    if (T.blackout && !t.boss && st.rnd() < 0.02 * T.blackout) { addEffect(t, { kind: 'stun', sec: stunSecs(t, PRIEST_SECS.blackout, 'trigger'), src: h.id, name: 'Затмение', icon: '🌑' }); emit(st, { t: 'debuff', tgt: t.id }); }
+    if (T.blackout && !stunImmune(t) && st.rnd() < 0.02 * T.blackout) { addEffect(t, { kind: 'stun', sec: stunSecs(t, PRIEST_SECS.blackout, 'trigger'), src: h.id, name: 'Затмение', icon: '🌑' }); emit(st, { t: 'debuff', tgt: t.id }); }
     if (T.shadowweaving && st.rnd() < 0.2 * T.shadowweaving) {
       const w = t.effects.find(function (f) { return f.kind === 'shweave'; });
       if (w) { w.stacks = Math.min(5, w.stacks + 1); w.sec = PRIEST_SECS.shadowWeaving; } else addEffect(t, { kind: 'shweave', amt: 0.03, stacks: 1, sec: PRIEST_SECS.shadowWeaving, src: h.id, name: 'Плетение теней', icon: '🕸️' });

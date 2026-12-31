@@ -18,6 +18,10 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 1.02,
+   "mechanicImmune": [
+    "fear",
+    "horror"
+   ],
    "levels": {
     "24": {
      "health": 664,
@@ -64,6 +68,15 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 1.02,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "sleep",
+    "bleed",
+    "polymorph",
+    "banish",
+    "horror"
+   ],
    "levels": {
     "21": {
      "health": 531,
@@ -102,6 +115,15 @@
    "unitClass": 8,
    "attackTime": 3000,
    "healthMultiplier": 1.02,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "sleep",
+    "bleed",
+    "polymorph",
+    "banish",
+    "horror"
+   ],
    "levels": {
     "22": {
      "health": 472,
@@ -209,6 +231,10 @@
    "unitClass": 8,
    "attackTime": 2000,
    "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "fear",
+    "horror"
+   ],
    "levels": {
     "31": {
      "health": 2310,
@@ -224,6 +250,10 @@
    "unitClass": 1,
    "attackTime": 1500,
    "healthMultiplier": 1.5,
+   "mechanicImmune": [
+    "fear",
+    "horror"
+   ],
    "levels": {
     "32": {
      "health": 1586,
@@ -420,6 +450,10 @@
    "unitClass": 1,
    "attackTime": 1700,
    "healthMultiplier": 1.05,
+   "mechanicImmune": [
+    "fear",
+    "horror"
+   ],
    "levels": {
     "26": {
      "health": 788,
@@ -473,6 +507,11 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "fear",
+    "bleed",
+    "horror"
+   ],
    "levels": {
     "35": {
      "health": 3660,
@@ -488,6 +527,15 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 1.02,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "sleep",
+    "bleed",
+    "polymorph",
+    "banish",
+    "horror"
+   ],
    "levels": {
     "24": {
      "health": 664,
@@ -603,6 +651,10 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 1.05,
+   "mechanicImmune": [
+    "fear",
+    "horror"
+   ],
    "levels": {
     "27": {
      "health": 840,
@@ -626,6 +678,15 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "sleep",
+    "bleed",
+    "polymorph",
+    "banish",
+    "horror"
+   ],
    "levels": {
     "17": {
      "health": 1158,
@@ -649,6 +710,10 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "fear",
+    "horror"
+   ],
    "levels": {
     "17": {
      "health": 1158,
@@ -672,6 +737,10 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "fear",
+    "horror"
+   ],
    "levels": {
     "17": {
      "health": 1158,
@@ -695,6 +764,10 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "fear",
+    "horror"
+   ],
    "levels": {
     "20": {
      "health": 1452,
@@ -756,6 +829,16 @@
    "unitClass": 1,
    "attackTime": 1500,
    "healthMultiplier": 8.0,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "root",
+    "sleep",
+    "snare",
+    "knockout",
+    "polymorph",
+    "banish"
+   ],
    "levels": {
     "21": {
      "health": 4168,
@@ -794,6 +877,17 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 8.0,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "root",
+    "sleep",
+    "snare",
+    "knockout",
+    "bleed",
+    "polymorph",
+    "banish"
+   ],
    "levels": {
     "20": {
      "health": 3872,
@@ -809,6 +903,16 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 5.0,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "root",
+    "sleep",
+    "snare",
+    "knockout",
+    "polymorph",
+    "banish"
+   ],
    "levels": {
     "20": {
      "health": 2420,
@@ -824,6 +928,16 @@
    "unitClass": 1,
    "attackTime": 3500,
    "healthMultiplier": 10.0,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "root",
+    "sleep",
+    "snare",
+    "knockout",
+    "polymorph",
+    "banish"
+   ],
    "levels": {
     "19": {
      "health": 4490,
@@ -839,6 +953,16 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 6.0,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "root",
+    "sleep",
+    "snare",
+    "knockout",
+    "polymorph",
+    "banish"
+   ],
    "levels": {
     "20": {
      "health": 2904,
@@ -854,6 +978,16 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 8.0,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "root",
+    "sleep",
+    "snare",
+    "knockout",
+    "polymorph",
+    "banish"
+   ],
    "levels": {
     "20": {
      "health": 3872,
@@ -869,6 +1003,16 @@
    "unitClass": 1,
    "attackTime": 2500,
    "healthMultiplier": 6.0,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "root",
+    "sleep",
+    "snare",
+    "knockout",
+    "polymorph",
+    "banish"
+   ],
    "levels": {
     "20": {
      "health": 2904,
@@ -1028,6 +1172,15 @@
    "unitClass": 2,
    "attackTime": 2000,
    "healthMultiplier": 1.05,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "sleep",
+    "bleed",
+    "polymorph",
+    "banish",
+    "horror"
+   ],
    "levels": {
     "28": {
      "health": 769,
@@ -1051,6 +1204,15 @@
    "unitClass": 2,
    "attackTime": 2000,
    "healthMultiplier": 1.05,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "sleep",
+    "bleed",
+    "polymorph",
+    "banish",
+    "horror"
+   ],
    "levels": {
     "26": {
      "health": 684,
@@ -1349,6 +1511,15 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 1.05,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "sleep",
+    "bleed",
+    "polymorph",
+    "banish",
+    "horror"
+   ],
    "levels": {
     "27": {
      "health": 840,
@@ -1509,6 +1680,10 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 1.05,
+   "mechanicImmune": [
+    "fear",
+    "horror"
+   ],
    "levels": {
     "29": {
      "health": 950,
@@ -1615,6 +1790,10 @@
    "unitClass": 1,
    "attackTime": 2400,
    "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "fear",
+    "horror"
+   ],
    "levels": {
     "26": {
      "health": 2250,
@@ -1630,6 +1809,10 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "fear",
+    "horror"
+   ],
    "levels": {
     "27": {
      "health": 2400,
@@ -1645,6 +1828,10 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "fear",
+    "horror"
+   ],
    "levels": {
     "24": {
      "health": 1953,
@@ -1775,6 +1962,10 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "fear",
+    "horror"
+   ],
    "levels": {
     "29": {
      "health": 2715,
@@ -1790,6 +1981,10 @@
    "unitClass": 2,
    "attackTime": 2000,
    "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "fear",
+    "horror"
+   ],
    "levels": {
     "28": {
      "health": 2196,
@@ -1805,6 +2000,10 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "fear",
+    "horror"
+   ],
    "levels": {
     "26": {
      "health": 2250,
@@ -1912,6 +2111,16 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 6.0,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "root",
+    "sleep",
+    "snare",
+    "knockout",
+    "polymorph",
+    "banish"
+   ],
    "levels": {
     "20": {
      "health": 2904,
@@ -1927,6 +2136,15 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 1.05,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "sleep",
+    "bleed",
+    "polymorph",
+    "banish",
+    "horror"
+   ],
    "levels": {
     "28": {
      "health": 896,
@@ -1965,6 +2183,9 @@
    "unitClass": 1,
    "attackTime": 2700,
    "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "bleed"
+   ],
    "levels": {
     "9": {
      "health": 528,
@@ -2041,6 +2262,10 @@
    "unitClass": 1,
    "attackTime": 4000,
    "healthMultiplier": 1.5,
+   "mechanicImmune": [
+    "fear",
+    "horror"
+   ],
    "levels": {
     "30": {
      "health": 1433,
@@ -2316,6 +2541,12 @@
    "unitClass": 2,
    "attackTime": 2000,
    "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "disarm",
+    "sleep",
+    "knockout",
+    "bleed"
+   ],
    "levels": {
     "42": {
      "health": 3963,
@@ -2331,6 +2562,10 @@
    "unitClass": 2,
    "attackTime": 2000,
    "healthMultiplier": 8.0,
+   "mechanicImmune": [
+    "root",
+    "snare"
+   ],
    "levels": {
     "44": {
      "health": 11408,
@@ -2346,6 +2581,9 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 5.0,
+   "mechanicImmune": [
+    "stun"
+   ],
    "levels": {
     "50": {
      "health": 11075,
@@ -2361,6 +2599,11 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 6.0,
+   "mechanicImmune": [
+    "fear",
+    "stun",
+    "knockout"
+   ],
    "levels": {
     "50": {
      "health": 13290,
@@ -2421,6 +2664,9 @@
    "unitClass": 2,
    "attackTime": 2000,
    "healthMultiplier": 1.2,
+   "mechanicImmune": [
+    "bleed"
+   ],
    "levels": {
     "42": {
      "health": 1585,
@@ -2482,6 +2728,9 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 1.0,
+   "mechanicImmune": [
+    "bleed"
+   ],
    "levels": {
     "13": {
      "health": 273,
@@ -2497,6 +2746,16 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "charm",
+    "fear",
+    "root",
+    "sleep",
+    "snare",
+    "knockout",
+    "polymorph",
+    "banish"
+   ],
    "levels": {
     "19": {
      "health": 1347,
@@ -2719,6 +2978,11 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 3.0,
+   "mechanicImmune": [
+    "fear",
+    "bleed",
+    "horror"
+   ],
    "levels": {
     "38": {
      "health": 4185,
@@ -2734,22 +2998,25 @@
    "unitClass": 1,
    "attackTime": 2000,
    "healthMultiplier": 1.0,
+   "mechanicImmune": [
+    "bleed"
+   ],
    "levels": {
     "22": {
      "health": 562,
      "mana": 0,
-     "minDamage": 32,
-     "maxDamage": 41,
-     "armor": 923,
-     "meleeAP": 100
+     "minDamage": 30.39,
+     "maxDamage": 40.28,
+     "armor": 892,
+     "meleeAP": 78
     },
     "23": {
      "health": 605,
      "mana": 0,
-     "minDamage": 32,
-     "maxDamage": 41,
-     "armor": 923,
-     "meleeAP": 100
+     "minDamage": 31.42,
+     "maxDamage": 41.64,
+     "armor": 925,
+     "meleeAP": 80
     }
    }
   },

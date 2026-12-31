@@ -248,13 +248,14 @@ def body_rows(socket, entries, master=()):
     level_of = 'case c.entry ' + ' '.join(f'when {pet} then {owner}' for pet, owner in master.items()) + ' else c.entry end' if master else 'c.entry'
     newest = '(select max(patch) from creature_template x where x.entry = {0}.entry and x.patch <= 10)'
     out = {}
-    for r in sql(socket, 'select c.entry, c.unit_class, c.base_attack_time, c.health_multiplier, l.level, l.health, l.mana * c.mana_multiplier, l.armor * c.armor_multiplier, l.attack_power, '
+    for r in sql(socket, 'select c.entry, c.unit_class, c.base_attack_time, c.health_multiplier, c.mechanic_immune_mask, l.level, l.health, l.mana * c.mana_multiplier, l.armor * c.armor_multiplier, l.attack_power, '
                          'l.melee_damage * c.damage_multiplier, c.damage_variance from creature_template c '
                          f'join creature_template o on o.entry = {level_of} and o.patch = {newest.format("o")} join creature_classlevelstats l on l.class = c.unit_class and l.level between o.level_min and o.level_max '
                          f'where c.entry in ({",".join(map(str, entries))}) and c.patch = {newest.format("c")} order by c.entry, l.level'):
         entry, cls, time = map(int, r[:3])
-        health_mult, level, health, mana, armor, ap, dmg, variance = map(float, r[3:])
-        body = out.setdefault(str(entry), {'unitClass': cls, 'attackTime': time, 'healthMultiplier': health_mult, 'levels': {}})
+        health_mult, mask, level, health, mana, armor, ap, dmg, variance = map(float, r[3:])
+        immune = [name for m, name in MECHANICS.items() if int(mask) >> (m - 1) & 1]
+        body = out.setdefault(str(entry), {'unitClass': cls, 'attackTime': time, 'healthMultiplier': health_mult, **({'mechanicImmune': immune} if immune else {}), 'levels': {}})
         body['levels'][str(int(level))] = {'health': int(health * health_mult + .5), 'mana': int(mana + .5), 'minDamage': round(dmg * (1 - variance), 2), 'maxDamage': round(dmg * (1 + variance), 2),
                                            'armor': int(armor + .5), 'meleeAP': int(ap)}
     if sorted(map(int, out)) != entries:
@@ -269,6 +270,10 @@ def vmangos_body(record, key, bodies=None):
     if not body:
         raise SystemExit(f'{key}: creature {record["entry"]} is not in {BODIES.relative_to(ROOT)}: run --db')
     record.update(unitClass=body['unitClass'], minLevel=min(map(int, body['levels'])), maxLevel=max(map(int, body['levels'])))
+    for field in ('mechanicImmune', 'levels'):  # set again below, in the same order in a full build and in --bodies
+        record.pop(field, None)
+    if body.get('mechanicImmune'):
+        record['mechanicImmune'] = body['mechanicImmune']
     low = body['levels'][str(record['minLevel'])]
     record.update(healthMultiplier=number(body['healthMultiplier']), damageMultiplier=1, minMeleeDmg=low['minDamage'], maxMeleeDmg=low['maxDamage'], attackTime=body['attackTime'],
                   armor=low['armor'], meleeAttackPower=low['meleeAP'], levels=body['levels'])
@@ -362,9 +367,10 @@ def rebuild_bodies(mapping):
     """OUT_CREATURES with the VMaNGOS numbers of BODIES and everything else as committed: the bytes of a full build without the MaNGOS Zero files.
     Only the body marks of the mapping may have changed since the last full build."""
     data = json.loads(OUT_CREATURES.read_text(encoding='utf-8'))
-    if set(data['creatures']) != set(mapping['creatures']):
+    links = {**mapping['creatures'], **mapping['called']}
+    if set(data['creatures']) != set(links):
         raise SystemExit('enemies were added or removed: this needs a full build')
-    for key, link in mapping['creatures'].items():
+    for key, link in links.items():
         record, vm = data['creatures'][key], link.get('body') == 'vmangos'
         if (record['entry'], record['basis'], record.get('quest')) != (link['entry'], link['basis'], link.get('quest')) or ('levels' in record and not vm):
             raise SystemExit(f'{key}: more than the body mark has changed: this needs a full build')

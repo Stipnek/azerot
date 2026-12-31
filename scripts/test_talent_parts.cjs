@@ -113,6 +113,17 @@ ok('An interrupt: Martyrdom 10% a rank to stand, Improved Concentration Aura 5% 
   const held = (ward, aura) => { p.wt = { impconc: aura }; let n = 0; for (let i = 0; i < 1000; i++) { h.effects = h.effects.filter(f => f.kind !== 'focused'); if (ward) h.effects.push({ kind: 'focused', ward, sec: 6, src: h.id, name: 'x' }); h.cd = {}; h.chan = null; h.casting = { skill: 'pheal', left: 9, sec: 9 }; st.events = []; B.enemySkills.apply(st, st.enemies[0], S, h, id); if (st.events.some(x => x.t === 'immune' && x.tgt === h.id)) n++; } return n; };
   assert.equal(held(0, 0), 0); let n = held(.2, 0); assert.ok(n > 150 && n < 250, 'Martyrdom ' + n); n = held(0, 3); assert.ok(n > 110 && n < 190, 'aura ' + n);
 });
+ok('Deep Wounds: 20/40/60% of the mean blow of the weapon over 12 seconds', () => {
+  const total = r => { const st = fight('warrior', 'arms', {}), h = st.heroes[0], e = st.enemies[0]; e.hp = e.maxHp = 1e9; e.atk = 0; h.tal = {}; h.skills = [];
+    const blow = B.classic.weaponHit(h.classic.main, h.classic.ap, false), mean = (blow.min + blow.max) / 2; e.effects = [{ kind: 'dot', bleed: true, mult: [0, .2, .4, .6][r], flat: mean, sec: 12, dur: 12, every: 3, src: h.id, name: 'Глубокие раны' }];
+    let sum = 0; for (let i = 0; i < 120; i++) { h.hp = h.maxHp; B.step(st); for (const x of st.events) if (x.t === 'dmg' && x.dot) sum += x.amt; } return sum / mean; };
+  for (const [r, want] of [[1, .2], [3, .6]]) { const got = total(r); assert.ok(got > want * .85 && got < want * 1.15, r + ': ' + got); }
+});
+ok('Amplify Curse: Curse of Exhaustion slows by 20% more and takes the charge', () => {
+  const st = B.createBattle({ encounter: '__tp', level: 60, main: 'warlock', seed: 7, party: [{ cls: 'warlock', spec: 'aff', level: 60, main: true, talents: deep('warlock', 'aff', 'amplify', 1) }] }), h = st.heroes[0], e = st.enemies[0]; e.hp = e.maxHp = 1e9; h.spellMiss = 0; h.skills = ['exhaustion', 'amplify'];
+  const slow = on => { for (let i = 0; i < 40; i++) { e.effects = []; e.aggro = h.id; e.threat[h.id] = 1e9; e.near = null; e.approach = 3; h.cd = {}; h.mana = h.maxMana; h.amplNow = on; h.casting = h.chan = null; B.step(st); const f = e.effects.find(x => x.kind === 'slow'); if (f) return [f.slowPct, h.amplNow]; } };
+  const a = slow(false), b = slow(true); assert.ok(a && b, 'the curse is cast'); assert.equal(b[0] - a[0], 20); assert.equal(b[1], false);
+});
 ok('Stealth at the start: an equal enemy notices 15% of rogues, cats and elves in Shadowmeld; the talent takes it to nobody; the noticed one is struck at once', () => {
   const N = 600, seen = (cls, spec, tal, more, pal) => { let n = 0, hurt = 0; for (let s = 1; s <= N; s++) {
     const party = [Object.assign({ cls, spec, level: 60, main: true, talents: tal }, more)]; if (pal) party.push({ cls: 'warrior', spec: 'prot', level: 60 });
@@ -126,6 +137,6 @@ ok('Stealth at the start: an equal enemy notices 15% of rogues, cats and elves i
 });
 ok('What stays an adaptation says what it is in Classic', () => {
   let n = 0; for (const [cls, spec] of Object.keys(B.CLASSES).flatMap(c => Object.keys(B.CLASSES[c].specs).map(s => [c, s]))) { const R = B.specTalents.rules(cls, spec); if (R) for (const x of R.TREE) if (x.classic) { n++; assert.ok(!/[.]$/.test(x.classic), x.id); } }
-  assert.ok(n >= 9, String(n));
+  assert.ok(n >= 8, String(n));
 });
 console.log('Talent parts passed.');

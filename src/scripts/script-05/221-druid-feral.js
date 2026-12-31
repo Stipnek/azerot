@@ -171,7 +171,7 @@
     if (tank && loose.length && sk('roar')) { use(st, h, 'roar'); doTaunt(st, h, 'roar', loose[0], R('roar').secs); return; }
     const caster = foes.filter(function (e) { return !e.boss && enemyCaster(e) && !hasEff(e, 'silence') && !hasEff(e, 'stun') && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; })[0];
     if (caster && sk('bearcharge')) { use(st, h, 'bearcharge'); if (K.strike('bearcharge', caster) && caster.hp > 0) { addEffect(caster, { kind: 'silence', sec: R('bearcharge').secs, src: h.id, name: SKILLS.bearcharge.name, icon: SKILLS.bearcharge.icon }); addEffect(caster, { kind: 'root', sec: R('bearcharge').secs, src: h.id, name: SKILLS.bearcharge.name, icon: SKILLS.bearcharge.icon }); emit(st, { t: 'debuff', tgt: caster.id }); } return; }
-    const daze = caster || (attackers.length && pct(h) < FERAL_CLASSIC.bashHp && attackers.filter(function (e) { return !e.boss && !hasEff(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0]);
+    const daze = caster || (attackers.length && pct(h) < FERAL_CLASSIC.bashHp && attackers.filter(function (e) { return !stunImmune(e) && !hasEff(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0]);
     if (daze && sk('bash')) { use(st, h, 'bash'); if (K.strike('bash', daze) && daze.hp > 0) meleeStun(st, h, daze, R('bash').stun + 0.5 * (T.brutalimpact || 0), 'control', SKILLS.bash.name, SKILLS.bash.icon); return; }
     if (sk('demoroar')) { /* 99…: сила атаки врагов −N, 30 с — как Деморализующий крик воина (220) */
       const r = R('demoroar'), ap = Math.round(CLASSIC.rankAmount(r.ap, h.level) * (1 + 0.08 * (T.feralaggr || 0))), weak = foes.filter(function (e) { const f = e.effects.find(function (x) { return x.kind === 'demo'; }); return !heldOff(e) && (e.meleeAP || 0) > 0 && K.lives(e) && (!f || f.ap < ap); });
@@ -189,7 +189,7 @@
     const K = feralKit(st, h, foes, others), sk = K.sk, has = K.has, R = K.R, T = K.T, t = comboTarget(st, h), C = FERAL_CLASSIC;
     const go = function (s) { if (canPayEnergy(h, s)) return !h.cd[s] && use(st, h, s); h.wantEnergy = energyCost(h, s); return false; };
     if (heroHidden(h)) {
-      const from = h.clock || 0, open = has('pounce') && !others.length && !t.boss && !bleedImmune(t) ? 'pounce' : ['ravage', 'shred', 'claw'].find(has);
+      const from = h.clock || 0, open = has('pounce') && !others.length && !stunImmune(t) && !bleedImmune(t) ? 'pounce' : ['ravage', 'shred', 'claw'].find(has);
       if (open !== 'pounce' && sk('tigersfury') && !hasEff(h, 'tfury') && h.energy >= energyCost(h, 'tigersfury') + energyCost(h, open)) { const r = R('tigersfury'); use(st, h, 'tigersfury'); K.self('tigersfury', { kind: 'tfury', amt: r.dmg, sec: r.secs, desc: 'урон ударов +' + r.dmg }); return; }
       if (!go(open)) return;
       if (K.strike(open, t) && open === 'pounce' && t.hp > 0) { const r = R('pounce'); K.bleed('pounce', t, r.over, r.dur); meleeStun(st, h, t, r.stun + 0.5 * (T.brutalimpact || 0), 'control', SKILLS.pounce.name + ': оглушение', SKILLS.pounce.icon); }
