@@ -636,7 +636,7 @@
     const p = foePoints(e, sp, x), n = p.min === p.max ? String(p.min) : p.min + '–' + p.max;
     switch (x.type) {
       case 'damage': return n + ' урона' + FOE_SCHOOL_RU[sp.school] + (x.chain ? ', до ' + x.chain + ' целей рядом' + (x.chainMult ? ', каждой следующей на ' + Math.round(100 - x.chainMult * 100) + '% меньше' : '') : '');
-      case 'stun': return x.group === 'polymorph' ? 'превращение в овцу ' + foeSecs(x.secs) + ' с: не бьёт и не читает заклинаний, урон его не снимает' : (x.group === 'banish' ? 'изгнание ' + foeSecs(x.secs) + ' с: не действует и не получает урона' : 'оглушение ' + foeSecs(x.secs) + ' с') + (x.breakOnDamage ? ' (урон снимает)' : '');
+      case 'stun': return x.group === 'polymorph' ? 'превращение в овцу ' + foeSecs(x.secs) + ' с: не бьёт и не читает заклинаний' : (x.group === 'banish' ? 'изгнание ' + foeSecs(x.secs) + ' с: не действует и не получает урона' : 'оглушение ' + foeSecs(x.secs) + ' с') + (x.breakOnDamage ? ' (урон снимает)' : '');
       case 'armorPct': return 'броня цели ' + n + '% на ' + foeSecs(x.secs) + ' с';
       case 'atkSpeed': if (sp.lands === 'self' && p.min < 0) return 'его удары медленнее на ' + (-p.min) + '%' + foeForSecs(x);
         return p.min > 0 ? 'атакует быстрее на ' + p.min + '% на ' + foeSecs(x.secs) + ' с' : 'атака цели медленнее на ' + (-p.min) + '% на ' + foeSecs(x.secs) + ' с';

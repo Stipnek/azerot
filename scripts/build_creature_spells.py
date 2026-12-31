@@ -85,6 +85,7 @@ DISPEL = {0: None, 1: 'magic', 2: 'curse', 3: 'disease', 4: 'poison'}
 POWERS = {0: 'mana', 1: 'rage', 2: 'focus', 3: 'energy'}  # spell_template.powerType. The rule is VMaNGOS (reference, owner 2026-12-20; RULES below):
 # a creature casts energy, focus and rage spells without that power, and mana spells without mana when it has none (warrior class); only a
 # creature with mana (classlevelstats, src/core/classic-stats.js) pays mana. MaNGOS Zero checks every cost (Morgan would never gouge).
+MECHANIC_POLYMORPH = 17
 MECHANIC_KNOCKOUT = 14  # Gouge: «incapacitated», broken by damage (SpellCategories.Mechanic)
 AURA_INTERRUPT_DAMAGE = 0x2  # spell_template.auraInterruptFlags: damage taken ends the aura (Sleep, Crystal Flash)
 MECHANIC_STUN = 12
@@ -550,7 +551,8 @@ def typed_effects(sid, d, snap):
             elif kind == 'stun':
                 if e['aura'] == 60:  # SPELL_AURA_MOD_PACIFY_SILENCE (Polymorph: Sheep): neither blows nor spells, but it is no stun, the target still dodges
                     x['pacify'] = True
-                x['breakOnDamage'] = d['mechanic'] == MECHANIC_KNOCKOUT or d.get('wakes', False)
+                # A sheep is a sheep: any damage turns it back, as the mage's Polymorph says (owner 2026-12-31), though 851 has no flag in spell_template
+                x['breakOnDamage'] = d['mechanic'] in (MECHANIC_KNOCKOUT, MECHANIC_POLYMORPH) or d.get('wakes', False)
                 if d['mechanic'] in STUN_GROUP or x['breakOnDamage'] and d['mechanic'] == MECHANIC_STUN:
                     x['group'] = STUN_GROUP.get(d['mechanic'], 'control')
             elif kind == 'immune':  # SPELL_AURA_SCHOOL_IMMUNITY: with a stun of the same spell, Banish (out of the fight, no damage)
