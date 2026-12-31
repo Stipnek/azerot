@@ -106,7 +106,7 @@
     emit(st, { t: 'call', src: h.id }); log(st, h.name + ': «' + SKILLS.ultinfernal.name + '» падает на врагов', 'good');
     alive(st.enemies).forEach(function (e) {
       if (heldOff(e)) return; damage(st, h, e, 1, { type: 'magic', skill: 'ultinfernal', flat: N.fall * k, school: 'fire', noCrit: true });
-      if (e.hp > 0 && !e.boss) { addEffect(e, { kind: 'stun', sec: stunSecs(e, N.stun, 'control'), src: h.id, name: SKILLS.ultinfernal.name, icon: SKILLS.ultinfernal.icon }); emit(st, { t: 'debuff', tgt: e.id }); }
+      if (e.hp > 0 && !stunImmune(e)) { addEffect(e, { kind: 'stun', sec: stunSecs(e, N.stun, 'control'), src: h.id, name: SKILLS.ultinfernal.name, icon: SKILLS.ultinfernal.icon }); emit(st, { t: 'debuff', tgt: e.id }); }
     });
   }
   function ultAvatar(st, h) {

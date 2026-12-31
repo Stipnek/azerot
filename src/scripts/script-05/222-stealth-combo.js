@@ -54,7 +54,7 @@
   function comboTurn(h, foes) { if (h.turnStep) return; h.whitesDue = heroHidden(h); foes.forEach(function (e) { e.effects.forEach(function (f) { if (f.src === h.id) delete f.at; }); }); }
   function hiddenWhites() {} /* первый белый удар после незаметности бьёт swingsTo (130) */
   function meleeStun(st, h, e, secs, group, name, icon, extra) {
-    const s = e.boss || !group ? secs : stunSecs(e, secs, group);
+    const s = stunImmune(e) || !group ? secs : stunSecs(e, secs, group);
     if (!(s > 0)) { (e.immuneQ || (e.immuneQ = [])).push(name); return; }
     addEffect(e, Object.assign({ kind: 'stun', sec: s, at: h.clock || 0, src: h.id, name: name, icon: icon }, extra || {})); emit(st, { t: 'debuff', tgt: e.id });
   }

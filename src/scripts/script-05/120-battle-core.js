@@ -424,12 +424,12 @@
     heroCharmCheck(st); /* Господство над разумом кончается (165) */
   }
 
-  /* Владелец 2026-12-05: боссы невосприимчивы к контролю — оглушение, страх, корни, замедление на них не ложатся (warcraft.wiki.gg «Boss»: почти все боссы невосприимчивы к контролю). */
+  /* Владелец 2026-12-05: боссы невосприимчивы к контролю — сон, овца, страх, корни, замедление на них не ложатся; оглушение с 2026-12-31 — по базе существа (stunImmune, 205) (warcraft.wiki.gg «Boss»: почти все боссы невосприимчивы к контролю). */
   const BOSS_IMMUNE = { stun: true, root: true, slow: true };
   /* Не берёт контроль: Жажда смерти воина — страх (12328), Звериный гнев питомца — любой (19574: «не остановить, пока не убьёшь»). */
   function unshaken(u, kind) { return !!kind && u.effects.some(function (f) { return f.kind === 'bwrath' || f.kind === 'deathwish' && kind === 'fear'; }); }
   function addEffect(u, eff) {
-    if (u.boss && u.side === 'enemy' && BOSS_IMMUNE[eff.kind]) { (u.immuneQ || (u.immuneQ = [])).push(eff.name); return; }
+    if (u.side === 'enemy' && (trueStun(eff) ? stunImmune(u) : u.boss && BOSS_IMMUNE[eff.kind])) { (u.immuneQ || (u.immuneQ = [])).push(eff.name); return; }
     if (eff.fear && u.effects.some(function (f) { return f.kind === 'creckless'; })) { (u.immuneQ || (u.immuneQ = [])).push(eff.name); return; } /* Проклятие безрассудства: страх и ужас не действуют (Classic, 229) */
     if (eff.fear && !eff.turn && fearImmune(u)) { (u.immuneQ || (u.immuneQ = [])).push(eff.name); return; } /* нежить не боится страха и ужаса (205); Изгнание нежити — свой механизм (turn) */
     if ((eff.kind === 'root' || eff.kind === 'slow') && unshaken(u, eff.kind)) return;
@@ -540,7 +540,8 @@
       if (u.effects.indexOf(f) === -1) continue;
       const src = f.src ? byId(st, f.src) : null;
       if (effectSecs(f)) f.cover = Math.min(1, Math.max(0, f.sec) / CLASSIC.TURN_SECONDS);
-      if (f.kind === 'dot' && src && !(src.cls === 'warlock' && warlockTick(st, src, u, f))) { const mm = f.ramp ? f.ramp[Math.min(f.tick || 0, f.ramp.length - 1)] : f.agony ? f.mult * warlockAgonyShare(f) : effectSecs(f) ? f.mult * f.cover * CLASSIC.TURN_SECONDS / f.dur : f.mult / ROUND_TURNS; f.tick = (f.tick || 0) + 1; const dd = damage(st, src, u, mm, { type: f.bleed ? 'phys' : 'magic', dot: true, pure: !!f.bleed, fx: f.name, skill: f.skill, flat: f.flat, school: f.school, threatBonus: f.threatBonus }); /* flat — весь урон ранга (ловушки и Укус виверны охотника, 228); тик берёт свою долю множителем */ if (f.vt && dd) alive(st.heroes).forEach(function (x) { if (x.maxMana) x.mana = Math.min(x.maxMana, x.mana + dd * 0.05); }); if (f.drain && dd > 0 && src.hp > 0) heal(st, src, src, dd, { hot: true, noCrit: true, fx: f.name }); /* Вытягивание жизни (229) */ }
+      if (f.every) { f.due = (f.due || 0) + f.cover * CLASSIC.TURN_SECONDS; if (f.due < f.every - 1e-9) continue; f.due -= f.every; } /* тик раз в every секунд, как в Classic, — доля every / dur */
+      if (f.kind === 'dot' && src && !(src.cls === 'warlock' && warlockTick(st, src, u, f))) { const mm = f.ramp ? f.ramp[Math.min(f.tick || 0, f.ramp.length - 1)] : f.agony ? f.mult * warlockAgonyShare(f) : effectSecs(f) ? f.mult * (f.every || f.cover * CLASSIC.TURN_SECONDS) / f.dur : f.mult / ROUND_TURNS; f.tick = (f.tick || 0) + 1; const dd = damage(st, src, u, mm, { type: f.bleed ? 'phys' : 'magic', dot: true, pure: !!f.bleed, fx: f.name, skill: f.skill, flat: f.flat, school: f.school, threatBonus: f.threatBonus }); /* flat — весь урон ранга (ловушки и Укус виверны охотника, 228); тик берёт свою долю множителем */ if (f.vt && dd) alive(st.heroes).forEach(function (x) { if (x.maxMana) x.mana = Math.min(x.maxMana, x.mana + dd * 0.05); }); if (f.drain && dd > 0 && src.hp > 0) heal(st, src, src, dd, { hot: true, noCrit: true, fx: f.name }); /* Вытягивание жизни (229) */ }
       if (f.kind === 'ragegen') gainRage(u, f.per * f.cover * CLASSIC.TURN_SECONDS, 'regen'); /* Кровавая ярость: ярость за покрытые секунды хода (Э4б) */
       if (f.kind === 'furyregen') druidRegenTick(st, u, f, f.cover * CLASSIC.TURN_SECONDS); /* Неистовое восстановление (221): ярость в здоровье */
       if (f.kind === 'hot' && src) heal(st, src, u, f.perSec ? f.perSec * f.cover * CLASSIC.TURN_SECONDS : f.dur ? f.amt * f.cover * CLASSIC.TURN_SECONDS / f.dur : f.amt / ROUND_TURNS, { hot: true, fx: f.name }); /* perSec — лечение в секунду за покрытые секунды хода (Обновление врага Classic, 165) */ /* owner 2026-12-04: effects cast before death keep ticking until they expire */

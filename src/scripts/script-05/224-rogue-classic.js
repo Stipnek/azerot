@@ -180,7 +180,7 @@
       for (let i = 0; i < k && tgt.hp > 0; i++) {
         if (id && st.rnd() < rogueChance(h, rogueRank(h, id))) roguePoison(st, h, tgt, id);
         if (w.kind === 'sword' && T('swordspec') && tgt.hp > 0 && st.rnd() < 0.01 * T('swordspec')) damage(st, h, tgt, 1, { type: 'phys', auto: true, extra: true, secs: mainSpeed(h) * swingSlowOf(h) / rogueHaste(h), fx: 'Специализация на владении мечами' });
-        if (w.kind === 'mace' && T('macespec') && tgt.hp > 0 && !tgt.boss && st.rnd() < ROGUE_CLASSIC.maceStun[T('macespec') - 1]) meleeStun(st, h, tgt, ROGUE_CLASSIC.maceSecs, 'trigger', 'Оглушение дробящим оружием', SKILLS.kidneyshot.icon);
+        if (w.kind === 'mace' && T('macespec') && tgt.hp > 0 && !stunImmune(tgt) && st.rnd() < ROGUE_CLASSIC.maceStun[T('macespec') - 1]) meleeStun(st, h, tgt, ROGUE_CLASSIC.maceSecs, 'trigger', 'Оглушение дробящим оружием', SKILLS.kidneyshot.icon);
       }
     });
   }
@@ -228,7 +228,7 @@
         whites(); return;
       }
       if (sk('premeditation')) { go('premeditation'); comboAdd(h, t, R('premeditation').combo); return; }
-      const open = dagger && ready('ambush') ? 'ambush' : ready('cheapshot') && !t.boss ? 'cheapshot' : ready('garrote') && !bleedImmune(t) ? 'garrote' : dagger && ready('backstab') ? 'backstab' : 'sinister';
+      const open = dagger && ready('ambush') ? 'ambush' : ready('cheapshot') && !stunImmune(t) ? 'cheapshot' : ready('garrote') && !bleedImmune(t) ? 'garrote' : dagger && ready('backstab') ? 'backstab' : 'sinister';
       if (open === 'ambush' && sk('coldblood') && !hasEff(h, 'coldblood')) { go('coldblood'); self('coldblood', { kind: 'coldblood', only: C.coldBlood, turns: 99 }); return; }
       if (!canPayEnergy(h, open)) { h.wantEnergy = rogueEnergyCost(h, open); return; }
       go(open);
@@ -281,7 +281,7 @@
       if (evis >= t.hp) { finish('eviscerate'); return; }
       /* Мясорубка: пока её нет, если ускорение белых ударов за её время (и время боя) даёт больше, чем Потрошение за те же приёмы. */
       if (sd && !h.effects.some(function (f) { return f.skill === 'sliceanddice'; }) && sd.haste / 100 * wps * Math.min(sdSecs, long) > evis) { if (!finish('sliceanddice')) self('sliceanddice', { kind: 'mhaste', skill: 'sliceanddice', amt: sd.haste / 100, sec: sdSecs }); return; }
-      const kidneyOn = ready('kidneyshot') && !t.boss && !hasEff(t, 'stun') && t.aggro === h.id;
+      const kidneyOn = ready('kidneyshot') && !stunImmune(t) && !hasEff(t, 'stun') && t.aggro === h.id;
       if (kidneyOn && cp >= 3 && (pct(h) < 0.6 || enemyCaster(t)) && t.hp > 2 * evis) { if (!finish('kidneyshot')) meleeStun(st, h, t, R('kidneyshot').points[cp - 1], 'kidney', SKILLS.kidneyshot.name, SKILLS.kidneyshot.icon, { kidney: 0.03 * T('impkidney') }); return; }
       if (cp >= h.maxCp) {
         const ex = has('exposearmor') ? R('exposearmor').points[cp - 1] * (1 + 0.25 * T('impexpose')) : 0;

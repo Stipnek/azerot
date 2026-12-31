@@ -330,7 +330,7 @@
         if (sl) {
           if (sl.seal === 'crusader') damage(st, src, tgt, 1 + 0.03 * (T.impsor || 0), { flat: paladinSorDmg(src, opt), sealHits: 0.1 * paladinSwings(src, opt), type: 'magic', school: 'holy', seal: true, noCrit: true, fx: SKILLS.crusader.name });
           else if (sl.seal === 'seal' && st.rnd() < ppm(PALADIN_CLASSIC.socPpm)) damage(st, src, tgt, classicRankOf(src, 'seal').pct / 100 * (1 + 0.02 * (holdsTwoHand(src) && T.twohand || 0)), { flat: classicHit(st, src, { real: true }, tgt), type: 'magic', school: 'holy', seal: true, fx: SKILLS.seal.name });
-          else if (sl.seal === 'sealjustice' && !tgt.boss && st.rnd() < ppm(PALADIN_CLASSIC.sojPpm)) { addEffect(tgt, { kind: 'stun', sec: stunSecs(tgt, PALADIN_CLASSIC.secs.sealjustice, 'trigger'), src: src.id, name: SKILLS.sealjustice.name, icon: SKILLS.sealjustice.icon }); emit(st, { t: 'debuff', tgt: tgt.id }); }
+          else if (sl.seal === 'sealjustice' && !stunImmune(tgt) && st.rnd() < ppm(PALADIN_CLASSIC.sojPpm)) { addEffect(tgt, { kind: 'stun', sec: stunSecs(tgt, PALADIN_CLASSIC.secs.sealjustice, 'trigger'), src: src.id, name: SKILLS.sealjustice.name, icon: SKILLS.sealjustice.icon }); emit(st, { t: 'debuff', tgt: tgt.id }); }
           else if (sl.seal === 'seallight') heal(st, src, src, classicRankOf(src, 'seallight').heal * Math.min(paladinSwings(src, opt), ppm(PALADIN_CLASSIC.solPpm)), { noCrit: true, exact: true, fx: SKILLS.seallight.name });
           else if (sl.seal === 'sealwisdom' && src.maxMana) src.mana = Math.min(src.maxMana, src.mana + classicRankOf(src, 'sealwisdom').gain * Math.min(paladinSwings(src, opt), ppm(PALADIN_CLASSIC.solPpm)) * (src.manaUnit || 1));
         }
@@ -461,15 +461,16 @@
     if (paladinNoAttack(h)) return done();
     /* Святой щит у танка, которого бьют. */
     if (tank && hasShield(h) && sk('holyshield') && attackers.length && !hasEff(h, 'hshield')) { go('holyshield'); const hr = classicRankOf(h, 'holyshield'); addEffect(h, { kind: 'hshield', amt: hr.chance / 100, charges: hr.charges, sec: hr.secs, src: h.id, name: SKILLS.holyshield.name, icon: SKILLS.holyshield.icon }); emit(st, { t: 'buff', tgt: h.id }); return done(); }
-    /* Контроль: Молот правосудия, Покаяние (гуманоид), Изгнание нежити — враг (не босс), который бьёт не танка или самый сильный. */
+    /* Контроль: Молот правосудия, Покаяние (гуманоид), Изгнание нежити — враг, который бьёт не танка, или самый сильный; босса — только Молот. */
     const free = function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun'; }); };
-    const loose = foes.filter(function (e) { const v = byId(st, e.aggro); return free(e) && v && v.side === 'hero' && v.role !== 'tank' && v !== h; }).sort(function (a, b) { return b.atk - a.atk; });
-    const strongest = foes.filter(free).sort(function (a, b) { return b.atk - a.atk; })[0];
+    const stunnable = function (e) { return !stunImmune(e) && !hasEff(e, 'stun'); };
+    const loose = foes.filter(function (e) { const v = byId(st, e.aggro); return stunnable(e) && v && v.side === 'hero' && v.role !== 'tank' && v !== h; }).sort(function (a, b) { return b.atk - a.atk; });
+    const strongest = foes.filter(stunnable).sort(function (a, b) { return b.atk - a.atk; })[0];
     const ctl = loose[0] || (healer ? (low && pct(low) < 0.9 ? strongest : null) : strongest);
-    if (sk('turnundead')) { const u = loose.concat(foes.filter(free)).find(function (e) { return creatureOf(e) === 'undead' && e !== t; }); if (u && foes.length >= 2) { go('turnundead'); addEffect(u, { kind: 'stun', fear: true, turn: true, sec: rankAt(C.secs.turnundead, h.level), src: h.id, name: SKILLS.turnundead.name, icon: SKILLS.turnundead.icon }); emit(st, { t: 'debuff', tgt: u.id }); log(st, h.name + ': «Изгнание нежити» — ' + u.name + ' бежит', 'skill'); return done(); } }
-    if (sk('repentance')) { const r = loose.concat(foes.filter(free)).find(function (e) { return creatureOf(e) === 'humanoid' && e !== t; }); if (r && foes.length >= 2) { go('repentance'); addEffect(r, { kind: 'stun', wake: true, sec: C.secs.repentance, src: h.id, name: SKILLS.repentance.name, icon: SKILLS.repentance.icon }); emit(st, { t: 'debuff', tgt: r.id }); return done(); } }
+    if (sk('turnundead')) { const u = loose.filter(free).concat(foes.filter(free)).find(function (e) { return creatureOf(e) === 'undead' && e !== t; }); if (u && foes.length >= 2) { go('turnundead'); addEffect(u, { kind: 'stun', fear: true, turn: true, sec: rankAt(C.secs.turnundead, h.level), src: h.id, name: SKILLS.turnundead.name, icon: SKILLS.turnundead.icon }); emit(st, { t: 'debuff', tgt: u.id }); log(st, h.name + ': «Изгнание нежити» — ' + u.name + ' бежит', 'skill'); return done(); } }
+    if (sk('repentance')) { const r = loose.filter(free).concat(foes.filter(free)).find(function (e) { return creatureOf(e) === 'humanoid' && e !== t; }); if (r && foes.length >= 2) { go('repentance'); addEffect(r, { kind: 'stun', wake: true, sec: C.secs.repentance, src: h.id, name: SKILLS.repentance.name, icon: SKILLS.repentance.icon }); emit(st, { t: 'debuff', tgt: r.id }); return done(); } }
     /* Молот: один — бегуну (не приведёт подмогу) или чтобы пережить раны ниже 50% ХП, а не первым ударом боя. */
-    const hammer = others.length ? ctl : foes.find(function (e) { return foeFleeing(e) && free(e); }) || (pct(h) < 0.5 ? ctl : null);
+    const hammer = others.length ? ctl : foes.find(function (e) { return foeFleeing(e) && stunnable(e); }) || (pct(h) < 0.5 ? ctl : null);
     if (sk('hoj') && hammer) { go('hoj'); if (T.imphoj) cdCut(h, 'hoj', 5 * T.imphoj); addEffect(hammer, { kind: 'stun', sec: stunSecs(hammer, rankAt(C.secs.hoj, h.level), 'control'), src: h.id, name: SKILLS.hoj.name, icon: SKILLS.hoj.icon }); emit(st, { t: 'debuff', tgt: hammer.id }); return done(); }
     /* Благословение жертвенности: союзник ниже 50% ХП под ударами, паладин здоров. */
     if (sk('bsacrifice') && pct(h) > 0.7) { const x = others.filter(function (a) { return pct(a) < 0.5 && !hasEff(a, 'bsac') && foes.some(function (e) { return e.aggro === a.id; }); })[0]; if (x) { go('bsacrifice'); const br = classicRankOf(h, 'bsacrifice'); addEffect(x, { kind: 'bsac', amt: br.share, sec: br.secs, src: h.id, name: SKILLS.bsacrifice.name, icon: SKILLS.bsacrifice.icon }); emit(st, { t: 'buff', tgt: x.id }); return done(); } }

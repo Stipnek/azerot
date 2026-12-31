@@ -82,4 +82,8 @@
   function creatureOf(u) { return u && u.side === 'enemy' && u.key && ENEMIES[u.key] ? ENEMIES[u.key].creature : null; }
   function bleedImmune(u) { return !!BLEED_IMMUNE_TYPES[creatureOf(u)]; }
   /* Невосприимчивость к страху и ужасу — по базе существ Classic (mechanicImmune, creature_template.MechanicImmuneMask): вся нежить игры и боссы Мёртвых копей. */
-  function fearImmune(u) { const c = u && u.side === 'enemy' && u.key ? CLASSIC.creature(u.key) : null; return !!(c && c.mechanicImmune && c.mechanicImmune.indexOf('fear') !== -1); }
+  function mechanicImmune(u, name) { const c = u && u.side === 'enemy' && u.key ? CLASSIC.creature(u.key) : null; return !!(c && c.mechanicImmune && c.mechanicImmune.indexOf(name) !== -1); }
+  function fearImmune(u) { return mechanicImmune(u, 'fear'); }
+  /* Оглушение (механика 12) — тоже по базе существа, и у босса (владелец 2026-12-31). Сон, овца, страх, корни, замедление на босса не ложатся (BOSS_IMMUNE, 120). */
+  function stunImmune(u) { return mechanicImmune(u, 'stun'); }
+  function trueStun(f) { return f.kind === 'stun' && !(f.fear || f.sleep || f.brk || f.wake || f.banish || f.frozen || f.turn); }

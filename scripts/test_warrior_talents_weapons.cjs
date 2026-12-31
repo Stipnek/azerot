@@ -110,7 +110,7 @@ ok('Improved Hamstring roots; Disarm weakens an armed enemy; Shield Bash locks t
     assert.ok(seen > 0 && hits.on.length > 40, 'Disarm used: ' + seen); assert.ok(Math.abs(k - 0.4) < 0.06, 'a disarmed enemy hits for 40%: ' + k.toFixed(2));
   }
 });
-ok('Intercept (Classic 30): charge an enemy on a healer or ranged ally, stun it for 3 s, not before 30, never a boss', () => {
+ok('Intercept (Classic 30): charge an enemy on a healer or ranged ally, stun it for 3 s, not before 30', () => {
   assert.ok(!battle([{ cls: 'warrior', spec: 'fury', level: 29, main: true }]).heroes[0].skills.includes('intercept'));
   for (const spec of ['arms', 'fury', 'prot']) assert.ok(battle([{ cls: 'warrior', spec, level: 30, main: true }]).heroes[0].skills.includes('intercept'), spec);
   let casts = 0;
@@ -120,7 +120,7 @@ ok('Intercept (Classic 30): charge an enemy on a healer or ranged ally, stun it 
     const w = st.heroes[0];
     run(st, ev => { ev.filter(e => e.t === 'skill' && e.skill === 'intercept' && e.src === w.id).forEach(() => { casts++;
       const hit = st.enemies.filter(e => e.effects.some(f => f.kind === 'stun' && f.name === B.SKILLS.intercept.name));
-      assert.ok(hit.length <= 1 && hit.every(e => !e.boss)); }); });
+      assert.ok(hit.length <= 1); }); });
   }
   assert.ok(casts > 0, 'Intercept used');
 });

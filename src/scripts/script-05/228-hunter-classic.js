@@ -217,7 +217,7 @@
       });
       return;
     }
-    if (petUp && sk('intimidation') && t && !t.boss && !hasEff(t, 'stun')) {
+    if (petUp && sk('intimidation') && t && !stunImmune(t) && !hasEff(t, 'stun')) {
       const r = R('intimidation'); use(st, h, 'intimidation');
       addEffect(t, { kind: 'stun', sec: stunSecs(t, r.stun, 'trigger'), src: pet.id, name: SKILLS.intimidation.name, icon: SKILLS.intimidation.icon });
       addThreat(t, pet, r.threat); refreshAggro(st, t); emit(st, { t: 'debuff', tgt: t.id }); log(st, pet.name + ' устрашает ' + t.name, 'skill'); return;

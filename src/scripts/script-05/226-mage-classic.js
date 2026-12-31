@@ -266,7 +266,7 @@
       if (school === 'fire') {
         const cb = mageEff(h, 'combust');
         if (cb) { if (crit && ++cb.crits >= cb.max) h.effects = h.effects.filter(function (f) { return f !== cb; }); else cb.stacks++; } /* 28682: +10% за попадание огнём, до 3 критов */
-        if (T.impact && x.hp > 0 && !x.boss && st.rnd() < 0.02 * T.impact) addEffect(x, { kind: 'stun', sec: stunSecs(x, 2, 'trigger'), src: h.id, name: 'Сотрясение', icon: SKILLS.fireblast.icon }); /* 12355: 2 с */
+        if (T.impact && x.hp > 0 && !stunImmune(x) && st.rnd() < 0.02 * T.impact) addEffect(x, { kind: 'stun', sec: stunSecs(x, 2, 'trigger'), src: h.id, name: 'Сотрясение', icon: SKILLS.fireblast.icon }); /* 12355: 2 с */
         if (crit && T.ignite && x.hp > 0) { /* Воспламенение 12654: 8% урона крита за ранг за 4 с; новое добавляется к остатку */
           const old = x.effects.find(function (f) { return f.kind === 'dot' && f.ignite && f.src === h.id; }), left = old ? old.flat * Math.max(0, old.sec) / old.dur : 0;
           addEffect(x, { kind: 'dot', ignite: true, mult: 1, flat: left + amt * 0.08 * T.ignite, sec: 4, dur: 4, src: h.id, name: 'Воспламенение', icon: SKILLS.fireball.icon });

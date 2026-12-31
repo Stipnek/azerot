@@ -30,10 +30,13 @@ ok('first warrior turn: Charge to the caster, +9 rage, 1-turn stun, no Charge da
     assert.ok(!until(st, evs => evs.some(e => e.t === 'skill' && e.src === h.id && e.skill === 'charge'), 60), 'once per battle');
   }
 });
-ok('bosses are not stunned by Charge', () => {
-  const st = battle([{ cls: 'warrior', spec: 'arms', level: 10, main: true }], 'hogger'), h = st.heroes[0];
+ok('Charge stuns a boss unless his creature is immune to stuns in Classic (owner 2026-12-31)', () => {
+  B.ENCOUNTERS.__boss = { name: 'b', place: 'b', type: 'solo', size: 1, level: 10, enemies: ['hogger'] };
+  const st = battle([{ cls: 'warrior', spec: 'arms', level: 10, main: true }], '__boss'), h = st.heroes[0];
   assert.ok(until(st, evs => evs.some(e => e.t === 'skill' && e.src === h.id && e.skill === 'charge'), 30));
-  assert.ok(!st.enemies[0].effects.some(f => f.kind === 'stun'));
+  assert.ok(st.enemies[0].boss && st.enemies[0].effects.some(f => f.kind === 'stun'));
+  const stun = key => { const e = Object.assign({}, st.enemies[0], { key, effects: [], immuneQ: [] }); B.addEffect(e, { kind: 'stun', sec: 3, src: h.id, name: 'x' }); return e.effects.length; };
+  assert.equal(stun('vancleef'), 1); assert.equal(stun('bl_hematus'), 0, 'immune by the base'); assert.equal(stun('bl_blacklash'), 0);
 });
 ok('Improved Charge adds +3/+6 rage to Charge, not at battle start', () => {
   for (const r of [0, 1, 2]) {
@@ -243,13 +246,13 @@ ok('owner 2026-12-05: kiting only when the enemy\'s aggro is on that ranged hero
   const ev = until(b, evs => evs.some(x => x.src === boss.id && x.t === 'eskill'), 20);
   assert.ok(!ev || !ev.some(x => x.src === boss.id && x.id === 'root'), 'roots do not hold a boss');
 });
-ok('owner 2026-12-05: bosses are immune to crowd control — no stun, fear, root or slow ever lands on one; «Иммунитет» event when one is tried', () => {
+ok('owner 2026-12-05: bosses are immune to crowd control — no fear, sleep, root or slow ever lands on one, a true stun does (2026-12-31); «Иммунитет» event when one is tried', () => {
   let immune = 0;
   for (let seed = 1; seed <= 6; seed++) {
     const st = B.createBattle({ encounter: 'vancleef', level: 20, seed, party: [{ cls: 'warrior', spec: 'prot', level: 20, main: true }, { cls: 'mage', spec: 'frost', level: 20 }, { cls: 'hunter', spec: 'surv', level: 20 }] });
     const bosses = st.enemies.filter(e => e.boss); assert.ok(bosses.length);
-    let g = 0, seen = false; while (!st.over && g++ < 800 / B.TURN_SEC) { B.step(st); if (st.events.some(x => x.t === 'immune' && bosses.some(b => b.id === x.tgt) && x.name)) immune++; if (st.enemies.some(e => !e.boss && e.effects.some(f => ['stun', 'root', 'slow'].includes(f.kind)))) seen = true;
-      bosses.forEach(b => assert.ok(!b.effects.some(f => ['stun', 'root', 'slow'].includes(f.kind)), 'CC on a boss: ' + JSON.stringify(b.effects.map(f => f.name)))); }
+    let g = 0, seen = false; while (!st.over && g++ < 800 / B.TURN_SEC) { if (g === 1) B.addEffect(bosses[0], { kind: 'root', sec: 5, src: st.heroes[1].id, name: 'Кольцо льда' }); B.step(st); if (st.events.some(x => x.t === 'immune' && bosses.some(b => b.id === x.tgt) && x.name)) immune++; if (st.enemies.some(e => !e.boss && e.effects.some(f => ['stun', 'root', 'slow'].includes(f.kind)))) seen = true;
+      bosses.forEach(b => assert.ok(!b.effects.some(f => ['root', 'slow'].includes(f.kind) || f.kind === 'stun' && (f.fear || f.sleep || f.brk || f.wake || f.banish || f.frozen)), 'CC on a boss: ' + JSON.stringify(b.effects.map(f => f.name)))); }
   }
   assert.ok(immune > 0, 'immune events for the playback');
 });

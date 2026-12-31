@@ -285,5 +285,5 @@
     const main = nukes.length ? nukes[0].s : null;
     if (!main) return;
     go(main); hit(main, t, P[main].d);
-    if (main === 'starfire' && T.impstarfire && hitOk && t.hp > 0 && !t.boss && st.rnd() < 0.03 * T.impstarfire) addEffect(t, { kind: 'stun', sec: stunSecs(t, 3, 'trigger'), src: h.id, name: 'Улучшенный звездный огонь', icon: SKILLS.starfire.icon }); /* 16922: 3 с */
+    if (main === 'starfire' && T.impstarfire && hitOk && t.hp > 0 && !stunImmune(t) && st.rnd() < 0.03 * T.impstarfire) addEffect(t, { kind: 'stun', sec: stunSecs(t, 3, 'trigger'), src: h.id, name: 'Улучшенный звездный огонь', icon: SKILLS.starfire.icon }); /* 16922: 3 с */
   }

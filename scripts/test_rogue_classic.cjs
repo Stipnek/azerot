@@ -133,11 +133,11 @@ ok('poisons: Instant on both hands from 20, Deadly on the off hand from 30 (up t
   const hp = e.hp; R.poison(st, h, e, 'instantpoison'); const d = hp - e.hp, r = rank('instantpoison', 30); assert.ok(d >= r.min && d <= r.max + 1, 'instant ' + d);
 });
 
-ok('controls by the common rules: Kidney Shot and Cheap Shot — not on bosses; Kick silences 5 s; Riposte only after a parry', () => {
+ok('controls by the common rules: Kidney Shot and Cheap Shot, on bosses too; Kick silences 5 s; Riposte only after a parry', () => {
   const st = battle([rogue(30, { spec: 'combat' })]), h = st.heroes[0], e = st.enemies[0]; tank(st); unhide(h); h.skills = ['sinister', 'kidneyshot', 'riposte', 'eviscerate']; st.rnd = () => 0.5;
   assert.ok(!used(turn(st, h)).includes('riposte')); R.avoided(st, h, 'parry'); assert.ok(used(turn(st, h)).includes('riposte')); assert.ok(!used(turn(st, h)).includes('riposte'), 'one per parry');
   const run = boss => { const s = battle([rogue(30, { weapons: { main: sword, off: sword } })], 2), x = s.heroes[0], f = s.enemies[0]; tank(s); f.boss = boss; s.rnd = () => 0.5; const u = []; for (let i = 0; i < 12; i++) { x.hp = Math.round(x.maxHp * 0.55); f.aggro = x.id; f.effects = f.effects.filter(q => q.kind !== 'stun'); /* the enemy has no turns here */ u.push(...used(turn(s, x))); } return u; };
-  const plain = run(false), boss = run(true); assert.ok(plain.includes('cheapshot') && plain.includes('kidneyshot'), plain.join()); assert.ok(!boss.includes('cheapshot') && !boss.includes('kidneyshot') && boss.includes('garrote'), boss.join());
+  const plain = run(false), boss = run(true); assert.ok(plain.includes('cheapshot') && plain.includes('kidneyshot'), plain.join()); assert.ok(boss.includes('cheapshot') && boss.includes('kidneyshot'), boss.join());
 });
 
 ok('Kick on a caster: silence 5 s, not on a melee enemy; Expose Armor at five points on a boss when there is a physical ally and no warrior', () => {

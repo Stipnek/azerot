@@ -32,7 +32,7 @@
   api.armsIntegrated = (function () {
     /* TALENT-03 (владелец, 27 ноября): Оружие по Classic. Смертельный удар — только талант 7 ряда (как в Classic), Размашистые удары — талант 5 ряда;
        спутники берут оба по своей линии. Ряды сжаты до 3 очков (решение B). Удар героя остаётся в наборе (умение тренера), «Улучшенный удар героя» снова удешевляет его;
-       «Глубокие раны» — снова талант Classic (20/40/60% атаки за 4 тика), а не базовая пассивка с 15. «Улучшенный рывок» — +3/+6 ярости к Рывку (шаг 3б: Рывок — первый ход воина). */
+       «Глубокие раны» — снова талант Classic (20/40/60% среднего удара оружием за 12 с), а не базовая пассивка с 15. «Улучшенный рывок» — +3/+6 ярости к Рывку (шаг 3б: Рывок — первый ход воина). */
     const P = api.armsProto;
     const base = WARRIOR_TRAINER.slice();
     const CONFIG = Object.freeze(Object.assign({}, P.CONFIG, { perTier: TALENT_CFG.perTier, unavailable: Object.freeze([]) }));
@@ -68,7 +68,7 @@
     }
     function bleed(level, a) {
       levelCheck(level); const r = rank(a, 'deepwounds', 3);
-      return {totalOfAtk:level < TALENT_CFG.specLevel || !r ? 0 : P.CONFIG.deepWounds.totalOfAtk[r-1],secs:P.CONFIG.deepWounds.secs};
+      return {ofHit:level < TALENT_CFG.specLevel || !r ? 0 : P.CONFIG.deepWounds.ofHit[r-1],secs:P.CONFIG.deepWounds.secs};
     }
     function slots(level, raw, isMain) {
       levelCheck(level);
@@ -81,7 +81,7 @@
     function kit(level, a, isMain) { return slots(level,a,isMain !== false).filter(x => x.available).map(x => x.id); }
     function passives(level, a) {
       const b = bleed(level,a);
-      return !b.totalOfAtk ? [] : [{id:'deepwounds',name:'Глубокие раны',azIconKey:'passive:warrior:arms:0',text:'Крит оружием вызывает кровотечение: '+Math.round(b.totalOfAtk*100)+'% атаки за '+b.secs+' с (не от урона по времени и Размашистых ударов).'}];
+      return !b.ofHit ? [] : [{id:'deepwounds',name:'Глубокие раны',azIconKey:'passive:warrior:arms:0',text:'Крит оружием вызывает кровотечение: '+Math.round(b.ofHit*100)+'% среднего удара за '+b.secs+' с (не от урона по времени и Размашистых ударов).'}];
     }
     function describe(id) {
       if (id === 'ihs') return 'Удар героя требует на 1/2/3 ярости меньше (Classic).';

@@ -130,10 +130,10 @@
     warriorStun(st, h, tgt, 'charge', rankSecs('charge', h.level), 'trigger'); /* Оглушение Рывка 7922 — 1 с */
     return tgt;
   }
-  /* Оглушение воина (Э4б): секунды Classic с убыванием по группе (120 stunSecs); босс невосприимчив (addEffect), счёт убывания не идёт. */
+  /* Оглушение воина (Э4б): секунды Classic с убыванием по группе (120 stunSecs); невосприимчивого (205 stunImmune) не берёт (addEffect), счёт убывания не идёт. */
   function warriorStun(st, h, e, skill, secs, group, extra) {
     if (e.hp <= 0) return;
-    const s = e.boss ? secs : stunSecs(e, secs, group);
+    const s = stunImmune(e) ? secs : stunSecs(e, secs, group);
     if (!(s > 0)) { (e.immuneQ || (e.immuneQ = [])).push(SKILLS[skill].name); return; }
     addEffect(e, Object.assign({ kind: 'stun', sec: s, src: h.id, name: SKILLS[skill].name, icon: SKILLS[skill].icon }, extra || {})); emit(st, { t: 'debuff', tgt: e.id });
   }
@@ -223,10 +223,10 @@
     if (save && sk('taunt')) { use(st, h, 'taunt'); doTaunt(st, h, 'taunt', save, secs('taunt')); if (T.imptaunt) cdCut(h, 'taunt', T.imptaunt); /* Classic: −1 с за ранг */ return; }
     /* Перехват (Classic 30, владелец 2026-12-04 «делай А как в классике»): рывок к врагу, который бьёт лекаря, дальнего бойца или раненого
        союзника; оглушение на ход (Classic 3 с), небольшой урон; бьёт и тратит ход. Стойка берсерка не нужна (адаптация, как остальные умения). */
-    const icT = loose.filter(function (e) { const a = on(e); return !e.boss && e.near !== h.id && !hasEffOn(e, 'stun') && (a.role === 'heal' || rangedHero(a) || pct(a) < 0.5); }).sort(function (a, b) { return b.atk - a.atk; })[0];
+    const icT = loose.filter(function (e) { const a = on(e); return !stunImmune(e) && e.near !== h.id && !hasEffOn(e, 'stun') && (a.role === 'heal' || rangedHero(a) || pct(a) < 0.5); }).sort(function (a, b) { return b.atk - a.atk; })[0];
     if (icT && (!has('taunt') || h.cd.taunt) && spare('intercept', tank ? 0 : 5)) { use(st, h, 'intercept'); if (R('impintercept')) cdCut(h, 'intercept', 5 * R('impintercept')); /* Classic: −5 с за ранг */ w('intercept', icT, 1, { threatBonus: 1.5 }); if (hitOk) { warriorStun(st, h, icT, 'intercept', secs('intercept'), 'control'); log(st, h.name + ': «Перехват» — ' + icT.name + ' оглушён', 'skill'); } return; }
     if (save && (!tank || on(save).role === 'heal') && spare('mockingblow')) { use(st, h, 'mockingblow'); w('mockingblow', save, 1, { threatBonus: 2 }); if (hitOk && save.hp > 0) tauntOne(save, 'mockingblow'); return; }
-    const stunE = foes.filter(function (e) { return !e.boss && !hasEffOn(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0];
+    const stunE = foes.filter(function (e) { return !stunImmune(e) && !hasEffOn(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0];
     if (stunE && sk('concussion') && pct(h) < 0.6) { use(st, h, 'concussion'); if (skillLands(st, h, stunE, 'phys', 'concussion')) warriorStun(st, h, stunE, 'concussion', secs('concussion'), 'control'); return; }
     /* Разоружение (676, 10 с, Улучшенное +1 с за ранг): враг с оружием в руке бьёт на 60% слабее (foeDisarmed, 165). Танк — своих целей,
        боец — врага, который бьёт его и опасен; цель не при смерти, иначе ярость впустую. */
@@ -261,7 +261,7 @@
       if (multi && h.lastMainRageSkill === 'thunder' && sk('shieldslam')) { use(st, h, 'shieldslam'); w('shieldslam', tt, 1, { threatBonus: 2 }); return; }
       if (sk('thunder') && multi) { thunder(tt, 1.5); return; }
       if (sk('shieldslam')) { use(st, h, 'shieldslam'); w('shieldslam', tt, 1, { threatBonus: 2 }); return; }
-      if (sk('revenge')) { use(st, h, 'revenge'); w('revenge', tt, 1, { threatBonus: 2 }); if (hitOk && T.imprevenge && tt.hp > 0 && !tt.boss && st.rnd() < 0.15 * T.imprevenge) warriorStun(st, h, tt, 'revenge', WARRIOR_REVENGE_STUN, 'trigger'); return; }
+      if (sk('revenge')) { use(st, h, 'revenge'); w('revenge', tt, 1, { threatBonus: 2 }); if (hitOk && T.imprevenge && tt.hp > 0 && !stunImmune(tt) && st.rnd() < 0.15 * T.imprevenge) warriorStun(st, h, tt, 'revenge', WARRIOR_REVENGE_STUN, 'trigger'); return; }
       const nw = foes.filter(demoOff);
       if (nw.length >= 2 && spare('demoshout')) { use(st, h, 'demoshout'); nw.forEach(demo); return; }
       /* Владелец 2026-12-09 («танк, которым можно качаться», как в Classic): Кровопускание на цель танка; без союзников (угроза не нужна)
