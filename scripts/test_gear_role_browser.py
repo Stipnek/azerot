@@ -3,7 +3,7 @@ Screenshots in test-results/gear-role-browser/.
 """
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
-from browser_test_page import light_preview, serve
+from browser_test_page import game_clock, later, light_preview, serve
 
 OUT = Path('test-results/gear-role-browser')
 KEY = 'azeroth-arms-hero-v1'
@@ -22,7 +22,7 @@ def enter(pg):
 OUT.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    pg = browser.new_context(viewport={'width': 384, 'height': 832}, device_scale_factor=2).new_page()
+    pg = game_clock(browser.new_context(viewport={'width': 384, 'height': 832}, device_scale_factor=2).new_page())
     pg.set_default_timeout(20000)
     errors = []
     pg.on('pageerror', lambda e: errors.append(str(e)))

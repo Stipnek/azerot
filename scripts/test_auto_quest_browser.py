@@ -89,7 +89,7 @@ try:
         # A tap anywhere: on the road the hero stops and no fight begins; a drag of the map is no tap; in the battle this one goes on to its end, the next does not begin.
         if PART in ('', 'tap'):
             ENDED = "()=>{const e=document.getElementById('gtoast');return !!e&&e.classList.contains('on')&&e.textContent==='Автобой окончен'}"
-            pg = page({'width': 390, 'height': 844}, hero()); start(pg); shown(pg.locator('[data-walkstop]')); box = pg.locator('#mapv').bounding_box(); x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] * .6
+            pg = page({'width': 390, 'height': 844}, hero(explored={'goldshire': 1})); start(pg); shown(pg.locator('[data-walkstop]')); later(pg, 300); box = pg.locator('#mapv').bounding_box(); x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] * .6
             pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 60, y, steps=4); pg.mouse.up(); assert pg.evaluate('()=>window.__a.on()'), 'a drag is no tap'
             pg.mouse.click(195, 12); assert not pg.evaluate('()=>window.__a.on()'); play_for(pg, ENDED); later(pg, 250); pg.screenshot(path=str(OUT / 'tap-road.png'))
             assert pg.locator('[data-walkstop]').count() == 0; later(pg, 2000); play_for(pg, '()=>!(' + ENDED + ')()'); later(pg, 1500); assert pg.evaluate('()=>window.__a.fights') == 0, 'no fight after the tap'

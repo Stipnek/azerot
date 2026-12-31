@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview, serve, settle
+from browser_test_page import game_clock, light_preview, play_for, serve, settle, shown
 from lib_journal import pick_quest
 
 out=Path('results/party-quest-ui')
@@ -25,12 +25,12 @@ def enter(page,script):
     page.add_init_script(script)
     page.goto('http://127.0.0.1:%d/?testspeed=256' % server.server_port,wait_until='load',timeout=90000)
     page.locator('#sel-enter').click(timeout=30000)
-    page.locator('#bnav [data-tab="party"]').wait_for(state='visible',timeout=30000)
+    shown(page.locator('#bnav [data-tab="party"]'))
 def open_quest(page,name):
     if page.locator('#qsheet:not([hidden])').count():
         page.locator('#qclose').click()
     pick_quest(page,name)
-    page.locator('#qsheet:not([hidden])').wait_for()
+    shown(page.locator('#qsheet:not([hidden])'))
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch()
@@ -38,13 +38,13 @@ try:
             context=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
             errors=[]
             try:
-                page=context.new_page()
+                page=game_clock(context.new_page())
                 page.on('pageerror',lambda error:errors.append(str(error)))
                 enter(page,setup_script())
                 page.locator('#bnav [data-tab="party"]').click()
                 page.locator('#slots [data-empty-slot="1"]').click()
                 picker=page.locator('.compbag-pick[open]')
-                picker.wait_for(); settle(page)
+                shown(picker); settle(page)
                 candidates=picker.locator('[data-candidate]')
                 assert candidates.evaluate_all('(nodes)=>nodes.map(n=>n.dataset.candidate)')==['ghighrare','ghighcommon','glowlegend']
                 assert picker.locator('[data-candidate="ghighrare"]').evaluate('(n)=>getComputedStyle(n).borderTopColor')=='rgb(0, 112, 221)'
@@ -88,7 +88,7 @@ try:
                 page.locator('#az-services-menu button').filter(has_text='Таверна').first.click()
                 page.evaluate('window.__originalRandom=Math.random;let n=0;const values=[0.1,0.2,0.4];Math.random=()=>values[Math.min(n++,values.length-1)];')
                 page.locator('#tav-pull').click()
-                page.wait_for_function('key=>Object.keys(JSON.parse(localStorage.getItem(key)).chars[0].tav.coll).length===4',arg=key,timeout=15000)
+                play_for(page, 'key=>Object.keys(JSON.parse(localStorage.getItem(key)).chars[0].tav.coll).length===4', key)
                 page.evaluate('Math.random=window.__originalRandom;')
                 hero=saved_hero(page)
                 assert hero['party']==['me','ghighrare']
@@ -121,14 +121,14 @@ try:
                 context.close()
             context=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
             try:
-                page=context.new_page()
+                page=game_clock(context.new_page())
                 errors=[]
                 page.on('pageerror',lambda error:errors.append(str(error)))
                 enter(page,setup_script(False))
                 page.locator('#az-services-toggle').click()
                 page.locator('#az-services-menu button').filter(has_text='Таверна').first.click()
                 page.locator('#tav-pull').click()
-                page.wait_for_function('key=>Object.keys(JSON.parse(localStorage.getItem(key)).chars[0].tav.coll).length===1',arg=key,timeout=15000)
+                play_for(page, 'key=>Object.keys(JSON.parse(localStorage.getItem(key)).chars[0].tav.coll).length===1', key)
                 hero=saved_hero(page)
                 assert hero['party']==['me']
                 assert hero['tav']['st']==0

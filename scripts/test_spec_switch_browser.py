@@ -2,7 +2,7 @@
 (owner 2026-12-04: not in «Герой», it made that tab shift on phones; no talents button there, the book has its «Таланты» tab)
 and the party tab (with the talents button); switching is a 2-second cast (В16) with a bar, cancellable, saved after it ends; each spec keeps its own talent build.
 Synthetic isolated save; Chromium only, not physical-device acceptance. Screenshots go to test-results/spec-switch/."""
-import json, time
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from browser_test_page import game_clock, later, open_tab, page_dir, play_for, serve, shown  # instrumented page served from disk, not through page.route (12 s a load)
@@ -62,7 +62,7 @@ try:
             assert 'data:audio/ogg' not in pg.evaluate('window.__plays'), 'no spec sound on cancel: %s' % pg.evaluate('window.__plays')
             # full cast
             pg.locator('#w-book [data-spec-pick="fury"]').click(); pg.locator('#w-book [data-spec-activate="fury"]').click()
-            t0 = time.time(); pg.locator('#az-spec-cast').wait_for(state='detached', timeout=9000); took = time.time() - t0
+            now = lambda: pg.evaluate('()=>performance.now()') / 1000; t0 = now(); pg.locator('#az-spec-cast').wait_for(state='detached', timeout=9000); took = now() - t0
             assert 1.2 <= took <= 4.0, 'cast takes about 2 s (В16): %.1f' % took
             assert any(x['specs']['me'] == 'fury' for x in stored(pg)), 'switch saved'
             play_for(pg, 'window.__fx===1')

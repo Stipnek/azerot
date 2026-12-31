@@ -5,7 +5,7 @@ the icon (owner 2026-12-09), the tile and the window name the term and the fight
 """
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview, serve
+from browser_test_page import game_clock, light_preview, serve, shown
 
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/fight-charges-browser')
@@ -21,7 +21,7 @@ try:
         b = p.chromium.launch()
         for label, vp in (('s23fe', {'width': 412, 'height': 915}), ('desktop', {'width': 1280, 'height': 900})):
             ctx = b.new_context(viewport=vp, device_scale_factor=1)
-            pg = ctx.new_page(); errors = []
+            pg = game_clock(ctx.new_page()); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
             pg.route('https://**/*', lambda r: r.abort())
             pg.goto(url, wait_until='domcontentloaded', timeout=90000)
@@ -29,7 +29,7 @@ try:
             pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='domcontentloaded'); pg.locator('#sel-enter').click(timeout=30000)
             pg.locator('#bnav [data-tab="party"]').click()
-            pg.locator('#slots [data-sel="me"]').wait_for(state='visible', timeout=20000)
+            shown(pg.locator('#slots [data-sel="me"]'))
             assert not pg.locator('#az-charges').count(), 'no row about charges in the party'
             for word in ('аряжен', 'аряжает', 'рисковать'):
                 assert word not in pg.locator('body').inner_text(), word
@@ -40,7 +40,7 @@ try:
             assert all(abs(x) <= 4 for x in fit), fit
             assert 'раз в 5 боёв' in lay.inner_text() and 'заряд 2/5' in lay.inner_text(), lay.inner_text()
             assert 'раз в 2 боя' in prot.inner_text() and 'аряж' not in prot.inner_text() and not prot.locator('i.az-ch').count(), prot.inner_text()
-            lay.click(); info = pg.locator('.az-book-side' if label == 'desktop' else 'dialog[open]').last; info.wait_for(state='visible'); said = info.inner_text()
+            lay.click(); info = pg.locator('.az-book-side' if label == 'desktop' else 'dialog[open]').last; shown(info); said = info.inner_text()
             assert '2 из 5 боёв' in said and 'Заряжается 5 боёв' in said and 'Перезарядка 1 ч' in said, said
             pg.screenshot(path=str(OUT / f'{label}.png'))
             assert not errors, errors

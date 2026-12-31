@@ -4,7 +4,7 @@ when the fight starts and stays as bright whoever acts (live battle, 2026-12-25)
 Built game (preview/index.html), synthetic save, test-only hooks; Chromium phone and desktop sizes."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, serve  # instrumented page served from disk, not through page.route (12 s a load)
+from browser_test_page import game_clock, later, page_dir, play_for, serve# instrumented page served from disk, not through page.route (12 s a load)
 
 KEY = 'azeroth-arms-hero-v1'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -34,15 +34,15 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, vp in (('phone', {'width': 412, 'height': 915}), ('desktop', {'width': 1280, 'height': 800})):
-            ctx = b.new_context(viewport=vp); pg = ctx.new_page(); errors = []
+            ctx = b.new_context(viewport=vp); pg = game_clock(ctx.new_page()); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
             pg.route('https://**/*', lambda r: r.abort())
             pg.goto(url, wait_until='load', timeout=90000)
             pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:false,compAll:false,allQ:false}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000)
-            pg.wait_for_function('()=>window.__sbReady()', timeout=30000)
+            play_for(pg, '()=>window.__sbReady()')
             pg.evaluate("()=>window.__sbStart('ef_candles')")
-            pg.wait_for_function("()=>!document.getElementById('battle').hidden")
+            play_for(pg, "()=>!document.getElementById('battle').hidden")
             i = pg.evaluate('()=>window.__sbInfo()')
             assert i['current'] is None, ('no turn has been played yet', i)
             assert i['row'] and i['op'] > 0.99, ('the hero bar is there from the start, bright', i)

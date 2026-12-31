@@ -3,7 +3,7 @@ import os
 import traceback
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-from browser_test_page import light_preview, serve
+from browser_test_page import game_clock, later, light_preview, play_for, serve
 
 OUT = Path('test-results/equipment-browser')
 KEY = 'azeroth-arms-hero-v1'
@@ -17,7 +17,7 @@ def run(browser, label, viewport):
     out = OUT / label
     out.mkdir(parents=True, exist_ok=True)
     context = browser.new_context(viewport=viewport)
-    page = context.new_page()
+    page = game_clock(context.new_page())
     context.tracing.start(screenshots=True, snapshots=True, sources=True)
     page.set_default_timeout(20000)
     expect.set_options(timeout=20000)
@@ -117,11 +117,11 @@ def run(browser, label, viewport):
         expect(action).to_have_text('Надеть')
         page.screenshot(path=str(out / 'feet-tip.png'), full_page=False)
         action.click()
-        page.wait_for_function('(key) => JSON.parse(localStorage.getItem(key)).chars[0].gear.feet === 1427', arg=KEY)
+        play_for(page, '(key) => JSON.parse(localStorage.getItem(key)).chars[0].gear.feet === 1427', KEY)
         expect(action).to_have_text('Снять')
         expect(slot('feet')).to_have_attribute('data-item-id', '1427')
         action.click()
-        page.wait_for_function('(key) => !JSON.parse(localStorage.getItem(key)).chars[0].gear.feet', arg=KEY)
+        play_for(page, '(key) => !JSON.parse(localStorage.getItem(key)).chars[0].gear.feet', KEY)
         # tapping outside closes the tooltip
         dialog.locator('.az-cf-level').click()
         expect(tip).to_have_count(0)
@@ -170,7 +170,7 @@ def run_slots(browser):
     out = OUT / 'slots'
     out.mkdir(parents=True, exist_ok=True)
     context = browser.new_context(viewport={'width': 390, 'height': 844})
-    page = context.new_page()
+    page = game_clock(context.new_page())
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.route('https://**/*', lambda route: route.abort())
@@ -201,7 +201,7 @@ def run_slots(browser):
         for name, key, iid in [('Кольцо Железной воли', 'finger1', 1319), ('Кольцо Неприкаянных духов', 'finger2', 2043)]:
             pick(name)
             tip.get_by_role('button', name='Надеть', exact=True).click()
-            page.wait_for_function('([key, slot, id]) => JSON.parse(localStorage.getItem(key)).chars[0].gear[slot] === id', arg=[KEY, key, iid])
+            play_for(page, '([key, slot, id]) => JSON.parse(localStorage.getItem(key)).chars[0].gear[slot] === id', [KEY, key, iid])
             dialog.locator('.az-cf-level').click()
         pick('Кольцо Спокойствия')
         choices = tip.locator('.az-equip-action[data-gear-key]')
@@ -211,12 +211,12 @@ def run_slots(browser):
         page.screenshot(path=str(out / 'ring-choice.png'), full_page=False)
         # as dragging in WoW: tap the glowing second finger slot
         dialog.locator('.az-cf-slot.fit[data-slot="finger2"]').click()
-        page.wait_for_function('(key) => JSON.parse(localStorage.getItem(key)).chars[0].gear.finger2 === 2917', arg=KEY)
+        play_for(page, '(key) => JSON.parse(localStorage.getItem(key)).chars[0].gear.finger2 === 2917', KEY)
         assert gear()['finger1'] == 1319
         dialog.locator('.az-cf-level').click()
         pick('Длинный штык')
         tip.get_by_role('button', name='Надеть', exact=True).click()
-        page.wait_for_function('(key) => JSON.parse(localStorage.getItem(key)).chars[0].gear.offhand === 4840', arg=KEY)
+        play_for(page, '(key) => JSON.parse(localStorage.getItem(key)).chars[0].gear.offhand === 4840', KEY)
         assert gear()['mainhand'] == 2074
         dialog.locator('.az-cf-level').click()
         expect(dialog.locator('.az-cf-slot[data-slot="finger2"]')).to_have_attribute('aria-label', 'Палец 2: Кольцо Спокойствия')

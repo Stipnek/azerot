@@ -1,14 +1,14 @@
 """Owner 2026-12-05 (screenshot of «Умения»): the skill book tab did not scroll — #w-book had no own scroll like #w-hero — and
 the last row stayed under the bottom menu; tiles must be even (one height). Combined build, synthetic save (dwarf priest 2)."""
 from playwright.sync_api import sync_playwright, expect
-from browser_test_page import serve
+from browser_test_page import game_clock, later, serve
 KEY='azeroth-arms-hero-v1'; NORMAL='azeroth-ab-setup-v5'
 srv = serve()
 url='http://127.0.0.1:%d/combined.html?testspeed=256'%srv.server_port
 with sync_playwright() as p:
     b=p.chromium.launch()
     for vp in [(360,780),(412,915),(1280,800)]:
-        ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},has_touch=vp[0]<700); page=ctx.new_page(); page.set_default_timeout(20000); err=[]
+        ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},has_touch=vp[0]<700); page=game_clock(ctx.new_page()); page.set_default_timeout(20000); err=[]
         page.on('pageerror',lambda e:err.append(str(e)))
         page.route('https://**/*',lambda r:r.abort())
         page.goto(url,wait_until='domcontentloaded',timeout=90000); page.wait_for_function('!!(window.Battle&&Battle.armsIntegrated)')

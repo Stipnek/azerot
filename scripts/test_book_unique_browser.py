@@ -2,7 +2,7 @@
 Every class and specialization, levels 1-60, the training kit before the specialization too."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, serve
+from browser_test_page import game_clock, page_dir, serve, shown
 
 html = Path('preview/index.html').read_text(encoding='utf-8')
 anchor = '  if (S.chars.length) showSelect(); else openCreate();'
@@ -25,10 +25,10 @@ KEY = 'azeroth-arms-hero-v1'
 HERO = {'id': 'book-1', 'name': 'Книга', 'race': 'human', 'cls': 'warrior', 'level': 1, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {}, 'tav': {'st': 0, 'coll': {}}, 'q': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': False, 'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
 try:
     with sync_playwright() as p:
-        b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1366, 'height': 768})
+        b = p.chromium.launch(); pg = game_clock(b.new_page(viewport={'width': 1366, 'height': 768}))
         pg.route('https://**/*', lambda r: r.abort()); pg.goto('http://127.0.0.1:%d/' % srv.server_port, wait_until='load', timeout=90000)
         pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcoreTold:true,sound:false}))}", {'k': KEY, 'h': HERO})
-        pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000); pg.locator('#mapv').wait_for()
+        pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000); shown(pg.locator('#mapv'))
         r = pg.evaluate('()=>window.__bookTwice()')
         assert r['seen'] > 5000, r['seen']
         assert not r['out'], 'shown twice:\n' + '\n'.join('%s — %s' % (k, ', '.join(v)) for k, v in r['out'].items())

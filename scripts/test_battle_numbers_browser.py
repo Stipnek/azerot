@@ -4,7 +4,7 @@ yellow for crits, green for heals and red for damage taken by own heroes; every 
 (physical for auto-attacks, fire, shadow, holy…); parries never float «щит 0»; the stage does not jump on a pet's turn (bar height and padding stay fixed). Presentation only — combat rules are in the Node tests."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, play_for, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=16' % srv.server_port  # battle at test speed (script-06/230)
@@ -24,20 +24,20 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, vp in (('phone', {'width': 412, 'height': 915}), ('desktop', {'width': 1280, 'height': 800})):
-            pg = b.new_context(viewport=vp).new_page(); errors = []
+            pg = game_clock(b.new_context(viewport=vp).new_page()); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL, wait_until='load', timeout=180000)
             pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
+            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); shown(pg.locator('#poly-go'))
             pg.locator('[data-pmode="tank"]').click(); pg.evaluate(WATCH)
             # 20x health: the fight does not end before a crit is seen; +25% crit of the main hero: only his numbers are on the screen (owner 2026-12-25)
             pg.evaluate('()=>{const make=Battle.createBattle;Battle.createBattle=function(a){const st=make.call(this,Object.assign({seed:7},a));st.heroes.forEach(u=>{u.hp*=20;u.maxHp*=20;if(u.isMain)u.crit+=.25});return st}}')
             pg.locator('#poly-go').click()
             pg.locator('[data-speed="2"]').click()
-            pg.wait_for_function("""()=>{const f=window.__fx,k=new Set(f.s);
+            play_for(pg, """()=>{const f=window.__fx,k=new Set(f.s);
               return f.n.some(n=>/ crit/.test(n.c)&&!/heal|hurt/.test(n.c))&&f.n.some(n=>/heal/.test(n.c))&&f.n.some(n=>/hurt/.test(n.c))&&
-                k.has('swing')&&k.size>=6}""", timeout=150000, polling=200)
+                k.has('swing')&&k.size>=6}""")
             fx = pg.evaluate('()=>({n:__fx.n,s:__fx.s,pad:[...__fx.pad],bar:[...__fx.bar],pet:__fx.pet})')
             assert fx['pet'] == 0, 'the bar stays with the main hero while the imp acts (live battle)'
             # owner 2026-12-02 (sector 4 video): the screen jumped on the imp's turn — the stage padding and the bar height never change mid-fight

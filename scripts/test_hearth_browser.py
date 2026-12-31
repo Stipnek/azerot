@@ -4,7 +4,7 @@ and through a changed clock; a home is set in a tavern; the stone does not open 
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, play_until, serve, settle, shown
+from browser_test_page import game_clock, hold, later, play_for, play_until, serve, settle, shown, until
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1' % srv.server_port
@@ -83,11 +83,11 @@ with sync_playwright() as p:
     # its sounds (spell 8690): the reading loops until «Отмена» or the arrival; the arrival is two more; «Звук» off — silence
     LISTEN = "()=>{window.__snd=[];const P=AudioBufferSourceNode.prototype,a=P.start,z=P.stop;P.start=function(){const x={loop:this.loop,sec:+this.buffer.duration.toFixed(1),on:true};__snd.push(x);this.__x=x;return a.apply(this,arguments)};P.stop=function(){if(this.__x)this.__x.on=false;return z.apply(this,arguments)}}"
     def loud(on):
-        enter(hero(hearth=GOLD)); pg.evaluate("(d)=>{const s=JSON.parse(localStorage.getItem(d.k));s.sound=d.on;localStorage.setItem(d.k,JSON.stringify(s))}", {'k': KEY, 'on': on}); login(); pg.evaluate(LISTEN); stone.click()
+        enter(hero(hearth=GOLD)); pg.evaluate("(d)=>{const s=JSON.parse(localStorage.getItem(d.k));s.sound=d.on;localStorage.setItem(d.k,JSON.stringify(s))}", {'k': KEY, 'on': on}); login(); pg.evaluate(LISTEN); hold(pg, False); stone.click()  # sounds are read from the disk and played in real time
     read = lambda: [x for x in pg.evaluate('()=>__snd') if x['loop'] and x['sec'] == 4.1]
     loud(True); play_for(pg, '()=>__snd.some(x=>x.loop&&x.on)'); pg.locator('[data-hearth-stop]').click(); later(pg, 200); assert len(read()) == 1 and not read()[0]['on'], read()
-    stone.click(); play_for(pg, '()=>__snd.filter(x=>x.loop).length===2'); later(pg, 9000);  # the last second in real time: a sound is read from the disk
-    play_for(pg, "()=>__snd.some(x=>x.sec>.5&&x.sec<.8)&&__snd.some(x=>x.sec===3)"); assert len(read()) == 2 and not any(x['on'] for x in read()), read()
+    stone.click(); play_for(pg, '()=>__snd.filter(x=>x.loop).length===2'); later(pg, 9000);
+    until(pg, lambda: pg.evaluate("()=>__snd.some(x=>x.sec>.5&&x.sec<.8)&&__snd.some(x=>x.sec===3)"), 'the sounds of the arrival', 30); assert len(read()) == 2 and not any(x['on'] for x in read()), read()
     loud(False); later(pg, 800); assert read() == []
     assert not errors, errors
     b.close()

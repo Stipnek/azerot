@@ -81,15 +81,46 @@ def serve(folder=PREVIEW, handler=Quiet):
     return server
 
 
-# The game's own clock (lib_game_clock.js). After game_clock(page) — before the page is opened — the timers, frames and dates of the page belong to the
-# test: later(page, ms) plays so many milliseconds of the game at once. Ten seconds of a cast take a moment, and are ten seconds on a slow machine too.
-# The movements of CSS go along with it; real time stays with pictures, sound and the time a machine needs to compute.
+# The game's own clock (lib_game_clock.js). After game_clock(page) — before the page is opened — the timers, frames, movements and dates of the page belong
+# to the test: later(page, ms) plays so many milliseconds of the game at once. Ten seconds of a cast take a moment, and are ten seconds on a slow machine too.
+# A fight, a road and a cast stand still until the test plays them; the rest goes on by itself. Real time stays with pictures, sound and the work of the machine.
+CHANCE = """{let a=0,n=0;const fresh=()=>{a=%d+7919*n++};fresh();['click','keydown'].forEach(k=>addEventListener(k,fresh,true));
+Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}"""
+
+
+def patience(page, pages=[]):
+    """A press and wait_for on a page with the clock of the game play the game until the thing is there, as a player waits for the end of a road."""
+    from playwright.sync_api import Locator
+    if not pages:
+        press, wait = Locator.click, Locator.wait_for
+
+        def click(self, **k):
+            if self.page in pages and not k.get('force') and self.count() < 2:  # more than one: the library itself tells about it
+                play_while(self.page, lambda: not (self.is_visible() and self.is_enabled()))
+            return press(self, **k)
+
+        def wait_for(self, **k):
+            if self.page in pages and k.get('state') != 'attached' and self.count() < 2:
+                play_while(self.page, self.is_visible if k.get('state') == 'hidden' else lambda: k.get('state') != 'detached' and not self.is_visible() or k.get('state') == 'detached' and self.count())
+            return wait(self, **k)
+        Locator.click, Locator.wait_for = click, wait_for
+    pages.append(page)
+
+
+def play_while(page, waiting, seconds=120, step=100):
+    for _ in range(int(seconds * 1000 / step)):
+        if not waiting():
+            return
+        later(page, step)
+
+
 def game_clock(page, seed=7, fps=20):
-    """seed: the same «random» numbers after every load, so a fight goes the same way every time; None leaves the chance.
+    """seed: the same «random» numbers after every load and every press, so a fight goes the same way every time; TEST_SEED=n tries another luck. None leaves the chance.
     fps: frames drawn in a second played by later(); 60 only for a test of the smoothness itself."""
     page.add_init_script((Path(__file__).with_name('lib_game_clock.js')).read_text(encoding='utf-8').replace('__FPS__', str(fps)))
+    patience(page)
     if seed is not None:
-        page.add_init_script('{let a=%d;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}' % seed)
+        page.add_init_script(CHANCE % int(os.environ.get('TEST_SEED') or seed))
     return page
 
 
@@ -99,7 +130,7 @@ def later(page, ms):
 
 
 def hold(page, on=True):
-    """The game stands still until the test plays it: nothing happens between two questions of the test, however slow the machine is. Till the next load of the page."""
+    """The whole game stands still until the test plays it, not only a fight, a road and a cast. on=False: they go by themselves too. Till the next load of the page."""
     page.evaluate('(on)=>__clock.hold(on)', on)
     return page
 
@@ -131,3 +162,4 @@ def until(page, check, what='', seconds=10):
     while not check():
         assert time.monotonic() < end, what or 'did not come in %s s' % seconds
         page.wait_for_timeout(50)
+        page.evaluate('()=>window.__clock&&__clock.stands()&&__clock.later(50)')  # a fight or a road goes on meanwhile, as fast as in life

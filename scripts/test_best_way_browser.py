@@ -4,7 +4,7 @@ Frames: test-results/best-way."""
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, serve, shown, until
+from browser_test_page import game_clock, later, play_until, serve, shown
 
 srv = serve()
 URL = 'http://127.0.0.1:%d/combined.html?testentry=1&ambush=0&testwalk=%%d' % srv.server_port
@@ -25,7 +25,7 @@ with sync_playwright() as p:
         pg.locator('[data-wm]').first.click(); land = next(z['land'] for z in WORLD['zones'] if z['key'] == zone)
         pg.locator('[data-wmland="%s"]' % land).click(); pg.evaluate("(z)=>document.querySelector('[data-wmz=\"'+z+'\"]').click()", zone); go = pg.locator('[data-zgo]'); shown(go); return go
     saved = lambda pg: pg.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).chars[0]", KEY)
-    def came(pg, place): until(pg, lambda: saved(pg)['at'] == place and pg.locator('.wcap').count() == 0, 'at %s, not %s' % (place, saved(pg)['at']), 60)
+    def came(pg, place): play_until(pg, lambda: saved(pg)['at'] == place and pg.locator('.wcap').count() == 0, 'at %s, not %s' % (place, saved(pg)['at']))
     entry = {z['key']: z['entry'] for z in WORLD['zones']}
     # on foot: nothing is said, nothing is spent
     pg = enter(hero()); go = look(pg, 'elwynn'); assert go.locator('small').count() == 0, go.inner_text(); go.click(); came(pg, entry['elwynn']); assert saved(pg)['money'] == 1000; pg.context.close()

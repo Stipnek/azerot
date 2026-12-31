@@ -7,7 +7,7 @@ y 428–444; плашка товара 108×50 от (x+42, y−2). Сохран�
 import traceback
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import light_preview, serve, settle
+from browser_test_page import game_clock, light_preview, serve, settle, shown
 
 OUT = Path('test-results/vendor-frame-browser')
 KEY = 'azeroth-arms-hero-v1'
@@ -44,7 +44,7 @@ def sell_stack(page, out):
     tip = page.locator('dialog.az-mf-dialog .az-mf-tip')
     page.locator('#vendor-tab-sale').click()
     slot = page.locator('.az-mf-item .az-mf-slot', has=page.locator('.az-mf-cnt', has_text='3')).first
-    slot.click(); tip.wait_for(state='visible')
+    slot.click(); shown(tip)
     assert tip.locator('.az-mf-qn').text_content() == '3 из 3', 'по умолчанию продаётся весь стак'
     assert 'Продать 3 шт.' in tip.locator('.az-mf-btn').text_content(), tip.locator('.az-mf-btn').text_content()
     tip.locator('.az-mf-qty button[aria-label="Меньше"]').click()
@@ -63,7 +63,7 @@ def tip_closes(page, out):
     assert page.locator('.az-mf-item .az-mf-cnt').first.is_visible(), 'еда — первой в «Провизии»'
     page.locator('#vendor-tab-equipment').click()
     slot = page.locator('.az-mf-item', has_text='Боевой топор').locator('.az-mf-slot')
-    slot.click(); tip.wait_for(state='visible')
+    slot.click(); shown(tip)
     assert tip.locator('.az-mf-btn').is_enabled(), 'покупка доступна'
     assert 'урона в секунду' in tip.text_content(), tip.text_content()
     page.screenshot(path=str(out / 'weapon-tip.png'))
@@ -74,16 +74,16 @@ def tip_closes(page, out):
     assert page.evaluate('() => document.querySelector(".az-mf-money").textContent') != money, 'деньги списаны'
     # Тап по затемнению вокруг окна закрывает всё окно (общее правило игры для диалогов) — здесь проверяем тапы по самой рамке.
     for where in ('.az-mf-title', '.az-mf-left', '.az-mf-ptext'):
-        page.locator('.az-mf-item .az-mf-slot').nth(1).click(); tip.wait_for(state='visible')
+        page.locator('.az-mf-item .az-mf-slot').nth(1).click(); shown(tip)
         page.locator(where).click()
         assert tip.count() == 0, f'тап вне окошка ({where}) закрывает его'
         assert page.locator('dialog.az-mf-dialog[open]').count() == 1, 'окно торговца остаётся открытым'
     page.locator('#vendor-tab-sale').click()
     # Окошко товара левой колонки стоит справа и не закрывает ячейку слева.
-    page.locator('.az-mf-item .az-mf-slot').nth(0).click(); tip.wait_for(state='visible')
+    page.locator('.az-mf-item .az-mf-slot').nth(0).click(); shown(tip)
     page.locator('.az-mf-item .az-mf-slot').nth(0).click()
     assert tip.count() == 0, 'повторный тап по товару по-прежнему закрывает окошко'
-    page.locator('.az-mf-item .az-mf-slot').nth(0).click(); tip.wait_for(state='visible')
+    page.locator('.az-mf-item .az-mf-slot').nth(0).click(); shown(tip)
     page.locator('.az-mf-item .az-mf-slot').nth(2).click()
     assert tip.count() == 1, 'тап по другому товару переключает окошко'
     page.screenshot(path=str(out / 'tip-switch.png'))
@@ -93,7 +93,7 @@ def run(browser, label, viewport, money, stones):
     out = OUT / label
     out.mkdir(parents=True, exist_ok=True)
     context = browser.new_context(viewport=viewport, device_scale_factor=1)
-    page = context.new_page()
+    page = game_clock(context.new_page())
     page.set_default_timeout(20000)
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))

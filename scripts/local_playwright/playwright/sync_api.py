@@ -42,7 +42,7 @@ class Bridge:
     def into(self, v):
         if isinstance(v, list): return [self.into(x) for x in v]
         if isinstance(v, dict):
-            if '$h' in v: return Obj(self, v['$h'], v['$t'])
+            if '$h' in v: return (Locator if v['$t'] == 'Locator' else Obj)(self, v['$h'], v['$t'])
             if '$b' in v: return base64.b64decode(v['$b'])
             if '$n' in v: return float(v['$n'].replace('Infinity', 'inf'))
             if '$e' in v: e = Error(v['$e']); e.stack = v.get('stack'); return e
@@ -176,4 +176,9 @@ def set_options(timeout=None): LIMIT[0] = timeout or 5000
 expect.set_options = set_options
 
 
-Page = Locator = Browser = BrowserContext = Route = Request = Obj
+class Locator(Obj):
+    def click(self, *a, **k): return self._do('click', a, k)
+    def wait_for(self, *a, **k): return self._do('wait_for', a, k)
+
+
+Page = Browser = BrowserContext = Route = Request = Obj

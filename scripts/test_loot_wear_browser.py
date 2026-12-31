@@ -4,7 +4,7 @@ Between the rooms of a dungeon: the worse of two hands is changed, health and ma
 The choice of the slot: test_loot_wear.cjs. Frames: test-results/loot-wear."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import game_clock, later, play_for, serve, shown
+from browser_test_page import game_clock, later, play_for, serve, settle, shown
 from lib_journal import pick_quest
 
 srv = serve()
@@ -31,7 +31,7 @@ with sync_playwright() as p:
         def enter(who):
             pg.evaluate(SEED, {'h': who, 'k': KEY}); pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click()
         def fits(rows, inside):  # inside the window, the touch 44 px at least
-            box = inside.bounding_box(); assert box['x'] >= 0 and box['x'] + box['width'] <= w and box['y'] + box['height'] <= h, box
+            settle(pg); box = inside.bounding_box(); assert box['x'] >= 0 and box['x'] + box['width'] <= w and box['y'] + box['height'] <= h, box
             for x in rows.locator('button').all():
                 r = x.bounding_box(); assert r['height'] >= 44 and r['width'] >= 44 and r['x'] >= box['x'] and r['x'] + r['width'] <= box['x'] + box['width'] + .5, (r, box)
         row = lambda root, i: root.locator('[data-loot="%d"]' % i)

@@ -3,7 +3,7 @@ adapted by the owner (Improved Eyes of the Beast) is open in the talent window. 
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import page_dir, serve, settle
+from browser_test_page import game_clock, page_dir, serve, settle, shown
 
 html = Path('preview/index.html').read_text(encoding='utf-8')
 mark = '  function walkMul() {'
@@ -21,18 +21,18 @@ cases = [(dict(cat, id='Кошка'), 1.3), (dict(cat, id='Кошкабез', sp
 srv = serve(page_dir(html))
 try:
     with sync_playwright() as p:
-        b = p.chromium.launch(); pg = b.new_context(viewport={'width': 390, 'height': 844}).new_page(); errors = []
+        b = p.chromium.launch(); pg = game_clock(b.new_context(viewport={'width': 390, 'height': 844}).new_page()); errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.goto('http://127.0.0.1:%d/?testspeed=256' % srv.server_port, wait_until='load', timeout=90000)
         for h, want in cases:
             saved = {'chars': [h], 'cur': h['id'], 'hardcoreTold': True, 'compAll': False, 'allQ': False, 'sound': False}
             pg.evaluate("(v)=>{v=v.replace(/\"xp(\\d+)\"/g,(m,n)=>Battle.xpAt(+n));localStorage.clear();localStorage.setItem('azeroth-arms-hero-v1',v)}", json.dumps(saved, ensure_ascii=False))
             pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000)
-            pg.locator('#bnav [data-tab="book"]').wait_for(state='visible', timeout=30000)
+            shown(pg.locator('#bnav [data-tab="book"]'))
             got = pg.evaluate('window.__walkMul()'); assert abs(got - want) < 1e-9, (h['id'], got, want)
             if h['cls'] == 'druid': assert pg.locator('#me .me-form').count() == (want > 1), h['id']
         pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tw-launch] [data-tree-view]').click()
-        pg.locator('dialog.az-talents[open]').wait_for(); settle(pg)
+        shown(pg.locator('dialog.az-talents[open]')); settle(pg)
         pg.locator('[data-tw-node="impeyes"]').click(); text = pg.locator('.tw-info').inner_text()
         assert 'Питомец реже промахивается' in text and 'Недоступно' not in text, text
         pg.locator('[data-tw-node="pathfinding"]').click(); text = pg.locator('.tw-info').inner_text()

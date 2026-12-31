@@ -2,7 +2,7 @@
 battle itself (#fgoals: showFightGoals, 030), the second an enemy falls. Kobold Candles (60) in the combined build, phone and PC, isolated synthetic saves."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser_test_page import serve
+from browser_test_page import game_clock, play_for, serve, shown
 from lib_journal import pick_quest
 
 srv = serve()
@@ -16,7 +16,7 @@ def hero(state, have):
 with sync_playwright() as p:
     b = p.chromium.launch()
     for kind, w, h in (('phone', 412, 915), ('pc', 1600, 900)):
-        pg = b.new_context(viewport={'width': w, 'height': h}).new_page(); errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
+        pg = game_clock(b.new_context(viewport={'width': w, 'height': h}).new_page()); errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
         pg.goto(URL.replace('256', '4'), wait_until='load', timeout=90000); pg.set_default_timeout(15000)
         XP = pg.evaluate('()=>Battle.xpAt(20)')
         def enter(state, have):
@@ -26,14 +26,14 @@ with sync_playwright() as p:
         def bag():
             pg.locator('#bnav [data-tab="hero"]').click(); gear = pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True)
             if gear.is_visible(): gear.click()
-            pg.locator('.az-cb-slot:visible').first.wait_for(); return pg.locator('.az-cb-slot[data-item-id="quest:ef_candles:goal0"]:visible')  # on a phone the bag is a window of its own
-        enter(1, 6); cell = bag(); cell.wait_for(); assert cell.locator('img').count() == 1 and cell.locator('.az-cb-cnt').inner_text() == '6' and 'предмет задания' in cell.get_attribute('aria-label')
+            shown(pg.locator('.az-cb-slot:visible').first); return pg.locator('.az-cb-slot[data-item-id="quest:ef_candles:goal0"]:visible')  # on a phone the bag is a window of its own
+        enter(1, 6); cell = bag(); shown(cell); assert cell.locator('img').count() == 1 and cell.locator('.az-cb-cnt').inner_text() == '6' and 'предмет задания' in cell.get_attribute('aria-label')
         cell.click(); tip = pg.locator('.az-cf-tip:visible').inner_text(); assert 'Большая свеча' in tip and 'Предмет задания' in tip and 'Свечи кобольдов' in tip, tip
         pg.screenshot(path=str(OUT / f'bag-{kind}.png'))
         if pg.locator('.az-cf-close:visible').count(): pg.locator('.az-cf-close:visible').click()
-        pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'ef_candles'); pg.locator('#q-fight').click(); goals = pg.locator('#fgoals'); goals.wait_for()
+        pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'ef_candles'); pg.locator('#q-fight').click(); goals = pg.locator('#fgoals'); shown(goals)
         assert goals.inner_text().strip() == 'Большая свеча: 6 / 8', goals.inner_text()
-        pg.wait_for_function("()=>document.querySelector('#fgoals .got')&&document.querySelector('#fgoals').textContent.includes('7 / 8')", timeout=60000)
+        play_for(pg, "()=>document.querySelector('#fgoals .got')&&document.querySelector('#fgoals').textContent.includes('7 / 8')")
         assert pg.locator('#result').is_hidden() or pg.evaluate("()=>document.querySelectorAll('#tokens .tc').length>0"); pg.screenshot(path=str(OUT / f'battle-{kind}.png'))
         r = pg.evaluate("()=>{const r=e=>document.querySelector(e).getBoundingClientRect(),a=r('#fgoals');return ['#bossbar','.hud.tr','#logbtn','#enr'].filter(e=>{const c=r(e);return c.width&&c.height&&a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1})}")
         assert not r, ('the goals cover', r)
