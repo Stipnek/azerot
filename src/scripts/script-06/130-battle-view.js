@@ -122,13 +122,13 @@ const SPR = {};
     const foe = u.side === 'enemy';
     const spr = false;
     return '<div class="tok' + (foe ? ' foe' : ' hero') + (u.pet ? ' pet' : '') + (spr ? ' hasspr' : '') + (u.boss ? ' boss' : '') + '" id="t-' + u.id + '" data-id="' + u.id + '" style="left: ' + p[0] + '%; top: ' + p[1] + '%;' + (foe ? '' : ' --tc: var(--c-' + (u.pet ? u.ownerCls : u.cls) + ');') + '">' +
-      '<div class="bfs"></div><div class="bars"><div class="hp"><i></i><b></b></div>' + (u.maxMana ? '<div class="mp"><i></i></div>' : '') + (u.maxRage ? '<div class="mp rage" role="meter" aria-label="Ярость" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Ярость 0 / 100 — накапливается от ударов, расходуется умениями"><i></i></div>' : '') + (u.maxEnergy ? '<div class="mp energy" role="meter" aria-label="Энергия" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" title="Энергия 100 / 100 — тратится на умения"><i></i></div>' : '') + (u.maxCp ? '<div class="cpp"></div>' : '') + '</div>' +
+      '<div class="bfs"></div>' + (foe ? '' : '<div class="bgs"></div>') + '<div class="bars"><div class="hp"><i></i><b></b></div>' + (u.maxMana ? '<div class="mp"><i></i></div>' : '') + (u.maxRage ? '<div class="mp rage" role="meter" aria-label="Ярость" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Ярость 0 / 100 — накапливается от ударов, расходуется умениями"><i></i></div>' : '') + (u.maxEnergy ? '<div class="mp energy" role="meter" aria-label="Энергия" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" title="Энергия 100 / 100 — тратится на умения"><i></i></div>' : '') + (u.maxCp ? '<div class="cpp"></div>' : '') + '</div>' +
       '<div class="tc' + (spr ? ' spr' : '') + '"' + (spr ? ' data-pose="idle"' : '') + (spr && u.race && RACES[u.race] ? ' style="--rx: ' + RACES[u.race].rx + '; --ry: ' + RACES[u.race].ry + '"' : '') + ' role="button" aria-label="' + esc(u.name) + '">' + (spr ? sprHtml(u.cls) : unitBadge(u)) + (u.isMain ? '<span class="crown" aria-hidden="true">★</span>' : '') + '<span class="warnb" aria-hidden="true">!</span></div><div class="shadow"></div>' + (u.foe && !u.dummy || u.legend ? '<div class="cb' + (u.legend ? ' ult' : '') + '" hidden><span class="cb-ic" aria-hidden="true"></span><div class="az-spec-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i><b></b></div></div>' : '') + '</div>';
   }
   function bindTok(u) {
     if (u.ghost) return;
     const el = $('t-' + u.id);
-    toks[u.id] = { el: el, cb: u === meHero() ? $('cast') : el.querySelector('.cb'), tc: el.querySelector('.tc'), hp: el.querySelector('.hp i'), sh: el.querySelector('.hp b'), mp: el.querySelector('.mp:not(.rage):not(.energy) i'), ep: el.querySelector('.energy i'), rp: el.querySelector('.rage i'), cp: el.querySelector('.cpp'), bf: el.querySelector('.bfs') };
+    toks[u.id] = { el: el, cb: u === meHero() ? $('cast') : el.querySelector('.cb'), tc: el.querySelector('.tc'), hp: el.querySelector('.hp i'), sh: el.querySelector('.hp b'), mp: el.querySelector('.mp:not(.rage):not(.energy) i'), ep: el.querySelector('.energy i'), rp: el.querySelector('.rage i'), cp: el.querySelector('.cpp'), bf: el.querySelector('.bfs'), bg: el.querySelector('.bgs') };
   }
   /* Полоса каста: своего героя — над панелью умений (#cast), как в 1.12, с портретом цели на конце (владелец 2026-12-25, вариант Б с целью
      из В), врага Classic — над ним; у спутников полос нет. Каст — жёлтая, заполняется; канал — зелёная, тает. Идёт по часам боя
@@ -274,6 +274,24 @@ const SPR = {};
     if (!playing) { paintTokens(); return; }
     tokDirty = true; Object.keys(toks).forEach(function (id) { const u = B.byId(st, id); if (u) toks[id].hpShown = hpOf(u); });
   }
+  /* Вид вредного эффекта, как в базе Classic (Dispel): им красится рамка — цвета DebuffTypeColor 1.12.1 (styles.css .bf.magic и другие). */
+  function auraKind(g) { const has = function (k) { return g.some(function (f) { return f[k]; }); }; return ['magic', 'curse', 'disease', 'poison'].find(has) || 'plain'; }
+  const AURA_KIND_RU = { magic: 'Магия', curse: 'Проклятие', disease: 'Болезнь', poison: 'Яд' };
+  function byFoe(u, g) { const s = g[0].src && B.byId(st, g[0].src); return !!s && s.side !== u.side; }
+  /* Эффекты одного заклинания — один значок (effAuras, 230). У врага первыми — от противника. */
+  function foeAuras(u, efs) { return effAuras(efs).map(function (g) { return { g: g, f: g[0], cls: '', hit: byFoe(u, g) }; }).sort(function (a, b) { return b.hit - a.hit; }); }
+  /* Свои: плохое — от врага; хорошее — сначала то, что скоро кончится, стойки и ауры без срока — последними. */
+  function ownAuras(u, efs) {
+    const all = effAuras(efs), left = function (g) { return Number.isFinite(g[0].sec) ? g[0].sec : 1e9; };
+    return { bad: all.filter(function (g) { return byFoe(u, g); }).map(function (g) { const k = auraKind(g); return { g: g, f: g[0], kind: k, cls: ' bad ' + k }; }),
+      good: all.filter(function (g) { return !byFoe(u, g); }).sort(function (a, b) { return left(a) - left(b); }).map(function (g) { return { g: g, f: g[0], cls: '' }; }) };
+  }
+  /* Ряд значков фигурки: bf — над полосками, bg — вредное у своих, под портретом; у полезного время только в последнюю минуту; картинки не пересоздаются без изменений: секунды идут отдельно, коротко («2м» и «10»), чтобы подписи соседей не налезали. */
+  function auraRow(t, row, list, most) {
+    const own = !!t.bg, times = [], html = list.slice(0, most).map(function (a) { const s = own && !a.kind && a.f.sec >= 60 ? '' : B.effTimeText(a.f); if (s) times.push(s.replace(/\s*мин/, 'м').replace(/\s*с$/, '')); return '<span class="bf' + a.cls + '">' + cardEffIcon(a.f) + (s ? '<i></i>' : '') + '</span>'; }).join('') + (list.length > most ? '<span class="bf">+' + (list.length - most) + '</span>' : '');
+    const was = t[row + 'Html']; if (was !== html) { t[row].innerHTML = html; t[row + 'Html'] = html; t[row + 'Times'] = t[row].querySelectorAll('.bf > i'); }
+    times.forEach(function (s, i) { putText(t[row + 'Times'][i], s); });
+  }
   function paintTokens() {
     tokDirty = false; syncFoes(); syncPets(); vitalsLiveFight(); const me = meHero();
     st.heroes.concat(st.pets, st.enemies).forEach(function (u) {
@@ -295,14 +313,11 @@ const SPR = {};
       t.el.classList.remove('act'); /* живой бой: «чей ход» нет */
       stealthLook(u); formLook(u); /* 155 */
       t.el.classList.toggle('aim', u.id === aimId && hp > 0);
-      const foe = u.side === 'enemy', efs = hp > 0 && (u === me || foe) ? efsOf(u) : []; /* значки — у своего героя и у всех врагов, у врагов — все до одного (владелец 2026-12-27: «показывать все бафы и дебафы врагов»); спутники — в карточке */
-      /* владелец 2026-12-05: значки эффектов над фигурками — иконки WoW, как в карточке (cardEffIcon, 230-battle-cards.js); нет иконки — прежний значок */
-      const foeMade = function (g) { const s = g[0].src && B.byId(st, g[0].src); return s && s.side !== u.side ? 0 : 1; };
-      const auras = effAuras(efs).sort(function (a, b) { return foeMade(a) - foeMade(b); }); /* эффекты одного заклинания — один значок (230); первыми — от противника: их не прячет «+N» */
-      const most = foe ? auras.length : 3, times = [], shown = auras.slice(0, most).map(function (g) { const f = g[0], s = B.effTimeText(f); if (s) times.push(s.replace(/\s*мин/, 'м').replace(/\s*с$/, '')); return '<span class="bf">' + cardEffIcon(f) + (s ? '<i></i>' : '') + '</span>'; }).join(''); /* коротко, «2м» и «10», — подписи соседних значков не налезают */
-      const bfHtml = shown + (auras.length > most ? '<span class="bf">+' + (auras.length - most) + '</span>' : '');
-      if (t.bfHtml !== bfHtml) { t.bf.innerHTML = bfHtml; t.bfHtml = bfHtml; t.bfTimes = t.bf.querySelectorAll('.bf > i'); } /* не пересоздавать картинки иконок без изменений: секунды идут отдельно */
-      times.forEach(function (s, i) { putText(t.bfTimes[i], s); });
+      /* Значки — у врагов все до одного (владелец 2026-12-27) и у всего своего отряда (2026-12-30: «понятно, что хорошее, а что плохое повесили»):
+         полезное над полосками, вредное под фигуркой, крупнее и в рамке цвета его вида (владелец 2026-12-31: «хорошее сверху, плохое снизу»; foeAuras, ownAuras). Иконки WoW, как в карточке (cardEffIcon, 230). */
+      const efs = hp > 0 ? efsOf(u) : [];
+      if (u.side === 'enemy') auraRow(t, 'bf', foeAuras(u, efs), 99);
+      else { const own = ownAuras(u, efs); auraRow(t, 'bf', u.pet || u.dummy ? [] : own.good, 3); auraRow(t, 'bg', own.bad, 99); }
       if (u.side === 'enemy') t.el.classList.toggle('warn', hp > 0 && u.eskills.some(function (s) { return !s.cond && (u.cd[s.id] || 0) <= 1; }));
       if (u.side === 'hero' && !u.pet && !u.dummy && hp > 0 && hp / u.maxHp < 0.25 && !saidLow[u.id]) { saidLow[u.id] = true; say(u, 'low'); }
     });

@@ -158,10 +158,11 @@
     const sh = u.effects.find(function (f) { return f.kind === 'shield'; });
     const hp = hpOf(u); /* ХП — на момент показанного удара, как на полоске над фигуркой, а не на конец посчитанного хода (владелец 2026-12-24) */
     const efs = hp > 0 ? u.effects : [];
-    const eff = effAuras(efs).map(function (g) {
-      const f = g[0], turns = B.effTimeText(f); /* секунды */
-      const note = g.map(function (x) { return x.kind === 'shield' ? (x.desc ? x.desc + ' · ' : '') + 'поглотит ещё ' + x.amt : effNote(x); }).filter(Boolean).join(' · ');
-      return '<li><span class="az-card-ei">' + cardEffIcon(f) + (turns ? '<i>' + turns + '</i>' : '') + '</span><span class="az-card-en"><b>' + esc(f.name || f.kind) + '</b>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</span></li>';
+    const own = u.side === 'enemy' ? null : ownAuras(u, efs), auras = own ? own.bad.concat(own.good) : foeAuras(u, efs); /* у своих вредное первым, в рамке своего вида и с его названием, как в подсказке 1.12 (130) */
+    const eff = auras.map(function (a) {
+      const g = a.g, f = a.f, turns = B.effTimeText(f); /* секунды */
+      const note = [AURA_KIND_RU[a.kind]].concat(g.map(function (x) { return x.kind === 'shield' ? (x.desc ? x.desc + ' · ' : '') + 'поглотит ещё ' + x.amt : effNote(x); })).filter(Boolean).join(' · ');
+      return '<li><span class="az-card-ei' + a.cls + '">' + cardEffIcon(f) + (turns ? '<i>' + turns + '</i>' : '') + '</span><span class="az-card-en"><b>' + esc(f.name || f.kind) + '</b>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</span></li>';
     }).join('');
     showCard(true, '<div class="az-card-h">' + face + '<div><h3>' + esc(u.name) + (u.isMain ? ' ★' : '') + '</h3><div class="sb">' + esc(sub) + '</div>' + resRow + '</div></div>' +
       '<div class="az-card-bars">' + cardBar('hp' + (hp <= 0 ? ' dead' : ''), hp, u.maxHp, 'Здоровье', u.dummyInf) +

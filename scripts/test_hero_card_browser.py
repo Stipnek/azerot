@@ -43,7 +43,7 @@ try:
             # 20x health: the party fell within seconds of the page, and an enemy with nobody left to hit has no target on its card
             pg.evaluate("()=>{const f=Battle.createBattle;Battle.createBattle=function(a){const s=f.call(this,Object.assign({seed:7},a));s.heroes.forEach(u=>{u.hp*=20;u.maxHp*=20});return s}}")
             pg.locator('[data-pmode="tank"]').click(); pg.locator('#poly-go').click(); pg.locator('[data-speed="4"]').click()
-            # badges are over the main hero and his target only (owner 2026-12-25); three of them: a spell effect as well as the stance and the shout
+            # what helps is over every figure of the party (owner 2026-12-30); three of them: a spell effect as well as the stance and the shout
             play_for(pg, "()=>document.querySelectorAll('#tokens .tok.hero').length>=5&&document.querySelector('#t-h0 .bfs').children.length>=3")
             # owner 2026-12-05: effect badges over the figures are WoW icons, as on the card
             bf = pg.evaluate("()=>[...document.querySelectorAll('#tokens .tok.hero .bfs .bf')].filter(x=>!/^\\+/.test(x.textContent)).map(x=>!!x.querySelector('.az-skill-icon img'))")
