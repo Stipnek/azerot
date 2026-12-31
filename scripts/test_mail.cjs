@@ -10,10 +10,11 @@ let n = 0; const ok = (name, fn) => { fn(); n++; console.log('ok ' + name); };
 const hero = (id, more = {}) => ({ id, name: id, cls: 'warrior', level: 20, money: 0, res: 0, items: {}, gear: {}, q: {}, tav: { st: 0, coll: {} }, ...more });
 /* The game without its window: S, save() into a string, the bag of 020, the mail of 366. disk — whether the save works. */
 function game(chars) {
-  const S = { chars, hero: chars[0] }, c = { B, S, MAIL: M, disk: true, saves: 0, saved: JSON.stringify(chars), console,
+  const S = { chars, hero: chars[0] }, c = { B, S, MAIL: M, disk: true, heard: [], saves: 0, saved: JSON.stringify(chars), console,
     document: { addEventListener() {}, querySelectorAll: () => [] }, $: () => null, vendorSavePending: false, renderHead() {}, recentChars: () => S.chars.slice(), tavOf: () => S.hero.tav, hLevel: () => S.hero.level };
   Object.defineProperty(S, 'money', { get: () => S.hero.money, set: v => { S.hero.money = Math.max(0, Math.round(v)); } });
   c.save = () => { c.saves++; if (c.disk) c.saved = JSON.stringify(S.chars); return c.disk; };
+  c.spellSound = (key, event) => { c.heard.push(key + ':' + event); };
   vm.createContext(c);
   vm.runInContext(bag + rest + section('  function tradeSave()', '  /* Владелец 2026-12-06: «у нас же') + section('  function moneyParts(', '  function moneyTxt(') + post +
     'mailDraw = function (say) { said = say; }; mailDialog = { querySelector: function () { return {}; } }; var said;', c);
@@ -42,6 +43,12 @@ ok('a letter: money, stones and a stack at once; the other hero gets exactly tha
   c.run('mailSend()'); assert.equal(c.saves, 1, 'a second tap finds an empty form'); assert.equal(b.mail.length, 1);
   c.reload(); c.be('Б'); c.run('mailTake(1)'); c.run('mailTake(1)'); const got = c.S.hero;
   assert.deepEqual([got.money, got.tav.st, got.items[POTION], got.mail, c.saves], [455, 9, 5, undefined, 2]);
+  assert.deepEqual(c.heard, ['mail:coin', 'mail:item'], 'coins and a thing are heard once, an empty box is silent');
+});
+ok('the sound of a letter: only coins, only a thing, all letters at once', () => {
+  const L = (no, o) => ({ no, from: 'Б', money: 0, stones: 0, id: 0, n: 0, ...o }), c = game([hero('А', { mail: [L(1, { money: 5 }), L(2, { id: POTION, n: 1 }), L(3, { money: 5 }), L(4, { money: 5, id: POTION, n: 1 })] })]);
+  c.run('mailTake(1)'); assert.deepEqual(c.heard.splice(0), ['mail:coin']); c.run('mailTake(2)'); assert.deepEqual(c.heard.splice(0), ['mail:item']);
+  c.run('mailTake(0)'); assert.deepEqual(c.heard, ['mail:coin', 'mail:item']);
 });
 ok('a stack is no larger than Classic allows, no money, no stones, no such hero, to oneself: nothing goes', () => {
   const c = game([hero('А', { money: 100, items: { [POTION]: 7 } }), hero('Б')]), before = plain(c.S.chars);

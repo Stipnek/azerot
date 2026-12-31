@@ -14,6 +14,8 @@ World of Warcraft sounds are copyright Blizzard Entertainment, Inc. No licence i
 
 `spells/567406`, `568587`, `566564`, `567472`, `567502`, `567457`, `567451`, `568016`, `569543`, `569678`, `567568` and `567413` (`.ogg`, the summon of a hero in the tavern, `SUMMON` in `scripts/build_classic_spell_sounds.py`) were downloaded on 2026-12-28 from the same place, bytes unchanged.
 
+`spells/567428` (`LOOTWINDOWCOINSOUND`) and `567559` (`PutDownBag`) (`.ogg`, a letter taken from the mail, `MAIL` in the same script) were downloaded on 2026-12-31 from the same place, bytes unchanged.
+
 `spells/569601.ogg`, `spells/569673.ogg` and `spells/620872.ogg` (the ultimates of the legends) were downloaded on 2026-12-31 from the same place, bytes unchanged. The last one is the warrior's Avatar of a later expansion (owner 2026-12-31).
 
 `music/53519.mp3` (GhostMusic03, the spirit's run) was downloaded on 2026-12-26 from the same place, bytes unchanged.
