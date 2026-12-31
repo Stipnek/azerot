@@ -13,7 +13,7 @@
       detours: { stock_bruegal: { button: 'Напасть на Бругала перед Треддом', name: 'Бругал Железный Кулак' } },
       text: 'Десять комнат, пять боссов, ХП и мана переносятся, между боями отряд отдыхает со своей едой и водой' },
     /* Вход с 15 — areatrigger_teleport 324; уровень — по замеру (docs/evidence/gnomeregan-2026-12-31/README.md). Посол стоит в 30% походов (pool_creature VMaNGOS). */
-    gnomeregan: { name: 'Гномреган', place: 'Дун Морог', type: 'dungeon', size: 5, level: 32, minLevel: 15, elite: true, xpNote: true, at: 'dun_gnomeregan',
+    gnomeregan: { name: 'Гномреган', place: 'Дун Морог', type: 'dungeon', size: 5, level: 29, minLevel: 15, elite: true, xpNote: true, /* at: 'dun_gnomeregan' появится вместе со входом, заданиями и картинками комнат */
       rooms: ['gn_caverns', 'gn_dormitory', 'gn_grubbis', 'gn_gears', 'gn_fallout', 'gn_quarters', 'gn_electro', 'gn_workshops', 'gn_pummeler', 'gn_labs', 'gn_court', 'gn_thermaplugg'], optional: ['gn_ambassador'], rare: { gn_ambassador: 30 },
       into: 'В Гномреган',
       detours: { gn_ambassador: { button: 'Напасть на Посла перед Термоштепселем', name: 'Посол из клана Черного Железа' } },
