@@ -283,6 +283,7 @@ def build_creatures(texts, mapping):
     templates = {int(r['Entry']): r for r in sql_rows(texts['creature_template'], 'creature_template')}
     quests = {int(r['entry']): {int(r['ReqCreatureOrGOId%d' % i]) for i in range(1, 5)} for r in sql_rows(texts['quest_template'], 'quest_template')}
     names = ru_names(texts['creature_names_ru'])
+    names.setdefault(7361, 'Грязнюк')  # Grubbis: absent from the MaNGOS Zero translation, locales_creature of VMaNGOS has him
     creatures, unit_classes = {}, set()
     if set(mapping['creatures']) & set(mapping['unmapped']):
         raise SystemExit('an enemy is both mapped and unmapped: ' + ', '.join(sorted(set(mapping['creatures']) & set(mapping['unmapped']))))
