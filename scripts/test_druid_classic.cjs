@@ -247,14 +247,15 @@ ok('the form is held all battle: it leaves to heal only when nobody else heals a
   }
 });
 
-ok('alone against a crowd every druid turns into a bear: the cat at two after its opener, casters at three; the numbers are those of the form', () => {
+ok('alone against a crowd a caster druid turns into a bear at three, the cat and the bear keep the form the player chose (owner 2027-01-01); the numbers are those of the form', () => {
   const beasts = (party, foes, s) => { const st = battle(party, s || 7, Array(foes).fill('riverpawRunt')), h = st.heroes[0]; h.hp = h.maxHp *= 20; tank(st); st.enemies.forEach(e => { e.atk = 1e-9; }); /* only the number counts here */ const seen = [], human = { ap: h.classic.ap, hp: h.maxHp, armor: h.armorValue, form: h.form }; let g = 0;
     while (g++ < 6 * ROUND) { h.mana = h.maxMana; for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id) { seen.push(x.skill); if (x.skill === 'bearform' && !h.gained) h.gained = { ap: h.classic.ap - human.ap, hp: h.maxHp - human.hp, armor: h.armorValue - human.armor }; } } return { h, seen, human }; };
-  for (const [spec, from] of [['cat', 2], ['balance', 3], ['resto', 3]]) {
+  for (const foes of [1, 2, 3, 4]) { const r = beasts([druid(30, 'cat')], foes); assert.ok(!r.seen.includes('bearform') && r.h.beast === 'cat' && r.h.form, 'a cat against ' + foes + ': ' + r.seen); }
+  { const st = battle([druid(30, 'cat')], 7, Array(3).fill('riverpawRunt')), h = st.heroes[0]; while (!st.over) { st.enemies.forEach(e => { e.atk = 1e5; }); B.step(st); assert.equal(h.beast, 'cat', 'deadly blows too'); } assert.equal(st.result, 'lose'); }
+  for (const [spec, from] of [['balance', 3], ['resto', 3]]) {
     const less = beasts([druid(30, spec)], from - 1); assert.ok(!less.seen.includes('bearform'), spec + ' x' + (from - 1) + ': ' + less.seen);
     const r = beasts([druid(30, spec)], from); assert.equal(r.seen.filter(x => x === 'bearform').length, 1, spec + ': ' + r.seen); assert.equal(r.h.beast, 'bear', spec);
-    if (spec === 'cat') assert.ok(r.seen.indexOf('bearform') > 0, 'the opener comes first: ' + r.seen);
-    else { near(r.h.gained.armor, Math.round(r.h.classic.itemArmor * 1.8), 'armor of the items +180%', 1); const b = SP.bearform.ranks[0]; near(r.h.gained.ap, C.rankAmount(b.ap, 30), 'attack power', 1); near(r.h.gained.hp, C.rankAmount(b.health, 30), 'health', 1); }
+    { near(r.h.gained.armor, Math.round(r.h.classic.itemArmor * 1.8), 'armor of the items +180%', 1); const b = SP.bearform.ranks[0]; near(r.h.gained.ap, C.rankAmount(b.ap, 30), 'attack power', 1); near(r.h.gained.hp, C.rankAmount(b.health, 30), 'health', 1); }
   }
   assert.ok(!beasts([druid(30, 'balance'), mate('warrior', 'prot', 30)], 3).seen.includes('bearform'), 'in a party the roles stay');
   assert.ok(!beasts([druid(9, 'balance')], 3).seen.includes('bearform'), 'the form comes at 10');
@@ -269,7 +270,7 @@ ok('alone a caster becomes a bear when the blows are too strong for it (owner 20
     assert.equal(run(spec, 1, foe(500, 30)), null, spec + ': one ordinary enemy'); assert.notEqual(run(spec, 1, foe(3000, 90)), null, spec + ': one elite');
     const late = run(spec, 2, (st, h) => { const low = (st.sec || 0) > 6; foe(500, low ? 20 : 10)(st, h); if (low) h.hp = 80; }); assert.ok(late > 5, spec + ': turns when its health is running out: ' + late);
   }
-  assert.notEqual(run('cat', 1, foe(3000, 90)), null, 'the cat against one elite');
+  assert.equal(run('cat', 1, foe(3000, 90)), null, 'the cat stays a cat against one elite');
   for (let seed = 1; seed <= 12; seed++) { const st = battle([druid(30, 'balance')], seed, ['riverpawRunt', 'riverpawRunt']), h = st.heroes[0]; let was = null; h.hp = h.maxHp = 1000; /* the change of form is always an action paid with mana, never a gift at the end of a cast */
     for (let i = 0; i < 600 && !h.form && !st.over; i++) { foe(500, i > 60 + seed ? 200 : 10)(st, h); h.mana = h.maxMana; was = B.step(st); }
     assert.ok(h.form && was.some(x => x.t === 'skill' && x.src === h.id && x.skill === 'bearform') && h.mana < h.maxMana, 'seed ' + seed); }

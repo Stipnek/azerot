@@ -37,7 +37,7 @@ try:
             assert pg.locator('#w-hero [data-spec-switch], #w-hero [data-spec-pick], #w-hero [data-hero-spec], #w-hero [data-tw-launch]').count() == 0, 'owner 2026-12-04: no spec block in «Герой»'
             assert pg.locator('#w-hero .hstats').count() == 1 and 'Специализация' not in pg.locator('#w-hero').inner_text(), 'hero tab keeps the stats, no spec title'
             pg.locator('#w-hero').screenshot(path=str(out / (name + '-hero-tab.png')))
-            tab(pg, 'book')
+            tab(pg, 'book'); play_for(pg, 'window.__fx===2', 'the hero and the book open with their own sounds (script-06/176)'); pg.evaluate('()=>{window.__fx=0;window.__plays=[]}')
             sel = pg.locator('#w-book [data-spec-switch="book"]')
             assert sel.count() == 1, 'one selector in the book header'
             assert pg.evaluate("(()=>{const s=document.querySelector('#w-book [data-spec-switch=book]'),t=document.querySelector('#w-book .az-book-tabs');return !!(s&&t&&s.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING)})()"), 'selector above the book tabs'

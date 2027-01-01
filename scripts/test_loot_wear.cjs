@@ -19,7 +19,7 @@ function fixture(worn, bag, o) {
   const hero = { cls: 'warrior', level: 25, ...(o && o.hero), gear: Object.assign({}, worn), items: {} }, log = [];
   for (const id of Object.values(worn).concat(bag)) hero.items[id] = (hero.items[id] || 0) + 1;
   const nodes = { battle: { hidden: true }, result: { hidden: true } };
-  const c = Object.assign({ B, S: { hero, tab: 'map', money: 0 }, vendorSavePending: false, esc: String, azItemIconHtml: () => '', moneyHtml: String, $: id => nodes[id], tvToast: t => log.push('toast ' + t), renderHero() {}, dmGearPause: () => log.push('pause'),
+  const c = Object.assign({ B, S: { hero, tab: 'map', money: 0 }, vendorSavePending: false, esc: String, azItemIconHtml: () => '', moneyHtml: String, $: id => nodes[id], tvToast: t => log.push('toast ' + t), renderHero() {}, dmGearPause: () => log.push('pause'), thingSound() {},
     save: () => { log.push('save'); return true; }, retryVendorSave: () => true, document: { querySelectorAll: () => [] } }, o);
   c.window = c; heroPreview(B, c, o && o.spec); vm.createContext(c); vm.runInContext(code, c); c.THINGS = THINGS; vm.runInContext('gearItems.push(...THINGS)', c);
   const item = id => THINGS.find(i => i.id === id) || vm.runInContext('gearItems', c).find(i => i.id === id), run = (s, id) => { c.item = item(id); return vm.runInContext(s, c); };

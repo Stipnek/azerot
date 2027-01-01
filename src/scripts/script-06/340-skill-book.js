@@ -131,7 +131,7 @@
   }
   function openBook(k, trigger) {
     if (!B.CLASSES[clsOf(k)]) return;
-    const d = bookDialog('az-book-dlg'); MOTION.patch(d.querySelector('.az-book-body'), bookHtml(k)); d.ret = trigger || null; if (!d.open) d.showModal(); d.querySelector('[data-book-close]').focus({ preventScroll: true });
+    const d = bookDialog('az-book-dlg'); MOTION.patch(d.querySelector('.az-book-body'), bookHtml(k)); d.ret = trigger || null; if (!d.open) { windowSound(d, 'bookOpen', 'bookClose'); d.showModal(); } d.querySelector('[data-book-close]').focus({ preventScroll: true });
   }
   function rerenderBook(root) {
     const k = root.dataset.bookOf;

@@ -167,6 +167,11 @@
     if (S.hero && S.hero.cls === 'paladin') return 1 + 0.04 * (T.pursuit || 0); /* Стремление к справедливости (26022, 26023) */
     return 1 + (r && r.level <= hLevel('me') ? (r.speed + 3 * (T.pathfinding || 0)) / 100 : 0); /* Знание троп (19559, 19560) */
   }
+  /* Подпись пути: на сколько герой быстрее обычного шага (владелец 2027-01-01: «не вижу скорости бега в кошке»). */
+  function paceHtml() {
+    const pct = S.hero.spirit ? 0 : Math.round((walkMul() - 1) * 100), form = walkForm(); if (pct <= 0) return '';
+    return '<small class="wpace">' + (form && !sneakOn() ? (form.icon === 'catform' ? 'Облик кошки' : 'Походный облик') + ': скорость' : 'Скорость') + ' +' + pct + '%</small>';
+  }
   function pdist(a, b) { const dx = (a.x - b.x) * 4, dy = (a.y - b.y) * 5; return Math.sqrt(dx * dx + dy * dy); }
   /* Герой стоит ровно в месте и идёт ровно по дороге (координаты карты). Чтобы не закрывать маркер места, стоящий кружок сдвинут
      на постоянные пиксели в CSS (.me), а не в процентах карты: на увеличенной карте процентный сдвиг уводил его далеко от места. */
@@ -340,7 +345,7 @@
     const map = $('map');
     $('mapv').classList.add('walking'); mapFollow = true; mapZoomApply(pts[0].x, pts[0].y);
     map.insertAdjacentHTML('beforeend', '<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="' + pts.map(function (p, i) { return (!i || p.jump ? 'M' : 'L') + p.x + ' ' + p.y; }).join('') + '"/></svg><span class="dest" style="left: ' + tp.x + '%; top: ' + tp.y + '%"></span>');
-    $('mapui').insertAdjacentHTML('beforeend', '<div class="wcap" role="status">' + (tp.caption || 'Идём: ' + (S.trip && S.trip.goal ? esc(S.trip.goal) : esc(tp.label || tp.name))) + (tp.caption ? '' : ' <button type="button" class="btn wskip" data-walkstop>Остановиться</button>') + '</div>'); /* дух бежит к телу сам, другого дела у него нет; в окне карты, а не на её слое: камера увозила кнопку за край */
+    $('mapui').insertAdjacentHTML('beforeend', '<div class="wcap" role="status">' + (tp.caption || 'Идём: ' + (S.trip && S.trip.goal ? esc(S.trip.goal) : esc(tp.label || tp.name))) + (tp.caption ? '' : ' <button type="button" class="btn wskip" data-walkstop>Остановиться</button>' + paceHtml()) + '</div>'); /* дух бежит к телу сам, другого дела у него нет; в окне карты, а не на её слое: камера увозила кнопку за край */
     const me = $('me'); if (me) { me.classList.add('mw'); if (Date.now() - walkedAt > 500) me.classList.add('turn'); }
     window.scrollTo(0, 0);
     let run2 = 0, an = null;

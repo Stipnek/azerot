@@ -89,11 +89,11 @@
         if (ev.target === slotBag || ev.target.matches('.az-gv')) { slotBag.close(); return; }
         const b = ev.target.closest('button'); if (!b) return;
         if (b.dataset.conItem) { slotAt.sel = +b.dataset.conItem; slotBagRender(); return; }
-        if (b.dataset.conPut) putInSlot(slotAt.n, +b.dataset.conPut);
+        if (b.dataset.conPut) { thingSound(supplyItem(+b.dataset.conPut || slotItemAt(slotAt.n)), +b.dataset.conPut ? 'put' : 'take'); putInSlot(slotAt.n, +b.dataset.conPut); }
         slotBag.close();
       });
     }
-    slotBag.showModal(); slotBagRender(); /* масштаб рамки — по ширине открытого окна */
+    windowSound(slotBag, 'bagOpen', 'bagClose'); slotBag.showModal(); slotBagRender(); /* масштаб рамки — по ширине открытого окна */
   }
   /* Та же сумка, что в «Экипировке» (bagFrame, 360), и та же подсказка; владелец 2026-12-24: «просто копировать сумку, которая уже есть… ток слотов больше». */
   function slotBagRender() {

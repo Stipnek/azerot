@@ -251,7 +251,7 @@
   }
 
   function animateStep(evs) {
-    evs.forEach(function (e) { if (e.t === 'rising' || e.t === 'rise') partyRise(e); if (e.t === 'pull') voice(B.byId(st, e.id), 'aggro'); if (e.t === 'oom') lackSpeech(B.byId(st, e.id)); if (e.stone) spellSound('moment:soulstone', 'cast', 0, e.id); });
+    evs.forEach(function (e) { if (e.t === 'rising' || e.t === 'rise') partyRise(e); if (e.t === 'pull') voice(B.byId(st, e.id), 'aggro'); if (e.t === 'oom') lackSpeech(B.byId(st, e.id)); if (e.stone) spellSound('moment:soulstone', 'cast'); /* редкий миг: слышен в полную силу, в шуме не пропадает */ });
     evs.forEach(function (e) { if (e.t === 'chanEnd') { soundRelease(e.id); fxDo(function (fx) { fx.stopChannel(e.id); }); } });
     evs.forEach(function (e) { if (e.t === 'castEnd' && toks[e.id]) { soundRelease(e.id); castBarOff(toks[e.id]); if (isMine(e.id)) setTimeout(function () { float(e.id, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); } }); /* каст героя сбит (castCut, 130) */
     evs.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt] && (e.tgt === aimId || isMine(e.src, e.tgt))) setTimeout(function () { float(e.tgt, 'Иммунитет', 'immune'); }, Math.min(500, 380 / speed)); }); /* владелец 2026-12-05: контроль на босса не лёг */
