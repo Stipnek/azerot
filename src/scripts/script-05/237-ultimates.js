@@ -29,6 +29,8 @@
     ultshade: { name: 'Удар из тени', icon: '🗡️', cd: 0, text: 'Исчезает и бьет самого крепкого врага вчетверо сильнее «Внезапного удара», всегда крит.' },
     ultgrove: { name: 'Сила природы', icon: '🌳', cd: 0, text: 'Три древня дерутся за отряд до конца боя.' }
   });
+  /* Сколько именных легенд берут в подземелье или рейд: одна на пятёрку (владелец 2027-01-01: «одной легендой на инст», 10 человек — 2, 25 — 5, 40 — 8). */
+  function legendLimit(size) { return Math.max(1, Math.floor(size / 5)); }
   Object.assign(SKILL_SCHOOL, { ultstorm: 'frost', ultstars: 'arcane', ultinfernal: 'shadow' });
   SKILL_SCHOOL.ultraise = 'holy'; /* немота и прерывание врага (165) сбивают каст, как любое заклинание Света */
   const ULTIMATES = {

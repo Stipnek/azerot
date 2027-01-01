@@ -136,10 +136,15 @@
     return r&&r.loot?{items:r.loot.items,failed:r.loot.failed,saved:r.saved}:null;
   }
 
+  /* Именные легенды отряда (выпали легендарными) и сколько их можно в это подземелье (B.legendLimit, 237); на заданиях лимита нет. */
+  function partyLegends() { return S.party.filter(function (k) { const g = k !== 'me' && tavRec(k); return g && g.br === 4; }).length; }
+  function legendsOver(dk) { return partyLegends() > B.legendLimit(B.DUNGEONS[dk].size); }
+  function legendsOverText(dk) { return 'Именных легенд не\u00a0больше\u00a0' + B.legendLimit(B.DUNGEONS[dk].size); }
+
   function enterDungeon(dk, auto) {
     if (!S.hero || S.walk || S.amb || run || playing || tavBusy || !$('battle').hidden) return false;
     const dungeon = B.DUNGEONS[dk];
-    if (!dungeon || S.party.length > dungeon.size || hLevel('me') < (dungeon.minLevel || 1)) return false;
+    if (!dungeon || S.party.length > dungeon.size || legendsOver(dk) || hLevel('me') < (dungeon.minLevel || 1)) return false;
     if (!PLACES[dungeon.at]) return false;
     const hero = S.hero;
     travel(dungeon.at, function () {
@@ -172,6 +177,7 @@
     clearTimeout(autoTimer);
     if (S.amb) { run = null; beginBattle('ambush', null); return; }
     if (isDungeon(S.enc)) {
+      if (legendsOver(S.enc.slice(8))) { const why = legendsOverText(S.enc.slice(8)); toPrep(); tvToast(why); return; } /* «Новый забег» после старого похода */
       run = newDungeonRun();
       beginBattle(B.roomKey(run), null);
     } else {

@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 from browser_test_page import game_clock, light_preview, play_for, serve, shown
 
@@ -51,7 +52,22 @@ try:
             shown(page.locator('#battle'))
             assert 'Шахта' in page.locator('#room').inner_text()
             assert not errors,errors
-            print('Dungeon lobby Chromium test passed: persistent map entry without quests, no service start, boss/loot data, add/replace/save party, close without battle, explicit start.')
+            print('Dungeon lobby Chromium test passed: persistent map entry without quests, no service start, boss/loot data, add/replace/save party, close without battle, explicit start, one named legend.')
+            context.close()
+            # one named legend in a dungeon (owner 2027-01-01); a hero raised to legendary is not one of them
+            mate=lambda cls,sp,br,r,n:{'cls':cls,'sp':sp,'br':br,'r':r,'k':1,'n':n,'race':'human'}
+            coll={'gmage':mate('mage','frost',4,4,'Джайна Праудмур'),'gpriest':mate('priest','holy',0,4,'Элен'),'grogue':mate('rogue','subt',4,4,'Матиас Шоу')}
+            stars=dict(saved,chars=[dict(hero,hxp={'me':20000,**{k:20000 for k in coll}},specs={'me':'prot','gmage':'frost','gpriest':'holy','grogue':'subt'},party=['me',*coll],tav={'st':0,'coll':coll})])
+            context=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=2)
+            page=game_clock(context.new_page()); page.on('pageerror',lambda e:errors.append(str(e)))
+            page.add_init_script('localStorage.setItem('+json.dumps(key)+','+json.dumps(json.dumps(stars,ensure_ascii=False))+');')
+            page.goto('http://127.0.0.1:%d/?testspeed=256' % server.server_port,wait_until='load',timeout=90000)
+            page.locator('#sel-enter').click(timeout=30000); shown(page.locator('#dm-map-entry')); page.locator('#dm-map-entry').click()
+            lobby=page.locator('#dm-lobby[open]'); start=lobby.locator('[data-dm-start]'); shown(start)
+            assert start.is_disabled() and 'Именных легенд не больше 1' in lobby.inner_text().replace('\u00a0',' ') and 'Легенды: 2 / 1' in lobby.inner_text(), lobby.inner_text()
+            out=Path('test-results/dungeon-lobby'); out.mkdir(parents=True,exist_ok=True); page.screenshot(path=str(out/'legends.png'))
+            lobby.locator('[data-dm-slot="3"]').click(); page.locator('.compbag-pick[open] [data-remove]').click()
+            assert 'Легенды: 1 / 1' in lobby.inner_text() and start.is_enabled(); start.click(); shown(page.locator('#battle')); assert not errors,errors
             context.close()
         finally:
             browser.close()

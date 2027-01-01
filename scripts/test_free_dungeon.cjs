@@ -11,7 +11,7 @@ function fixture(status=3){
  const c={B,S:{hero,chars:[hero],party:['me','g1'],main:'warrior',level:20,enc:'hogger',auto:false,amb:null,walk:null},run:null,st:null,playing:false,tavBusy:null,autoTimer:null,lines:[],QUESTS:[q],PLACES:{deadm:{z:'westfall'}},ZONES:{},
  document:{getElementById:id=>id==='hero-services'?{append:b=>events.buttons.push(b)}:null},
  gearButton:(text,fn)=>({textContent:text,onclick:fn}),$:id=>nodes[id],travel:(place,fn)=>{events.travel.push(place);fn();},vitalsLevelUp(){},restSpend:()=>0,clearTimeout(){},setTimeout(){},partyArg:()=>[],
- isDungeon:key=>key.startsWith('dungeon:'),questDungeonSync:()=>[],beginBattle:(key,carry)=>events.begins.push({key,carry}),rosterKeys:()=>['g1','g2'],learnedSkillIds:()=>null,bookNew:{},hLevel:key=>B.levelOf(hero.hxp[key]||0),
+ isDungeon:key=>key.startsWith('dungeon:'),questDungeonSync:()=>[],beginBattle:(key,carry)=>events.begins.push({key,carry}),rosterKeys:()=>['g1','g2'],tavRec:k=>c.mates[k]||null,mates:{},toPrep(){events.back=1;},tvToast:x=>{events.toast=x;},learnedSkillIds:()=>null,bookNew:{},hLevel:key=>B.levelOf(hero.hxp[key]||0),
  syncLevel:()=>{c.S.level=B.levelOf(hero.hxp.me);},save:()=>{events.saved.push(JSON.stringify(hero));return true;},encOf:key=>key==='dungeon:deadmines'?B.DUNGEONS.deadmines:B.ENCOUNTERS.hogger};
  vm.createContext(c);vm.runInContext(code,c);return {c,hero,events,q,nodes};
 }
@@ -31,6 +31,10 @@ assert.ok(source.includes('  settleRepeatedDungeonQuests();'));assert.ok(source.
 B.DUNGEONS.second=Object.assign({},B.DUNGEONS.deadmines,{at:'gate',rooms:['dm_rhahk']});f=fixture();f.c.PLACES.gate={z:'elwynn'};assert.equal(vm.runInContext("enterDungeon('second')",f.c),true);assert.deepEqual(f.events.travel,['gate']);assert.equal(f.c.S.enc,'dungeon:second');assert.equal(f.c.run.dk,'second');assert.deepEqual([...f.c.run.rooms],['dm_rhahk']);
 for(const file of fs.readdirSync('src/scripts/script-06'))assert.equal(/deadmines/i.test(fs.readFileSync('src/scripts/script-06/'+file,'utf8')),false,'the interface names no dungeon by its key: '+file);
 f=fixture();assert.equal(vm.runInContext("enterDungeon('nowhere')",f.c),false);
+// one named legend in a dungeon (owner 2027-01-01); a hero raised to legendary is not one; a new run after an old one asks the same
+f=fixture();f.c.S.party=['me','g1','g2'];f.c.mates={g1:{r:4,br:4},g2:{r:4,br:0}};assert.equal(vm.runInContext("enterDungeon('deadmines')",f.c),true);
+f=fixture();f.c.S.party=['me','g1','g2'];f.c.mates={g1:{r:4,br:4},g2:{r:4,br:4}};assert.equal(vm.runInContext("enterDungeon('deadmines')",f.c),false);assert.deepEqual(f.events.travel,[]);
+f.c.S.enc='dungeon:deadmines';vm.runInContext('startBattle()',f.c);assert.equal(f.events.begins.length,0);assert.equal(f.events.back,1);assert.match(f.events.toast,/легенд/);
 /* minLevel: the door is closed below it, as in Classic (the Stockade: 15) */
 B.DUNGEONS.second.minLevel=61;f=fixture();f.c.PLACES.gate={z:'elwynn'};assert.equal(vm.runInContext("enterDungeon('second')",f.c),false);B.DUNGEONS.second.minLevel=1;assert.equal(vm.runInContext("enterDungeon('second')",f.c),true);
 for(const [key,d] of Object.entries(B.DUNGEONS))for(const room of d.optional||[])assert.ok(d.detours[room]?.button&&d.detours[room].name,key+': words for the optional room '+room);

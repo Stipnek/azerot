@@ -107,7 +107,8 @@ with sync_playwright() as p:
         # the notice with two buttons: one row
         for vw in ((360, 390) if name == 'phone' else (w,)):
             pg.set_viewport_size({'width': vw, 'height': h}); enter(hero(party=['me'], meals=[0, 0], items={str(AXE): 1, '4542': 1, str(POTION): 1}), {'me': {'hp': 0.2, 'mana': 1}}); t = pg.locator('#gtoast.on.acts'); shown(t); still(t)
-            r = [x.bounding_box() for x in t.locator('button').all()]; assert len(r) == 2 and abs(r[0]['y'] - r[1]['y']) < 2 and min(x['height'] for x in r) >= 44 and t.bounding_box()['x'] >= 0 and t.bounding_box()['height'] < 125, (vw, r, t.bounding_box(), t.inner_text())
+            # rounded: while the notice slides in, a button of 44 px measures 43.999996
+            r = [x.bounding_box() for x in t.locator('button').all()]; assert len(r) == 2 and abs(r[0]['y'] - r[1]['y']) < 2 and min(round(x['height'], 2) for x in r) >= 44 and t.bounding_box()['x'] >= 0 and t.bounding_box()['height'] < 125, (vw, r, t.bounding_box(), t.inner_text())
         shot('notice'); print('ok', name); c.close()
     assert not errors, errors
     b.close()
