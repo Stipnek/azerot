@@ -38,6 +38,7 @@ try:
         # the tabs: the map opens on the hero's continent, the other one shows its own zones and not him
         pg.locator('[data-wm]').first.click(); look = "()=>[document.querySelector('#wm-map').dataset.land,document.querySelector('[data-wmland][aria-selected=true]').textContent,!!document.querySelector('#wm-me'),document.querySelectorAll('[data-wmz]').length]"
         assert pg.evaluate(look) == ['eastern-kingdoms', 'Восточные королевства', True, 15], pg.evaluate(look)
+        assert pg.locator('#wm-lands [data-wmland]').all_inner_texts() == ['Калимдор', 'Восточные королевства'], 'the west on the left, as on the map of Azeroth'
         full = pg.evaluate("()=>Array.from(document.querySelectorAll('.wmx b, .wmz'),e=>(e.getAttribute('aria-label')||e.textContent).split(',')[0])"); assert len(full) == len(set(full)), 'a land is named once'
         over = pg.evaluate("""()=>{const v=[...document.querySelectorAll('.wmz-n, .wmz .mk')].map(e=>[e.closest('.wmz').dataset.wmz,e.getBoundingClientRect()]),o=[];
           v.forEach((a,i)=>v.slice(i+1).forEach(b=>{if(a[0]!==b[0]&&Math.min(a[1].right,b[1].right)-Math.max(a[1].left,b[1].left)>2&&Math.min(a[1].bottom,b[1].bottom)-Math.max(a[1].top,b[1].top)>2)o.push(a[0]+'/'+b[0])}));return o}""")

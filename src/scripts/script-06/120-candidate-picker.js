@@ -3,7 +3,7 @@
   let azRarity='all',azSort='level';
   function azCandidateMeta(button){const key=button.dataset.candidate,g=tavRec(key);return {button,key,level:hLevel(key),rarity:g.r,stars:g.k,power:azSort==='power'?kPower(key):0};}
   function azCandidateCompare(a,b){
-    const gone=azGoneRank(a.key)-azGoneRank(b.key);if(gone)return gone;
+    const gone=azGoneLast(b.key)-azGoneLast(a.key);if(gone)return gone;
     if(azSort==='power')return b.power-a.power||b.level-a.level||b.rarity-a.rarity||b.stars-a.stars||a.key.localeCompare(b.key);
     if(azSort==='rarity')return b.rarity-a.rarity||b.stars-a.stars||b.level-a.level||a.key.localeCompare(b.key);
     return b.level-a.level||b.rarity-a.rarity||b.stars-a.stars||a.key.localeCompare(b.key);
@@ -19,7 +19,7 @@
       const b=row.button,g=tavRec(row.key),rarity=RAR[row.rarity];
       b.style.setProperty('border','2px solid '+rarity.c,'important');b.style.setProperty('--rc',rarity.c);
       const bonus=rarity.n+' · '+tavBonusText(g);b.title=bonus;b.dataset.rarity=String(row.rarity);
-      b.setAttribute('aria-label',heroName(row.key)+', '+row.level+' уровень, '+rarity.n+', '+tavBonusText(g)+', '+row.stars+' звёзд');list.append(b);
+      b.setAttribute('aria-label',heroName(row.key)+', '+row.level+' уровень, '+rarity.n+', '+tavBonusText(g)+', '+row.stars+' звёзд'+(azGoneLast(row.key)?', вернуть':''));if(azGoneLast(row.key))b.insertAdjacentHTML('beforeend','<span class="compbag-back">Вернуть</span>');list.append(b);
     }
     if(!rows.length)list.textContent='Нет свободных спутников';
     const controls=document.createElement('div');controls.className='az-buttons';
@@ -78,13 +78,13 @@
   const azDetail=document.createElement('dialog');azDetail.className='az-sheet ui-win';azDetail.setAttribute('aria-label','Герой коллекции');document.body.append(azDetail);
   let azInspectReturn=null;azDetail.addEventListener('close',()=>{if(azInspectReturn?.isConnected&&azPick.open)azInspectReturn.focus({preventScroll:true});azInspectReturn=null;});
   /* Карточка спутника в окне просмотра: без кнопок героя и выбора специализации (спек спутника задан выпадением). */
-  function azInspectFill(box,k){box.innerHTML=heroCard(k);vitalsRefresh(box);box.querySelectorAll('[data-replace],[data-gohero],[data-spec]').forEach(n=>n.remove());}
+  function azInspectFill(box,k){box.innerHTML=heroCard(k);vitalsRefresh(box);box.querySelectorAll('[data-replace],[data-gohero],button[data-spec]').forEach(n=>n.remove());}
   function azInspect(k,trigger){azInspectReturn=trigger||document.activeElement;const box=document.createElement('div');box.className='pt-card ui-panel';azInspectFill(box,k);azDetail.replaceChildren();const b=document.createElement('button');b.className='ui-close';b.textContent='Закрыть';b.onclick=()=>azDetail.close();azDetail.append(b,box);azDetail.showModal();}
   /* Ячейки «Состава» (владелец 2026-12-26: «чтобы не раздражало убирать и ставить, но надо и инфу по персонажу»): касание спутника показывает его
-     карточку ниже, крестик в углу убирает сразу. Кого убрали или заменили — первым в списке «+», чтобы вернуть одним касанием. */
-  let azGone={hero:null,keys:[]};
-  function azGoneRank(k){const i=azGone.hero===S.hero?azGone.keys.indexOf(k):-1;return i===-1?azGone.keys.length:i;}
-  function azLeft(k){azGone={hero:S.hero,keys:[k].concat(azGone.hero===S.hero?azGone.keys.filter(x=>x!==k):[])};}
+     карточку ниже, крестик в углу убирает сразу. Кого убрали или заменили последним — первым в списке «+» с подписью «Вернуть», остальные — по выбранному порядку. */
+  let azGone={hero:null,key:null};
+  function azGoneLast(k){return azGone.hero===S.hero&&azGone.key===k;}
+  function azLeft(k){azGone={hero:S.hero,key:k};}
   function azSlotFocus(i){const cell=$('slots').children[Math.min(i,$('slots').children.length-1)];if(cell)(cell.querySelector('.slot')||cell).focus();}
   function azLeave(k){const i=S.party.indexOf(k);if(i<1)return;S.party.splice(i,1);azLeft(k);if(S.ptSel===k)S.ptSel='me';completeTutorialParty();save();renderPrep();azSlotFocus(i);}
   $('prep').addEventListener('click', function (ev) {

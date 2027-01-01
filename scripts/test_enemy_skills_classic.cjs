@@ -765,6 +765,13 @@ ok('Damage wakes the hero from Sleep, Crash of Waves, Presence of Death and Inti
   }
 });
 
+ok('Curse of Blood of three ghouls is one curse: the new one replaces the old (Unit::AddSpellAuraHolder of VMaNGOS; owner 2027-01-01)', () => {
+  const st = arena(['insaneGhoul', 'insaneGhoul', 'insaneGhoul'], 26); sturdy(st); st.rnd = () => 0.5; const h = st.heroes[0], curses = () => h.effects.filter(f => f.spell === 8282);
+  ES.apply(st, st.enemies[0], DATA.spells[8282], h, 8282); const one = ES.takenFlat(h); assert.ok(one > 0);
+  st.enemies.slice(1).forEach(e => ES.apply(st, e, DATA.spells[8282], h, 8282)); assert.equal(curses().length, 1); assert.equal(curses()[0].src, st.enemies[2].id); assert.equal(ES.takenFlat(h), one);
+  ES.apply(st, st.enemies[0], DATA.spells[3427], h, 3427); assert.ok(ES.takenFlat(h) > one, 'another spell adds');
+});
+
 ok('Badlands: Power Word: Shield takes any damage, Amplify Flames and Flame Buffet add to fire spells only, the shield of the exile strikes back, its element is random', () => {
   const st = arena(['bl_chanter', 'bl_darkweaver'], 40); sturdy(st); st.rnd = () => 0.5; const [e, a] = st.enemies, h = st.heroes[0], hit = (t, src, o) => { const hp = t.hp; B.creatureSchools.damage(st, src, t, 1, Object.assign({ noCrit: true, noDodge: true }, o)); return hp - t.hp; };
   ES.apply(st, e, DATA.spells[6066], e, 6066); const shield = e.effects.find(f => f.kind === 'shield'); assert.ok(shield.amt >= 381 && !shield.school); assert.equal(hit(e, h, { flat: 50, type: 'magic', school: 'fire' }), 0, 'a spell too');

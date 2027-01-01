@@ -1,5 +1,5 @@
 'use strict';
-// Ultimates of the named legendary companions (owner 2026-12-30): src/scripts/script-05/237-ultimates.js. Once a fight, only with legend: true.
+// Ultimates of the named legendary companions (owner 2026-12-30): src/scripts/script-05/237-ultimates.js. Once in five fights (the count: test_fight_charges.cjs), only with legend: true.
 const assert = require('node:assert/strict'), B = require('./lib_engine_load.cjs')(), SIM = require('./lib_sim_party.cjs')(B);
 const C = (cls, spec, more) => Object.assign(SIM.companion(cls, spec, 25, 1), { stars: 1 }, more);
 function fight(seed, uther, hemet, each) {
@@ -23,6 +23,14 @@ for (let seed = 1; seed <= 12; seed++) {
   assert.deepEqual(beasts.map(p => p.name), ['st_tiger', 'st_shadowmaw', 'st_lashtail'].map(k => B.ENEMIES[k].name));
   assert.equal(g.of('call').length, 1); assert.ok(g.of('call')[0].at < 4); assert.equal(g.st.pets.filter(p => !p.called).length, 1);
   assert.ok(beasts.every(p => p.level === 25 && p.stats.dmg > 0 && !p.skills.includes('pgrowl')), 'they fight and do not pull enemies off the tank');
+}
+// charging (owner 2027-01-01: once in five fights): no ultimate in this fight, the party that fell stays down
+{
+  const wait = id => ({ fightCharges: { [id]: { have: 2, need: 5 } } }), all = st => { if (st.sec > 3) st.heroes.forEach(h => { h.hp = Math.min(h.hp, 1); h.dodgeBase = 0; }); };
+  const u = fight(2, true, undefined, all); assert.ok(u.of('rising').length === 1, 'charged: rises');
+  const party = [SIM.hero('mage', 'fire', 25, SIM.green), C('warrior', 'prot', Object.assign({ legend: true }, wait('ultavatar'))), C('paladin', 'holy', Object.assign({ legend: true }, wait('ultraise'))), C('hunter', 'mm', Object.assign({ legend: true, pet: 'cat' }, wait('ulthunt')))];
+  const st = B.createBattle({ encounter: 'stock_hall', level: 25, main: 'mage', seed: 2, party }), ev = []; let n = 0; while (!st.over && n++ < 50000) { all(st); ev.push(...B.step(st)); }
+  assert.ok(st.over && !ev.some(e => ['call', 'rising', 'rise', 'revive'].includes(e.t) || e.t === 'skill' && /^ult/.test(e.skill)), 'an ultimate that charges is not used');
 }
 // one hero stands: nobody is raised; the beasts outlive Hemet
 {

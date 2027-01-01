@@ -24,7 +24,7 @@ try {
 const src = load.source('src/scripts/script-06.txt');
 const a = src.indexOf('  function fightChargeCfg()'), b = src.indexOf('  function fightChargeText(', a);
 assert.ok(a > 0 && b > a, 'fight charge helpers');
-const c = { B: { paladinClassic: B.paladinClassic }, S: { hero: {} } }; vm.createContext(c); vm.runInContext(src.slice(a, b) + src.slice(src.indexOf('  function fightChargeRule('), src.indexOf('  function fightChargeStyle(')), c);
+const c = { B: { FIGHT_CHARGE: B.FIGHT_CHARGE, ultimate: B.ultimate }, S: { hero: {} } }; vm.createContext(c); vm.runInContext(src.slice(a, b) + src.slice(src.indexOf('  function fightChargeRule('), src.indexOf('  function fightChargeStyle(')), c);
 const run = x => vm.runInContext(x, c);
 assert.deepEqual(plain(run("cleanFightCharges({me:{layhands:2,divprot:5,x:1},g:{divshield:-1},bad:[1],h:{divshield:1.5}})")), { me: { layhands: 2 } }, 'clean keeps valid partial counts only');
 assert.deepEqual(plain(run("cleanFightCharges(null)")), {});
@@ -41,6 +41,13 @@ assert.deepEqual(settle({ heroes: [hero({ layhands: 990 }, { layhands: { have: 2
 assert.deepEqual(settle({ heroes: [hero({ layhands: 990 }, { layhands: { have: 4, need: 5 } })] }, { me: { layhands: 4 } }), [true, {}], 'fifth fight: charged, record removed');
 assert.deepEqual(settle({ heroes: [hero({ divprot: 97, layhands: 990 }, { layhands: { have: 3, need: 5 } })] }, { me: { layhands: 3 } }), [true, { me: { layhands: 4, divprot: 0 } }], 'each skill counts on its own');
 assert.deepEqual(settle({ heroes: [hero({}, undefined, ['holylight'])] }, { me: { layhands: 3 } }), [false, { me: { layhands: 3 } }], 'a hero below the unlock level keeps the counter');
+/* The ultimates of the named legends (owner 2027-01-01): once in five fights, all eight */
+for (const [cls, spec, id] of [['paladin', 'holy', 'ultraise'], ['hunter', 'mm', 'ulthunt'], ['mage', 'frost', 'ultstorm'], ['priest', 'holy', 'ultstars'], ['warlock', 'destro', 'ultinfernal'], ['warrior', 'prot', 'ultavatar'], ['rogue', 'subt', 'ultshade'], ['druid', 'balance', 'ultgrove']]) {
+  const leg = more => ({ heroes: [Object.assign({ pkey: 'g1', cls, spec, legend: true, skills: [], cd: {} }, more)] });
+  assert.equal(run("fightChargeRule('" + id + "')"), 'раз в 5 боёв', id);
+  assert.deepEqual(settle(leg({ ultUsed: true }), {}), [true, { g1: { [id]: 0 } }], id + ' used: charges again'); assert.deepEqual(settle(leg({}), {}), [false, {}], id + ' not used: stays ready');
+  assert.deepEqual(settle(leg({ charging: { [id]: { have: 4, need: 5 } } }), { g1: { [id]: 4 } }), [true, {}], id + ' the fifth fight charges it'); assert.deepEqual(settle(leg({ legend: false, ultUsed: true }), {}), [false, {}], 'an ordinary hero has none');
+}
 assert.deepEqual(settle({ test: true, heroes: [hero({ layhands: 95 }, undefined)] }, {}), [false, {}], 'training fights do not count');
 assert.ok(src.includes('fightCharges: typeof cleanFightCharges === \'function\' ? cleanFightCharges(h.fightCharges) : {}'), 'saved field cleaned on load');
 assert.ok(src.includes('fightCharges: typeof fightChargesArg === \'function\' ? fightChargesArg(k) : undefined }'), 'battle party carries the charges');

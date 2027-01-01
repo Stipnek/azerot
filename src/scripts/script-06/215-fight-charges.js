@@ -1,7 +1,7 @@
-  /* Владелец 2026-12-06: Возложение рук, Божественная защита и Божественный щит — не каждый бой, а заряжаются боями (B.paladinClassic.FIGHT_CHARGE: 5 / 2 / 2).
+  /* Владелец 2026-12-06: Возложение рук, Божественная защита и Божественный щит — не каждый бой, а заряжаются боями (B.FIGHT_CHARGE: 5 / 2 / 2); с 2027-01-01 и ульты легенд (5).
      Запись персонажа fightCharges[ключ героя][умение] = боёв с последнего применения; нет записи — заряжено. Считается каждый законченный бой (не учебный), победа или поражение,
      комната подземелья и засада — тоже. На вкладке «Отряд» строки про заряд нет: сроки — в книге умений (владелец 2026-12-30). Только объявления функций: cleanChar зовёт cleanFightCharges при загрузке, раньше этого участка. */
-  function fightChargeCfg() { return (B.paladinClassic && B.paladinClassic.FIGHT_CHARGE) || {}; }
+  function fightChargeCfg() { return B.FIGHT_CHARGE || {}; }
   function cleanFightCharges(raw) {
     const cfg = fightChargeCfg(), out = {};
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
@@ -28,8 +28,8 @@
       if (h.pkey === undefined || h.pet || !Array.isArray(h.skills)) return;
       const rec = all[h.pkey] || {};
       Object.keys(cfg).forEach(function (id) {
-        if (h.skills.indexOf(id) === -1) return;
-        const ch = h.charging && h.charging[id], used = !ch && h.cd && h.cd[id] > 0;
+        const ult = h.legend && (B.ultimate(h.cls, h.spec) || {}).skill === id; if (!ult && h.skills.indexOf(id) === -1) return;
+        const ch = h.charging && h.charging[id], used = !ch && (ult ? !!h.ultUsed : h.cd && h.cd[id] > 0);
         const v = used ? 0 : Math.min(cfg[id], (ch ? ch.have : cfg[id]) + 1);
         if (v >= cfg[id]) delete rec[id]; else rec[id] = v;
       });
