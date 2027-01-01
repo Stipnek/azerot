@@ -31,7 +31,7 @@
   function foeShot(u) { const own = u.side === 'enemy' && (BATTLE_SOUND.creatures[u.key] || {}).ranged; return own ? 'shot:' + (own === 'gun' ? 'gun' : 'bow') : null; } /* чем враг стреляет или что бросает */
   function autoSound(u, auto) { /* auto — рецепт удара (fxAutoKey, 150) */
     if (auto === 'swing') return blowKey(u);
-    if (auto === 'autoshot') return 'shot:' + (u.classic && u.classic.ranged && u.classic.ranged.kind === 'gun' ? 'gun' : 'bow');
+    if (auto === 'autoshot' || auto === 'gunshot') return 'shot:' + (auto === 'gunshot' ? 'gun' : 'bow');
     const own = foeShot(u); if (own) return own;
     const wand = u.side === 'hero' && /^wand_(\w+)$/.exec(auto); return wand ? 'shot:wand:' + wand[1] : auto;
   }

@@ -6,6 +6,7 @@
      land(умение, кто, цель, { crit, pow })       — попадание, метка и состояние на цели
      channel(умение, кто, [цели], секунды)        — луч или дождь по площади; повторный вызов продлевает
      tick(id, цвет)                               — тик ДоТа или ХоТа
+     play(сцена, цель)                            — готовый рисунок удара, блока, уворота (weapon-blows.js): его время идёт с кадрами остальных
    release — launch и land одним вызовом (демо docs/demos/battle-fx). density — доля частиц (1 — до 3 целей, 0.6 — бой 5 на 5),
    k — размер снарядов. soft — следующие рисунки бледнее (не про своего героя), без тряски экрана. Рецепт каждого умения — SKILL_FX, заклинания врага — foeRecipe. */
 (function () {
@@ -103,6 +104,7 @@ function createSpellFx(unit) {
     nature(g, m) { over(g); img(g, glowT('#04240a'), m.x, m.y, m.s * 4.4, m.s * 4.4, 0, .5); add(g); ribbon(g, m.trail, m.s * .75, PAL.nature[3], .9); ribbon(g, m.trail, m.s * .36, PAL.nature[1], .9); img(g, glowT(PAL.nature[2]), m.x, m.y, m.s * 5, m.s * 5, 0, 1); img(g, puffT(PAL.nature[1], 2), m.x, m.y, m.s * 2.8, m.s * 2.8, m.t * 12, 1); img(g, glowT('#ffffff'), m.x, m.y, m.s * 1.4, m.s * 1.4, 0, .9); over(g); for (let i = 0; i < 3; i++) { const q = m.t * 13 + i * TAU / 3; img(g, leafT, m.x + Math.cos(q) * m.s * 1.35, m.y + Math.sin(q) * m.s * 1.35, m.s * 1.2, m.s * .6, q + 1.6, 1); } },
     moon(g, m) { add(g); ribbon(g, m.trail, m.s * 1.1, PAL.moon[3], .8); ribbon(g, m.trail, m.s * .5, PAL.moon[1], .9); img(g, glowT(PAL.moon[2]), m.x, m.y, m.s * 6, m.s * 6, 0, 1); img(g, starT('#ffffff'), m.x, m.y, m.s * 5, m.s * 5, m.t * 3, 1); img(g, glowT('#ffffff'), m.x, m.y, m.s * 2.2, m.s * 2.2, 0, 1); },
     arrow(g, m) { add(g); ribbon(g, m.trail, m.s * (m.pal === 'phys' ? .3 : .75), PAL[m.pal][2], .75); ribbon(g, m.trail, m.s * .2, PAL[m.pal][0], .8); if (m.pal !== 'phys') img(g, glowT(PAL[m.pal][2]), m.x, m.y, m.s * 5, m.s * 5, 0, .9); over(g); img(g, arrowT, m.x, m.y, m.s * 4.2, m.s * .85, m.a, 1); },
+    bullet(g, m) { const q = m.trail[Math.max(0, m.trail.length - 4)]; if (!q) return; add(g); g.lineCap = 'round'; for (const [c, w, a] of [['#ffb040', 5, .5], ['#ffffff', 2, 1]]) { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(m.x, m.y); g.stroke(); } },
     hammer(g, m) { add(g); ribbon(g, m.trail, m.s * 1.1, PAL.holy[2], .45); img(g, glowT(PAL.holy[2]), m.x, m.y, m.s * 6, m.s * 6, 0, .7); over(g); img(g, hammerT, m.x, m.y, m.s * 4, m.s * 4, m.t * 17, 1); },
     skull(g, m) { over(g); ribbon(g, m.trail, m.s * 1.3, '#0a2a10', .7); add(g); ribbon(g, m.trail, m.s * .8, PAL.fel[2], .7); img(g, glowT(PAL.fel[2]), m.x, m.y, m.s * 6.4, m.s * 6.4, 0, .9); over(g); img(g, skullT('#d8ffb8', '#2fb52a'), m.x, m.y, m.s * 3, m.s * 3.4, Math.sin(m.t * 12) * .15, 1); }
   };
@@ -114,6 +116,7 @@ function createSpellFx(unit) {
     nature: m => part(Math.random() < .4 ? { x: m.x, y: m.y, vx: rnd(-30, 30), vy: rnd(-20, 30), tex: leafT, sy: .5, s0: 10, s1: 6, add: false, rot: rnd(0, 6), vr: rnd(-8, 8), life: .55 } : { x: m.x, y: m.y, vx: rnd(-20, 20), vy: rnd(-20, 20), tex: sparkT(PAL.nature[1]), s0: rnd(5, 9), life: .45 }),
     moon: m => part({ x: m.x + rnd(-8, 8), y: m.y + rnd(-8, 8), vx: rnd(-14, 14), vy: rnd(-14, 14), tex: starT(PAL.moon[2]), s0: rnd(10, 20), life: .5 }),
     arrow: m => { if (m.pal !== 'phys') part({ x: m.x, y: m.y, vx: rnd(-14, 14), vy: rnd(-14, 14), tex: sparkT(PAL[m.pal][1]), s0: rnd(4, 8), life: .4 }); },
+    bullet: () => {},
     hammer: m => part({ x: m.x, y: m.y, vx: rnd(-20, 20), vy: rnd(-20, 20), tex: sparkT(PAL.holy[1]), s0: rnd(5, 9), life: .45 }),
     skull: m => smoke(m.x, m.y, m.s * 1.8, '#1c5a1a', rnd(-15, 15), rnd(-15, 15), .5)
   };
@@ -191,9 +194,12 @@ function createSpellFx(unit) {
     acts.forEach(a => { if (a.held && !on[a.key]) { a.held = false; a.life = Math.min(a.life, a.t + .25); } });
   };
   fx.signs = id => acts.filter(a => a.key && a.key.indexOf('state:') === 0 && a.key.split(':')[2] === id).length; /* сколько знаков состояния горит на бойце */
+  /* Сцена удара (weapon-blows.js): s.lead секунд до попадания. До попадания рисунок идёт за целью, дальше стоит там, где её застал, как и прочие метки. */
+  fx.play = (s, id) => { let u = unit(id); act(s.life, (g, k, a) => { const t = a.t - s.lead; if (t < 0 && !s.still) u = unit(id); s.draw(g, t, u); }, { layer: s.layer }); };
   const recipe = id => SKILL_FX[id];
   fx.land = function (id, from, tgt, o) {
     o = o || {}; const s = recipe(id), c = (o.crit ? 1.4 : 1) * (o.pow || (s.shots ? .7 : s.beam ? .5 : s.rain ? .45 : 1)), u = unit(tgt); if (!s || !u) return;
+    if (o.drawn) { if (o.crit) shake(.28); return; } /* удар уже рисует его сцена (play) */
     if (s.hit) HIT[s.hit](u, c); if (s.mark) s.mark(u, c, from); if (s.state) s.state.forEach(q => fx.state(tgt, q[0], q[1], q[2])); if (o.crit) shake(.28);
   };
   fx.travel = id => { const s = recipe(id); return !s ? 0 : s.missile ? s.dur || .42 : s.delay || 0; };
@@ -280,6 +286,7 @@ function createSpellFx(unit) {
     /* удары без умения: тихо */
     swing: { quiet: 1, melee: 1, mark: (u, c) => { slash(u.x, u.y, u.r * 1.7 * c, .8, 'phys', { w: u.r * .13, life: .22 }); burst(u.x, u.y, 'phys', 4, 150, { streak: true, grav: 260, size: .7 }); } },
     autoshot: { quiet: 1, missile: 'arrow', pal: 'phys', size: 9, dur: .3, mark: u => burst(u.x, u.y, 'phys', 5, 150, { streak: true, grav: 260, size: .7 }) },
+    gunshot: { quiet: 1, missile: 'bullet', size: 9, dur: .14, self: (u, id, t) => { const b = t.length ? unit(t[0]) : u, a = Math.atan2(b.y - u.y, b.x - u.x); flash(u.x + Math.cos(a) * u.r * 1.15, u.y + Math.sin(a) * u.r * 1.15, 11, 'phys', .14, 1); }, mark: u => burst(u.x, u.y, 'phys', 5, 150, { streak: true, grav: 260, size: .7 }) },
     wand_arcane: mote('arcane'), wand_shadow: mote('shadow'), wand_holy: mote('holy'), wand_nature: mote('nature'), wand_fire: mote('fire'), wand_frost: mote('frost'),
     echo_heal: { mark: u => STATE.swirl(u.id, .6, 'nature') }, /* лечение попутно: вампиризм, вытягивание */
     /* воин */

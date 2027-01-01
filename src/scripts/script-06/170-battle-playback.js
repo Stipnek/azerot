@@ -68,7 +68,7 @@
     const tg = [];
     if (own) part.evs.forEach(function (e) { const u = (e.t === 'heal' || e.t === 'buff') && !e.hot && e.tgt !== actor.id && B.byId(st, e.tgt); if (u && u.side === actor.side && tg.indexOf(e.tgt) === -1 && toks[e.tgt]) tg.push(e.tgt); });
     tg.forEach(function (id) { toks[id].tc.classList.add('tgt', 'ally'); });
-    if (part.sq === 'auto' && fxAutoKey(actor) === 'autoshot') spellSound(autoSound(actor, 'autoshot'), 'load'); /* стрела на тетиве, порох в стволе */
+    const shot = part.sq === 'auto' && fxAutoKey(actor); if (shot === 'autoshot' || shot === 'gunshot') spellSound(autoSound(actor, shot), 'load'); /* стрела на тетиве, порох в стволе */
     if (part.cast) { fxCast(actor, actor.side === 'hero' ? part.sq : fxFoeKey(part.sq), ms); soundHold(actor.id, soundFoeKey(part.sq), 'precast', ms); } /* сияние у рук (150) и звук (175) на время каста */
     return function () {
       if (own && barSoon === part.sq) { barSoon = null; const el = $('skillbar').querySelector('.ab.pre'); if (el) el.classList.remove('pre'); }
