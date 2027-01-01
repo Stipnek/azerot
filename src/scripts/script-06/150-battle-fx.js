@@ -272,7 +272,8 @@
     after.filter(function (e) { return e.t === 'regroup'; }).forEach(function (e) { retreatStep(e.id); }); /* враг вернулся к танку (владелец 2026-12-09) */
     const effects = after.filter(function (e) { return e.t === 'dmg' || (e.t === 'heal' && e.amt > 0) || e.t === 'buff' || e.t === 'debuff'; });
     const heard = sk ? sk.skill : es ? soundFoeKey(es.id) : null; /* звук — и при «уменьшить движение» */
-    if (reduced) { const key = heard || (effects.some(function (e) { return e.t === 'dmg' && !e.dot; }) ? autoSound(actor, fxAutoKey(actor)) : null); effects.forEach(hitFx); if (key) { if (!chanTick) soundLaunch(actor.id, key, 0); soundLand(key, !!chanTick, effects); } return; }
+    const quiet = after.find(function (e) { return e.t === 'trigger' && e.src === actor.id; }), proc = quiet && soundEvents('foe:' + quiet.spell) ? 'foe:' + quiet.spell : null; /* эффект удара врага, который виден только по звуку (foeProcs, 165) */
+    if (reduced) { const key = heard || (effects.some(function (e) { return e.t === 'dmg' && !e.dot; }) ? autoSound(actor, fxAutoKey(actor)) : null); effects.forEach(hitFx); if (key) { if (!chanTick) soundLaunch(actor.id, key, 0); soundLand(key, !!chanTick, effects); } if (proc) { soundLaunch(actor.id, proc, 0); soundLand(proc, false, [quiet]); } return; }
     after.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt]) effects.push(e); }); /* контроль долетает и до босса, которого не берёт */
     if (after.some(function (e) { return e.t === 'yell'; })) fxSelf(actor.id, 'demoshout');
     const late = effects.filter(function (e) { return e.dot || e.hot; }); late.forEach(function (e) { if (e.t === 'dmg' && e.amt && toks[e.tgt]) toks[e.tgt].blow = null; hitFx(e); }); /* тики чужих эффектов внутри действия — сразу */
@@ -283,6 +284,7 @@
     const auto = fxAutoKey(actor), wait = autoFx.length ? playAction(actor, auto, autoFx, false, autoSound(actor, auto)) : 0;
     if (key) fxLater(wait, function () { playAction(actor, key, skFx, !!chanTick, heard); });
     else if (skFx.length) playAction(actor, auto, skFx, false, procSound(actor, skFx) || autoSound(actor, auto));
+    else if (proc) fxLater(wait, function () { soundLaunch(actor.id, proc, 0); soundLand(proc, false, [quiet]); });
   }
 
   /* Owner 2026-11-28: the «Сближение» is visible — the enemy token goes toward the heroes (a third of the way, at most 48 px) and stays there.

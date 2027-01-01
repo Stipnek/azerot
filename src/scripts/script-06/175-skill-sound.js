@@ -160,7 +160,7 @@
   function soundWarm() {
     if (!soundOn()) return;
     const ids = {}, take = function (key) { const e = soundEvents(key); if (e) Object.keys(e).forEach(function (k) { e[k].forEach(function (f) { ids[f] = 1; }); }); };
-    st.heroes.concat(st.pets).forEach(function (h) { (h.skills || []).forEach(take); if (h.legend) take((B.ultimate(h.cls, h.spec) || {}).skill); }); st.enemies.forEach(function (e) { e.eskills.forEach(function (s) { take(soundFoeKey(s.id)); }); foeProcSpells(e).forEach(function (id) { take('foe:' + id); }); take(foeShot(e)); Object.values((BATTLE_SOUND.creatures[e.key] || {}).steps || {}).forEach(function (w) { Object.values(w).forEach(function (k) { take('blow:' + k); }); }); }); 
+    st.heroes.concat(st.pets).forEach(function (h) { (h.skills || []).forEach(take); if (h.legend) take((B.ultimate(h.cls, h.spec) || {}).skill); }); st.enemies.forEach(function (e) { e.eskills.forEach(function (s) { take(soundFoeKey(s.id)); }); [e].concat(foeSummons(e)).forEach(function (u) { foeProcSpells(u).forEach(function (id) { take('foe:' + id); }); }); take(foeShot(e)); Object.values((BATTLE_SOUND.creatures[e.key] || {}).steps || {}).forEach(function (w) { Object.values(w).forEach(function (k) { take('blow:' + k); }); }); }); 
     st.heroes.concat(st.pets, st.enemies).forEach(function (u) { const auto = fxAutoKey(u); if (auto !== 'swing') { take(autoSound(u, auto)); return; } [heldWeapon(u) || 'fist', heldWeapon(u, true)].forEach(function (w) { if (w) take('blow:' + w); }); });
     if (st.heroes.some(function (h) { return h.soulstone; })) take('moment:soulstone'); if (st.heroes.some(function (h) { return h.shadowform; })) take('moment:shadowform');
     if (st.heroes.some(function (h) { return h.legend && (B.ultimate(h.cls, h.spec) || {}).skill === 'ultraise'; })) soundReady('ultraise'); /* раз за бой и на весь отряд: разобрать заранее, на слабом телефоне он опаздывал */
@@ -169,6 +169,7 @@
     ['aggro', 'hurt', 'death', 'hurtCrit', 'attack', 'attackCrit'].forEach(function (e) { cries.forEach(function (v) { (v[e] || []).forEach(function (f) { ids['v' + f] = 1; }); }); }); /* буква — порядок: числа объект ставит по величине */
     const q = Object.keys(ids), next = function () { const id = (q.shift() || '').replace('v', ''); if (id) fetch(soundFile(id)).then(function (r) { return r.arrayBuffer(); }).then(next, next); }; next(); next(); next();
   }
+  function foeSummons(u) { return ((B.enemySkills.DATA.enemies[u.key] || {}).skills || []).reduce(function (a, s) { return a.concat(((B.enemySkills.DATA.spells[s.spell] || {}).effects || []).filter(function (x) { return x.type === 'summon' && x.enemy; }).map(function (x) { return { key: x.enemy }; })); }, []); } /* призванных в начале боя нет, а живут они один удар */
   function foeProcSpells(u) { return ((B.enemySkills.DATA.enemies[u.key] || {}).skills || []).reduce(function (a, s) { return a.concat(((B.enemySkills.DATA.spells[s.spell] || {}).effects || []).filter(function (x) { return x.type === 'proc' && x.on === 'hit' && x.spell; }).map(function (x) { return x.spell; })); }, []); }
   /* Сработало от удара врага (Процесс отравления, Нокдаун: foeProcs, 165) — звук самого срабатывания, а не второй взмах. В событии его имени нет: оно — в эффекте цели. */
   function procSound(actor, effects) {

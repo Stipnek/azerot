@@ -92,6 +92,8 @@ ok('Minions of Malathrom (3537): Sloth and Sludge of level 31 with 1 health; Slo
   const st = alone('rare_malathrom'), h = st.heroes[0]; giant(st.enemies[0]); giant(h); assert.ok(until(st, () => st.enemies.length > 2)); const own = st.enemies.slice(1, 3);
   assert.equal(own.map(x => x.key).sort().join(), 'malathrom_sloth,malathrom_sludge'); for (const x of own) { assert.equal(x.maxHp, 1); assert.equal(x.level, 31); assert.ok(!B.rares[x.key] && !B.ENCOUNTERS[x.key] && !B.WORLD_LOOT.creatures[x.key]); x.hp = x.maxHp = 1e6; }
   assert.ok(until(st, () => h.effects.some(f => f.spell === 3510), 200)); assert.equal(h.effects.find(f => f.spell === 3510).amt, .67);
+  /* their touch has no number and no mark to show: the engine tells the page about it, for the sound; a miss tells nothing, other triggers show themselves */
+  const told = { 3510: 0, 3514: 0 }; let g = 0; while (!st.over && g++ < 4000 && !(told[3510] > 2 && told[3514] > 2)) { giant(h); for (const x of B.step(st)) if (x.t === 'trigger') { told[x.spell]++; assert.equal(x.tgt, h.id); assert.equal(B.byId(st, x.src).key, x.spell === 3510 ? 'malathrom_sloth' : 'malathrom_sludge'); } } assert.ok(told[3510] > 2 && told[3514] > 2, JSON.stringify(told));
 });
 ok('Nimar the Slayer: Execute only when his target has 30% health or less', () => {
   const st = alone('rare_nimar'), h = st.heroes[0]; giant(st.enemies[0]); giant(h); const cast = ev => ev.some(x => x.t === 'eskill' && x.id === 'cs7160'); assert.ok(!until(st, cast, 60)); h.hp = h.maxHp * .3; assert.ok(until(st, cast, 40)); assert.ok(!until(st, cast, 60), 'once'); assert.match(skillOf('rare_nimar', 7160).text, /не больше 30% здоровья/i);
