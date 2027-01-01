@@ -33,6 +33,7 @@
     const s = stoneUp, c = S.hero; if (!s || !c.spirit) return; stoneUp = null;
     const rest = vitalsUnits().filter(function (m) { return !s.units.some(function (x) { return x.key === m.key; }); });
     spiritBack(); vitalsKeep(s.units.concat(rest));
+    if (c.dungeon) c.dungeon.inside = 1;
     if (c.dungeon && s.by) { const cd = c.dungeon.cd; cd[s.by] = (cd[s.by] || []).filter(function (k) { return k !== 'soulstoneUsed'; }).concat('soulstoneUsed'); } /* раз за заход */
     save(); toPrep(); tvToast('Камень души<br>Вы снова живы');
   }
@@ -76,7 +77,20 @@
   /* Экран между комнатами: сюда приводит дух и сюда же — вход в игру, закрытую на нём. */
   function dungeonResume() {
     if (run || !S.hero || !S.hero.dungeon) return;
-    dungeonBack(); runScreen(); const tail = tailHtml(); resultShow('Отряд снова в подземелье', '<p>' + esc(B.DUNGEONS[run.dk].name) + ' · ' + run.kills + ' из ' + run.rooms.length + '</p>' + tail[0], tail[1], (tail[2] || '') + (tail[3] || ''));
+    dungeonBack(); runScreen(); const tail = tailHtml(); resultShow('Отряд снова в подземелье', '<p>' + esc(B.DUNGEONS[run.dk].name) + ' · ' + run.kills + ' из ' + run.rooms.length + '</p>' + (doorRepairs().length ? '<p class="hint" id="doorspoilt">' + esc(doorSpoilt()) + '</p>' : '') + tail[0], tail[1], (tail[2] || '') + (tail[3] || ''));
+    doorButton();
+  }
+  /* Починка у входа после гибели отряда (владелец 2026-12-31): в Classic оттуда бегут к кузнецу и возвращаются, убитые враги мертвы; у нас вместо дороги —
+     кнопка. Чинится всё надетое, цена торговца (repairList, 020). Внутри, между комнатами, её нет. */
+  function doorRepairs() { if (run.inside) return []; const worn = Object.values(S.hero.gear || {}); return repairList(S.hero).filter(function (x) { return worn.indexOf(x.item.id) !== -1; }); }
+  function doorSpoilt() { const gone = doorRepairs().filter(function (x) { return gearBroken(S.hero, x.item); }); return gone.length ? 'Сломано и не действует: ' + gone.map(function (x) { return x.item.name; }).join(', ') + '.' : 'Надетые вещи повреждены.'; }
+  function doorButton() {
+    const list = doorRepairs(), cost = list.reduce(function (sum, x) { return sum + x.price; }, 0), next = $('rnext'); if (!list.length || !next) return;
+    const b = gearButton('', doorRepair); b.id = 'rrepair'; b.disabled = S.money < cost; b.innerHTML = (b.disabled ? 'Не хватает денег на починку: ' : 'Починить вещи за ') + moneyHtml(cost); next.before(b);
+  }
+  function doorRepair() {
+    if (!run || run.state !== 'between' || dungeonGearDialog && dungeonGearDialog.open || !repairGear(S.hero, doorRepairs())) return;
+    const saved = save() === true; renderHead(); $('rrepair').remove(); $('doorspoilt').textContent = saved ? 'Все надетые вещи починены.' : 'Не удалось сохранить. Не закрывайте игру.';
   }
   /* После отдыха: запись и здоровье — как стали. */
   function dungeonKeep() {
