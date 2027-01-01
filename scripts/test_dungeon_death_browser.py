@@ -29,6 +29,9 @@ def hero(p, **more):
     return dict({'id': 'dd-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 24, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'priest', 'mage', 'rogue', 'hunter'], 'specs': {'me': 'prot'}, 'items': {'4541': 6}, 'slots': [], 'starterMeals': 1, 'gear': {}, 'money': 500,
                  'q': {}, 'zone': p['zone'], 'at': p['at'], 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}, **more)
 
+# A broken axe (80 of 80, 9 silver) and a worn chest (9 of 90, 68 copper): test_durability.cjs.
+WORN = {'items': {'5194': 1, '2041': 1, '4541': 6}, 'gear': {'mainhand': 5194, 'chest': 2041}, 'wear': {'5194': 80, '2041': 9}}
+
 def page(b, **ctx):
     pg = game_clock(b.new_context(**ctx).new_page()); errors = []
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000); pg.set_default_timeout(20000)
@@ -84,9 +87,9 @@ def scenario(b, view, **ctx):
         # leaving a fight after a death: the run is over, as before
         enter(pg, hero(p, dungeon=rec, vitals={'at': 1, 'who': {}}), [p['second']]); pg.locator('#rnext').click(); play_for(pg, '()=>window.__starts.length===1'); pg.locator('#quit').click(); pg.locator('#bnav').wait_for(state='visible'); s = saved(pg); assert s['dungeon'] is None and not s['spirit'], s['dungeon']
     # a soulstone on the healer: she stands up in the same room and raises the others, no road; the stone is once a run
-    text = lose({'party': ['me', 'priest', 'mage', 'rogue', 'warlock']}); assert pg.locator('#stonerise').is_visible(), text
+    text = lose({'party': ['me', 'priest', 'mage', 'rogue', 'warlock'], **WORN}); assert pg.locator('#stonerise').is_visible(), text
     shot('stone'); pg.locator('#stonerise').click(); shown(pg.locator('#rnext')); text = pg.locator('#result').inner_text(); shot('stone-risen'); s = saved(pg)
-    assert p['name'] in text and not s['spirit'] and s['dungeon']['cd']['warlock'] == ['soulstoneUsed'] and not pg.evaluate(LOOK)['grey'], (text, s['dungeon'])
+    assert p['name'] in text and not s['spirit'] and s['dungeon']['cd']['warlock'] == ['soulstoneUsed'] and s['dungeon']['inside'] == 1 and s['wear'] and pg.locator('#rrepair').count() == 0 and not pg.evaluate(LOOK)['grey'], (text, s['dungeon'])
     pg.locator('#rnext').click(); text = over(pg, p['won'] + 2); assert starts(pg)[p['won'] + 1][0] == p['second'] and pg.locator('#stonerise').count() == 0, text
     assert not errors, errors
     pg.context.close()
@@ -100,6 +103,14 @@ with sync_playwright() as pw:
     rec = {'dk': 'deadmines', 'rooms': pg.evaluate("()=>Battle.DUNGEONS.deadmines.rooms"), 'idx': 2, 'left': {}, 'found': [], 'used': 0, 'max': 2, 'xp': 5, 'kills': 2, 'loot': [], 'cd': {}}
     enter(pg, hero(p, at=None, pos={'x': 51.7, 'y': 49.7}, spirit={'z': 'westfall', 'x': 42, 'y': 72, 'at': 'deadm'}, dungeon=rec)); play_for(pg, "()=>document.querySelector('#map.spirit .me.spirit')")
     assert pg.evaluate("()=>document.getElementById('me').getAnimations().filter(a=>!(a instanceof CSSTransition)).length") == 0; shown(pg.locator('#rnext')); assert 'Крошшер Снида' in pg.locator('#result').inner_text() and not errors, errors
+    # the repair at the entrance (owner 2026-12-31): all that is worn for the price of the merchant, the run goes on; no money — the button is off; whole — no button
+    door = dict(at='deadm', spirit=None, dungeon=rec, vitals={'at': 1, 'who': {}}, **WORN); fix = pg.locator('#rrepair')
+    enter(pg, hero(p, money=967, **door)); shown(fix); assert fix.is_disabled() and 'Не хватает денег' in fix.inner_text() and 'Сломано и не действует' in pg.locator('#doorspoilt').inner_text()
+    enter(pg, hero(p, money=1000, **door)); shown(fix); later(pg, 400); pg.screenshot(path=str(OUT / 'phone-repair.png')); fix.click(); s = saved(pg)
+    assert s['money'] == 32 and not s.get('wear') and s['dungeon']['idx'] == 2 and fix.count() == 0 and 'починены' in pg.locator('#doorspoilt').inner_text(), s
+    later(pg, 200); pg.screenshot(path=str(OUT / 'phone-repaired.png')); enter(pg); shown(pg.locator('#rnext')); assert fix.count() == 0 and pg.locator('#doorspoilt').count() == 0
+    enter(pg, hero(p, money=1000, **dict(door, dungeon=dict(rec, inside=1)))); shown(pg.locator('#rnext')); assert fix.count() == 0, 'inside, after a soulstone: no smith'
+    pg.locator('#rnext').click(); over(pg, 1); assert fix.count() == 0 and not errors, 'between the rooms: no smith'
     b.close()
 srv.shutdown()
-print('Dungeon death browser test passed: second boss, grey map, reload on the road, same room, rests, killed again, soulstone, skip, exit, broken saves, less motion.')
+print('Dungeon death browser test passed: second boss, grey map, reload on the road, same room, rests, killed again, soulstone, skip, exit, broken saves, less motion, repair at the entrance.')

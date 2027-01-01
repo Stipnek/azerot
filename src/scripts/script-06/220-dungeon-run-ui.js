@@ -112,7 +112,7 @@
     if (run && run.state !== 'between') S.auto = false;
     if (S.auto && run && !run.dmAutoPaused) autoStep();
   }
-  function runNext() { if(!run||run.state!=='between'||dungeonGearDialog?.open)return; clearTimeout(autoTimer); run.dmAutoPaused=false; roomLeave(); $('result').hidden=true; beginBattle(B.roomKey(run),run.carry); }
+  function runNext() { if(!run||run.state!=='between'||dungeonGearDialog?.open)return; clearTimeout(autoTimer); run.dmAutoPaused=false; run.inside=false; roomLeave(); $('result').hidden=true; beginBattle(B.roomKey(run),run.carry); }
   function runRest() {
     clearTimeout(autoTimer); roomMeals(); if (!roomRestCan()) return false;
     B.restStart(run); run.resting = true; run.restAt = Date.now(); roomDraw(); return true;

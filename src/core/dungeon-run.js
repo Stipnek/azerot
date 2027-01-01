@@ -2,7 +2,7 @@
   /* Гибель отряда в подземелье, как в Classic (владелец 2026-12-26: «да, как в классик»): поход не кончается. Убитые враги мертвы (возрождение 12 часов,
      creature.spawntimesecs), раненые снова здоровы, долгие перезарядки идут дальше; отряд встаёт у входа и идёт в ту же комнату.
      Запись похода hero.dungeon: { dk, rooms — комнаты с необязательными, idx — где погибли, left: { комната: [кто в ней остался] }, found, used — сколько раз отдыхали,
-     xp, kills, loot: [[комната, id, штук]], cd: { боец: [что потрачено за заход] } }. Здоровье и мана — в hero.vitals, как у всех вне боя. */
+     xp, kills, loot: [[комната, id, штук]], cd: { боец: [что потрачено за заход] }, inside — подняты камнем души на месте боя, а не у входа (там не чинят, 187) }. Здоровье и мана — в hero.vitals, как у всех вне боя. */
   const ONCE = ['lastStandUsed', 'soulstoneUsed', 'felDomUsed', 'iceBlockUsed', 'evocUsed']; /* раз за заход (180) */
   /* Кто остался: свои враги комнаты; из них никого — те, кто вышел в бою (Снид из Крошшера). Тотемы и питомцы врагов без хозяина не живут. */
   function left(st) {
@@ -14,10 +14,10 @@
     const rest = still.slice(); return all.filter(function (k) { const i = rest.indexOf(k); if (i === -1) return true; rest.splice(i, 1); return false; });
   }
   function keep(run) {
-    const cd = {};
+    const cd = {}, spot = run.inside ? { inside: 1 } : {};
     run.party.forEach(function (p, i) { const c = run.carry && run.carry[i], used = c ? ONCE.filter(function (k) { return c[k]; }).concat(c.longUsed || []) : []; if (used.length) cd[p.key] = used; });
-    return { dk: run.dk, rooms: run.rooms.slice(), idx: run.idx, left: Object.assign({}, run.left), found: run.found.slice(), used: run.usedRest, xp: run.xp, kills: run.kills,
-      loot: run.loot.map(function (l) { return [l.room, l.itemId, l.count]; }), cd: cd };
+    return Object.assign(spot, { dk: run.dk, rooms: run.rooms.slice(), idx: run.idx, left: Object.assign({}, run.left), found: run.found.slice(), used: run.usedRest, xp: run.xp, kills: run.kills,
+      loot: run.loot.map(function (l) { return [l.room, l.itemId, l.count]; }), cd: cd });
   }
   /* Обязательные комнаты похода: все или без пропущенных прыжком (jump, 180). */
   function whole(D, rooms) {
@@ -36,12 +36,12 @@
       if (l.length) still[room] = l;
     });
     Object.keys(r.cd && typeof r.cd === 'object' ? r.cd : {}).forEach(function (k) { if (Array.isArray(r.cd[k])) cd[k] = r.cd[k].filter(function (s) { return ONCE.indexOf(s) !== -1 || own.call(skills, s); }); });
-    return { dk: r.dk, rooms: r.rooms.slice(), idx: r.idx, left: still, found: Array.isArray(r.found) ? r.found.filter(function (k) { return more.indexOf(k) !== -1; }) : [], used: r.used, xp: r.xp, kills: r.idx,
-      loot: (Array.isArray(r.loot) ? r.loot : []).filter(function (l) { return Array.isArray(l) && r.rooms.indexOf(l[0]) !== -1 && count(l[1], 1e12) && count(l[2], 1e6); }).map(function (l) { return l.slice(0, 3); }), cd: cd };
+    return Object.assign(r.inside === 1 ? { inside: 1 } : {}, { dk: r.dk, rooms: r.rooms.slice(), idx: r.idx, left: still, found: Array.isArray(r.found) ? r.found.filter(function (k) { return more.indexOf(k) !== -1; }) : [], used: r.used, xp: r.xp, kills: r.idx,
+      loot: (Array.isArray(r.loot) ? r.loot : []).filter(function (l) { return Array.isArray(l) && r.rooms.indexOf(l[0]) !== -1 && count(l[1], 1e12) && count(l[2], 1e6); }).map(function (l) { return l.slice(0, 3); }), cd: cd });
   }
   /* Новый поход run того же подземелья продолжает записанный. */
   function resume(run, r, vitals) {
-    run.usedRest = r.used;
+    run.usedRest = r.used; run.inside = !!r.inside;
     run.rooms = r.rooms.slice(); run.idx = r.idx; run.left = Object.assign({}, r.left); run.found = r.found.slice(); run.xp = r.xp; run.kills = r.kills;
     run.loot = r.loot.map(function (l) { return { room: l[0], itemId: l[1], count: l[2] }; });
     run.carry = run.party.map(function (p) {
