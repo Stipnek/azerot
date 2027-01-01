@@ -27,6 +27,9 @@ for (const o of list) for (const dir of [-Math.PI / 2, .7]) for (const side of [
   for (const moves of [s.foe, s.actor].filter(Boolean)) { assert.ok(moves.flat().every(Number.isFinite), name); assert.deepEqual(moves[moves.length - 1].slice(1), [0, 0, 0, 1, 1, 0], name + ' ends at home'); assert.ok(moves[0][0] >= -lead - 1e-9, name + ' never starts before the action'); assert.ok(moves.slice(1).every((p, i) => p[0] > moves[i][0]), name + ': time goes on'); }
   assert.equal(!!s.actor, o.type === 'parry', 'only a parry throws the attacker aside'); n++;
 }
+// The dear pictures are painted before the fight: after warm() no crit of this weapon paints a big one.
+let made = []; global.document = { createElement: () => { const c = { getContext: () => ctx }; made.push(c); return c; } };
+for (const w of weapons) { const F = (0, eval)(fs.readFileSync(path.join(__dirname, '../src/core/weapon-blows.js'), 'utf8'))(); F.warm(w).forEach(f => f()); made = []; for (const t of [-.1, .05]) F.scene({ type: 'light', w, crit: true, dir: -1.5, from: [0, 200] }).draw(ctx, t, { x: 0, y: 0 }); assert.deepEqual(made.filter(c => c.width > 64), [], w + ': only small spots of light are left for the fight'); }
 const kinds = {}, foe = key => Object.assign({ side: 'enemy', key }, B.ENEMIES[key]);
 for (const key of Object.keys(B.ENEMIES)) { const w = W.weapon(foe(key), 'blow:fist'); assert.ok(['fist', 'claw', 'bite'].includes(w), key + ': ' + w); kinds[w] = (kinds[w] || 0) + 1; }
 for (const [key, w] of [['timberWolf', 'bite'], ['lm_spider', 'bite'], ['lm_boar', 'bite'], ['hb_lion', 'claw'], ['lm_bear', 'claw'], ['st_raptor', 'claw'], ['nightbaneWorgen', 'claw'], ['bruegal', 'fist'], ['gnSentry', 'fist']]) assert.equal(W.weapon(foe(key), 'blow:fist'), w, key);

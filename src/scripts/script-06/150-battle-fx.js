@@ -110,6 +110,11 @@
      начинаются раньше удара. Белый удар рисует сцена вместо общего росчерка; умение рисует свой рецепт, а цель от него уклоняется и закрывается
      так же. Крит своего героя — оружием из света, чужой — весомым следом. На x4 и x8 сцен нет (владелец 2026-12-31): остаётся прежний росчерк.
      at — через сколько мс попадание. Возвращает цели, у которых есть сцена: { id: вид }. */
+  /* До первого удара: золотое оружие героя и щиты рисуются по одному, пока бойцы ещё стоят (владелец 2027-01-01: «в начале аж залагало»). */
+  function blowsWarm() {
+    const me = spellFx && meHero(); if (!me) return; const auto = fxAutoKey(me), w = auto === 'swing' ? [heldWeapon(me), heldWeapon(me, true)].filter(Boolean).map(function (k) { return 'blow:' + k; }) : /shot$/.test(auto) ? [autoSound(me, auto)] : [];
+    const jobs = w.reduce(function (a, k) { return a.concat(weaponBlows.warm(weaponBlows.weapon(me, k))); }, weaponBlows.warm(null)), next = function () { const job = jobs.shift(); if (job) { job(); setTimeout(next, 30); } }; setTimeout(next, 30);
+  }
   const BLOWS_TILL = 4; /* с этой скорости короткие сцены пропускаются */
   function blowScenes(actor, key, own, at, heard, mine) {
     const made = {}; if (!spellFx || speed >= BLOWS_TILL) return made;

@@ -2,6 +2,7 @@
    с какой вероятностью выпадает. Только показ: исход уже решил расчёт боя. Чистые функции времени, своего цикла кадров нет: рисует их движок
    эффектов (spell-fx.js, fx.play), фигурки двигает экран боя (script-06/150).
      weapon(u, звук)  — чем бьёт: sword axe mace hammer staff dagger spear arrow gun fist claw bite
+     warm(оружие)     — что нарисовать заранее, до первого удара
      roll(имя, luck)  — вариант из KIT; luck — число 0…1
      scene({ type, w, v, dir, side, crit, lit, simple, from, r, seed }) → { life, lead, draw(g, t, u), foe, actor }
        t — секунды от попадания (до него — отрицательные), u — где цель; foe и actor — кадры движения круга цели и бьющего: [[t, dx, dy, поворот, sx, sy, блеск]] */
@@ -158,7 +159,9 @@ function createWeaponBlows() {
     return { life: o.lead + TAIL[o.type], lead: o.lead, layer: o.type === 'dodge' ? 'under' : 'over', foe: frames(m[0], o, from, m[2]), actor: o.type === 'parry' ? frames(parried, o, 0, .4) : null,
       draw(ctx, t, u) { g = ctx; Z = size; g.save(); g.translate(u.x, u.y); g.scale(q, q); PLAY[o.type](o, t); g.restore(); al(1); light(0); g = null; } };
   }
-  return { KIT, KIND, HELD, weapon, roll, scene };
+  /* Картинки, которые иначе рисовались бы посреди боя (свечение дорогое): список мелких дел, по одному за кадр. w — чем бьёт свой герой. */
+  function warm(w) { const glowing = w === 'arrow' ? ['bow', 'arrow'] : ARM[w] ? [w] : []; return glowing.map(k => () => lit(k)).concat([() => plain('sword'), () => shield(true), () => shield(false)]); }
+  return { KIT, KIND, HELD, weapon, roll, scene, warm };
 }
   return createWeaponBlows;
 })()
