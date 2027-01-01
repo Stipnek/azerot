@@ -1,8 +1,9 @@
 """Ultimates of the named legendary companions on the screen (owner 2026-12-30, rules: scripts/test_ultimates.cjs). Combined build, phone and
 desktop, isolated synthetic save, a room of the Stockade with Uther and Hemet: the three beasts step out with their own names and pictures and stay
-apart, Uther casts under a bar, a fallen companion stands up again and is no longer drawn as dead; the book of the legend shows the ultimate, of a common hero does not.
+apart, one fallen companion stays down; the book of the legend shows the ultimate, of a common hero does not.
 A dungeon takes one legend (test_dungeon_lobby.py); here several stand together as in a raid, to see them all.
-Then Jaina, Tyrande and Gul'dan on a phone: the infernal lands among the enemies, the storm and the stars go under a bar."""
+Then Jaina, Tyrande and Gul'dan on a phone: the infernal lands among the enemies, the storm and the stars go under a bar.
+The last one runs on the real clock with the sound on: the whole party falls, light gathers on the bodies, pillars of light, everybody stands up with a half; Redemption is heard."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from browser_test_page import game_clock, later, play_for, serve, shown
@@ -23,6 +24,11 @@ WATCH = """()=>{Battle.legendLimit=()=>4;const n=Battle.newRun;Battle.newRun=fun
 BEASTS = """()=>__u.st.pets.filter(p=>p.called).map(p=>{const t=document.getElementById('t-'+p.id),c=t&&t.querySelector('.tc'),r=c&&c.getBoundingClientRect();
   return {name:p.name,seen:!!r&&r.width>10&&r.left>=0&&r.right<=innerWidth,pic:!!c&&!!c.querySelector('img')&&c.querySelector('img').src,label:c&&c.getAttribute('aria-label')}})"""
 
+# What reaches the speakers: [loudest sample after the gain, length of the file]
+EARS = """() => { window.__ears = []; const to = new Map(), join = AudioNode.prototype.connect, play = AudioBufferSourceNode.prototype.start;
+  AudioNode.prototype.connect = function (n) { if (this instanceof AudioBufferSourceNode) to.set(this, n); return join.apply(this, arguments); };
+  AudioBufferSourceNode.prototype.start = function () { const g = to.get(this); let p = 0; for (const v of this.buffer.getChannelData(0)) p = Math.max(p, Math.abs(v)); window.__ears.push([p * (g && g.gain ? g.gain.value : 1), this.buffer.duration]); return play.apply(this, arguments); }; }"""
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     for name, w, h in (('phone', 390, 844), ('desktop', 1280, 800)):
@@ -41,12 +47,9 @@ with sync_playwright() as p:
         play_for(pg, "()=>window.__u.st&&__u.st.pets.filter(p=>p.called&&document.getElementById('t-'+p.id)).length===3"); later(pg, 600)
         beasts = pg.evaluate(BEASTS); pg.screenshot(path=str(OUT / (name + '-beasts.png')))
         assert all(x['seen'] and x['label'] == x['name'] for x in beasts) and len({x['pic'] for x in beasts}) == 3, beasts
-        play_for(pg, "()=>{const u=__u.st.heroes.find(h=>h.cls==='paladin'),c=document.querySelector('#t-'+u.id+' .cb');return c&&!c.hidden&&c.textContent.includes('Воскрешение')}")
-        later(pg, 400); pg.screenshot(path=str(OUT / (name + '-cast.png')))
-        play_for(pg, "()=>__u.ev.some(e=>e.t==='revive')"); later(pg, 1500)
-        up = pg.evaluate("()=>{const id=__u.ev.find(e=>e.t==='revive').id;return [id,document.getElementById('t-'+id).classList.contains('dead'),__u.st.heroes.find(h=>h.id===id).hp>0,__u.ev.filter(e=>e.t==='death'&&e.id===id).length]}")
-        pg.screenshot(path=str(OUT / (name + '-raised.png'))); assert up[3] > 1 or up[1] is False and up[2], up
-        assert not errors, errors; print('ok', name, up); c.close()
+        play_for(pg, "()=>__u.hit&&__u.st.heroes.some(h=>h.cls==='rogue'&&document.getElementById('t-'+h.id).classList.contains('dead'))"); later(pg, 3000)
+        assert pg.evaluate("()=>__u.st.heroes.some(h=>h.hp<=0)&&!__u.ev.some(e=>e.t==='revive')"), 'one fallen stays down'
+        assert not errors, errors; print('ok', name); c.close()
     c = b.new_context(viewport={'width': 390, 'height': 844}); pg = game_clock(c.new_page()); errors = []; pg.set_default_timeout(30000)
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
     pg.evaluate(SEED, dict(HERO, party=['me', 'g3', 'g1', 'g2', 'g4'], tav={'st': 0, 'coll': {'g1': mate('mage', 'frost', 'Джайна Праудмур', 4), 'g2': mate('warlock', 'destro', "Гул'дан", 4), 'g3': mate('warrior', 'prot', 'Торбин', 0), 'g4': mate('priest', 'holy', 'Тиранда Шелест Ветра', 4)}}))
@@ -73,17 +76,21 @@ with sync_playwright() as p:
     play_for(pg, "()=>__u.ev.some(e=>e.t==='skill'&&e.skill==='ultshade')")
     play_for(pg, "()=>{const u=__u.st.heroes.find(h=>h.cls==='warrior');return !document.getElementById('t-'+u.id).classList.contains('grown')}")
     assert not errors, errors; print('ok avatar, shadow blow, treants'); c.close()
-    # the whole party fell (owner 2027-01-01): all lie, then all stand up on the screen and the fight goes on
-    c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2); pg = game_clock(c.new_page()); errors = []; pg.set_default_timeout(30000)
-    pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
-    pg.evaluate(SEED, dict(HERO, party=['me', 'g3', 'g1', 'rogue'])); pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click()
-    pg.evaluate("""()=>{const o=Battle.step,w=window.__u={st:null,ev:[],lay:0};Battle.step=function(s){if(s.test)return o.apply(this,arguments);if(!w.st)s.enemies.forEach(e=>{e.hp=e.maxHp=1e5});w.st=s;
-      if(s.sec>4&&!w.hit){w.hit=1;s.heroes.forEach(h=>{h.hp=1})}const r=o.apply(this,arguments);r.forEach(e=>w.ev.push(e));return r};
-      w.bars=()=>w.st.heroes.map(h=>new DOMMatrix(getComputedStyle(document.querySelector('#t-'+h.id+' .hp i')).transform).a);w.down=()=>w.st.heroes.filter(h=>document.getElementById('t-'+h.id).classList.contains('dead')).length;setInterval(()=>{if(w.st)w.lay=Math.max(w.lay,w.down())},50)}""")
+    # the whole party fell (owner 2027-01-01): all lie, the light, all stand up and the fight goes on
+    c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2); pg = c.new_page(); errors = []; pg.set_default_timeout(60000)
+    pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.add_init_script('(' + EARS + ')()'); pg.goto(URL, wait_until='load', timeout=180000)
+    pg.evaluate(SEED.replace('sound:false', 'sound:true'), dict(HERO, party=['me', 'g3', 'g1', 'rogue'])); pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click()
+    pg.evaluate("""()=>{const o=Battle.step,w=window.__u={st:null,ev:[],lay:0,at:{}};Battle.step=function(s){if(s.test)return o.apply(this,arguments);if(!w.st)s.enemies.forEach(e=>{e.hp=e.maxHp=1e5});w.st=s;
+      if(s.sec>1&&!w.ev.some(e=>e.t==='rising'))s.heroes.forEach(h=>{h.hp=Math.min(h.hp,1);h.dodgeBase=0;h.effects=h.effects.filter(f=>f.kind!=='shield')});const r=o.apply(this,arguments);r.forEach(e=>w.ev.push(e));return r};
+      w.bars=()=>w.st.heroes.map(h=>new DOMMatrix(getComputedStyle(document.querySelector('#t-'+h.id+' .hp i')).transform).a);
+      w.down=()=>w.st.heroes.filter(h=>document.getElementById('t-'+h.id).classList.contains('dead')).length;
+      const fx=document.getElementById('fx-over');new MutationObserver(l=>l.map(r=>r.oldValue).concat(fx.dataset.play).forEach(v=>{const k=(v||'').split(' ')[0];if(/^ult(gather|raise)$/.test(k)&&!w.at[k])w.at[k]=performance.now()})).observe(fx,{attributes:true,attributeOldValue:true,attributeFilter:['data-play']})}""")
     pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()
-    play_for(pg, "()=>window.__u.st&&__u.lay===4"); pg.screenshot(path=str(OUT / 'phone-wipe.png'))
-    play_for(pg, "()=>__u.lay===4&&__u.down()===0"); later(pg, 300); bars = pg.evaluate('()=>__u.bars()'); assert max(bars) < 0.75, bars
-    pg.screenshot(path=str(OUT / 'phone-risen.png'))
-    assert pg.evaluate("()=>{const r=__u.ev.filter(e=>e.t==='revive');return r.filter(e=>e.at===r[r.length-1].at).length}") == 4 and not errors, errors; print('ok the whole party stands up'); c.close()
+    since = lambda k, ms: pg.wait_for_function("([k,ms])=>__u.at[k]&&performance.now()-__u.at[k]>ms", arg=[k, ms])
+    since('ultgather', 900); pg.screenshot(path=str(OUT / 'phone-wipe.png')); since('ultraise', 200); pg.screenshot(path=str(OUT / 'phone-rising.png'))
+    since('ultraise', 1300); bars = pg.evaluate('()=>__u.bars()'); pg.screenshot(path=str(OUT / 'phone-risen.png')); assert pg.evaluate('()=>__u.down()') == 0 and max(bars) < 0.75, bars  # half of the health, as in the fight
+    assert pg.evaluate("()=>{const r=__u.ev.filter(e=>e.t==='revive');return r.filter(e=>e.at===r[r.length-1].at).length}") == 4 and not errors, errors
+    assert pg.evaluate("()=>[5,0.87,3.89].every(s=>__ears.some(e=>Math.abs(e[1]-s)<0.02&&e[0]>0.1))"), ('Redemption: begins, is done, lands', pg.evaluate('()=>__ears'))
+    print('ok the whole party stands up'); c.close()
     b.close()
 srv.shutdown()
