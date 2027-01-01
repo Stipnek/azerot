@@ -69,7 +69,10 @@ with sync_playwright() as p:
         s = saved(); assert not {MAGE, ROGUE} & set(s.get('vitals', {}).get('who', {})), 'those who stayed are not hurt'
         pick_quest(pg, 'hogger'); pg.locator('#q-party').click(); assert pg.locator('#slots [data-leave]').count() == 2 and 'до 3 героев' in pg.locator('#pick-t').inner_text(); shot('choice')
         # «Сменить состав»: the choice of the player is stronger, for this quest only, and the party stays; «Назад» gives up the change
-        pg.locator('#slots [data-leave="%s"]' % PRIEST).click(); pg.locator('#slots [data-empty-slot="2"]').click(); pg.locator('.compbag-pick [data-candidate="%s"]' % PALADIN).click(); assert saved()['party'] == five, saved()['party']
+        pg.locator('#slots [data-leave="%s"]' % PRIEST).click(); pg.locator('#slots [data-empty-slot="2"]').click()
+        cards = pg.evaluate("()=>[...document.querySelectorAll('.compbag-pick [data-candidate]')].map(b=>[b.dataset.candidate,+b.querySelector('.compbag-level').textContent,!!b.querySelector('.compbag-back')])"); rest = [c[1] for c in cards[1:]]
+        assert cards[0][0] == PRIEST and [c[2] for c in cards] == [True] + [False] * len(rest) and rest == sorted(rest, reverse=True), ('who just left is first and says so, the others by level', cards)
+        pg.locator('.compbag-pick [data-candidate="%s"]' % PALADIN).click(); assert saved()['party'] == five, saved()['party']
         pg.locator('#pick-no').click(); assert 'Мирелла' in quest(); pg.locator('#q-party').click()
         pg.locator('#slots [data-leave="%s"]' % PRIEST).click(); pg.locator('#slots [data-empty-slot="2"]').click(); pg.locator('.compbag-pick [data-candidate="%s"]' % PALADIN).click(); pg.locator('#pick-ok').click()
         assert 'Альрик' in quest() and 'Мирелла' not in who(), who(); shut(); fight({}); mine = ['me', TANK, PALADIN]; assert fights() == [mine], fights()

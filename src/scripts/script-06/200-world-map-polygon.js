@@ -22,8 +22,8 @@
     return '<span class="side-crest' + (own ? '' : ' split') + '" title="' + (side === 'alliance' ? 'Земля Альянса' : side === 'horde' ? 'Земля Орды' : 'Спорная земля') + '">' + (own ? img(side) : img('alliance') + img('horde')) + '</span>';
   }
   /* Материки: у каждого своя картина (src/core/world-maps.js) и вкладка; карта открывается на материке героя. */
-  const WM_LANDS = [['eastern-kingdoms', 'Восточные королевства'], ['kalimdor', 'Калимдор']];
-  const WM = { z: 1, x: 0, y: 0, land: WM_LANDS[0][0] };
+  const WM_LANDS = [['kalimdor', 'Калимдор'], ['eastern-kingdoms', 'Восточные королевства']]; /* как на карте Азерота: запад слева (владелец 2027-01-01) */
+  const WM = { z: 1, x: 0, y: 0, land: 'eastern-kingdoms' };
   function wmApply() {
     const vp = $('wm-vp'), cv = $('wm-map'); if (!vp || !cv) return;
     const W = vp.clientWidth, H = vp.clientHeight, cw = W * WM.z, ch = W * 2 * WM.z;

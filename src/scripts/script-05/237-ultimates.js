@@ -1,9 +1,10 @@
-  /* ===== Ульты именных легенд (владелец 2026-12-30): раз за бой, с первой звезды, только у восьми героев HERO_NAMES_LEG (script-06/010); обычный
+  /* ===== Ульты именных легенд (владелец 2026-12-30): раз в ULTIMATE.charge боёв (2027-01-01: «каждую битву Магни превращается и тащит»; как Возложение рук), с первой звезды, только у восьми героев HERO_NAMES_LEG (script-06/010); обычный
      герой, поднятый до легендарного повторами, ульты не имеет. partyArg передаёт legend: true. Само умение — наше (в Classic героев-спутников нет),
      звери и их числа — Classic; «Воскрешение» — ульта Утера в Warcraft III, «Большая охота» — имя наше. Применяет сам герой в свой ход; мана не тратится, занимает общую перезарядку. «Воскрешение» — не ход Утера, а защита от гибели отряда
      (ultRising): одного павшего он не поднимает — «это чит, очень много реса» (владелец 2027-01-01).
      Каждая: when(st, h) — цель или повод (null — ещё рано), run(st, h, что вернул when). */
   const ULTIMATE = Object.freeze({
+    charge: 5, /* боёв на зарядку, у всех восьми; счёт ведёт интерфейс, 06/215 */
     raise: 0.5, /* Утер: доля здоровья и маны поднятых — наше: 65–500 здоровья «Искупления» Classic вне боя хватает, а в бою это один удар */
     riseSec: 1.5, /* Утер: секунд от гибели последнего до подъёма всего отряда — смерть видно на экране */
     beastDmg: 0.75, beasts: Object.freeze(['st_tiger', 'st_shadowmaw', 'st_lashtail']) /* звери заданий Экспедиции Эрнестуэя в Тернистой долине: тигр, пантера, ящер */,
@@ -20,7 +21,7 @@
   });
   /* Звуки ульт — SPELL, MIX и LATER в scripts/build_classic_spell_sounds.py: заклинания Classic; у «Аватары» — звук воина из более поздней версии (владелец 2026-12-31). */
   Object.assign(SKILLS, {
-    ultraise: { name: 'Воскрешение', icon: '✨', cd: 0, text: 'Если пал весь отряд, все встают с половиной здоровья и маны. В подземелье раз за поход.' },
+    ultraise: { name: 'Воскрешение', icon: '✨', cd: 0, text: 'Если пал весь отряд, все встают с половиной здоровья и маны. В подземелье не больше раза за поход.' },
     ulthunt: { name: 'Большая охота', icon: '🐅', cd: 0, text: 'Тигр, пантера и ящер из Тернистой долины дерутся за отряд до конца боя.' },
     ultstorm: { name: 'Ледяная буря', icon: '🌨️', cd: 0, rankOf: 'blizzard', text: 'Бьет всех в 2,5 раза сильнее «Снежной бури» и держит врагов замороженными. Боссы лишь бьют реже.' },
     ultstars: { name: 'Звездопад', icon: '🌠', cd: 0, rankOf: 'starshards', text: 'Звезды 6 секунд падают на всех врагов.' },
@@ -34,7 +35,7 @@
   Object.assign(SKILL_SCHOOL, { ultstorm: 'frost', ultstars: 'arcane', ultinfernal: 'shadow' });
   const ULTIMATES = {
     'paladin:holy': { skill: 'ultraise', when: function () { return null; }, run: null, /* срабатывает сама — ultRising */
-      say: 'Когда пал весь отряд вместе с ним: через полторы секунды встают все. В подземелье раз за поход, на задании раз за бой.', classic: 'Искупление паладина поднимает павшего только вне боя.' },
+      say: 'Когда пал весь отряд вместе с ним: через полторы секунды встают все. В подземелье не больше раза за поход.', classic: 'Искупление паладина поднимает павшего только вне боя.' },
     'hunter:mm': { skill: 'ulthunt', when: function (st) { return alive(st.enemies).length ? true : null; }, run: ultHunt,
       say: 'В начале боя.', classic: 'Хеминг Эрнестуэй — охотник на крупную дичь: его экспедиция в Тернистой долине дает задания на тигров, пантер и ящеров.' },
     'mage:frost': { skill: 'ultstorm', when: function (st) { return stormTime(st) || null; }, run: ultStorm,
@@ -50,6 +51,7 @@
     'druid:balance': { skill: 'ultgrove', when: function (st) { return alive(st.enemies).length ? true : null; }, run: ultGrove,
       say: 'В начале боя.', classic: '«Призыв древней-союзников» есть у существ: двое дерутся за призвавшего.' }
   };
+  const ULT_CHARGE = Object.freeze(Object.keys(ULTIMATES).reduce(function (o, k) { o[ULTIMATES[k].skill] = ULTIMATE.charge; return o; }, {}));
   function ultimateOf(cls, spec) { return ULTIMATES[cls + ':' + spec] || null; }
   function ultimateUse(st, h) {
     const u = h.legend && !h.ultUsed && ultimateOf(h.cls, h.spec), mine = u && h.casting && h.casting.skill === u.skill;
@@ -69,8 +71,8 @@
      остаются какими были; в подземелье — на весь поход (massRaiseUsed: usedOf, 180, и запись похода). */
   function ultRising(st) {
     if (st.riseAt !== undefined) return true;
-    const h = st.heroes.find(function (u) { return u.legend && !u.massRaiseUsed && (ultimateOf(u.cls, u.spec) || {}).skill === 'ultraise'; }); if (!h) return false;
-    h.massRaiseUsed = true; st.riseBy = h.id; st.riseAt = battleSec(st) + ULTIMATE.riseSec; emit(st, { t: 'rising', id: h.id, sec: ULTIMATE.riseSec }); return true;
+    const h = st.heroes.find(function (u) { return u.legend && !u.massRaiseUsed && !(u.cd.ultraise > 0) && (ultimateOf(u.cls, u.spec) || {}).skill === 'ultraise'; }); if (!h) return false;
+    h.massRaiseUsed = h.ultUsed = true; st.riseBy = h.id; st.riseAt = battleSec(st) + ULTIMATE.riseSec; emit(st, { t: 'rising', id: h.id, sec: ULTIMATE.riseSec }); return true;
   }
   /* Ход бойца, пока отряд лежит: ждёт; в свою секунду все встают. */
   function ultRiseWait(st) {

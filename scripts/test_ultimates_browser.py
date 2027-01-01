@@ -40,7 +40,7 @@ with sync_playwright() as p:
             pg.locator('#slots [data-sel="%s"]' % k).click(); pg.locator('#pt-card [data-book="%s"]' % k).click(); tiles = pg.locator('#az-book-dlg [data-book-skill^="ult"]')
             assert tiles.evaluate_all('(n)=>n.map(x=>x.dataset.bookSkill)') == ([ult] if ult else []), k
             if ult:
-                assert 'раз за бой' in tiles.inner_text() and tiles.locator('img').count(); tiles.click(); card = pg.locator('#az-skill-card'); shown(card)
+                assert 'раз в 5 боёв' in tiles.inner_text() and tiles.locator('img').count(); tiles.click(); card = pg.locator('#az-skill-card'); shown(card)
                 assert 'Когда применяет' in card.inner_text(); pg.screenshot(path=str(OUT / ('%s-%s.png' % (name, ult)))); card.locator('[data-book-close]').click()
             pg.locator('#az-book-dlg [data-book-close]').click()
         pg.locator('#bnav [data-tab="map"]').click(); pg.evaluate(WATCH); pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()
@@ -75,6 +75,8 @@ with sync_playwright() as p:
     grown = pg.evaluate(GROWN); assert grown[1:] == [True, '1.25'], grown;
     look = pg.evaluate("()=>__u.st.heroes.filter(h=>h.hp>0).map(h=>{const e=document.getElementById('t-'+h.id),c=e.querySelector('.tc');return [h.cls,getComputedStyle(c,'::before').animationName==='shadow-swirl',getComputedStyle(c.querySelector('.az-class-face'),'::after').content!=='none']})")
     assert sorted(x for x in look if x[1] or x[2]) == [['priest', True, True], ['warrior', False, True]], ('Shadowform and Avatar are seen on the faces of their owners only', look); pg.screenshot(path=str(OUT / 'phone-avatar.png'))
+    pg.evaluate("()=>document.getElementById('t-'+__u.st.heroes.find(h=>h.cls==='warrior').id).querySelector('.tc').click()"); rows = pg.locator('#card .az-card-eff li').filter(has_text='Аватара'); shown(pg.locator('#card'))
+    assert rows.count() == 1 and all(x in rows.inner_text() for x in ('физический урон +', 'броня', 'меньше урона')), ('Avatar is one line with all it gives', rows.all_inner_texts()); later(pg, 400); pg.screenshot(path=str(OUT / 'phone-avatar-card.png')); pg.locator('#cardx').click()
     play_for(pg, "()=>__u.ev.some(e=>e.t==='skill'&&e.skill==='ultshade')")
     play_for(pg, "()=>{const u=__u.st.heroes.find(h=>h.cls==='warrior');return !document.getElementById('t-'+u.id).classList.contains('grown')}")
     assert not errors, errors; print('ok avatar, shadow blow, treants'); c.close()

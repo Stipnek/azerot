@@ -57,6 +57,7 @@
       case 'miss': return 'промахивается по ' + pc(f.amt || 0.3) + ' ударов';
       case 'bwrath': return 'наносит на 50% больше урона';
       case 'dodge': return 'шанс уклониться от удара врага +' + pc(f.amt || 0.35);
+      case 'avatar': return 'физический урон +' + pc((f.amt || 1) - 1);
       case 'coldblood': return 'следующий Коварный удар, Удар в спину, Внезапный удар или Потрошение — критический';
       case 'hidden': return 'враги не выбирают его целью, пока есть другие цели';
       case 'fstance': return [[f.dealt, 'наносит'], [f.taken, 'получает']].filter(function (x) { return x[0] !== 1; }).map(function (x) { return x[1] + ' на ' + pc(Math.abs(x[0] - 1)) + (x[0] > 1 ? ' больше' : ' меньше') + ' урона'; }).join(', ');
@@ -102,7 +103,7 @@
      и одна строка, владелец 2026-12-20). Порядок — по первому эффекту ауры. */
   function effAuras(efs) {
     const out = [], at = {};
-    efs.forEach(function (f) { const k = f.spell && f.src ? f.src + ':' + f.spell : null; if (k && at[k]) at[k].push(f); else { const g = [f]; if (k) at[k] = g; out.push(g); } });
+    efs.forEach(function (f) { const k = !f.src ? null : f.spell ? f.src + ':' + f.spell : f.name ? [f.src, f.name, Math.round(f.sec * 10), f.turns].join(':') : null; /* у умений героев номера заклинания нет: одно имя и один срок («Аватара» — урон, броня и защита) */ if (k && at[k]) at[k].push(f); else { const g = [f]; if (k) at[k] = g; out.push(g); } });
     return out;
   }
   function cardEffIcon(f) {
@@ -164,7 +165,7 @@
     const eff = auras.map(function (a) {
       const g = a.g, f = a.f, turns = B.effTimeText(f); /* секунды */
       const note = [AURA_KIND_RU[a.kind]].concat(g.map(function (x) { return x.kind === 'shield' ? (x.desc ? x.desc + ' · ' : '') + 'поглотит ещё ' + x.amt : effNote(x); })).filter(Boolean).join(' · ');
-      return '<li><span class="az-card-ei' + a.cls + '">' + cardEffIcon(f) + (turns ? '<i>' + turns + '</i>' : '') + '</span><span class="az-card-en"><b>' + esc(f.name || f.kind) + '</b>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</span></li>';
+      return '<li><span class="az-card-ei' + a.cls + '">' + cardEffIcon(f) + (turns ? '<i>' + turns.replace(/\s*мин/, 'м') + '</i>' : '') + '</span><span class="az-card-en"><b>' + esc(f.name || f.kind) + '</b>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</span></li>';
     }).join('');
     showCard(true, '<div class="az-card-h">' + face + '<div><h3>' + esc(u.name) + (u.isMain ? ' ★' : '') + '</h3><div class="sb">' + esc(sub) + '</div>' + resRow + '</div></div>' +
       '<div class="az-card-bars">' + cardBar('hp' + (hp <= 0 ? ' dead' : ''), hp, u.maxHp, 'Здоровье', u.dummyInf) +
