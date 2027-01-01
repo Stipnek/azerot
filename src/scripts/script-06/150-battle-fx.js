@@ -97,7 +97,7 @@
     if (e.t === 'dmg') {
       const shown = e.immune ? 'Иммунитет' : e.blocked && !e.amt && !e.absorbed ? 'Блок' : e.miss ? 'Промах' : e.dodge ? 'Уклонение' : e.parry ? 'Парирование' : (e.amt ? ((tgt.side === 'hero' ? '−' : '') + Math.round(e.amt) + (e.absorbed ? ' (щит ' + Math.round(e.absorbed) + ')' : '')) : ('щит ' + Math.round(e.absorbed)));
       if (own) float(e.tgt, shown, (tgt.side === 'hero' && e.amt ? 'hurt' : '') + (e.crit ? ' crit' : '') + (e.dot ? ' tick' : '') + (tgt.side === 'enemy' && !e.auto && e.amt ? ' skill' : ''));
-      if (!e.dot && e.amt) setPose(e.tgt, 'hit', 340);
+      if (!e.dot && e.amt) { setPose(e.tgt, 'hit', 340); if (hpOf(tgt) > 0) voice(tgt, 'hurt', e.crit); /* 175 */ }
       if (e.dot) fxDo(function (fx) { fx.tick(e.tgt, fxTone(e)); }, own);
       if (own && !reduced && !moved && !e.dot && !e.dodge && !e.miss) toks[e.tgt].tc.animate([{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: 'translateX(-5px)', filter: 'brightness(2) saturate(.3)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], { duration: 260 });
     } else if (e.t === 'heal' && e.amt > 0) {
@@ -166,7 +166,7 @@
     return c;
   }
   function deathLook(u, dead) { /* зовёт paintTokens (130), до смены класса dead */
-    const t = toks[u.id]; if (t.fallen === dead) return; const first = t.fallen === undefined; t.fallen = dead; if (dead ? first : !t.remains) return;
+    const t = toks[u.id]; if (t.fallen === dead) return; const first = t.fallen === undefined; t.fallen = dead; if (dead ? first : !t.remains) return; if (dead) voice(u, 'death'); /* 175 */
     const calm = !spellFx || reduced || speed >= BLOWS_TILL; if (!dead) { riseLook(u, t, calm); return; } if (calm || u.ghost || t.tc.classList.contains('spr')) return;
     if (t.remains) dropRemains(t); const d = Math.min(2, window.devicePixelRatio || 1), b = t.blow || { w: 'spell', dir: -Math.PI / 2 }, c = document.createElement('canvas'), mine = isMine(u.id) || u.id === aimId, at = fxDo(function () { return fxUnit(u.id); }, mine);
     const look = weaponBlows.remains({ w: b.w, v: weaponBlows.roll(b.w, Math.random()), dir: b.dir, side: at.x < fxStage.width / 2 ? 1 : -1, face: tokFace(t, d) });
@@ -239,7 +239,7 @@
   /* Утер поднимает весь отряд (05/237): пока все лежат, свет стекается к павшим и звучит начало «Искупления»; потом столбы света, и бойцы встают. */
   function partyRise(e) {
     const ids = st.heroes.filter(function (u) { return !u.dummy && toks[u.id]; }).map(function (u) { return u.id; }), up = e.t === 'rise';
-    if (up) { soundRelease(e.id); spellSound('ultraise', 'cast'); spellSound('ultraise', 'impact'); } else soundHold(e.id, 'ultraise', 'precast', e.sec * 1000 / speed);
+    if (up) { soundRelease(e.id); spellSound('ultraise', 'cast'); spellSound('ultraise', 'impact'); } else soundHold(e.id, 'ultraise', 'precast', e.sec * 1000 / speed, true);
     if (reduced) return;
     $('fx-over').dataset.play = (up ? 'ultraise ' : 'ultgather ') + e.id + ' ' + ids.join(',');
     fxDo(function (fx) { ids.forEach(function (id) { fx.land(up ? 'ultraise' : 'ultgather', e.id, id); }); });
@@ -251,7 +251,7 @@
   }
 
   function animateStep(evs) {
-    evs.forEach(function (e) { if (e.t === 'rising' || e.t === 'rise') partyRise(e); });
+    evs.forEach(function (e) { if (e.t === 'rising' || e.t === 'rise') partyRise(e); if (e.t === 'pull') voice(B.byId(st, e.id), 'aggro'); });
     evs.forEach(function (e) { if (e.t === 'chanEnd') { soundRelease(e.id); fxDo(function (fx) { fx.stopChannel(e.id); }); } });
     evs.forEach(function (e) { if (e.t === 'castEnd' && toks[e.id]) { soundRelease(e.id); castBarOff(toks[e.id]); if (isMine(e.id)) setTimeout(function () { float(e.id, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); } }); /* каст героя сбит (castCut, 130) */
     evs.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt] && (e.tgt === aimId || isMine(e.src, e.tgt))) setTimeout(function () { float(e.tgt, 'Иммунитет', 'immune'); }, Math.min(500, 380 / speed)); }); /* владелец 2026-12-05: контроль на босса не лёг */

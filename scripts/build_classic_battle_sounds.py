@@ -5,20 +5,29 @@ AreaTable -> SoundAmbience / ZoneMusic, SoundKitEntry -> FileDataID. The impact 
 0 flesh, 1 chain, 2 plate, 3 metal shield, 4 wooden shield, 5 parried by metal, 6 parried by wood (7 wood, 8 stone, 9 ethereal are left out: no such target data in the game).
 Shots are not in a weapon table: the kits were found by their file names (sound/item/weapons/bow, gun, sound/spells/shootwandlaunch*).
 
-Output: scripts/data/classic-battle-sounds.json and src/assets/audio/{weapons,ambience}/<FileDataID>.ogg, music/<FileDataID>.mp3 (bytes unchanged; the site names the music .ogg, the bytes are MP3). Several files of one list are variants: play one at random.
+Voices of the fighters (owner 2027-01-01: death, pain and attack of the enemies and the heroes): creature_template.ModelId1 (MaNGOS Zero, pinned in
+build_classic_data.py) -> CreatureDisplayInfo.SoundID, or CreatureModelData.SoundID when it is 0 -> CreatureSoundData: aggro, exertion (the shout of a blow),
+injury, death. A hero has the voice of the player model of its race and sex (ChrRaces), a druid in a form that of the form, a pet that of its creature or family.
+An event the client leaves empty is left out here: a player model has no aggro but for the human man.
+
+Output: scripts/data/classic-battle-sounds.json and src/assets/audio/{weapons,ambience,voices}/<FileDataID>.ogg, music/<FileDataID>.mp3 (bytes unchanged; the site names the music .ogg, the bytes are MP3). Several files of one list are variants: play one at random.
 Music: every track of a mood (owner 2026-12-24); MUSIC_FILES would limit it, the full list stays in "music[..].all".
 
-Run (network, ffprobe):  mkdir D; for t in WeaponSwingSounds2 WeaponImpactSounds ItemSubClass SoundKitEntry AreaTable WMOAreaTable SoundAmbience ZoneMusic;
+Run (network, ffprobe):  mkdir D; for t in WeaponSwingSounds2 WeaponImpactSounds ItemSubClass SoundKitEntry AreaTable WMOAreaTable SoundAmbience ZoneMusic
+  CreatureDisplayInfo CreatureModelData CreatureSoundData ChrRaces;
   do curl -s "https://wago.tools/db2/$t/csv?build=1.15.9.71313" -o D/$t.csv; done;  python3 scripts/build_classic_battle_sounds.py D 1.15.9.71313
 World of Warcraft sounds are copyright Blizzard Entertainment (src/assets/audio/NOTICE.md); no licence is granted.
 """
 import collections
 import concurrent.futures
 import csv
+import hashlib
 import json
 import subprocess
 import sys
 from pathlib import Path
+
+from build_classic_data import FILES, download, sql_rows
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT, AUDIO = ROOT / 'scripts/data/classic-battle-sounds.json', ROOT / 'src/assets/audio'
@@ -40,6 +49,33 @@ WMO = {'gnomeregan': (1220, -1), 'stockade': (723, -1), 'stock_targorr': (723, 2
 
 # Music that belongs to no area: the spirit runs to its body (script-06/187) -> ZoneMusic of the client, sound records 3820 and 3821. The ambience is the zone's.
 STATE = {'spirit': 36}
+
+# Voices: event of the game -> column of CreatureSoundData
+VOICE = {'aggro': 'SoundAggroID', 'attack': 'SoundExertionID', 'attackCrit': 'SoundExertionCriticalID', 'hurt': 'SoundInjuryID', 'hurtCrit': 'SoundInjuryCriticalID', 'death': 'SoundDeathID'}
+RACE = {'human': 1, 'orc': 2, 'dwarf': 3, 'nelf': 4, 'gnome': 7}  # the races of the game (RACES, script-05/090; the orc is Gul'dan of the tavern) -> ChrRaces
+FORM = {'bear': 2281, 'cat': 892, 'moonkin': 15374}  # the night elf's forms -> CreatureDisplayInfo (Unit::GetModelForForm of the 1.12 servers)
+DEMON = {'imp': 416, 'voidwalker': 1860, 'succubus': 1863, 'felhunter': 417}  # creature_template
+FAMILY = {'wolf': 1, 'cat': 2, 'turtle': 21, 'owl': 26}  # CreatureFamily: the voice most creatures of the family have
+
+
+def voice_tables(folder, rd, kit):
+    download(folder, {'creature_template': FILES['creature_template']})
+    path, sha = FILES['creature_template']; raw = (Path(folder) / Path(path).name).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != sha: raise SystemExit('creature_template: not the pinned file')
+    template = {r['Entry']: r for r in sql_rows(raw.decode('utf-8'), 'creature_template')}
+    display, model, sound = ({r['ID']: r for r in rd(t)} for t in ('CreatureDisplayInfo', 'CreatureModelData', 'CreatureSoundData'))
+    of_display = lambda i: int(display[i]['SoundID'] if display[i]['SoundID'] != '0' else model[display[i]['ModelID']]['SoundID'])
+    of = lambda entry: of_display(template[str(entry)]['ModelId1'])
+    foes = {}
+    for name in ('classic-creatures', 'rare-enemies'): foes.update(json.loads((ROOT / 'src/generated' / (name + '.json')).read_text(encoding='utf-8'))['creatures'])
+    who = {'creature:' + k: of(c['entry']) for k, c in sorted(foes.items())}
+    races = {int(r['ID']): r for r in rd('ChrRaces')}
+    who.update({'hero:%s-%s' % (k, sex): of_display(races[i][column]) for k, i in RACE.items() for sex, column in (('male', 'MaleDisplayID'), ('female', 'FemaleDisplayID'))})
+    who.update({'form:' + k: of_display(str(i)) for k, i in FORM.items()}); who.update({'pet:' + k: of(i) for k, i in DEMON.items()})
+    for k, family in FAMILY.items():
+        who['pet:' + k] = collections.Counter(of_display(r['ModelId1']) for r in template.values() if r['Family'] == str(family) and r['ModelId1'] in display).most_common(1)[0][0]
+    voices = {str(i): {e: kit(sound[str(i)][c]) for e, c in VOICE.items() if kit(sound[str(i)][c])} for i in sorted(set(who.values()))}
+    return who, voices
 
 
 def main(folder, build):
@@ -83,6 +119,8 @@ def main(folder, build):
         for name, l in v.items():
             if not l: raise SystemExit('empty sound kit: ' + name)
             take.update({f: 'weapons' for f in l})
+    who, voices = voice_tables(folder, rd, kit)
+    for v in voices.values(): take.update({f: 'voices' for l in v.values() for f in l if f not in take})
 
     def fetch(item):
         f, kind = item; path = AUDIO / kind / ('%d.%s' % (f, 'mp3' if kind == 'music' else 'ogg')); path.parent.mkdir(parents=True, exist_ok=True)
@@ -91,10 +129,10 @@ def main(folder, build):
         sec = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(path)], capture_output=True, text=True, check=True).stdout
         return str(f), [kind, round(float(sec), 2)]
     with concurrent.futures.ThreadPoolExecutor(8) as pool: files = dict(sorted(pool.map(fetch, take.items())))
-    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-24', 'weapons': weapons, 'shots': shots, 'zones': zones, 'music': music, 'files': files}
+    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-24', 'weapons': weapons, 'shots': shots, 'zones': zones, 'music': music, 'who': who, 'voices': voices, 'files': files}
     rows = lambda d: '{\n' + ',\n'.join('  %s: %s' % (json.dumps(k), json.dumps(v, separators=(',', ':'))) for k, v in d.items()) + '\n }'
     OUT.write_text('{\n' + ',\n'.join(' %s: %s' % (json.dumps(k), rows(v) if isinstance(v, dict) else json.dumps(v)) for k, v in data.items()) + '\n}\n', encoding='utf-8')
-    print('%d weapon kinds, %d zones, files: %s' % (len(weapons), len(zones), dict(collections.Counter(v[0] for v in files.values()))))
+    print('%d weapon kinds, %d zones, %d voices, files: %s' % (len(weapons), len(zones), len(voices), dict(collections.Counter(v[0] for v in files.values()))))
 
 
 if __name__ == '__main__':

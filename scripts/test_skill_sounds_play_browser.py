@@ -17,6 +17,7 @@ ANCHOR = '  function soundClear() {'
 PROBE = r"""  window.__soundProbe = {
     ready: function () { if (!st || !toks[st.heroes[0].id]) return false; paused = true; clearTimeout(timer); speed = 1; return soundOn(); },
     files: function () { return SPELL_SOUND.files; },
+    cries: function () { return [].concat.apply([], Object.values(BATTLE_SOUND.voices).map(function (v) { return [].concat.apply([], Object.values(v)); })).map(function (f) { return String(soundFile(f)); }); }, /* who is hit cries out: test_battle_voices_browser.py */
     shots: function () { const o = {}; ['bow', 'gun'].forEach(function (k) { o[k] = BATTLE_SOUND.shots[k].fire.map(function (f) { return String(soundFile(f)); }); }); return o; },
     turn: function (id, foe, how, who) {
       const a = foe ? Object.assign(st.enemies[0], who ? { key: who } : {}) : st.heroes[0], b = foe ? st.heroes[0] : st.enemies[0], asked = [], later = [], F = window.fetch, T = window.setTimeout; let stage = 'precast';
@@ -57,10 +58,10 @@ try:
         pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').click(timeout=20000)
         pg.wait_for_function('()=>__soundProbe.ready()', timeout=20000)
         rows = [(k, False, v['sounds']) for k, v in D['skills'].items()] + [(k, True, v) for k, v in D['creatures'].items()]
-        url = pg.evaluate('()=>__soundProbe.files()'); bad = []  # two numbers may be one file: compare the addresses
+        url = pg.evaluate('()=>__soundProbe.files()'); cries = set(pg.evaluate('()=>__soundProbe.cries()')); bad = []  # two numbers may be one file: compare the addresses
         for (key, foe, sounds), turns in zip(rows, pg.evaluate(TURNS, [[k, f] for k, f, _ in rows])):
             name = ('creature spell ' if foe else '') + key; files = {e: {url[str(f)] for f in v} for e, v in sounds.items()}; own = set().union(*files.values()); got = [{f for _, f in t} for t in turns]; heard = set().union(*got)
-            if heard - own: bad.append((name, 'not its sound', sorted(heard - own)))
+            if heard - own - cries: bad.append((name, 'not its sound', sorted(heard - own - cries)))
             for how, t in zip(('with a hit', 'with no effects'), got if set(sounds) != {'channel'} else got[2:]):
                 if not t & own: bad.append((name, 'silent ' + how))
             if 'precast' in files and not files['precast'] & {f for stage, f in turns[0] if stage == 'precast'}: bad.append((name, 'silent while casting'))

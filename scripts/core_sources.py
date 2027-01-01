@@ -73,7 +73,7 @@ def spell_sounds(root):
 
 # Classic weapon blows (script-06/175), ambience and zone music (script-03): the tables of scripts/data and only the files they use.
 def sound_files(root, folder, ids):
-    kinds = {'music': ('mp3', 'audio/mpeg', (b'ID3', b'\xff\xfb')), 'weapons': ('ogg', 'audio/ogg', (b'OggS',)), 'ambience': ('ogg', 'audio/ogg', (b'OggS',))}
+    kinds = {'music': ('mp3', 'audio/mpeg', (b'ID3', b'\xff\xfb')), 'weapons': ('ogg', 'audio/ogg', (b'OggS',)), 'ambience': ('ogg', 'audio/ogg', (b'OggS',)), 'voices': ('ogg', 'audio/ogg', (b'OggS',))}
     ext, mime, heads = kinds[folder]
     files = {}
     for name in sorted(ids):
@@ -91,7 +91,9 @@ def battle_sounds(root):
     used = {f for group in (weapons, table['shots']) for v in group.values() for ids in v.values() for f in ids}
     creatures = json.loads((data / 'classic-creature-weapons.json').read_text(encoding='utf-8'))['creatures']
     creatures.update(json.loads((Path(root) / 'src/generated/rare-enemies.json').read_text(encoding='utf-8'))['weapons'])
-    return json.dumps({'weapons': weapons, 'shots': table['shots'], 'creatures': creatures, 'files': sound_files(root, 'weapons', used)}, separators=(',', ':')).encode()
+    files = sound_files(root, 'weapons', used)
+    files.update(sound_files(root, 'voices', {f for v in table['voices'].values() for ids in v.values() for f in ids} - used))
+    return json.dumps({'weapons': weapons, 'shots': table['shots'], 'creatures': creatures, 'who': table['who'], 'voices': table['voices'], 'files': files}, separators=(',', ':')).encode()
 
 def place_sounds(root):
     table = json.loads((Path(root) / 'scripts/data/classic-battle-sounds.json').read_text(encoding='utf-8'))
