@@ -66,13 +66,15 @@ with sync_playwright() as p:
     pg.evaluate(SEED, dict(HERO, party=['me', 'g1', 'priest', 'g2', 'g3'], tav={'st': 0, 'coll': {'g1': mate('warrior', 'prot', 'Магни Бронзобород', 4), 'g2': mate('rogue', 'subt', 'Матиас Шоу', 4), 'g3': mate('druid', 'balance', 'Фандрал Олений Шлем', 4)}}))
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click()
     pg.evaluate("""()=>{Battle.legendLimit=()=>4;const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=['stock_hall'];return r};const o=Battle.step,w=window.__u={st:null,ev:[]};Battle.step=function(s){if(s.test)return o.apply(this,arguments);
-      if(!w.st)s.enemies.forEach(e=>{e.hp=e.maxHp=1e5});w.st=s;const m=s.heroes.find(h=>h.cls==='warrior');s.heroes.concat(s.pets).forEach(h=>{if(h.hp>0&&!h.gone)h.hp=h===m&&s.sec>5&&!w.hurt?(w.hurt=1,Math.round(h.maxHp*.6)):Math.max(h.hp,Math.round(h.maxHp*.65))});const r=o.apply(this,arguments);r.forEach(e=>w.ev.push(e));return r}}""")
+      if(!w.st){s.enemies.forEach(e=>{e.hp=e.maxHp=1e5});s.heroes.find(h=>h.cls==='priest').shadowform=true}w.st=s;const m=s.heroes.find(h=>h.cls==='warrior');s.heroes.concat(s.pets).forEach(h=>{if(h.hp>0&&!h.gone)h.hp=h===m&&s.sec>5&&!w.hurt?(w.hurt=1,Math.round(h.maxHp*.6)):Math.max(h.hp,Math.round(h.maxHp*.65))});const r=o.apply(this,arguments);r.forEach(e=>w.ev.push(e));return r}}""")
     pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()
     play_for(pg, "()=>window.__u.st&&__u.st.pets.filter(p=>p.called&&document.getElementById('t-'+p.id)).length===3"); later(pg, 600)
     grove = pg.evaluate(BEASTS); assert len(grove) == 3 and all(x['seen'] and x['pic'] and x['label'] == 'Древень' for x in grove), grove
     GROWN = "()=>{const u=__u.st.heroes.find(h=>h.cls==='warrior'),e=document.getElementById('t-'+u.id);return [u.effects.some(f=>f.kind==='avatar'),e.classList.contains('grown'),getComputedStyle(e.querySelector('.tc')).scale]}"
     play_for(pg, "()=>{const u=__u.st.heroes.find(h=>h.cls==='warrior');return document.getElementById('t-'+u.id).classList.contains('grown')}"); later(pg, 600)
-    grown = pg.evaluate(GROWN); assert grown[1:] == [True, '1.25'], grown; pg.screenshot(path=str(OUT / 'phone-avatar.png'))
+    grown = pg.evaluate(GROWN); assert grown[1:] == [True, '1.25'], grown;
+    look = pg.evaluate("()=>__u.st.heroes.filter(h=>h.hp>0).map(h=>{const e=document.getElementById('t-'+h.id),c=e.querySelector('.tc');return [h.cls,getComputedStyle(c,'::before').animationName==='shadow-swirl',getComputedStyle(c.querySelector('.az-class-face'),'::after').content!=='none']})")
+    assert sorted(x for x in look if x[1] or x[2]) == [['priest', True, True], ['warrior', False, True]], ('Shadowform and Avatar are seen on the faces of their owners only', look); pg.screenshot(path=str(OUT / 'phone-avatar.png'))
     play_for(pg, "()=>__u.ev.some(e=>e.t==='skill'&&e.skill==='ultshade')")
     play_for(pg, "()=>{const u=__u.st.heroes.find(h=>h.cls==='warrior');return !document.getElementById('t-'+u.id).classList.contains('grown')}")
     assert not errors, errors; print('ok avatar, shadow blow, treants'); c.close()

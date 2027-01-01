@@ -251,7 +251,13 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .tok .warnb { position: absolute; top: calc(-1.2 * var(--u)); right: calc(-1.2 * var(--u)); width: calc(2.8 * var(--u)); height: calc(2.8 * var(--u)); border-radius: 50%; background: #ff9a1f; color: #1a0e00; font-weight: 700; font-size: calc(2 * var(--u)); display: none; place-items: center; box-shadow: 0 0 0 calc(.3 * var(--u)) #1a0e00; }
 .tok.warn .warnb { display: grid; }
 .tok.act .tc { box-shadow: 0 0 0 calc(.45 * var(--u)) #ffd75e, 0 0 calc(2.4 * var(--u)) calc(.4 * var(--u)) #ffd75e; }
-.tok.pet { transform: translate(-50%, -100%) scale(.62); transform-origin: 50% 100%; } .tok.dead { opacity: .35; filter: grayscale(1); } .tok .tc { transition: scale .4s; } .tok.grown .tc { scale: 1.25; }
+.tok.pet { transform: translate(-50%, -100%) scale(.62); transform-origin: 50% 100%; } .tok.dead { opacity: .35; filter: grayscale(1); } .tok .tc { transition: scale .4s; } .tok.grown .tc { scale: 1.25; box-shadow: 0 0 0 calc(.3 * var(--u)) #ffd75e, 0 0 calc(2.6 * var(--u)) calc(.7 * var(--u)) #ffb52e; }
+/* Облик, который виден всё время: «Аватара» — золотистая бронза поверх лица, «Облик Тьмы» — лиловая тьма и дымка вокруг. Дымка крутится без перерисовки (transform). */
+.tok.grown .tc > .az-badge .az-class-face::after, .tok.shadowform .tc > .az-badge .az-class-face::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: linear-gradient(135deg, #fff3b0cc, #d99a2a88 45%, #7a4a1099 70%, #ffe08acc); mix-blend-mode: overlay; }
+.tok.shadowform .tc > .az-badge .az-class-face::after { background: radial-gradient(circle, #7a2fe066 20%, #2a0650cc 75%, #12021fee); mix-blend-mode: normal; }
+.tok.shadowform .tc::before { content: ""; position: absolute; inset: -24%; border-radius: 50%; z-index: -1; pointer-events: none; background: conic-gradient(#6a22cf00, #8a3cf0dd, #2a065066, #a75cffcc, #6a22cf00, #7a2fe0dd, #1c073866, #6a22cf00); -webkit-mask: radial-gradient(circle, #000 52%, #0000 70%); mask: radial-gradient(circle, #000 52%, #0000 70%); animation: shadow-swirl 5s linear infinite; }
+@keyframes shadow-swirl { to { transform: rotate(-1turn); } }
+@media (prefers-reduced-motion: reduce) { .tok.shadowform .tc::before { animation: none; } }
 .tok.dead .tc { transform: rotate(80deg); }
 .bf.bad > .az-skill-icon { border-color: var(--bad); box-shadow: 0 0 0 1.5px var(--bad), 0 0 5px var(--bad); } /* рамка по виду вредного: цвета DebuffTypeColor 1.12.1 */
 .bad.plain { --bad: #c00; } .bad.magic { --bad: #39f; } .bad.curse { --bad: #90f; } .bad.disease { --bad: #960; } .bad.poison { --bad: #090; }
