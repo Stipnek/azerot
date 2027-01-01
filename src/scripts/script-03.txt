@@ -3,8 +3,8 @@
 'use strict';
 const $=id=>document.getElementById(id),clamp=v=>Math.max(0,Math.min(1,v));
 /* Каналы — как в настройках звука Classic: общая громкость, эффекты, музыка, звуки окружения и «Звук в фоновом режиме». «Музыка без пауз» там — отдельная галочка (Loop Music), у нас так всегда (владелец 2026-12-29). */
-const cfg={enabled:true,master:1,musicEnabled:true,music:.3,sfx:1,ambienceEnabled:true,ambience:1,background:false,forceNight:false};
-const SWITCHES=['enabled','musicEnabled','ambienceEnabled','background'],SLIDERS=['master','music','sfx','ambience'];
+const cfg={enabled:true,errorSpeech:true,master:1,musicEnabled:true,music:.3,sfx:1,ambienceEnabled:true,ambience:1,background:false,forceNight:false};
+const SWITCHES=['enabled','errorSpeech','musicEnabled','ambienceEnabled','background'],SLIDERS=['master','music','sfx','ambience'];
 let effects=true;try{effects=JSON.parse(localStorage.getItem('azeroth-arms-hero-v1')||'{}').sound!==false;}catch(_){}
 try{const old=JSON.parse(localStorage.getItem('azeroth-ab-audio-v2')||'{}');for(const k of [...SWITCHES,'forceNight'])if(typeof old[k]==='boolean')cfg[k]=old[k];for(const k of SLIDERS)if(Number.isFinite(old[k]))cfg[k]=clamp(old[k]);
 /* раньше окружение шло вместе с эффектами: у кого своей настройки ещё нет, звучит как звучало */
@@ -72,7 +72,7 @@ function battle(on){if(inBattle===!!on)return;inBattle=!!on;levels();}
 function flight(on){if(inFlight===!!on)return;inFlight=!!on;levels();}
 /* Звук эффектов мог остановить телефон (звонок, другое приложение — «interrupted» в Safari): касание и возврат в игру будят его. */
 function wake(){[ctx,...buses.keys()].forEach(c=>{if(c&&c.state!=='running'&&c.state!=='closed')Promise.resolve(c.resume()).catch(()=>{});});}
-window.AzerothAudio=Object.freeze({menu,world,battle,flight,heard,enter,isEntering:()=>entering,effectsOutput(c){if(!buses.has(c)){const b=c.createGain();b.gain.value=effectVolume();b.connect(c.destination);buses.set(c,b);}return buses.get(c);}});
+window.AzerothAudio=Object.freeze({menu,world,battle,flight,heard,errorSpeech:()=>cfg.errorSpeech,enter,isEntering:()=>entering,effectsOutput(c){if(!buses.has(c)){const b=c.createGain();b.gain.value=effectVolume();b.connect(c.destination);buses.set(c,b);}return buses.get(c);}});
 for(const k of SWITCHES)$('az-'+k).addEventListener('change',function(){cfg[k]=this.checked;unlocked=true;save();sync(200);});
 for(const k of SLIDERS)$('az-'+k).addEventListener('input',function(){cfg[k]=clamp(Number(this.value)/100);save();levels();ambience(200);render();});
 $('az-force-night').addEventListener('change',function(){cfg.forceNight=this.checked;save();checkClock();});

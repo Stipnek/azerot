@@ -10,11 +10,11 @@ build_classic_data.py) -> CreatureDisplayInfo.SoundID, or CreatureModelData.Soun
 injury, death. A hero has the voice of the player model of its race and sex (ChrRaces), a druid in a form that of the form, a pet that of its creature or family.
 An event the client leaves empty is left out here: a player model has no aggro but for the human man.
 
-Output: scripts/data/classic-battle-sounds.json and src/assets/audio/{weapons,ambience,voices}/<FileDataID>.ogg, music/<FileDataID>.mp3 (bytes unchanged; the site names the music .ogg, the bytes are MP3). Several files of one list are variants: play one at random.
+Output: scripts/data/classic-battle-sounds.json and src/assets/audio/{weapons,ambience,voices}/<FileDataID>.ogg, speech/<language><FileDataID>.ogg, music/<FileDataID>.mp3 (bytes unchanged; the site names the music .ogg, the bytes are MP3). Several files of one list are variants: play one at random.
 Music: every track of a mood (owner 2026-12-24); MUSIC_FILES would limit it, the full list stays in "music[..].all".
 
 Run (network, ffprobe):  mkdir D; for t in WeaponSwingSounds2 WeaponImpactSounds ItemSubClass SoundKitEntry AreaTable WMOAreaTable SoundAmbience ZoneMusic
-  CreatureDisplayInfo CreatureModelData CreatureSoundData ChrRaces;
+  CreatureDisplayInfo CreatureModelData CreatureSoundData ChrRaces VocalUISounds;
   do curl -s "https://wago.tools/db2/$t/csv?build=1.15.9.71313" -o D/$t.csv; done;  python3 scripts/build_classic_battle_sounds.py D 1.15.9.71313
 World of Warcraft sounds are copyright Blizzard Entertainment (src/assets/audio/NOTICE.md); no licence is granted.
 """
@@ -54,6 +54,7 @@ STATE = {'spirit': 36}
 VOICE = {'aggro': 'SoundAggroID', 'attack': 'SoundExertionID', 'attackCrit': 'SoundExertionCriticalID', 'hurt': 'SoundInjuryID', 'hurtCrit': 'SoundInjuryCriticalID', 'death': 'SoundDeathID'}
 RACE = {'human': 1, 'orc': 2, 'dwarf': 3, 'nelf': 4, 'gnome': 7}  # the races of the game (RACES, script-05/090; the orc is Gul'dan of the tavern) -> ChrRaces
 FORM = {'bear': 2281, 'cat': 892, 'moonkin': 15374}  # the night elf's forms -> CreatureDisplayInfo (Unit::GetModelForForm of the 1.12 servers)
+LANG = {'ru': 'ruru', 'en': 'enus'}  # the languages of the spoken lines: the folder of the file -> the client
 DEMON = {'imp': 416, 'voidwalker': 1860, 'succubus': 1863, 'felhunter': 417}  # creature_template
 FAMILY = {'wolf': 1, 'cat': 2, 'turtle': 21, 'owl': 26}  # CreatureFamily: the voice most creatures of the family have
 
@@ -122,14 +123,22 @@ def main(folder, build):
     who, voices = voice_tables(folder, rd, kit)
     for v in voices.values(): take.update({f: 'voices' for l in v.values() for f in l if f not in take})
 
+    # «Not enough mana» in the voice of the race and sex (VocalUISounds 15): the client has it in every language, the game keeps the Russian and the English record.
+    speech = {}
+    for r in rd('VocalUISounds'):
+        race = {v: k for k, v in RACE.items()}.get(int(r['RaceID'])) if r['VocalUIEnum'] == '15' else None
+        for n, sex in enumerate(('male', 'female')):
+            if race: speech['%s-%s' % (race, sex)] = {lang: ['%s%d' % (lang, f) for f in kit(int(r['NormalSoundID_%d' % n]))] for lang in LANG}
+    take.update({f: 'speech' for v in speech.values() for l in v.values() for f in l})
+
     def fetch(item):
-        f, kind = item; path = AUDIO / kind / ('%d.%s' % (f, 'mp3' if kind == 'music' else 'ogg')); path.parent.mkdir(parents=True, exist_ok=True)
-        if not path.is_file() and not any(subprocess.run(['curl', '-sf', '-m', '100', '-o', str(path), 'https://wow.zamimg.com/sound-ids/%s/enus/%d/%d/%d.ogg' % (src, f % 256, f, f)]).returncode == 0 for src in ('live', 'classic')):
+        name, kind = item; lang, f = (name[:2], int(name[2:])) if kind == 'speech' else ('en', name); path = AUDIO / kind / ('%s.%s' % (name, 'mp3' if kind == 'music' else 'ogg')); path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.is_file() and not any(subprocess.run(['curl', '-sf', '-m', '100', '-o', str(path), 'https://wow.zamimg.com/sound-ids/%s/%s/%d/%d/%d.ogg' % (src, LANG[lang], f % 256, f, f)]).returncode == 0 for src in ('live', 'classic')):
             raise SystemExit('%d: not on wow.zamimg.com' % f)
         sec = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(path)], capture_output=True, text=True, check=True).stdout
-        return str(f), [kind, round(float(sec), 2)]
+        return str(name), [kind, round(float(sec), 2)]
     with concurrent.futures.ThreadPoolExecutor(8) as pool: files = dict(sorted(pool.map(fetch, take.items())))
-    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-24', 'weapons': weapons, 'shots': shots, 'zones': zones, 'music': music, 'who': who, 'voices': voices, 'files': files}
+    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-24', 'weapons': weapons, 'shots': shots, 'zones': zones, 'music': music, 'who': who, 'voices': voices, 'speech': speech, 'files': files}
     rows = lambda d: '{\n' + ',\n'.join('  %s: %s' % (json.dumps(k), json.dumps(v, separators=(',', ':'))) for k, v in d.items()) + '\n }'
     OUT.write_text('{\n' + ',\n'.join(' %s: %s' % (json.dumps(k), rows(v) if isinstance(v, dict) else json.dumps(v)) for k, v in data.items()) + '\n}\n', encoding='utf-8')
     print('%d weapon kinds, %d zones, %d voices, files: %s' % (len(weapons), len(zones), len(voices), dict(collections.Counter(v[0] for v in files.values()))))

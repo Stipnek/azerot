@@ -145,9 +145,9 @@
     const aid = B.partyAid(part.map(function (m) { return m.hero; }), part);
     if (dead && aid.some(function (a) { return a.act === 'return' && part[a.target].key === 'me'; })) spiritLeave();
     if (S.hero.spirit) stoneUp = stone;
-    vitalsAte = {}; v.at = Date.now(); mendOff(); vitalsKeep(units); S.hero.vitals.at = v.at; if (!S.hero.spirit) vitalsNow(); save();
+    vitalsAte = {}; v.at = Date.now(); mendOff(); vitalsKeep(units); S.hero.vitals.at = v.at; if (!S.hero.spirit) vitalsNow(); save(); return aid;
   }
-  function vitalsAfterBattle(state) { if (state && !state.test) vitalsAfter(state.heroes.filter(function (h) { return h.pkey; }).map(function (h) { return { key: h.pkey, level: h.level, hp: h.hp, maxHp: h.maxHp, mana: h.mana, maxMana: h.maxMana, drink: h.effects.find(function (f) { return f.kind === 'drink' && f.sec > 0; }) }; }), state.result === 'lose' && state.heroes.every(function (h) { return h.hp <= 0 || h.dummy; }) && state.heroes); }
+  function vitalsAfterBattle(state) { if (state && !state.test) return vitalsAfter(state.heroes.filter(function (h) { return h.pkey; }).map(function (h) { return { key: h.pkey, level: h.level, hp: h.hp, maxHp: h.maxHp, mana: h.mana, maxMana: h.maxMana, drink: h.effects.find(function (f) { return f.kind === 'drink' && f.sec > 0; }) }; }), state.result === 'lose' && state.heroes.every(function (h) { return h.hp <= 0 || h.dummy; }) && state.heroes); }
   /* Выход из подземелья между комнатами или пропущенный забег: здоровье последней комнаты. */
   function vitalsAfterRun() { if (run && run.carry) vitalsAfter(run.carry.map(function (c, n) { return Object.assign({ key: run.party[n].key, level: run.party[n].level }, c, run.state === 'wipe' ? { hp: 0 } : null); })); }
   function vitalsLevelUp(k) { if (S.hero.vitals) delete S.hero.vitals.who[k]; }

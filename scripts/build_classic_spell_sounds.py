@@ -9,6 +9,7 @@ Output: scripts/data/classic-spell-sounds.json
   items:     item id of a consumable slot -> {spell, sounds}
   mounts:    mount of a flight -> {display, fly: the flight animation, sounds: {flap, glide}}
   summon:    moment of a summon in the tavern -> [FileDataID, ...]
+  moments:   moment of the game -> {spell, sounds}
   creatures: Classic spell id -> {event: [...]}
   silent:    abilities without a sound in Classic;  files: FileDataID -> seconds
   events: precast (while casting, looped), cast (release), missile (in flight, looped), impact, aura (while it lasts), channel, area
@@ -44,6 +45,8 @@ MIX = {'ultstorm': (10, {'cast': 120}), 'ultshade': (1856, {'impact': 8676})}
 # «Avatar» of Classic (19135) is silent in the client; the owner chose the warrior's Avatar of a later expansion (2026-12-31), the only sound here not
 # from Classic: spell 107574 -> SoundKit 28525 -> file 620872 (wago.tools, the same in builds 5.5.0.61735 and 7.3.5.25864)
 LATER = {'ultavatar': {'spell': 107574, 'sounds': {'cast': [620872]}}}
+# Escape Artist has only the sound of its half a second of reading; in the game it works within the hero's own turn, without a cast bar, so the sound goes with the press
+AT_ONCE = {'r_escape'}
 # The sound hangs on the spell the ability triggers, not on the ability: Holy Shock damage, trap effects, Bloodrage, Last Stand, Shell Shield
 SPELL.update(hshock=25912, immotrap=13797, freezetrap=3355, frosttrap=13810, explotrap=13812, bloodrage=29131, laststand=12976, pshell=26065)
 
@@ -74,6 +77,11 @@ MAIL = {'coin': 120,  # LOOTWINDOWCOINSOUND: the coins of a corpse
     'item': 1200}  # PutDownBag: a thing goes into the bag
 
 
+# Moments of the game that are no ability of its tables (owner 2027-01-01): a fallen hero rises by the soulstone (its own spell, not the making of the stone), the priest and
+# the paladin raise the fallen after a fight, a shadow priest takes the Shadowform. Spell ids of Classic.
+MOMENTS = {'soulstone': 20707, 'resurrection': 2006, 'shadowform': 15473}
+
+
 def main(folder, build):
     rd = lambda t: list(csv.DictReader(open(Path(folder) / (t + '.csv'), encoding='utf-8')))
     by = lambda rows, key: [d := collections.defaultdict(list), [d[r[key]].append(r) for r in rows]][0]
@@ -100,6 +108,7 @@ def main(folder, build):
         spell = SPELL.get(k) or MIX.get(k, (None,))[0] or (ranks[k] or [None])[0]
         if not spell: raise SystemExit(k + ': no Classic spell id, add it to SPELL')
         s = sounds(spell)
+        if k in AT_ONCE: s = {'cast': s['precast']}
         for moment, other in MIX.get(k, (0, {}))[1].items(): s[moment] = sounds(other)[moment]
         if k not in SPELL and k not in MIX and any(sounds(i) != s for i in ranks[k]): raise SystemExit(k + ': the ranks sound different, choose per rank')
         if s: skills[k] = {'spell': spell, 'sounds': s}
@@ -118,14 +127,15 @@ def main(folder, build):
         own = voice[d['SoundID'] if d['SoundID'] != '0' else model[d['ModelID']]['SoundID']]
         mounts[k] = dict(m, sounds={e: [int(f['FileDataID']) for f in entry[own[c]]] for e, c in (('flap', 'SoundWingFlapID'), ('glide', 'SoundWingGlideID'))})
     mail = {event: [int(f['FileDataID']) for f in entry[str(kit)]] for event, kit in MAIL.items()}
-    ids = sorted({f for s in [x['sounds'] for x in list(skills.values()) + list(items.values()) + list(mounts.values())] + list(creatures.values()) + [SUMMON, mail] for v in s.values() for f in v})
+    moments = {k: {'spell': spell, 'sounds': sounds(spell)} for k, spell in MOMENTS.items()}
+    ids = sorted({f for s in [x['sounds'] for x in list(moments.values()) + list(skills.values()) + list(items.values()) + list(mounts.values())] + list(creatures.values()) + [SUMMON, mail] for v in s.values() for f in v})
     AUDIO.mkdir(parents=True, exist_ok=True); files = {}
     for f in ids:
         path = AUDIO / (str(f) + '.ogg')
         if not path.is_file() and not any(subprocess.run(['curl', '-sf', '-m', '60', '-o', str(path), 'https://wow.zamimg.com/sound-ids/%s/enus/%d/%d/%d.ogg' % (src, f % 256, f, f)]).returncode == 0 for src in ('live', 'classic')):
             raise SystemExit('%d: not on wow.zamimg.com' % f)
         files[str(f)] = round(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(path)], capture_output=True, text=True, check=True).stdout), 2)
-    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-23', 'skills': skills, 'silent': silent, 'items': items, 'mounts': mounts, 'summon': SUMMON, 'mail': mail, 'creatures': creatures, 'files': files}
+    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-23', 'skills': skills, 'silent': silent, 'items': items, 'mounts': mounts, 'summon': SUMMON, 'mail': mail, 'moments': moments, 'creatures': creatures, 'files': files}
     rows = lambda d: '{\n' + ',\n'.join('  %s: %s' % (json.dumps(k), json.dumps(v, separators=(',', ':'))) for k, v in d.items()) + '\n }'
     OUT.write_text('{\n' + ',\n'.join(' %s: %s' % (json.dumps(k), rows(v) if isinstance(v, dict) else json.dumps(v)) for k, v in data.items()) + '\n}\n', encoding='utf-8')
     print({i: x['sounds'] for i, x in items.items()})
