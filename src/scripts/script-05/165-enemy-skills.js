@@ -494,6 +494,7 @@
         case 'resist': addEffect(t, { kind: 'fresist', amt: pts(), schools: x.schools, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🛡️' }); return;
         case 'takenFlat': {
           const old = t.effects.find(function (y) { return y.kind === 'takenflat' && y.spell === spell; }), n = old ? Math.min(x.stacks || 1, (old.stacks || 1) + 1) : 1; /* Удар пламенем: до 5 слоёв */
+          t.effects = t.effects.filter(function (y) { return y !== old; }); /* то же проклятие от другого врага сменяет прежнее, а не складывается (Unit::AddSpellAuraHolder VMaNGOS: рядом стоят только периодические; владелец 2027-01-01) */
           addEffect(t, { kind: 'takenflat', school: x.school, amt: pts(), stacks: n, sec: x.secs, src: e.id, spell: spell, magic: magic, disease: sp.dispel === 'disease' || undefined, poison: sp.dispel === 'poison' || undefined, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🩸' }); emit(st, { t: 'debuff', tgt: t.id }); return;
         }
         case 'apFlat': addEffect(t, { kind: 'apflat', amt: pts(), sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '📯' }); emit(st, { t: 'debuff', tgt: t.id }); return;
