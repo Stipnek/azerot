@@ -121,16 +121,16 @@
     const white = key === 'swing' || key === 'autoshot' || key === 'gunshot', by = {}; own.forEach(function (e) { if (e.t === 'dmg' && !e.dot && !e.immune) (by[e.tgt] = by[e.tgt] || []).push(e); });
     const w = white ? weaponBlows.weapon(actor, /^foe:/.test(heard) ? foeShot(actor) : heard) : null, hero = actor === meHero(), lead = at / 1000 * speed;
     Object.keys(by).forEach(function (id) {
-      const es = by[id], has = function (k) { return es.some(function (e) { return e[k]; }); }, hit = es.some(function (e) { return !e.miss && !e.dodge && !e.parry && !e.blocked; });
-      const crit = es.some(function (e) { return e.crit && !e.blocked; }), type = hit ? (!white ? null : crit && hero ? 'light' : 'blow') : has('blocked') ? 'block' : has('parry') ? 'parry' : has('dodge') ? 'dodge' : null; if (!type) return;
+      const es = by[id], has = function (k) { return es.some(function (e) { return e[k]; }); }, hit = es.some(function (e) { return !e.miss && !e.dodge && !e.parry && !e.blocked; }), dry = hit && !es.some(function (e) { return e.amt; }) && has('absorbed');
+      const crit = es.some(function (e) { return e.crit && !e.blocked; }), type = dry ? 'absorb' : hit ? (!white ? null : crit && hero ? 'light' : 'blow') : has('blocked') ? 'block' : has('parry') ? 'parry' : has('dodge') ? 'dodge' : white && has('miss') ? 'miss' : null; if (!type) return;
       const t = toks[id], now = performance.now(), guard = type === 'block' || type === 'parry'; if (guard && t.guard === type && now < t.guardTill) { made[id] = type; return; } /* двое ударили разом: щит и клинки одни, а не стопкой */
       if (guard) { t.guard = type; t.guardTill = now + at + 300 / speed; }
       fxDo(function (fx) {
         const a = fxUnit(actor.id), u = Object.assign({}, fxUnit(id)), tgt = B.byId(st, id), img = type === 'dodge' ? toks[id].tc.querySelector('.az-crw img, .az-icon-img, img') : null;
-        const s = weaponBlows.scene({ type: type, w: w, v: type === 'blow' ? (crit ? 'Б' : weaponBlows.roll('blow', Math.random())) : type === 'light' || type === 'block' ? null : weaponBlows.roll(type, Math.random()), crit: crit, shine: mine && !crit, lead: lead,
+        const s = weaponBlows.scene({ type: type, w: w, v: type === 'blow' ? (crit ? 'Б' : weaponBlows.roll('blow', Math.random())) : weaponBlows.KIT[type] ? weaponBlows.roll(type, Math.random()) : null, crit: crit, shine: mine && !crit, lead: lead,
           dir: Math.atan2(u.y - a.y, u.x - a.x), from: [a.x - u.x, a.y - u.y], side: u.x < fxStage.width / 2 ? 1 : -1, r: u.r, size: mine ? (crit ? 1 : 0.9) : 0.72, simple: tgt.side === 'enemy', seed: Math.floor(Math.random() * 90), face: img && img.complete && img.naturalWidth ? img : null });
         s.still = type === 'dodge'; /* след остаётся на месте, откуда цель ушла */
-        fx.play(s, id); blowMove(id, s.foe, at, type === 'dodge'); if (s.actor) blowMove(actor.id, s.actor, at);
+        fx.play(s, id); if (s.foe) blowMove(id, s.foe, at, type === 'dodge'); if (s.actor) blowMove(actor.id, s.actor, at);
       }, mine);
       made[id] = type; $('fx-over').dataset.blow = [type, w || '-', actor.id, id, mine ? 'own' : 'other'].join(' ');
     });
@@ -146,9 +146,45 @@
       if (size) f.scale = p[4].toFixed(3) + ' ' + p[5].toFixed(3); if (shine) f.filter = 'brightness(' + (1 + p[6]).toFixed(2) + ')'; return f;
     }), { duration: ms, delay: delay });
   }
+  /* Смерть от оружия: чем ударили последним, так фигурка и погибла; магия, яд и кровь — просто легла. Куски лежат вместо лица до конца боя, а если
+     бойца подняли, собираются обратно. Бой этого не ждёт. На x4, x8 и при «уменьшить движение» — прежняя серая фигурка на боку. */
+  function lastBlow(e, actor, r) {
+    const t = toks[e.tgt]; if (!t || e.dot) { if (t) t.blow = null; return; } const shot = r.missile === 'arrow' || r.missile === 'bullet', phys = (r.hit || r.pal || 'phys') === 'phys' || r.hit === 'blood' || r.quiet && !r.missile;
+    const w = shot && r.pal !== 'arcane' ? weaponBlows.weapon(actor, r.missile === 'bullet' ? 'shot:gun' : 'shot:bow') : r.melee && phys ? weaponBlows.weapon(actor, 'blow:' + heldWeapon(actor)) : 'spell', a = place(toks[actor.id]), b = place(t);
+    t.blow = { w: w, dir: Math.atan2(b.y - a.y, b.x - a.x) };
+  }
+  /* Кружок целиком — картинкой: рамка, лицо и значок спека с их мест на экране. */
+  function tokFace(t, d) {
+    const c = document.createElement('canvas'), k = t.tc.offsetWidth / 64, box = t.tc.getBoundingClientRect(), z = box.width / 64 || 1, g = c.getContext('2d'), css = getComputedStyle(t.tc); c.width = c.height = Math.ceil(80 * k * d); g.scale(c.width / 80, c.width / 80); g.translate(40, 40);
+    const round = function (x, y, r, fill) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); }, rim = parseFloat(css.borderTopWidth) / k;
+    round(0, 0, 32, css.borderTopColor); round(0, 0, 32 - rim, '#211a12'); let any = false;
+    t.tc.querySelectorAll('img').forEach(function (img) {
+      if (!img.complete || !img.naturalWidth) return; any = true; const b = (img.closest('.az-crw, .az-class-face, .az-spec-face') || img).getBoundingClientRect(), x = (b.left + b.width / 2 - box.left - box.width / 2) / z, y = (b.top + b.height / 2 - box.top - box.height / 2) / z, r = b.width / 2 / z, s = Math.min(img.naturalWidth, img.naturalHeight) / 1.1;
+      const edge = img.closest('.az-class-face, .az-spec-face'); if (edge) round(x, y, r, getComputedStyle(edge).borderTopColor); const q = r - (edge ? 2 : 0); g.save(); g.beginPath(); g.arc(x, y, q, 0, Math.PI * 2); g.clip(); g.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, x - q, y - q, q * 2, q * 2); g.restore();
+    });
+    if (!any) { g.font = '36px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(t.tc.textContent.replace(/[★!]/g, '').trim(), 0, 2); }
+    return c;
+  }
+  function deathLook(u, dead) { /* зовёт paintTokens (130), до смены класса dead */
+    const t = toks[u.id]; if (t.fallen === dead) return; const first = t.fallen === undefined; t.fallen = dead; if (dead ? first : !t.remains) return;
+    const calm = !spellFx || reduced || speed >= BLOWS_TILL; if (!dead) { riseLook(u, t, calm); return; } if (calm || u.ghost || t.tc.classList.contains('spr')) return;
+    if (t.remains) dropRemains(t); const d = Math.min(2, window.devicePixelRatio || 1), b = t.blow || { w: 'spell', dir: -Math.PI / 2 }, c = document.createElement('canvas'), mine = isMine(u.id) || u.id === aimId, at = fxDo(function () { return fxUnit(u.id); }, mine);
+    const look = weaponBlows.remains({ w: b.w, v: weaponBlows.roll(b.w, Math.random()), dir: b.dir, side: at.x < fxStage.width / 2 ? 1 : -1, face: tokFace(t, d) });
+    c.className = 'remains'; c.width = c.height = Math.ceil(weaponBlows.SPAN * t.tc.offsetWidth / 64 * d); c.style.width = c.style.height = (weaponBlows.SPAN / 64 * 100) + '%'; c.dataset.look = b.w + ' ' + look.v;
+    t.tc.getAnimations().forEach(function (a) { a.cancel(); }); t.tc.appendChild(c); t.tc.classList.add('broken'); t.remains = { el: c, look: look }; playRemains(t, 0, 1);
+    fxDo(function (fx) { fx.play(weaponBlows.scene({ type: 'death', w: b.w, lead: 0, r: at.r, size: mine ? 1 : .72, seed: Math.floor(Math.random() * 90) }), u.id); }, mine);
+  }
+  /* Куски едут: вперёд — смерть, назад — встаёт. Последний кадр ставит таймер, даже если страница спала. */
+  function playRemains(t, from, to, done) {
+    const m = t.remains, span = weaponBlows.DIE * 1000 / speed, start = performance.now(); m.look.paint(m.el, from);
+    const tick = function (now) { if (t.remains !== m || m.run !== tick) return; const k = Math.max(0, Math.min(1, (now - start) / span)); m.look.paint(m.el, from + (to - from) * k); if (k < 1) requestAnimationFrame(tick); }; m.run = tick; requestAnimationFrame(tick);
+    setTimeout(function () { if (t.remains !== m || m.run !== tick) return; m.run = null; m.look.paint(m.el, to); if (done) done(); }, span + 20);
+  }
+  function dropRemains(t) { t.remains.el.remove(); t.remains = null; t.tc.classList.remove('broken'); }
+  function riseLook(u, t, calm) { t.blow = null; if (calm) { dropRemains(t); return; } playRemains(t, 1, 0, function () { dropRemains(t); }); }
   /* Одно действие бойца: выпад, если бьёт вблизи, выпуск, и к попаданию — рисунок на целях, цифры и здоровье. Возвращает мс до попадания. */
   function playAction(actor, key, effects, chan, heard) {
-    const land = function () { if (heard && (chan || !(r && (r.beam || r.rain)))) soundLand(heard, chan, effects); effects.forEach(function (e) { hpLand(e); hitFx(e, !!scenes[e.tgt]); }); updateTokens(); };
+    const land = function () { if (heard && (chan || !(r && (r.beam || r.rain)))) soundLand(heard, chan, effects); effects.forEach(function (e) { hpLand(e); if (e.t === 'dmg' && e.amt) lastBlow(e, actor, r); hitFx(e, !!scenes[e.tgt]); }); updateTokens(); };
     let scenes = {}, r = spellFx && spellFx.skills[key]; if (!r) { land(); return 0; }
     if (r.missile === 'arrow' && r.pal === 'phys' && actor.side === 'enemy' && foeShot(actor) === 'shot:gun') r = spellFx.skills[key = 'gunshot']; /* враг с ружьём стреляет пулей */
     const mine = isMine(actor.id) || effects.some(function (e) { return isMine(null, e.tgt); });
@@ -180,7 +216,7 @@
     fxLater(at, function () {
       const good = function (e) { return !e.miss && !e.dodge && !e.parry && !e.immune && e.t !== 'immune'; };
       fxDo(function (fx) {
-        tgts.forEach(function (id) { const es = own.filter(function (e) { return e.tgt === id; }); if (es.length ? es.some(good) : r.me) fx.land(key, actor.id, id, { crit: es.some(function (e) { return e.crit; }), pow: chan && !r.missile ? 0.5 : 0, drawn: scenes[id] === 'light' || scenes[id] === 'blow' || scenes[id] === 'block' && r.quiet }); });
+        tgts.forEach(function (id) { const es = own.filter(function (e) { return e.tgt === id; }); if (es.length ? es.some(good) : r.me) fx.land(key, actor.id, id, { crit: es.some(function (e) { return e.crit; }), pow: chan && !r.missile ? 0.5 : 0, drawn: scenes[id] === 'light' || scenes[id] === 'blow' || (scenes[id] === 'block' || scenes[id] === 'absorb') && r.quiet }); });
         if (!r.me && !r.ally) pals.forEach(function (id) { if (own.some(function (e) { return e.tgt === id && e.t === 'heal' && e.amt > 0; })) fx.land('echo_heal', actor.id, id); });
       }, mine);
       land();
@@ -208,7 +244,7 @@
     $('fx-over').dataset.play = (up ? 'ultraise ' : 'ultgather ') + e.id + ' ' + ids.join(',');
     fxDo(function (fx) { ids.forEach(function (id) { fx.land(up ? 'ultraise' : 'ultgather', e.id, id); }); });
     if (up) ids.forEach(function (id) {
-      const t = toks[id], lie = t.tc.classList.contains('spr') ? '0deg' : '80deg', time = { duration: 900 / speed, easing: 'ease-out' };
+      const t = toks[id], lie = t.remains || t.tc.classList.contains('spr') ? '0deg' : '80deg', time = { duration: 900 / speed, easing: 'ease-out' };
       t.el.animate([{ opacity: 0.35 }, { opacity: 1, offset: 0.35 }, { opacity: 1 }], time);
       t.tc.animate([{ rotate: lie, translate: '0 0' }, { rotate: '0deg', translate: '0 -16px', offset: 0.55 }, { rotate: '0deg', translate: '0 0' }], time);
     });
@@ -220,9 +256,10 @@
     evs.forEach(function (e) { if (e.t === 'castEnd' && toks[e.id]) { soundRelease(e.id); castBarOff(toks[e.id]); if (isMine(e.id)) setTimeout(function () { float(e.id, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); } }); /* каст героя сбит (castCut, 130) */
     evs.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt] && (e.tgt === aimId || isMine(e.src, e.tgt))) setTimeout(function () { float(e.tgt, 'Иммунитет', 'immune'); }, Math.min(500, 380 / speed)); }); /* владелец 2026-12-05: контроль на босса не лёг */
     evs.forEach(function (e) { if (e.t === 'locked' && toks[e.tgt] && (e.tgt === aimId || isMine(e.src, e.tgt))) setTimeout(function () { float(e.tgt, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); }); /* враг Classic: блок школы (script-05/165, владелец 2026-12-19 В6) */
+    if (!reduced) evs.forEach(function (e) { if (e.t === 'enrage') st.enemies.forEach(function (x) { if (hpOf(x) > 0) fxSelf(x.id, 'bearenrage'); }); if (e.t === 'item' && toks[e.id]) fxSelf(e.id, 'echo_heal'); }); /* ярость врагов; выпитое зелье */
     const actIdx = evs.findIndex(function (e) { return e.t === 'act'; });
     const pre = actIdx === -1 ? evs : evs.slice(0, actIdx);
-    pre.forEach(function (e) { if (e.t === 'dmg' || e.t === 'heal') hitFx(e); });
+    pre.forEach(function (e) { if (e.t === 'dmg' && e.amt && toks[e.tgt]) toks[e.tgt].blow = null; if (e.t === 'dmg' || e.t === 'heal') hitFx(e); });
     if (actIdx === -1) return;
     const after = evs.slice(actIdx + 1);
     const actor = B.byId(st, evs[actIdx].id);
@@ -238,7 +275,7 @@
     if (reduced) { const key = heard || (effects.some(function (e) { return e.t === 'dmg' && !e.dot; }) ? autoSound(actor, fxAutoKey(actor)) : null); effects.forEach(hitFx); if (key) { if (!chanTick) soundLaunch(actor.id, key, 0); soundLand(key, !!chanTick, effects); } return; }
     after.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt]) effects.push(e); }); /* контроль долетает и до босса, которого не берёт */
     if (after.some(function (e) { return e.t === 'yell'; })) fxSelf(actor.id, 'demoshout');
-    const late = effects.filter(function (e) { return e.dot || e.hot; }); late.forEach(hitFx); /* тики чужих эффектов внутри действия — сразу */
+    const late = effects.filter(function (e) { return e.dot || e.hot; }); late.forEach(function (e) { if (e.t === 'dmg' && e.amt && toks[e.tgt]) toks[e.tgt].blow = null; hitFx(e); }); /* тики чужих эффектов внутри действия — сразу */
     const autoFx = effects.filter(function (e) { return e.auto && !e.dot; }), skFx = effects.filter(function (e) { return !e.auto && late.indexOf(e) === -1; });
     autoFx.concat(skFx).forEach(hpHold);
     const key = sk ? sk.skill : es ? fxFoeKey(es.id) : null;
