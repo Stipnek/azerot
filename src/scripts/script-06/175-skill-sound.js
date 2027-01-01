@@ -5,13 +5,13 @@
      Владелец 2026-12-09: на x4 и x8 звуков нет — у 3–5 героев и мобов будет «галдёж». Разом — не больше SOUND_MAX. */
   const SPELL_SOUND = __AZEROT_DATA_SPELL_SOUND__;
   const SOUND_GAIN = { precast: 0.3, cast: 0.45, missile: 0.25, impact: 0.5, channel: 0.35, area: 0.35, aura: 0.3, flap: 0.9, glide: 3 /* крылья: низкий звук, парение записано тихо — при прежних 0,3 и 0,6 их не слышно под музыкой */,
-    paper: 0.5, queue: 0.4, bell: 0.45, reveal0: 2.4, reveal1: 0.6, reveal2: 0.5, reveal3: 0.6, reveal4: 0.5, star: 0.8, coin: 0.7 /* призыв в таверне (190); страница в клиенте записана тихо */, 'mail:coin': 1.3, 'mail:item': 1 /* почта (366): монеты записаны тихо */ }, SOUND_MAX = 5, SOUND_SEC = 3.5, SOUND_LATE = 400, SOUND_WAIT = 1500 /* вне боя звук ждёт свой файл дольше */;
+    paper: 0.5, queue: 0.4, bell: 0.45, reveal0: 2.4, reveal1: 0.6, reveal2: 0.5, reveal3: 0.6, reveal4: 0.5, star: 0.8, play: 0.6, take: 0.6, put: 0.6 /* окна и вещи (176) */, coin: 0.7 /* призыв в таверне (190); страница в клиенте записана тихо */, 'mail:coin': 1.3, 'mail:item': 1 /* почта (366): монеты записаны тихо */ }, SOUND_MAX = 5, SOUND_SEC = 3.5, SOUND_LATE = 400, SOUND_WAIT = 1500 /* вне боя звук ждёт свой файл дольше */;
   /* Удары без умения (владелец 2026-12-23: «найди звуки автоатак… они зависят от оружия»): scripts/data/classic-battle-sounds.json — взмах, попадание
      по материалу цели и крит, блок щитом, парирование — и оружие врагов, classic-creature-weapons.json. Ключ звука: 'blow:<оружие>' вблизи,
      'shot:bow', 'shot:gun', 'shot:wand:<школа>' издали. Своего звука у арбалета и метательного в клиенте нет — лук. */
   const BATTLE_SOUND = __AZEROT_DATA_BATTLE_SOUND__;
   const BLOW_GAIN = { swing: 0.32, fire: 0.36, load: 0.18, impact: 0.36, block: 0.36, parry: 0.36 };
-  const MAP_SOUND = /^(mount:|item:6948$|summon$|mail$|outside:)/; /* грифон (308), камень возвращения (189), призыв (190), почта (366) и воскрешение после боя (moments): звучат вне боя, скорость боя их не глушит */
+  const MAP_SOUND = /^(mount:|item:6948$|summon$|mail$|outside:|ui:|thing:)/; /* грифон (308), камень возвращения (189), призыв (190), почта (366), воскрешение после боя (moments), окна и вещи (176): звучат вне боя, скорость боя их не глушит */
   const blowHand = {};
   const soundBufs = {}, soundHeld = {};
   let soundVoices = [];
@@ -43,7 +43,7 @@
     if (!u || u.side !== 'hero' || u.pet || (u.classic && u.classic.form)) return 'flesh';
     return u.cls === 'warrior' || u.cls === 'paladin' ? (u.level >= 40 ? 'plate' : 'chain') : u.cls === 'hunter' && u.level >= 40 ? 'chain' : 'flesh';
   }
-  function soundEvents(key) { if (key === 'summon' || key === 'mail') return SPELL_SOUND[key]; const m = /^(?:moment|outside):(\w+)$/.exec(key || ''); if (m) return SPELL_SOUND.moments[m[1]].sounds; if (isBlow(key)) return blowTable(key); if (/^mount:/.test(key || '')) return SPELL_SOUND.mounts[key.slice(6)].sounds; const n = /^foe:(\d+)$/.exec(key || ''); return n ? SPELL_SOUND.creatures[n[1]] : /^item:/.test(key) ? (SPELL_SOUND.items[key.slice(5)] || {}).sounds : (SPELL_SOUND.skills[key] || {}).sounds; }
+  function soundEvents(key) { if (key === 'summon' || key === 'mail') return SPELL_SOUND[key]; const m = /^(?:moment|outside):(\w+)$/.exec(key || ''); if (m) return SPELL_SOUND.moments[m[1]].sounds; const w = /^(ui|thing):(\w+)$/.exec(key || ''); if (w) return w[1] === 'ui' ? { play: SPELL_SOUND.ui[w[2]] } : SPELL_SOUND.things[w[2]].sounds; if (isBlow(key)) return blowTable(key); if (/^mount:/.test(key || '')) return SPELL_SOUND.mounts[key.slice(6)].sounds; const n = /^foe:(\d+)$/.exec(key || ''); return n ? SPELL_SOUND.creatures[n[1]] : /^item:/.test(key) ? (SPELL_SOUND.items[key.slice(5)] || {}).sounds : (SPELL_SOUND.skills[key] || {}).sounds; }
   function soundFile(id) { return SPELL_SOUND.files[id] || BATTLE_SOUND.files[id]; }
   function soundBuf(ctx, id) {
     if (!soundBufs[id]) {

@@ -130,5 +130,5 @@
   function mailShow() {
     mailDialog = mailDialog || mailWindow(); mailDraft = mailBlank(mailDraft.to); mailGot = []; mailTab = S.hero.mail ? 'in' : 'send';
     soundReady('mail');
-    if (!mailDialog.open) { navIn(mailDialog, true); mailDialog.showModal(); } mailDraw();
+    if (!mailDialog.open) { navIn(mailDialog, true); windowSound(mailDialog, 'bagOpen', 'sheetClose'); mailDialog.showModal(); } mailDraw();
   }

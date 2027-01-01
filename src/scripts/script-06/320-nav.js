@@ -73,7 +73,7 @@
     if (tab !== 'map') document.body.classList.remove('qlock');
     if (tab !== 'party') pickEnd(true);
     hearthStop(); fightWinOff();
-    S.tab = tab; const win = tabWinShow(tab);
+    tabSound(S.tab, tab); S.tab = tab; const win = tabWinShow(tab);
     $('create').hidden = true; $('battle').hidden = true; $('select').hidden = true;
     $('prep').hidden = tab !== 'party'; $('world').hidden = tab === 'party' && !win; screenIs(tab === 'party' && !win ? 'party' : 'world');
     $('w-map').hidden = tab !== 'map' && !win; $('w-more').hidden = tab !== 'more'; $('w-hero').hidden = tab !== 'hero'; if ($('w-book')) $('w-book').hidden = tab !== 'book';

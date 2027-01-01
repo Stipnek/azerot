@@ -9,13 +9,15 @@ Output: scripts/data/classic-spell-sounds.json
   items:     item id of a consumable slot -> {spell, sounds}
   mounts:    mount of a flight -> {display, fly: the flight animation, sounds: {flap, glide}}
   summon:    moment of a summon in the tavern -> [FileDataID, ...]
+  ui:        place of the interface -> [FileDataID, ...]
+  things:    ItemGroupSounds id -> {items: [item id, ...], sounds: {take, put}}
   moments:   moment of the game -> {spell, sounds}
   creatures: Classic spell id -> {event: [...]}
   silent:    abilities without a sound in Classic;  files: FileDataID -> seconds
   events: precast (while casting, looped), cast (release), missile (in flight, looped), impact, aura (while it lasts), channel, area
 and src/assets/audio/spells/<FileDataID>.ogg
 
-Run (network, node, ffprobe):  mkdir D; for t in SpellVisual SpellVisualKitEffect SpellVisualEvent SoundKitEntry SpellXSpellVisual SpellVisualMissile CreatureDisplayInfo CreatureModelData CreatureSoundData;
+Run (network, node, ffprobe):  mkdir D; for t in SpellVisual SpellVisualKitEffect SpellVisualEvent SoundKitEntry SpellXSpellVisual SpellVisualMissile CreatureDisplayInfo CreatureModelData CreatureSoundData Item ItemGroupSounds;
   do curl -s "https://wago.tools/db2/$t/csv?build=1.15.9.71313" -o D/$t.csv; done;  python3 scripts/build_classic_spell_sounds.py D 1.15.9.71313
 World of Warcraft sounds are copyright Blizzard Entertainment (src/assets/audio/NOTICE.md); no licence is granted.
 """
@@ -77,6 +79,11 @@ MAIL = {'coin': 120,  # LOOTWINDOWCOINSOUND: the coins of a corpse
     'item': 1200}  # PutDownBag: a thing goes into the bag
 
 
+# Windows, money and the smith: the SoundKit the interface of Classic plays at that place (its own Lua, build 1.15.9: CharacterFrame, SpellBookFrame, Blizzard_TalentUI,
+# ContainerFrame, MerchantFrame, QuestLogFrame, Blizzard_AuctionUI, MailFrame). coins: a sale, a purchase, the money of the dead.
+UI = {'sheetOpen': 839, 'sheetClose': 840, 'sheetTab': 841, 'bookOpen': 829, 'bookClose': 830, 'talentOpen': 6144, 'talentClose': 6145, 'bagOpen': 862, 'bagClose': 863,
+    'logOpen': 844, 'logClose': 845, 'auctionOpen': 5274, 'auctionClose': 5275, 'menuOpen': 850, 'menuClose': 851, 'repair': 7994, 'coins': 120}
+
 # Moments of the game that are no ability of its tables (owner 2027-01-01): a fallen hero rises by the soulstone (its own spell, not the making of the stone), the priest and
 # the paladin raise the fallen after a fight, a shadow priest takes the Shadowform. Spell ids of Classic.
 MOMENTS = {'soulstone': 20707, 'resurrection': 2006, 'shadowform': 15473}
@@ -128,14 +135,19 @@ def main(folder, build):
         mounts[k] = dict(m, sounds={e: [int(f['FileDataID']) for f in entry[own[c]]] for e, c in (('flap', 'SoundWingFlapID'), ('glide', 'SoundWingGlideID'))})
     mail = {event: [int(f['FileDataID']) for f in entry[str(kit)]] for event, kit in MAIL.items()}
     moments = {k: {'spell': spell, 'sounds': sounds(spell)} for k, spell in MOMENTS.items()}
-    ids = sorted({f for s in [x['sounds'] for x in list(moments.values()) + list(skills.values()) + list(items.values()) + list(mounts.values())] + list(creatures.values()) + [SUMMON, mail] for v in s.values() for f in v})
+    ui = {k: [int(f['FileDataID']) for f in entry[str(kit)]] for k, kit in UI.items()}
+    # A thing in the hand: Item.ItemGroupSoundsID -> ItemGroupSounds (0 taken, 1 put down), for every item of the game
+    group, own = {r['ID']: r['ItemGroupSoundsID'] for r in rd('Item')}, {r['ID']: r for r in rd('ItemGroupSounds')}; of = collections.defaultdict(list)
+    for i in sorted(quest, key=int): of[group[i]].append(int(i))
+    things = {g: {'items': of[g], 'sounds': {e: [int(f['FileDataID']) for f in entry[own[g]['Sound_%d' % n]]] for n, e in enumerate(('take', 'put'))}} for g in sorted(of, key=int)}
+    ids = sorted({f for s in [x['sounds'] for x in list(things.values()) + list(moments.values()) + list(skills.values()) + list(items.values()) + list(mounts.values())] + list(creatures.values()) + [SUMMON, mail, ui] for v in s.values() for f in v})
     AUDIO.mkdir(parents=True, exist_ok=True); files = {}
     for f in ids:
         path = AUDIO / (str(f) + '.ogg')
         if not path.is_file() and not any(subprocess.run(['curl', '-sf', '-m', '60', '-o', str(path), 'https://wow.zamimg.com/sound-ids/%s/enus/%d/%d/%d.ogg' % (src, f % 256, f, f)]).returncode == 0 for src in ('live', 'classic')):
             raise SystemExit('%d: not on wow.zamimg.com' % f)
         files[str(f)] = round(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(path)], capture_output=True, text=True, check=True).stdout), 2)
-    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-23', 'skills': skills, 'silent': silent, 'items': items, 'mounts': mounts, 'summon': SUMMON, 'mail': mail, 'moments': moments, 'creatures': creatures, 'files': files}
+    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-23', 'skills': skills, 'silent': silent, 'items': items, 'mounts': mounts, 'summon': SUMMON, 'mail': mail, 'moments': moments, 'ui': ui, 'things': things, 'creatures': creatures, 'files': files}
     rows = lambda d: '{\n' + ',\n'.join('  %s: %s' % (json.dumps(k), json.dumps(v, separators=(',', ':'))) for k, v in d.items()) + '\n }'
     OUT.write_text('{\n' + ',\n'.join(' %s: %s' % (json.dumps(k), rows(v) if isinstance(v, dict) else json.dumps(v)) for k, v in data.items()) + '\n}\n', encoding='utf-8')
     print({i: x['sounds'] for i, x in items.items()})

@@ -90,6 +90,7 @@
   }
   function doorRepair() {
     if (!run || run.state !== 'between' || dungeonGearDialog && dungeonGearDialog.open || !repairGear(S.hero, doorRepairs())) return;
+    uiSound('repair');
     const saved = save() === true; renderHead(); $('rrepair').remove(); $('doorspoilt').textContent = saved ? 'Все надетые вещи починены.' : 'Не удалось сохранить. Не закрывайте игру.';
   }
   /* После отдыха: запись и здоровье — как стали. */

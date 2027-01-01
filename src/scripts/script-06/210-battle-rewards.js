@@ -171,7 +171,7 @@
     if (st.test) { finishTest(); return; }
     endBuffs(st); /* гибель героя снимает свитки и еду (184) */
     const win = st.result === 'win', xpBefore = S.hero && S.hero.hxp.me || 0;
-    const worn = battleWear(st);
+    const worn = battleWear(st), moneyBefore = S.money;
     const dungeonRoom = run ? settleDungeonRoom(st) : null;
     soundAid(!run || run.state !== 'between' ? vitalsAfterBattle(st) : run.aid); /* здоровье и мана остаются (186) */
     if (typeof settleFightCharges === 'function' && settleFightCharges(st)) { try { save(); } catch (_) {} }
@@ -189,6 +189,7 @@
     let ambTxt = '';
     if (S.amb && win) { const ae = B.ENCOUNTERS.ambush, acu = rollCoins(st, []), ar = giveXp(ae); S.money += acu; syncLevel(); save(); ambTxt = (S.amb.sneak ? 'Враги побеждены: +' : 'Засада отбита: +') + ar.main + ' опыта' + restGainText(ar.rest) + (acu ? ', +' + moneyTxt(acu) : '') + '. Путь свободен.'; }
     $('skillbar').innerHTML = ''; $('cast').hidden = true; logOpen(false);
+    if (win) lootSound(battleCoins || S.money > moneyBefore, [dmReceipt(st), worldDrop].filter(Boolean).flatMap(function (r) { return r.items; }));
     const all = st.heroes.length, fight = !S.amb && B.ENCOUNTERS[st.encounter], tail = tailHtml(), between = !!run && run.state === 'between', questTxt = dungeonQuestText(st);
     const gain = (S.amb ? '' : xp ? '<span>Опыт за бой: <b>' + xp + '</b>' + restGainText(st.restXp) + '</span>' : win ? '<span>Опыта за бой нет</span>' : '') + battleCoinsHtml(battleCoins) + stoneDropHtml(stoneDrop);
     resultShow(win ? 'Победа' : 'Поражение',

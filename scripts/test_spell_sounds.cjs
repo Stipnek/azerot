@@ -6,10 +6,15 @@ const path = require('node:path');
 const B = require('./lib_engine_load.cjs')();
 const D = require('./data/classic-spell-sounds.json'), dir = path.join(__dirname, '../src/assets/audio/spells');
 Object.keys(B.SKILLS).forEach(k => assert.ok(D.skills[k] || D.silent.includes(k), k + ': no sound and not listed as silent (run scripts/build_classic_spell_sounds.py)'));
-const EV = ['precast', 'cast', 'missile', 'impact', 'aura', 'channel', 'area', 'flap', 'glide', 'paper', 'queue', 'bell', 'reveal0', 'reveal1', 'reveal2', 'reveal3', 'reveal4', 'star', 'coin', 'item'], used = new Set();
+const EV = ['precast', 'cast', 'missile', 'impact', 'aura', 'channel', 'area', 'flap', 'glide', 'paper', 'queue', 'bell', 'reveal0', 'reveal1', 'reveal2', 'reveal3', 'reveal4', 'star', 'coin', 'item', 'play', 'take', 'put'], used = new Set();
 // every item used up in a battle (consumable slots, STAT-01 Э9)
 Object.values(JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/generated/quest-data.json'), 'utf8')).items).filter(i => i.consumable && i.consumable.type !== 'buff').forEach(i => assert.ok(D.items[i.id] && Object.keys(D.items[i.id].sounds).length, i.name + ': no sound'));
-[...Object.values(D.skills).map(x => x.sounds), ...Object.values(D.items).map(x => x.sounds), ...Object.values(D.creatures), ...Object.values(D.mounts).map(x => x.sounds), ...Object.values(D.moments).map(x => x.sounds), D.summon, D.mail].forEach(s => Object.entries(s).forEach(([e, v]) => { assert.ok(EV.includes(e), e); assert.ok(v.length); v.forEach(f => used.add(String(f))); }));
+[...Object.values(D.skills).map(x => x.sounds), ...Object.values(D.items).map(x => x.sounds), ...Object.values(D.creatures), ...Object.values(D.mounts).map(x => x.sounds), ...Object.values(D.moments).map(x => x.sounds), ...Object.values(D.things).map(x => x.sounds), ...Object.values(D.ui).map(play => ({ play })), D.summon, D.mail].forEach(s => Object.entries(s).forEach(([e, v]) => { assert.ok(EV.includes(e), e); assert.ok(v.length); v.forEach(f => used.add(String(f))); }));
+// every thing of the game sounds in the hand, taken and put down, and has one set; the windows use only the names of the table, and every name is used (script-06/176)
+const held = Object.values(D.things).flatMap(x => { assert.deepEqual(Object.keys(x.sounds), ['take', 'put']); return x.items; }), all = Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '../src/generated/quest-data.json'), 'utf8')).items).map(Number);
+assert.equal(new Set(held).size, held.length); assert.deepEqual(all.filter(i => !held.includes(i)), [], 'no sound for these items: run scripts/build_classic_spell_sounds.py');
+const L = require('./lib_engine_load.cjs'), game = L.source('src/scripts/script-06.txt') + L.source('src/scripts/script-16.txt'); Object.keys(D.ui).forEach(k => assert.ok(game.includes("'" + k + "'"), k + ' is used nowhere'));
+[...game.matchAll(/(?:uiSound|windowSound)\(([^()]*)\)/gi)].forEach(m => [...m[1].matchAll(/'(\w+)'/g)].forEach(n => assert.ok(D.ui[n[1]], n[1])));
 const disk = fs.readdirSync(dir).map(f => f.replace('.ogg', '')).sort();
 assert.deepEqual(disk, [...used].sort(), 'files on disk are exactly the used ones'); assert.deepEqual(Object.keys(D.files).sort(), disk);
 disk.forEach(f => { assert.equal(fs.readFileSync(path.join(dir, f + '.ogg')).subarray(0, 4).toString(), 'OggS', f); assert.ok(D.files[f] > 0, f); });

@@ -134,7 +134,7 @@
     else if (act === 'buy') { const got = B.auction.buy(a, no, S.money); if (!got) return; S.money -= got.cost; addInventoryItem(hero, got.id, got.n); auctionGot = { item: auctionItem(got.id), count: got.n }; say = AUCTION_NEWS.won; }
     else if (act === 'sell') { const item = auctionBag(hero).find(function (i) { return i.id === no; }); if (!item) { auctionDraw(); return; } const n = tradePart(hero, item); const dep = B.auction.deposit(item, n); if (S.money < dep) { auctionDraw(); return; } takeInventoryItem(hero, item.id, n); S.money -= dep; B.auction.sell(a, item.id, n, auctionShop(), auctionAsk); }
     else { const l = B.auction.withdraw(a, no); if (l) addInventoryItem(hero, l.id, l.n); }
-    tradeSave(); auctionDraw(say);
+    if (act === 'bid' || act === 'buy' || act === 'sell') uiSound('coins'); tradeSave(); auctionDraw(say);
     if (auctionGot) auctionDialog.querySelector('.auction-list').scrollTop = 0;
   }
   function auctionWindow() {
@@ -150,7 +150,7 @@
     d.addEventListener('click', function (ev) {
       const at = function (x) { return ev.target.closest('[data-auction-' + x + ']'); }, tab = at('tab'), row = at('row'), act = at('act');
       if (at('close')) d.close();
-      else if (tab) { auctionTab = tab.dataset.auctionTab; auctionPick = ''; auctionGot = null; auctionDraw(); d.querySelector('.auction-list').scrollTop = 0; MOTION.turn(d.querySelector('.auction-list')); }
+      else if (tab) { uiSound('sheetTab'); auctionTab = tab.dataset.auctionTab; auctionPick = ''; auctionGot = null; auctionDraw(); d.querySelector('.auction-list').scrollTop = 0; MOTION.turn(d.querySelector('.auction-list')); }
       else if (row) { const key = row.dataset.auctionRow; auctionPick = key === auctionPick && !auctionWide() ? '' : key; auctionGot = null; auctionDraw(); const b = d.querySelector('[data-auction-row="' + key + '"]'), info = b.nextElementSibling; b.focus({ preventScroll: true }); (!auctionWide() && info && info.matches('.auction-info') ? info : b).scrollIntoView({ block: 'nearest' }); }
       else if (at('ask')) { auctionAsk = +at('ask').dataset.auctionAsk; auctionDraw(); d.querySelector('[data-auction-ask="' + auctionAsk + '"]').focus({ preventScroll: true }); }
       else if (act) auctionAct(act.dataset.auctionAct, +act.dataset.sum);
@@ -164,5 +164,5 @@
   function auctionShow() {
     const news = auctionSettle(); auctionDialog = auctionDialog || auctionWindow(); auctionDialog.setAttribute('aria-label', 'Аукцион: ' + PLACES[S.hero.at].auctioneer);
     auctionPick = ''; auctionGot = null; auctionMarks.clear(); auctionDraw(news.map(auctionLine).pop()); /* сначала список, потом окно: раскладка страницы считается один раз */
-    if (!auctionDialog.open) { navIn(auctionDialog, true); auctionDialog.showModal(); }
+    if (!auctionDialog.open) { navIn(auctionDialog, true); windowSound(auctionDialog, 'auctionOpen', 'auctionClose'); auctionDialog.showModal(); }
   }

@@ -132,7 +132,7 @@
       if(!ready){b.disabled=true;b.setAttribute('aria-hidden','true');b.tabIndex=-1;cf.append(b);continue;}
       b.setAttribute('aria-label',worn?s.label+n+': '+worn.name+(gearBroken(h,worn)?', сломано':''):s.label+n+' — пусто');b.setAttribute('aria-pressed',String(!!sel&&sel.key===s.key&&!!worn||!!sel&&sel.slot===s.key));
       if(worn){b.innerHTML=azItemIconHtml(worn);b.dataset.itemId=String(worn.id);}
-      b.onclick=fitKeys.includes(s.key)?commit(()=>equipGear(h,item,s.key),{id:item.id,key:s.key}):()=>{state.sel=worn?{id:worn.id,key:s.key}:{slot:s.key};rerender();};
+      b.onclick=fitKeys.includes(s.key)?commit(()=>equipGear(h,item,s.key)&&thingSound(item,'put'),{id:item.id,key:s.key}):()=>{state.sel=worn?{id:worn.id,key:s.key}:{slot:s.key};rerender();};
       if(fitKeys.includes(s.key))b.setAttribute('aria-label',(worn?'Надеть вместо «'+worn.name+'»: ':'Надеть сюда: ')+s.label+n);
       cf.append(b);
     }
@@ -167,13 +167,13 @@
           const wornKeys=gearWornKeys(h,item),buttons=[],acts=document.createElement('div');acts.className='az-cf-acts';
           const make=(text,fn,after)=>{const b=gearButton(text,commit(fn,after));b.className='btn az-equip-action';return b;};
           let target=null;const supply=slotActs(item); /* расходник, еда, вода: в ячейки сразу отсюда (184) */
-          if(supply){if(supply.why&&!/^Нужен уровень/.test(supply.why))line(supply.why,'r');for(const a of supply.acts){const b=make(a.text,()=>{putInSlot(a.n,a.id);return true;},{id:item.id});b.dataset.supplySlot=a.n;buttons.push(b);}}
+          if(supply){if(supply.why&&!/^Нужен уровень/.test(supply.why))line(supply.why,'r');for(const a of supply.acts){const b=make(a.text,()=>{thingSound(item,a.id?'put':'take');putInSlot(a.n,a.id);return true;},{id:item.id});b.dataset.supplySlot=a.n;buttons.push(b);}}
           else if(item.kind&&item.kind!=='gear');
-          else if(sel.key)buttons.push(make('Снять',()=>unequipGear(h,sel.key),{id:item.id}));
+          else if(sel.key)buttons.push(make('Снять',()=>unequipGear(h,sel.key)&&thingSound(item,'take'),{id:item.id}));
           else{
             const keys=gearEquipKeys(h,item).filter(k=>!wornKeys.includes(k)),free=keys.find(k=>gearKeyFree(h,k)),hand={mainhand:'В правую руку',offhand:'В левую руку'};
-            if(free||keys.length<2){target=free||keys[0]||null;buttons.push(make('Надеть',()=>!!target&&equipGear(h,item,target),{id:item.id,key:target}));}
-            else for(const k of keys){const old=gearItemIn(h,k),b=make((hand[k]||'Вместо')+(old?(hand[k]?' (вместо ':' «')+old.name+(hand[k]?')':'»'):''),()=>equipGear(h,item,k),{id:item.id,key:k});b.dataset.gearKey=k;buttons.push(b);}
+            if(free||keys.length<2){target=free||keys[0]||null;buttons.push(make('Надеть',()=>!!target&&equipGear(h,item,target)&&thingSound(item,'put'),{id:item.id,key:target}));}
+            else for(const k of keys){const old=gearItemIn(h,k),b=make((hand[k]||'Вместо')+(old?(hand[k]?' (вместо ':' «')+old.name+(hand[k]?')':'»'):''),()=>equipGear(h,item,k)&&thingSound(item,'put'),{id:item.id,key:k});b.dataset.gearKey=k;buttons.push(b);}
             /* почему нельзя — красной строкой в описании вещи (azGearTipLines); у вещи не из Classic навык второй руки там не назван */
             const twin=gearUnique(item)&&wornKeys.length>0,unskilled=!keys.length&&item.slot==='offhand'&&!!item.weaponType,blocked=hLevel('me')<(item.requiredLevel||0)||!canEquipQuestGear(h,item)||!gearSlotReady(item)||unskilled||twin;
             if(blocked)for(const b of buttons)b.disabled=true;
@@ -224,7 +224,7 @@
     const h=S.hero,key=gearWearKey(h,item);if(!key)return '';
     if(!retryVendorSave())return 'Не удалось сохранить прошлую покупку или продажу. Не закрывайте игру.';
     if(!equipGear(h,item,key))return 'Эту вещь сейчас нельзя надеть.';
-    dmGearPause();const saved=save()===true;renderHero();if(S.tab==='party'&&$('battle').hidden)renderPrep();
+    thingSound(item,'put');dmGearPause();const saved=save()===true;renderHero();if(S.tab==='party'&&$('battle').hidden)renderPrep();
     return saved?'':'Надето, но не сохранено. Не закрывайте игру.';
   }
   function lootTap(ev){
@@ -246,7 +246,7 @@
       vendorDialog.addEventListener('click',function(ev){if(vendorTip!==null&&!(ev.target.closest&&ev.target.closest('.az-mf-tip,.az-mf-item,.az-mf-filter'))){vendorTip=null;vendorRender(vendorDialog.querySelector('.az-mf-status')?.textContent||'');}});
       window.addEventListener('resize',function(){if(vendorDialog.open)vendorFit();});}
     const me=S.hero.vitals&&S.hero.vitals.who.me;if(me&&me.hp<LOW_HEALTH&&!mealSpare('health'))vendorTab='food'; /* мало здоровья и нечего есть (186, «К торговцу за едой») — сразу провизия */
-    if(!vendorDialog.open){vendorMany=null;navIn(vendorDialog, true, function () { vendorFit(); });vendorDialog.showModal();}vendorRender('');
+    if(!vendorDialog.open){vendorMany=null;navIn(vendorDialog, true, function () { vendorFit(); });windowSound(vendorDialog,'sheetOpen','sheetClose');vendorDialog.showModal();}vendorRender('');
   }
   var vendorSavePending = false;
   let vendorTab = 'equipment';
@@ -376,7 +376,8 @@
   }
   function sellQty(row) { return vendorQty >= 1 && vendorQty <= row.count ? vendorQty : row.count; }
   /* Продажа и выкуп: сохранить и показать итог. */
-  function vendorTraded(done) {
+  function vendorTraded(done, sound) {
+    uiSound(sound || 'coins');
     const saved = save() === true; vendorSavePending = !saved; renderHead(); vendorTip = null;
     vendorRender(done + (saved ? '' : ' · Не удалось сохранить. Не закрывайте вкладку.'));
   }
@@ -390,7 +391,7 @@
   }
   function vendorAct(hero, row) {
     let result, done;
-    if (row.act === 'repair') { if (repairGear(hero, [row.repair])) vendorTraded('Починено: ' + row.name); return; }
+    if (row.act === 'repair') { if (repairGear(hero, [row.repair])) vendorTraded('Починено: ' + row.name, 'repair'); return; }
     if (row.act === 'buy') { result = buyVendorItem(hero, row.item.id); done = 'Куплено: ' + row.name; }
     else if (row.act === 'stones') { result = buyVendorStones(hero, row.stones); done = 'Куплено камней: ' + row.stones; }
     else {
@@ -399,7 +400,7 @@
       vendorTraded((sell ? 'Продано: ' : 'Выкуплено: ') + row.name); return;
     }
     /* Владелец 2026-12-09: после покупки окошко товара закрывается, как после продажи. */
-    if (result.ok) vendorTip = null;
+    if (result.ok) { vendorTip = null; uiSound('coins'); thingSound(row.item, 'put'); }
     renderHead(); vendorRender((result.ok ? done : '') + result.message);
   }
   function vendorRender(message) {
@@ -466,7 +467,7 @@
     }
     if (vendorTab === 'repair' && rows.length && !vendorSavePending) { /* «Починить все вещи» 1.12 — внизу, где у продажи хлам */
       const bar = document.createElement('div'), list = rows.map(function (r) { return r.repair; }), cost = list.reduce(function (sum, x) { return sum + x.price; }, 0);
-      const all = gearButton('', function () { if (repairGear(hero, list)) vendorTraded('Все вещи починены'); }); all.className = 'btn az-mf-btn az-mf-junk'; all.dataset.repairAll = '';
+      const all = gearButton('', function () { if (repairGear(hero, list)) vendorTraded('Все вещи починены', 'repair'); }); all.className = 'btn az-mf-btn az-mf-junk'; all.dataset.repairAll = '';
       all.innerHTML = 'Починить все вещи за ' + moneyHtml(cost); all.disabled = S.money < cost; bar.className = 'az-mf-sale'; bar.append(all); frame.querySelector('.az-mf-hint').replaceWith(bar);
     }
     if (vendorSavePending) {
@@ -511,11 +512,11 @@
     frame.querySelector('.az-mf-left').textContent='Камни призыва: '+(tavOf()?.st||0);
     frame.querySelector('.az-mf-money').innerHTML=moneyHtml(S.money);
     /* Кнопка ремонта 1.12 (наковальня): открывает изношенные вещи с ценой; всё цело — серая, как в Classic. */
-    const fix=gearButton('',function(){vendorTab='repair';vendorTip=null;vendorMany=null;vendorRender('');MOTION.turn(vendorDialog.querySelector('.az-mf-items'));}),spoilt=repairList(S.hero).length;
+    const fix=gearButton('',function(){uiSound('sheetTab');vendorTab='repair';vendorTip=null;vendorMany=null;vendorRender('');MOTION.turn(vendorDialog.querySelector('.az-mf-items'));}),spoilt=repairList(S.hero).length;
     fix.className='az-mf-repair';fix.disabled=!spoilt&&vendorTab!=='repair';fix.setAttribute('aria-label',spoilt?'Починка вещей':'Починка вещей: всё цело');fix.setAttribute('aria-pressed',String(vendorTab==='repair'));fix.style.backgroundImage='url('+F.repairAll+')';frame.append(fix);
     const tabs=frame.querySelector('.az-mf-tabs'); /* высота вкладки 32, но рамка текстуры кончается выше: внутри неактивной 2–23,7, активной 0–25,7 — поля .az-mf-tab ставят надпись посередине, у активной на 1 ниже */
     for(const entry of [['equipment','Снаряжение'],['food','Провизия'],['sale','Продажа'],['buyback','Выкуп']]){
-      const b=gearButton(entry[1],function(){vendorTab=entry[0];vendorTip=null;vendorMany=null;vendorRender('');MOTION.turn(vendorDialog.querySelector('.az-mf-items'));});b.className='az-mf-tab';b.id='vendor-tab-'+entry[0];b.setAttribute('role','tab');b.setAttribute('aria-selected',String(vendorTab===entry[0]));
+      const b=gearButton(entry[1],function(){uiSound('sheetTab');vendorTab=entry[0];vendorTip=null;vendorMany=null;vendorRender('');MOTION.turn(vendorDialog.querySelector('.az-mf-items'));});b.className='az-mf-tab';b.id='vendor-tab-'+entry[0];b.setAttribute('role','tab');b.setAttribute('aria-selected',String(vendorTab===entry[0]));
       b.style.backgroundImage='url('+(vendorTab===entry[0]?F.tabOn:F.tabOff)+')';tabs.append(b);
     }
     if(!document.getElementById('az-mf-css')){const css=document.createElement('style');css.id='az-mf-css';css.textContent=

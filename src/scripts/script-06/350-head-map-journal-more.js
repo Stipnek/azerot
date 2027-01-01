@@ -187,8 +187,8 @@
     if (S.amb) return;
     const mz = ev.target.closest('[data-mz]');
     if (mz) { if (mz.dataset.mz === '0' && S.mapZ !== heroZone() && !S.walk) lookZone(heroZone()); mapZoomStep(Number(mz.dataset.mz)); return; }
-    if (ev.target.closest('#jhide')) { journalAway(true); return; }
-    if (ev.target.closest('#jhandle')) { if (journalHidden()) journalAway(false); else if (journalForeign()) journalAway(true); else journalShape(!$('journal').classList.contains('open')); return; } /* шторка журнала на телефоне */
+    if (ev.target.closest('#jhide')) { journalAway(true); uiSound('logClose'); return; }
+    if (ev.target.closest('#jhandle')) { if (journalHidden()) journalAway(false); else if (journalForeign()) journalAway(true); else journalShape(!$('journal').classList.contains('open')); uiSound($('journal').classList.contains('open') ? 'logOpen' : 'logClose'); return; } /* шторка журнала на телефоне */
     if (S.walk) { if (S.walk.stop && ev.target.closest('[data-walkstop]')) S.walk.stop(); return; } /* касание карты путь не трогает */
     if (ev.target.closest('[data-zhome]')) { lookZone(heroZone()); return; }
     const zg = ev.target.closest('[data-zgo]');

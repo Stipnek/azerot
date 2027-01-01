@@ -168,7 +168,7 @@
     talentDlg.view = view || '';
     const trees = talentTrees();
     talentDlg.tree = trees.some(function (t) { return t.id === id; }) ? id : trees[0].id; talentDlg.sel = null; talentDlg.msg = '';
-    if (!talentDlg.open) { const pc = innerWidth >= 1000 && innerHeight >= 600; talentDlg.classList.toggle('tw-win', pc); if (pc) navIn(talentDlg); talentDlg.ret = trigger; talentDlg.showModal(); }
+    if (!talentDlg.open) { const pc = innerWidth >= 1000 && innerHeight >= 600; talentDlg.classList.toggle('tw-win', pc); if (pc) navIn(talentDlg); talentDlg.ret = trigger; windowSound(talentDlg, 'talentOpen', 'talentClose'); talentDlg.showModal(); }
     talentRender();
   }
   document.addEventListener('click', function (ev) { const b = ev.target.closest('[data-talent-view]'); if (b) { const v = b.dataset.talentView.split(':'); openTalentWindow(v[1] === 'feral' ? 'bear' : v[1], b, v[0]); } });
