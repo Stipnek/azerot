@@ -474,7 +474,6 @@
   "cast:companion:rogue:subt:30:vanish": "STAT01-E7R",
   "cast:companion:rogue:subt:30:mindpoison": "STAT01-E7R",
   "cast:companion:rogue:subt:30:cheapshot": "STAT01-E7R",
-  "cast:training:druid:1:htouch": "ESK1",
   "cast:main:druid:15:curepoison": "STAT01-E7D",
   "cast:main:druid:20:curepoison": "STAT01-E7D",
   "cast:main:druid:20:hibernate": "STAT01-E7D",

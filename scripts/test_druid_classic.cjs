@@ -247,33 +247,27 @@ ok('the form is held all battle: it leaves to heal only when nobody else heals a
   }
 });
 
-ok('alone against a crowd a caster druid turns into a bear at three, the cat and the bear keep the form the player chose (owner 2027-01-01); the numbers are those of the form', () => {
-  const beasts = (party, foes, s) => { const st = battle(party, s || 7, Array(foes).fill('riverpawRunt')), h = st.heroes[0]; h.hp = h.maxHp *= 20; tank(st); st.enemies.forEach(e => { e.atk = 1e-9; }); /* only the number counts here */ const seen = [], human = { ap: h.classic.ap, hp: h.maxHp, armor: h.armorValue, form: h.form }; let g = 0;
-    while (g++ < 6 * ROUND) { h.mana = h.maxMana; for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id) { seen.push(x.skill); if (x.skill === 'bearform' && !h.gained) h.gained = { ap: h.classic.ap - human.ap, hp: h.maxHp - human.hp, armor: h.armorValue - human.armor }; } } return { h, seen, human }; };
-  for (const foes of [1, 2, 3, 4]) { const r = beasts([druid(30, 'cat')], foes); assert.ok(!r.seen.includes('bearform') && r.h.beast === 'cat' && r.h.form, 'a cat against ' + foes + ': ' + r.seen); }
-  { const st = battle([druid(30, 'cat')], 7, Array(3).fill('riverpawRunt')), h = st.heroes[0]; while (!st.over) { st.enemies.forEach(e => { e.atk = 1e5; }); B.step(st); assert.equal(h.beast, 'cat', 'deadly blows too'); } assert.equal(st.result, 'lose'); }
-  for (const [spec, from] of [['balance', 3], ['resto', 3]]) {
-    const less = beasts([druid(30, spec)], from - 1); assert.ok(!less.seen.includes('bearform'), spec + ' x' + (from - 1) + ': ' + less.seen);
-    const r = beasts([druid(30, spec)], from); assert.equal(r.seen.filter(x => x === 'bearform').length, 1, spec + ': ' + r.seen); assert.equal(r.h.beast, 'bear', spec);
-    { near(r.h.gained.armor, Math.round(r.h.classic.itemArmor * 1.8), 'armor of the items +180%', 1); const b = SP.bearform.ranks[0]; near(r.h.gained.ap, C.rankAmount(b.ap, 30), 'attack power', 1); near(r.h.gained.hp, C.rankAmount(b.health, 30), 'health', 1); }
+ok('the player chooses the form, nobody changes it alone (owner 2027-01-01): cat and bear keep theirs, Balance and Restoration fight as a beast only when told to', () => {
+  const all = (party, prep, foes, s) => { party[0].prep = prep; const st = battle(party, s || 7, Array(foes).fill('riverpawRunt')), h = st.heroes[0], start = { beast: h.beast, form: h.form, role: h.role, resource: h.resource, skills: h.skills.slice(), energy: h.energy }, seen = [];
+    let g = 0; while (!st.over && g++ < 60 * ROUND) { st.enemies.forEach(e => { e.atk = 1e3; }); for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id) seen.push(x.skill); assert.equal(h.beast, start.beast); } return Object.assign(start, { seen, h }); };
+  for (const foes of [1, 3, 5]) {
+    for (const spec of ['balance', 'resto']) { const r = all([druid(30, spec)], undefined, foes); assert.ok(!r.beast && !r.seen.some(x => /bear|cat/.test(x)), spec + ' x' + foes + ': ' + r.seen); }
+    for (const spec of ['cat', 'bear']) assert.equal(all([druid(30, spec)], { form: 'own' }, foes).beast, spec);
   }
-  assert.ok(!beasts([druid(30, 'balance'), mate('warrior', 'prot', 30)], 3).seen.includes('bearform'), 'in a party the roles stay');
-  assert.ok(!beasts([druid(9, 'balance')], 3).seen.includes('bearform'), 'the form comes at 10');
+  for (const spec of ['balance', 'resto']) {
+    const c = all([druid(30, spec)], { form: 'cat' }, 1); assert.deepEqual([c.beast, c.form, c.role, c.resource, c.energy], ['cat', 'catform', 'dd', 'energy', 100]); assert.ok(c.skills.includes('claw') && c.seen.every(x => !['wrath', 'moonfire', 'maul'].includes(x)) && c.seen.some(x => ['ravage', 'pounce', 'shred', 'claw', 'rake'].includes(x)), c.seen.join());
+    const b = all([druid(44, spec)], { form: 'bear' }, 1); assert.deepEqual([b.beast, b.form, b.role, b.resource], ['bear', 'direbear', 'tank', 'rage']); assert.ok(b.seen.every(x => !['wrath', 'moonfire', 'claw'].includes(x)), b.seen.join());
+    assert.equal(all([druid(19, spec)], { form: 'cat' }, 1).beast, null, 'the cat from 20'); assert.equal(all([druid(9, spec)], { form: 'bear' }, 1).beast, null, 'the bear from 10'); assert.equal(all([druid(30, spec)], { form: 'bear', nobear: true }, 1).beast, null, 'the quest first');
+  }
+  assert.equal(all([druid(30, 'resto'), mate('warrior', 'prot', 30)], { form: 'cat' }, 1).beast, null, 'in a party the healer heals');
+  assert.equal(all([druid(30, 'balance'), mate('warrior', 'prot', 30)], { form: 'bear' }, 1).role, 'dd', 'beside a tank the bear does not pull'); assert.equal(all([druid(30, 'balance'), mate('mage', 'frost', 30)], { form: 'bear' }, 1).role, 'tank');
+  { const human = battle([druid(30, 'balance')]).heroes[0], p = druid(30, 'balance'); p.prep = { form: 'bear' }; const h = battle([p]).heroes[0], r = SP.bearform.ranks[0];
+    near(h.armorValue - human.armorValue, Math.round(h.classic.itemArmor * 1.8), 'armor of the items +180%', 1); near(h.classic.ap - human.classic.ap, C.rankAmount(r.ap, 30), 'attack power', 1); near(h.maxHp - human.maxHp, C.rankAmount(r.health, 30), 'health', 1); }
 });
 
-ok('alone a caster becomes a bear when the blows are too strong for it (owner 2026-12-28): a risk over the health and the damage of both sides, checked all fight', () => {
-  const run = (spec, foes, tune) => { const st = battle([druid(30, spec)], 7, Array(foes).fill('riverpawRunt')), h = st.heroes[0]; h.hp = h.maxHp = 1000;
-    for (let i = 0; i < 400 && !st.over && (st.sec || 0) < 20; i++) { h.mana = h.maxMana; tune(st, h); if (B.step(st).some(x => x.t === 'skill' && x.src === h.id && x.skill === 'bearform')) return st.sec || 0; } return null; };
-  const foe = (hp, atk) => (st, h) => { h.hp = h.maxHp; st.enemies.forEach(e => { e.hp = e.maxHp = hp; e.atk = atk; }); };
-  for (const spec of ['balance', 'resto']) {
-    assert.equal(run(spec, 2, foe(500, 10)), null, spec + ': two ordinary enemies, stays a caster'); assert.notEqual(run(spec, 2, foe(500, 200)), null, spec + ': two that hit hard');
-    assert.equal(run(spec, 1, foe(500, 30)), null, spec + ': one ordinary enemy'); assert.notEqual(run(spec, 1, foe(3000, 90)), null, spec + ': one elite');
-    const late = run(spec, 2, (st, h) => { const low = (st.sec || 0) > 6; foe(500, low ? 20 : 10)(st, h); if (low) h.hp = 80; }); assert.ok(late > 5, spec + ': turns when its health is running out: ' + late);
-  }
-  assert.equal(run('cat', 1, foe(3000, 90)), null, 'the cat stays a cat against one elite');
-  for (let seed = 1; seed <= 12; seed++) { const st = battle([druid(30, 'balance')], seed, ['riverpawRunt', 'riverpawRunt']), h = st.heroes[0]; let was = null; h.hp = h.maxHp = 1000; /* the change of form is always an action paid with mana, never a gift at the end of a cast */
-    for (let i = 0; i < 600 && !h.form && !st.over; i++) { foe(500, i > 60 + seed ? 200 : 10)(st, h); h.mana = h.maxMana; was = B.step(st); }
-    assert.ok(h.form && was.some(x => x.t === 'skill' && x.src === h.id && x.skill === 'bearform') && h.mana < h.maxMana, 'seed ' + seed); }
+ok('Balance alone heals below 50%, below 70% while nobody reaches it; in a party below 40% as before', () => {
+  const first = (hp, held, mates) => { const st = battle([druid(30, 'balance')].concat(mates || [])); tank(st); always(st); const h = st.heroes[0]; h.hp = Math.round(h.maxHp * hp); st.enemies.forEach(e => { e.atk = 1e-9; }); melee(st, h); st.enemies[0].atk = 1e-9; if (held) st.enemies.forEach(e => e.effects.push({ kind: 'root', brkHit: true, sec: 30, src: h.id, name: 'x' })); const ev = turn(st, h); return used(ev, h).concat(ev.filter(x => x.t === 'cast' && x.id === h.id).map(x => x.skill)).some(s => s === 'htouch' || s === 'regrowth'); };
+  assert.ok(first(0.45, false)); assert.ok(!first(0.6, false)); assert.ok(first(0.6, true)); assert.ok(!first(0.8, true)); assert.ok(!first(0.6, true, [mate('mage', 'frost', 30)]));
 });
 
 ok('the healer starts with Rejuvenation on the tank, a big heal comes when the tank is really low, fighters wait while the mana is short (owner 2026-12-30)', () => {
