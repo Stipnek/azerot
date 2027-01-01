@@ -9,7 +9,7 @@ Object.keys(B.SKILLS).forEach(k => assert.ok(D.skills[k] || D.silent.includes(k)
 const EV = ['precast', 'cast', 'missile', 'impact', 'aura', 'channel', 'area', 'flap', 'glide', 'paper', 'queue', 'bell', 'reveal0', 'reveal1', 'reveal2', 'reveal3', 'reveal4', 'star', 'coin', 'item'], used = new Set();
 // every item used up in a battle (consumable slots, STAT-01 Э9)
 Object.values(JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/generated/quest-data.json'), 'utf8')).items).filter(i => i.consumable && i.consumable.type !== 'buff').forEach(i => assert.ok(D.items[i.id] && Object.keys(D.items[i.id].sounds).length, i.name + ': no sound'));
-[...Object.values(D.skills).map(x => x.sounds), ...Object.values(D.items).map(x => x.sounds), ...Object.values(D.creatures), ...Object.values(D.mounts).map(x => x.sounds), D.summon, D.mail].forEach(s => Object.entries(s).forEach(([e, v]) => { assert.ok(EV.includes(e), e); assert.ok(v.length); v.forEach(f => used.add(String(f))); }));
+[...Object.values(D.skills).map(x => x.sounds), ...Object.values(D.items).map(x => x.sounds), ...Object.values(D.creatures), ...Object.values(D.mounts).map(x => x.sounds), ...Object.values(D.moments).map(x => x.sounds), D.summon, D.mail].forEach(s => Object.entries(s).forEach(([e, v]) => { assert.ok(EV.includes(e), e); assert.ok(v.length); v.forEach(f => used.add(String(f))); }));
 const disk = fs.readdirSync(dir).map(f => f.replace('.ogg', '')).sort();
 assert.deepEqual(disk, [...used].sort(), 'files on disk are exactly the used ones'); assert.deepEqual(Object.keys(D.files).sort(), disk);
 disk.forEach(f => { assert.equal(fs.readFileSync(path.join(dir, f + '.ogg')).subarray(0, 4).toString(), 'OggS', f); assert.ok(D.files[f] > 0, f); });

@@ -35,7 +35,7 @@
     spiritBack(); vitalsKeep(s.units.concat(rest));
     if (c.dungeon) c.dungeon.inside = 1;
     if (c.dungeon && s.by) { const cd = c.dungeon.cd; cd[s.by] = (cd[s.by] || []).filter(function (k) { return k !== 'soulstoneUsed'; }).concat('soulstoneUsed'); } /* раз за заход */
-    save(); toPrep(); tvToast('Камень души<br>Вы снова живы');
+    spellSound('outside:soulstone', 'cast'); save(); toPrep(); tvToast('Камень души<br>Вы снова живы');
   }
   /* Кнопки итогов после гибели: с камнем — выбор, как в Classic; без него — на карту, где дух бежит сам. */
   function deathButtons() { return stoneUp ? '<button class="go" id="stonerise">Встать с камнем души</button><button class="btn" id="back">Бежать с кладбища</button>' : '<button class="btn" id="back">На карту</button>'; }

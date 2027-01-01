@@ -251,7 +251,7 @@
   }
 
   function animateStep(evs) {
-    evs.forEach(function (e) { if (e.t === 'rising' || e.t === 'rise') partyRise(e); if (e.t === 'pull') voice(B.byId(st, e.id), 'aggro'); });
+    evs.forEach(function (e) { if (e.t === 'rising' || e.t === 'rise') partyRise(e); if (e.t === 'pull') voice(B.byId(st, e.id), 'aggro'); if (e.t === 'oom') lackSpeech(B.byId(st, e.id)); if (e.stone) spellSound('moment:soulstone', 'cast', 0, e.id); });
     evs.forEach(function (e) { if (e.t === 'chanEnd') { soundRelease(e.id); fxDo(function (fx) { fx.stopChannel(e.id); }); } });
     evs.forEach(function (e) { if (e.t === 'castEnd' && toks[e.id]) { soundRelease(e.id); castBarOff(toks[e.id]); if (isMine(e.id)) setTimeout(function () { float(e.id, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); } }); /* каст героя сбит (castCut, 130) */
     evs.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt] && (e.tgt === aimId || isMine(e.src, e.tgt))) setTimeout(function () { float(e.tgt, 'Иммунитет', 'immune'); }, Math.min(500, 380 / speed)); }); /* владелец 2026-12-05: контроль на босса не лёг */
@@ -282,7 +282,7 @@
     if (actor.side === 'hero' && SPR[actor.cls] && (key || autoFx.length)) setPose(actor.id, SPR[actor.cls][key] ? key : 'heroic', 400 / speed);
     const auto = fxAutoKey(actor), wait = autoFx.length ? playAction(actor, auto, autoFx, false, autoSound(actor, auto)) : 0;
     if (key) fxLater(wait, function () { playAction(actor, key, skFx, !!chanTick, heard); });
-    else if (skFx.length) playAction(actor, auto, skFx, false, autoSound(actor, auto));
+    else if (skFx.length) playAction(actor, auto, skFx, false, procSound(actor, skFx) || autoSound(actor, auto));
   }
 
   /* Owner 2026-11-28: the «Сближение» is visible — the enemy token goes toward the heroes (a third of the way, at most 48 px) and stays there.

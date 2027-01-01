@@ -173,7 +173,7 @@
     const win = st.result === 'win', xpBefore = S.hero && S.hero.hxp.me || 0;
     const worn = battleWear(st);
     const dungeonRoom = run ? settleDungeonRoom(st) : null;
-    if (!run || run.state !== 'between') vitalsAfterBattle(st); /* здоровье и мана остаются (186) */
+    soundAid(!run || run.state !== 'between' ? vitalsAfterBattle(st) : run.aid); /* здоровье и мана остаются (186) */
     if (typeof settleFightCharges === 'function' && settleFightCharges(st)) { try { save(); } catch (_) {} }
     const battleCoins = creditBattleCoins(st, dungeonRoom);
     const worldDrop = creditWorldDrop(st);
