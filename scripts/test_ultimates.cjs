@@ -15,30 +15,22 @@ assert.deepEqual([['mage', 'frost'], ['priest', 'holy'], ['warlock', 'destro']].
 for (let seed = 1; seed <= 12; seed++) {
   const plain = fight(seed, undefined, undefined, slay(3, 5));
   assert.ok(!plain.of('revive').length && !plain.of('call').length && plain.st.pets.length === 1, 'no ultimate without legend');
-  // Uther: casts ten seconds (Redemption of Classic) and the first fallen hero stands up with half of his health; the second time nobody does
-  let raisedHp = null; const f = fight(seed, true, undefined, (st, ev) => { slay(3, 5)(st); });
-  const up = f.of('revive'), down = f.of('death').filter(e => e.id === f.st.heroes[3].id);
-  assert.equal(up.length, 1, 'raised once'); assert.equal(up[0].id, f.st.heroes[3].id);
-  assert.ok(up[0].at > down[0].at && up[0].at - down[0].at >= 10 && up[0].at - down[0].at < 20, `raised by a cast, after the death: ${down[0].at} -> ${up[0].at}`);
-  assert.equal(f.of('skill').filter(e => e.skill === 'ultraise').length, 1);
+  // Uther raises nobody while somebody stands: «это чит, очень много реса» (owner 2027-01-01)
+  const f = fight(seed, true, undefined, st => slay(3, 5)(st)), first = f.of('revive')[0];
+  assert.ok(f.of('death').some(e => e.id === f.st.heroes[3].id)); if (first) assert.equal(f.of('revive').filter(e => e.at === first.at).length, 5, 'only the whole party'); assert.ok(!f.ev.some(e => e.t === 'cast' && e.skill === 'ultraise'), 'nothing to read');
   // Hemet: three beasts of his level at the start of the fight, to its end; his own pet stays his pet
   const g = fight(seed, undefined, true), beasts = g.st.pets.filter(p => p.called);
   assert.deepEqual(beasts.map(p => p.name), ['st_tiger', 'st_shadowmaw', 'st_lashtail'].map(k => B.ENEMIES[k].name));
   assert.equal(g.of('call').length, 1); assert.ok(g.of('call')[0].at < 4); assert.equal(g.st.pets.filter(p => !p.called).length, 1);
   assert.ok(beasts.every(p => p.level === 25 && p.stats.dmg > 0 && !p.skills.includes('pgrowl')), 'they fight and do not pull enemies off the tank');
 }
-// half of health and mana; the tank before the others; a dead Uther raises nobody; the beasts outlive Hemet
+// one hero stands: nobody is raised; the beasts outlive Hemet
 {
   const st = B.createBattle({ encounter: 'stock_hall', level: 25, main: 'mage', seed: 5, party: [SIM.hero('mage', 'fire', 25, SIM.green), C('warrior', 'prot'), C('paladin', 'holy', { legend: true }), C('rogue', 'combat'), C('hunter', 'mm', { legend: true, pet: 'cat' })] });
   while (!st.pets.some(p => p.called)) B.step(st);
-  const [mage, tank, , rogue, hemet] = st.heroes; [mage, tank, rogue, hemet].forEach(h => { h.hp = 0; }); mage.mana = 0;
-  st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; e.effects.push({ kind: 'stun', turns: 999, name: 'x', icon: '' }); }); let up = null; for (let i = 0; i < 1500 && !up && !st.over; i++) up = B.step(st).find(e => e.t === 'revive');
-  assert.equal(up && up.id, tank.id, 'the tank first'); assert.ok(tank.hp > 0 && tank.hp <= Math.round(tank.maxHp / 2)); assert.equal(st.heroes.filter(h => h.hp > 0).length, 2);
+  st.heroes.forEach((h, i) => { if (i !== 2) h.hp = 0; }); st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; e.effects.push({ kind: 'stun', turns: 999, name: 'x', icon: '' }); });
+  for (let i = 0; i < 1500 && !st.over; i++) assert.ok(!B.step(st).some(e => e.t === 'revive' || e.t === 'rising'), 'Uther stands: nobody is raised');
   assert.ok(st.pets.filter(p => p.called).some(p => p.hp > 0 && !p.gone), 'the beasts stay when Hemet falls'); assert.ok(st.pets.filter(p => !p.called).every(p => p.gone), 'his pet leaves with him');
-}
-{
-  const st = B.createBattle({ encounter: 'stock_hall', level: 25, main: 'mage', seed: 6, party: [SIM.hero('mage', 'fire', 25, SIM.green), C('warrior', 'prot'), C('paladin', 'holy', { legend: true }), C('rogue', 'combat')] });
-  B.step(st); st.heroes[2].hp = 0; st.heroes[3].hp = 0; let n = 0, up = 0; while (!st.over && n++ < 50000 && st.heroes.some(h => h.hp > 0)) up += B.step(st).filter(e => e.t === 'revive').length; assert.equal(up, 0, 'nobody raises Uther while somebody fights');
 }
 // the whole party fell: everybody stands up with a half, the enemies stay as they were; once in a dungeon run, in a quest once a fight (owner 2027-01-01)
 {
@@ -53,18 +45,6 @@ for (let seed = 1; seed <= 12; seed++) {
   const again = B.startRoom(run); again.heroes.forEach(h => { h.ultUsed = true; }); assert.equal(wipe(again).filter(e => e.t === 'revive').length, 0, 'once in a run');
   const plain = B.startRoom(B.newRun('stockade', party(undefined), 'mage', 25, 5)); assert.equal(wipe(plain).filter(e => e.t === 'revive').length, 0, 'only the named legend');
   for (const seed of [1, 2]) assert.ok(wipe(B.createBattle({ encounter: 'stock_hall', level: 25, main: 'mage', seed, party: party(true) })).filter(e => e.t === 'revive').length >= 4, 'a new fight of a quest: again');
-}
-// a stun breaks the cast: nothing is spent, he begins again and raises; no healing while he reads
-{
-  const st = B.createBattle({ encounter: 'stock_hall', level: 25, main: 'mage', seed: 9, party: [SIM.hero('mage', 'fire', 25, SIM.green), C('warrior', 'prot'), C('paladin', 'holy', { legend: true }), C('rogue', 'combat')] });
-  B.step(st); st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; }); const uther = st.heroes[2], ev = []; st.heroes[3].hp = 0; let stunned = 0;
-  for (let i = 0; i < 1500 && !st.over && !ev.some(e => e.t === 'revive'); i++) {
-    st.heroes.forEach((h, k) => { if (k !== 3) h.hp = h.maxHp; }); if (!stunned && uther.casting && uther.casting.skill === 'ultraise' && uther.casting.end < 6) { stunned = 1; uther.effects.push({ kind: 'stun', turns: 2, name: 'x', icon: '' }); }
-    B.step(st).forEach(e => ev.push(e));
-  }
-  const at = t => ev.filter(e => e.t === t && e.skill === 'ultraise'), up = ev.find(e => e.t === 'revive');
-  assert.ok(stunned && at('castEnd').some(e => e.cut), 'the stun breaks the cast'); assert.equal(at('cast').length, 2, 'he begins again'); assert.ok(up && up.id === st.heroes[3].id, 'and raises');
-  const from = ev.indexOf(at('cast')[1]), to = ev.indexOf(up); assert.ok(!ev.slice(from + 1, to).some(e => e.t === 'skill' && e.id === uther.id && e.skill !== 'ultraise'), 'nothing else while he reads');
 }
 // Jaina, Tyrande, Gul'dan: storm and stars hit every enemy by a channel, the storm holds them only while it lasts; the infernal of Classic falls, stuns and serves
 for (let seed = 1; seed <= 6; seed++) {
@@ -118,4 +98,4 @@ for (let seed = 1; seed <= 6; seed++) {
   const hunt = B.createBattle({ encounter: 'stock_hall', level: 25, main: 'mage', seed: 2, party: [SIM.hero('mage', 'fire', 25, SIM.green), C('warrior', 'prot'), C('hunter', 'mm', { legend: true })] }); for (let i = 0; i < 40 && !hunt.pets.some(p => p.called); i++) B.step(hunt);
   assert.ok(hunt.pets.filter(p => p.called).every(p => p.petDmg === 0.75) && hunt.pets.some(p => !p.called && p.petDmg !== 0.75), 'only the called beasts are weaker');
 }
-console.log('Ultimates passed: Uther raises the first fallen once by a cast that can be broken and the whole party once in a run, Hemet calls three beasts to the end of the fight, Jaina and Tyrande rain on all enemies, the infernal falls and serves, Magni, Mathias Shaw and Fandral act at once, nothing without legend.');
+console.log('Ultimates passed: Uther raises only the whole party, once in a run, Hemet calls three beasts to the end of the fight, Jaina and Tyrande rain on all enemies, the infernal falls and serves, Magni, Mathias Shaw and Fandral act at once, nothing without legend.');

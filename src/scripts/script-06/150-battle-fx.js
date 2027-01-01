@@ -156,7 +156,22 @@
     return { x: a.x + dx, y: a.y + dy };
   }
 
+  /* Утер поднимает весь отряд (05/237): пока все лежат, свет стекается к павшим и звучит начало «Искупления»; потом столбы света, и бойцы встают. */
+  function partyRise(e) {
+    const ids = st.heroes.filter(function (u) { return !u.dummy && toks[u.id]; }).map(function (u) { return u.id; }), up = e.t === 'rise';
+    if (up) { soundRelease(e.id); spellSound('ultraise', 'cast'); spellSound('ultraise', 'impact'); } else soundHold(e.id, 'ultraise', 'precast', e.sec * 1000 / speed);
+    if (reduced) return;
+    $('fx-over').dataset.play = (up ? 'ultraise ' : 'ultgather ') + e.id + ' ' + ids.join(',');
+    fxDo(function (fx) { ids.forEach(function (id) { fx.land(up ? 'ultraise' : 'ultgather', e.id, id); }); });
+    if (up) ids.forEach(function (id) {
+      const t = toks[id], lie = t.tc.classList.contains('spr') ? '0deg' : '80deg', time = { duration: 900 / speed, easing: 'ease-out' };
+      t.el.animate([{ opacity: 0.35 }, { opacity: 1, offset: 0.35 }, { opacity: 1 }], time);
+      t.tc.animate([{ rotate: lie, translate: '0 0' }, { rotate: '0deg', translate: '0 -16px', offset: 0.55 }, { rotate: '0deg', translate: '0 0' }], time);
+    });
+  }
+
   function animateStep(evs) {
+    evs.forEach(function (e) { if (e.t === 'rising' || e.t === 'rise') partyRise(e); });
     evs.forEach(function (e) { if (e.t === 'chanEnd') { soundRelease(e.id); fxDo(function (fx) { fx.stopChannel(e.id); }); } });
     evs.forEach(function (e) { if (e.t === 'castEnd' && toks[e.id]) { soundRelease(e.id); castBarOff(toks[e.id]); if (isMine(e.id)) setTimeout(function () { float(e.id, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); } }); /* каст героя сбит (castCut, 130) */
     evs.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt] && (e.tgt === aimId || isMine(e.src, e.tgt))) setTimeout(function () { float(e.tgt, 'Иммунитет', 'immune'); }, Math.min(500, 380 / speed)); }); /* владелец 2026-12-05: контроль на босса не лёг */
