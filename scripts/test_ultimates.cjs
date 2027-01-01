@@ -9,6 +9,7 @@ function fight(seed, uther, hemet, each) {
 }
 const slay = (i, sec) => st => { const h = st.heroes[i]; if (st.sec > sec && !h.slain && h.hp > 0) { h.hp = 1; h.dodgeBase = 0; st.enemies.forEach(e => { e.threat = e.threat || {}; e.threat[h.id] = 1e6; }); } if (h.hp <= 0) h.slain = true; };
 
+assert.deepEqual([5, 10, 25, 40].map(B.legendLimit), [1, 2, 5, 8], 'one legend for every five (owner 2027-01-01)');
 assert.equal(B.ultimate('paladin', 'holy').skill, 'ultraise'); assert.equal(B.ultimate('hunter', 'mm').skill, 'ulthunt'); assert.equal(B.ultimate('mage', 'fire'), null);
 assert.deepEqual([['mage', 'frost'], ['priest', 'holy'], ['warlock', 'destro']].map(x => B.ultimate(...x).skill), ['ultstorm', 'ultstars', 'ultinfernal']);
 for (let seed = 1; seed <= 12; seed++) {

@@ -90,9 +90,9 @@ ok('spell power of a caster set (owner 2026-12-13): casters only, higher rarity 
   assert.ok(Math.abs(me.spellBook.fireball.d.ref - bare.d.ref) < 1e-9, 'the main hero: no set');
 });
 
-ok('a companion is dressed like the main hero; rarity and stars add per cent on top (owner 2026-12-30): every star +1%, the legendary from +30% by 5%', () => {
+ok('a companion is dressed like the main hero; rarity and stars add per cent on top (owner 2026-12-30): every star +1%, the legendary too (2027-01-01)', () => {
   const pc = [0, 1, 2, 3, 4].map(q => [1, 2, 3, 4, 5].map(k => Math.round(B.companionBonus(q, k) * 100)));
-  assert.deepEqual(pc, [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13, 14, 15], [16, 17, 18, 19, 20], [30, 35, 40, 45, 50]]);
+  assert.deepEqual(pc, [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13, 14, 15], [16, 17, 18, 19, 20], [21, 22, 23, 24, 25]]);
   assert.equal(B.companionBonus(1), 0.06, 'a record without stars has one');
   const score = b => 2 * b.intellect + b.spirit + b.stamina, set = q => score(B.companionOutfit('mage', 'fire', 60, q).bonuses), S = q => O.ratio[['poor', 'uncommon', 'rare', 'epic', 'legendary'][q]].stats;
   for (const [ratio, name] of [[1, 'greens'], [S(2), 'blue'], [S(3), 'epics']]) for (let q = 0; q < 5; q++) for (const k of [1, 5]) {
@@ -112,7 +112,7 @@ ok('a companion is dressed like the main hero; rarity and stars add per cent on 
   /* Э7 mage 1.12: Arcane Intellect of the party's mage adds its Classic rank to everyone's Intellect (31 at 60, spell 10157). */
   const ai = st.heroes[1].effects.find(e => e.kind === 'arcint');
   assert.equal(ai && ai.amt, 31, 'Arcane Intellect rank 5');
-  assert.equal(st.heroes[1].classic.stats.int, C.baseStats('human', 'mage', 60).int + legend.bonuses.intellect + ai.amt, 'in a fight: the set of the hero +50%');
+  assert.equal(st.heroes[1].classic.stats.int, C.baseStats('human', 'mage', 60).int + legend.bonuses.intellect + ai.amt, 'in a fight: the set of the hero +25%');
 });
 
 ok('a companion is never dressed better than the hero (owner 2026-12-31): everything his things give against the full green set of the level, an empty slot is nothing', () => {
@@ -148,7 +148,7 @@ ok('a set is never worse than half way from grey to green in armor and weapons, 
     assert.ok(o.bonuses.armorFlat >= grey.bonuses.armorFlat, where + ' armor'); assert.ok(!grey.bonuses.block || o.bonuses.block >= grey.bonuses.block && o.bonuses.shield === 1, where + ' block');
     for (const hand of ['main', 'off', 'ranged']) { assert.equal(!!o.weapons[hand], !!B.companionOutfit(cls, spec, l, 1).weapons[hand], where + ' ' + hand); if (grey.weapons[hand] && o.weapons[hand]) assert.ok(dps(o.weapons[hand]) >= dps(grey.weapons[hand]) - 1e-9, where + ' ' + hand); }
   }
-  const top = B.companionOutfit('warrior', 'arms', 60, 4), big = B.companionOutfit('warrior', 'arms', 60, 4, 5, O.ratio.epic.stats), grow = O.ratio.epic.stats * 1.5 / O.ratio.legendary.stats;
+  const top = B.companionOutfit('warrior', 'arms', 60, 4), big = B.companionOutfit('warrior', 'arms', 60, 4, 5, O.ratio.epic.stats), grow = O.ratio.epic.stats * 1.25 / O.ratio.legendary.stats;
   assert.ok(Math.abs(big.bonuses.strength / top.bonuses.strength - grow) < 0.01); const w = dps(big.weapons.main) / dps(top.weapons.main); assert.ok(w > 1.1 && w < grow, 'weapon ' + w);
 });
 

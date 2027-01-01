@@ -1,6 +1,7 @@
 """Ultimates of the named legendary companions on the screen (owner 2026-12-30, rules: scripts/test_ultimates.cjs). Combined build, phone and
 desktop, isolated synthetic save, a room of the Stockade with Uther and Hemet: the three beasts step out with their own names and pictures and stay
 apart, Uther casts under a bar, a fallen companion stands up again and is no longer drawn as dead; the book of the legend shows the ultimate, of a common hero does not.
+A dungeon takes one legend (test_dungeon_lobby.py); here several stand together as in a raid, to see them all.
 Then Jaina, Tyrande and Gul'dan on a phone: the infernal lands among the enemies, the storm and the stars go under a bar."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -15,7 +16,7 @@ HERO = {'id': 'ult-1', 'name': 'Аэлин', 'race': 'human', 'cls': 'mage', 'le
         'tav': {'st': 0, 'coll': {'g1': mate('paladin', 'holy', 'Утер Светоносный', 4), 'g2': mate('hunter', 'mm', 'Хеминг Эрнестуэй', 4), 'g3': mate('warrior', 'prot', 'Торбин', 0)}}}
 SEED = "(h)=>{h.party.forEach(k=>{h.hxp[k]=Battle.xpAt(h.level)});localStorage.clear();localStorage.setItem('azeroth-arms-hero-v1',JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true,allQ:true,speed:1}))}"
 # one room and always the same fight (with chance, in 2 of 400 the enemies died before the rogue fell and there was nobody to raise); after five seconds the enemies turn on the rogue, who has one health left (Uther may not save him with Blessing of Protection: the scene needs a fallen one), and nobody else is in danger
-WATCH = """()=>{const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=['stock_hall'];return r};const c=Battle.createBattle;Battle.createBattle=function(o){return c.call(this,o.preview?o:Object.assign({},o,{seed:7919}))};const w=window.__u={ev:[],st:null},o=Battle.step;
+WATCH = """()=>{Battle.legendLimit=()=>4;const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=['stock_hall'];return r};const c=Battle.createBattle;Battle.createBattle=function(o){return c.call(this,o.preview?o:Object.assign({},o,{seed:7919}))};const w=window.__u={ev:[],st:null},o=Battle.step;
   Battle.step=function(s){if(s.test)return o.apply(this,arguments);w.st=s;const r=s.heroes.find(h=>h.cls==='rogue');s.heroes.find(h=>h.cls==='paladin').cd.bprot=99;
     if(s.sec>5&&!w.hit&&r.hp>0){r.hp=1;r.dodgeBase=0;s.enemies.forEach(e=>{e.threat=e.threat||{};e.threat[r.id]=1e6})}if(r.hp<=0)w.hit=1;
     const e=o.apply(this,arguments);e.forEach(x=>w.ev.push(x));return e}}"""
@@ -50,7 +51,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
     pg.evaluate(SEED, dict(HERO, party=['me', 'g3', 'g1', 'g2', 'g4'], tav={'st': 0, 'coll': {'g1': mate('mage', 'frost', 'Джайна Праудмур', 4), 'g2': mate('warlock', 'destro', "Гул'дан", 4), 'g3': mate('warrior', 'prot', 'Торбин', 0), 'g4': mate('priest', 'holy', 'Тиранда Шелест Ветра', 4)}}))
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click()
-    pg.evaluate("""()=>{const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=['stock_hall'];return r};const o=Battle.step,w=window.__u={st:null,bars:{}};Battle.step=function(s){if(!s.test)w.st=s;return o.apply(this,arguments)};
+    pg.evaluate("""()=>{Battle.legendLimit=()=>4;const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=['stock_hall'];return r};const o=Battle.step,w=window.__u={st:null,bars:{}};Battle.step=function(s){if(!s.test)w.st=s;return o.apply(this,arguments)};
       setInterval(()=>document.querySelectorAll('.tok .cb.ult').forEach(c=>{if(!c.hidden)w.bars[c.textContent.replace(/[\\d,.]+ с$/,'').trim()]=1}),50)}""")
     pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()
     play_for(pg, "()=>window.__u.st&&__u.st.pets.some(p=>p.called&&document.getElementById('t-'+p.id))"); later(pg, 600)
@@ -61,7 +62,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
     pg.evaluate(SEED, dict(HERO, party=['me', 'g1', 'priest', 'g2', 'g3'], tav={'st': 0, 'coll': {'g1': mate('warrior', 'prot', 'Магни Бронзобород', 4), 'g2': mate('rogue', 'subt', 'Матиас Шоу', 4), 'g3': mate('druid', 'balance', 'Фандрал Олений Шлем', 4)}}))
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click()
-    pg.evaluate("""()=>{const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=['stock_hall'];return r};const o=Battle.step,w=window.__u={st:null,ev:[]};Battle.step=function(s){if(s.test)return o.apply(this,arguments);
+    pg.evaluate("""()=>{Battle.legendLimit=()=>4;const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=['stock_hall'];return r};const o=Battle.step,w=window.__u={st:null,ev:[]};Battle.step=function(s){if(s.test)return o.apply(this,arguments);
       if(!w.st)s.enemies.forEach(e=>{e.hp=e.maxHp=1e5});w.st=s;const m=s.heroes.find(h=>h.cls==='warrior');s.heroes.concat(s.pets).forEach(h=>{if(h.hp>0&&!h.gone)h.hp=h===m&&s.sec>5&&!w.hurt?(w.hurt=1,Math.round(h.maxHp*.6)):Math.max(h.hp,Math.round(h.maxHp*.65))});const r=o.apply(this,arguments);r.forEach(e=>w.ev.push(e));return r}}""")
     pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()
     play_for(pg, "()=>window.__u.st&&__u.st.pets.filter(p=>p.called&&document.getElementById('t-'+p.id)).length===3"); later(pg, 600)
