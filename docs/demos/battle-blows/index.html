@@ -274,7 +274,7 @@ function draw() {
   if (BG.naturalWidth) { const k = Math.max(W / BG.width, H / BG.height); g.globalAlpha = .45; g.drawImage(BG, (W - BG.width * k) / 2, H - BG.height * k, BG.width * k, BG.height * k); g.globalAlpha = 1; }
   if (s.rows) 'АБВ'.split('').forEach((v, i) => { const y = rowY(i), on = pick[show] === v; if (i) { g.fillStyle = 'rgba(201,160,74,.35)'; g.fillRect(12, y - 5, W - 24, 1); } row(s, v, i, clock); g.globalAlpha = 1; g.fillStyle = on ? '#c9a04a' : 'rgba(24,17,10,.9)'; g.strokeStyle = '#7a5a24'; g.lineWidth = 1; g.beginPath(); g.roundRect(10, y + 3, 26, 26, 5); g.fill(); g.stroke(); g.fillStyle = on ? '#1a1208' : '#f3e6c8'; g.font = "700 16px 'PT Sans',system-ui,sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(v, 23, y + 17); text(s.rows[v], 44, y + 17, 15, on ? '#ffd98a' : '#f3e6c8', { al: 'left' }); });
   else fight(clock);
-  text(s.name, W / 2, 106, 19, '#ffe9b0', {}); if (!s.rows) { text('Мой герой — воин слева, его цель в красном свете', W / 2, 132, 14, '#d8c8a4', {}); text('Варианты: ' + Object.keys(pick).map(i => i + pick[i]).join('  ') + (calm ? '' : '  · все в полную силу') + (fast > 1 ? '  · x' + fast : ''), W / 2, 848, 14, '#d8c8a4', {}); }
+  text(s.name, W / 2, 106, 19, '#ffe9b0', {}); if (!s.rows) { text('Мой герой — воин слева, его цель в красном свете', W / 2, 132, 14, '#d8c8a4', {}); text('Варианты: ' + Object.keys(pick).map(i => i + pick[i]).join('  '), W / 2, 848, 14, '#d8c8a4', {}); }
 }
 function update(dt) {
   const was = clock; clock += dt; if (SHOW[show - 1].kind !== 'fight') return; if (clock > FIGHT_END) { clock = 0; fx.clear(); return; }
