@@ -278,12 +278,39 @@ def heroes(browser):
     print('ok heroes')
 
 
+# What reaches the speakers: [loudest sample after the gain of the sound, length]; a hit that fell on the way is not here.
+EARS = """() => { window.__ears = []; const to = new Map(), join = AudioNode.prototype.connect, play = AudioBufferSourceNode.prototype.start;
+  AudioNode.prototype.connect = function (n) { if (this instanceof AudioBufferSourceNode) to.set(this, n); return join.apply(this, arguments); };
+  AudioBufferSourceNode.prototype.start = function () { const g = to.get(this), d = this.buffer.getChannelData(0); let p = 0; for (const v of d) p = Math.max(p, Math.abs(v)); window.__ears.push([p * g.gain.value, +this.buffer.duration.toFixed(2)]); return play.apply(this, arguments); };
+  const get = window.fetch, wait = window.setTimeout; window.fetch = (...a) => /\\.ogg/.test(String(a[0])) ? new Promise(ok => wait(ok, 600)).then(() => get(...a)) : get(...a); }"""
+
+
+def sounds(browser):
+    """Letters are heard (the owner from play 2027-01-01: «забирал письма, звуков так и нету»): on the real clock, with the sound on and a slow network, the very first letter too."""
+    pg = browser.new_context(viewport={'width': 390, 'height': 844}).new_page()
+    pg.set_default_timeout(60000)
+    pg.route('https://**/*', lambda r: r.abort())
+    pg.add_init_script('(' + EARS + ')()')
+    pg.goto(URL, wait_until='domcontentloaded', timeout=90000)
+    pg.wait_for_function('!!window.Battle')
+    pg.evaluate(SAVE.replace('sound: false', 'sound: true'), {'key': KEY, 'heroes': [{**ARIAN, 'mail': [LETTERS[0], {**LETTERS[0], 'no': 2, 'money': 0, 'id': int(POTION), 'n': 2}]}, MIRA]})
+    again(pg)
+    open_mail(pg)
+    coin, item = 0.64, 0.7
+    for no, long in ((1, coin), (2, item)):
+        pg.evaluate('() => { window.__ears = []; }')
+        pg.locator(f'[data-mail-take="{no}"]').click()
+        pg.wait_for_function('s => window.__ears.some(e => e[1] === s && e[0] > 0.5)', arg=long, timeout=15000)
+    pg.context.close()
+    print('ok sounds')
+
+
 OUT.mkdir(parents=True, exist_ok=True)
 try:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         try:
-            for part in (screens, letter, failures, heroes):
+            for part in (screens, letter, failures, heroes, sounds):
                 part(browser)
         finally:
             browser.close()
