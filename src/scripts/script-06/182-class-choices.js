@@ -1,4 +1,4 @@
-  /* Выбор до боя по классам (владелец 2026-12-08, 2026-12-23): жрец — Контроль над разумом, воин — стиль, друид — подстраховка, паладин — аура. Блоки под героем в
+  /* Выбор до боя по классам (владелец 2026-12-08, 2026-12-23): жрец — Контроль над разумом, воин — стиль, друид — облик и подстраховка, паладин — аура. Блоки под героем в
      «Отряде» (prepPanels, 180); сохраняется в hero.prep[боец]. Без выбора бой идёт как раньше. Что выбор меняет в бою — script-05: 225, 060, 221, 227. */
   function prepOf(k) { const p = S.hero && S.hero.prep && S.hero.prep[k]; return p && typeof p === 'object' ? p : {}; }
   function setPrep(k, id, v) { if (!S.hero) return; const all = Object.assign({}, S.hero.prep); all[k] = Object.assign({}, all[k]); all[k][id] = v; S.hero.prep = all; save(); }
@@ -41,6 +41,16 @@
     const now = opts.some(function (o) { return o.id === on && o.open; }) ? on : 'none';
     return choicePanel(k, 'backup', 'Подстраховка', opts, now);
   }
+  /* Облик друида (владелец 2027-01-01: «3 кнопки сделать, и игрок сам выберет, как драться, авто убрать; у хила 2 кнопки»). Баланс — свои заклинания, медведь или кошка в любом
+     бою; лекарь — медведь или кошка, только в одиночку (в отряде он лечит), повторное нажатие снимает выбор. Спутник-лекарь один не дерётся — ему выбирать нечего. В бою — druidPick (05/221). */
+  function formPick(k) { const on = prepOf(k).form, F = B.druidClassic.FERAL, lv = hLevel(k); return clsOf(k) !== 'druid' || FERAL_FORMS[specKey(k)] || armsLoadout(k).neutralTraining ? undefined : on === 'cat' && lv >= F.catLevel || on === 'bear' && lv >= F.bearLevel && (k !== 'me' || bearKnown()) ? on : undefined; }
+  function formPanel(k) {
+    if (clsOf(k) !== 'druid' || FERAL_FORMS[specKey(k)] || armsLoadout(k).neutralTraining) return '';
+    const heal = fightRole(k) === 'heal', F = B.druidClassic.FERAL, lv = hLevel(k), quest = k === 'me' && !bearKnown(), owl = (armsLoadout(k).talents || {}).moonkin; if (heal && k !== 'me') return '';
+    const opts = [{ id: 'bear', name: FERAL_FORMS.bear, icon: prepIcon(wowIcon(B.SKILLS.bearform)), open: lv >= F.bearLevel && !quest, from: F.bearLevel, note: quest && lv >= F.bearLevel ? 'задание' : '' }, { id: 'cat', name: FERAL_FORMS.cat, icon: prepIcon(wowIcon(B.SKILLS.catform)), open: lv >= F.catLevel, from: F.catLevel }];
+    if (!heal) opts.unshift({ id: 'own', name: owl ? 'Совух' : 'Заклинания', icon: prepIcon(wowIcon(B.SKILLS[owl ? 'moonkin' : 'wrath'])), open: true });
+    return choicePanel(k, 'form', 'Облик в бою', opts, formPick(k) || (heal ? '' : 'own'), heal ? 'Только в одиночку: в отряде лечит' : '');
+  }
   /* Аура паладина (владелец 2026-12-23): одна на отряд, как в Classic; без выбора — по специализации. */
   function auraKnown(k) { const T = armsLoadout(k).talents, P = B.paladinClassic; return P.auraKnown(hLevel(k), T || {}).filter(function (id) { return hLevel(k) >= SPEC_LEVEL || id !== 'sanctaura'; }); }
   function auraOf(k) {
@@ -53,11 +63,11 @@
     const opts = P.AURA_IDS.filter(function (id) { return id !== 'sanctaura' || known.indexOf(id) !== -1; }).map(function (id) { return { id: id, name: B.SKILLS[id].name.replace(/^Аура /, '').replace(/^./, function (c) { return c.toUpperCase(); }), icon: prepIcon(wowIcon(B.SKILLS[id])), open: known.indexOf(id) !== -1, from: P.AURA_LEVEL[id] }; });
     return choicePanel(k, 'aura', 'Аура', opts, on, P.auraDesc(on, P.auraValue({ level: hLevel(k), wt: wt }, on)) + '.', 2 /* «Сосредоточенности» в треть ширины не входит */);
   }
-  function classChoices(k) { return auraPanel(k) + mcPanel(k) + stylePanel(k) + backupPanel(k); }
-  function prepArg(k) { const p = prepOf(k), c = clsOf(k); return c === 'priest' ? { mc: p.mc !== false } : c === 'warrior' ? { style: styleOf(k) } : c === 'druid' ? { backup: p.backup, ...(k === 'me' && !bearKnown() ? { nobear: true } : {}) } : c === 'paladin' ? { aura: p.aura } : undefined; }
+  function classChoices(k) { return auraPanel(k) + mcPanel(k) + stylePanel(k) + formPanel(k) + backupPanel(k); }
+  function prepArg(k) { const p = prepOf(k), c = clsOf(k); return c === 'priest' ? { mc: p.mc !== false } : c === 'warrior' ? { style: styleOf(k) } : c === 'druid' ? { backup: p.backup, ...(formPick(k) ? { form: formPick(k) } : {}), ...(k === 'me' && !bearKnown() ? { nobear: true } : {}) } : c === 'paladin' ? { aura: p.aura } : undefined; }
   function pickPrep(k, id, v) {
     if (id === 'style' && k === 'me') { const it = styleItems(v); if (!it) return; delete S.hero.gear.offhand; equipGear(S.hero, it[0], 'mainhand'); if (it[1]) equipGear(S.hero, it[1], 'offhand'); save(); if (typeof renderHero === 'function') renderHero(); return; }
-    setPrep(k, id, id === 'mc' ? v === 'on' : id === 'gear' && v === gearRoleOf(specKey('me')) ? 'now' /* роль, которой играет: дальше — вслед за специализацией */ : id === 'backup' && prepOf(k).backup === v ? 'none' : v);
+    setPrep(k, id, id === 'mc' ? v === 'on' : id === 'gear' && v === gearRoleOf(specKey('me')) ? 'now' /* роль, которой играет: дальше — вслед за специализацией */ : (id === 'backup' || id === 'form') && prepOf(k)[id] === v ? 'none' : v);
   }
   /* Карточка задания: нежить и демоны — цели Экзорцизма и Гнева небес паладина. */
   function undeadNote(e) { return (e.enemies || []).some(function (x) { return B.ENEMIES[x] && B.ENEMIES[x].creature === 'undead'; }) ? '<p class="hint" data-undead>Нежить: паладин сильнее</p>' : ''; }

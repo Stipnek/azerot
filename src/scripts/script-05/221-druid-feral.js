@@ -78,26 +78,12 @@
     druidLearn(h, true); if (h.form) druidFormOff(st, h);
     h.beast = 'bear'; h.role = 'tank'; h.cp = h.maxCp = 0; h.wantEnergy = 0; use(st, h, form); beastFormOn(st, h, form); emit(st, { t: 'buff', tgt: h.id }); return true;
   }
-  /* Заклинатель или лекарь один, а враги не по силам (владелец 2026-12-28: «чтобы он сам понимал по ситуации»): уходит в медведя — броня вещей +180% и здоровье
-     облика. От трёх врагов; при меньшем числе решает риск (элита, сильные удары, слабые вещи, мало здоровья). Кошка остаётся кошкой, медведь — медведем: облик
-     выбрал игрок (владелец 2027-01-01), после поражения кошке советуют медведя (defeatTip, 06/210). risk — порог по замеру (docs/evidence/class-tactics-2026-12-28): ниже побеждает и свой облик, выше — медведь. */
-  const DRUID_CROWD = Object.freeze({ caster: 3, risk: 1.2, rooted: 0.5 });
-  /* Риск: сколько нынешних запасов здоровья друид потеряет, пока убьёт всех по одному, слабых первыми (удары врагов — enemyHitGuess, 150; свой урон — лучшее
-     заклинание). Заклинателю ещё два поправочных: второго врага половину боя держат корни (rooted), а здоровье врагов против урона, на который хватит маны, — во
-     сколько раз бой длиннее или короче. */
-  function druidRisk(st, h, foes) {
-    const best = ['wrath', 'starfire'].filter(function (s) { return h.skills.indexOf(s) !== -1; }).map(function (s) { const r = druidSpellRate(h, s); return { rate: r, pool: h.mana / Math.max(1, druidManaCost(h, s)) * r * Math.max(1.5, castSeconds(h, s)) }; });
-    const top = function (k) { return Math.max.apply(null, [1].concat(best.map(function (b) { return b[k]; }))); }, held = h.skills.indexOf('entangle') !== -1 ? DRUID_CROWD.rooted : 1;
-    let hp = 0, hurt = 0;
-    foes.slice().sort(function (a, b) { return a.hp - b.hp; }).forEach(function (e, i) { hp += e.hp; hurt += enemyHitGuess(st, e, h) / CLASSIC.TURN_SECONDS * (i ? held : 1) * hp / top('rate'); });
-    return hurt / Math.max(1, h.hp) * hp / top('pool');
-  }
-  function druidCrowdBear(st, h) {
-    if (h.beast || h.level < FERAL_CLASSIC.bearLevel || h.prep && h.prep.nobear || /* свой герой еще не прошел задание (041) */ h.neutralTraining || st.heroes.some(function (x) { return x !== h && !x.pet && !x.dummy; })) return false;
-    const foes = alive(st.enemies); if (!foes.some(function (e) { return e.aggro === h.id; })) return false;
-    const crowd = foes.length >= DRUID_CROWD.caster;
-    if (!crowd && !(druidRisk(st, h, foes) > DRUID_CROWD.risk) || !druidToBear(st, h)) return false;
-    log(st, h.name + ' уходит в облик медведя: ' + (crowd ? 'врагов ' + foes.length : 'бьют слишком сильно'), 'skill'); return true;
+  /* Облик Баланса и Исцеления по выбору игрока до боя (prep.form: bear или cat; владелец 2027-01-01: «игрок сам выберет как драться, авто убрать»): бой идёт как у
+     «Силы зверя», но со своими талантами и вещами. Без выбора — заклинания (с 40 ур. Баланс — лунный совух). Лекарь берёт облик только в одиночку: в отряде он лечит. */
+  function druidPick(st, h) {
+    const want = h.prep && h.prep.form, from = { bear: FERAL_CLASSIC.bearLevel, cat: FERAL_CLASSIC.catLevel }[want], others = st.heroes.filter(function (x) { return x !== h && !x.pet && !x.dummy; });
+    if (!from || h.beast || h.neutralTraining || h.level < from || want === 'bear' && h.prep.nobear /* свой герой еще не прошел задание (041) */ || h.role === 'heal' && others.length) return;
+    h.beast = want; h.role = want === 'bear' && !others.some(function (x) { return x.role === 'tank'; }) ? 'tank' : 'dd';
   }
   function druidBackup(st, h) {
     const want = h.prep && h.prep.backup; if (!DRUID_BACKUP[want] || h.role === want || h.level < DRUID_BACKUP[want] || h.neutralTraining || want === 'tank' && h.prep.nobear) return false;

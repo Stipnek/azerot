@@ -11,7 +11,7 @@
      — Облик лунного совуха — с начала боя (вход до боя, бесплатно) и весь бой: в нём только заклинания Баланса (Classic). Выходит (бесплатно, как
        в Classic), чтобы подлечить, только если лекаря в отряде нет; возвращается за ману облика, когда все целы. */
   const DRUID_CLASSIC = {
-    aoe: 3, rootHp: 0.3, barkHp: 0.5, urgent: 0.25, innerSelf: 0.4, innerAlly: 0.5, tranq: 3, heal: { tank: 0.3, other: 0.2, hot: 0.9, first: 0.4, big: 0.6, spare: 0.3, look: 4, dps: 0.85 }, formMana: 0.6, formHp: 0.7, selfHot: 0.8,
+    aoe: 3, rootHp: 0.3, soloRoot: 0.1, soloHeal: 0.5, pinHeal: 0.7 /* Баланс один: корни — почти до конца врага, лечится ниже 50%, а пока до него никто не достает — ниже 70% (замер 2027-01-01: docs/evidence/class-tactics-2026-12-28) */, barkHp: 0.5, urgent: 0.25, innerSelf: 0.4, innerAlly: 0.5, tranq: 3, heal: { tank: 0.3, other: 0.2, hot: 0.9, first: 0.4, big: 0.6, spare: 0.3, look: 4, dps: 0.85 }, formMana: 0.6, formHp: 0.7, selfHot: 0.8,
     once: ['innervate', 'tranq'], /* перезарядка 5–6 мин Classic */
     sleep: ['beast', 'dragonkin'], /* Спячка: «Forces the enemy target… Only works on Beasts and Dragonkin» */
     /* Доступны в Облике лунного совуха (клиент 1.15.9, SpellShapeshift: бит облика 31 в маске; Гнев деревьев — нет запрета) */
@@ -133,7 +133,7 @@
       const on = party.find(function (x) { return x.role === 'tank'; }) || th, n = druidThorns(th);
       on.effects.push({ kind: 'reflect', meleeOnly: true, flat: n, school: 'nature', turns: 999, permanent: true, src: th.id, name: SKILLS.thorns.name, icon: SKILLS.thorns.icon, desc: 'ударивший получает ' + n + ' урона силами природы за удар' });
     }
-    druids.forEach(function (h) { feralSetup(st, h); if (h.skills.indexOf('moonkin') !== -1) druidFormOn(st, h, 'moonkin'); });
+    druids.forEach(function (h) { druidPick(st, h); feralSetup(st, h); if (!h.beast && h.skills.indexOf('moonkin') !== -1) druidFormOn(st, h, 'moonkin'); });
   }
   /* Гнев деревьев на враге: корни и урон ранга r (у Природного захвата — его ранг); босса корни не держат (addEffect), урон идёт. */
   function druidRoots(st, h, e, r) {
@@ -206,6 +206,7 @@
       return cast(pick.s, x);
     };
     const attackers = foes.filter(function (e) { return e.aggro === h.id && !heldOff(e); });
+    const alone = !healer && !h.beast && !others.length;
     const close = attackers.filter(function (e) { return !e.boss && atCaster(e, h) && !pinned(e); }).sort(function (a, b) { return b.atk - a.atk; });
     /* Дубовая кожа 22812: бьют вплотную, здоровья меньше половины — физический урон −20%, чтение дольше на 1 с, удары реже на 25%, 15 с. */
     if (sk('barkskin') && pct(h) < DRUID_CLASSIC.barkHp && attackers.some(function (e) { return atCaster(e, h) && e.type !== 'magic'; })) { const r = R('barkskin'); go('barkskin'); buff(h, 'barkskin', { kind: 'wall', phys: true, mult: 1 - r.reduce / 100, slower: r.slower, swingSlow: 0.25, sec: r.secs }); return; }
@@ -244,7 +245,8 @@
       /* Боец лечит (союзник или сам ниже 40% ХП, не чаще раза в 2 хода); облик совуха ради этого снимает, только если лекаря в отряде нет. */
       const low = allies.filter(function (a) { return !a.pet; }).sort(function (a, b) { return pct(a) - pct(b); })[0], free = !h.form || !others.some(function (x) { return x.role === 'heal'; });
       const more = h.beast && !h.form && low === h; /* облик зверя уже снят (feralTurn, 221) */
-      if (low && free && pct(low) < (more ? FERAL_CLASSIC.healUp : OFF_HEAL.pct) && (more || !(h.offHealAt > h.drTurn - 2 * ROUND_TURNS)) && (know('htouch') || know('regrowth'))) { druidFormOff(st, h); if (bestHeal(low, true)) { h.offHealAt = h.drTurn; return; } }
+      const hurt = more ? FERAL_CLASSIC.healUp : !alone ? OFF_HEAL.pct : close.length ? DRUID_CLASSIC.soloHeal : DRUID_CLASSIC.pinHeal;
+      if (low && free && pct(low) < hurt && (more || !(h.offHealAt > h.drTurn - 2 * ROUND_TURNS)) && (know('htouch') || know('regrowth'))) { druidFormOff(st, h); if (bestHeal(low, true)) { h.offHealAt = h.drTurn; return; } }
       if (attackers.length && pct(h) < DRUID_CLASSIC.selfHot && !myHot(h, 'rejuv') && sk('rejuv')) { cast('rejuv', h); return; }
     }
     /* Озарение 29166: мана от духа +400% и при чтении, 20 с — кому маны нужнее. */
@@ -254,7 +256,7 @@
     if (!h.form && has('moonkin') && know('moonkin') && h.mana > h.maxMana * DRUID_CLASSIC.formMana && allies.every(function (a) { return a.pet || pct(a) > DRUID_CLASSIC.formHp; })) { go('moonkin'); druidFormOn(st, h, 'moonkin'); return; }
     if (!t) return;
     /* Враг вплотную, ничем не удержан: Гнев деревьев (сильнейший, лучше не цель отряда) — друид отходит; Природный захват — пока бьют. */
-    const root = sk('entangle') ? close.filter(function (e) { return pct(e) > DRUID_CLASSIC.rootHp && !immuneTo(e, 'nature'); }).sort(function (a, b) { return (a === t) - (b === t); })[0] : null;
+    const root = sk('entangle') ? close.filter(function (e) { return pct(e) > (alone ? DRUID_CLASSIC.soloRoot : DRUID_CLASSIC.rootHp) && !immuneTo(e, 'nature'); }).sort(function (a, b) { return (a === t) - (b === t); })[0] : null;
     if (close.length && sk('natgrasp') && !druidEff(h, 'natgrasp')) { const r = R('natgrasp'); go('natgrasp'); buff(h, 'natgrasp', { kind: 'natgrasp', chance: Math.min(1, r.chance / 100 + [0, 0.15, 0.30, 0.45, 0.65][T.impnatgrasp || 0]), roots: CLASSIC_SPELLS.entangle.ranks[r.roots - 1], sec: r.secs }); return; }
     if (root) { go('entangle'); if (lands('entangle', root)) { druidRoots(st, h, root, R('entangle')); } return; }
     /* Спячка 2637 — как Превращение (226). */
