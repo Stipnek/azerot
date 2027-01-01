@@ -5,7 +5,7 @@
      Владелец 2026-12-09: на x4 и x8 звуков нет — у 3–5 героев и мобов будет «галдёж». Разом — не больше SOUND_MAX. */
   const SPELL_SOUND = __AZEROT_DATA_SPELL_SOUND__;
   const SOUND_GAIN = { precast: 0.3, cast: 0.45, missile: 0.25, impact: 0.5, channel: 0.35, area: 0.35, aura: 0.3, flap: 0.9, glide: 3 /* крылья: низкий звук, парение записано тихо — при прежних 0,3 и 0,6 их не слышно под музыкой */,
-    paper: 0.5, queue: 0.4, bell: 0.45, reveal0: 2.4, reveal1: 0.6, reveal2: 0.5, reveal3: 0.6, reveal4: 0.5, star: 0.8, coin: 0.7 /* призыв в таверне (190); страница в клиенте записана тихо */ }, SOUND_MAX = 5, SOUND_SEC = 3.5, SOUND_LATE = 400;
+    paper: 0.5, queue: 0.4, bell: 0.45, reveal0: 2.4, reveal1: 0.6, reveal2: 0.5, reveal3: 0.6, reveal4: 0.5, star: 0.8, coin: 0.7 /* призыв в таверне (190); страница в клиенте записана тихо */, 'mail:coin': 1.3, 'mail:item': 1 /* почта (366): монеты записаны тихо */ }, SOUND_MAX = 5, SOUND_SEC = 3.5, SOUND_LATE = 400, SOUND_WAIT = 1500 /* вне боя звук ждёт свой файл дольше */;
   /* Удары без умения (владелец 2026-12-23: «найди звуки автоатак… они зависят от оружия»): scripts/data/classic-battle-sounds.json — взмах, попадание
      по материалу цели и крит, блок щитом, парирование — и оружие врагов, classic-creature-weapons.json. Ключ звука: 'blow:<оружие>' вблизи,
      'shot:bow', 'shot:gun', 'shot:wand:<школа>' издали. Своего звука у арбалета и метательного в клиенте нет — лук. */
@@ -53,6 +53,11 @@
     if (!v || v.off) return; v.off = true; soundVoices = soundVoices.filter(function (x) { return x !== v; });
     if (v.src) { const t = v.ctx.currentTime; v.gain.gain.setTargetAtTime(0, t, sec / 3); v.src.stop(t + sec); }
   }
+  /* Скачать и разобрать звуки заранее: окно открыто, нажмут сейчас. */
+  function soundReady(key) {
+    if (!soundOn(key)) return;
+    try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); Object.values(soundEvents(key) || {}).flat().forEach(function (id) { soundBuf(actx, id).catch(function () {}); }); } catch (e) { /* без звука */ }
+  }
   /* Один звук события. sec — сколько ему звучать: дальше затихает. Опоздавший к своему моменту (файл ещё качался) не играет. */
   function spellSound(key, event, sec) {
     const list = soundOn(key) && (soundEvents(key) || {})[event]; if (!list) return null;
@@ -62,8 +67,8 @@
       if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') actx.resume();
       const ctx = actx, v = { ctx: ctx, off: false }, asked = performance.now(); soundVoices.push(v);
       soundBuf(ctx, list[Math.floor(Math.random() * list.length)]).then(function (buf) {
-        if (v.off) return; if (performance.now() - asked > (event === 'precast' || event === 'channel' ? 1500 : SOUND_LATE)) { soundStop(v, 0); return; }
-        v.gain = ctx.createGain(); v.gain.gain.value = blow ? BLOW_GAIN[event] || (/^block/.test(event) ? BLOW_GAIN.block : /^parry/.test(event) ? BLOW_GAIN.parry : /^swing/.test(event) ? BLOW_GAIN.swing : BLOW_GAIN.impact) : SOUND_GAIN[event]; v.src = ctx.createBufferSource(); v.src.buffer = buf; v.src.loop = event === 'precast' && MAP_SOUND.test(key); /* чтение камня дольше своего звука */ v.src.connect(v.gain); v.gain.connect(window.AzerothAudio.effectsOutput(ctx));
+        if (v.off) return; if (performance.now() - asked > (event === 'precast' || event === 'channel' || MAP_SOUND.test(key) ? SOUND_WAIT : SOUND_LATE)) { soundStop(v, 0); return; }
+        v.gain = ctx.createGain(); v.gain.gain.value = blow ? BLOW_GAIN[event] || (/^block/.test(event) ? BLOW_GAIN.block : /^parry/.test(event) ? BLOW_GAIN.parry : /^swing/.test(event) ? BLOW_GAIN.swing : BLOW_GAIN.impact) : SOUND_GAIN[key + ':' + event] || SOUND_GAIN[event]; v.src = ctx.createBufferSource(); v.src.buffer = buf; v.src.loop = event === 'precast' && MAP_SOUND.test(key); /* чтение камня дольше своего звука */ v.src.connect(v.gain); v.gain.connect(window.AzerothAudio.effectsOutput(ctx));
         v.src.onended = function () { v.off = true; soundVoices = soundVoices.filter(function (x) { return x !== v; }); }; v.src.start();
       }, function () { soundStop(v, 0); });
       setTimeout(function () { soundStop(v, 0.4); }, (sec || SOUND_SEC) * 1000);

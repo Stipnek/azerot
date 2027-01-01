@@ -129,5 +129,6 @@
   function mailOpen() { townOpen('Почта', mailShow); }
   function mailShow() {
     mailDialog = mailDialog || mailWindow(); mailDraft = mailBlank(mailDraft.to); mailGot = []; mailTab = S.hero.mail ? 'in' : 'send';
+    soundReady('mail');
     if (!mailDialog.open) { navIn(mailDialog, true); mailDialog.showModal(); } mailDraw();
   }

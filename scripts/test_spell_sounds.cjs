@@ -21,6 +21,10 @@ D.mounts.gryphon.fly.forEach(x => ['flap', 'glide'].forEach(e => (x[e] || []).fo
 assert.equal(Object.keys(D.summon).length, 10); const other = JSON.stringify([D.skills, D.items, D.mounts, D.creatures]); Object.values(D.summon).flat().forEach(f => assert.ok(!other.includes(String(f)), f + ': also a spell'));
 // a letter taken from the mail: coins and a thing into the bag
 assert.deepEqual(D.mail, { coin: [567428], item: [567559] });
+// every moment has its loudness: without it the player throws and the sound is never heard (the item of a letter, 2027-01-01)
+{ const gain = /const SOUND_GAIN = (\{[\s\S]*?\}), SOUND_MAX/.exec(require('./lib_engine_load.cjs').source('src/scripts/script-06.txt'))[1], G = require('node:vm').runInNewContext('(' + gain + ')');
+  const groups = [['skills', x => x.sounds], ['items', x => x.sounds], ['mounts', x => x.sounds], ['creatures', x => x]].flatMap(([g, f]) => Object.values(D[g]).map(x => [g, f(x)])).concat([['summon', D.summon], ['mail', D.mail]]);
+  groups.forEach(([k, s]) => Object.keys(s || {}).forEach(e => assert.ok((G[k + ':' + e] || G[e]) > 0, 'no loudness: ' + k + ' ' + e))); }
 // Blood Pact and Sacrifice of the demons and the eight ultimates sound by themselves (PLAN Х49; owner 2026-12-31)
 assert.deepEqual([D.skills.pbloodpact.spell, D.skills.psacrifice.spell], [6307, 7812]);
 const own = k => JSON.stringify(D.skills[k].sounds); [['ultstorm', 'blizzard'], ['ultshade', 'ambush'], ['ultstars', 'starshards'], ['ultgrove', 'entangle'], ['ultinfernal', 'rainfire'], ['ulthunt', 'pgrowl'], ['ultraise', 'layhands']].forEach(([u, k]) => assert.notEqual(own(u), own(k), u + ' sounds like ' + k));

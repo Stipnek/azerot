@@ -68,7 +68,8 @@ def spell_sounds(root):
         if raw[:4] != b'OggS':
             raise ValueError('Spell sound must be Ogg: ' + name)
         files[name] = 'data:audio/ogg;base64,' + base64.b64encode(raw).decode('ascii')
-    return json.dumps({'skills': table['skills'], 'items': table['items'], 'mounts': table['mounts'], 'summon': table['summon'], 'creatures': table['creatures'], 'files': files}, separators=(',', ':')).encode()
+    # Every section goes into the game: a list of them by hand lost the mail (2027-01-01).
+    return json.dumps({**{k: v for k, v in table.items() if k not in ('source', 'retrieved', 'silent')}, 'files': files}, separators=(',', ':')).encode()
 
 # Classic weapon blows (script-06/175), ambience and zone music (script-03): the tables of scripts/data and only the files they use.
 def sound_files(root, folder, ids):
