@@ -259,6 +259,10 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 @keyframes shadow-swirl { to { transform: rotate(-1turn); } }
 @media (prefers-reduced-motion: reduce) { .tok.shadowform .tc::before { animation: none; } }
 .tok.dead .tc { transform: rotate(80deg); }
+/* Погибший от оружия: вместо лица — куски на своём холсте (deathLook, 150); поднятый собирается обратно. Куски лежат под живыми. */
+.tok .tc.broken { transform: none; background: none; border-color: transparent; box-shadow: none; } .tc.broken > :not(.remains) { visibility: hidden; }
+.tc > .remains { position: absolute; left: 50%; top: 50%; translate: -50% -50%; max-width: none; pointer-events: none; }
+.tok.dead { z-index: -1; } .tok.dead:has(> .tc.broken) { opacity: .5; transition: opacity .3s .15s, filter .3s .15s; }
 .bf.bad > .az-skill-icon { border-color: var(--bad); box-shadow: 0 0 0 1.5px var(--bad), 0 0 5px var(--bad); } /* рамка по виду вредного: цвета DebuffTypeColor 1.12.1 */
 .bad.plain { --bad: #c00; } .bad.magic { --bad: #39f; } .bad.curse { --bad: #90f; } .bad.disease { --bad: #960; } .bad.poison { --bad: #090; }
 /* У своих: полезное над полосками, мельче; вредное под фигуркой, три в ряд — ряды соседей не налезают, новый ряд ниже. */

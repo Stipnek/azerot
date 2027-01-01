@@ -34,7 +34,7 @@ All under `scripts/`. Node tests (`test_*.cjs`, 115 on 2026-12-26) run in CI as 
 | Release gate | `test_new_player_path_browser.py` (every class from a fresh save), `test_class_rules.cjs` + `fixtures/class-rules-known.json` (known violations only shrink) |
 | Battle fingerprint | `test_arms_proto.cjs` + `fixtures/arms-proto-flagoff-baseline.json` (recompute on every battle change and record which fights changed) |
 | Classes and talents | `test_class_rules.cjs`, `test_priest_classic.cjs`, `test_warrior_talents_weapons.cjs`, `test_core_talents.cjs`, `test_talent_window.cjs`, `test_neutral_training*` |
-| Battle view | `test_skill_bar*_browser.py`, `test_battle_numbers_browser.py`, `test_weapon_blows*`, `test_battle_summary*`, `test_elite_frame_browser.py`, `test_hero_card_browser.py`, `test_battle_log_short.cjs` |
+| Battle view | `test_skill_bar*_browser.py`, `test_battle_numbers_browser.py`, `test_weapon_blows*`, `test_fallen_browser.py`, `test_battle_summary*`, `test_elite_frame_browser.py`, `test_hero_card_browser.py`, `test_battle_log_short.cjs` |
 | Quests and pulls | `test_quest_pull_browser.py`, `test_party_quest_ui.py`, `test_quest_*.cjs` |
 | Book and hero | `test_book_scroll_browser.py`, `test_book_texts.cjs`, `test_skill_icons_browser.py`, `test_hero_*.py`, `test_spec_pick_browser.py` |
 | Saves | `test_save_backup_browser.py`, `test_arms_save_missing.cjs`, `test_world_map_saves.py` |

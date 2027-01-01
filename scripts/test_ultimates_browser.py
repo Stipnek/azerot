@@ -90,7 +90,7 @@ with sync_playwright() as p:
     pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()
     since = lambda k, ms: pg.wait_for_function("([k,ms])=>__u.at[k]&&performance.now()-__u.at[k]>ms", arg=[k, ms])
     since('ultgather', 900); pg.screenshot(path=str(OUT / 'phone-wipe.png')); since('ultraise', 200); pg.screenshot(path=str(OUT / 'phone-rising.png'))
-    since('ultraise', 1300); bars = pg.evaluate('()=>__u.bars()'); pg.screenshot(path=str(OUT / 'phone-risen.png')); assert pg.evaluate('()=>__u.down()') == 0 and max(bars) < 0.75, bars  # half of the health, as in the fight
+    since('ultraise', 1300); bars = pg.evaluate('()=>__u.bars()'); pg.screenshot(path=str(OUT / 'phone-risen.png')); assert pg.evaluate("()=>document.querySelectorAll('.tc.broken,.remains').length") == 0, 'everybody came together'; assert pg.evaluate('()=>__u.down()') == 0 and max(bars) < 0.75, bars  # half of the health, as in the fight
     assert pg.evaluate("()=>{const r=__u.ev.filter(e=>e.t==='revive');return r.filter(e=>e.at===r[r.length-1].at).length}") == 4 and not errors, errors
     assert pg.evaluate("()=>[5,0.87,3.89].every(s=>__ears.some(e=>Math.abs(e[1]-s)<0.02&&e[0]>0.1))"), ('Redemption: begins, is done, lands', pg.evaluate('()=>__ears'))
     print('ok the whole party stands up'); c.close()
