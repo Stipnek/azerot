@@ -504,6 +504,7 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .dest { position: absolute; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%; border: 2px solid #ffe9a6; pointer-events: none; z-index: 2; animation: destp 1s ease-out infinite; }
 @keyframes destp { from { transform: scale(.55); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
 .map.walking .qn { pointer-events: none; }
+.wpace { display: block; text-align: center; color: #1eff00; }
 .wcap { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); max-width: 94%; background: #000c; color: #fff; font-size: 12.5px; padding: 3px 10px; border-radius: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 5; pointer-events: none; }
 .ambx { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); background: #7a1410; color: #fff; font-weight: 700; font-size: 20px; padding: 8px 18px; border-radius: 10px; border: 2px solid #ffd75e; box-shadow: 0 4px 18px #000c; z-index: 6; white-space: nowrap; animation: ambin .25s ease-out; }
 @keyframes ambin { from { transform: translate(-50%, -50%) scale(.5); opacity: 0; } }

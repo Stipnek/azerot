@@ -243,7 +243,8 @@
     if (!healer) {
       /* Боец лечит (союзник или сам ниже 40% ХП, не чаще раза в 2 хода); облик совуха ради этого снимает, только если лекаря в отряде нет. */
       const low = allies.filter(function (a) { return !a.pet; }).sort(function (a, b) { return pct(a) - pct(b); })[0], free = !h.form || !others.some(function (x) { return x.role === 'heal'; });
-      if (low && free && pct(low) < OFF_HEAL.pct && !(h.offHealAt > h.drTurn - 2 * ROUND_TURNS) && (know('htouch') || know('regrowth'))) { druidFormOff(st, h); if (bestHeal(low, true)) { h.offHealAt = h.drTurn; return; } }
+      const more = h.beast && !h.form && low === h; /* облик зверя уже снят (feralTurn, 221) */
+      if (low && free && pct(low) < (more ? FERAL_CLASSIC.healUp : OFF_HEAL.pct) && (more || !(h.offHealAt > h.drTurn - 2 * ROUND_TURNS)) && (know('htouch') || know('regrowth'))) { druidFormOff(st, h); if (bestHeal(low, true)) { h.offHealAt = h.drTurn; return; } }
       if (attackers.length && pct(h) < DRUID_CLASSIC.selfHot && !myHot(h, 'rejuv') && sk('rejuv')) { cast('rejuv', h); return; }
     }
     /* Озарение 29166: мана от духа +400% и при чтении, 20 с — кому маны нужнее. */

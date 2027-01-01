@@ -120,10 +120,12 @@
     if (foe > lv + 1) return 'Враги выше на ' + (foe - lv) + ' ур.';
     return state.enrageStacks > 0 ? 'Враги впали в ярость' : '';
   }
+  /* Кошка проиграла одна (владелец 2027-01-01): сама в медведя она не уходит, под советом — кнопка медведя. */
+  function bearFix() { return specKey('me') === 'cat' && S.hero.cls === 'druid' && hLevel('me') >= CAT_FORM_LEVEL && beastOpen('bear') ? { form: 'bear', text: 'Сменить облик на медведя' } : null; }
   /* Отряд: первая из причин, которую видно по самому бою (владелец 2026-12-26: «после проигрыша лучше показывать советы»). fix — замена, которая её убирает:
      { add, out, text }, кнопка под советом. */
   function defeatTip(state) {
-    if (!run && S.hero && (S.amb ? !S.amb.group : (B.ENCOUNTERS[state.encounter] || {}).size === 1)) return S.amb ? null : { text: soloTip(state) };
+    if (!run && S.hero && (S.amb ? !S.amb.group : (B.ENCOUNTERS[state.encounter] || {}).size === 1)) { const fix = bearFix(), text = S.amb ? '' : soloTip(state); return S.amb && !fix ? null : { text: fix ? [text, 'Медведь крепче кошки: больше брони и здоровья'].filter(Boolean).join('. ') : text, fix: fix }; }
     const team = state.heroes.filter(function (h) { return !h.dummy; }), of = function (role) { return team.filter(function (h) { return h.role === role; }); };
     const tanks = of('tank'), heals = of('heal'), first = bdDeaths[0], fell = first && team.find(function (h) { return h.id === first.id; }), lv = hLevel('me'), foe = Math.max.apply(null, state.enemies.map(function (e) { return e.level || 0; }));
     const tip = function (text, fix) { return { text: text, fix: fix }; };
@@ -156,6 +158,7 @@
   }
   /* Задание меньше полного отряда — замена только для него (070), иначе — в самом отряде. */
   function teamFixDo(fix) {
+    if (fix.form) { feralFormSet(fix.form); return specKey('me') === fix.form ? 'Облик: ' + FERAL_FORMS[fix.form].toLowerCase() : 'Облик сменить не удалось'; }
     const go = battleParty(), keys = fix.out ? go.map(function (k) { return k === fix.out ? fix.add : k; }) : go.concat(fix.add), own = fightCap() < LIMIT;
     if (own) questPickSet(keys); else { S.party = keys; if (fix.out) azLeft(fix.out); save(); }
     return (own ? 'На это задание пойдут: ' : 'Теперь в отряде: ') + fightersText(battleParty()) + '.';
