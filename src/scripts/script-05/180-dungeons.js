@@ -115,7 +115,7 @@
     return createBattle({ party: run.party, main: run.main, encounter: roomKey(run), level: run.level, seed: seed || ((run.seed + run.idx * 7919 + run.wipes * 104729) >>> 0), carry: run.carry, enemies: run.left[roomKey(run)] });
   }
   /* Потраченное раз за заход: переживает и комнату, и гибель отряда, и отдых. */
-  function usedOf(h) { return { lastStandUsed: !!h.lastStandUsed, soulstoneUsed: !!h.soulstoneUsed, felDomUsed: !!h.felDomUsed, iceBlockUsed: !!h.iceBlockUsed, evocUsed: !!h.evocUsed, longUsed: longUsedOf(h) }; }
+  function usedOf(h) { return { lastStandUsed: !!h.lastStandUsed, soulstoneUsed: !!h.soulstoneUsed, massRaiseUsed: !!h.massRaiseUsed, felDomUsed: !!h.felDomUsed, iceBlockUsed: !!h.iceBlockUsed, evocUsed: !!h.evocUsed, longUsed: longUsedOf(h) }; }
   function endRoom(run, st) {
     const key = roomKey(run);
     let drop = null;

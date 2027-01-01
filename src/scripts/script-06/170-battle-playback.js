@@ -141,7 +141,7 @@
     };
     const show = function (actor, actEv, evs) {
       const dead = down[actor.id];
-      evs.forEach(function (e) { if (e.t === 'revive') { delete down[e.id]; hp[e.id] = (B.byId(st, e.id) || {}).hp || 1; } }); /* поднятый — снова цель: свет «Воскрешения» ложится на него */
+      evs.forEach(function (e) { if (e.t === 'revive') { delete down[e.id]; hp[e.id] = e.hp || 1; } }); /* поднятый — снова цель: свет «Воскрешения» ложится на него */
       const late = evs.filter(function (e) { return e.t === 'dmg' && down[e.tgt]; }); /* удар, показанный после смерти цели (gap сдвигает его): на экране его нет, в итогах боя он есть, как в stats */
       evs = evs.filter(function (e) { return e.t === 'heal' || !(e.tgt && down[e.tgt]); });
       evs.forEach(function (e) {
@@ -208,6 +208,7 @@
       }
       const c = actor.casting || actor.foe && (actor.foe.cast || actor.foe.swap) || actor.running, castEnd = actor.casting && !evs.some(function (e) { return e.t === 'cast'; }) ? till + actor.casting.end * (actor.secRate || 1) : 0; /* каст, начатый раньше; его часы — от начала следующего хода */
       if (castEnd) put(t0, function () { const t = toks[actor.id]; if (t && t.bar && !t.bar.chan) t.bar.end = castEnd; }); /* удар задержал каст: полоса отходит назад, как в Classic */
+      evs.forEach(function (e) { if (e.t === 'revive') e.hp = sim[e.id] = B.byId(st, e.id).hp; }); /* здоровье поднятого приходит с его событием, поправка fix его не повторяет */
       evs.forEach(function (e) { const u = e.tgt && B.byId(st, e.tgt); if (u && sim[u.id] !== undefined) move(sim, e, u); });
       units().forEach(function (u) { if (sim[u.id] === undefined) hp[u.id] = u.hp; else if (Math.abs(u.hp - sim[u.id]) > 0.01) fix[u.id] = u.hp - sim[u.id]; });
       evs.slice(0, Math.max(0, ai)).forEach(function (e) { if (e.t === 'regroup') put(t0, function () { retreatStep(e.id); }); }); /* враг в страхе убежал */

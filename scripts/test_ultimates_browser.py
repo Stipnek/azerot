@@ -73,5 +73,17 @@ with sync_playwright() as p:
     play_for(pg, "()=>__u.ev.some(e=>e.t==='skill'&&e.skill==='ultshade')")
     play_for(pg, "()=>{const u=__u.st.heroes.find(h=>h.cls==='warrior');return !document.getElementById('t-'+u.id).classList.contains('grown')}")
     assert not errors, errors; print('ok avatar, shadow blow, treants'); c.close()
+    # the whole party fell (owner 2027-01-01): all lie, then all stand up on the screen and the fight goes on
+    c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2); pg = game_clock(c.new_page()); errors = []; pg.set_default_timeout(30000)
+    pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
+    pg.evaluate(SEED, dict(HERO, party=['me', 'g3', 'g1', 'rogue'])); pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click()
+    pg.evaluate("""()=>{const o=Battle.step,w=window.__u={st:null,ev:[],lay:0};Battle.step=function(s){if(s.test)return o.apply(this,arguments);if(!w.st)s.enemies.forEach(e=>{e.hp=e.maxHp=1e5});w.st=s;
+      if(s.sec>4&&!w.hit){w.hit=1;s.heroes.forEach(h=>{h.hp=1})}const r=o.apply(this,arguments);r.forEach(e=>w.ev.push(e));return r};
+      w.bars=()=>w.st.heroes.map(h=>new DOMMatrix(getComputedStyle(document.querySelector('#t-'+h.id+' .hp i')).transform).a);w.down=()=>w.st.heroes.filter(h=>document.getElementById('t-'+h.id).classList.contains('dead')).length;setInterval(()=>{if(w.st)w.lay=Math.max(w.lay,w.down())},50)}""")
+    pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()
+    play_for(pg, "()=>window.__u.st&&__u.lay===4"); pg.screenshot(path=str(OUT / 'phone-wipe.png'))
+    play_for(pg, "()=>__u.lay===4&&__u.down()===0"); later(pg, 300); bars = pg.evaluate('()=>__u.bars()'); assert max(bars) < 0.75, bars
+    pg.screenshot(path=str(OUT / 'phone-risen.png'))
+    assert pg.evaluate("()=>{const r=__u.ev.filter(e=>e.t==='revive');return r.filter(e=>e.at===r[r.length-1].at).length}") == 4 and not errors, errors; print('ok the whole party stands up'); c.close()
     b.close()
 srv.shutdown()

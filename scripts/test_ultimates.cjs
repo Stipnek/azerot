@@ -38,7 +38,21 @@ for (let seed = 1; seed <= 12; seed++) {
 }
 {
   const st = B.createBattle({ encounter: 'stock_hall', level: 25, main: 'mage', seed: 6, party: [SIM.hero('mage', 'fire', 25, SIM.green), C('warrior', 'prot'), C('paladin', 'holy', { legend: true }), C('rogue', 'combat')] });
-  B.step(st); st.heroes[2].hp = 0; st.heroes[3].hp = 0; let n = 0, up = 0; while (!st.over && n++ < 50000) up += B.step(st).filter(e => e.t === 'revive').length; assert.equal(up, 0, 'nobody raises Uther');
+  B.step(st); st.heroes[2].hp = 0; st.heroes[3].hp = 0; let n = 0, up = 0; while (!st.over && n++ < 50000 && st.heroes.some(h => h.hp > 0)) up += B.step(st).filter(e => e.t === 'revive').length; assert.equal(up, 0, 'nobody raises Uther while somebody fights');
+}
+// the whole party fell: everybody stands up with a half, the enemies stay as they were; once in a dungeon run, in a quest once a fight (owner 2027-01-01)
+{
+  const party = legend => [SIM.hero('mage', 'fire', 25, SIM.green), C('warrior', 'prot'), C('paladin', 'holy', { legend, key: 'u' }), C('rogue', 'combat')];
+  const wipe = st => { B.step(st); st.heroes.forEach(h => { h.hp = 1; }); st.enemies.forEach(e => { e.hp = e.maxHp = 1e5; }); const ev = []; let n = 0, low = null, asleep = true;
+    while (!st.over && n++ < 9000) { const now = B.step(st); now.forEach(e => ev.push(e)); if (st.riseAt !== undefined && st.heroes.every(h => h.hp <= 0)) { if (low === null) low = st.enemies.map(e => e.hp).join(); else if (!now.some(e => e.t === 'revive')) asleep = asleep && low === st.enemies.map(e => e.hp).join(); }
+      if (now.filter(e => e.t === 'revive').length === 4) { st.heroes.forEach(h => { assert.equal(h.hp, Math.round(h.maxHp / 2)); if (h.maxMana) assert.equal(h.mana, Math.round(h.maxMana / 2)); }); assert.equal(st.enemies.map(e => e.hp).join(), low); } }
+    assert.equal(st.result, 'lose'); assert.ok(asleep); return ev; };
+  const run = B.newRun('stockade', party(true), 'mage', 25, 5), st = B.startRoom(run), ev = wipe(st), up = ev.filter(e => e.t === 'revive'), last = ev.filter(e => e.t === 'death' && e.at < up[0].at).pop();
+  const all = up.filter(e => e.at === up[0].at); assert.equal(all.length, 4, 'everybody, Uther too'); assert.ok(up[0].at - last.at >= 1.5 && up[0].at - last.at < 2.6, `after the last death: ${last.at} -> ${up[0].at}`);
+  B.endRoom(run, st); assert.equal(run.state, 'wipe'); const kept = B.dungeonRun.clean(JSON.parse(JSON.stringify(B.dungeonRun.keep(run))), B.DUNGEONS, B.ENEMIES, B.SKILLS); assert.ok(kept.cd.u.includes('massRaiseUsed'), 'the save of the run remembers');
+  const again = B.startRoom(run); again.heroes.forEach(h => { h.ultUsed = true; }); assert.equal(wipe(again).filter(e => e.t === 'revive').length, 0, 'once in a run');
+  const plain = B.startRoom(B.newRun('stockade', party(undefined), 'mage', 25, 5)); assert.equal(wipe(plain).filter(e => e.t === 'revive').length, 0, 'only the named legend');
+  for (const seed of [1, 2]) assert.ok(wipe(B.createBattle({ encounter: 'stock_hall', level: 25, main: 'mage', seed, party: party(true) })).filter(e => e.t === 'revive').length >= 4, 'a new fight of a quest: again');
 }
 // a stun breaks the cast: nothing is spent, he begins again and raises; no healing while he reads
 {
@@ -104,4 +118,4 @@ for (let seed = 1; seed <= 6; seed++) {
   const hunt = B.createBattle({ encounter: 'stock_hall', level: 25, main: 'mage', seed: 2, party: [SIM.hero('mage', 'fire', 25, SIM.green), C('warrior', 'prot'), C('hunter', 'mm', { legend: true })] }); for (let i = 0; i < 40 && !hunt.pets.some(p => p.called); i++) B.step(hunt);
   assert.ok(hunt.pets.filter(p => p.called).every(p => p.petDmg === 0.75) && hunt.pets.some(p => !p.called && p.petDmg !== 0.75), 'only the called beasts are weaker');
 }
-console.log('Ultimates passed: Uther raises the first fallen once by a cast that can be broken, Hemet calls three beasts to the end of the fight, Jaina and Tyrande rain on all enemies, the infernal falls and serves, Magni, Mathias Shaw and Fandral act at once, nothing without legend.');
+console.log('Ultimates passed: Uther raises the first fallen once by a cast that can be broken and the whole party once in a run, Hemet calls three beasts to the end of the fight, Jaina and Tyrande rain on all enemies, the infernal falls and serves, Magni, Mathias Shaw and Fandral act at once, nothing without legend.');
