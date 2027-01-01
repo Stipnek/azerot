@@ -309,6 +309,7 @@ const SPR = {};
       if (t.cp) putText(t.cp, '●'.repeat(u.cp) + '○'.repeat(u.maxCp - u.cp));
       t.el.classList.toggle('dead', hp <= 0);
       if (u.legend) t.el.classList.toggle('grown', hp > 0 && u.effects.some(function (f) { return f.kind === 'avatar'; })); /* «Аватара» */
+      if (u.shadowform) t.el.classList.toggle('shadowform', hp > 0); /* «Облик Тьмы»: дымка и лиловый свет, пока жрец жив */
       if (hp <= 0 && t.tc.dataset.pose && t.tc.dataset.pose !== 'dead') setPose(u.id, 'dead');
       t.el.classList.remove('act'); /* живой бой: «чей ход» нет */
       stealthLook(u); formLook(u); sheepLook(u); /* 155 */
