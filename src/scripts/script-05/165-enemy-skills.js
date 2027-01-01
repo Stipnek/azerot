@@ -363,7 +363,7 @@
      врагу попали в ближнем бою (Морозный доспех: Окоченение на атакующем). Срабатывание не срабатывает снова (дополнительные удары). */
   function foeProcs(st, e, t, on) {
     if (e.hp <= 0 || t.hp <= 0) return;
-    e.foe.procs.forEach(function (p) { if (p.on === on && p.left > 0 && t.hp > 0 && st.rnd() * 100 < p.chance) { p.left--; /* заряды (Щит молний: 3) */ const sp = foeSpell(p.spell); if (p.own) { const d = foePoints(e, sp, p.own); damage(st, e, t, 1, { flat: foeRoll(st, [d.min, d.max]), type: 'magic', school: sp.school, blow: true, noCrit: true, fx: sp.nameRu || sp.name }); return; } /* урон самого щита */ if (sp) foeApply(st, e, sp, sp.lands === 'self' ? e : t, p.spell); } });
+    e.foe.procs.forEach(function (p) { if (p.on === on && p.left > 0 && t.hp > 0 && st.rnd() * 100 < p.chance) { p.left--; /* заряды (Щит молний: 3) */ const sp = foeSpell(p.spell); if (p.own) { const d = foePoints(e, sp, p.own); damage(st, e, t, 1, { flat: foeRoll(st, [d.min, d.max]), type: 'magic', school: sp.school, blow: true, noCrit: true, fx: sp.nameRu || sp.name }); return; } /* урон самого щита */ if (!sp) return; const x = sp.lands === 'self' ? e : t, n = st.events.length; foeApply(st, e, sp, x, p.spell); if (st.events.length === n) emit(st, { t: 'trigger', src: e.id, tgt: x.id, spell: p.spell }); /* легло молча (Медлительность, Тина слуг Малатрома) — знак показу для звука */ } });
   }
   /* Удар героя или питомца вплотную по врагу Classic (damage, 120): блок Улучшенного блокирования, срабатывания «struck». */
   function foeMeleeFrom(src, type, opt) { return src.side === 'hero' && type !== 'magic' && !opt.dot && !opt.refl && (!!src.pet || meleeDodge(src, type)); }
