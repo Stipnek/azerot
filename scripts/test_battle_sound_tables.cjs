@@ -36,4 +36,15 @@ const swaps = foes.smite.skills.filter(s => s.event === 'swap'); assert.equal(W.
 swaps.forEach(s => assert.equal(!!W.smite.steps[s.step].off, !!s.offhand, 'Smite, step ' + s.step));
 const arms = new Function('BATTLE_SOUND', 'return ' + /function foeArms\(u\) \{.*\}$/m.exec(L.source('src/scripts/script-06.txt'))[0])(battle);
 assert.deepEqual([null, 1, 2].map(step => arms({ key: 'smite', foe: { step } }).main), ['sword', 'axe', 'mace2h']); assert.equal(arms({ key: 'cookie', foe: {} }).main, 'mace');
+// Voices of the fighters (owner 2027-01-01): every enemy, every race and sex of a hero, every form and pet has its record of the client; whoever is silent there is named here,
+// so a new enemy without a voice fails (run scripts/build_classic_battle_sounds.py).
+const voiced = Object.fromEntries(Object.entries(battle.who).map(([k, v]) => [k, battle.voices[v]])), VOICE = ['aggro', 'attack', 'attackCrit', 'hurt', 'hurtCrit', 'death'];
+const lack = (k, e) => assert.ok((voiced[k] || {})[e], k + ': no ' + e);
+const MUTE = { 'creature:gnMine': VOICE, 'creature:rare_siegegolem': VOICE, 'pet:imp': VOICE, 'creature:dun_dupebug': ['attack', 'hurt'], 'creature:gnBomb': ['attack', 'hurt'] }; // the client has nothing for them
+const fighters = [...Object.keys(B.ENEMIES).filter(k => !/^dummy_|^trainingDummy$/.test(k)).map(k => 'creature:' + k), ...[...Object.keys(B.RACES), 'orc'].flatMap(r => ['male', 'female'].map(s => 'hero:' + r + '-' + s)), 'form:bear', 'form:cat', 'form:moonkin', ...Object.keys(B.PETS).map(k => 'pet:' + k)];
+for (const k of fighters) for (const e of ['attack', 'hurt', 'death']) { if ((MUTE[k] || []).includes(e)) assert.ok(voiced[k] && !voiced[k][e], k + ': ' + e + ' is there now'); else lack(k, e); }
+for (const [v, row] of Object.entries(battle.voices)) { assert.deepEqual(row, D.voices[v]); for (const [e, l] of Object.entries(row)) { assert.ok(VOICE.includes(e) && l.length, v + ' ' + e); l.forEach(f => assert.match(battle.files[f], /^data:audio\/ogg;base64,T2dnU/, v + ' ' + e)); } }
+const voices = new Set(Object.values(D.voices).flatMap(v => Object.values(v).flat()).map(String)), folder = fs.readdirSync(path.join(__dirname, '../src/assets/audio/voices')).map(f => f.replace('.ogg', ''));
+assert.deepEqual(folder.sort(), Object.keys(D.files).filter(f => D.files[f][0] === 'voices').sort(), 'files on disk are exactly the used ones'); folder.forEach(f => assert.ok(voices.has(f), f));
+console.log('Battle voices: ' + fighters.length + ' fighters, ' + Object.keys(D.voices).length + ' voices, ' + folder.length + ' files; silent in Classic: ' + Object.keys(MUTE).join(', ') + '.');
 console.log('Battle sound tables: ' + Object.keys(battle.weapons).length + ' weapon kinds, ' + places.length + ' places of the game sound by day and by night, ' + armed + ' armed enemies agree with the engine.');

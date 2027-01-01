@@ -15,6 +15,9 @@
   const blowHand = {};
   const soundBufs = {}, soundHeld = {};
   let soundVoices = [];
+  /* Громко — свой герой и его цель, остальные тише (владелец 2027-01-01: «в бою 5 на 5 не должно быть каши»). Звук без бойца (карта, таверна) — как есть. */
+  const SOUND_SOFT = 0.45;
+  function soundSoft(ids) { const on = [].concat(ids || []).filter(function (id) { return st && toks[id]; }); return on.length > 0 && !on.some(function (id) { return id === aimId || id === (meHero() || {}).id; }); }
   function soundOn(key) { return S.sound !== false && window.AzerothAudio && window.AzerothAudio.heard() && (speed < 4 || MAP_SOUND.test(key || '')) && !!(window.AudioContext || window.webkitAudioContext); }
   function isBlow(key) { return /^(blow|shot):/.test(key || ''); }
   function blowTable(key) { const k = key.split(':'); return k[0] === 'blow' ? BATTLE_SOUND.weapons[k[1]] : k[1] === 'wand' ? { fire: BATTLE_SOUND.shots.wand[k[2]] || BATTLE_SOUND.shots.wand.arcane } : BATTLE_SOUND.shots[k[1]]; }
@@ -58,53 +61,96 @@
     if (!soundOn(key)) return;
     try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); Object.values(soundEvents(key) || {}).flat().forEach(function (id) { soundBuf(actx, id).catch(function () {}); }); } catch (e) { /* без звука */ }
   }
-  /* Один звук события. sec — сколько ему звучать: дальше затихает. Опоздавший к своему моменту (файл ещё качался) не играет. */
-  function spellSound(key, event, sec) {
+  /* Пустить файл; опоздавший к своему моменту больше чем на late мс (файл ещё качался) не играет. */
+  function soundStart(v, list, gain, late, loop) {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') actx.resume();
+    const ctx = v.ctx = actx, asked = performance.now();
+    soundBuf(ctx, list[Math.floor(Math.random() * list.length)]).then(function (buf) {
+      if (v.off) return; if (performance.now() - asked > late) { soundStop(v, 0); return; }
+      v.gain = ctx.createGain(); v.gain.gain.value = gain; v.src = ctx.createBufferSource(); v.src.buffer = buf; v.src.loop = !!loop; v.src.connect(v.gain); v.gain.connect(window.AzerothAudio.effectsOutput(ctx));
+      v.src.onended = function () { v.off = true; soundVoices = soundVoices.filter(function (x) { return x !== v; }); }; v.src.start();
+    }, function () { soundStop(v, 0); });
+  }
+  /* Один звук события. sec — сколько ему звучать: дальше затихает. who — чей звук (бойцы): чужой тише и не вытесняет звук своего героя. */
+  function spellSound(key, event, sec, who) {
     const list = soundOn(key) && (soundEvents(key) || {})[event]; if (!list) return null;
-    const blow = isBlow(key); if (blow && soundVoices.length >= SOUND_MAX - 1) return null; /* белый удар не перебивает умения */
-    if (soundVoices.length >= SOUND_MAX) { if (event === 'missile' || event === 'aura' || event === 'area') return null; soundStop(soundVoices[0], 0.15); }
+    const blow = isBlow(key), soft = soundSoft(who), full = soundVoices.length >= SOUND_MAX - (blow ? 1 : 0); /* белый удар не перебивает умения */
+    if (full) {
+      const weak = soundVoices.find(function (x) { return x.soft; }), out = soft ? null : weak || (blow ? null : soundVoices[0]);
+      if (!out || !blow && (event === 'missile' || event === 'aura' || event === 'area')) return null; soundStop(out, 0.15);
+    }
     try {
-      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') actx.resume();
-      const ctx = actx, v = { ctx: ctx, off: false }, asked = performance.now(); soundVoices.push(v);
-      soundBuf(ctx, list[Math.floor(Math.random() * list.length)]).then(function (buf) {
-        if (v.off) return; if (performance.now() - asked > (event === 'precast' || event === 'channel' || MAP_SOUND.test(key) ? SOUND_WAIT : SOUND_LATE)) { soundStop(v, 0); return; }
-        v.gain = ctx.createGain(); v.gain.gain.value = blow ? BLOW_GAIN[event] || (/^block/.test(event) ? BLOW_GAIN.block : /^parry/.test(event) ? BLOW_GAIN.parry : /^swing/.test(event) ? BLOW_GAIN.swing : BLOW_GAIN.impact) : SOUND_GAIN[key + ':' + event] || SOUND_GAIN[event]; v.src = ctx.createBufferSource(); v.src.buffer = buf; v.src.loop = event === 'precast' && MAP_SOUND.test(key); /* чтение камня дольше своего звука */ v.src.connect(v.gain); v.gain.connect(window.AzerothAudio.effectsOutput(ctx));
-        v.src.onended = function () { v.off = true; soundVoices = soundVoices.filter(function (x) { return x !== v; }); }; v.src.start();
-      }, function () { soundStop(v, 0); });
+      const v = { off: false, soft: soft }, gain = blow ? BLOW_GAIN[event] || (/^block/.test(event) ? BLOW_GAIN.block : /^parry/.test(event) ? BLOW_GAIN.parry : /^swing/.test(event) ? BLOW_GAIN.swing : BLOW_GAIN.impact) : SOUND_GAIN[key + ':' + event] || SOUND_GAIN[event]; soundVoices.push(v);
+      soundStart(v, list, gain * (soft ? SOUND_SOFT : 1), event === 'precast' || event === 'channel' || MAP_SOUND.test(key) ? SOUND_WAIT : SOUND_LATE, event === 'precast' && MAP_SOUND.test(key) /* чтение камня дольше своего звука */);
       setTimeout(function () { soundStop(v, 0.4); }, (sec || SOUND_SEC) * 1000);
       return v;
     } catch (e) { return null; }
   }
   /* Каст и канал: один звук на бойца; каст смолкает с выпуском, канал тянется, пока идут тики. */
-  function soundHold(id, key, event, ms) {
+  function soundHold(id, key, event, ms, all) { /* all — звук для всего отряда: громкий, кто бы ни читал */
     const h = soundHeld[id];
     if (h && h.key === key && h.event === event) { clearTimeout(h.timer); h.timer = setTimeout(function () { soundRelease(id); }, ms); return; }
-    soundRelease(id); const v = spellSound(key, event, 12); if (!v) return;
+    soundRelease(id); const v = spellSound(key, event, 12, all ? null : id); if (!v) return;
     soundHeld[id] = { key: key, event: event, v: v, timer: setTimeout(function () { soundRelease(id); }, ms) };
   }
   function soundRelease(id) { const h = soundHeld[id]; if (!h) return; clearTimeout(h.timer); delete soundHeld[id]; soundStop(h.v, 0.25); }
-  function soundLaunch(id, key, flight, crit) { soundRelease(id); if (isBlow(key)) { spellSound(key, /^shot/.test(key) ? 'fire' : crit ? 'swingCrit' : 'swing'); return; } spellSound(key, 'cast'); spellSound(key, 'area'); if (flight > 0) spellSound(key, 'missile', flight / 1000); }
+  function soundLaunch(id, key, flight, crit) {
+    soundRelease(id);
+    if (isBlow(key)) { const shot = /^shot/.test(key), u = st && B.byId(st, id); spellSound(key, shot ? 'fire' : crit ? 'swingCrit' : 'swing', 0, id); if (u && !shot) voice(u, 'attack', crit); return; }
+    spellSound(key, 'cast', 0, id); spellSound(key, 'area', 0, id); if (flight > 0) spellSound(key, 'missile', flight / 1000, id);
+  }
   /* Удар оружием: промах и уклонение — только взмах, парирование — оружием цели (посох деревянный), блок — щитом, иначе материал цели. */
   function blowLand(key, e) {
     if (!e || e.miss || e.dodge || e.immune || e.t === 'immune') return;
-    const u = B.byId(st, e.tgt), shot = /^shot/.test(key);
-    if (e.parry) { spellSound(key, u && heldWeapon(u) === 'staff' ? 'parryWood' : 'parryMetal'); return; }
-    spellSound(key, shot ? 'impact' : e.blocked ? 'blockMetal' : bodyOf(u) + (e.crit ? 'Crit' : ''));
+    const u = B.byId(st, e.tgt), shot = /^shot/.test(key), who = [e.src, e.tgt];
+    if (e.parry) { spellSound(key, u && heldWeapon(u) === 'staff' ? 'parryWood' : 'parryMetal', 0, who); return; }
+    spellSound(key, shot ? 'impact' : e.blocked ? 'blockMetal' : bodyOf(u) + (e.crit ? 'Crit' : ''), 0, who);
   }
   /* Попадание умения: промах, уклонение и парирование молчат. */
   function soundLand(key, tick, effects) {
     const e = soundEvents(key), hits = (effects || []).filter(function (x) { return x.t === 'dmg' || x.t === 'immune'; });
     if (isBlow(key)) { blowLand(key, hits.find(function (x) { return !x.dot; })); return; }
     if (!e || (hits.length && hits.every(function (x) { return x.miss || x.dodge || x.parry || x.immune || x.t === 'immune'; }))) return;
-    spellSound(key, e.impact ? 'impact' : tick ? 'area' : 'aura');
+    spellSound(key, e.impact ? 'impact' : tick ? 'area' : 'aura', 0, (effects || []).reduce(function (a, x) { return a.concat(x.src, x.tgt); }, []));
   }
-  function soundClear() { Object.keys(soundHeld).forEach(soundRelease); soundVoices.slice().forEach(function (v) { soundStop(v, 0.3); }); }
+  /* Голоса бойцов (владелец 2027-01-01: «смерть, боль и нападение врагов и героев»): CreatureSoundData клиента, файлы src/assets/audio/voices.
+     aggro — враг вступает в бой, attack — выкрик удара вблизи, hurt — боль, death — вместе со сценой смерти (deathLook, 150). Чего у бойца в клиенте
+     нет (бес; «нападение» у игровых рас, кроме человека-мужчины), то молчит. Чтобы не было каши: вскрикивают от каждого удара и выкрикивают
+     удар только свой герой и его цель, остальные — лишь от крита и гибели, тише; одинаковый крик второй раз не ложится; разом не больше VOICE_MAX,
+     важный вытесняет неважный. */
+  const VOICE_GAIN = { aggro: 0.5, attack: 0.26, hurt: 0.34, death: 0.6 }, VOICE_RANK = { attack: 1, hurt: 2, aggro: 3, death: 4 }, VOICE_MAX = 3, VOICE_WAIT = { attack: 3000, hurt: 1500 };
+  let voicesLive = []; const voiceAt = {};
+  function heroSex(u) { return u.isMain && S.hero ? S.hero.gender || /^(female)?/.exec(S.hero.look || '')[0] || 'male' : HERO_WOMEN.indexOf(u.name) !== -1 ? 'female' : 'male'; }
+  function voiceOf(u) {
+    if (u.totem || u.dummy) return null;
+    const form = u.form === 'moonkin' ? 'moonkin' : u.classic && u.classic.form;
+    return BATTLE_SOUND.who[u.side === 'enemy' ? 'creature:' + u.key : u.pet ? (u.called ? 'creature:' + u.called : 'pet:' + u.spec) : form ? 'form:' + form : 'hero:' + u.race + '-' + heroSex(u)] || null;
+  }
+  function voice(u, event, crit, lead) { /* lead — первый крик боя: цели ещё нет, он громкий */
+    const id = voiceOf(u), row = BATTLE_SOUND.voices[id] || {}, list = crit && row[event + 'Crit'] || row[event], soft = !lead && soundSoft(u.id), now = performance.now(), mark = u.id + event;
+    if (!list || !soundOn() || soft && (event === 'attack' || event === 'hurt' && !crit) || VOICE_WAIT[event] && !crit && now - voiceAt[mark] < VOICE_WAIT[event]) return null;
+    const rank = VOICE_RANK[event] * 2 + (soft ? 0 : 1), same = (voicesLive = voicesLive.filter(function (x) { return !x.off; })).find(function (x) { return x.id === id && x.event === event; });
+    const out = same || (voicesLive.length >= VOICE_MAX ? voicesLive.slice().sort(function (a, b) { return a.rank - b.rank; })[0] : null);
+    if (out && out.rank >= rank) return null; if (out) soundStop(out, 0.15);
+    voicesLive.forEach(function (x) { if (x.unit === u.id) soundStop(x, 0.1); }); /* у бойца один голос: предсмертный крик обрывает вскрик */
+    const v = { off: false, id: id, unit: u.id, event: event, rank: rank, soft: soft }; voiceAt[mark] = now;
+    try { soundStart(v, list, VOICE_GAIN[event] * (soft ? SOUND_SOFT : 1), event === 'aggro' ? SOUND_WAIT : SOUND_LATE); } catch (e) { return null; }
+    voicesLive.push(v); return v;
+  }
+  /* Начало боя: вожак, за ним ещё один враг с другим голосом — не вся толпа разом. */
+  function voicesMeet() {
+    const seen = {}, list = st.enemies.filter(function (e) { return e.hp > 0 && !e.ghost; }).sort(function (a, b) { return (b.boss ? 1 : 0) - (a.boss ? 1 : 0); }).filter(function (e) { const v = voiceOf(e); if (!v || seen[v] || !BATTLE_SOUND.voices[v].aggro) return false; return (seen[v] = true); });
+    if (list[0]) voice(list[0], 'aggro', false, true); if (list[1]) fxLater(700 / speed, function () { voice(list[1], 'aggro'); });
+  }
+  function soundClear() { voicesLive.forEach(function (v) { soundStop(v, 0.3); }); voicesLive = []; Object.keys(voiceAt).forEach(function (k) { delete voiceAt[k]; }); Object.keys(soundHeld).forEach(soundRelease); soundVoices.slice().forEach(function (v) { soundStop(v, 0.3); }); }
   /* Файлы умений отряда и врагов — в кэш браузера до боя, чтобы первый удар не молчал. */
   function soundWarm() {
     if (!soundOn()) return;
     const ids = {}, take = function (key) { const e = soundEvents(key); if (e) Object.keys(e).forEach(function (k) { e[k].forEach(function (f) { ids[f] = 1; }); }); };
     st.heroes.concat(st.pets).forEach(function (h) { (h.skills || []).forEach(take); if (h.legend) take((B.ultimate(h.cls, h.spec) || {}).skill); }); st.enemies.forEach(function (e) { e.eskills.forEach(function (s) { take(soundFoeKey(s.id)); }); take(foeShot(e)); Object.values((BATTLE_SOUND.creatures[e.key] || {}).steps || {}).forEach(function (w) { Object.values(w).forEach(function (k) { take('blow:' + k); }); }); }); 
     st.heroes.concat(st.pets, st.enemies).forEach(function (u) { const auto = fxAutoKey(u); if (auto !== 'swing') { take(autoSound(u, auto)); return; } [heldWeapon(u) || 'fist', heldWeapon(u, true)].forEach(function (w) { if (w) take('blow:' + w); }); });
-    const q = Object.keys(ids), next = function () { const id = q.shift(); if (id) fetch(soundFile(id)).then(function (r) { return r.arrayBuffer(); }).then(next, next); }; next(); next(); next();
+    const cries = st.enemies.concat(st.heroes, st.pets).map(function (u) { return BATTLE_SOUND.voices[voiceOf(u)] || {}; });
+    ['aggro', 'hurt', 'death', 'hurtCrit', 'attack', 'attackCrit'].forEach(function (e) { cries.forEach(function (v) { (v[e] || []).forEach(function (f) { ids['v' + f] = 1; }); }); }); /* буква — порядок: числа объект ставит по величине */
+    const q = Object.keys(ids), next = function () { const id = (q.shift() || '').replace('v', ''); if (id) fetch(soundFile(id)).then(function (r) { return r.arrayBuffer(); }).then(next, next); }; next(); next(); next();
   }
   function soundFoeKey(id) { return String(id).replace(/^cs(\d+)$/, 'foe:$1'); }
