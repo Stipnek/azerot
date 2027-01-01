@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azerot — демо ударов и смертей</title>
+<style>
+html,body{margin:0;background:#0b0907;height:100%;color:#f3e6c8;font:15px 'PT Sans',system-ui,sans-serif}
+#wrap{--p:calc(100cqw / 412);container-type:inline-size;position:relative;margin:0 auto;aspect-ratio:412/915;height:min(100dvh,calc(100vw*915/412))}
+canvas{display:block;width:100%;height:100%}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid #ffd75e}
+#nav,#bar{position:absolute;left:0;right:0;display:grid;gap:calc(4*var(--p));padding:calc(6*var(--p))}
+#nav{top:0;grid-template-columns:repeat(5,1fr)}
+#bar{bottom:0;grid-template-columns:repeat(5,1fr)}
+#bar button{line-height:1.1}
+#nav button,#bar button{height:calc(36*var(--p));padding:0;border:1px solid #7a5a24;border-radius:6px;background:rgba(24,17,10,.9);font-size:calc(13*var(--p))}
+#nav button[aria-pressed=true],#bar button[aria-pressed=true]{background:#c9a04a;color:#1a1208}
+</style></head><body><div id="wrap"><canvas id="c"></canvas><nav id="nav" aria-label="Показ"></nav><div id="bar"></div></div>
+<script type="module">
+/* Демо: удар оружием, смерть, блок, уворот, парирование (не код игры). Берём все варианты, какой выпадет — решает вероятность (KIT). Кружки, места и фон — как в бою игры на телефоне
+   412×915 (снято с настоящего боя: враг 64 px, герой 56 px). Запуск: из корня репозитория python3 -m http.server, открыть
+   /docs/demos/battle-blows/. ?show=1…10 — сразу нужный показ, ?rec=1 — кадры по вызову frame(dt) для записи видео. */
+const Q = new URLSearchParams(location.search), REC = !!Q.get('rec'), W = 412, H = 915, TAU = Math.PI * 2, UP = -Math.PI / 2, DOWN = Math.PI / 2;
+const cv = document.getElementById('c'), dpr = REC ? 2 : Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr;
+let g = cv.getContext('2d');
+const ROOT = '../../../src/', url = p => (window.DEMO_ASSETS || {})[p] || ROOT + p;
+const createSpellFx = window.DEMO_FX || (0, eval)(await (await fetch(ROOT + 'core/spell-fx.js')).text()); /* лук, лечение и гром в бою 5 на 5 — движок игры */
+const load = p => new Promise(done => { const i = new Image(); i.onload = i.onerror = () => done(i); i.src = url(p); });
+const icon = n => load('assets/icons/sharp/' + n + '.webp');
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k, out = k => 1 - (1 - clamp(k)) ** 3, hump = k => Math.sin(clamp(k) * Math.PI);
+const rnd = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+const rgba = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${clamp(a)})`; };
+
+/* ---------- бойцы ---------- */
+const CLS = { warrior: '#c79c6e', paladin: '#f58cba', hunter: '#abd473', rogue: '#fff569', priest: '#ffffff', druid: '#ff7d0a' };
+const SPEC = { arms: 'ability_warrior_savageblow', prot: 'ability_warrior_defensivestance', pprot: 'spell_holy_devotionaura', ret: 'spell_holy_auraoflight', combat: 'ability_backstab', mm: 'ability_marksmanship', surv: 'ability_hunter_swiftstrike', holy: 'spell_holy_holybolt', cat: 'ability_druid_catform', bear: 'ability_racial_bearform' };
+const WHO = {
+  arms: ['warrior', 'arms'], tank: ['warrior', 'prot'], ptank: ['paladin', 'pprot'], ret: ['paladin', 'ret'], rogue: ['rogue', 'combat'], hunter: ['hunter', 'mm'], surv: ['hunter', 'surv'], priest: ['priest', 'holy'], druid: ['druid', 'holy'], cat: ['druid', 'cat', 'ability_druid_catform'], gunner: ['hunter', 'mm', 'inv_weapon_rifle_01'], bear: ['druid', 'bear', 'ability_racial_bearform'],
+  thug: 2144, girl: 2147, knife: 2146, guard: 184, kam: 825, trogg: 1194, trogg2: 976, ogre: 14403, kobold: 10630, goblin: 7111, murloc: 1305, pirate: 2347
+};
+const S0 = 40, FACE = {}; /* FACE[кто] = { c: цветной, n: серый } — кружок целиком с рамкой, сторона 2*S0 */
+function sheet(paint) { const c = document.createElement('canvas'); c.width = c.height = S0 * 2 * 3; const k = c.getContext('2d'); k.scale(3, 3); k.translate(S0, S0); paint(k); return c; }
+function disc(k, im, x, y, r, col, w) {
+  k.save(); k.beginPath(); k.arc(x, y, r, 0, TAU); k.fillStyle = '#17120c'; k.fill(); k.clip(); if (im.naturalWidth) k.drawImage(im, x - r, y - r, r * 2, r * 2); k.restore();
+  k.strokeStyle = 'rgba(0,0,0,.75)'; k.lineWidth = w + 2; k.beginPath(); k.arc(x, y, r, 0, TAU); k.stroke(); k.strokeStyle = col; k.lineWidth = w; k.stroke();
+}
+await Promise.all(Object.keys(WHO).map(async id => {
+  const w = WHO[id], hero = Array.isArray(w), im = await icon(hero ? w[2] || 'classicon_' + w[0] : 'creature_' + w), sp = hero && await icon(SPEC[w[1]]);
+  const paint = k => { if (!hero) { disc(k, im, 0, 0, 30, '#d9473a', 4); return; } disc(k, im, 0, 0, 27, CLS[w[0]], 2.2); disc(k, sp, 20, -20, 12, '#c9a24f', 2); };
+  FACE[id] = { c: sheet(paint), n: sheet(k => { paint(k); k.globalCompositeOperation = 'saturation'; k.fillStyle = '#808080'; k.fillRect(-S0, -S0, S0 * 2, S0 * 2); k.globalCompositeOperation = 'destination-in'; const c = sheet(paint); k.drawImage(c, -S0, -S0, S0 * 2, S0 * 2); }) };
+}));
+const BG = await load('assets/rooms/stock_hall-phone.webp');
+const isFoe = id => !Array.isArray(WHO[id]);
+
+/* ---------- простые рисунки; A — яркость (чужие бледнее), Z — размер ---------- */
+let A = 1, Z = 1;
+const al = a => { g.globalAlpha = clamp(a) * A; }, light = on => { g.globalCompositeOperation = on ? 'lighter' : 'source-over'; };
+function glow(x, y, r, c, a) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgba(c, 1)); q.addColorStop(.35, rgba(c, .4)); q.addColorStop(1, rgba(c, 0)); al(a); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
+function oval(x, y, r, k, c, a, w, flat) { al(a); g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(x, y, r, r * flat, 0, 0, TAU); g.stroke(); }
+/* серп: бежит по дуге, за ним тает хвост */
+function arc(x, y, R, ang, k, w, c) {
+  if (k <= 0 || k >= 1) return; const head = out(k * 2), tail = clamp((k - .25) / .75) ** 1.3, N = 18; g.save(); g.translate(x, y); g.rotate(ang);
+  for (const [ww, cc, a, add] of [[w * 1.5, '#3a2c18', .45, 0], [w, c, .75, 1], [w * .45, '#ffffff', 1, 1]]) { light(add); al(a * (1 - k * k)); g.fillStyle = cc; g.beginPath();
+    for (let s = 0; s < 2; s++) for (let i = 0; i <= N; i++) { const v = s ? 1 - i / N : i / N, b = -1.25 + 2.5 * lerp(tail, head, v), q = R - (s ? ww * Math.sin(Math.PI * v ** .7) : 0); g.lineTo(Math.cos(b) * q - R * .72, Math.sin(b) * q); } g.fill(); }
+  light(0); g.restore();
+}
+function sparks(x, y, k, n, c, sp, seed, dir, spread = 1.5) {
+  if (k <= 0 || k >= 1) return; g.save(); light(1); g.lineCap = 'round'; g.strokeStyle = c; g.lineWidth = 2.4 * (1 - k) + .5; al(1 - k * k);
+  for (let i = 0; i < n; i++) { const a = dir === undefined ? rnd(i + seed) * TAU : dir + (rnd(i + seed) - .5) * spread, v = sp * Z * (.4 + rnd(i + seed + 50)), d = out(k) * v, e = Math.max(0, d - 13 * (1 - k)), f = k * k * 24; g.beginPath(); g.moveTo(x + Math.cos(a) * e, y + Math.sin(a) * e + f); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d + f); g.stroke(); } g.restore();
+}
+function dust(x, y, k, n, R, seed) { if (k <= 0 || k >= 1) return; for (let i = 0; i < n; i++) { const side = i % 2 ? 1 : -1, d = out(k) * R * (.35 + .75 * rnd(i + seed)), px = x + side * d, py = y - k * 16 * rnd(i + seed + 9), r = (7 + 9 * rnd(i + seed + 20)) * (.6 + k) * Z, q = g.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, 'rgba(176,150,108,.75)'); q.addColorStop(1, 'rgba(120,98,66,0)'); al((1 - k) * .9); g.fillStyle = q; g.fillRect(px - r, py - r, r * 2, r * 2); } }
+function wave(x, y, k, R, w) { if (k <= 0 || k >= 1) return; const r = lerp(8, R, out(k)); oval(x, y, r, k, '#3a2a14', (1 - k) * .6, w * 1.9 * (1 - k * .6), .4); light(1); oval(x, y, r, k, '#f1d9a4', 1 - k, w * (1 - k * .6), .4); light(0); }
+/* укол: светлая игла проходит насквозь */
+function needle(x, y, dir, k, L, w) {
+  if (k <= 0 || k >= 1) return; const a = lerp(-L * .55, L * .7, out(k * 1.8)), b = lerp(-L * .55, L * .7, clamp((k - .3) / .7)); g.save(); g.translate(x, y); g.rotate(dir);
+  for (const [ww, c, add] of [[w * 2, '#2a1c0c', 0], [w, '#ffe9bd', 1], [w * .45, '#ffffff', 1]]) { light(add); al((add ? 1 : .5) * (1 - k * k)); g.fillStyle = c; g.beginPath(); g.moveTo(b, 0); g.lineTo(lerp(b, a, .75), -ww); g.lineTo(a + 5, 0); g.lineTo(lerp(b, a, .75), ww); g.fill(); } light(0); g.restore();
+}
+function star(x, y, k, R) { if (k <= 0 || k >= 1) return; g.save(); light(1); glow(x, y, R * 1.1, '#ffe2a0', (1 - k) * .8); g.translate(x, y); g.rotate(.3); g.fillStyle = '#fff'; al(1 - k); g.beginPath(); for (let i = 0; i < 16; i++) { const q = i % 2 ? R * .16 : R * (i % 4 ? .5 : .95) * (.6 + .4 * out(k * 3)); g.lineTo(Math.cos(i * TAU / 16) * q, Math.sin(i * TAU / 16) * q); } g.fill(); g.restore(); }
+function rips(x, y, ang, k, L, n = 3) { for (let i = 0; i < n; i++) { const q = k - i * .05, o = (i - (n - 1) / 2) * 13; if (q > 0 && q < 1) { g.save(); g.translate(x + Math.cos(ang) * o, y + Math.sin(ang) * o); g.rotate(ang); arc(0, 0, L, .12, q, 8, '#ff8a5a'); g.restore(); } } }
+
+/* ---------- оружие силуэтом: рукоять в (0,0), вверх по −y ---------- */
+function shape(pts, fill) { g.beginPath(); pts.forEach(p => g.lineTo(p[0], p[1])); g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = '#15100a'; g.lineWidth = 1.4; g.stroke(); }
+const steel = (a, b) => { const q = g.createLinearGradient(a, 0, b, 0); q.addColorStop(0, '#8d99a6'); q.addColorStop(.48, '#f4f8fb'); q.addColorStop(.52, '#b9c4ce'); q.addColorStop(1, '#67727e'); return q; }, WOOD = '#7a5228', GOLD = '#d2a544';
+const ARM = {
+  sword() { shape([[-2, 0], [-2, 10], [2, 10], [2, 0]], WOOD); shape([[-3.6, -3], [-3, -44], [0, -52], [3, -44], [3.6, -3]], steel(-4, 4)); shape([[-10, -4], [10, -4], [10, 0], [-10, 0]], GOLD); },
+  dagger() { shape([[-2, 0], [-2, 9], [2, 9], [2, 0]], WOOD); shape([[-3.4, -2], [-2.8, -20], [0, -30], [2.8, -20], [3.4, -2]], steel(-4, 4)); shape([[-7, -3], [7, -3], [7, 0], [-7, 0]], GOLD); },
+  axe() { shape([[-1.8, 12], [-1.8, -44], [1.8, -44], [1.8, 12]], WOOD); shape([[1, -44], [12, -50], [18, -36], [12, -20], [1, -28]], steel(0, 18)); },
+  mace() { shape([[-2, 12], [-2, -30], [2, -30], [2, 12]], WOOD); shape([[-4, -28], [-12, -33], [-9, -39], [-12, -45], [-4, -50], [0, -56], [4, -50], [12, -45], [9, -39], [12, -33], [4, -28]], steel(-12, 12)); shape([[-5, -27], [5, -27], [5, -31], [-5, -31]], GOLD); },
+  hammer() { shape([[-2, 14], [-2, -38], [2, -38], [2, 14]], WOOD); shape([[-17, -34], [-19, -45], [-17, -56], [17, -56], [19, -45], [17, -34]], steel(-19, 19)); shape([[-5, -32], [-5, -58], [5, -58], [5, -32]], GOLD); },
+  staff() { shape([[-2, 22], [-2, -44], [2, -44], [2, 22]], WOOD); shape([[-2, -40], [-9, -48], [-7, -58], [-5, -48], [5, -48], [7, -58], [9, -48], [2, -40]], GOLD); g.beginPath(); g.arc(0, -52, 5, 0, TAU); g.fillStyle = '#7fd0ff'; g.fill(); g.stroke(); },
+  spear() { shape([[-1.5, 34], [-1.5, -38], [1.5, -38], [1.5, 34]], WOOD); shape([[-5, -36], [0, -54], [5, -36]], steel(-5, 5)); },
+  arrow() { shape([[-1, 26], [-1, -16], [1, -16], [1, 26]], WOOD); shape([[-4, -14], [0, -24], [4, -14]], steel(-4, 4)); shape([[-1, 15], [-5, 20], [-5, 30], [-1, 25], [1, 25], [5, 30], [5, 20], [1, 15]], '#e8e2d0'); },
+  bow() { g.lineCap = 'round'; for (const [c, w] of [['#15100a', 7], [WOOD, 4.5]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-34, 6); g.quadraticCurveTo(-22, -12, 0, -14); g.quadraticCurveTo(22, -12, 34, 6); g.stroke(); } g.strokeStyle = '#e8e2d0'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(-34, 6); g.lineTo(0, 16); g.lineTo(34, 6); g.stroke(); shape([[-4, -17], [4, -17], [4, -10], [-4, -10]], GOLD); },
+  gun() { shape([[-2.6, -4], [-2.6, -46], [2.6, -46], [2.6, -4]], steel(-3, 3)); shape([[-4, 2], [-4, -24], [4, -24], [4, 2], [7, 12], [8, 30], [-3, 30], [-4, 12]], WOOD); shape([[-4, -20], [4, -20], [4, -23], [-4, -23]], GOLD); shape([[4, 0], [9, 4], [4, 7]], GOLD); }
+};
+function arm(w, x, y, rot, a, s = 1) { if (!ARM[w] || a <= 0) return; g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); al(a); ARM[w](); g.restore(); }
+const KIND = { sword: 'cut', axe: 'cut', mace: 'blunt', hammer: 'blunt', staff: 'blunt', dagger: 'stab', spear: 'stab', arrow: 'stab', gun: 'stab', claw: 'claw', bite: 'bite', fist: 'fist' };
+
+/* оружие из света для крита: силуэт один раз рисуется золотым со свечением */
+const LIT = {};
+function lit(w) {
+  if (LIT[w]) return LIT[w]; const c = LIT[w] = document.createElement('canvas'), keep = g; c.width = c.height = 480; const k = c.getContext('2d'), b = document.createElement('canvas'); b.width = b.height = 480; g = b.getContext('2d'); g.translate(240, 240); g.scale(3, 3); ARM[w](); g.globalCompositeOperation = 'source-atop'; const q = g.createLinearGradient(0, -56, 0, 30); q.addColorStop(0, 'rgba(255,255,255,.72)'); q.addColorStop(.5, 'rgba(255,232,150,.66)'); q.addColorStop(1, 'rgba(255,176,40,.72)'); g.fillStyle = q; g.fillRect(-80, -80, 160, 160); g = keep;
+  k.shadowColor = '#ffb52e'; for (const r of [60, 34, 12]) { k.shadowBlur = r; k.drawImage(b, 0, 0); } return c;
+}
+function litArm(w, x, y, rot, a, s) { if (a <= 0) return; g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); al(a); g.drawImage(lit(w), -80, -80, 160, 160); g.restore(); }
+function claw3(x, y, k, R) { for (const [o, q] of [[-15, 0], [0, .05], [15, .1]]) arc(x + o, y + o * .5, R, -.9, k - q, 15, '#ffd25a'); }
+/* крит: оружие замахивается с хвостом из света, бьёт и тает; лук и ружьё светятся у стрелка */
+function critLight(w, a, u, t) {
+  const dir = Math.atan2(u.y - a.y, u.x - a.x), cx = Math.cos(dir), cy = Math.sin(dir), S = 1.35 * Z, flip = w === 'axe' ? -1 : 1, kind = KIND[w], k = t / .45;
+  if (w === 'arrow' || w === 'gun') { const v = clamp((t + .55) / .15) * clamp((.2 - t) / .2), gx = a.x + cx * 34, gy = a.y + cy * 34, kick = w === 'gun' ? hump((t + .14) / .16) * 8 : 0; litArm(w === 'gun' ? 'gun' : 'bow', gx - cx * kick, gy - cy * kick, dir + Math.PI / 2, v, S);
+    if (w === 'gun') star(gx + cx * 56 * Z, gy + cy * 56 * Z, (t + .14) / .2, 26 * Z); }
+  else if (kind === 'claw' || kind === 'bite' || kind === 'fist') { if (t > 0) { light(1); glow(u.x, u.y, 60 * Z, '#ffc436', .5 * (1 - clamp(k))); light(0); } if (kind === 'claw') claw3(u.x, u.y, k, 46 * Z); }
+  else { const v = clamp((t + .3) / .1) * clamp((.36 - t) / .2), p = q => clamp((q + .2) / .24) ** 1.6, hold = 46 * Z;
+    for (const [d, al1] of [[.075, .16], [.05, .26], [.025, .4], [0, 1]]) { const q = p(t - d); if (kind === 'stab') { const f = lerp(-40, 16, q); litArm(w, u.x - cx * (hold - f), u.y - cy * (hold - f), dir + Math.PI / 2, v * al1, S); } else litArm(w, u.x - cx * hold, u.y - cy * hold, dir + Math.PI / 2 + lerp(-1.9, .35, q) * flip, v * al1, S); } }
+  if (t <= 0 || k >= 1) return; light(1); glow(u.x, u.y, 52 * Z, '#ffc436', .28 * (1 - k)); light(0); star(u.x + cx * 10, u.y + cy * 10, k * 1.6, 20 * Z); sparks(u.x, u.y, k, 18, '#ffe07a', 74, 14); if (kind === 'blunt') { wave(u.x, u.y + 30, k, 62 * Z, 7); dust(u.x, u.y + 30, k, 10, 50 * Z, 3); } if (kind === 'cut') arc(u.x, u.y, 54 * Z, dir - .5 * flip, k, 17 * Z, '#ffd25a');
+}
+
+/* ---------- удар: t — секунды от попадания, dir — куда летит удар ---------- */
+function blow(v, w, u, t, dir, crit) {
+  const kind = KIND[w], c = crit ? 1.35 : 1, L = (crit ? .42 : .3), k = t / L, r = 32 * Z, x = u.x, y = u.y, foot = y + 30, tilt = dir - .62 * (w === 'axe' ? -1 : 1), loud = v === 'Б' ? 1 : 0;
+  if (v === 'В' && ARM[w]) { /* само оружие: замах до попадания, потом гаснет */
+    const p = clamp((t + .13) / .2), a = clamp((t + .13) / .05) * clamp((.2 - t) / .1), back = 44 * Z;
+    if (t > -.13 && t < .2) { const hx = x - Math.cos(dir) * back, hy = y - Math.sin(dir) * back; if (kind === 'stab') { const q = lerp(-18, 12, out(p)); arm(w, hx + Math.cos(dir) * q, hy + Math.sin(dir) * q, dir + Math.PI / 2, a, Z * c); } else arm(w, hx, hy, dir + Math.PI / 2 + lerp(-1.3, .75, out(p)) * (w === 'axe' ? -1 : 1), a, Z * c); }
+  }
+  if (t <= 0 || k >= 1) return;
+  if (kind === 'cut') { arc(x, y, r * (1.5 + .25 * loud) * c, tilt, k, r * (.3 + .2 * loud) * c, w === 'axe' ? '#ffd9a0' : '#fff0cf'); sparks(x, y, k, (loud ? 10 : 4) * c, '#ffe2a8', 52 * c, 4, tilt + DOWN, 1.1); }
+  if (kind === 'blunt') { wave(x, foot, k, r * (loud ? 1.75 : 1.25) * c, loud ? 7 : 4); dust(x, foot, k, (loud ? 12 : 6) * c, r * (loud ? 1.6 : 1.2) * c, 3); if (loud || crit) star(x - Math.cos(dir) * 14, y - Math.sin(dir) * 14, k * 1.6, r * .7 * c); }
+  if (kind === 'stab') { needle(x, y, dir + .25, k * 1.15, r * 2.5 * c, r * .1 * (1 + loud * .5)); if (loud) needle(x, y, dir - .35, k * 1.15 - .28, r * 2.4 * c, r * .13); if (loud || crit) star(x, y, k * 1.7, r * .55 * c); sparks(x, y, k, (loud ? 7 : 3) * c, '#ffd0a0', 48 * c, 8, dir, .9); }
+  if (kind === 'claw') rips(x, y, tilt + .3, k, r * (1.2 + .25 * loud) * c);
+  if (kind === 'bite') { const o = out(k * 3) * (1 - out((k - .55) * 2)); g.save(); al(1 - k * k); g.fillStyle = '#fff6e4'; g.strokeStyle = '#3a1410'; g.lineWidth = 1; for (const s of [-1, 1]) for (let i = -2; i <= 2; i++) { const px = x + i * r * .3, e = y + s * r * (1 - .1 * i * i) * (1.05 - .75 * o); g.beginPath(); g.moveTo(px - 4, e); g.lineTo(px + 4, e); g.lineTo(px, e - s * r * .34); g.closePath(); g.fill(); g.stroke(); } g.restore(); sparks(x, y, k - .15, 5 * c, '#ff6a4a', 46, 2); }
+  if (kind === 'fist') { star(x, y, k * 1.2, r * (.75 + .25 * loud) * c); dust(x, foot, k, loud ? 6 : 3, r * 1.1, 7); }
+}
+/* как цель вздрагивает от удара */
+function jolt(w, t, dir, crit) { const kind = KIND[w], h = hump(t / .24) * (crit ? 1.7 : 1); return t <= 0 || t > .24 ? {} : kind === 'blunt' ? { sy: 1 - .13 * h, sx: 1 + .07 * h, dy: 4 * h, flash: h * .2 } : { dx: Math.cos(dir) * 5 * h, dy: Math.sin(dir) * 5 * h, rot: kind === 'cut' ? .06 * h : 0, flash: h * .2 }; }
+
+/* ---------- кружок ---------- */
+function shadow(x, y, a) { al(a * .4); g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y + 33, 28, 6, 0, 0, TAU); g.fill(); }
+function face(id, gray, a) { const f = FACE[id]; if (gray < 1) { al(a); g.drawImage(f.c, -S0, -S0, S0 * 2, S0 * 2); } if (gray > 0) { al(a * gray); g.drawImage(f.n, -S0, -S0, S0 * 2, S0 * 2); } }
+function token(u, o = {}) {
+  const x = u.x + (o.dx || 0), y = u.y + (o.dy || 0), was = A; A = 1; if (!o.ghost) shadow(x, y, 1); g.save(); g.translate(x, y); if (o.rot) g.rotate(o.rot); g.scale(o.sx || 1, o.sy || 1); face(u.id, 0, o.ghost || 1);
+  if (o.flash) { light(1); al(o.flash); g.fillStyle = '#ffe9cf'; g.beginPath(); g.arc(0, 0, isFoe(u.id) ? 32 : 28, 0, TAU); g.fill(); light(0); } g.restore(); A = was;
+}
+/* ---------- смерть: за полсекунды, потом кусок лежит серым, как сейчас все мёртвые ---------- */
+const DIE = .5, DEAD = .4;
+const gone = t => { const q = clamp((t - .2) / .3); return [q, lerp(1, DEAD, q)]; }; /* серость и яркость */
+/* часть кружка: path — вырез, o — куда отъехала (x, y, поворот r, сжатие), after — что нарисовать поверх (трещины, срез) */
+function piece(u, t, path, o, after) {
+  const [q, a] = gone(t), was = A; A = 1; g.save(); g.translate(u.x + (o.x || 0), u.y + (o.y || 0)); if (o.px !== undefined) g.translate(o.px, o.py); g.rotate(o.r || 0); g.scale(o.sx || 1, o.sy || 1); if (o.px !== undefined) g.translate(-o.px, -o.py); g.save(); if (path) { g.beginPath(); path(); g.clip(); } face(u.id, q, a); g.restore();
+  if (after) { if (!o.free) { g.beginPath(); g.arc(0, 0, isFoe(u.id) ? 32 : 28, 0, TAU); g.clip(); } al(lerp(1, .55, q)); after(); } g.restore(); A = was;
+}
+const side = (a, s, zig) => () => { const c = Math.cos(a), n = Math.sin(a), P = (p, q) => g.lineTo(p * c - q * n, p * n + q * c); if (zig) for (let i = 0; i <= 10; i++) P(-50 + i * 10, (i % 2 ? 5 : -5) * (1 + rnd(i) * .6)); else { P(-50, 0); P(50, 0); } P(50, 60 * s); P(-50, 60 * s); };
+const edge = (u, a, zig) => () => { const R = isFoe(u.id) ? 31 : 27, c = Math.cos(a), n = Math.sin(a); for (const [col, w] of [['#0c0705', 3.4], ['#d8c9ae', 1]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); if (zig) for (let i = 2; i <= 8; i++) { const p = -50 + i * 10, q = (i % 2 ? 5 : -5) * (1 + rnd(i) * .6); g.lineTo(p * c - q * n, p * n + q * c); } else { g.moveTo(-R * c, -R * n); g.lineTo(R * c, R * n); } g.stroke(); } };
+function crack(px, py, n, L, seed, from = 0, span = TAU) { g.lineCap = 'round'; g.lineJoin = 'round'; for (const [col, w, o] of [['#e2d4b8', 1, 1], ['#0a0604', 2.2, 0]]) { g.strokeStyle = col; for (let i = 0; i < n; i++) { let a = from + (i + .5 * rnd(i + seed)) * span / n, x = px, y = py; g.lineWidth = w; g.beginPath(); g.moveTo(x + o, y + o); for (let j = 0; j < 4; j++) { a += (rnd(i * 5 + j + seed) - .5) * 1; const l = L / 4 * (.7 + .6 * rnd(i * 3 + j + seed)), nx = x + Math.cos(a) * l, ny = y + Math.sin(a) * l; if (Math.hypot(nx, ny) > 29) break; x = nx; y = ny; g.lineTo(x + o, y + o); } g.stroke(); } } }
+function hole(x, y, r) { g.fillStyle = '#070403'; g.beginPath(); g.ellipse(x, y, r, r * .8, .4, 0, TAU); g.fill(); g.strokeStyle = '#d8c9ae'; g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, r + .6, r * .8 + .6, .4, .4, 2.6); g.stroke(); }
+const fall = k => k * k; /* падение с ускорением */
+function halves(u, t, a, zig, turn) { /* половинки разошлись поперёк разреза, съехали вдоль него и повернулись, верхняя сильнее */
+  const k = clamp(t / DIE), e = out(k), c = Math.cos(a), n = Math.sin(a), lean = n < 0 ? 1 : -1;
+  for (const s of [1, -1]) piece(u, t, side(a, s, zig), { px: -n * s * 13, py: c * s * 13, x: (-n * 10 - c * 8 * lean) * s * e, y: (c * 8 - n * 8 * lean) * s * e + 6 * fall(k) - 5 * hump(k), r: lean * turn * e * (s < 0 ? 1 : .3) }, edge(u, a, zig));
+}
+/* лёг на бок, как сейчас, с отскоком */
+const lie = (k, turn, dir) => ({ r: turn * out(k), y: -9 * hump(k * 1.1) + 5 * fall(k), x: Math.cos(dir) * 8 * out(k) });
+const DEATH = {
+  cut: {
+    А: (u, t, dir, w) => halves(u, t, w === 'axe' ? .75 : -.75, 0, .5),
+    Б: (u, t) => { const k = clamp(t / DIE), e = fall(k); for (const s of [1, -1]) piece(u, t, side(Math.PI / 2, s), { px: 0, py: 30, x: -s * 3 * out(k), r: -s * .5 * (e + .12 * hump(k)) }, edge(u, Math.PI / 2)); },
+    В: (u, t, dir, w) => { const k = clamp(t / DIE), e = out(k), s = u.x < W / 2 ? 1 : -1, a = -.3 * s, cut = m => () => { g.translate(0, -6); side(a, m)(); g.translate(0, 6); }, line = () => { g.translate(0, -6); edge(u, a)(); g.translate(0, 6); }; piece(u, t, cut(1), { y: 5 * fall(k), r: -.16 * s * e }, line); piece(u, t, cut(-1), { px: 0, py: -18, x: 42 * s * e, y: 36 * fall(k) - 10 * hump(k), r: 2.9 * s * e }, line); }
+  },
+  stab: {
+    А: (u, t, dir) => { const k = clamp(t / DIE); piece(u, t, null, lie(k, TAU + 1.4, dir), () => { hole(0, 2, 6); crack(0, 2, 5, 17, 3); }); },
+    Б: (u, t, dir, w) => { const k = clamp(t / DIE), o = Object.assign(lie(k, 1.1, dir), { free: 1 }); piece(u, t, null, o, () => { hole(2, 2, 5); const s = w === 'spear' ? .8 : 1, q = gone(t)[0]; g.save(); g.rotate(dir + Math.PI / 2 + .35); g.globalAlpha *= lerp(1, .8, q); g.beginPath(); g.rect(-30, 0, 60, 90); g.clip(); g.translate(0, w === 'arrow' ? 18 : 26); g.scale(s, s); ARM[w](); g.restore(); }); },
+    В: (u, t, dir) => { const k = clamp(t / DIE), a = out(k) * Math.PI * 3, c = Math.cos(a), sx = Math.max(.08, Math.abs(c)), back = c < 0, [q, al0] = gone(t), R = isFoe(u.id) ? 32 : 28, o = { x: Math.cos(dir) * 6 * k, y: -16 * hump(k) + 6 * k, r: .3 * k }; if (!back) { piece(u, t, null, Object.assign(o, { sx }), () => hole(0, 2, 6)); return; }
+      const was = A; A = 1; g.save(); g.translate(u.x + o.x, u.y + o.y); g.rotate(o.r); g.scale(sx, 1); al(lerp(1, .6, q)); g.fillStyle = q > .5 ? '#3a3937' : '#4a3a28'; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill(); g.strokeStyle = q > .5 ? '#77746e' : '#a98a55'; g.lineWidth = 3; g.stroke(); g.lineWidth = 1.4; g.beginPath(); g.arc(0, 0, R * .74, 0, TAU); g.stroke(); hole(0, 2, 6); crack(0, 2, 6, 20, 3); g.restore(); A = was; }
+    ,
+    Г: (u, t, dir) => { const k = clamp(t / DIE), o = lie(k, 1.5, dir); o.x += Math.cos(dir) * 5 * k; piece(u, t, () => { g.rect(-50, -50, 100, 100); for (let i = 0; i <= 14; i++) { const a = -i / 14 * TAU, q = 9.5 * (i % 2 ? .8 : 1.12); g[i ? 'lineTo' : 'moveTo'](1 + Math.cos(a) * q, 1 + Math.sin(a) * q); } }, o, () => { for (const [c, w, q] of [['#050302', 4, 10.5], ['#8a5a34', 1.4, 13]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(1, 1, q, 0, TAU); g.stroke(); } for (let i = 0; i < 7; i++) { const a = i * .9 + rnd(i); crack(1 + Math.cos(a) * 11, 1 + Math.sin(a) * 11, 1, 13, i, a - .2, .1); } }); }
+  },
+  blunt: {
+    А: (u, t) => { const k = clamp(t / .28), e = out(k); piece(u, t, null, { y: 19 * e, sx: 1 + .22 * e, sy: 1 - .58 * e }, () => crack(0, -4, 8, 32, 5)); },
+    Б: (u, t, dir) => { const k = clamp(t / DIE), e = out(t / .16), R = 33, d = 13 * e, b = dir + Math.PI + .5; piece(u, t, () => { const N = 40; for (let i = 0; i <= N; i++) { const a = i / N * TAU, q = Math.cos(a - b), m = q > .55 ? (q - .55) / .45 : 0, r = R + 6 - (d + 6) * Math.sin(m * Math.PI / 2); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } }, { y: 5 * fall(k), x: 3 * e, r: .5 * out((k - .2) / .8) }, () => { const px = Math.cos(b) * (R - d - 2), py = Math.sin(b) * (R - d - 2); g.strokeStyle = '#0a0604'; g.lineWidth = 3; g.beginPath(); for (let i = -6; i <= 6; i++) { const a = b + i * .165, q = Math.cos(a - b), m = q > .55 ? (q - .55) / .45 : 0, r = R - 1 - (d - 1) * Math.sin(m * Math.PI / 2); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); crack(px, py, 6, 40, 2, dir - 1.1, 2.2); }); },
+    В: (u, t, dir) => { const k = clamp(t / DIE), e = out(k), cut = [0, 1.1, 2.3, 3.4, 4.4, 5.5, TAU]; for (let i = 0; i < 6; i++) { const a = cut[i] + .3, b = cut[i + 1] + .3, m = (a + b) / 2, d = e * (6 + 5 * rnd(i)); piece(u, t, () => { g.moveTo(0, -3); g.lineTo(Math.cos(a) * 60, Math.sin(a) * 60); g.lineTo(Math.cos(m) * 80, Math.sin(m) * 80); g.lineTo(Math.cos(b) * 60, Math.sin(b) * 60); }, { x: Math.cos(m) * d * 1.15, y: Math.sin(m) * d * .7 + 7 * fall(k) - 6 * hump(k) * rnd(i + 4), r: (rnd(i + 8) - .5) * .8 * e }, () => { g.strokeStyle = '#0a0604'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(Math.cos(a) * 29, Math.sin(a) * 29); g.lineTo(0, -3); g.lineTo(Math.cos(b) * 29, Math.sin(b) * 29); g.stroke(); }); } }
+  }
+};
+const scars = { fist: () => crack(-4, -2, 6, 18, 9), claw: () => { for (const o of [-12, 0, 12]) for (const [c, w] of [['#0a0604', 4], ['#a03020', 1.4]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(o - 9, -19); g.quadraticCurveTo(o + 5, 0, o + 1, 20); g.stroke(); } }, bite: () => { for (const s of [-1, 1]) for (let i = -2; i <= 2; i++) hole(i * 8, s * (15 - i * i * 1.6), 2.8); } };
+const beast = {
+  А: {
+    fist: (u, t, dir) => { const k = clamp(t / DIE); piece(u, t, null, { x: 14 * hump(k * .6) , y: Math.sin(dir) * 9 * out(k) - 16 * hump(k), r: TAU + 1.4 * out(k) - TAU * (1 - out(k)) }, scars.fist); },
+    claw: (u, t) => { const k = clamp(t / DIE), e = out(k), X = [-60, -15, 0, 15, 60]; for (let i = 0; i < 4; i++) piece(u, t, () => { g.moveTo(X[i] - 6, -50); g.lineTo(X[i + 1] - 6, -50); g.lineTo(X[i + 1] + 6, 50); g.lineTo(X[i] + 6, 50); }, { x: (i - 1.5) * 5.5 * e, y: (i % 2 ? 9 : -1) * e + 5 * fall(k), r: (i - 1.5) * .15 * e }, () => { g.strokeStyle = '#0a0604'; g.lineWidth = 2; for (const x of [X[i], X[i + 1]]) if (Math.abs(x) < 30) { const h = Math.sqrt(900 - x * x) - 1; g.beginPath(); g.moveTo(x - 6 * h / 50, -h); g.lineTo(x + 6 * h / 50, h); g.stroke(); } }); },
+    bite: (u, t, dir) => { const k = clamp(t / DIE), teeth = s => { const N = 7; for (let i = 0; i <= N * 2; i++) { const a = 1.75 + i / (N * 2) * 2.5, r = i % 2 ? 17 : 23; g.lineTo(27 + Math.cos(a) * r * 1.05, -17 + Math.sin(a) * r); } }; piece(u, t, () => { g.rect(-50, -50, 100, 100); teeth(); g.closePath(); }, lie(k, 1.1, dir), () => { g.strokeStyle = '#0a0604'; g.lineWidth = 2.4; g.beginPath(); teeth(); g.stroke(); }); }
+  },
+  Б: (u, t, dir, w) => { const k = clamp(t / DIE); piece(u, t, null, lie(k, 1.4, dir), scars[w]); },
+  В: (u, t, dir, w) => halves(u, t, { fist: .2, claw: -.9, bite: 1.35 }[w], 1, .45)
+};
+for (const w of ['fist', 'claw', 'bite']) DEATH[w] = { А: beast.А[w], Б: beast.Б, В: beast.В };
+function death(v, w, u, t, dir) {
+  const kind = KIND[w]; (kind === 'claw' || kind === 'bite' || kind === 'fist' ? DEATH[w] : DEATH[kind])[v](u, Math.max(0, t), dir, w);
+}
+/* пыль и искры смерти — отдельно: у чужих бледнее */
+function deathFx(w, u, t) { const k = t / .5, kind = KIND[w]; if (k <= 0 || k >= 1) return; if (kind === 'blunt' || kind === 'fist') { dust(u.x, u.y + 30, k, 14, 46, 21); if (kind === 'blunt') wave(u.x, u.y + 31, k, 52, 6); } else { sparks(u.x, u.y, k, 10, kind === 'cut' ? '#ffe2a8' : '#ff8a6a', 60, 31); dust(u.x, u.y + 31, k - .3, 5, 32, 12); } }
+
+/* ---------- блок, уворот, парирование: t от попадания ---------- */
+const HEATER = s => { g.beginPath(); g.moveTo(-20 * s, -21 * s); g.quadraticCurveTo(0, -27 * s, 20 * s, -21 * s); g.quadraticCurveTo(22 * s, 8 * s, 0, 27 * s); g.quadraticCurveTo(-22 * s, 8 * s, -20 * s, -21 * s); g.closePath(); };
+function block(u, t, dir, simple) { /* dir — куда летит удар; щит встаёт навстречу */
+  const a = clamp((t + .12) / .1) * clamp((.42 - t) / .18), pop = t < 0 ? out((t + .12) / .12) : 1 + .12 * hump(t / .15), x = u.x - Math.cos(dir) * 17, y = u.y - Math.sin(dir) * 17 + (t > 0 ? hump(t / .2) * 4 * Math.sin(dir) : 0), k = t / .35, e = simple ? .8 : 1, ex = u.x - Math.cos(dir) * 34, ey = u.y - Math.sin(dir) * 34;
+  if (a > 0) { g.save(); g.translate(x, y); g.scale(pop * e * Z, pop * e * Z); al(a); HEATER(1); g.fillStyle = '#120c06'; g.fill(); HEATER(.93);
+    { const q = g.createLinearGradient(-20, -20, 20, 20); q.addColorStop(0, '#eef4f8'); q.addColorStop(.5, '#93a0ad'); q.addColorStop(1, '#4f5a66'); g.fillStyle = q; g.fill(); g.strokeStyle = simple ? '#6d5a42' : '#d2a544'; g.lineWidth = 3; HEATER(.86); g.stroke(); g.lineWidth = 2.2; g.beginPath(); g.moveTo(0, -21); g.lineTo(0, 21); g.moveTo(-17, -5); g.lineTo(17, -5); g.stroke(); }
+    if (t > 0 && t < .16) { light(1); al((1 - t / .16) * .4); HEATER(.93); g.fillStyle = '#fff3d0'; g.fill(); light(0); } g.restore(); }
+  if (!simple) { star(ex, ey, t / .2, 20 * Z); sparks(ex, ey, k, 13, '#ffd27a', 58, 6, dir + Math.PI, 2.6); } else sparks(ex, ey, k, 5, '#ffd27a', 40, 6, dir + Math.PI, 2.6);
+}
+const blockPose = (t, dir) => t <= 0 ? {} : { dx: Math.cos(dir) * 6 * hump(t / .28), dy: Math.sin(dir) * 6 * hump(t / .28) };
+function dodgePose(v, t, dir, s) { /* уходит до удара, возвращается после */
+  const k = out((t + .17) / .15) * (1 - clamp((t - .16) / .26) ** 2 * (3 - 2 * clamp((t - .16) / .26))); if (k <= .01) return null;
+  return v === 'А' ? { dx: Math.cos(dir) * 28 * k + s * 7 * k, dy: Math.sin(dir) * 28 * k, k } : v === 'Б' ? { dx: s * 42 * k, dy: -7 * hump(k * .9), rot: s * .16 * k, k } : { dx: s * 20 * k, dy: 9 * k, rot: s * .75 * k, sx: 1 - .1 * k, sy: 1 - .14 * k, k };
+}
+function dodger(v, u, t, dir, s) { const p = dodgePose(v, t, dir, s); if (!p) { token(u); return; } for (const q of v === 'В' ? [.45] : [.2, .5, .78]) token(u, { dx: p.dx * q, dy: p.dy * q, rot: (p.rot || 0) * q, ghost: .3 * p.k * (.4 + q) * A }); token(u, p); }
+function parry(v, u, t, dir, s) {
+  const x = u.x - Math.cos(dir) * 33, y = u.y - Math.sin(dir) * 33, k = t / .38, a = clamp((t + .12) / .07) * clamp((.3 - t) / .14), p = out((t + .12) / .12);
+  if (v === 'А' && a > 0) for (const q of [-1, 1]) arm('sword', x - q * 21 * Z, y + 20 * Z, q * lerp(.1, .82, p), a, .92 * Z);
+  if (v === 'Б') { if (a > 0) arm('sword', u.x + s * 12, u.y - Math.sin(dir) * 8, dir + Math.PI * 1.5 + s * lerp(-1.2, .9, out((t + .1) / .22)), a, .95 * Z); arc(u.x - Math.cos(dir) * 22, u.y - Math.sin(dir) * 22, 44 * Z, dir + Math.PI, (t + .06) / .36, 11 * Z, '#cfe4ff'); }
+  star(x, y, t / .2, (v === 'В' ? 30 : 24) * Z); sparks(x, y, k, v === 'В' ? 18 : 13, '#ffd98a', 64, 3, v === 'А' ? undefined : (s > 0 ? 0 : Math.PI), 1.2);
+}
+const parried = (v, t, s) => t <= 0 ? {} : { dx: s * (v === 'А' ? 10 : 24) * hump(t / .4), rot: s * (v === 'А' ? .1 : .3) * hump(t / .4) };
+
+/* ---------- комплект: что и с какой вероятностью выпадает, % ---------- */
+const KIT = {
+  sword: { А: 45, Б: 25, В: 30 }, axe: { А: 40, Б: 35, В: 25 }, dagger: { А: 65, В: 35 }, spear: { А: 65, В: 35 }, arrow: { Б: 50, А: 30, В: 20 }, gun: { Г: 75, В: 25 },
+  mace: { А: 40, Б: 35, В: 25 }, hammer: { А: 50, Б: 20, В: 30 }, staff: { А: 30, Б: 50, В: 20 }, fist: { А: 50, Б: 35, В: 15 }, claw: { А: 50, Б: 30, В: 20 }, bite: { А: 50, Б: 30, В: 20 },
+  blow: { А: 70, Б: 30 }, dodge: { Б: 40, А: 35, В: 25 }, parry: { А: 50, Б: 30, В: 20 }
+};
+const FAR = w => w === 'arrow' || w === 'gun';
+function roll(set, seed) { const keys = Object.keys(set); let q = rnd(seed) * keys.reduce((n, k) => n + set[k], 0); for (const k of keys) if ((q -= set[k]) < 0) return k; return keys[0]; }
+
+/* ---------- показы 1–9: [вид, вариант, название, [кто, кого, чем]…] ---------- */
+const pct = (v, ws) => ws.map(w => (KIT[w][v] || 0) + '%').join(' / ');
+const SWORD = [['arms', 'thug', 'sword'], ['tank', 'trogg', 'axe']], STAB = [['rogue', 'girl', 'dagger'], ['surv', 'trogg2', 'spear']], BOW = [['hunter', 'murloc', 'arrow']], GUN = [['gunner', 'pirate', 'gun']], MACE = [['tank', 'guard', 'mace'], ['ret', 'kobold', 'hammer'], ['druid', 'goblin', 'staff']], PAW = [['ogre', 'rogue', 'fist'], ['bear', 'thug', 'claw'], ['cat', 'knife', 'bite']], HITS = [['arms', 'thug', 'sword'], ['ret', 'kobold', 'hammer'], ['rogue', 'girl', 'dagger'], ['bear', 'goblin', 'claw']], DODGE = [['thug', 'rogue', 'sword'], ['guard', 'cat', 'mace'], ['arms', 'girl', 'sword']], PARRY = [['pirate', 'tank', 'sword'], ['trogg', 'rogue', 'axe'], ['arms', 'guard', 'sword']];
+const SHOW = [
+  { tab: 'Меч', name: '1. Смерть: меч / топор', rows: [['death', 'А', 'Разрублен наискосок', SWORD], ['death', 'Б', 'Сверху вниз', SWORD], ['death', 'В', 'Верх срезан', SWORD]] },
+  { tab: 'Кинжал', name: '2. Смерть: кинжал / копьё', rows: [['death', 'А', 'Дыра, крутанулся и лёг', STAB], ['death', 'В', 'Рубашкой вверх', STAB]] },
+  { tab: 'Выстрел', name: '3. Смерть: стрела / пуля', rows: [['death', 'Б', 'Стрела торчит · пуля насквозь', BOW.concat([['gunner', 'pirate', 'gun', 'Г']])], ['death', 'А', 'Дыра от стрелы, лёг', BOW], ['death', 'В', 'Рубашкой вверх', BOW.concat(GUN)]] },
+  { tab: 'Молот', name: '4. Смерть: булава / молот / посох', rows: [['death', 'А', 'В лепёшку', MACE], ['death', 'Б', 'Вмятина', MACE], ['death', 'В', 'На куски', MACE]] },
+  { tab: 'Когти', name: '5. Смерть: кулак / когти / зубы', rows: [['death', 'А', 'Каждый своё', PAW], ['death', 'Б', 'На бок, след', PAW], ['death', 'В', 'Рваный край', PAW]] },
+  { tab: 'Удар', name: '6. Обычный удар и блок', rows: [['blow', 'А', 'Тонкий след', HITS], ['blow', 'Б', 'Весомый след', HITS], ['block', 'А', 'Блок: один щит для всех', [['thug', 'tank', 'sword'], ['ogre', 'ptank', 'fist'], ['arms', 'kam', 'sword']]]] },
+  { tab: 'Крит', name: '7. Крит: оружие из света', rows: [['crit', '', 'Меч, топор, кинжал', [['arms', 'thug', 'sword'], ['tank', 'trogg', 'axe'], ['rogue', 'girl', 'dagger']]], ['crit', '', 'Булава, молот, посох', MACE], ['crit', '', 'Лук, ружьё, когти', [['hunter', 'murloc', 'arrow'], ['gunner', 'pirate', 'gun'], ['bear', 'goblin', 'claw']]]] },
+  { tab: 'Уворот', name: '8. Уворот', rows: [['dodge', 'А', 'Отскок назад', DODGE], ['dodge', 'Б', 'Шаг в сторону', DODGE], ['dodge', 'В', 'Пригнулся', DODGE]] },
+  { tab: 'Парир.', name: '9. Парирование', rows: [['parry', 'А', 'Клинки скрестились', PARRY], ['parry', 'Б', 'Отвёл клинком', PARRY], ['parry', 'В', 'Искры в сторону', PARRY]] },
+  { tab: 'Бой', name: '10. Бой 5 на 5: всё по вероятности' }
+];
+function chance(q) { const [kind, v, , cols] = q; return kind === 'crit' ? '' : kind === 'block' ? '100%' : kind !== 'death' ? KIT[kind][v] + '%' : v === 'Б' && cols.length === 2 && cols[1][2] === 'gun' ? '50% / 75%' : pct(v, cols.map(c => c[2])); }
+const ROW = 246, TOP = 122, rowY = i => TOP + i * ROW;
+/* выпад, как в игре: до касания, потом назад */
+const lunge = t => t < -.24 ? 0 : t < 0 ? ((t + .24) / .24) ** 2 : 1 - out((t - .05) / .34);
+const near = (a, b) => { const d = Math.hypot(b.x - a.x, b.y - a.y); return clamp(1 - 58 / d, .15, .62); };
+function still(a, b, t, w, more) { const e = FAR(w) ? 0 : lunge(t) * near(a, b); token(a, Object.assign({}, more, { dx: (b.x - a.x) * e + ((more || {}).dx || 0), dy: (b.y - a.y) * e })); }
+function shot(a, b, t, w, bright) { if (w === 'gun') { const q = clamp((t + .1) / .1); if (t < -.14 || t > .04) return; const d = Math.atan2(b.y - a.y, b.x - a.x); if (!bright) star(a.x + Math.cos(d) * 36, a.y + Math.sin(d) * 36, (t + .14) / .16, 16 * Z); g.save(); light(1); g.lineCap = 'round'; for (const [c, n, e] of [['#ffb040', 5, .5], ['#ffffff', 2, 1]]) { al(e); g.strokeStyle = c; g.lineWidth = n; g.beginPath(); g.moveTo(lerp(a.x, b.x, clamp(q - .45)), lerp(a.y, b.y, clamp(q - .45))); g.lineTo(lerp(a.x, b.x, q), lerp(a.y, b.y, q)); g.stroke(); } g.restore(); return; }
+  const k = clamp((t + .3) / .3); if (t < -.3 || t > 0) return; const d = Math.atan2(b.y - a.y, b.x - a.x); (bright ? litArm : arm)('arrow', lerp(a.x, b.x, k), lerp(a.y, b.y, k), d + Math.PI / 2, 1, bright ? 1.2 : .9); }
+const PERIOD = { death: 3.1, blow: 1.5, crit: 2, block: 1.9, dodge: 1.9, parry: 1.9 };
+function row([kind, v, , cols], i, T) {
+  const n = cols.length; cols.forEach(([aid, bid, w, own], c) => {
+    const x = W * (c + .5) / n, up = { x, y: rowY(i) + 76 }, low = { x, y: rowY(i) + 188 }, a = Object.assign({ id: aid }, isFoe(aid) ? up : low), b = Object.assign({ id: bid }, isFoe(aid) ? low : up), dir = isFoe(aid) ? DOWN : UP, sd = c % 2 ? -1 : 1, t = T % PERIOD[kind] - (kind === 'crit' ? .8 : .55);
+    if (kind === 'death') { /* в конце куски собираются обратно — так будет при воскрешении */
+      const back = t > 1.95 ? DIE * (1 - clamp((t - 1.95) / .45)) : t; if (t > 0 && back > 0) death(own || v, w, b, back, dir); else token(b); still(a, b, t, w); if (FAR(w)) shot(a, b, t, w); blow('А', w, b, t, dir, 1); deathFx(w, b, t); return; }
+    if (kind === 'blow') { token(b, jolt(w, t, dir)); still(a, b, t, w); blow(v, w, b, t, dir); return; }
+    if (kind === 'crit') { token(b, Object.assign(jolt(w, t, dir, 1), { flash: 0 })); still(a, b, t, w); if (FAR(w)) shot(a, b, t, w, 1); critLight(w, a, b, t); if (t > 0 && t < .9) text('214', x, b.y - 30 - t * 26, 27, '#ffe11a', { a: (.9 - t) * 3 }); return; }
+    if (kind === 'block') { token(b, blockPose(t, dir)); still(a, b, t, w, t > 0 ? { rot: -.12 * hump(t / .3) } : null); block(b, t, dir, isFoe(bid)); return; }
+    if (kind === 'dodge') { dodger(v, b, t, dir, sd); still(a, b, t, w); blow('А', w, b, t, dir); return; }
+    token(b, blockPose(t, dir)); still(a, b, t, w, parried(v, t, sd)); parry(v, b, t, dir, sd);
+  });
+}
+
+/* ---------- бой 5 на 5: места с настоящего экрана ---------- */
+const ME = 'arms', PLACE = { tank: [206, 650], arms: [74, 708], rogue: [338, 708], hunter: [152, 765], priest: [260, 765], kam: [206, 522], thug: [99, 522], girl: [314, 522], trogg: [152, 424], guard: [260, 424] };
+const HP0 = { kam: 1, thug: 1, girl: 1, trogg: 1, guard: 1, tank: 1, arms: 1, rogue: .6, hunter: 1, priest: 1 };
+/* [секунда, кто, кого, чем, что вышло, цифра] */
+const FIGHT = [
+  [.5, 'thug', 'arms', 'sword', 'parry'], [.7, 'arms', 'thug', 'sword', '', 54], [.85, 'kam', 'tank', 'mace', 'block'], [1.1, 'rogue', 'girl', 'dagger', ''], [1.3, 'hunter', 'trogg', 'arrow', ''], [1.45, 'trogg', 'tank', 'claw', ''], [1.6, 'girl', 'rogue', 'dagger', 'dodge'], [1.8, 'tank', 'kam', 'mace', 'block'],
+  [2.1, 'arms', 'thug', 'sword', 'crit', 131], [2.2, 'guard', 'tank', 'sword', 'parry'], [2.45, 'thug', 'arms', 'sword', '', 23], [2.6, 'rogue', 'girl', 'dagger', 'crit'], [2.8, 'hunter', 'trogg', 'arrow', ''], [2.95, 'kam', 'tank', 'mace', ''], [3.1, 'girl', 'rogue', 'dagger', ''],
+  [3.4, 'arms', 'thug', 'sword', 'die', 88], [3.6, 'rogue', 'girl', 'dagger', ''], [3.8, 'trogg', 'tank', 'claw', 'dodge'], [4, 'tank', 'kam', 'mace', ''], [4.15, 'guard', 'rogue', 'sword', 'crit'], [4.4, 'hunter', 'trogg', 'arrow', 'die'], [4.7, 'kam', 'tank', 'mace', 'block'], [4.9, 'arms', 'kam', 'sword', 'block'],
+  [5.1, 'girl', 'rogue', 'dagger', ''], [5.35, 'rogue', 'girl', 'dagger', 'die'], [5.7, 'guard', 'rogue', 'sword', 'die'], [6, 'arms', 'kam', 'sword', '', 61], [6.2, 'tank', 'kam', 'mace', ''], [6.45, 'kam', 'tank', 'mace', 'parry'], [6.7, 'hunter', 'guard', 'arrow', ''],
+  [7.1, 'arms', 'kam', 'sword', 'crit', 142], [7.4, 'guard', 'arms', 'sword', 'dodge'], [7.7, 'tank', 'kam', 'mace', 'die'], [8.1, 'hunter', 'guard', 'arrow', ''], [8.3, 'guard', 'arms', 'sword', '', 27], [8.6, 'arms', 'guard', 'sword', '', 58], [9.1, 'guard', 'arms', 'sword', 'parry'], [9.5, 'arms', 'guard', 'sword', 'die', 173]
+], SPELL = [[1.9, 'priest', 'holylight', ['tank']], [4.5, 'tank', 'thunder', ['kam', 'guard', 'girl']], [7.1, 'priest', 'holylight', ['arms']]], RISE = { id: 'rogue', t: 10.3 }, FIGHT_END = 12.4;
+const AIM = [[0, 'thug'], [3.9, 'kam'], [8.2, 'guard']], WORD = { block: 'Блок', dodge: 'Уклонение', parry: 'Парирование' };
+const unit = id => ({ id, x: PLACE[id][0], y: PLACE[id][1] }), fx = createSpellFx(id => Object.assign(unit(id), { r: 32 })); fx.density = .6; fx.k = .85;
+let calm = true, fast = 1, round = +Q.get('round') || 1;
+const gunRound = () => round % 2 === 0, armOf = e => e[3] === 'arrow' && gunRound() ? 'gun' : e[3]; /* охотник через раз с луком и с ружьём */
+const fell = e => roll(KIT[e[4] === 'die' ? armOf(e) : e[4] === 'dodge' || e[4] === 'parry' ? e[4] : 'blow'], round * 37 + FIGHT.indexOf(e) * 3 + 1); /* один бросок на событие */
+/* бледные эффекты движок гасит на своём холсте целиком — поэтому отдельный холст, как в игре */
+const fxc = document.createElement('canvas'); fxc.width = W * dpr; fxc.height = H * dpr; const fxg = fxc.getContext('2d');
+function layer(l) { fxg.setTransform(1, 0, 0, 1, 0, 0); fxg.globalAlpha = 1; fxg.globalCompositeOperation = 'source-over'; fxg.clearRect(0, 0, fxc.width, fxc.height); fxg.setTransform(dpr, 0, 0, dpr, 0, 0); fx.draw(fxg, l); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(fxc, 0, 0, W, H); }
+const died = id => FIGHT.find(e => e[2] === id && e[4] === 'die');
+function fight(T) {
+  const short = fast >= 4, aim = AIM.filter(a => a[0] <= T).pop()[1], ids = Object.keys(PLACE), mine = e => e[1] === ME || e[2] === ME, dirOf = e => Math.atan2(unit(e[2]).y - unit(e[1]).y, unit(e[2]).x - unit(e[1]).x), hp = {}; const near0 = FIGHT.filter(e => T > e[0] - .55 && T < e[0] + .7);
+  ids.forEach(id => { hp[id] = HP0[id]; }); FIGHT.forEach(e => { if (e[0] <= T && !WORD[e[4]]) hp[e[2]] = e[4] === 'die' ? 0 : Math.max(.12, hp[e[2]] - (e[4] === 'crit' ? .3 : .13) * (e[2] === 'tank' ? .5 : 1)); }); SPELL.forEach(s => { if (s[2] === 'holylight' && s[0] + .2 < T) hp[s[3][0]] = 1; }); if (T > RISE.t + .5) hp[RISE.id] = .5;
+  layer('under'); const pose = {};
+  if (!short) near0.forEach(e => { const t = T - e[0], dir = dirOf(e), sd = unit(e[2]).x < W / 2 ? 1 : -1, sh = (calm && !mine(e)) ? .7 : 1, put = (id, o) => { const p = pose[id] || (pose[id] = {}); for (const k in o) p[k] = k === 'sx' || k === 'sy' ? (p[k] || 1) * o[k] : (p[k] || 0) + o[k]; };
+    if (!FAR(e[3])) { const q = lunge(t) * near(unit(e[1]), unit(e[2])); put(e[1], { dx: (unit(e[2]).x - unit(e[1]).x) * q, dy: (unit(e[2]).y - unit(e[1]).y) * q }); }
+    if (e[4] === 'parry') { put(e[1], parried(fell(e), t, sd)); put(e[2], blockPose(t, dir)); } else if (e[4] === 'block') put(e[2], blockPose(t, dir)); else if (e[4] === 'dodge') { const p = dodgePose(fell(e), t, dir, sd); if (p) put(e[2], { dx: p.dx * sh, dy: p.dy * sh, rot: p.rot || 0, sx: p.sx || 1, sy: p.sy || 1 }); } else if (e[4] !== 'die') { const j = jolt(e[3], t, dir, e[4] === 'crit'); if (calm && !mine(e) || mine(e) && e[4] === 'crit') j.flash = 0; put(e[2], j); } });
+  const dead = id => { const d = died(id); return d && T >= d[0] && !(id === RISE.id && T > RISE.t + .5) ? d : null; };
+  ids.filter(dead).forEach(id => { const d = dead(id), t = id === RISE.id && T > RISE.t ? DIE * (1 - (T - RISE.t) / .5) : short ? DIE : T - d[0]; if (t > 0) death(fell(d), armOf(d), unit(id), t, dirOf(d)); });
+  ids.filter(id => !dead(id)).sort((a, b) => unit(a).y - unit(b).y).forEach(id => { const u = unit(id), p = pose[id] || {}; if (id === aim) { light(1); A = 1; glow(u.x + (p.dx || 0), u.y + (p.dy || 0), 50, '#ff2020', .75); light(0); } A = 1; (id === 'hunter' && gunRound() ? token(Object.assign({}, u, { id: 'gunner' }), p) : token(u, p)); const X = u.x - 29 + (p.dx || 0), y = u.y + (p.dy || 0) - (isFoe(id) ? 44 : 50); bar(X, y, 58, 7, hp[id], '#2fd02f', '#0a7a0a'); if (!isFoe(id)) bar(X, y + 10, 58, 4, .8, ...(/arms|tank/.test(id) ? ['#e03020', '#801010'] : id === 'rogue' ? ['#ffe040', '#a08010'] : ['#3a5cff', '#1420a0'])); });
+  if (!short) near0.forEach(e => { const t = T - e[0], dir = dirOf(e), b = Object.assign(unit(e[2])), m = mine(e), sd = b.x < W / 2 ? 1 : -1; if (calm && !m) { A = .45; Z = .72; } else { A = 1; Z = e[4] === 'crit' || e[4] === 'die' ? 1 : .9; }
+    const w = armOf(e), lit1 = m && e[4] === 'crit'; if (FAR(w)) shot(unit(e[1]), b, t, w, lit1); if (lit1) { critLight(w, unit(e[1]), b, t); return void (A = Z = 1); } if (e[4] === 'block') block(b, t, dir, isFoe(e[2])); else if (e[4] === 'parry') parry(fell(e), b, t, dir, sd); else { blow(e[4] === 'die' ? 'А' : e[4] === 'crit' ? 'Б' : fell(e), w, b, t, dir, e[4] === 'crit' || e[4] === 'die'); if (e[4] === 'die') { if (calm && !m) A = .7; deathFx(w, b, t); } } A = 1; Z = 1; });
+  layer('over');
+  FIGHT.filter(e => mine(e) && T > e[0] && T < e[0] + .9).forEach(e => { const t = T - e[0], b = unit(e[2]), crit = e[4] === 'crit' || e[4] === 'die'; text(WORD[e[4]] || (e[2] === ME ? '−' : '') + e[5], b.x, b.y - 12 - t * 42, crit ? 27 : WORD[e[4]] ? 15 : 20, WORD[e[4]] ? '#ffffff' : e[2] === ME ? '#ff3a2a' : crit ? '#ffe11a' : '#ffffff', { a: (.9 - t) * 3 }); });
+  if (T > RISE.t - .2 && T < RISE.t + 1.2) text('Воскрешение: куски собрались', unit(RISE.id).x - 76, unit(RISE.id).y + 104, 15, '#ffeb95', {});
+}
+function bar(x, y, w, h, k, a, b) { g.globalAlpha = 1; g.fillStyle = '#0a0805'; g.fillRect(x - 1.5, y - 1.5, w + 3, h + 3); const q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(x, y, w * clamp(k), h); }
+function text(s, x, y, size, col, o) { g.globalAlpha = clamp(o.a === undefined ? 1 : o.a); g.font = `700 ${size}px 'PT Sans',system-ui,sans-serif`; g.textAlign = o.al || 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y); g.globalAlpha = 1; }
+
+/* ---------- страница ---------- */
+let show = clamp(+Q.get('show') || 1, 1, 10), clock = 0, rate = 1, paused = false, cast = 0;
+function draw() {
+  const s = SHOW[show - 1]; g.setTransform(dpr, 0, 0, dpr, 0, 0); A = Z = 1; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#0b0907'; g.fillRect(0, 0, W, H);
+  if (BG.naturalWidth) { const k = Math.max(W / BG.width, H / BG.height); g.globalAlpha = .45; g.drawImage(BG, (W - BG.width * k) / 2, H - BG.height * k, BG.width * k, BG.height * k); g.globalAlpha = 1; }
+  if (s.rows) s.rows.forEach((q, i) => { const y = rowY(i); if (i) { g.globalAlpha = 1; g.fillStyle = 'rgba(201,160,74,.35)'; g.fillRect(12, y - 5, W - 24, 1); } row(q, i, clock); text(q[2], 12, y + 17, 15, '#f3e6c8', { al: 'left' }); text(chance(q), W - 12, y + 17, 15, '#ffd75e', { al: 'right' }); });
+  else fight(clock);
+  text(s.name, W / 2, 106, 19, '#ffe9b0', {}); if (!s.rows) { text('Мой герой — воин слева, его цель в красном свете', W / 2, 132, 14, '#d8c8a4', {}); text('Раскладка ' + round + (gunRound() ? ' · охотник с ружьём' : ' · охотник с луком'), W / 2, 848, 14, '#d8c8a4', {}); }
+}
+function update(dt) {
+  const was = clock; clock += dt; if (SHOW[show - 1].kind !== 'fight') return; if (clock > FIGHT_END) { clock = 0; round++; fx.clear(); return; }
+  if (fast < 4) { SPELL.forEach(s => { if (s[0] > was && s[0] <= clock) { fx.soft = calm && s[3].indexOf(ME) < 0; fx.release(s[2], s[1], s[3], {}); fx.soft = false; } }); if (RISE.t > was && RISE.t <= clock) fx.land('ultraise', 'priest', RISE.id); } fx.step(dt);
+}
+const nav = document.getElementById('nav'), bars = document.getElementById('bar');
+function button(box, label, press, aria) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (aria) b.setAttribute('aria-label', aria); b.onclick = () => { press(); controls(); }; box.append(b); return b; }
+const tabs = SHOW.map((s, i) => button(nav, i + 1 + ' ' + s.tab, () => { show = i + 1; clock = 0; fx.clear(); }, s.name));
+const slow = button(bars, '¼', () => { rate = rate === 1 ? .25 : 1; }), stop = button(bars, 'Пауза', () => { paused = !paused; }), loud = button(bars, 'Чужие тише', () => { calm = !calm; }), again = button(bars, 'Ещё раз', () => { round++; clock = 0; fx.clear(); }), quick = button(bars, 'x1', () => { fast = { 1: 2, 2: 4, 4: 1 }[fast]; });
+function controls() { const f = show === 10; tabs.forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === show)); slow.setAttribute('aria-pressed', rate < 1); stop.setAttribute('aria-pressed', paused); loud.hidden = quick.hidden = again.hidden = !f; loud.setAttribute('aria-pressed', calm); quick.textContent = 'x' + fast; quick.setAttribute('aria-label', 'Скорость боя x' + fast); }
+controls();
+if (REC) { nav.hidden = bars.hidden = true; nav.style.display = bars.style.display = 'none'; window.frame = dt => { update(dt); draw(); return cv.toDataURL('image/jpeg', .9); }; window.ready = true; }
+else { let last = performance.now(); const loop = n => { if (!paused) update(Math.min(.05, (n - last) / 1000) * rate * (show === 10 ? fast : 1)); last = n; draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script></body></html>

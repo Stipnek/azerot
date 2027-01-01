@@ -12,6 +12,7 @@
      эффектов идёт со скоростью боя (x1–x8). «Уменьшить движение» — эффектов нет, цифры сразу. */
   const createSpellFx = __AZEROT_CORE_SPELL_FX__;
   const spellFx = reduced ? null : createSpellFx(fxUnit);
+  const weaponBlows = __AZEROT_CORE_WEAPON_BLOWS__();
   let fxSeen = {}, fxAt = {}, fxStage = null, fxRaf = 0, fxPrev = 0, fxGround = 0, fxTurn = [];
   /* Где фигурка сейчас: один замер на кадр; ушедшая со сцены — на последнем месте. */
   function fxUnit(id) {
@@ -67,11 +68,11 @@
   /* Рецепт заклинания врага: Classic (cs + номер, script-05/165) — по данным заклинания, прежние умения — по смыслу. */
   const FX_ENEMY = { bolt: 'wrath', curse: 'weakness', molten: 'immolate', heal: 'htouch', smash: 'slam', crush: 'slam' };
   function fxFoeKey(id) { const n = /^cs(\d+)$/.exec(id || ''), sp = n && B.enemySkills.DATA.spells[n[1]]; return sp && spellFx ? spellFx.foe(n[1], sp) : FX_ENEMY[id] || null; }
-  /* Рецепт удара без умения: вблизи — росчерк, лук — стрела, жезл и бес — выстрел цвета школы. */
+  /* Рецепт удара без умения: вблизи — росчерк, лук — стрела, ружьё — пуля, жезл и бес — выстрел цвета школы. */
   function fxAutoKey(actor) {
     const a = actor.side === 'hero' ? presentationAuto(actor) : null;
     if (actor.side === 'enemy' ? isMelee(actor) : actor.pet ? !RANGED_PETS[actor.spec] : !(a && a.ranged) || (B.casterStaff && B.casterStaff(actor))) return 'swing';
-    if (a && a.ranged && a.type === 'phys') return 'autoshot';
+    if (a && a.ranged && a.type === 'phys') return actor.classic && actor.classic.ranged && actor.classic.ranged.kind === 'gun' ? 'gunshot' : 'autoshot';
     if (actor.pet) return 'pfireball'; /* бес */
     const school = actor.side === 'enemy' ? 'nature' : B.creatureSchools.schoolOf(actor, {}); return spellFx && spellFx.skills['wand_' + school] ? 'wand_' + school : 'wand_arcane';
   }
@@ -89,7 +90,7 @@
   let hpHeld = {};
   function hpHold(e) { const t = toks[e.tgt]; if ((e.t !== 'dmg' && e.t !== 'heal') || !e.amt || !t || t.hpShown === undefined) return; const h = hpHeld[e.tgt] || (hpHeld[e.tgt] = { hp: t.hpShown, n: 0 }); h.n++; }
   function hpLand(e) { const h = hpHeld[e.tgt]; if ((e.t !== 'dmg' && e.t !== 'heal') || !e.amt || !h) return; if (--h.n <= 0) delete hpHeld[e.tgt]; else h.hp = Math.max(0, h.hp + (e.t === 'dmg' ? -e.amt : e.amt)); }
-  function hitFx(e) {
+  function hitFx(e, moved) { /* moved — круг цели уже двигает сцена удара (blowScenes) */
     if (!st) return;
     const tgt = B.byId(st, e.tgt); if (!tgt || !toks[e.tgt]) return;
     const own = isMine(e.src, e.tgt); /* цифры и вспышки — только своего героя и по нему (владелец 2026-12-25), остальное — в журнале */
@@ -98,17 +99,58 @@
       if (own) float(e.tgt, shown, (tgt.side === 'hero' && e.amt ? 'hurt' : '') + (e.crit ? ' crit' : '') + (e.dot ? ' tick' : '') + (tgt.side === 'enemy' && !e.auto && e.amt ? ' skill' : ''));
       if (!e.dot && e.amt) setPose(e.tgt, 'hit', 340);
       if (e.dot) fxDo(function (fx) { fx.tick(e.tgt, fxTone(e)); }, own);
-      if (own && !reduced && !e.dot && !e.dodge && !e.miss) toks[e.tgt].tc.animate([{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: 'translateX(-5px)', filter: 'brightness(2) saturate(.3)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], { duration: 260 });
+      if (own && !reduced && !moved && !e.dot && !e.dodge && !e.miss) toks[e.tgt].tc.animate([{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: 'translateX(-5px)', filter: 'brightness(2) saturate(.3)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], { duration: 260 });
     } else if (e.t === 'heal' && e.amt > 0) {
       if (own) float(e.tgt, '+' + Math.round(e.amt), 'heal' + (e.crit ? ' crit' : '') + (e.hot ? ' tick' : ''));
       if (e.hot) fxDo(function (fx) { fx.tick(e.tgt, fxTone(e)); }, own);
     }
   }
   function fxLater(ms, fn) { const mySt = st; setTimeout(function () { if (st === mySt && st) fn(); }, Math.max(0, ms)); }
+  /* Удары по оружию, блок, уворот и парирование (src/core/weapon-blows.js, владелец 2027-01-01). Исход известен до попадания: уклонение и щит
+     начинаются раньше удара. Белый удар рисует сцена вместо общего росчерка; умение рисует свой рецепт, а цель от него уклоняется и закрывается
+     так же. Крит своего героя — оружием из света, чужой — весомым следом. На x4 и x8 сцен нет (владелец 2026-12-31): остаётся прежний росчерк.
+     at — через сколько мс попадание. Возвращает цели, у которых есть сцена: { id: вид }. */
+  /* До первого удара: золотое оружие героя и щиты рисуются по одному, пока бойцы ещё стоят (владелец 2027-01-01: «в начале аж залагало»). */
+  function blowsWarm() {
+    const me = spellFx && meHero(); if (!me) return; const auto = fxAutoKey(me), w = auto === 'swing' ? [heldWeapon(me), heldWeapon(me, true)].filter(Boolean).map(function (k) { return 'blow:' + k; }) : /shot$/.test(auto) ? [autoSound(me, auto)] : [];
+    const jobs = w.reduce(function (a, k) { return a.concat(weaponBlows.warm(weaponBlows.weapon(me, k))); }, weaponBlows.warm(null)), next = function () { const job = jobs.shift(); if (job) { job(); setTimeout(next, 30); } }; setTimeout(next, 30);
+  }
+  const BLOWS_TILL = 4; /* с этой скорости короткие сцены пропускаются */
+  function blowScenes(actor, key, own, at, heard, mine) {
+    const made = {}; if (!spellFx || speed >= BLOWS_TILL) return made;
+    const white = key === 'swing' || key === 'autoshot' || key === 'gunshot', by = {}; own.forEach(function (e) { if (e.t === 'dmg' && !e.dot && !e.immune) (by[e.tgt] = by[e.tgt] || []).push(e); });
+    const w = white ? weaponBlows.weapon(actor, /^foe:/.test(heard) ? foeShot(actor) : heard) : null, hero = actor === meHero(), lead = at / 1000 * speed;
+    Object.keys(by).forEach(function (id) {
+      const es = by[id], has = function (k) { return es.some(function (e) { return e[k]; }); }, hit = es.some(function (e) { return !e.miss && !e.dodge && !e.parry && !e.blocked; });
+      const crit = es.some(function (e) { return e.crit && !e.blocked; }), type = hit ? (!white ? null : crit && hero ? 'light' : 'blow') : has('blocked') ? 'block' : has('parry') ? 'parry' : has('dodge') ? 'dodge' : null; if (!type) return;
+      const t = toks[id], now = performance.now(), guard = type === 'block' || type === 'parry'; if (guard && t.guard === type && now < t.guardTill) { made[id] = type; return; } /* двое ударили разом: щит и клинки одни, а не стопкой */
+      if (guard) { t.guard = type; t.guardTill = now + at + 300 / speed; }
+      fxDo(function (fx) {
+        const a = fxUnit(actor.id), u = Object.assign({}, fxUnit(id)), tgt = B.byId(st, id), img = type === 'dodge' ? toks[id].tc.querySelector('.az-crw img, .az-icon-img, img') : null;
+        const s = weaponBlows.scene({ type: type, w: w, v: type === 'blow' ? (crit ? 'Б' : weaponBlows.roll('blow', Math.random())) : type === 'light' || type === 'block' ? null : weaponBlows.roll(type, Math.random()), crit: crit, shine: mine && !crit, lead: lead,
+          dir: Math.atan2(u.y - a.y, u.x - a.x), from: [a.x - u.x, a.y - u.y], side: u.x < fxStage.width / 2 ? 1 : -1, r: u.r, size: mine ? (crit ? 1 : 0.9) : 0.72, simple: tgt.side === 'enemy', seed: Math.floor(Math.random() * 90), face: img && img.complete && img.naturalWidth ? img : null });
+        s.still = type === 'dodge'; /* след остаётся на месте, откуда цель ушла */
+        fx.play(s, id); blowMove(id, s.foe, at, type === 'dodge'); if (s.actor) blowMove(actor.id, s.actor, at);
+      }, mine);
+      made[id] = type; $('fx-over').dataset.blow = [type, w || '-', actor.id, id, mine ? 'own' : 'other'].join(' ');
+    });
+    return made;
+  }
+  /* Кадры сцены — движением круга: выпад и «Сближение» двигают фигурку целиком (.tok) и не мешают. far — уходит далеко: место перемеряется (goes). */
+  function blowMove(id, list, at, far) {
+    const t = toks[id], k = t && t.tc.offsetWidth / 64, from = list[0][0], span = list[list.length - 1][0] - from, ms = span * 1000 / speed; if (!t || !t.tc.animate) return;
+    const delay = Math.max(0, at + from * 1000 / speed); if (far) goes(t, delay + ms);
+    const any = function (i, home) { return list.some(function (p) { return p[i] !== home; }); }, size = (any(4, 1) || any(5, 1)) && !t.el.classList.contains('grown'), shine = any(6, 0); /* «Аватара» держит свой размер */
+    t.tc.animate(list.map(function (p) {
+      const f = { offset: (p[0] - from) / span, translate: (p[1] * k).toFixed(1) + 'px ' + (p[2] * k).toFixed(1) + 'px', rotate: p[3].toFixed(3) + 'rad' };
+      if (size) f.scale = p[4].toFixed(3) + ' ' + p[5].toFixed(3); if (shine) f.filter = 'brightness(' + (1 + p[6]).toFixed(2) + ')'; return f;
+    }), { duration: ms, delay: delay });
+  }
   /* Одно действие бойца: выпад, если бьёт вблизи, выпуск, и к попаданию — рисунок на целях, цифры и здоровье. Возвращает мс до попадания. */
   function playAction(actor, key, effects, chan, heard) {
-    const land = function () { if (heard && (chan || !(r && (r.beam || r.rain)))) soundLand(heard, chan, effects); effects.forEach(function (e) { hpLand(e); hitFx(e); }); updateTokens(); };
-    const r = spellFx && spellFx.skills[key]; if (!r) { land(); return 0; }
+    const land = function () { if (heard && (chan || !(r && (r.beam || r.rain)))) soundLand(heard, chan, effects); effects.forEach(function (e) { hpLand(e); hitFx(e, !!scenes[e.tgt]); }); updateTokens(); };
+    let scenes = {}, r = spellFx && spellFx.skills[key]; if (!r) { land(); return 0; }
+    if (r.missile === 'arrow' && r.pal === 'phys' && actor.side === 'enemy' && foeShot(actor) === 'shot:gun') r = spellFx.skills[key = 'gunshot']; /* враг с ружьём стреляет пулей */
     const mine = isMine(actor.id) || effects.some(function (e) { return isMine(null, e.tgt); });
     const own = effects.filter(function (e) { return (!e.src || e.src === actor.id) && toks[e.tgt]; }), ids = function (a) { return a.map(function (e) { return e.tgt; }).filter(function (id, i, l) { return l.indexOf(id) === i; }); };
     const foes = ids(own.filter(function (e) { return B.byId(st, e.tgt).side !== actor.side; })), pals = ids(own.filter(function (e) { return B.byId(st, e.tgt).side === actor.side; }));
@@ -121,12 +163,14 @@
     const spot = run && lunge(actor, tgts, run, r.stay ? 420 / speed : 0, r.stay ? 300 / speed : D * 0.55, r.spin);
     if (r.beam || r.rain) fxDo(function (fx) { fx.channel(key, actor.id, tgts, 1.5); }, mine);
     else if (!chan || r.missile) {
-      const go = function () { fxDo(function (fx) { if (r.stay && spot) fxSeen[actor.id] = Object.assign({}, fxUnit(actor.id), spot); fx.launch(key, actor.id, tgts); }, mine); }; /* spot — место у врагов, куда добежал */
-      if (r.stay) fxLater(run, go); else go();
+      const go = function () { fxDo(function (fx) { if (r.stay && spot) fxSeen[actor.id] = Object.assign({}, fxUnit(actor.id), spot); if (light) fx.stopCast(actor.id); else fx.launch(key, actor.id, tgts); }, mine); }; /* spot — место у врагов, куда добежал */
       at = Math.max(run, 0) + spellFx.travel(key) / speed * 1000;
+      if (!chan) scenes = blowScenes(actor, key, own, at, heard, mine);
+      const light = r.missile && tgts.length && tgts.every(function (id) { return scenes[id] === 'light'; }); /* стрела и пуля крита — из света, их рисует сцена */
+      if (r.stay) fxLater(run, go); else go();
     }
     if (heard && !soundEvents(heard)) { /* приём врага без своего звука: вблизи — обычный удар, Выстрел и Бросок — его лук, ружьё (175) */
-      if (r.melee) heard = blowKey(actor); else if (r.missile === 'arrow') heard = foeShot(actor) || heard;
+      if (r.melee) heard = blowKey(actor); else if (r.missile === 'arrow' || r.missile === 'bullet') heard = foeShot(actor) || heard;
     }
     if (heard) {
       const long = chan || r.beam || r.rain || r.chan;
@@ -136,7 +180,7 @@
     fxLater(at, function () {
       const good = function (e) { return !e.miss && !e.dodge && !e.parry && !e.immune && e.t !== 'immune'; };
       fxDo(function (fx) {
-        tgts.forEach(function (id) { const es = own.filter(function (e) { return e.tgt === id; }); if (es.length ? es.some(good) : r.me) fx.land(key, actor.id, id, { crit: es.some(function (e) { return e.crit; }), pow: chan && !r.missile ? 0.5 : 0 }); });
+        tgts.forEach(function (id) { const es = own.filter(function (e) { return e.tgt === id; }); if (es.length ? es.some(good) : r.me) fx.land(key, actor.id, id, { crit: es.some(function (e) { return e.crit; }), pow: chan && !r.missile ? 0.5 : 0, drawn: scenes[id] === 'light' || scenes[id] === 'blow' || scenes[id] === 'block' && r.quiet }); });
         if (!r.me && !r.ally) pals.forEach(function (id) { if (own.some(function (e) { return e.tgt === id && e.t === 'heal' && e.amt > 0; })) fx.land('echo_heal', actor.id, id); });
       }, mine);
       land();

@@ -21,9 +21,9 @@ four = dict(hero, party=['me', 'g1', 'g2', 'g3', 'g4'], specs={'me': 'mm', 'hunt
 five = dict(four, specs=dict(four['specs'], g1='bm'), tav={'st': 0, 'coll': dict(pack, g1={'cls': 'hunter', 'n': 'Охотник 1', 'sp': 'bm', 'br': 2, 'r': 2, 'k': 1, 'race': 'dwarf', 't': 1})})
 # «А 4 ханта и рога?»: the rogue goes behind the enemy, the pets leave the place
 rogue = dict(four, specs=dict(four['specs'], g1='combat'), tav={'st': 0, 'coll': dict(pack, g1={'cls': 'rogue', 'n': 'Валира', 'sp': 'combat', 'br': 2, 'r': 2, 'k': 1, 'race': 'human', 't': 1})})
-# the circles that stand still: no lunge, no step; the overlap of every pet beside an enemy with every living token
+# the circles that stand still: no lunge, no step, no dodge or shudder from a blow (src/core/weapon-blows.js: 0.5 s, then home); the overlap of every pet beside an enemy with every living token
 LOOK = """()=>{const live=[...document.querySelectorAll('.tok:not(.dead):not([hidden])')].filter(e=>e.querySelector('.tc')&&e.offsetWidth),c=e=>{const b=e.querySelector('.tc').getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2,b.width/2]};
- const still=e=>!e.getAnimations().some(a=>a.playState==='running');const pets=live.filter(e=>e.dataset.beside&&still(e));
+ const still=e=>![e,e.querySelector('.tc')].some(x=>x.getAnimations().some(a=>a.playState==='running'));const pets=live.filter(e=>e.dataset.beside&&still(e));
  return{n:live.filter(e=>e.dataset.beside).length,w:innerWidth,bad:pets.flatMap(p=>live.filter(e=>e!==p&&still(e)).map(e=>{const a=c(p),b=c(e);return[p.id,e.id,Math.hypot(a[0]-b[0],a[1]-b[1])-a[2]-b[2]]})).filter(x=>x[2]<-3),
  hidden:pets.flatMap(p=>live.filter(e=>__st.heroes.some(h=>'t-'+h.id===e.id)).map(e=>{const a=c(p),b=c(e);return[p.id,e.id,Math.hypot(a[0]-b[0],a[1]-b[1])-a[2]-b[2]]})).filter(x=>x[2]<-3),
  above:pets.filter(p=>{const f=document.getElementById('t-'+p.dataset.beside);return f&&still(f)&&c(p)[1]<c(f)[1]-c(f)[2]}).map(p=>p.id),
