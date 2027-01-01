@@ -85,6 +85,7 @@
       h.hp = Math.max(0, Math.min(h.maxHp, c.hp));
       if (c.lastStandUsed) { h.lastStandUsed = true; h.cd.laststand = 99; } /* «Ни шагу назад» — раз за подземелье */
       if (c.soulstoneUsed) h.soulstoneUsed = true; /* камень души — раз за заход (229) */
+      if (c.massRaiseUsed) h.massRaiseUsed = true; /* Утер уже поднял весь отряд — раз за поход (237) */
       if (c.felDomUsed) h.felDomUsed = true; /* Господство Скверны — раз за заход (229) */
       if (c.iceBlockUsed) h.iceBlockUsed = true; /* Ледяная глыба — раз за заход (226) */
       if (c.evocUsed) h.evocUsed = true; /* Прилив сил — раз за заход (226) */

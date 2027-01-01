@@ -6,6 +6,7 @@
   const ULTIMATE = Object.freeze({
     fallSec: 1, /* секунд после гибели, прежде чем Утер поднимает: смерть успевает случиться на экране */
     raise: 0.5, /* Утер: доля здоровья и маны поднятого — наше: 65–500 здоровья «Искупления» Classic вне боя хватает, а в бою это один удар */
+    riseSec: 1.5, /* Утер: секунд от гибели последнего до подъёма всего отряда — смерть видно на экране */
     beastDmg: 0.75, beasts: Object.freeze(['st_tiger', 'st_shadowmaw', 'st_lashtail']) /* звери заданий Экспедиции Эрнестуэя в Тернистой долине: тигр, пантера, ящер */,
     storm: 2.5, stormWait: 4, stormBoss: Object.freeze({ pack: 4, wait: 25, slow: 0.25, secs: 5 }), /* slow, secs — «Окоченение» Classic (6136): между ударами +25% времени, 5 с */
     /* Джайна: во сколько раз буря сильнее «Снежной бури» её уровня; секунд боя танку, чтобы собрать врагов */
@@ -20,7 +21,7 @@
   });
   /* Звуки ульт — SPELL, MIX и LATER в scripts/build_classic_spell_sounds.py: заклинания Classic; у «Аватары» — звук воина из более поздней версии (владелец 2026-12-31). */
   Object.assign(SKILLS, {
-    ultraise: { name: 'Воскрешение', icon: '✨', cd: 0, cast: CLASSIC_SPELLS.redemption.ranks[0].cast, text: 'Павший союзник встает с половиной здоровья и маны.' },
+    ultraise: { name: 'Воскрешение', icon: '✨', cd: 0, cast: CLASSIC_SPELLS.redemption.ranks[0].cast, text: 'Павший союзник встает с половиной здоровья и маны. А если пал весь отряд, встают все, раз за поход.' },
     ulthunt: { name: 'Большая охота', icon: '🐅', cd: 0, text: 'Тигр, пантера и ящер из Тернистой долины дерутся за отряд до конца боя.' },
     ultstorm: { name: 'Ледяная буря', icon: '🌨️', cd: 0, rankOf: 'blizzard', text: 'Бьет всех в 2,5 раза сильнее «Снежной бури» и держит врагов замороженными. Боссы лишь бьют реже.' },
     ultstars: { name: 'Звездопад', icon: '🌠', cd: 0, rankOf: 'starshards', text: 'Звезды 6 секунд падают на всех врагов.' },
@@ -35,7 +36,7 @@
   SKILL_SCHOOL.ultraise = 'holy'; /* немота и прерывание врага (165) сбивают каст, как любое заклинание Света */
   const ULTIMATES = {
     'paladin:holy': { skill: 'ultraise', when: function (st) { return ultFallen(st); }, run: ultRaise,
-      say: 'Как только в бою пал союзник: танк, потом ты, потом лекарь, потом остальные. Читает 10 секунд и в это время не лечит; оглушение и немота сбивают заклинание, тогда начинает заново.', classic: 'Искупление паладина поднимает павшего только вне боя.' },
+      say: 'Как только в бою пал союзник: танк, потом ты, потом лекарь, потом остальные. Читает 10 секунд и в это время не лечит; оглушение и немота сбивают заклинание, тогда начинает заново. Если пал весь отряд вместе с ним, через полторы секунды встают все: в подземелье раз за поход, на задании раз за бой.', classic: 'Искупление паладина поднимает павшего только вне боя.' },
     'hunter:mm': { skill: 'ulthunt', when: function (st) { return alive(st.enemies).length ? true : null; }, run: ultHunt,
       say: 'В начале боя.', classic: 'Хеминг Эрнестуэй — охотник на крупную дичь: его экспедиция в Тернистой долине дает задания на тигров, пантер и ящеров.' },
     'mage:frost': { skill: 'ultstorm', when: function (st) { return stormTime(st) || null; }, run: ultStorm,
@@ -75,6 +76,22 @@
     raiseHero(st, u, Math.round(u.maxHp * ULTIMATE.raise), Math.round((u.maxMana || 0) * ULTIMATE.raise));
     emit(st, { t: 'buff', tgt: u.id }); /* свет на поднятом */
     log(st, h.name + ': «' + SKILLS.ultraise.name + '» — ' + u.name + ' снова в бою', 'good');
+  }
+  /* Гибель всего отряда (владелец 2027-01-01: «поднимает всю пати, если она умирает, один раз за заход», «защита от вайпа»): бой не проигран, враги
+     остаются какими были. Тратится отдельно от Воскрешения одного; в подземелье — на весь поход (massRaiseUsed: usedOf, 180, и запись похода). */
+  function ultRising(st) {
+    if (st.riseAt !== undefined) return true;
+    const h = st.heroes.find(function (u) { return u.legend && !u.massRaiseUsed && (ultimateOf(u.cls, u.spec) || {}).skill === 'ultraise'; }); if (!h) return false;
+    h.massRaiseUsed = true; st.riseBy = h.id; st.riseAt = battleSec(st) + ULTIMATE.riseSec; return true;
+  }
+  /* Ход бойца, пока отряд лежит: ждёт; в свою секунду все встают. */
+  function ultRiseWait(st) {
+    if (st.riseAt === undefined) return false; if (battleSec(st) < st.riseAt) return true;
+    const by = byId(st, st.riseBy); delete st.riseAt;
+    st.heroes.forEach(function (u) { if (u.hp > 0 || u.dummy) return; if (u.casting) castDrop(u); raiseHero(st, u, Math.round(u.maxHp * ULTIMATE.raise), Math.round((u.maxMana || 0) * ULTIMATE.raise)); });
+    emit(st, { t: 'skill', src: by.id, skill: 'ultraise' }); st.heroes.forEach(function (u) { if (!u.dummy) emit(st, { t: 'buff', tgt: u.id }); });
+    log(st, by.name + ': «' + SKILLS.ultraise.name + '» — весь отряд снова в бою', 'good');
+    st.enemies.forEach(function (e) { if (e.hp > 0) refreshAggro(st, e); }); return true;
   }
   /* Звери — тела питомца охотника уровня хозяина (createPet, 090; у всех семейств тело одно, модификаторы — кошки), с Укусом и Когтями, без Рыка: врагов держит танк.
      called — позванный: не питомец хозяина (hunterPet, 228) — его не лечат и не воскрешают. */

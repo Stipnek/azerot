@@ -3,7 +3,7 @@
      creature.spawntimesecs), раненые снова здоровы, долгие перезарядки идут дальше; отряд встаёт у входа и идёт в ту же комнату.
      Запись похода hero.dungeon: { dk, rooms — комнаты с необязательными, idx — где погибли, left: { комната: [кто в ней остался] }, found, used — сколько раз отдыхали,
      xp, kills, loot: [[комната, id, штук]], cd: { боец: [что потрачено за заход] }, inside — подняты камнем души на месте боя, а не у входа (там не чинят, 187) }. Здоровье и мана — в hero.vitals, как у всех вне боя. */
-  const ONCE = ['lastStandUsed', 'soulstoneUsed', 'felDomUsed', 'iceBlockUsed', 'evocUsed']; /* раз за заход (180) */
+  const ONCE = ['lastStandUsed', 'soulstoneUsed', 'massRaiseUsed', 'felDomUsed', 'iceBlockUsed', 'evocUsed']; /* раз за заход (180) */
   /* Кто остался: свои враги комнаты; из них никого — те, кто вышел в бою (Снид из Крошшера). Тотемы и питомцы врагов без хозяина не живут. */
   function left(st) {
     const up = (st.enemies || []).filter(function (e) { return e.hp > 0 && !e.totem; }), own = up.filter(function (e) { return e.first; }), free = up.filter(function (e) { return !e.summoner; });

@@ -9,6 +9,7 @@
     st.actions++;
     st.current = u.id;
     emit(st, { t: 'turn', id: u.id });
+    if (ultRiseWait(st)) return st.events; /* отряд пал, Утер его поднимает (237) */
     enrageTick(st);
     spottedBlows(st); /* замеченные в незаметности (222) */
     spiritsHeal(st, battleSec(st)); /* Дух воздаяния погибшего жреца (225) */
@@ -49,6 +50,7 @@
       return false;
     }
     if (!alive(st.enemies).length) { st.over = true; st.result = 'win'; log(st, 'Победа!', 'good'); return true; }
+    if (!alive(st.heroes).length && ultRising(st)) return false;
     if (!alive(st.heroes).length) { st.over = true; st.result = 'lose'; log(st, 'Отряд погиб', 'bad'); return true; }
     return false;
   }
