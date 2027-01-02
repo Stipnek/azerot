@@ -101,7 +101,7 @@ def frames(job):
     def hold(first, seq, start, turn, n):  # an endless piece: its end melts into its beginning (what flies by chance and the breathing ground need it)
         melt = min(fps // 2, n // 2) if model.parts or kind in ('ground', 'patch') else 0; t, due = 0., 0.
         while len(shots) < first + n + melt:
-            play.step(seq, start + t % turn, dt)
+            play.step(seq, start + (t if kind in ('ground', 'patch') else t % turn), dt)
             if t >= due: shot(); due += 1000 / fps
             t += dt * 1000
         for i in range(melt): shots[first + i] = shots[first + n + i] * (1 - i / melt) + shots[first + i] * (i / melt)
