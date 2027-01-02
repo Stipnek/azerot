@@ -54,15 +54,21 @@ ART = {
     'holy-fire': (166189, 'flash', 0, 2000), 'flash-heal': (166197, 'flash'), 'great-heal': (166273, 'flash'), 'lesser-heal': (166463, 'flash'), 'word-shield': (166342, 'shield'), 'renew-hit': (166697, 'flash'), 'renew': (166696, 'shield'), 'prayer': (166656, 'flash'),
     'dispel': (165955, 'flash'), 'cure': (166625, 'flash'), 'fortitude': (166356, 'flash'), 'spirit': (166351, 'flash'), 'fade': (166431, 'hit'), 'embrace': (166922, 'flash'), 'star-shards': (166980, 'loop'), 'mind-control': (166833, 'loop'), 'silence': (166836, 'loop'), 'shackle': (167144, 'shield'),
     'nova': (166350, 'area'), 'nova-cast': (166334, 'flash'), 'nova-hands': (166335, 'loop'), 'well': (166338, 'flash'), 'well-hands': (166339, 'loop'),
-    'shadowform': (166808, 'cloak'), 'lightwell': (201046, 'loop', 3), 'stun': (166988, 'loop'), 'hellfire-hit': (166303, 'flash', 0, 1300)}  # spell 724 summons an object: SpellEffect 50 -> object 181102 -> GameObjectDisplayInfo 6671
+    'shadowform': (166808, 'cloak'), 'lightwell': (201046, 'loop', 3), 'stun': (166988, 'loop'), 'hellfire-hit': (166303, 'flash', 0, 1300),
+    # the druid
+    'wrath-hands': (167214, 'loop'), 'green-bolt': (167213, 'missile'), 'green-hit': (167212, 'flash', 0, 2200), 'nature-hands': (166605, 'loop'), 'nature-throw': (166602, 'flash'), 'healing-touch': (166703, 'flash'), 'paw': (166546, 'hit'), 'moonfire': (166593, 'flash', 0, 2000),
+    'rejuvenation': (166694, 'flash'), 'thorns': (167114, 'flash'), 'roots': (166042, 'shield'), 'shapeshift': (165970, 'flash'), 'roar': (167093, 'hit'), 'maul': (166549, 'flash', 350), 'bleed': (165737, 'hit'), 'demo-wave': (165930, 'flash'), 'demo-mark': (165931, 'flash'),
+    'rage-hands': (165728, 'loop'), 'cure-poison': (166626, 'flash'), 'swipe': (167004, 'flash', 600), 'faerie-fire': (166061, 'shield'), 'sleep': (166891, 'loop'), 'starfire': (166973, 'flash'), 'claws': (166550, 'flash', 100), 'rake': (166679, 'flash', 150), 'tiger-roar': (165672, 'hit'),
+    'tiger-fury': (165673, 'shield'), 'cower': (167117, 'flash'), 'tranquility': (167134, 'loop'), 'tranquility-heal': (167135, 'flash'), 'bite': (166068, 'flash'), 'hurricane': (165768, 'flash'), 'barkskin': (165655, 'shield'), 'swarm': (166421, 'loop'), 'swiftness': (165987, 'flash', 0, 2200), 'charge-dust': (165976, 'flash'), 'charge-hold': (166898, 'shield')}  # spell 724 summons an object: SpellEffect 50 -> object 181102 -> GameObjectDisplayInfo 6671
 DARK = 'shadow-hands shadow-hit shadowburn corruption-hit corruption curse-weakness curse-elements curse-exhaustion curse-doom drain-life drain-soul drain-mana life-tap demon-skin shadow-ward stone-hands torment consume silence shackle mind-control shadowform lightwell'.split()  # black smoke covers what is behind it: these lie over the battle, the rest adds its light
 AURAS = {'aura-devotion': 'devotion', 'aura-retribution': 'retaura', 'aura-concentration': 'concaura', 'aura-resistance': 'sanctaura shadowaura frostaura fireaura'}
-HOLD, GAIN, FPS = 2.6, {'shock-heal': 2.6, 'fear': 1.7, 'consecration': 1.5, 'seduction': 2.2, 'word-shield': 1.8, 'renew': 1.8, 'lightwell': .8, 'stun': 1.8}, {'aura': 30, 'flash': 24, 'hit': 30, 'shield': 24, 'ground': 20, 'loop': 30, 'missile': 30, 'area': 30, 'sweep': 30, 'patch': 20, 'ring': 30, 'cloak': 15}  # the owner, 2027-01-02: 10-16 pictures a second looked jerky
+HOLD, GAIN, FPS = 2.6, {'shock-heal': 2.6, 'fear': 1.7, 'consecration': 1.5, 'seduction': 2.2, 'word-shield': 1.8, 'renew': 1.8, 'lightwell': .8, 'stun': 1.8, 'tranquility': 1.8, 'tranquility-heal': 1.5, 'roar': 1.8}, {'aura': 30, 'flash': 24, 'hit': 30, 'shield': 24, 'ground': 20, 'loop': 30, 'missile': 30, 'area': 30, 'sweep': 30, 'patch': 20, 'ring': 30, 'cloak': 15}  # the owner, 2027-01-02: 10-16 pictures a second looked jerky
 SPARKS = {'fire-hit': (0, .55)}  # which particles are smaller than in the client, and how much (owner 2027-01-02: the sparks after a fireball)
 WIDE = ('wrath-hit', 'holy-wrath', 'turn', 'turn-cast', 'exorcism', 'cleanse')
 YARD = {'aura': 90, 'flash': 64, 'hit': 64, 'shield': 60, 'ground': 18, 'loop': 64, 'missile': 50, 'area': 20, 'sweep': 30, 'patch': 20, 'ring': 20, 'cloak': 48}
-SPAN, MELT = {'fade': 5}, ('holy-fire', 'nova-cast', 'well', 'embrace', 'hellfire-hit')  # yards of the picture, where a few sparks fly far and the emptiness would weigh tens of megabytes; what the client cuts off while it still burns goes out in a third of a second
-SMALL, SLOW = {'hellfire-hit': 44, 'fade': 48, 'shackle': 48, 'hellfire': 15, 'evocation': 44, 'ice-block': 42, 'flamestrike': 16, 'blink': 40, 'frozen': 40, 'arcane-power': 40, 'blastwave': 16, 'frostnova': 16, 'drain-life': 44, 'drain-soul': 44, 'rain-of-fire': 40, 'banish': 40, 'conflagrate': 44, 'life-tap': 48, 'shadow-ward': 44}, {'ice-block': 20, 'flamestrike': 20, 'drain-life': 20, 'drain-soul': 20, 'drain-mana': 20, 'banish': 20, 'shackle': 20}  # a phone keeps the sheets unfolded, four bytes a pixel: the largest are kept smaller and slower.
+SPAN, MELT = {'fade': 5}, ('holy-fire', 'nova-cast', 'well', 'embrace', 'hellfire-hit', 'rejuvenation', 'swiftness', 'bite', 'charge-dust', 'moonfire')  # yards of the picture, where a few sparks fly far and the emptiness would weigh tens of megabytes; what the client cuts off while it still burns goes out in a third of a second
+BURIED, CENTRE = ('roots',), ('swipe', 'claws', 'rake', 'maul', 'roar', 'demo-mark', 'cower', 'paw')  # what grows out of the ground is cut at the ground; the client shows a claw in front of the beast, here it strikes the very target
+SMALL, SLOW = {'roots': 34, 'shapeshift': 44, 'tranquility': 20, 'swiftness': 44, 'bite': 44, 'moonfire': 48, 'hellfire-hit': 44, 'fade': 48, 'shackle': 48, 'hellfire': 15, 'evocation': 44, 'ice-block': 42, 'flamestrike': 16, 'blink': 40, 'frozen': 40, 'arcane-power': 40, 'blastwave': 16, 'frostnova': 16, 'drain-life': 44, 'drain-soul': 44, 'rain-of-fire': 40, 'banish': 40, 'conflagrate': 44, 'life-tap': 48, 'shadow-ward': 44}, {'ice-block': 20, 'flamestrike': 20, 'drain-life': 20, 'drain-soul': 20, 'drain-mana': 20, 'banish': 20, 'shackle': 20, 'roots': 15}  # a phone keeps the sheets unfolded, four bytes a pixel: the largest are kept smaller and slower.
 ROUND = ('shield-divine', 'shield-protection', 'ice-barrier', 'mana-shield', 'ice-block', 'word-shield')  # they stand on the ground round the fighter
 STEEP = 53.1  # sin = .8: our fighters stand one row above another, a wave that reaches the other row is seen from higher up
 SPEED = 14  # yards a second of a missile on our field: 0.4 s to an enemy
@@ -124,8 +130,12 @@ def frames(job):
     else: run(0, length, fps); [run(1, model.seqs[1][2], 0) for _ in range(2)]; turn = (1 if name in SLOW else 3) * model.seqs[1][2]; hold(len(shots), 1, 0, model.seqs[1][2], round(turn * fps / 1000)); run(2, model.seqs[2][2], fps)
     info['fps'] = fps
     if name in MELT: shots = [s * min(1, (len(shots) - i) / (fps / 3 + 1)) for i, s in enumerate(shots)]
-    if name in ('rain-of-fire', 'star-shards'):  # it comes from the sky, above the picture: the cut edge melts
+    if name in ('rain-of-fire', 'star-shards', 'moonfire', 'starfire', 'hurricane'):  # it comes from the sky, above the picture: the cut edge melts
         top = np.nonzero(np.max([s.max(2) for s in shots], 0).max(1) > .02)[0][0]; shots = [s * np.clip((np.arange(len(s)) - top) / (1.6 * yard), 0, 1)[:, None, None] for s in shots]
+    if name in BURIED:
+        shots = [s * np.clip((size / 2 + .55 * yard - np.arange(len(s))) / (.3 * yard), 0, 1)[:, None, None] for s in shots]
+    if name == 'tranquility':  # it rains over the whole place: no edges
+        q = np.abs(np.arange(size) / (size - 1) - .5) * 2; q = np.clip((1 - q) / .5, 0, 1); shots = [s * (q[:, None] * q[None])[..., None] for s in shots]
     if name in GAIN: shots = [(s * GAIN[name]).clip(0, 1) for s in shots]  # the same reason as below
     if name in ROUND and name != 'ice-block':  # the client adds this light to the scene, a canvas covers the scene with it: what lasts came out nearly unseen over the bright map, so it is made brighter, the drawing is the same
         for i in range(len(shots)): shots[i] = (shots[i] * (1 + (HOLD - 1) * min(1, max(0, i * 15 / fps - 6) / 4))).clip(0, 1)
@@ -135,7 +145,8 @@ def frames(job):
         s = s[t:t + bh, l:l + bw]; a = s.max(2, keepdims=True); sheet[y:y + bh, x:x + bw] = np.concatenate([s[..., :3] / np.maximum(a, 1e-4), a], 2)
     Image.fromarray((sheet * 255).round().astype(np.uint8)).save(OUT / (name + '.webp'), quality=78, alpha_quality=80, method=6)
     middle = 1.13 if name in ROUND else 3.85 if name == 'fear' else 0  # these stand on the ground: a shield's middle is the fighter's picture, the skull of fear hangs over the head
-    return name, dict(info, w=w, h=h, x=int(size / 2 - x0), y=round(size / 2 - middle * eye[1][2] * yard - y0), n=n, sw=sw, sh=sh, box=box)
+    lit = sum(f.sum(2) for f in shots); mid = [(lit.sum(1 - k) * np.arange(lit.shape[k])).sum() / lit.sum() for k in (0, 1)]
+    return name, dict(info, w=w, h=h, x=int(mid[1]) if name in CENTRE else int(size / 2 - x0), y=int(mid[0]) if name in CENTRE else round(size / 2 - middle * eye[1][2] * yard - y0), n=n, sw=sw, sh=sh, box=box)
 
 
 def grid(w, h, n):
