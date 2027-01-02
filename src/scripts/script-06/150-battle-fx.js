@@ -136,7 +136,7 @@
     }
   }
   /* Яд с оружия разбойника сработал: зелёная вспышка клиента на том, кого он отравил. */
-  function venomFx(e, id, own) { fxDo(function (fx) { fx.land(id, e.tgt, e.tgt); }, own); }
+  function venomFx(e, id, own) { spellSound('moment:venom', 'impact', 0, [e.src, e.tgt]); fxDo(function (fx) { fx.land(id, e.tgt, e.tgt); }, own); }
   function fxLater(ms, fn) { const mySt = st; setTimeout(function () { if (st === mySt && st) fn(); }, Math.max(0, ms)); }
   /* Удары по оружию, блок, уворот и парирование (src/core/weapon-blows.js, владелец 2027-01-01). Исход известен до попадания: уклонение и щит
      начинаются раньше удара. Белый удар рисует сцена вместо общего росчерка; умение рисует свой рецепт, а цель от него уклоняется и закрывается
@@ -144,7 +144,7 @@
      at — через сколько мс попадание. Возвращает цели, у которых есть сцена: { id: вид }. */
   /* До первого удара: золотое оружие героя и щиты рисуются по одному, пока бойцы ещё стоят (владелец 2027-01-01: «в начале аж залагало»). */
   function blowsWarm() {
-    st.heroes.forEach(function (h) { if (spellFx && efsOf(h).some(function (f) { return f.kind === 'bshout' && f.src === h.id; })) { spellFx.warm(['battleshout']); fxLater(700 / speed, function () { fxDo(function (fx) { fx.launch('battleshout', h.id, [h.id]); }, isMine(h.id)); }); } }); /* Боевой крик начала боя: волна по полу от того, чей крик остался на отряде. Её рисунок грузится первым, иначе не успевает */
+    st.heroes.forEach(function (h) { if (spellFx && efsOf(h).some(function (f) { return f.kind === 'bshout' && f.src === h.id; })) { spellFx.warm(['battleshout']); fxLater(700 / speed, function () { fxDo(function (fx) { fx.launch('battleshout', h.id, [h.id]); }, isMine(h.id)); spellSound('moment:battleshout', 'cast', 0, h.id); }); } }); /* Боевой крик начала боя: волна по полу от того, чей крик остался на отряде. Её рисунок грузится первым, иначе не успевает */
     if (spellFx) st.heroes.forEach(function (h) { spellFx.warm(h.skills || []); }), st.pets.forEach(function (p) { spellFx.warm(p.skills || []); });
     const me = spellFx && meHero(); if (!me) return; const auto = fxAutoKey(me), w = auto === 'swing' ? [heldWeapon(me), heldWeapon(me, true)].filter(Boolean).map(function (k) { return 'blow:' + k; }) : /shot$/.test(auto) ? [autoSound(me, auto)] : [];
     const jobs = w.reduce(function (a, k) { return a.concat(weaponBlows.warm(weaponBlows.weapon(me, k))); }, weaponBlows.warm(null)), next = function () { const job = jobs.shift(); if (job) { job(); setTimeout(next, 30); } }; setTimeout(next, 30);

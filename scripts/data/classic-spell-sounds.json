@@ -126,6 +126,7 @@
   "frostaura": {"spell":19888,"sounds":{"cast":[569679],"impact":[568326]}},
   "frostbolt": {"spell":116,"sounds":{"precast":[568119],"cast":[569765],"impact":[568542,568843,568493,569304,569145,568128],"missile":[569781]}},
   "frostnova": {"spell":122,"sounds":{"precast":[568119],"cast":[569378],"aura":[568741]}},
+  "frosttrap": {"spell":13810,"sounds":{"aura":[568316]}},
   "frostward": {"spell":6143,"sounds":{"precast":[568119],"cast":[569765],"impact":[568083]}},
   "garrote": {"spell":703,"sounds":{"impact":[568003]}},
   "ghostlystrike": {"spell":14278,"sounds":{"cast":[569828,569827,569830,569829,569831],"impact":[569656]}},
@@ -334,7 +335,7 @@
   "wrath": {"spell":5176,"sounds":{"precast":[569031],"cast":[569767],"impact":[568516],"missile":[569031]}},
   "wyvern": {"spell":19386,"sounds":{"missile":[569781]}}
  },
- "silent": ["feign", "frosttrap"],
+ "silent": ["feign"],
  "items": {
   "118": {"spell":439,"sounds":{"cast":[567492],"impact":[569570]}},
   "858": {"spell":440,"sounds":{"cast":[567492],"impact":[569570]}},
@@ -374,7 +375,9 @@
  "moments": {
   "soulstone": {"spell":20707,"sounds":{"precast":[569424],"cast":[568859]}},
   "resurrection": {"spell":2006,"sounds":{"precast":[568440],"cast":[569763],"impact":[568667]}},
-  "shadowform": {"spell":15473,"sounds":{"impact":[569040]}}
+  "shadowform": {"spell":15473,"sounds":{"impact":[569040]}},
+  "battleshout": {"spell":6673,"sounds":{"cast":[568028]}},
+  "venom": {"spell":8680,"sounds":{"precast":[568291],"cast":[569767],"impact":[568208]}}
  },
  "ui": {
   "sheetOpen": [567507],

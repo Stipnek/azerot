@@ -138,9 +138,11 @@
     voicesLive.push(v); return v;
   }
   /* Начало боя: вожак, за ним ещё один враг с другим голосом — не вся толпа разом. */
+  function openAura(h) { const f = h.cls === 'paladin' && h.effects.find(function (x) { return (x.kind === 'aura' || x.kind === 'resaura') && x.src === h.id && B.SKILLS[x.aura]; }); return f ? f.aura : ''; }
   function voicesMeet() {
     const seen = {}, list = st.enemies.filter(function (e) { return e.hp > 0 && !e.ghost; }).sort(function (a, b) { return (b.boss ? 1 : 0) - (a.boss ? 1 : 0); }).filter(function (e) { const v = voiceOf(e); if (!v || seen[v] || !BATTLE_SOUND.voices[v].aggro) return false; return (seen[v] = true); });
     const dark = st.heroes.filter(function (h) { return h.shadowform && h.hp > 0; }), own = dark.find(function (h) { return h === meHero(); }) || dark[0]; if (own) spellSound('moment:shadowform', 'impact', 0, own.id); /* «Облик Тьмы» надет к бою, как облик друида */
+    const pal = st.heroes.filter(function (h) { return h.hp > 0 && openAura(h); }), lead = pal.find(function (h) { return h === meHero(); }) || pal[0]; if (lead) spellSound(openAura(lead), 'cast', 0, lead.id); /* аура паладина: одна на отряд */
     if (list[0]) voice(list[0], 'aggro', false, true); if (list[1]) fxLater(700 / speed, function () { voice(list[1], 'aggro'); });
   }
   /* «Не хватает маны» голосом расы и пола (Classic, VocalUISounds; владелец 2027-01-01): только свой герой, на языке страницы, выключается в
@@ -162,7 +164,7 @@
     const ids = {}, take = function (key) { const e = soundEvents(key); if (e) Object.keys(e).forEach(function (k) { e[k].forEach(function (f) { ids[f] = 1; }); }); };
     st.heroes.concat(st.pets).forEach(function (h) { (h.skills || []).forEach(take); if (h.legend) take((B.ultimate(h.cls, h.spec) || {}).skill); }); st.enemies.forEach(function (e) { e.eskills.forEach(function (s) { take(soundFoeKey(s.id)); }); [e].concat(foeSummons(e)).forEach(function (u) { foeProcSpells(u).forEach(function (id) { take('foe:' + id); }); }); take(foeShot(e)); Object.values((BATTLE_SOUND.creatures[e.key] || {}).steps || {}).forEach(function (w) { Object.values(w).forEach(function (k) { take('blow:' + k); }); }); }); 
     st.heroes.concat(st.pets, st.enemies).forEach(function (u) { const auto = fxAutoKey(u); if (auto !== 'swing') { take(autoSound(u, auto)); return; } [heldWeapon(u) || 'fist', heldWeapon(u, true)].forEach(function (w) { if (w) take('blow:' + w); }); });
-    if (st.heroes.some(function (h) { return h.soulstone; })) take('moment:soulstone'); if (st.heroes.some(function (h) { return h.shadowform; })) take('moment:shadowform');
+    if (st.heroes.some(function (h) { return h.soulstone; })) take('moment:soulstone'); if (st.heroes.some(function (h) { return h.shadowform; })) take('moment:shadowform'); if (st.heroes.some(function (h) { return h.cls === 'warrior'; })) take('moment:battleshout'); if (st.heroes.some(function (h) { return h.cls === 'rogue'; })) take('moment:venom');
     if (st.heroes.some(function (h) { return h.legend && (B.ultimate(h.cls, h.spec) || {}).skill === 'ultraise'; })) soundReady('ultraise'); /* раз за бой и на весь отряд: разобрать заранее, на слабом телефоне он опаздывал */
     const me = meHero(), lack = me && me.maxMana && window.AzerothAudio.errorSpeech() && BATTLE_SOUND.speech[me.race + '-' + heroSex(me)]; if (lack) (lack[document.documentElement.lang] || lack.en).forEach(function (f) { ids['v' + f] = 1; });
     const cries = st.enemies.concat(st.heroes, st.pets).map(function (u) { return BATTLE_SOUND.voices[voiceOf(u)] || {}; });
