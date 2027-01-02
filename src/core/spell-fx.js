@@ -183,7 +183,7 @@ function createSpellFx(unit, pictures) {
   /* Лист раскрывается заранее, в фоне и по одному: createImageBitmap из файла (blob) не занимает поток боя, а из <img> занимал, и начало боя стояло до 0,3 с. Пока не готов — рисунка нет. */
   /* Раскрытый лист — четыре байта на точку; вместе они не больше KEEP (телефон), лишним уходит тот, который дольше всех не рисовали. */
   const KEEP = 240e6, used = {}; let queue = Promise.resolve(), clock = 0;
-  const weight = name => { const a = ART[name]; return a.w * a.cols * a.h * Math.ceil(a.n / a.cols) * 4; };
+  const weight = name => { const a = ART[name]; return a.sw * a.sh * 4; };
   function room() {
     const on = Object.keys(shots).filter(n => shots[n]).sort((a, b) => used[a] - used[b]); let sum = on.reduce((s, n) => s + weight(n), 0);
     while (sum > KEEP && on.length > 1) { const n = on.shift(); sum -= weight(n); if (shots[n].close) shots[n].close(); delete shots[n]; }
@@ -195,7 +195,7 @@ function createSpellFx(unit, pictures) {
   };
   function frame(g, name, at, x, y, k, alpha) {
     const a = ART[name], p = picture(name); if (!p || alpha <= 0) return;
-    const one = (i, v) => { if (v <= 0) return; const [l, t, w, h] = a.box[i]; if (!w) return; g.globalAlpha = v; g.drawImage(p, i % a.cols * a.w + l, Math.floor(i / a.cols) * a.h + t, w, h, x + (l - a.x) * k, y + (t - a.y) * k, w * k, h * k); }; /* box — занятая часть кадра: пустые поля стоили долгих кадров */
+    const one = (i, v) => { if (v <= 0) return; const [l, t, w, h, sx, sy] = a.box[i]; if (!w) return; g.globalAlpha = v; g.drawImage(p, sx, sy, w, h, x + (l - a.x) * k, y + (t - a.y) * k, w * k, h * k); }; /* box — занятая часть кадра: пустые поля стоили долгих кадров */
     const q = clamp(at / (a.n - 1)) * (a.n - 1), i = Math.floor(q); (a.dark ? over : add)(g); one(i, alpha * (1 - q + i)); one(Math.min(a.n - 1, i + 1), alpha * (q - i));
   }
   /* Место рисунка — как у крепления в клиенте: у ног, над головой, иначе на груди. */
@@ -225,7 +225,7 @@ function createSpellFx(unit, pictures) {
   STATE.burning = lasting('burning', YARD * .55, 'over', .85); /* горит: Воспламенение, Огненный столб, Жертвенный огонь — в клиенте одно пламя. Перед фигуркой и вдвое ниже, чем там: лицо видно */
   /* Чернокнижник. Дым порчи, зелёное облако изгнания, сердца соблазна — пока действуют. Чёрный дым клиента закрывает, а не светит (dark в таблице). */
   STATE.corruption = lasting('corruption', YARD); STATE.banish = lasting('banish', YARD * .8, 'over', .85); STATE.seduction = lasting('seduction', YARD * 1.5);
-  STATE.hellfire = (id, life) => { const a = ART.hellfire; if (a) act(life, (g, k, c) => { const u = unit(id); frame(g, 'hellfire', c.t * a.fps % a.n, u.x, ground(u), 130 / 6 / a.yard, clamp((c.life - c.t) * 4)); }, { layer: 'under', sheet: true }); }; /* раз в секунду, весь канал */
+  STATE.hellfire = (id, life) => { const a = ART.hellfire; if (a) act(life, (g, k, c) => { const u = unit(id); cycle(g, 'hellfire', c, u.x, ground(u), 130 / 6 / a.yard, clamp(c.t * 3)); }, { layer: 'under', sheet: true }); }; /* весь канал, круг без шва */
   STATE.arcpower = lasting('arcane-power', YARD, 'under');
   STATE.evocation = (id, life) => { lasting('evocation', YARD)(id, life); hands(id, 'storm-hands', life, true); };
   /* Огненный столб: столб перед фигурками, пылающая земля под ними. Место — среди тех, кого бьёт. */
@@ -238,7 +238,7 @@ function createSpellFx(unit, pictures) {
     const a = ART[name]; if (!a) return; picture(name); const A = unit(from), x0 = A.x, y0 = A.y;
     act(dur, (g, k, c) => {
       const p = picture(name), B = unit(to), dx = B.x - x0, dy = B.y - y0, z = A.r * YARD / a.yard, h = Math.min(a.h, a.y + Math.hypot(dx, dy) * k / z); if (!p || h < 1) return;
-      const q = c.t * a.fps, i = Math.floor(q) % a.n, one = (n, v) => { g.globalAlpha = v; g.drawImage(p, n % a.cols * a.w, Math.floor(n / a.cols) * a.h, a.w, h, -a.x * z, -a.y * z, a.w * z, h * z); };
+      const q = c.t * a.fps, i = Math.floor(q) % a.n, one = (n, v) => { const [l, t, w, bh, sx, sy] = a.box[n], f = Math.min(bh, h - t); if (w && f > 0 && v > 0) { g.globalAlpha = v; g.drawImage(p, sx, sy, w, f, (l - a.x) * z, (t - a.y) * z, w * z, f * z); } };
       g.save(); g.translate(x0 + dx * k, y0 + dy * k); g.rotate(Math.atan2(dy, dx) + Math.PI / 2); add(g); one(i, 1 - q % 1); one((i + 1) % a.n, q % 1); g.restore();
     });
   }
@@ -333,7 +333,7 @@ function createSpellFx(unit, pictures) {
     }
     drawAll(g, layer, false);
   };
-  fx.slow = layer => acts.every(a => a.layer !== layer || a.sheet); /* на холсте одни листы клиента (10–20 кадров в секунду): его можно обновлять реже экрана */
+  fx.slow = layer => acts.every(a => a.layer !== layer || a.sheet); /* на холсте одни листы клиента (20–30 кадров в секунду): его можно обновлять реже экрана */
   fx.any = layer => acts.some(a => a.layer === layer) || layer === 'over' && parts.length > 0; /* есть что рисовать на этом холсте */
   fx.clear = () => { parts = []; acts = []; timers = []; fx.shake = 0; fx.soft = false; };
   fx.load = () => parts.length + acts.length + timers.length;
