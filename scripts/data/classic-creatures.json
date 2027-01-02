@@ -2093,6 +2093,113 @@
    "entry": 8035,
    "basis": "name",
    "body": "vmangos"
+  },
+  "smScryer": {
+   "entry": 4293,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smTorturer": {
+   "entry": 4306,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "vishas": {
+   "entry": 3983,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smSpirit": {
+   "entry": 4308,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smDead": {
+   "entry": 6426,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smPhantasm": {
+   "entry": 6427,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smIllusion": {
+   "entry": 6493,
+   "basis": "name",
+   "body": "vmangos",
+   "petOf": "smPhantasm"
+  },
+  "thalnos": {
+   "entry": 4543,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smFallen": {
+   "entry": 6488,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "ironspine": {
+   "entry": 6489,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "azshir": {
+   "entry": 6490,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smGallant": {
+   "entry": 4287,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smAdept": {
+   "entry": 4296,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smBeastmaster": {
+   "entry": 4288,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smHound": {
+   "entry": 4304,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "loksey": {
+   "entry": 3974,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smWarHound": {
+   "entry": 10979,
+   "basis": "name",
+   "body": "vmangos",
+   "petOf": "loksey"
+  },
+  "smChaplain": {
+   "entry": 4299,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smMonk": {
+   "entry": 4540,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smDiviner": {
+   "entry": 4291,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "doan": {
+   "entry": 6487,
+   "basis": "name",
+   "body": "vmangos"
   }
  },
  "called": {

@@ -21,6 +21,26 @@
 #az-services-menu .az-svc-action:is(.az-svc-far,:disabled){row-gap:0;align-content:center}
 :is(.az-svc-far,.az-svc-action:disabled)>svg{grid-area:1/1/3/2}:is(.az-svc-far,.az-svc-action:disabled)>span{grid-column:2}:is(.az-svc-far,.az-svc-action:disabled)>.az-svc-arrow{grid-area:1/3/3/4}
 #dm-lobby.az-review{inset:0;margin:auto;width:min(850px,calc(100vw - 18px));max-width:none;max-height:calc(100dvh - 18px);padding:0;overflow:auto}
+/* Выбор крыла и загрузочный экран (script-06/221). */
+#dm-wings { box-sizing: border-box; inset: 0; margin: auto; width: min(420px, calc(100vw - 20px)); max-width: none; max-height: calc(100dvh - 60px); padding: 22px 8px 2px; overflow: visible; color-scheme: dark; }
+#dm-wings[open] { display: flex; }
+.dm-wing-list { flex: 1; display: grid; gap: 8px; align-content: start; max-height: calc(100dvh - 106px); overflow: auto; }
+.dm-wing { display: block; width: 100%; height: clamp(104px, 20dvh, 152px); margin: 0; padding: 0; text-align: left; white-space: normal; }
+.dm-wing-in { display: block; box-sizing: border-box; height: 100%; padding: 10px 12px; font: 400 15px/1.25 var(--ui-text); color: #f1e6cf; text-shadow: 1px 1px 2px #000, 0 0 4px #000; background: linear-gradient(90deg, #000b, #0005 55%, #0000 80%), var(--art) 50% / cover; }
+.dm-wing strong { display: block; font: 400 25px/1.15 var(--ui-title); color: var(--ui-gold); }
+.dm-wing b { display: block; margin: 2px 0 6px; font-size: 16px; color: #fff; }
+.dm-wing-in > span:not(.dm-sign) { display: block; width: 62%; }
+.dm-wing:disabled { opacity: 1; filter: grayscale(1) brightness(.55); }
+@media (min-width: 760px) { #dm-wings { width: min(860px, calc(100vw - 40px)); } .dm-wing-list { grid-template-columns: 1fr 1fr; } .dm-wing { height: clamp(104px, 34dvh, 210px); } }
+#dm-loading { inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; overflow: hidden; }
+#dm-loading[open] { display: grid; place-items: center; }
+.dm-load { width: min(100vw, calc((100dvh - 130px) * 4 / 3)); text-align: center; }
+.dm-load img { display: block; width: 100%; aspect-ratio: 4 / 3; }
+.dm-load h2 { margin: 18px 0 8px; font: 400 30px/1.1 var(--ui-title); color: var(--ui-gold); }
+.dm-load-bar { position: relative; width: min(86%, 512px); aspect-ratio: 8; margin: 0 auto; }
+.dm-load-bar::after { content: ''; position: absolute; inset: 0; background: var(--frame) 0 0 / 100% 100%; }
+.dm-load-bar i { position: absolute; left: 6.6%; top: 30%; width: 86.8%; height: 38%; background: var(--fill) 0 0 / 100% 100%; transform-origin: 0 50%; animation: dm-load var(--time) linear both; }
+@keyframes dm-load { from { transform: scaleX(0); } }
 .az-dm-layout{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-height:calc(100dvh - 38px);min-width:0}
 #dm-lobby .az-dm-head{box-sizing:border-box;margin:0;display:grid;grid-template-columns:3.45rem minmax(0,1fr) auto;align-items:center;gap:.7rem;padding:.7rem .95rem;border-bottom:1px solid var(--line)}
 .az-dm-emblem{width:100%;aspect-ratio:1;background: center/contain no-repeat url('__AZEROT_DUNGEON_ENTRANCE__')}

@@ -45,6 +45,10 @@ AREA = {'elwynn': 12, 'redridge': 44, 'westfall': 40, 'lochmodan': 38, 'duskwood
 # The Deadmines are building 500 (map 36, docs/evidence/deadmines-2026-12-25/README.md): the hall of Rhahk'Zor, the Mast Room, the Goblin Foundry and VanCleef's cabin.
 # Gnomeregan is building 1220 (map 90, kz_gnomeragon.wmo): no room of it has music of its own.
 WMO = {'gnomeregan': (1220, -1), 'stockade': (723, -1), 'stock_targorr': (723, 2815), 'stock_ward': (723, 7267), 'stock_hamhock': (723, 2821), 'stock_thredd': (723, 2822),
+       # Scarlet Monastery (map 189): a building a wing, 1629 the Graveyard, 1631 the Library (docs/evidence/monastery-2027-01-02/README.md): the Forlorn Cloister,
+       # the Honor's Tomb, the Huntsman's Cloister and Doan's Athenaeum.
+       'monastery_graveyard': (1629, -1), 'smg_yard': (1629, 7897), 'smg_alley': (1629, 7897), 'smg_fallen': (1629, 7897), 'smg_ironspine': (1629, 7897), 'smg_azshir': (1629, 7897), 'smg_crypt': (1629, 7893), 'smg_thalnos': (1629, 7893),
+       'monastery_library': (1631, -1), 'sml_kennel': (1631, 7947), 'sml_loksey': (1631, 7947), 'sml_doan': (1631, 7938),
        'dm_rhahk': (500, 203), 'dm_sneed': (500, 246), 'dm_mast': (500, 246), 'dm_gilnid': (500, 214), 'vancleef': (500, 210)}
 
 # Music that belongs to no area: the spirit runs to its body (script-06/187) -> ZoneMusic of the client, sound records 3820 and 3821. The ambience is the zone's.
@@ -102,7 +106,8 @@ def main(folder, build):
         if m['SetName'] == 'Zone-Gnomeragon': m['Sounds_1'] = m['Sounds_0']
     for zone, area in [*AREA.items(), *WMO.items()]:
         a = areas[str(area)] if zone in AREA else parts[area]; whole = a if zone in AREA else parts[area[0], -1]
-        s, m = amb[whole['AmbienceID']], mus[a['ZoneMusic']]; mood = m['SetName'].replace('Zone-', '')
+        s, m = amb[a['AmbienceID'] if a['AmbienceID'] != '0' else whole['AmbienceID']], mus[a['ZoneMusic'] if a['ZoneMusic'] != '0' else whole['ZoneMusic']];  # a part without its own sound has the building's
+        mood = m['SetName'].replace('Zone-', '')
         zones[zone] = {'area': area, 'name': a['AreaName_lang'], 'day': kit(s['AmbienceID_0']), 'night': kit(s['AmbienceID_1']), 'music': mood}
         both = [kit(m['Sounds_0']), kit(m['Sounds_1'])]
         music[mood] = {'day': both[0], 'night': both[1], 'all': list(dict.fromkeys(both[0] + both[1]))}

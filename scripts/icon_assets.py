@@ -26,7 +26,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / 'src' / 'assets' / 'icons'
 PREFIX = 'https://wow.zamimg.com/images/wow/icons/large/'
 TEXTURE = 'https://raw.githubusercontent.com/Gethe/wow-ui-textures/classic/ICONS/{file}.PNG'
-PORTRAIT = 'https://wow.zamimg.com/modelviewer/live/webthumbs/npc/{folder}/{id}.webp'
+PORTRAIT = 'https://wow.zamimg.com/modelviewer/{client}/webthumbs/npc/{folder}/{id}.webp'
+CLIENT = {2709: 'classic'}  # models the live site has no picture of (live is the default)
 LITERAL = re.compile(rb'https://wow\.zamimg\.com/images/wow/icons/large/([A-Za-z0-9_\-]+)\.jpg')
 DYNAMIC = re.compile(rb"https://wow\.zamimg\.com/images/wow/icons/large/'\s*\+\s*([A-Za-z_$][\w$]*(?:\[\d+\])?)\s*\+\s*'\.jpg")
 ROOTVAR = re.compile(rb"AZ_ICON_ROOT\s*\+\s*([A-Za-z_$][\w$]*)\s*\+\s*'\.jpg")
@@ -78,7 +79,9 @@ def fetch(names):
 
 
 # display id -> centre of the head and half the side of the crop on Wowhead's 300x300 picture
-HEADS = {517: (149, 54, 33), 2149: (151, 32, 28), 825: (151, 46, 33), 3250: (149, 45, 43), 1621: (151, 32, 28), 2142: (150, 39, 33),
+HEADS = {2518: (148, 32, 28), 2607: (150, 32, 28), 2044: (150, 34, 28), 5430: (150, 66, 58), 10255: (140, 66, 34), 4629: (145, 42, 42), 146: (150, 66, 58), 11396: (163, 36, 36), 5230: (137, 38, 36), 5231: (146, 38, 36), 5534: (150, 34, 28),
+         2463: (151, 36, 28), 5726: (150, 34, 28), 2497: (145, 30, 28), 2709: (82, 140, 46), 2040: (150, 34, 28), 2501: (148, 30, 28), 2603: (150, 32, 28), 2507: (150, 36, 28), 5266: (150, 36, 28),
+         517: (149, 54, 33), 2149: (151, 32, 28), 825: (151, 46, 33), 3250: (149, 45, 43), 1621: (151, 32, 28), 2142: (150, 39, 33),
          2148: (151, 34, 28), 2144: (151, 33, 28), 2146: (151, 34, 28), 2145: (150, 34, 28), 2147: (151, 34, 28),
          308: (145, 38, 28), 2316: (150, 36, 28), 2318: (150, 34, 28), 14403: (149, 44, 34), 184: (153, 38, 28), 556: (146, 38, 28), 7111: (144, 60, 40),
          1269: (158, 122, 42), 7125: (147, 55, 40), 7110: (145, 57, 40), 7124: (145, 44, 43), 7112: (150, 48, 42), 11402: (131, 32, 28), 10630: (147, 44, 42), 829: (143, 44, 42), 10628: (143, 44, 42), 2440: (150, 36, 28), 2447: (151, 38, 28),
@@ -108,7 +111,7 @@ def portrait(ids):
     import urllib.request
     from PIL import Image
     for i in map(int, ids):
-        body = urllib.request.urlopen(PORTRAIT.format(folder=i % 256, id=i), timeout=30).read()
+        body = urllib.request.urlopen(PORTRAIT.format(client=CLIENT.get(i, 'live'), folder=i % 256, id=i), timeout=30).read()
         im = Image.open(io.BytesIO(body)).convert('RGBA').crop(face(i))
         back = Image.new('RGBA', im.size, (34, 28, 24, 255))
         back.alpha_composite(im)

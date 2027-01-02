@@ -21,6 +21,26 @@
       jump: { after: 'gn_caverns', skips: ['gn_dormitory', 'gn_grubbis'], button: 'Прыгнуть на шестерёнку', hint: 'Внизу колодца лежит шестерёнка. По-нормальному тут никто не ходит.', done: 'Отряд спрыгнул: Спальни и Грязнюк остались наверху.' },
       detours: { gn_ambassador: { button: 'Напасть на Посла перед Термоштепселем', name: 'Посол из клана Черного Железа' } },
       text: 'Двенадцать комнат, пять боссов, ХП и мана переносятся, между боями отряд отдыхает со своей едой и водой' },
+    /* Монастырь Алого ордена (docs/evidence/monastery-2027-01-02/README.md): на карте один вход, за ним выбор крыла (wing, DUNGEON_WINGS). Вход с 20 — areatrigger_teleport 45, 614.
+       Редкие Кладбища — 7 точек по 2% (pool_creature VMaNGOS 18901 и дальше). */
+    monastery_graveyard: { name: 'Монастырь: Кладбище', place: 'Тирисфальские леса', type: 'dungeon', size: 5, level: 34, minLevel: 20, elite: true, xpNote: true, at: 'tg_monastery', wing: 'monastery',
+      rooms: ['smg_chamber', 'smg_vishas', 'smg_yard', 'smg_alley', 'smg_crypt', 'smg_thalnos'], optional: ['smg_ironspine', 'smg_azshir', 'smg_fallen'], rare: { smg_ironspine: 14, smg_azshir: 14, smg_fallen: 14 },
+      into: 'На кладбище Монастыря',
+      detours: { smg_ironspine: { button: 'Напасть на Железноспина перед Талносом', name: 'Железноспин' }, smg_azshir: { button: 'Напасть на Азшира перед Талносом', name: 'Азшир Неспящий' }, smg_fallen: { button: 'Напасть на Павшего воителя перед Талносом', name: 'Павший воитель' } },
+      text: 'Шесть комнат, два босса, ХП и мана переносятся, между боями отряд отдыхает со своей едой и водой' },
+    monastery_library: { name: 'Монастырь: Библиотека', place: 'Тирисфальские леса', type: 'dungeon', size: 5, level: 37, minLevel: 20, elite: true, xpNote: true, at: 'tg_monastery', wing: 'monastery',
+      rooms: ['sml_gate', 'sml_kennel', 'sml_loksey', 'sml_gallery', 'sml_reading', 'sml_stacks', 'sml_doan'],
+      into: 'В библиотеку Монастыря',
+      text: 'Семь комнат, два босса, ХП и мана переносятся, между боями отряд отдыхает со своей едой и водой' },
+  };
+  /* Подземелье из крыльев с одним входом на карте (владелец 2027-01-02: «как бы 1 вход, но получаешь 4 картинки»): карточки выбора в порядке уровней Classic.
+     dk — поход крыла; без него крыло ещё закрыто. Картинки — src/assets/wings. */
+  const DUNGEON_WINGS = {
+    monastery: { name: 'Монастырь Алого ордена', at: 'tg_monastery', wings: [
+      { art: 'graveyard', name: 'Кладбище', levels: '30–34', text: 'Вишас · Талнос · редкие духи', dk: 'monastery_graveyard' },
+      { art: 'library', name: 'Библиотека', levels: '33–37', text: 'Локси · Доан', dk: 'monastery_library' },
+      { art: 'armory', name: 'Оружейная', levels: '35–40', text: 'Герод' },
+      { art: 'cathedral', name: 'Собор', levels: '36–42', text: 'Фэйрбанкс · Могрейн · Вайтмейн' }] },
   };
   /* LOOT-03 (владелец 2026-12-22): добыча боссов — таблицы Classic 1.12 (VMaNGOS), scripts/build_dungeon_loot.py: комната → боссы → деньги и таблица. */
   const DUNGEON_LOOT = __AZEROT_DATA_DUNGEON_LOOT__;

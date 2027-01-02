@@ -149,8 +149,10 @@
     const hero = S.hero;
     travel(dungeon.at, function () {
       if (S.hero !== hero) return;
-      S.enc = 'dungeon:' + dk; S.pick = null; S.auto = !!auto; /* «Авто» у входа (220): весь забег сам */
-      startBattle();
+      wingsLoading(dk, function () {
+        S.enc = 'dungeon:' + dk; S.pick = null; S.auto = !!auto; /* «Авто» у входа (220): весь забег сам */
+        startBattle();
+      });
     });
     return true;
   }

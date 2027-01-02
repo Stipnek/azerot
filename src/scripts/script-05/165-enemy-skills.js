@@ -125,7 +125,7 @@
       if (f.swap) { if (now >= f.swap.end - 1e-9) foeSwapEnd(st, e, now); else { battleRelease(st); continue; } } /* Смайт у сундука: не бьёт */
       if (!f.cast && tick % Math.round(FOE_CHECK.event / FOE_CHECK.step) === 0) foeEvents(st, e, now, s);
       if (!f.cast && tick % Math.round(FOE_CHECK.list / FOE_CHECK.step) === 0) foeList(st, e, now, s);
-      if (!f.cast && !f.swap && now >= f.swing - 1e-9 && !f.ranged) { if (foeSwing(st, e, now)) { f.swing = now + e.attackTime * swingSlowOf(e); if (f.offhand) f.off = now + FOE_OFFHAND.delay; } } /* Боевое неистовство, Исступление (165) */
+      if (!f.cast && !f.swap && now >= f.swing - 1e-9 && !f.ranged && !(foePacified(e) > 0)) { if (foeSwing(st, e, now)) { f.swing = now + e.attackTime * swingSlowOf(e); if (f.offhand) f.off = now + FOE_OFFHAND.delay; } } /* Боевое неистовство, Исступление (165) */
       if (!f.cast && !f.swap && f.off && now >= f.off - 1e-9) { f.off = 0; foeOffhand(st, e); }
       battleRelease(st);
     }
@@ -188,6 +188,7 @@
     const f = e.foe, v = e.aggro ? byId(st, e.aggro) : null;
     f.timers.forEach(function (x) {
       const k = x.s, rep = (k.eventFlags || []).indexOf('repeatable') !== -1;
+      if (k.waits && foeHasAura(e, k.waits)) { if (x.next !== null) x.next += FOE_CHECK.event; return; } /* под пузырём Доана остальные умения ждут */
       if (k.via === 'list' || x.done || !foeEventOn(f, k) || (x.next !== null && now < x.next - 1e-9)) return;
       let go = false;
       switch (k.event) {
@@ -200,6 +201,7 @@
         case 'swap': go = !f.swap && k.step > (f.step || 0) && e.hp / e.maxHp * 100 < k.below; if (go) foeSwapStart(st, e, k, now); return;
         case 'stepTimer': if (f.swap || f.step !== k.step) return; x.next = now + (foeTry(st, e, k, now, s) ? foeRoll(st, k.repeat) : 1); return; /* не смог — через 1 с (EventMap::Repeat) */
         case 'targetAura': go = !!v && foeHasAura(v, k.aura) >= k.stacks; break;
+        case 'ownAura': go = !!foeHasAura(e, k.aura); break; /* под своей аурой (Доан: взрыв под пузырём) */
         case 'ownMissingAura': go = !foeHasAura(e, k.aura); break; /* скрытность кончилась (Полковник Курцен: Гаррота) */
         case 'targetMissingAura': go = !!v && foeHasAura(v, k.aura) < k.stacks; break;
         default: return;
@@ -569,6 +571,7 @@
           const had = t.effects.length; t.effects = t.effects.filter(function (y) { return !bad(y); }); if (t.effects.length < had) log(st, t.name + ': «' + name + '» снимает чары отряда', 'bad'); return;
         }
         case 'pacify': { /* SPELL_AURA_MOD_PACIFY (Умиротворение): ни ударов, ни физических умений; заклинания можно */
+          if (t === e) { addEffect(t, { kind: 'fpacify', sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🕊️' }); return; } /* Доан под пузырём сам не бьёт */
           if (!hostile || t.side === 'enemy') return;
           if (!t.pet && t.cd) Object.keys(SKILLS).forEach(function (k) { if (!SKILL_SCHOOL[k]) t.cd[k] = Math.max(t.cd[k] || 0, x.secs / TURN_SEC); }); /* умения без школы — физические */
           addEffect(t, { kind: 'fpacify', sec: x.secs, src: holder, spell: spell, magic: magic, name: name, icon: '🕊️' }); emit(st, { t: 'debuff', tgt: t.id });
@@ -712,7 +715,7 @@
       case 'face': return 'включает одно из ' + x.faces + ' лиц на стенах: оно роняет ходячую бомбу сразу и потом каждые ' + x.every + ' с';
       case 'dropThreat': return 'сбрасывает угрозу цели';
       case 'dispel': return 'снимает со своих все вредные чары, яды, проклятия и болезни';
-      case 'pacify': return 'цель не бьёт и не применяет физические умения ' + foeSecs(x.secs) + ' с';
+      case 'pacify': return sp.lands === 'self' ? 'сам в это время не бьёт' : 'цель не бьёт и не применяет физические умения ' + foeSecs(x.secs) + ' с';
       case 'stance': { const ps = foeSpell(x.passive), y = ps && ps.effects[0]; return !y ? '' : y.type === 'apFlat' ? 'сила атаки +' + CLASSIC.creatureSpellPoints(y, ps.levels, e.level).min + foeForSecs(x) : 'наносит и получает на ' + (-CLASSIC.creatureSpellPoints(y, ps.levels, e.level).min) + '% меньше урона'; }
       case 'proc': { const t = foeSpell(x.spell); return x.chance + (x.on === 'struck' ? '% когда его бьют вплотную' + (x.charges ? ' (зарядов: ' + x.charges + ')' : '') + ': ' : '% за удар: ') + (!t ? n + ' урона' + FOE_SCHOOL_RU[sp.school] : t ? (t.nameRu || t.name) + ' — ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).join(', ') : ''); }
       case 'extraAttack': return n + ' дополнительных удара';
@@ -729,7 +732,7 @@
       case 'charm': return 'подчиняет героя на ' + foeSecs(x.secs) + ' с: он бьёт своих';
       case 'fear': return 'страх ' + foeSecs(x.secs) + ' с';
       case 'maxHp': return '+' + n + ' к запасу здоровья';
-      case 'schoolImmune': return 'невосприимчивость к ' + x.schools.map(function (s) { return FOE_RESIST_RU[s] || s; }).join(', ') + ' на ' + foeSecs(x.secs) + ' с';
+      case 'schoolImmune': return 'невосприимчивость к ' + (x.schools.indexOf('phys') !== -1 ? 'любому урону' : x.schools.map(function (s) { return FOE_RESIST_RU[s]; }).join(', ')) + ' на ' + foeSecs(x.secs) + ' с';
       case 'critPct': return 'шанс крита +' + n + '%';
       case 'blockPct': return 'блок +' + n + '% на ' + foeSecs(x.secs) + ' с';
       case 'hot': return n + ' здоровья каждые ' + foeSecs(x.period) + ' с, ' + foeSecs(x.secs) + ' с';
@@ -758,6 +761,7 @@
     const flag = (k.flags.indexOf('targetCasting') !== -1 ? ', когда цель читает заклинание' : '') + (k.flags.indexOf('auraNotPresent') !== -1 ? ', если на цели его ещё нет' : '');
     if (k.via === 'list') return rep + ', первый раз через ' + foeRange(k.init[0], k.init[1]) + ' с' + who + flag + ch;
     if (k.event === 'aggro') return 'в начале боя' + ch;
+    if (k.event === 'ownAura') return 'сразу после «' + foeSpell(k.aura).nameRu + '»';
     if (k.event === 'ownMissingAura') return 'когда выходит из скрытности';
     if (k.event === 'spawn' || k.event === 'timerOoc') return 'всегда';
     if (k.event === 'hp') return 'при здоровье не выше ' + k.hp + '%' + ch;

@@ -70,7 +70,7 @@
       case 'herocharm': return 'подчинён врагом: бьёт своих';
       case 'fparry': return 'парирует удары вплотную на ' + pc(f.amt || 0) + ' чаще';
       case 'fcrit': return 'шанс крита +' + Math.round((f.amt || 0) * 100) + '%';
-      case 'fimmune': return 'невосприимчивость: ' + (f.schools || []).map(function (x) { return ({ fire: 'огонь', frost: 'лёд', nature: 'природа', shadow: 'Тьма', arcane: 'тайная магия', holy: 'свет' })[x] || x; }).join(', ');
+      case 'fimmune': return 'невосприимчивость: ' + ((f.schools || []).indexOf('phys') !== -1 ? ['любой урон'] : f.schools || []).map(function (x) { return ({ fire: 'огонь', frost: 'лёд', nature: 'природа', shadow: 'Тьма', arcane: 'тайная магия', holy: 'свет' })[x] || x; }).join(', ');
       default: return '';
     }
   }
