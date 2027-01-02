@@ -63,6 +63,9 @@ try:
         play_for(pg, "()=>/^pconsecrate/.test(document.getElementById('fx-over').dataset.play||'')"); pg.locator('[data-speed="1"]').click()
         for j in range(8): pg.screenshot(path=str(out / ('consecrate-%d.png' % j))); later(pg, 150)
         play_for(pg, "()=>__lit()[0]>20&&!document.getElementById('t-'+__w.plays.find(x=>/^pconsecrate/.test(x)).split(' ')[1]).getAnimations().length")
+        # the aura of each paladin flashes on the floor as in Classic and comes again every 4 s; the page turns it, not the canvas
+        aura = pg.evaluate("()=>[...document.querySelectorAll('.floor-aura')].map(x=>[x.parentElement.id,x.dataset.aura,x.clientWidth>20&&x.clientHeight>8,x.firstChild.getAnimations().map(a=>a.effect.getTiming().duration)])")
+        assert aura and len({a[0] for a in aura}) == len(aura) and all(a[2] and a[3] == [4000] for a in aura), ('one aura under each paladin', aura); print('ok auras', *(a[1] for a in aura))
         assert not pg.errors, pg.errors; print('ok consecration burns on after the paladin is back'); pg.context.close()
         # the whole party held for 10 s (Smite Stomp, 6432; owner 2026-12-31: «все стоят, а как будто зависло»): the signs burn as long as the stun, not 1.6 s
         pg = page(b, PHONE); fight(pg, 'a', 'rr_morganth'); pg.locator('[data-speed="1"]').click()
@@ -70,7 +73,7 @@ try:
         dark = 0
         for j in range(20): later(pg, 250); dark += pg.evaluate('()=>__lit()[1]') <= 2
         assert dark == 0 and not pg.errors, ('stars over the held', dark, pg.errors); print('ok the held keep their sign'); pg.context.close()
-        pg = page(b, PHONE, 'reduce'); fight(pg, 'a', 'rr_morganth'); pg.locator('[data-speed="4"]').click(); later(pg, 6000); w = pg.evaluate('()=>({w:__w,lit:__lit()})')
+        pg = page(b, PHONE, 'reduce'); fight(pg, 'c', 'rr_morganth'); pg.locator('[data-speed="4"]').click(); later(pg, 6000); w = pg.evaluate('()=>({w:__w,lit:__lit()})'); assert not pg.locator('.floor-aura').count(), 'no aura with reduced motion'
         assert w['lit'] == [0, 0] and not w['w']['cost'] and w['w']['numbers'] > 3 and not pg.errors, ('reduced motion: numbers only', w['lit'], w['w']['numbers'], pg.errors); print('ok reduced motion')
         b.close()
 finally:
