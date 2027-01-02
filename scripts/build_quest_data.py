@@ -552,7 +552,7 @@ def loot_item(iid, it):
             d[dst] = it[src]
     if slot:
         d.pop('effects', None)
-        d.update(item_bonuses(iid, it.get('effects', [])))  # resistances, bonus, procs of 1.12 and which of the texts work
+        d.update(item_bonuses(iid, it.get('effects', []), d['name']))  # resistances, bonus, procs of 1.12 and which of the texts work
     use = consumable(iid, it, kind)
     if use:
         d['consumable'] = use

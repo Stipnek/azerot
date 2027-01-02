@@ -17,7 +17,7 @@
     });
   }
   function itemProc(st, h, tgt, p) {
-    const magic = p.school !== 'phys', base = { src: h.id, name: p.name, icon: '🗡️' };
+    const magic = p.school !== 'phys', base = { src: h.id, name: p.name, icon: '🗡️', gear: true };
     const hit = { type: magic ? 'magic' : 'phys', school: p.school, noDodge: true, extra: true, hitBonus: -(h.hitBonus || 0) }; /* меткость талантов — у ударов самого героя */
     if (p.swings) for (let i = 0; i < p.swings && tgt.hp > 0; i++) damage(st, h, tgt, 1, { type: 'phys', auto: true, extra: true, secs: mainSpeed(h) * swingSlowOf(h) / rogueHaste(h), fx: p.name });
     if (p.min) { if (!damage(st, h, tgt, 1, Object.assign({ flat: p.min + st.rnd() * (p.max - p.min), noCrit: p.cls !== 1 && p.cls !== 2, fx: p.name }, hit))) return; }
@@ -46,7 +46,7 @@
     list.forEach(function (p) {
       for (let i = 0; i < n && e.hp > 0 && h.hp > 0; i++) {
         if (st.rnd() >= p.chance / 100) continue;
-        const base = { src: h.id, name: p.name, icon: '🛡️' };
+        const base = { src: h.id, name: p.name, icon: '🛡️', gear: true };
         if (p.min) damage(st, h, e, 1, { flat: p.min + st.rnd() * (p.max - p.min), type: 'magic', school: p.school, refl: true, noCrit: true, fx: p.name });
         if (p.thorns) addEffect(h, Object.assign({ kind: 'reflect', flat: p.thorns.amt, meleeOnly: true, dtype: 'magic', school: p.school, sec: p.thorns.secs }, base));
         if (p.resist) addEffect(h, Object.assign({ kind: 'fresist', schools: [p.resist.school], amt: p.resist.amt, sec: p.resist.secs }, base));

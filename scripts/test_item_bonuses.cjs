@@ -81,6 +81,16 @@ ok('chance on hit: once a minute for most weapons, more for the Flurry Axe; when
   const no = Object.assign({}, w); delete no.procs; assert.equal(fight(no).perMinute, 0);
   assert.deepEqual(plain(B.itemBonuses.sum([item(1131)]).struck.map(p => [p.chance, p.min, p.max, p.school])), [[1, 75, 125, 'shadow']]);
 });
+ok('the effects of the things have Russian names (owner 2027-01-02)', () => {
+  const procs = run('gearItems').flatMap(i => (i.procs || []).map(p => [i.id, p.name])); assert.ok(procs.length > 60);
+  assert.deepEqual(plain(procs.filter(p => !/[А-Яа-яё]/.test(p[1]) || /[A-Za-z]/.test(p[1]))), []); assert.equal(item(1982).procs[0].name, 'Стрела Тьмы');
+});
+ok('an effect of a weapon named as a skill of the hero does not stand for the skill: both bleed', () => {
+  const rend = { on: 'hit', name: B.SKILLS.rend.name, chance: 100, school: 'phys', over: { total: 30, secs: 30 } }, w = { main: Object.assign({}, SWORD.main, { procs: [rend] }) };
+  const st = B.createBattle({ main: 'warrior', encounter: ENC, level: 20, seed: 5, party: [{ cls: 'warrior', spec: 'arms', level: 20, main: true, weapons: w }] }); st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; e.atk = 0; });
+  let both = false; for (let i = 0; i < 40 && !both; i++) { B.step(st); const b = st.enemies[0].effects.filter(f => f.bleed && f.name === rend.name); both = b.some(f => f.gear) && b.some(f => !f.gear); }
+  assert.ok(both, 'Rend of the warrior and of the weapon together');
+});
 ok('the tooltip says what does not work, the comparison names every number, the advice counts them', () => {
   const h = hero('warrior', 60, {}); const lines = id => { c.id = id; return plain(run('questLootLines(S.hero,gearItems.find(i=>i.id===id))')).map(x => x[0]); };
   assert.ok(!lines(868).some(x => /не действует/.test(x))); assert.ok(lines(1447).some(x => /не действует/.test(x))); assert.ok(lines(1982).some(x => /^При попадании: 125–275/.test(x)));
