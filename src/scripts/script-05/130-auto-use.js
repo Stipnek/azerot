@@ -388,7 +388,7 @@
      другого врага без этого дота, который проживёт дольше половины дота: ХП врага / урон отряда за ход (по бою) ≥ ходов дота / 2.
      Скованных и подконтрольных не трогает (freeFoes); лекарь — только цель отряда. Нет такой цели — null. */
   function dotTarget(st, h, name, turns) {
-    const has = function (e) { return e.effects.some(function (f) { return f.kind === 'dot' && f.src === h.id && f.name === name; }); };
+    const has = function (e) { return e.effects.some(function (f) { return f.kind === 'dot' && f.src === h.id && f.name === name && !f.gear; }); };
     const t = focusEnemy(st); if (t && !has(t)) return t;
     if (h.role === 'heal') return null; /* лекарь дотит только цель отряда: дот на втором враге снимает его с танка на лекаря */
     const heroes = st.heroes.filter(function (x) { return !x.dummy; }), done = heroes.reduce(function (a, x) { return a + ((x.stats && x.stats.dmg) || 0); }, 0);

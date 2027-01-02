@@ -237,7 +237,7 @@
       return r;
     };
     const lands = function (s, x) { return skillLands(st, h, x, 'magic', s, focus(s)); };
-    const myDot = function (x, name) { return x.effects.some(function (f) { return f.kind === 'dot' && f.src === h.id && f.name === name; }); };
+    const myDot = function (x, name) { return x.effects.some(function (f) { return f.kind === 'dot' && f.src === h.id && f.name === name && !f.gear; }); };
     const attackers = foes.filter(function (e) { return e.aggro === h.id; });
     const others = allies.filter(function (x) { return x !== h && !x.pet && !x.dummy; });
     const fearable = function (list) { return list.filter(function (e) { return !e.boss && !fearImmune(e) && !e.effects.some(function (f) { return f.kind === 'stun'; }); }); };

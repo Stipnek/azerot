@@ -103,7 +103,7 @@
      и одна строка, владелец 2026-12-20). Порядок — по первому эффекту ауры. */
   function effAuras(efs) {
     const out = [], at = {};
-    efs.forEach(function (f) { const k = !f.src ? null : f.spell ? f.src + ':' + f.spell : f.name ? [f.src, f.name, Math.round(f.sec * 10), f.turns].join(':') : null; /* у умений героев номера заклинания нет: одно имя и один срок («Аватара» — урон, броня и защита) */ if (k && at[k]) at[k].push(f); else { const g = [f]; if (k) at[k] = g; out.push(g); } });
+    efs.forEach(function (f) { const k = !f.src ? null : f.spell ? f.src + ':' + f.spell : f.name ? [f.src, f.name, !!f.gear, Math.round(f.sec * 10), f.turns].join(':') : null; /* у умений героев номера заклинания нет: одно имя и один срок («Аватара» — урон, броня и защита) */ if (k && at[k]) at[k].push(f); else { const g = [f]; if (k) at[k] = g; out.push(g); } });
     return out;
   }
   function cardEffIcon(f) {
