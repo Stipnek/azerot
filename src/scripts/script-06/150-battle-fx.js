@@ -255,7 +255,7 @@
     fxLater(at, function () {
       const good = function (e) { return !e.miss && !e.dodge && !e.parry && !e.immune && e.t !== 'immune'; };
       fxDo(function (fx) {
-        tgts.forEach(function (id) { const es = own.filter(function (e) { return e.tgt === id; }); if (es.length ? es.some(good) : r.me) fx.land(key, actor.id, id, { crit: es.some(function (e) { return e.crit; }), pow: chan && !r.missile ? 0.5 : 0, drawn: scenes[id] === 'light' || scenes[id] === 'blow' || (scenes[id] === 'block' || scenes[id] === 'absorb') && r.quiet }); });
+        tgts.forEach(function (id) { const es = own.filter(function (e) { return e.tgt === id; }); if (es.length ? es.some(good) : r.me) fx.land(key, actor.id, id, { many: tgts.length, crit: es.some(function (e) { return e.crit; }), pow: chan && !r.missile ? 0.5 : 0, drawn: scenes[id] === 'light' || scenes[id] === 'blow' || (scenes[id] === 'block' || scenes[id] === 'absorb') && r.quiet }); });
         if (!r.me && !r.ally) pals.forEach(function (id) { if (own.some(function (e) { return e.tgt === id && e.t === 'heal' && e.amt > 0; })) fx.land('echo_heal', actor.id, id); });
       }, mine);
       land();

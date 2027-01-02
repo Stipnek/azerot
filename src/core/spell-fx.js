@@ -300,7 +300,7 @@ function createSpellFx(unit, pictures) {
   fx.land = function (id, from, tgt, o) {
     o = o || {}; const s = recipe(id), c = (o.crit ? 1.4 : 1) * (o.pow || (s.shots ? .7 : s.beam ? .5 : s.rain ? .45 : 1)), u = unit(tgt); if (!s || !u) return;
     if (o.drawn) { if (o.crit) shake(.28); return; } /* удар уже рисует его сцена (play) */
-    if (s.hit) HIT[s.hit](u, c); if (s.mark && !(s.few && acts.filter(a => a.few === id && a.t < .9).length >= s.few)) { const n = acts.length; s.mark(u, c, from); if (s.few) acts.slice(n).forEach(a => { a.few = id; }); } /* few — столько целей вспыхивает за один раз: иначе каждую секунду закрыт весь ряд врагов */ if (s.state) s.state.forEach(q => fx.state(tgt, q[0], q[1], q[2])); if (o.crit) shake(.28);
+    if (s.hit) HIT[s.hit](u, c); if (s.mark && !(s.few && (acts.filter(a => a.few === id && a.t < .9).length >= s.few || o.many > s.few && acts.some(a => a.few === id && a.on === tgt && a.t < 1.3)))) { const n = acts.length; s.mark(u, c, from); if (s.few) acts.slice(n).forEach(a => { a.few = id; a.on = tgt; }); } /* few — столько целей вспыхивает за один раз: иначе каждую секунду закрыт весь ряд врагов; в следующий раз — другие */ if (s.state) s.state.forEach(q => fx.state(tgt, q[0], q[1], q[2])); if (o.crit) shake(.28);
   };
   fx.travel = id => { const s = recipe(id); return !s ? 0 : s.missile ? s.dur || .42 : s.delay || 0; };
   fx.launch = function (id, from, tgts) {
