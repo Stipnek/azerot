@@ -267,7 +267,7 @@
       /* Владелец 2026-12-09 («танк, которым можно качаться», как в Classic): Кровопускание на цель танка; без союзников (угроза не нужна)
          Раскол брони не копится — ярость уходит в урон: Удар героя с 40 ярости. В отряде Раскол держит угрозу, как раньше. */
       const group = alive(st.heroes).some(function (x) { return x !== h && !x.pet && !x.dummy; });
-      if (!tt.effects.some(function (f) { return f.bleed && f.name === 'Кровопускание'; }) && !bleedImmune(tt) && pct(tt) > 0.5 && spare('rend', group ? 15 : 0)) { use(st, h, 'rend'); rend(tt); return; }
+      if (!tt.effects.some(function (f) { return f.bleed && f.name === 'Кровопускание' && !f.gear; }) && !bleedImmune(tt) && pct(tt) > 0.5 && spare('rend', group ? 15 : 0)) { use(st, h, 'rend'); rend(tt); return; }
       if (!group && h.rage >= 40 && spare('heroicstrike')) { use(st, h, 'heroicstrike'); w('heroicstrike', tt, PROT_CFG.heroicMultiplier, { threatBonus: 1.5 }); return; }
       const tsT = tt.effects.find(function (x) { return x.kind === 'sunder'; });
       if ((!tsT || tsT.stacks < 3) && group && spare('sunder', 5)) { sunder(tt); return; }
@@ -300,7 +300,7 @@
     const notWeak = foes.filter(demoOff);
     if (notWeak.length >= 2 && (attackers.length || tank || foes.some(function (e) { const a = on(e); return a && !isTank(a); })) && spare('demoshout', tank ? 0 : 15)) { use(st, h, 'demoshout'); notWeak.forEach(demo); return; }
     if (multi && spare('cleave', 10)) { cleave(tank ? tankTarget(st, h) : t); return; }
-    const rendOn = t.effects.some(function (f) { return f.bleed && f.name === 'Кровопускание'; });
+    const rendOn = t.effects.some(function (f) { return f.bleed && f.name === 'Кровопускание' && !f.gear; });
     if (!rendOn && !furyParty && !bleedImmune(t) && pct(t) > 0.5 && spare('rend', tank ? 10 : 0)) { use(st, h, 'rend'); rend(t); return; }
     const sT = tank ? tankTarget(st, h) : t;
     if (sunderStacks(sT) < (tank ? 5 : 3) && (tank ? alive(st.heroes).some(function (x) { return x !== h && !x.pet && !x.dummy; }) : pct(sT) > 0.6) && spare('sunder', tank ? 0 : 25)) {

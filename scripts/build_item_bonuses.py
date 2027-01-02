@@ -167,7 +167,18 @@ def strike_text(spell, rate):
     return text[0].upper() + text[1:] + (f' (примерно {rate["ppm"]:g} {"раз" if rate["ppm"] >= 5 and rate["ppm"] % 1 == 0 else "раза"} в минуту)'.replace('.', ',') if rate.get('ppm', 1) != 1 else ' (примерно раз в минуту)' if 'ppm' in rate else f' (шанс {rate["chance"]}%)')
 
 
-def item_bonuses(iid, texts):
+# Names of the Russian client, shown in the battle. The same spells of creatures and heroes in our snapshots (nameRu); Frost Arrow and Searing Arrow —
+# the Russian tooltips of the bows 2824 and 2825; Poison Cloud — https://www.wowhead.com/wotlk/ru/spell=49548. Another name is not invented:
+# while its Russian one is not found, the effect is called by its weapon.
+NAME_RU = {
+    'Corruption': 'Порча', 'Faerie Fire': 'Волшебный огонь', 'Fireball': 'Огненный шар',
+    'Frost Arrow': 'Ледяной дротик', 'Frostbolt': 'Ледяная стрела', 'Holy Smite': 'Божественная кара', 'Lightning Bolt': 'Молния', 'Poison': 'Яд',
+    'Poison Cloud': 'Ядовитое облако', 'Pummel': 'Зуботычина', 'Rend': 'Кровопускание', 'Searing Arrow': 'Жгучая стрела', 'Shadow Bolt': 'Стрела Тьмы',
+    'Wrath': 'Гнев',
+}
+
+
+def item_bonuses(iid, texts, item_name):
     """{resist, bonus, procs, effects} of an item: effects are its texts, idle marks the ones that do nothing in the battle."""
     snap = snapshot()
     if str(iid) not in snap['items'] and iid not in snap['plain']['items without resistances and spells']:
@@ -183,14 +194,14 @@ def item_bonuses(iid, texts):
             rate = {'ppm': ppm or 1} if ppm or spell['procChance'] > 100 else {'chance': spell['procChance']}
             blows.append({'kind': 'hit', 'text': strike_text(spell, rate)})
             if what:
-                procs.append({'on': 'hit', 'name': spell['name'], **rate, **what})
+                procs.append({'on': 'hit', 'name': NAME_RU.get(spell['name'], item_name), **rate, **what})
         elif trigger == EQUIP:
             aura = next((e for e in spell['effects'] if e[1] == 42), None)
             if aura:
                 what = strike(snap['spells'][str(aura[6])]) if spell.get('ppm') or spell.get('on') != 'hit' else None  # a blow of the wearer without a rate of its own: no place
                 works['equip'].append(bool(what))
                 if what:
-                    procs.append({'on': 'hit' if spell.get('ppm') else 'struck', 'name': spell['name'], **({'ppm': spell['ppm']} if spell.get('ppm') else {'chance': spell['procChance']}), **what})
+                    procs.append({'on': 'hit' if spell.get('ppm') else 'struck', 'name': NAME_RU.get(spell['name'], item_name), **({'ppm': spell['ppm']} if spell.get('ppm') else {'chance': spell['procChance']}), **what})
             else:
                 works['equip'].append(passive(spell, bonus))
         elif trigger == 0:

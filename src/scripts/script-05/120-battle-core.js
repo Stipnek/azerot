@@ -439,7 +439,7 @@
     if ((eff.kind === 'root' || eff.kind === 'slow') && String(eff.src || '').charAt(0) !== 'h' && hasEff(u, 'freedom')) return; /* Благословение свободы (227): корни и замедления не ложатся */
     if (eff.poison && String(eff.src || '').charAt(0) !== 'h' && hasEff(u, 'abolishpoison')) return; /* Устранение яда (223) */
     if (stoneEnds(eff) && u.effects.some(function (f) { return f.stone; })) return; /* Каменная форма (090): яды, болезни и кровотечения не ложатся */
-    u.effects = u.effects.filter(function (f) { return !(f.kind === eff.kind && f.src === eff.src && f.name === eff.name); });
+    u.effects = u.effects.filter(function (f) { return !(f.kind === eff.kind && f.src === eff.src && f.name === eff.name && !f.gear === !eff.gear); }); /* gear — эффект вещи (236): одно имя с умением героя, но другое заклинание */
     if (eff.sec === null) { eff.sec = Infinity; eff.permanent = true; } /* без срока (длительность −1 в данных Classic): стойки, оружие Смайта (165) */
     if (eff.sec !== undefined && u.inTurn) eff.sec += u.clock || 0; /* наложен в свой ход: секунды идут с этого места хода (конец хода спишет весь ход) */
     u.effects.push(eff);
