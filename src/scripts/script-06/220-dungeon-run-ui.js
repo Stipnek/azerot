@@ -134,7 +134,7 @@
     if (autoBusy()) say('ждём', 1000);
     else if (run.resting) say('отдыхаем', 300);
     else if (B.restNeed(run) && runRest()) say('отдыхаем', 300);
-    else if (B.restNeed(run)) { roomDraw(); say('ждём здоровье и ману' + roomShort(), 1000); }
+    else if (B.restNeed(run)) { roomDraw(); const short = roomShort(); say('ждём здоровье и ману' + (short && '. ' + short), 1000); }
     else say('идём дальше', 1500, runNext);
   }
   /* Экран похода без боя: пропущенный забег и отряд, который вернулся после гибели (187). */

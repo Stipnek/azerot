@@ -52,6 +52,11 @@ with sync_playwright() as p:
     slot(3).click(); bag.locator('[data-con-put="0"]').click(); put(1, 858); put(3, 1711)
     enter(); party(); assert saved()['slots'] == [954, 858, 3385, 1711, 0, 0], 'kept after a reload'
     pg.locator('.pt-card:visible [data-prep="consumables"]').scroll_into_view_if_needed(); pg.screenshot(path=str(OUT / 'slots.png'))
+    # the settings of any hero take the whole card, the long names stay inside their tiles (owner 2027-01-02)
+    pg.set_viewport_size({'width': 360, 'height': 780}); enter(hero({}, cls='hunter', race='dwarf', level=25, specs={'me': 'bm'}, pets={'me': 'cat'}, traps={'me': 'immotrap'})); party(); tiles = pg.locator('.pt-card:visible [data-prep-skill]')
+    assert {'Крадущийся зверь', 'Обжигающая ловушка'} <= set(tiles.locator('b').all_inner_texts()), tiles.locator('b').all_inner_texts()
+    wide = pg.evaluate("()=>[...document.querySelectorAll('.pt-card [data-prep-skill]')].filter(t=>t.offsetParent).filter(t=>{const r=document.createRange();r.selectNodeContents(t.querySelector('.az-book-nm'));return r.getBoundingClientRect().right>t.getBoundingClientRect().right-4}).map(t=>t.innerText)")
+    tiles.first.scroll_into_view_if_needed(); pg.screenshot(path=str(OUT / 'hunter.png')); assert not wide, wide; pg.set_viewport_size({'width': 412, 'height': 915})
     # the same from the card of a thing in the bag of «Герой»: into the free slot, out of it; with every slot taken — instead of what
     enter(hero(BAG, slots=[954, 0, 3385, 0])); pg.locator('#bnav [data-tab="hero"]').click(); pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click(); tip = pg.locator('.az-cf-tip:visible')
     acts = lambda n: (pg.locator('.az-cb-slot:visible[aria-label*="%s"]' % n).first.click(), settle(pg), tip.locator('[data-supply-slot]').all_inner_texts())[2]

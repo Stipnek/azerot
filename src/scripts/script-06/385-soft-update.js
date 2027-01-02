@@ -20,9 +20,9 @@
         && !document.querySelector('dialog[open], .qsheet:not([hidden]), #pop:not([hidden])');
     }
     function render() {
-      panel.hidden = !available;
+      panel.hidden = !available || !saving && !safe(); /* посреди дела обновиться нельзя, а плашка закрывала окна (владелец 2027-01-02) */
       button.disabled = saving || checking || !safe();
-      const text = message || (safe() ? 'Доступно обновление. Прогресс будет сохранён.' : 'Доступно обновление. Завершите текущее действие.');
+      const text = message || 'Доступно обновление. Прогресс будет сохранён.';
       if (label.textContent !== text) label.textContent = text;
     }
     async function check() {
