@@ -40,6 +40,8 @@ DUNGEONS = {
                    'gn_ambassador': ['gnAmbassador']},
     'monastery_graveyard': {'smg_vishas': ['vishas'], 'smg_thalnos': ['thalnos'], 'smg_ironspine': ['ironspine'], 'smg_azshir': ['azshir'], 'smg_fallen': ['smFallen']},
     'monastery_library': {'sml_loksey': ['loksey'], 'sml_doan': ['doan']},
+    'monastery_armory': {'sma_herod': ['herod']},
+    'monastery_cathedral': {'smc_mograine': ['mograine', 'whitemane'], 'smc_fairbanks': ['fairbanks']},
 }
 # Tables many creatures of the world share (random suffixes among them) live in world-loot.json: a boss names them, as an ordinary enemy does.
 WORLD_SNAPSHOT, WORLD = ROOT / 'scripts/data/classic-world-loot.json', ROOT / 'src/generated/world-loot.json'

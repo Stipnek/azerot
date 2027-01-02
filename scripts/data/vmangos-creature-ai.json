@@ -4865,6 +4865,14 @@
    ],
    "weapon": true
   },
+  "575": {
+   "name": "Fire Elemental",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
   "580": {
    "name": "Redridge Drudger",
    "unitClass": 1,
@@ -23596,6 +23604,1072 @@
    "offhand": true,
    "weapon": true
   },
+  "3975": {
+   "name": "Herod",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "scriptName": "boss_herod",
+   "list": [],
+   "events": [],
+   "weapon": true
+  },
+  "3976": {
+   "name": "Scarlet Commander Mograine",
+   "unitClass": 2,
+   "spellListId": 39760,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 14518,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 6,
+     "delayInitialMax": 12,
+     "delayRepeatMin": 6,
+     "delayRepeatMax": 18,
+     "scriptId": 0
+    },
+    {
+     "spellId": 5589,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 7,
+     "delayInitialMax": 16,
+     "delayRepeatMin": 60,
+     "delayRepeatMax": 80,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 397601,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 37,
+        "datalong": 1,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 52,
+        "datalong": 1,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2847,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 397602,
+     "type": 7,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 37,
+        "datalong": 1,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 43,
+        "datalong": 1,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 42,
+        "datalong": 1,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 4,
+        "datalong": 46,
+        "datalong2": 33554944,
+        "datalong3": 2,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 397603,
+     "type": 1,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8990,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 397604,
+     "type": 27,
+     "phaseMask": 2,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      8990,
+      1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8990,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 397605,
+     "type": 2,
+     "phaseMask": 6,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 42,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 43,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 28,
+        "datalong": 7,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 4,
+        "datalong": 46,
+        "datalong2": 33554944,
+        "datalong3": 1,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 14,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 16,
+        "datalong": 1326,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 1,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 37,
+        "datalong": 1,
+        "datalong2": 2,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 55,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 397606,
+     "type": 8,
+     "phaseMask": 5,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      9232,
+      -1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 1,
+        "dataint": 6532,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 55,
+        "datalong": 39770,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 1,
+        "dataint": 100,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 42,
+        "datalong": 1,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 1,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 43,
+        "datalong": 1,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 1,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 52,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 1,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 39,
+        "datalong": 9232,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 100,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0,
+        "generic": [
+         [
+          {
+           "delay": 3,
+           "command": 28,
+           "datalong": 0,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 3,
+           "command": 0,
+           "datalong": 0,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 6533,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 3,
+           "command": 15,
+           "datalong": 9257,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 4,
+           "command": 4,
+           "datalong": 46,
+           "datalong2": 33554944,
+           "datalong3": 2,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 4,
+           "command": 42,
+           "datalong": 1,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 4,
+           "command": 43,
+           "datalong": 1,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 4,
+           "command": 37,
+           "datalong": 1,
+           "datalong2": 3,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 4,
+           "command": 44,
+           "datalong": 2,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 4,
+           "command": 52,
+           "datalong": 0,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 4,
+           "command": 55,
+           "datalong": 39760,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 100,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          }
+         ]
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "id": 397607,
+     "type": 2,
+     "phaseMask": 3,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      50,
+      1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 1020,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 397608,
+     "type": 5,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 6197,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "3977": {
+   "name": "High Inquisitor Whitemane",
+   "unitClass": 2,
+   "spellListId": 39770,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 14515,
+     "probability": 100,
+     "castTarget": 5,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 15,
+     "delayInitialMax": 30,
+     "delayRepeatMin": 60,
+     "delayRepeatMax": 60,
+     "scriptId": 0
+    },
+    {
+     "spellId": 12039,
+     "probability": 100,
+     "castTarget": 17,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 30,
+     "delayInitialMax": 60,
+     "delayRepeatMin": 30,
+     "delayRepeatMax": 60,
+     "scriptId": 0
+    },
+    {
+     "spellId": 22187,
+     "probability": 100,
+     "castTarget": 19,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 10,
+     "delayInitialMax": 30,
+     "delayRepeatMin": 10,
+     "delayRepeatMax": 30,
+     "scriptId": 0
+    },
+    {
+     "spellId": 9481,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 2,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 3,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 397701,
+     "type": 1,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 52,
+        "datalong": 1,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 397702,
+     "type": 2,
+     "phaseMask": 2,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      50,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 55,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 9256,
+        "datalong2": 3,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 42,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 43,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 3,
+        "datalong": 2,
+        "datalong2": 0,
+        "datalong3": 69,
+        "datalong4": 2,
+        "target_type": 12,
+        "data_flags": 0,
+        "dataint": 101,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 397703,
+     "type": 29,
+     "phaseMask": 2,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      9,
+      100,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 9232,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 1,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 397704,
+     "type": 29,
+     "phaseMask": 2,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      9,
+      101,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 9232,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 1,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 397705,
+     "type": 7,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 37,
+        "datalong": 1,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 397706,
+     "type": 5,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 6198,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
   "3983": {
    "name": "Interrogator Vishas",
    "unitClass": 2,
@@ -23692,6 +24766,124 @@
     },
     {
      "id": 406503,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "4286": {
+   "name": "Scarlet Soldier",
+   "unitClass": 1,
+   "spellListId": 42860,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 3639,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 3,
+     "delayInitialMax": 7,
+     "delayRepeatMin": 10,
+     "delayRepeatMax": 21,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 428601,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 10,
+     "flags": 2,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2627,
+        "dataint2": 2625,
+        "dataint3": 2626,
+        "dataint4": 0
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2625,
+        "dataint2": 2626,
+        "dataint3": 2628,
+        "dataint4": 0
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2627,
+        "dataint2": 2625,
+        "dataint3": 2628,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 428603,
      "type": 2,
      "phaseMask": 0,
      "chance": 100,
@@ -23972,6 +25164,155 @@
    ],
    "weapon": true
   },
+  "4289": {
+   "name": "Scarlet Evoker",
+   "unitClass": 8,
+   "spellListId": 42890,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 2601,
+     "probability": 100,
+     "castTarget": 19,
+     "targetParam1": 5,
+     "targetParam2": 2601,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 5,
+     "delayRepeatMin": 60,
+     "delayRepeatMax": 60,
+     "scriptId": 0
+    },
+    {
+     "spellId": 8422,
+     "probability": 100,
+     "castTarget": 4,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 6,
+     "delayInitialMax": 8,
+     "delayRepeatMin": 14,
+     "delayRepeatMax": 29,
+     "scriptId": 0
+    },
+    {
+     "spellId": 9053,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 2,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 428901,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "4290": {
+   "name": "Scarlet Guardsman",
+   "unitClass": 1,
+   "spellListId": 42900,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 7164,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 3,
+     "delayRepeatMin": 180,
+     "delayRepeatMax": 190,
+     "scriptId": 0
+    },
+    {
+     "spellId": 676,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 8,
+     "delayInitialMax": 14,
+     "delayRepeatMin": 14,
+     "delayRepeatMax": 34,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 429003,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
   "4291": {
    "name": "Scarlet Diviner",
    "unitClass": 2,
@@ -23995,6 +25336,137 @@
    "events": [
     {
      "id": 429101,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "4292": {
+   "name": "Scarlet Protector",
+   "unitClass": 2,
+   "spellListId": 42920,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 8258,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 3,
+     "delayRepeatMin": 240,
+     "delayRepeatMax": 250,
+     "scriptId": 0
+    },
+    {
+     "spellId": 15493,
+     "probability": 100,
+     "castTarget": 17,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 13,
+     "delayRepeatMax": 23,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 429201,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 10,
+     "flags": 2,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2627,
+        "dataint2": 2625,
+        "dataint3": 2626,
+        "dataint4": 0
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2625,
+        "dataint2": 2626,
+        "dataint3": 2628,
+        "dataint4": 0
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2627,
+        "dataint2": 2625,
+        "dataint3": 2628,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 429204,
      "type": 2,
      "phaseMask": 0,
      "chance": 100,
@@ -24139,6 +25611,472 @@
    ],
    "weapon": true
   },
+  "4294": {
+   "name": "Scarlet Sorcerer",
+   "unitClass": 8,
+   "spellListId": 42940,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 6146,
+     "probability": 100,
+     "castTarget": 4,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 6,
+     "delayInitialMax": 8,
+     "delayRepeatMin": 18,
+     "delayRepeatMax": 21,
+     "scriptId": 0
+    },
+    {
+     "spellId": 8364,
+     "probability": 20,
+     "castTarget": 5,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 10,
+     "delayInitialMax": 20,
+     "delayRepeatMin": 30,
+     "delayRepeatMax": 30,
+     "scriptId": 0
+    },
+    {
+     "spellId": 9672,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 2,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 429401,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 429402,
+     "type": 8,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      28441,
+      -1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 20,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 1,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 35,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 22,
+        "datalong": 35,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 39,
+        "datalong": 429400,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 100,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0,
+        "generic": [
+         [
+          {
+           "delay": 1,
+           "command": 28,
+           "datalong": 0,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 2,
+           "command": 51,
+           "datalong": 0,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 2,
+           "command": 28,
+           "datalong": 8,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 3,
+           "command": 39,
+           "datalong": 429401,
+           "datalong2": 429402,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 30,
+           "dataint2": 30,
+           "dataint3": 0,
+           "dataint4": 0
+          }
+         ]
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "4295": {
+   "name": "Scarlet Myrmidon",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 429501,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 10,
+     "flags": 2,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2627,
+        "dataint2": 2625,
+        "dataint3": 2626,
+        "dataint4": 0
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2625,
+        "dataint2": 2626,
+        "dataint3": 2628,
+        "dataint4": 0
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2627,
+        "dataint2": 2626,
+        "dataint3": 2628,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 429502,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 5,
+     "params": [
+      30,
+      0,
+      120000,
+      125000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8269,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 7798,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 429503,
+     "type": 8,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      28441,
+      -1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 20,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 1,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 35,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 22,
+        "datalong": 35,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 39,
+        "datalong": 429400,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 100,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0,
+        "generic": [
+         [
+          {
+           "delay": 1,
+           "command": 28,
+           "datalong": 0,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 2,
+           "command": 51,
+           "datalong": 0,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 2,
+           "command": 28,
+           "datalong": 8,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 3,
+           "command": 39,
+           "datalong": 429401,
+           "datalong2": 429402,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 30,
+           "dataint2": 30,
+           "dataint3": 0,
+           "dataint4": 0
+          }
+         ]
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   "offhand": true,
+   "weapon": true
+  },
   "4296": {
    "name": "Scarlet Adept",
    "unitClass": 2,
@@ -24200,6 +26138,369 @@
         "dataint2": 0,
         "dataint3": 0,
         "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "4297": {
+   "name": "Scarlet Conjuror",
+   "unitClass": 8,
+   "spellListId": 42970,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 9053,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 2,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 429701,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 429702,
+     "type": 11,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8985,
+        "datalong2": 2,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "4298": {
+   "name": "Scarlet Defender",
+   "unitClass": 1,
+   "spellListId": 42980,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 7164,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 2,
+     "delayInitialMax": 6,
+     "delayRepeatMin": 180,
+     "delayRepeatMax": 186,
+     "scriptId": 0
+    },
+    {
+     "spellId": 11972,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 4,
+     "delayInitialMax": 14,
+     "delayRepeatMin": 9,
+     "delayRepeatMax": 18,
+     "scriptId": 0
+    },
+    {
+     "spellId": 3639,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 8,
+     "delayInitialMax": 13,
+     "delayRepeatMin": 8,
+     "delayRepeatMax": 19,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 429801,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 10,
+     "flags": 2,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2627,
+        "dataint2": 2625,
+        "dataint3": 2626,
+        "dataint4": 0
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2625,
+        "dataint2": 2626,
+        "dataint3": 2628,
+        "dataint4": 0
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2627,
+        "dataint2": 2626,
+        "dataint3": 2628,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 429802,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 429803,
+     "type": 8,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      28441,
+      -1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 20,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 1,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 35,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 22,
+        "datalong": 35,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 39,
+        "datalong": 429400,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 100,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0,
+        "generic": [
+         [
+          {
+           "delay": 1,
+           "command": 28,
+           "datalong": 0,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 2,
+           "command": 51,
+           "datalong": 0,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 2,
+           "command": 28,
+           "datalong": 8,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 3,
+           "command": 39,
+           "datalong": 429401,
+           "datalong2": 429402,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 30,
+           "dataint2": 30,
+           "dataint3": 0,
+           "dataint4": 0
+          }
+         ]
+        ]
        }
       ]
      ]
@@ -24399,6 +26700,1054 @@
     },
     {
      "id": 429906,
+     "type": 8,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      28441,
+      -1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 20,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 1,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 35,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 22,
+        "datalong": 35,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 39,
+        "datalong": 429400,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 100,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0,
+        "generic": [
+         [
+          {
+           "delay": 1,
+           "command": 28,
+           "datalong": 0,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 2,
+           "command": 51,
+           "datalong": 0,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 2,
+           "command": 28,
+           "datalong": 8,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 3,
+           "command": 39,
+           "datalong": 429401,
+           "datalong2": 429402,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 30,
+           "dataint2": 30,
+           "dataint3": 0,
+           "dataint4": 0
+          }
+         ]
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "4300": {
+   "name": "Scarlet Wizard",
+   "unitClass": 8,
+   "spellListId": 43000,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 2601,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 5,
+     "delayRepeatMin": 16,
+     "delayRepeatMax": 27,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 430001,
+     "type": 9,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 13,
+     "params": [
+      0,
+      8,
+      3600,
+      12100
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8439,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 12,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 430002,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 430003,
+     "type": 8,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      28441,
+      -1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 20,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 1,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 35,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 22,
+        "datalong": 35,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 39,
+        "datalong": 429400,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 100,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0,
+        "generic": [
+         [
+          {
+           "delay": 1,
+           "command": 28,
+           "datalong": 0,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 2,
+           "command": 51,
+           "datalong": 0,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 2,
+           "command": 28,
+           "datalong": 8,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 3,
+           "command": 39,
+           "datalong": 429401,
+           "datalong2": 429402,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 30,
+           "dataint2": 30,
+           "dataint3": 0,
+           "dataint4": 0
+          }
+         ]
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "4301": {
+   "name": "Scarlet Centurion",
+   "unitClass": 1,
+   "spellListId": 43010,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 6192,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 4,
+     "delayInitialMax": 13,
+     "delayRepeatMin": 12,
+     "delayRepeatMax": 24,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 430101,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 10,
+     "flags": 2,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2627,
+        "dataint2": 2625,
+        "dataint3": 2626,
+        "dataint4": 0
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2625,
+        "dataint2": 2626,
+        "dataint3": 2628,
+        "dataint4": 0
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2627,
+        "dataint2": 2626,
+        "dataint3": 2628,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 430102,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 430103,
+     "type": 8,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      28441,
+      -1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 20,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 1,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 35,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 22,
+        "datalong": 35,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 39,
+        "datalong": 429400,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 100,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0,
+        "generic": [
+         [
+          {
+           "delay": 1,
+           "command": 28,
+           "datalong": 0,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 2,
+           "command": 51,
+           "datalong": 0,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 2,
+           "command": 28,
+           "datalong": 8,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 3,
+           "command": 39,
+           "datalong": 429401,
+           "datalong2": 429402,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 30,
+           "dataint2": 30,
+           "dataint3": 0,
+           "dataint4": 0
+          }
+         ]
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "4302": {
+   "name": "Scarlet Champion",
+   "unitClass": 2,
+   "spellListId": 43020,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 17143,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 8,
+     "delayInitialMax": 14,
+     "delayRepeatMin": 18,
+     "delayRepeatMax": 27,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 430201,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 10,
+     "flags": 2,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2627,
+        "dataint2": 2625,
+        "dataint3": 2626,
+        "dataint4": 0
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2625,
+        "dataint2": 2626,
+        "dataint3": 2628,
+        "dataint4": 0
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2625,
+        "dataint2": 2626,
+        "dataint3": 2628,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 430202,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 430203,
+     "type": 8,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      28441,
+      -1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 20,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 1,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 35,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 22,
+        "datalong": 35,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 39,
+        "datalong": 429400,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 100,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0,
+        "generic": [
+         [
+          {
+           "delay": 1,
+           "command": 28,
+           "datalong": 0,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 2,
+           "command": 51,
+           "datalong": 0,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 2,
+           "command": 28,
+           "datalong": 8,
+           "datalong2": 0,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 0,
+           "dataint2": 0,
+           "dataint3": 0,
+           "dataint4": 0
+          },
+          {
+           "delay": 3,
+           "command": 39,
+           "datalong": 429401,
+           "datalong2": 429402,
+           "datalong3": 0,
+           "datalong4": 0,
+           "target_type": 0,
+           "data_flags": 0,
+           "dataint": 30,
+           "dataint2": 30,
+           "dataint3": 0,
+           "dataint4": 0
+          }
+         ]
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "4303": {
+   "name": "Scarlet Abbot",
+   "unitClass": 2,
+   "spellListId": 43030,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 6064,
+     "probability": 100,
+     "castTarget": 17,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 13,
+     "delayRepeatMax": 19,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 430301,
+     "type": 1,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 1,
+     "params": [
+      1000,
+      1000,
+      1800000,
+      1800000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 1006,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 430302,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 10,
+     "flags": 2,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2627,
+        "dataint2": 2625,
+        "dataint3": 2626,
+        "dataint4": 0
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2625,
+        "dataint2": 2626,
+        "dataint3": 2628,
+        "dataint4": 0
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2627,
+        "dataint2": 2626,
+        "dataint3": 2628,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 430304,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 1,
+     "params": [
+      50,
+      0,
+      24100,
+      30200
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8362,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 430305,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 5,
+     "params": [
+      30,
+      0,
+      120000,
+      125000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8269,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 7798,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 430306,
      "type": 8,
      "phaseMask": 0,
      "chance": 100,
@@ -25131,6 +28480,16 @@
      ]
     }
    ]
+  },
+  "4542": {
+   "name": "High Inquisitor Fairbanks",
+   "unitClass": 2,
+   "spellListId": 0,
+   "aiName": "",
+   "scriptName": "boss_high_inquisitor_fairbanks",
+   "list": [],
+   "events": [],
+   "weapon": true
   },
   "4543": {
    "name": "Bloodmage Thalnos",
@@ -28196,6 +31555,16 @@
    "aiName": "",
    "list": [],
    "events": []
+  },
+  "6575": {
+   "name": "Scarlet Trainee",
+   "unitClass": 8,
+   "spellListId": 0,
+   "aiName": "",
+   "scriptName": "mob_scarlet_trainee",
+   "list": [],
+   "events": [],
+   "weapon": true
   },
   "6788": {
    "name": "Den Mother",

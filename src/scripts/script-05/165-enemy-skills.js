@@ -53,7 +53,7 @@
   }
   /* Метки порогов на полосе босса (updateBoss, script-06/130): призыв на пороге здоровья и смена оружия. */
   function foePhases(cf) {
-    return cf.skills.filter(function (k) { return k.event === 'swap' || k.event === 'hp' && k.spell && foeSpell(k.spell).effects.some(function (x) { return x.type === 'summon'; }); })
+    return cf.skills.filter(function (k) { return k.event === 'swap' || k.event === 'raise' || k.event === 'hp' && k.spell && foeSpell(k.spell).effects.some(function (x) { return x.type === 'summon'; }); })
       .map(function (k) { return { at: (k.below || k.hp) / 100, name: foeSpell(k.spell).nameRu, flag: 'cs' + k.spell }; });
   }
   function foeChance(st, chance) { return chance >= 100 || st.rnd() * 100 < chance; }
@@ -122,6 +122,8 @@
       if (tick % Math.round(FOE_REGEN.every / FOE_CHECK.step) === 0) foeRegen(f, e, now);
       if (f.totems) foeTotems(st, e, now);
       if (f.cast && now >= f.cast.end - 1e-9) foeCastEnd(st, e);
+      if (f.raise && now >= f.raise.end - 1e-9) foeRaised(st, e);
+      if (f.raise || now < (f.held || 0) - 1e-9) { f.swing = Math.max(f.swing, now); battleRelease(st); continue; } /* воскрешает павшего (foeRaise) или кружится в вихре (holds): не бьёт и не колдует */
       if (f.swap) { if (now >= f.swap.end - 1e-9) foeSwapEnd(st, e, now); else { battleRelease(st); continue; } } /* Смайт у сундука: не бьёт */
       if (!f.cast && tick % Math.round(FOE_CHECK.event / FOE_CHECK.step) === 0) foeEvents(st, e, now, s);
       if (!f.cast && tick % Math.round(FOE_CHECK.list / FOE_CHECK.step) === 0) foeList(st, e, now, s);
@@ -198,6 +200,7 @@
         case 'timer': if (x.next === null) { x.next = foeRoll(st, k.init); return; } go = true; break; /* таймер — с начала боя (секунда 0 часов врага) */
         case 'range': /* до 5 м — вплотную; дальше — пока враг подходит, один бросок в начале боя («Адаптации Classic»: координат в игре нет) */
           if (k.range[0] >= 5) { x.done = true; go = f.turns === 1; } else go = !!v && foeMelee(e, v); break;
+        case 'raise': x.done = e.hp / e.maxHp * 100 < k.below; if (x.done) foeRaise(st, e, k, now); return;
         case 'swap': go = !f.swap && k.step > (f.step || 0) && e.hp / e.maxHp * 100 < k.below; if (go) foeSwapStart(st, e, k, now); return;
         case 'stepTimer': if (f.swap || f.step !== k.step) return; x.next = now + (foeTry(st, e, k, now, s) ? foeRoll(st, k.repeat) : 1); return; /* не смог — через 1 с (EventMap::Repeat) */
         case 'targetAura': go = !!v && foeHasAura(v, k.aura) >= k.stacks; break;
@@ -210,6 +213,7 @@
       if (k.event === 'hp') e.flags['cs' + k.spell] = true; /* метка порога на полосе босса пройдена (foePhases) */
       const ok = !foeChance(st, k.chance) || foeAct(st, e, k, now, s);
       if (!ok && (k.eventFlags || []).indexOf('checkResult') !== -1) return; /* не смог — пробует на следующей проверке */
+      if (ok && k.holds) { f.held = now + k.holds; f.off = 0; }
       if (k.event === 'aggro' || k.event === 'range' && k.range[0] >= 5) return;
       if (rep && k.repeat) x.next = now + foeRoll(st, k.repeat); else x.done = true;
     });
@@ -232,6 +236,35 @@
     f.timers.forEach(function (x) { if (x.s.event === 'stepTimer' && x.s.step === k.step) x.next = now + foeRoll(st, x.s.init); });
     log(st, e.name + ': «' + foeSpell(k.spell).nameRu + '»', 'yell');
   }
+  /* Могрейн и Вайтмейн (creature_ai_events 3976xx, 3977xx): он падает — выходит она (falls) и до воскрешения не может погибнуть (floor, 120).
+     Ниже below % — Глубокий сон по всем, затем чтение open и ещё stand секунд: он встаёт с полными здоровьем и маной (foeRaised), фаза 1. */
+  function foeFallen(st, e) { return st.enemies.find(function (x) { return x.hp <= 0 && x.foe && x.foe.cf.falls === e.key && !x.foe.risen; }) || null; }
+  function foeRaise(st, e, k, now) {
+    const f = e.foe, sp = foeSpell(k.open); e.flags['cs' + k.spell] = true; f.queued = null; f.cast = null; f.off = 0;
+    if (!foeFallen(st, e)) { f.floor = false; return; }
+    foeCast(st, e, { spell: k.spell, target: 'self' }, 0);
+    f.raiseSpell = k.open; f.raise = { end: now + sp.cast + k.stand };
+    emit(st, { t: 'eskill', src: e.id, id: 'cs' + k.open, name: sp.nameRu, icon: foeIcon(sp), end: Math.round((st.secHold + (sp.cast + k.stand) * (e.secRate || 1)) * 1000) / 1000 });
+  }
+  function foeRaised(st, e) {
+    const f = e.foe, a = foeFallen(st, e); f.raise = null; f.floor = false; if (!a) return;
+    a.hp = a.maxHp; a.mana = a.maxMana; a.effects = []; a.threat = {}; a.aggro = null; a.tm = e.tm;
+    Object.assign(a.foe, { risen: true, phase: 1, swing: a.foe.t, queued: null, cast: null });
+    a.foe.timers.forEach(function (x) { if (x.s.via === 'list') x.next = null; });
+    tankMeets(st, a); refreshAggro(st, a);
+    emit(st, { t: 'revive', id: a.id, spell: f.raiseSpell }); log(st, e.name + ' воскрешает: ' + a.name + ' снова в бою', 'yell');
+  }
+  function foeComes(st, key) { const a = spawnEnemy(st, key); tankMeets(st, a); if (st.heroes.length) refreshAggro(st, a); emit(st, { t: 'pull', id: a.id }); return a; }
+  /* С боссом приходят без заклинания: павшего поднимает falls; на место Герода выбегают новобранцы (waves) — count за весь бой, волнами по by. */
+  function foeFollowers(st, e) {
+    const c = e.foe.cf;
+    if (c.falls && !e.foe.risen) { const a = foeComes(st, c.falls); a.foe.floor = true; log(st, e.name + ' падает, выходит ' + a.name, 'yell'); return; }
+    if (c.waves) st.foeWaves = { enemy: c.waves.enemy, left: c.waves.count, by: c.waves.by };
+    const w = st.foeWaves; if (!w || !w.left || alive(st.enemies).length) return;
+    const n = Math.min(w.by, w.left); w.left -= n;
+    for (let i = 0; i < n; i++) foeComes(st, w.enemy);
+    log(st, c.waves ? 'Новобранцы бегут мстить за Герода' : 'Бегут ещё новобранцы: ' + n, 'yell');
+  }
   /* Смерть врага (kill, 120; CreatureEventAI::JustDied): призыв (Снид из Крошилки) или заклинание по своим — их событие spellHit (огр
      Дробящего Хребта погиб — Вожак в исступлении). */
   function foeDeath(st, e) {
@@ -244,6 +277,7 @@
         if (a.foe) a.foe.timers.forEach(function (x) { if (x.s.event === 'spellHit' && x.s.hitBy === k.spell && !x.done) { x.done = x.s.eventFlags.indexOf('repeatable') === -1; if (foeChance(st, x.s.chance)) foeCast(st, a, x.s, 0); } });
       });
     });
+    foeFollowers(st, e);
   }
   /* Действие события: заклинание, снятие своей ауры (REMOVE_AURA) или смена фазы (CreatureEventAI SET_PHASE: 0 — поставить, 1 — прибавить, 2 — убавить). */
   function foeAct(st, e, k, now, s) {
@@ -714,6 +748,7 @@
       case 'suicide': return 'заклинатель погибает';
       case 'face': return 'включает одно из ' + x.faces + ' лиц на стенах: оно роняет ходячую бомбу сразу и потом каждые ' + x.every + ' с';
       case 'dropThreat': return 'сбрасывает угрозу цели';
+      case 'raise': return 'поднимает павшего с полными здоровьем и маной';
       case 'dispel': return 'снимает со своих все вредные чары, яды, проклятия и болезни';
       case 'pacify': return sp.lands === 'self' ? 'сам в это время не бьёт' : 'цель не бьёт и не применяет физические умения ' + foeSecs(x.secs) + ' с';
       case 'stance': { const ps = foeSpell(x.passive), y = ps && ps.effects[0]; return !y ? '' : y.type === 'apFlat' ? 'сила атаки +' + CLASSIC.creatureSpellPoints(y, ps.levels, e.level).min + foeForSecs(x) : 'наносит и получает на ' + (-CLASSIC.creatureSpellPoints(y, ps.levels, e.level).min) + '% меньше урона'; }
@@ -754,6 +789,8 @@
     if (k.event === 'swap') return 'при здоровье ниже ' + k.below + '%, после ' + k.pause + ' с у сундука' + (k.offhand ? ': бьёт двумя топорами' : '');
     if (k.event === 'stepTimer') return rep + ' с новым оружием, первый раз через ' + foeRange(k.init[0], k.init[1]) + ' с';
     if (k.event === 'death') return 'при гибели';
+    if (k.event === 'raise') return 'при здоровье ниже ' + k.below + '%, один раз; погибнуть раньше не может';
+    if (k.event === 'raised') return 'сразу после «' + foeSpell(9256).nameRu + '»';
     if (k.event === 'fuse') return 'когда выйдет срок, и сразу исчезает';
     if (k.phaseMask && k.init && k.via === 'script') return (k.phaseMask & 1 ? 'ниже 50% здоровья ' : 'выше 50% здоровья ') + rep;
     if (k.event === 'spellHit') return 'когда рядом гибнет другой огр Дробящего Хребта';
@@ -764,7 +801,7 @@
     if (k.event === 'ownAura') return 'сразу после «' + foeSpell(k.aura).nameRu + '»';
     if (k.event === 'ownMissingAura') return 'когда выходит из скрытности';
     if (k.event === 'spawn' || k.event === 'timerOoc') return 'всегда';
-    if (k.event === 'hp') return 'при здоровье не выше ' + k.hp + '%' + ch;
+    if (k.event === 'hp') return (k.phaseMask === 1 ? 'после воскрешения, ' : '') + 'при здоровье не выше ' + k.hp + '%' + (k.repeat && k.repeat[1] > 0 && k.via === 'script' ? ', ' + rep : '') + ch;
     if (k.event === 'targetHp') return 'когда у цели не больше ' + k.hp + '% здоровья, ' + rep + ch;
     if (k.event === 'range') return (k.range[0] >= 5 ? 'в начале боя, пока бежит к цели' : rep + ', когда цель вплотную') + ch;
     if (k.event === 'timer') return rep + ', первый раз через ' + foeRange(k.init[0], k.init[1]) + ' с' + ch;
@@ -780,6 +817,8 @@
       return { id: 'cs' + k.spell, name: sp.nameRu || sp.name, icon: foeIcon(sp), cond: true, cd: 0,
         text: (sp.nextSwing ? 'Вместо удара: ' : '') + (sp.behind ? 'в спину цели, которая бьёт другого: ' : '') + (sp.lands === 'area' ? (sp.radius > FOE_FAR ? 'всем: ' : 'всем вплотную: ') : sp.lands === 'pet' ? 'своему питомцу: ' : '') + what + (sp.cast > 0 ? '; произнесение ' + foeSecs(sp.cast) + ' с' : '') + '. ' + foeWhenText(k).replace(/^./, function (ch) { return ch.toUpperCase(); }) + (stop && k.via === 'list' ? ', пока здоровье выше ' + stop.hp + '%' : '') + (mana > 0 ? '; ' + mana + ' маны' : '') + '.' };
     });
+    if (cf.falls) out.push({ id: 'falls', name: 'Падает первым', icon: '✨', cond: true, cd: 0, text: 'Когда он падает, выходит ' + ENEMIES[cf.falls].name + ' и воскрешает его один раз.' });
+    if (cf.waves) out.push({ id: 'waves', name: 'Новобранцы', icon: '⚔️', cond: true, cd: 0, text: 'После его смерти выбегают ' + cf.waves.count + ' новобранцев, по ' + cf.waves.by + ' сразу.' });
     if (cf.offhand) out.push({ id: 'offhand', name: 'Бой двумя оружиями', icon: '⚔️', cond: true, cd: 0, text: 'Бьёт оружием в каждой руке: второй удар — вполсилы сразу за первым; промахивается чаще на 19%.' });
     if (cf.flee) out.push({ id: 'flee', name: 'Бегство', icon: '🏃', cond: true, cd: 0, text: 'При здоровье не выше ' + cf.flee.hp + '% один раз убегает: 6 с бежит и не бьёт, затем возвращается' + (e.boss ? '.' : ' — с вероятностью ' + Math.round(FOE_FLEE_HELP * 100) + '% с таким же врагом.') + ' Замедление, корни или оглушение не дают ему уйти.' });
     return out;

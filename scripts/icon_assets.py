@@ -27,7 +27,7 @@ DIR = ROOT / 'src' / 'assets' / 'icons'
 PREFIX = 'https://wow.zamimg.com/images/wow/icons/large/'
 TEXTURE = 'https://raw.githubusercontent.com/Gethe/wow-ui-textures/classic/ICONS/{file}.PNG'
 PORTRAIT = 'https://wow.zamimg.com/modelviewer/{client}/webthumbs/npc/{folder}/{id}.webp'
-CLIENT = {2709: 'classic'}  # models the live site has no picture of (live is the default)
+CLIENT = {2709: 'classic', 1405: 'classic'}  # models the live site has no picture of (live is the default)
 LITERAL = re.compile(rb'https://wow\.zamimg\.com/images/wow/icons/large/([A-Za-z0-9_\-]+)\.jpg')
 DYNAMIC = re.compile(rb"https://wow\.zamimg\.com/images/wow/icons/large/'\s*\+\s*([A-Za-z_$][\w$]*(?:\[\d+\])?)\s*\+\s*'\.jpg")
 ROOTVAR = re.compile(rb"AZ_ICON_ROOT\s*\+\s*([A-Za-z_$][\w$]*)\s*\+\s*'\.jpg")
@@ -79,7 +79,9 @@ def fetch(names):
 
 
 # display id -> centre of the head and half the side of the crop on Wowhead's 300x300 picture
-HEADS = {2518: (148, 32, 28), 2607: (150, 32, 28), 2044: (150, 34, 28), 5430: (150, 66, 58), 10255: (140, 66, 34), 4629: (145, 42, 42), 146: (150, 66, 58), 11396: (163, 36, 36), 5230: (137, 38, 36), 5231: (146, 38, 36), 5534: (150, 34, 28),
+HEADS = {1405: (148, 122, 62), 2503: (148, 30, 28), 2522: (150, 32, 28), 2511: (150, 32, 28), 2476: (147, 32, 28), 2509: (147, 32, 28), 2462: (150, 32, 30), 2514: (150, 32, 30), 2041: (150, 32, 30), 2467: (150, 30, 28),
+         2524: (149, 30, 28), 2499: (150, 32, 28), 2460: (148, 32, 30), 2492: (150, 32, 30), 2525: (147, 30, 28), 2042: (151, 32, 30), 2043: (149, 32, 30), 2605: (129, 32, 32),
+         2518: (148, 32, 28), 2607: (150, 32, 28), 2044: (150, 34, 28), 5430: (150, 66, 58), 10255: (140, 66, 34), 4629: (145, 42, 42), 146: (150, 66, 58), 11396: (163, 36, 36), 5230: (137, 38, 36), 5231: (146, 38, 36), 5534: (150, 34, 28),
          2463: (151, 36, 28), 5726: (150, 34, 28), 2497: (145, 30, 28), 2709: (82, 140, 46), 2040: (150, 34, 28), 2501: (148, 30, 28), 2603: (150, 32, 28), 2507: (150, 36, 28), 5266: (150, 36, 28),
          517: (149, 54, 33), 2149: (151, 32, 28), 825: (151, 46, 33), 3250: (149, 45, 43), 1621: (151, 32, 28), 2142: (150, 39, 33),
          2148: (151, 34, 28), 2144: (151, 33, 28), 2146: (151, 34, 28), 2145: (150, 34, 28), 2147: (151, 34, 28),

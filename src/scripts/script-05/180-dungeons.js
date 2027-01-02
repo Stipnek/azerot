@@ -32,6 +32,15 @@
       rooms: ['sml_gate', 'sml_kennel', 'sml_loksey', 'sml_gallery', 'sml_reading', 'sml_stacks', 'sml_doan'],
       into: 'В библиотеку Монастыря',
       text: 'Семь комнат, два босса, ХП и мана переносятся, между боями отряд отдыхает со своей едой и водой' },
+    monastery_armory: { name: 'Монастырь: Оружейная', place: 'Тирисфальские леса', type: 'dungeon', size: 5, level: 40, minLevel: 20, elite: true, xpNote: true, at: 'tg_monastery', wing: 'monastery',
+      rooms: ['sma_barracks', 'sma_parade', 'sma_hall', 'sma_cannon', 'sma_racks', 'sma_steps', 'sma_herod'],
+      into: 'В Оружейную Монастыря',
+      text: 'Семь комнат, один босс, ХП и мана переносятся, между боями отряд отдыхает со своей едой и водой' },
+    monastery_cathedral: { name: 'Монастырь: Собор', place: 'Тирисфальские леса', type: 'dungeon', size: 5, level: 42, minLevel: 20, elite: true, xpNote: true, at: 'tg_monastery', wing: 'monastery',
+      rooms: ['smc_court', 'smc_fountain', 'smc_porch', 'smc_leftnave', 'smc_rightnave', 'smc_sacristy', 'smc_mograine'], optional: ['smc_fairbanks'],
+      into: 'В Собор Монастыря',
+      detours: { smc_fairbanks: { button: 'Повернуть факел и войти в тайную комнату', name: 'Верховный инквизитор Фэйрбанкс' } },
+      text: 'Семь комнат, два босса вместе, тайная комната, ХП и мана переносятся, между боями отряд отдыхает со своей едой и водой' },
   };
   /* Подземелье из крыльев с одним входом на карте (владелец 2027-01-02: «как бы 1 вход, но получаешь 4 картинки»): карточки выбора в порядке уровней Classic.
      dk — поход крыла; без него крыло ещё закрыто. Картинки — src/assets/wings. */
@@ -39,8 +48,8 @@
     monastery: { name: 'Монастырь Алого ордена', at: 'tg_monastery', wings: [
       { art: 'graveyard', name: 'Кладбище', levels: '30–34', text: 'Вишас · Талнос · редкие духи', dk: 'monastery_graveyard' },
       { art: 'library', name: 'Библиотека', levels: '33–37', text: 'Локси · Доан', dk: 'monastery_library' },
-      { art: 'armory', name: 'Оружейная', levels: '35–40', text: 'Герод' },
-      { art: 'cathedral', name: 'Собор', levels: '36–42', text: 'Фэйрбанкс · Могрейн · Вайтмейн' }] },
+      { art: 'armory', name: 'Оружейная', levels: '35–40', text: 'Герод', dk: 'monastery_armory' },
+      { art: 'cathedral', name: 'Собор', levels: '36–42', text: 'Фэйрбанкс · Могрейн · Вайтмейн', dk: 'monastery_cathedral' }] },
   };
   /* LOOT-03 (владелец 2026-12-22): добыча боссов — таблицы Classic 1.12 (VMaNGOS), scripts/build_dungeon_loot.py: комната → боссы → деньги и таблица. */
   const DUNGEON_LOOT = __AZEROT_DATA_DUNGEON_LOOT__;

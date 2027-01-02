@@ -646,6 +646,10 @@
    "bytes": 2623,
    "sha256": "408af495932a45f6b47c7a298dc7292fa8f8eb1da7a93edcf4cfdb349df3eb53"
   },
+  "creature_1405": {
+   "bytes": 1918,
+   "sha256": "09999358608298895d1fdd89bed612718dfacda9f89477d7c9b02ea5ddd16c4e"
+  },
   "creature_14328": {
    "bytes": 1952,
    "sha256": "a15ab385adec644572668f42d4b7a1751740a35f22171b28212317a1190c7540"
@@ -701,6 +705,18 @@
   "creature_2040": {
    "bytes": 1822,
    "sha256": "bca2069e88e15fa96d28ef481b56fc0f05ba4b5addce3053461fca55cb27bb89"
+  },
+  "creature_2041": {
+   "bytes": 2078,
+   "sha256": "90dc861c1871d540427295a310999bbafd951fb70d47b46f68ee21e25c475469"
+  },
+  "creature_2042": {
+   "bytes": 1904,
+   "sha256": "3d3a57894afcf36764e3891e7eb1b4ac9f23ae86786e6f31b7d2683cba458dfd"
+  },
+  "creature_2043": {
+   "bytes": 1949,
+   "sha256": "93a65848e0cf9349a9e58835334db8826720225948c78882b415b0a8a5c30d85"
   },
   "creature_2044": {
    "bytes": 1721,
@@ -766,25 +782,77 @@
    "bytes": 2139,
    "sha256": "fe27a9f7f700116f3c9ddd655979a31084798f16d377a4dc3df73dedbb4776d1"
   },
+  "creature_2460": {
+   "bytes": 1931,
+   "sha256": "e35253799282bb34f844ece0b6af5133c063e2462264c1dae33851283c358857"
+  },
+  "creature_2462": {
+   "bytes": 1663,
+   "sha256": "ed4493f9601263fa87cf25650d6f4a6d7c73651a80071601d198c13e674f734f"
+  },
   "creature_2463": {
    "bytes": 1966,
    "sha256": "c681daa492b014a360c5a3330eddb0d1f992b3489dc9e7a3b81372f9b4a99e62"
+  },
+  "creature_2467": {
+   "bytes": 1778,
+   "sha256": "e04752599c8a5b4b85f7165114689a3564294ec5aaa38732993ead8a5bc3782c"
+  },
+  "creature_2476": {
+   "bytes": 1709,
+   "sha256": "59f260d7f939ab49b28042dcecfcac4a1c074968a292db15401bdecac0d05b66"
+  },
+  "creature_2492": {
+   "bytes": 1825,
+   "sha256": "c64dd86d13117d6e943419f7a875ce3d2ff6751df5930aa4136a3499ccecb8c0"
   },
   "creature_2497": {
    "bytes": 1594,
    "sha256": "b3c2be35c99082f041ec64c713f69a7bcb32b83556b3bc5d9324ac81bab1e524"
   },
+  "creature_2499": {
+   "bytes": 1919,
+   "sha256": "1629a831cc660a7386da5e730d31efa596020c118cd2aa302311bee351265682"
+  },
   "creature_2501": {
    "bytes": 1695,
    "sha256": "49ae4917565964b45978370c226a1245d99544cf89ab899da165d1a5fd42f2f4"
+  },
+  "creature_2503": {
+   "bytes": 1545,
+   "sha256": "eb2b7d1bd4d0c9d01ce0b142bb4e9430eed8660da74d036574f8c0232795dc60"
   },
   "creature_2507": {
    "bytes": 1734,
    "sha256": "fcf20e57ffa3ec841e4dc76bc80710732ca192adc323886e96b5c1ae04540906"
   },
+  "creature_2509": {
+   "bytes": 1541,
+   "sha256": "f76bf762c03b57cc9074a4e22e73190bd73d77b72d556cb4c702aec1191b0c94"
+  },
+  "creature_2511": {
+   "bytes": 1592,
+   "sha256": "aef2bf7be5127d88e16ff62fd16b1edeaec248cbf99d5d9debc9fb498ff7861a"
+  },
+  "creature_2514": {
+   "bytes": 1731,
+   "sha256": "98fae529d32359151f4bff6868aeed5fe22f9edc353e474ccdce2bbc08bee9b1"
+  },
   "creature_2518": {
    "bytes": 1711,
    "sha256": "5236afae52c992d5a32ecd50a5f6b5c8de637f94687f4ed1197979af42b76e29"
+  },
+  "creature_2522": {
+   "bytes": 1759,
+   "sha256": "d36d85b7af64cd848ad355333c5d9d49b006f1619f2848b5f3cc0ea204ed9d49"
+  },
+  "creature_2524": {
+   "bytes": 1905,
+   "sha256": "944ee2fe1aff64bc7a70465aca65789507492ff79507b55a1741bbddf66b3421"
+  },
+  "creature_2525": {
+   "bytes": 1598,
+   "sha256": "0d421933738cdc70e145bb5a3dd988f9ddfe719635b82743554f61dc612ccaa6"
   },
   "creature_2567": {
    "bytes": 2127,
@@ -793,6 +861,10 @@
   "creature_2603": {
    "bytes": 1867,
    "sha256": "30993ed9902bfd2e58ba9484cd595b0e45f6cc24b9793dbedef7ce9738cc6f2d"
+  },
+  "creature_2605": {
+   "bytes": 1919,
+   "sha256": "a91e9b888079fe953ac80a598fcff584713d8fdfcfbda30fb92855f6fe21aeec"
   },
   "creature_2607": {
    "bytes": 1815,
@@ -1449,6 +1521,10 @@
   "inv_boots_09": {
    "bytes": 1525,
    "sha256": "52d05f4024e50e9ba995186951b62a364dc45b3b1184b3ef03992fc70e5e6741"
+  },
+  "inv_boots_chain_02": {
+   "bytes": 1667,
+   "sha256": "dde37f7701958bd2a2061da49e0093a20cb6946f1bca6a6a42b680c31821f32c"
   },
   "inv_boots_fabric_01": {
    "bytes": 1631,
@@ -4821,6 +4897,10 @@
   "inv_weapon_halbard_01": {
    "bytes": 1665,
    "sha256": "cc0b367aad52a822981d888d0df57aa5ecd4a2e13ba3a03c45dae55779f17feb"
+  },
+  "inv_weapon_halberd_05": {
+   "bytes": 1685,
+   "sha256": "f6d7ab93efea67bbac255aa2abb0b32c8a0da23918e4816cf8e4fe94bf3df283"
   },
   "inv_weapon_halberd_06": {
    "bytes": 1649,

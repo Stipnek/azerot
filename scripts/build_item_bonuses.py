@@ -27,7 +27,7 @@ MAGIC = 126  # every school but the physical one
 CREATURE = {1: 'beast', 32: 'undead'}  # creature type masks met on the items
 WEAPON_SKILL = {43: ['sword'], 44: ['axe'], 160: ['mace2h'], 172: ['axe2h'], 173: ['dagger']}  # SkillLine; 95 — defense
 # SpellDuration by index (ms), the indexes met on the items: the same table as in scripts/data/classic-class-spell-misc.json
-DURATION = {0: 0, 1: 10000, 3: 60000, 4: 120000, 6: 600000, 8: 15000, 9: 30000, 18: 20000, 21: -1, 27: 3000, 28: 5000, 29: 12000, 31: 8000, 32: 6000, 35: 4000, 36: 1000, 39: 2000, 63: 25000}
+DURATION = {0: 0, 1: 10000, 3: 60000, 4: 120000, 6: 600000, 8: 15000, 9: 30000, 18: 20000, 21: -1, 27: 3000, 28: 5000, 29: 12000, 31: 8000, 32: 6000, 35: 4000, 36: 1000, 39: 2000, 63: 25000, 105: 9000}
 EQUIP, HIT = 1, 2  # item_template.spelltrigger
 DONE = 0x4 | 0x10 | 0x40 | 0x100  # spell_template.procFlags: a melee or ranged blow or skill of the wearer (the next bit of each — taken)
 PLAIN = {54: 'hit', 52: 'crit', 49: 'dodge', 51: 'blockChance', 99: 'attackPower', 124: 'rangedAttackPower', 135: 'healing', 85: 'manaPer5', 84: 'healthPer5', 161: 'healthPer5'}
@@ -149,7 +149,8 @@ def strike_text(spell, rate):
             out.append({13: f'урон врага −{abs(n)} на {secs}', 29: f'{"сила" if misc == 0 else "характеристики"} {"врага −" if n < 0 else "+"}{abs(n)} на {secs}',
                         8: f'{n} здоровья каждые {period // 1000} с, {secs}',
                         99: f'сила атаки {"врага −" if n < 0 else "+"}{abs(n)} на {secs}', 138: f'скорость атаки +{n}% на {secs}', 30: f'защита +{n} на {secs}',
-                        103: f'угроза −{abs(n)} на {secs}', 12: f'оглушает врага на {secs}', 67: f'обезоруживает врага на {secs}'}[aura if aura != 30 or misc == 95 else None])  # 95 — defense
+                        103: f'угроза −{abs(n)} на {secs}', 12: f'оглушает врага на {secs}', 67: f'обезоруживает врага на {secs}',
+                        23: f'вихрь по всем врагам рядом раз в {period // 1000} с, {secs}', 26: 'сам стоит на месте'}[aura if aura != 30 or misc == 95 else None])  # 95 — defense
         what = {}
     if 'min' in what:
         out.append((str(what['min']) if what['min'] == what['max'] else f'{what["min"]}–{what["max"]}') + ' ' + school)

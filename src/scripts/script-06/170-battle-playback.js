@@ -208,7 +208,7 @@
       }
       const c = actor.casting || actor.foe && (actor.foe.cast || actor.foe.swap) || actor.running, castEnd = actor.casting && !evs.some(function (e) { return e.t === 'cast'; }) ? till + actor.casting.end * (actor.secRate || 1) : 0; /* каст, начатый раньше; его часы — от начала следующего хода */
       if (castEnd) put(t0, function () { const t = toks[actor.id]; if (t && t.bar && !t.bar.chan) t.bar.end = castEnd; }); /* удар задержал каст: полоса отходит назад, как в Classic */
-      evs.forEach(function (e) { if (e.t === 'revive') { e.hp = sim[e.id] = B.byId(st, e.id).hp; e.stone = !B.byId(st, e.id).pet && !evs.some(function (x) { return x.t === 'rise'; }); } }); /* stone — героя поднял камень души, а не Утер: свой звук (150) */ /* здоровье поднятого приходит с его событием, поправка fix его не повторяет */
+      evs.forEach(function (e) { if (e.t === 'revive') { e.hp = sim[e.id] = B.byId(st, e.id).hp; e.stone = B.byId(st, e.id).side === 'hero' && !B.byId(st, e.id).pet && !evs.some(function (x) { return x.t === 'rise'; }); } }); /* stone — героя поднял камень души, а не Утер: свой звук (150) */ /* здоровье поднятого приходит с его событием, поправка fix его не повторяет */
       evs.forEach(function (e) { const u = e.tgt && B.byId(st, e.tgt); if (u && sim[u.id] !== undefined) move(sim, e, u); });
       units().forEach(function (u) { if (sim[u.id] === undefined) hp[u.id] = u.hp; else if (Math.abs(u.hp - sim[u.id]) > 0.01) fix[u.id] = u.hp - sim[u.id]; });
       evs.slice(0, Math.max(0, ai)).forEach(function (e) { if (e.t === 'regroup') put(t0, function () { retreatStep(e.id); }); }); /* враг в страхе убежал */

@@ -331,7 +331,7 @@
       sh.amt -= absorbed; amt -= absorbed;
       if (sh.amt <= 0 || (sh.drain && tgt.mana < sh.drain)) tgt.effects = tgt.effects.filter(function (f) { return f !== sh; });
     }
-    const dealt = Math.min(tgt.hp, amt);
+    const dealt = Math.min(tgt.foe && tgt.foe.floor ? tgt.hp - 1 : tgt.hp, amt); /* floor: Вайтмейн не погибает, пока не воскресит Могрейна (165) */
     tgt.hp -= dealt;
     /* Контроль, который снимает урон (Сковывание нежити, как в Classic): любой урон освобождает цель. brkHit (корни Кольца льда, «Damage
        caused may interrupt the effect») — прямой урон с шансом rootBreak: тики DoT, периодическая Снежная буря (opt.periodic) и ответный урон

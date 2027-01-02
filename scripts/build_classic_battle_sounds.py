@@ -49,6 +49,9 @@ WMO = {'gnomeregan': (1220, -1), 'stockade': (723, -1), 'stock_targorr': (723, 2
        # the Honor's Tomb, the Huntsman's Cloister and Doan's Athenaeum.
        'monastery_graveyard': (1629, -1), 'smg_yard': (1629, 7897), 'smg_alley': (1629, 7897), 'smg_fallen': (1629, 7897), 'smg_ironspine': (1629, 7897), 'smg_azshir': (1629, 7897), 'smg_crypt': (1629, 7893), 'smg_thalnos': (1629, 7893),
        'monastery_library': (1631, -1), 'sml_kennel': (1631, 7947), 'sml_loksey': (1631, 7947), 'sml_doan': (1631, 7938),
+       # 1632 the Armory: the Training Grounds, the Footman's Armory, the Crusader's Armory, the Hall of Champions; 1630 the Cathedral: the Chapel Gardens, the Crusader's Chapel.
+       'monastery_armory': (1632, -1), 'sma_parade': (1632, 7959), 'sma_hall': (1632, 7957), 'sma_racks': (1632, 7957), 'sma_cannon': (1632, 7962), 'sma_herod': (1632, 7950),
+       'monastery_cathedral': (1630, -1), 'smc_court': (1630, 7914), 'smc_fountain': (1630, 7914), 'smc_porch': (1630, 7914), 'smc_leftnave': (1630, 7905), 'smc_rightnave': (1630, 7905), 'smc_sacristy': (1630, 7905), 'smc_mograine': (1630, 7905), 'smc_fairbanks': (1630, 7905),
        'dm_rhahk': (500, 203), 'dm_sneed': (500, 246), 'dm_mast': (500, 246), 'dm_gilnid': (500, 214), 'vancleef': (500, 210)}
 
 # Music that belongs to no area: the spirit runs to its body (script-06/187) -> ZoneMusic of the client, sound records 3820 and 3821. The ambience is the zone's.

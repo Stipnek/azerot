@@ -2000,6 +2000,116 @@
     }
    ]
   },
+  "herod": {
+   "entry": 3975,
+   "name": "Herod",
+   "gold": [
+    336,
+    756
+   ],
+   "rows": [
+    {
+     "item": 3811,
+     "chance": 0.0616631,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4306,
+     "chance": 20.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 5805,
+     "chance": -100.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30134,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30134,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "mograine": {
+   "entry": 3976,
+   "name": "Scarlet Commander Mograine",
+   "gold": [
+    285,
+    422
+   ],
+   "rows": [
+    {
+     "item": 4306,
+     "chance": 21.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 5805,
+     "chance": -100.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30135,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30135,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "whitemane": {
+   "entry": 3977,
+   "name": "High Inquisitor Whitemane",
+   "gold": [
+    298,
+    773
+   ],
+   "rows": [
+    {
+     "item": 4306,
+     "chance": 21.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 5805,
+     "chance": -100.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30136,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30136,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
   "vishas": {
    "entry": 3983,
    "name": "Interrogator Vishas",
@@ -2053,6 +2163,32 @@
      "chance": 100.0,
      "group": 0,
      "min": -30137,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "fairbanks": {
+   "entry": 4542,
+   "name": "High Inquisitor Fairbanks",
+   "gold": [
+    172,
+    497
+   ],
+   "rows": [
+    {
+     "item": 4306,
+     "chance": 18.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 30148,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30148,
      "max": 1,
      "condition": 0
     }
@@ -2902,6 +3038,100 @@
     "condition": 0
    }
   ],
+  "30134": [
+   {
+    "item": 7717,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7718,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7719,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 10330,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30135": [
+   {
+    "item": 7723,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7724,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7726,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 10330,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30136": [
+   {
+    "item": 7720,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7721,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7722,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
   "30137": [
    {
     "item": 7682,
@@ -2913,6 +3143,32 @@
    },
    {
     "item": 7683,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30148": [
+   {
+    "item": 19507,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 19508,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 19509,
     "chance": 0.0,
     "group": 1,
     "min": 1,
@@ -4240,6 +4496,22 @@
     "requiredLevel": 34,
     "sellPrice": 1692,
     "armor": 41
+   }
+  },
+  "3811": {
+   "name": "Дважды прошитый плащ",
+   "quality": 0,
+   "icon": "inv_misc_cape_02",
+   "invType": "back",
+   "armor": 22,
+   "requiredLevel": 32,
+   "sellPrice": 1064,
+   "englishName": "Double-stitched Cloak",
+   "server": {
+    "quality": 0,
+    "requiredLevel": 32,
+    "sellPrice": 1064,
+    "armor": 22
    }
   },
   "3830": {
@@ -5833,6 +6105,251 @@
     "spirit": 3
    }
   },
+  "7717": {
+   "name": "Опустошитель",
+   "quality": 3,
+   "icon": "inv_weapon_halberd_05",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "axe2h",
+   "dmg": [
+    104,
+    157
+   ],
+   "speed": 3.5,
+   "requiredLevel": 37,
+   "bind": "pickup",
+   "sellPrice": 18923,
+   "englishName": "Ravager",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 37,
+    "sellPrice": 18923,
+    "speed": 3.5,
+    "dmg": [
+     104,
+     157
+    ]
+   }
+  },
+  "7718": {
+   "name": "Наплечник Герода",
+   "quality": 3,
+   "icon": "inv_shoulder_01",
+   "invType": "shoulder",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 196,
+   "strength": 6,
+   "stamina": 15,
+   "requiredLevel": 37,
+   "bind": "pickup",
+   "sellPrice": 6867,
+   "englishName": "Herod's Shoulder",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 37,
+    "sellPrice": 6867,
+    "armor": 196,
+    "strength": 6,
+    "stamina": 15
+   }
+  },
+  "7719": {
+   "name": "Шлем яростного берсерка",
+   "quality": 3,
+   "icon": "inv_helmet_25",
+   "invType": "head",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 213,
+   "strength": 13,
+   "stamina": 8,
+   "requiredLevel": 37,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Увеличение вероятности нанесения критического урона на 1%."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 6863,
+   "englishName": "Raging Berserker's Helm",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 37,
+    "sellPrice": 6863,
+    "armor": 213,
+    "stamina": 8,
+    "strength": 13
+   }
+  },
+  "7720": {
+   "name": "Шляпка Вайтмейн",
+   "quality": 3,
+   "icon": "inv_helmet_12",
+   "invType": "head",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 52,
+   "intellect": 14,
+   "spirit": 14,
+   "stamina": 9,
+   "requiredLevel": 39,
+   "bind": "pickup",
+   "sellPrice": 5356,
+   "englishName": "Whitemane's Chapeau",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 39,
+    "sellPrice": 5356,
+    "armor": 52,
+    "spirit": 14,
+    "intellect": 14,
+    "stamina": 9
+   }
+  },
+  "7721": {
+   "name": "Рука праведности",
+   "quality": 3,
+   "icon": "inv_hammer_02",
+   "invType": "mainhand",
+   "itemClass": "weapon",
+   "subtype": "mace",
+   "spirit": 8,
+   "dmg": [
+    56,
+    105
+   ],
+   "speed": 2.7,
+   "requiredLevel": 39,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Усиливает исцеление от заклинаний и эффектов максимум на 15 ед."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 17922,
+   "englishName": "Hand of Righteousness",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 39,
+    "sellPrice": 17922,
+    "speed": 2.7,
+    "dmg": [
+     56,
+     105
+    ],
+    "spirit": 8
+   }
+  },
+  "7722": {
+   "name": "Амулет Тройного союза",
+   "quality": 3,
+   "icon": "inv_jewelry_amulet_01",
+   "invType": "neck",
+   "itemClass": "armor",
+   "subtype": "misc",
+   "intellect": 7,
+   "spirit": 7,
+   "stamina": 7,
+   "requiredLevel": 39,
+   "bind": "pickup",
+   "sellPrice": 9295,
+   "englishName": "Triune Amulet",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 39,
+    "sellPrice": 9295,
+    "intellect": 7,
+    "spirit": 7,
+    "stamina": 7
+   }
+  },
+  "7723": {
+   "name": "Мощь Могрейна",
+   "quality": 3,
+   "icon": "inv_mace_13",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "mace2h",
+   "spirit": 16,
+   "stamina": 17,
+   "dmg": [
+    87,
+    131
+   ],
+   "speed": 2.8,
+   "requiredLevel": 39,
+   "bind": "pickup",
+   "sellPrice": 22567,
+   "englishName": "Mograine's Might",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 39,
+    "sellPrice": 22567,
+    "speed": 2.8,
+    "dmg": [
+     87,
+     131
+    ],
+    "spirit": 16,
+    "stamina": 17
+   }
+  },
+  "7724": {
+   "name": "Рукавицы Божественности",
+   "quality": 3,
+   "icon": "inv_gauntlets_19",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 168,
+   "stamina": 7,
+   "requiredLevel": 39,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Увеличивает силу атаки на 32."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 5436,
+   "englishName": "Gauntlets of Divinity",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 39,
+    "sellPrice": 5436,
+    "armor": 168,
+    "stamina": 7
+   }
+  },
+  "7726": {
+   "name": "Эгида командира Алого ордена",
+   "quality": 3,
+   "icon": "inv_shield_05",
+   "invType": "shield",
+   "itemClass": "armor",
+   "subtype": "shield",
+   "armor": 1548,
+   "strength": 7,
+   "spirit": 7,
+   "stamina": 8,
+   "requiredLevel": 39,
+   "bind": "pickup",
+   "sellPrice": 11681,
+   "englishName": "Aegis of the Scarlet Commander",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 39,
+    "sellPrice": 11681,
+    "armor": 1548,
+    "spirit": 7,
+    "stamina": 8,
+    "strength": 7
+   }
+  },
   "7731": {
    "name": "Талисман Призрачного осколка",
    "quality": 3,
@@ -6443,6 +6960,29 @@
     "randomProperty": 589
    }
   },
+  "10330": {
+   "name": "Поножи Алых",
+   "quality": 3,
+   "icon": "inv_pants_03",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 233,
+   "strength": 20,
+   "stamina": 10,
+   "requiredLevel": 38,
+   "bind": "pickup",
+   "sellPrice": 9587,
+   "englishName": "Scarlet Leggings",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 38,
+    "sellPrice": 9587,
+    "armor": 233,
+    "strength": 20,
+    "stamina": 10
+   }
+  },
   "10399": {
    "name": "Черненая броня Братства Справедливости",
    "quality": 3,
@@ -6629,6 +7169,81 @@
    "server": {
     "quality": 1,
     "sellPrice": 7
+   }
+  },
+  "19507": {
+   "name": "Инквизиторская наплечная накидка",
+   "quality": 2,
+   "icon": "inv_shoulder_27",
+   "invType": "shoulder",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 40,
+   "intellect": 8,
+   "requiredLevel": 36,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Увеличение урона и целительного действия магических заклинаний и эффектов не более чем на 9 ед."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 1701,
+   "englishName": "Inquisitor's Shawl",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 36,
+    "sellPrice": 1701,
+    "armor": 40,
+    "intellect": 8
+   }
+  },
+  "19508": {
+   "name": "Клейменые кожаные наручи",
+   "quality": 2,
+   "icon": "inv_bracer_11",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 49,
+   "stamina": 4,
+   "requiredLevel": 36,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Увеличивает силу атаки на 14."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 1423,
+   "englishName": "Branded Leather Bracers",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 36,
+    "sellPrice": 1423,
+    "armor": 49,
+    "stamina": 4
+   }
+  },
+  "19509": {
+   "name": "Пыльные кольчужные сапоги",
+   "quality": 2,
+   "icon": "inv_boots_chain_02",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 221,
+   "stamina": 9,
+   "requiredLevel": 36,
+   "bind": "pickup",
+   "sellPrice": 2583,
+   "englishName": "Dusty Mail Boots",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 36,
+    "sellPrice": 2583,
+    "armor": 221,
+    "stamina": 9
    }
   }
  }

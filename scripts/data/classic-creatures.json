@@ -2200,6 +2200,97 @@
    "entry": 6487,
    "basis": "name",
    "body": "vmangos"
+  },
+  "smConjuror": {
+   "entry": 4297,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smElemental": {
+   "entry": 575,
+   "basis": "name",
+   "body": "vmangos",
+   "petOf": "smConjuror"
+  },
+  "smSoldier": {
+   "entry": 4286,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smGuardsman": {
+   "entry": 4290,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smProtector": {
+   "entry": 4292,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smEvoker": {
+   "entry": 4289,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smDefender": {
+   "entry": 4298,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smMyrmidon": {
+   "entry": 4295,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "herod": {
+   "entry": 3975,
+   "basis": "named",
+   "body": "vmangos"
+  },
+  "smTrainee": {
+   "entry": 6575,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smSorcerer": {
+   "entry": 4294,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smCenturion": {
+   "entry": 4301,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smChampion": {
+   "entry": 4302,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smAbbot": {
+   "entry": 4303,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "smWizard": {
+   "entry": 4300,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "mograine": {
+   "entry": 3976,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "whitemane": {
+   "entry": 3977,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "fairbanks": {
+   "entry": 4542,
+   "basis": "name",
+   "body": "vmangos"
   }
  },
  "called": {

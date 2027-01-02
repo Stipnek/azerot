@@ -213,7 +213,7 @@
   }
   function deathLook(u, dead) { /* зовёт paintTokens (130), до смены класса dead */
     const t = toks[u.id]; if (t.fallen === dead) return; const first = t.fallen === undefined; t.fallen = dead; if (dead ? first : !t.remains) return; if (dead) voice(u, 'death'); /* 175 */
-    const calm = !spellFx || reduced || speed >= BLOWS_TILL; if (!dead) { riseLook(u, t, calm); return; } if (calm || u.ghost || t.tc.classList.contains('spr')) return;
+    const calm = !spellFx || reduced || speed >= BLOWS_TILL; if (!dead) { riseLook(u, t, calm); return; } if (calm || u.ghost || t.tc.classList.contains('spr') || !t.tc.offsetWidth) return; /* место уже занято другим: павшего не видно */
     if (t.remains) dropRemains(t); const d = Math.min(2, window.devicePixelRatio || 1), b = t.blow || { w: 'spell', dir: -Math.PI / 2 }, c = document.createElement('canvas'), mine = isMine(u.id) || u.id === aimId, at = fxDo(function () { return fxUnit(u.id); }, mine);
     const look = weaponBlows.remains({ w: b.w, c: b.c, v: weaponBlows.roll(b.w, Math.random()), dir: b.dir, side: at.x < fxStage.width / 2 ? 1 : -1, face: tokFace(t, d) });
     c.className = 'remains'; c.width = c.height = Math.ceil(weaponBlows.SPAN * t.tc.offsetWidth / 64 * d); c.style.width = c.style.height = (weaponBlows.SPAN / 64 * 100) + '%'; c.dataset.look = b.w + ' ' + look.v;
@@ -299,7 +299,7 @@
   }
 
   function animateStep(evs) {
-    evs.forEach(function (e) { if (e.t === 'rising' || e.t === 'rise') partyRise(e); if (e.t === 'pull') voice(B.byId(st, e.id), 'aggro'); if (e.t === 'oom') lackSpeech(B.byId(st, e.id)); if (e.stone) spellSound('moment:soulstone', 'cast'); /* редкий миг: слышен в полную силу, в шуме не пропадает */ });
+    evs.forEach(function (e) { if (e.t === 'rising' || e.t === 'rise') partyRise(e); if (e.t === 'pull') voice(B.byId(st, e.id), 'aggro'); if (e.t === 'revive' && e.spell) { spellSound('foe:' + e.spell, 'impact'); if (!reduced) fxSelf(e.id, fxFoeKey('cs' + e.spell)); } /* Вайтмейн подняла Могрейна: свет воскрешения клиента на нём */ if (e.t === 'oom') lackSpeech(B.byId(st, e.id)); if (e.stone) spellSound('moment:soulstone', 'cast'); /* редкий миг: слышен в полную силу, в шуме не пропадает */ });
     evs.forEach(function (e) { const own = e.t === 'chan' && spellFx && spellFx.skills[e.skill]; if (own && own.swirl) fxDo(function (fx) { fx.channel(e.skill, e.id, [], e.left); }, isMine(e.id)); /* вихрь Прилива сил — весь канал */
       if (e.t === 'chanEnd') { soundRelease(e.id); fxDo(function (fx) { fx.stopChannel(e.id); }); } });
     evs.forEach(function (e) { if (e.t === 'castEnd' && toks[e.id]) { soundRelease(e.id); castBarOff(toks[e.id]); if (isMine(e.id)) setTimeout(function () { float(e.id, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); } }); /* каст героя сбит (castCut, 130) */
