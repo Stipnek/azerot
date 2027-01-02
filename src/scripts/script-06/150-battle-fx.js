@@ -14,7 +14,7 @@
   const SPELL_ART = __AZEROT_DATA_SPELL_ART__; /* рисунки паладина из клиента Classic */
   const spellFx = reduced ? null : createSpellFx(fxUnit, SPELL_ART);
   const weaponBlows = __AZEROT_CORE_WEAPON_BLOWS__();
-  let fxSeen = {}, fxAt = {}, fxStage = null, fxRaf = 0, fxPrev = 0, fxGround = 0, fxTurn = [];
+  let fxSeen = {}, fxAt = {}, fxStage = null, fxRaf = 0, fxPrev = 0, fxTurn = [];
   /* Где фигурка сейчас: один замер на кадр; ушедшая со сцены — на последнем месте. */
   function fxUnit(id) {
     if (fxSeen[id]) return fxSeen[id];
@@ -32,7 +32,6 @@
     fxRaf = 0; fxSeen = {}; if (beat) placesNow(now); fxStage = stageRect();
     const live = st && !$('battle').hidden; if (!live) spellFx.clear();
     const dt = Math.max(0, Math.min(0.1, (now - fxPrev) / 1000)) * speed; fxPrev = now;
-    if (live && (fxGround -= dt) <= 0) { fxGround = 0.4; st.enemies.forEach(function (e) { if (e.hp > 0) e.effects.forEach(function (f) { if (f.skill === 'pconsecrate') spellFx.extend('ground:' + f.src, 1); }); }); } /* освящённая земля горит, пока действует */
     spellFx.step(dt); fxShake();
     [['fx-under', 'under'], ['fx-over', 'over']].forEach(function (c) { const el = $(c[0]), any = spellFx.any(c[1]); if (!any && !el.painted) return; spellFx.draw(fxCanvas(c[0]), c[1]); el.painted = any; }); /* пустой холст не трогать: браузер не складывает его заново */
     if (spellFx.load()) fxRaf = requestAnimationFrame(fxFrame);
@@ -52,6 +51,7 @@
      2026-12-31: «все стоят, а как будто зависло»). Овца видна по лицу фигурки (155). Зовётся с каждой перерисовкой фигурок (130). */
   function heldLook(f) {
     if (f.kind === 'divine') return ['divine']; if (f.kind === 'bop') return ['protection']; /* бабл паладина — всё время, что действует */
+    if (f.kind === 'stun' && f.wake && /^h/.test(f.src || '') && (B.byId(st, f.src) || {}).cls === 'paladin') return ['repentance'];
     const spell = f.spell && B.enemySkills.DATA.spells[f.spell], ice = f.frozen || f.freeze || spell && spell.school === 'frost';
     if (f.kind === 'root') return [ice ? 'frozen' : 'roots'];
     if (f.kind !== 'stun' || f.poly || f.pacify) return null;
@@ -64,6 +64,7 @@
       if (hpOf(u) <= 0 || u.ghost || !toks[u.id]) return; const had = {};
       efsOf(u).forEach(function (f) { const l = heldLook(f); if (l && !had[l[0]]) { had[l[0]] = true; list.push([u.id, l[0], l[1], (l[0] === 'divine' || l[0] === 'protection') && !isMine(u.id) && u.id !== aimId]); } });
     });
+    const lit = {}; st.enemies.forEach(function (e) { if (hpOf(e) > 0) efsOf(e).forEach(function (f) { if (f.skill === 'pconsecrate' && !lit[f.src]) { lit[f.src] = true; list.push([f.src, 'ground', null, !isMine(f.src)]); } }); }); /* освящённая земля горит, пока действует */
     if (!list.length && !fxHeld) return; fxHeld = list.length > 0;
     fxDo(function (fx) { fx.held(list, 0.3 + 0.4 * speed); }); /* знак спутника так же ярок, как свой */
   }
@@ -202,7 +203,7 @@
     const mine = isMine(actor.id) || effects.some(function (e) { return isMine(null, e.tgt); });
     const own = effects.filter(function (e) { return (!e.src || e.src === actor.id) && toks[e.tgt]; }), ids = function (a) { return a.map(function (e) { return e.tgt; }).filter(function (id, i, l) { return l.indexOf(id) === i; }); };
     const foes = ids(own.filter(function (e) { return B.byId(st, e.tgt).side !== actor.side; })), pals = ids(own.filter(function (e) { return B.byId(st, e.tgt).side === actor.side; }));
-    let tgts = r.me || r.ally ? pals : foes;
+    let tgts = r.either ? (foes.length ? foes : pals) : r.me || r.ally ? pals : foes; /* either — Шок Света: врага бьёт, своего лечит */
     const blessed = r.ally && r.me ? st.heroes.filter(function (h) { return toks[h.id] && hpOf(h) > 0 && h.effects.some(function (f) { return f.kind === 'bless' && f.bless === key && f.src === actor.id; }); }) : []; /* благословение отряду: вспышка на каждом, кто его получил */
     if (blessed.length) tgts = blessed.map(function (h) { return h.id; });
     if (!tgts.length && r.me) tgts = [actor.id];

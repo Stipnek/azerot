@@ -20,7 +20,7 @@ class Model:
         for i in range(n):
             q=o+88*i;s.bones.append(dict(flags=U('<I',m,q+4)[0],parent=U('<h',m,q+8)[0],t=s.track(q+16,'3f'),r=s.track(q+36,'4h'),s=s.track(q+56,'3f'),pivot=np.array(U('<3f',m,q+76))))
         n,o=A(60);s.v=[U('<3f4B4B3f4f',m,o+48*i) for i in range(n)]
-        s.pos=np.array([v[:3] for v in s.v]).reshape(-1,3);s.w=np.array([v[3:7] for v in s.v]).reshape(-1,4)/255.;s.bi=np.array([v[7:11] for v in s.v],int).reshape(-1,4);s.uv=np.array([v[14:18] for v in s.v]).reshape(-1,4)
+        s.pos=np.array([v[:3] for v in s.v]).reshape(-1,3);s.w=np.array([v[3:7] for v in s.v]).reshape(-1,4)/255.;s.bi=np.array([v[7:11] for v in s.v],int).reshape(-1,4);s.nr=np.array([v[11:14] for v in s.v]).reshape(-1,3);s.uv=np.array([v[14:18] for v in s.v]).reshape(-1,4)
         n,o=A(72);s.colors=[(s.track(o+40*i,'3f'),s.track(o+40*i+20,'h')) for i in range(n)]
         n,o=A(88);s.weights=[s.track(o+20*i,'h') for i in range(n)]
         n,o=A(96);s.txf=[(s.track(o+60*i,'3f'),s.track(o+60*i+20,'4f'),s.track(o+60*i+40,'3f')) for i in range(n)]
@@ -85,6 +85,7 @@ class Model:
         d['tex']=U('<%dH'%n,m,o);d['mat']=U('<%dH'%n2,m,o2);d['col']=s.track(q+36,'3f');d['alpha']=s.track(q+56,'h');d['up']=s.track(q+76,'f');d['dn']=s.track(q+96,'f')
         d['eps'],d['life'],d['grav'],d['rows'],d['cols']=U('<fffHH',m,q+116);d['slot']=s.track(q+132,'H');d['vis']=s.track(q+152,'B');return d
     def tex(s,i):
+        if not s.tx[i]:i+=1  # the skin of the object itself: a spell names none, its neighbour is the same sheet of the same hammer
         if i not in s.img:
             im=Image.open(f'{s.folder}/{s.tx[i]}.bin').convert('RGBA');s.img[i]=np.asarray(im,np.float32)/255.
         return s.img[i]
@@ -130,7 +131,7 @@ class Canvas:
         if not m.any():return
         a,b,c=a[m],b[m],c[m];out=None
         for n,(uv,tx) in enumerate(zip(uvs,texs)):
-            smp=sample(tx,a*uv[0,0]+b*uv[1,0]+c*uv[2,0],a*uv[0,1]+b*uv[1,1]+c*uv[2,1],clamp);out=smp if out is None else out*smp
+            smp=sample(tx,a*uv[0,0]+b*uv[1,0]+c*uv[2,0],a*uv[0,1]+b*uv[1,1]+c*uv[2,1],clamp);out=smp if out is None else out*smp*(2 if blend==0 else 1)
         col=out[:,:3]*rgb;al=(out[:,3]*alpha)[:,None];iy,ix=np.nonzero(m);iy+=y0;ix+=x0
         if blend in(4,):s.add[iy,ix]+=col*al
         elif blend==3:s.add[iy,ix]+=col*alpha
@@ -198,8 +199,8 @@ class Player:
         if len(M.pos):
             H=np.concatenate([M.pos,np.ones((len(M.pos),1))],1);P=np.zeros((len(H),3))
             for k in range(4):
-                GG=np.array([B[b] if b<len(B) else np.eye(4) for b in M.bi[:,k]]);P+=np.einsum('nij,nj->ni',GG[:,:3],H)*M.w[:,k:k+1]
-            S=C.proj(P)
+                GG=np.array([B[b] if b<len(B) else np.eye(4) for b in M.bi[:,k]]);P+=np.einsum('nij,nj->ni',GG[:,:3],H)*M.w[:,k:k+1];N=(0 if k==0 else N)+np.einsum('nij,nj->ni',GG[:,:3,:3],M.nr)*M.w[:,k:k+1]
+            S=C.proj(P);N=N@s.V.T;N/=np.linalg.norm(N,axis=1)[:,None]+1e-9
             for b in M.batches:
                 rgb=np.ones(3);al=1.
                 if b['color']>=0:c,a=M.colors[b['color']];rgb=M.val(c,seq,t,(1,1,1));al*=float(M.val(a,seq,t,(1,))[0])
@@ -208,7 +209,7 @@ class Player:
                 if al<=.002:continue
                 uvs,txs=[],[]
                 for l in range(b['cnt']):
-                    ti=M.tc[b['tex']+l];cs=M.cc[b['coord']+l] if b['coord']+l<len(M.cc) else 0;uv=M.uv[:,2:4] if cs==1 else M.uv[:,:2]
+                    ti=M.tc[b['tex']+l];cs=M.cc[b['coord']+l] if b['coord']+l<len(M.cc) else 0;uv=M.uv[:,2:4] if cs==1 else np.stack([.5+N[:,0]/2,.5-N[:,1]/2],1) if l and b['shader']&0x8000 else M.uv[:,:2]  # the second texture of polished metal mirrors the surroundings
                     xi=M.xc[b['xf']+l] if b['xf']+l<len(M.xc) else -1
                     if 0<=xi<len(M.txf):
                         a,r,sc=M.txf[xi];T=M.val(a,seq,t,(0,0,0));R=quat(M.val(r,seq,t,(0,0,0,1)));Z=M.val(sc,seq,t,(1,1,1));q=np.concatenate([uv-.5,np.zeros((len(uv),1))],1)*Z;uv=(q@R.T)[:,:2]+.5+T[:2]

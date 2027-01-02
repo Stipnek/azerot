@@ -45,7 +45,6 @@ function createSpellFx(unit, pictures) {
   const dropT = tex('drop', 24, 12, g => { g.fillStyle = '#b01010'; g.beginPath(); g.moveTo(0, 6); g.quadraticCurveTo(14, -3, 22, 6); g.quadraticCurveTo(14, 15, 0, 6); g.fill(); g.fillStyle = 'rgba(255,150,130,.8)'; g.fillRect(14, 3, 4, 2); });
   const streakT = col => tex('l' + col, 64, 8, g => { const r = g.createLinearGradient(0, 0, 64, 0); r.addColorStop(0, rgba(col, 0)); r.addColorStop(.8, rgba(col, .9)); r.addColorStop(1, '#fff'); g.fillStyle = r; g.beginPath(); g.moveTo(0, 4); g.lineTo(58, 1); g.lineTo(64, 4); g.lineTo(58, 7); g.fill(); });
   const arrowT = tex('arrow', 72, 14, g => { g.strokeStyle = '#3a2614'; g.lineWidth = 4; g.beginPath(); g.moveTo(8, 7); g.lineTo(60, 7); g.stroke(); g.strokeStyle = '#b98a50'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#e8edf2'; g.beginPath(); g.moveTo(72, 7); g.lineTo(57, 1); g.lineTo(60, 7); g.lineTo(57, 13); g.fill(); g.fillStyle = '#e9e2d0'; g.beginPath(); g.moveTo(0, 0); g.lineTo(14, 1); g.lineTo(20, 7); g.lineTo(14, 13); g.lineTo(0, 14); g.lineTo(6, 7); g.fill(); });
-  const hammerT = tex('hammer', 72, 72, g => { g.translate(36, 36); g.rotate(-.7); g.drawImage(glowT('#ffc436'), -36, -44, 72, 72); g.fillStyle = '#8a5a14'; g.fillRect(-3.5, -10, 7, 40); g.fillStyle = '#ffe9a0'; g.fillRect(-1.5, -10, 3, 40); const r = g.createLinearGradient(0, -26, 0, -6); r.addColorStop(0, '#fffdf0'); r.addColorStop(1, '#ffb52a'); g.fillStyle = r; g.strokeStyle = '#8a5208'; g.lineWidth = 2; g.beginPath(); g.moveTo(-19, -27); g.lineTo(19, -27); g.lineTo(22, -17); g.lineTo(19, -7); g.lineTo(-19, -7); g.lineTo(-22, -17); g.closePath(); g.fill(); g.stroke(); });
   const skullT = (light, dark) => tex('k' + light, 64, 72, g => { g.drawImage(glowT(dark), -8, -4, 80, 80); g.fillStyle = light; g.beginPath(); g.ellipse(32, 28, 21, 21, 0, 0, TAU); g.fill(); g.fillRect(21, 42, 22, 16); g.fillStyle = '#12041f'; g.beginPath(); g.ellipse(23, 30, 6.5, 7.5, .25, 0, TAU); g.ellipse(41, 30, 6.5, 7.5, -.25, 0, TAU); g.fill(); g.beginPath(); g.moveTo(32, 37); g.lineTo(28.5, 44); g.lineTo(35.5, 44); g.fill(); for (let i = 0; i < 4; i++) g.fillRect(23.5 + i * 5, 50, 1.8, 9); });
 
   /* ---------- частицы ---------- */
@@ -105,7 +104,6 @@ function createSpellFx(unit, pictures) {
     moon(g, m) { add(g); ribbon(g, m.trail, m.s * 1.1, PAL.moon[3], .8); ribbon(g, m.trail, m.s * .5, PAL.moon[1], .9); img(g, glowT(PAL.moon[2]), m.x, m.y, m.s * 6, m.s * 6, 0, 1); img(g, starT('#ffffff'), m.x, m.y, m.s * 5, m.s * 5, m.t * 3, 1); img(g, glowT('#ffffff'), m.x, m.y, m.s * 2.2, m.s * 2.2, 0, 1); },
     arrow(g, m) { add(g); ribbon(g, m.trail, m.s * (m.pal === 'phys' ? .3 : .75), PAL[m.pal][2], .75); ribbon(g, m.trail, m.s * .2, PAL[m.pal][0], .8); if (m.pal !== 'phys') img(g, glowT(PAL[m.pal][2]), m.x, m.y, m.s * 5, m.s * 5, 0, .9); over(g); img(g, arrowT, m.x, m.y, m.s * 4.2, m.s * .85, m.a, 1); },
     bullet(g, m) { const q = m.trail[Math.max(0, m.trail.length - 4)]; if (!q) return; add(g); g.lineCap = 'round'; for (const [c, w, a] of [['#ffb040', 5, .5], ['#ffffff', 2, 1]]) { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(m.x, m.y); g.stroke(); } },
-    hammer(g, m) { add(g); ribbon(g, m.trail, m.s * 1.1, PAL.holy[2], .45); img(g, glowT(PAL.holy[2]), m.x, m.y, m.s * 6, m.s * 6, 0, .7); over(g); img(g, hammerT, m.x, m.y, m.s * 4, m.s * 4, m.t * 17, 1); },
     skull(g, m) { over(g); ribbon(g, m.trail, m.s * 1.3, '#0a2a10', .7); add(g); ribbon(g, m.trail, m.s * .8, PAL.fel[2], .7); img(g, glowT(PAL.fel[2]), m.x, m.y, m.s * 6.4, m.s * 6.4, 0, .9); over(g); img(g, skullT('#d8ffb8', '#2fb52a'), m.x, m.y, m.s * 3, m.s * 3.4, Math.sin(m.t * 12) * .15, 1); }
   };
   const TRAIL = {
@@ -117,7 +115,6 @@ function createSpellFx(unit, pictures) {
     moon: m => part({ x: m.x + rnd(-8, 8), y: m.y + rnd(-8, 8), vx: rnd(-14, 14), vy: rnd(-14, 14), tex: starT(PAL.moon[2]), s0: rnd(10, 20), life: .5 }),
     arrow: m => { if (m.pal !== 'phys') part({ x: m.x, y: m.y, vx: rnd(-14, 14), vy: rnd(-14, 14), tex: sparkT(PAL[m.pal][1]), s0: rnd(4, 8), life: .4 }); },
     bullet: () => {},
-    hammer: m => part({ x: m.x, y: m.y, vx: rnd(-20, 20), vy: rnd(-20, 20), tex: sparkT(PAL.holy[1]), s0: rnd(5, 9), life: .45 }),
     skull: m => smoke(m.x, m.y, m.s * 1.8, '#1c5a1a', rnd(-15, 15), rnd(-15, 15), .5)
   };
   function missile(from, to, kind, o, done) {
@@ -182,41 +179,60 @@ function createSpellFx(unit, pictures) {
 
   /* ---------- рисунки из клиента Classic (scripts/build_classic_spell_art.py; владелец 2027-01-02: «только оригиналы») ----------
      Лист готовых кадров модели. Свет в клиенте прибавляется к фону, поэтому и здесь 'lighter'; соседние кадры переходят один в другой.
-     Ярд модели — YARD кругов бойца. Вспышка у ног видна и за фигуркой, и перед ней бледнее: лицо остаётся видно. */
-  const ART = pictures ? pictures.art : {}, YARD = 1.35, FRONT = .4, shots = {};
-  const picture = name => { if (!shots[name]) { shots[name] = new Image(); shots[name].src = ART[name].src; } return shots[name]; };
+     Ярд модели — YARD кругов бойца. Вспышка у ног чуть бледнее: лицо остаётся видно. Она на одном холсте: второй, под фигурками, стоил бы кадров. */
+  const ART = pictures ? pictures.art : {}, YARD = 1.35, FRONT = .75, shots = {};
+  /* Лист раскрывается заранее и не в кадре (decode, createImageBitmap): раскрытый при первом рисовании останавливал бой на 0,3 с. Пока не готов — рисунка нет. */
+  const picture = name => {
+    if (!(name in shots)) { shots[name] = null; const p = new Image(); p.src = ART[name].src; p.decode().then(() => createImageBitmap(p)).then(b => { shots[name] = b; }, () => { delete shots[name]; }); }
+    return shots[name];
+  };
   function frame(g, name, at, x, y, k, alpha) {
-    const a = ART[name], p = picture(name); if (!p.complete || !p.naturalWidth || alpha <= 0) return;
+    const a = ART[name], p = picture(name); if (!p || alpha <= 0) return;
     const one = (i, v) => { if (v <= 0) return; g.globalAlpha = v; g.drawImage(p, i % a.cols * a.w, Math.floor(i / a.cols) * a.h, a.w, a.h, x - a.x * k, y - a.y * k, a.w * k, a.h * k); };
     const q = clamp(at / (a.n - 1)) * (a.n - 1), i = Math.floor(q); add(g); one(i, alpha * (1 - q + i)); one(Math.min(a.n - 1, i + 1), alpha * (q - i));
   }
-  function original(id, name, life) { /* вспышка один раз; life — наше время, если оно не как в Classic */
-    const a = ART[name]; if (!a) return; const sec = life || a.n / a.fps, feet = name !== 'judgement';
-    const show = alpha => (g, k) => { const u = unit(id); frame(g, name, k * (a.n - 1), u.x, feet ? u.y + u.r * .95 : u.y, u.r * YARD / a.yard, alpha); };
-    if (feet) act(sec, show(1), { layer: 'under' }); act(sec, show(feet ? FRONT : 1));
+  /* Место рисунка — как у крепления в клиенте: у ног, над головой, иначе на груди. */
+  const FEET = /^(seal|bless|fury|consecration-cast|justice-cast|wrath-sparks|holy-sparks|shock-heal|purify|cleanse)/, HEAD = /^(holy-light|repentance)$/, CLEAR = /^(shock-heal|purify|cleanse|wrath-sparks|holy-sparks)$/;
+  const spotY = (u, name) => FEET.test(name) ? u.y + u.r * .95 : HEAD.test(name) ? u.y - u.r : u.y;
+  /* Величина — по фигурке того, кто колдует (by): на крупном боссе вспышка не больше. Три самые большие вспышки меньше, чем в клиенте: там они закрыли бы весь ряд врагов. at — место, если не за бойцом. */
+  const BIG = .7, LARGE = /^(wrath-hit|holy-wrath|turn)$/;
+  function original(id, name, by, at) { /* один раз и столько, сколько в Classic */
+    const a = ART[name]; if (!a) return; const size = () => Math.min(unit(id).r, unit(by || id).r) * YARD * (LARGE.test(name) ? BIG : 1) / a.yard;
+    const show = alpha => (g, k, c) => { const u = at || unit(id); frame(g, name, c.t * a.fps, u.x, spotY(u, name), size(), alpha); }, ring = FEET.test(name) && !CLEAR.test(name);
+    act(a.n / a.fps, show(ring ? FRONT : 1));
   }
-  /* Бабл: появление, круг удержания, пока действует (held), и своё исчезновение. */
-  const shield = name => (id, life) => {
-    const a = ART[name]; if (!a) return; const head = a.loop[0], turn = a.loop[1], tail = a.n - head - turn;
-    act(life, (g, k, c) => { const u = unit(id), at = c.t * a.fps, gone = c.left === undefined ? -1 : (c.t - c.left) * a.fps; let q = at < head ? at : head + (at - head) % turn;
-      if (gone < 0 && q > head + turn - 1) { const v = q - head - turn + 1, s = u.r * 1.5 / a.yard; frame(g, name, head + turn - 1, u.x, u.y, s, 1 - v); frame(g, name, head, u.x, u.y, s, v); return; } /* конец круга — в его начало */
-      if (gone >= 0) q = head + turn + Math.min(tail - 1, gone); frame(g, name, q, u.x, u.y, u.r * 1.5 / a.yard, 1); }, { out: tail / a.fps });
+  /* То, что держится: появление, круг, пока действует (held), и своё исчезновение. Конец круга переходит в его начало. */
+  function cycle(g, name, c, x, y, k, alpha) {
+    const a = ART[name], head = a.loop[0], turn = a.loop[1], tail = a.n - head - turn, at = c.t * a.fps; let q = at < head ? at : head + (at - head) % turn, v = alpha === undefined ? 1 : alpha; if (!tail) v *= clamp((c.life - c.t) * 5);
+    if (c.left !== undefined) { frame(g, name, head + turn + Math.min(tail - 1, (c.t - c.left) * a.fps), x, y, k, v); return; }
+    if (q > head + turn - 1) { const w = q - head - turn + 1; frame(g, name, head + turn - 1, x, y, k, v * (1 - w)); frame(g, name, head, x, y, k, v * w); } else frame(g, name, q, x, y, k, v);
+  }
+  const ending = name => { const a = ART[name]; return (a.n - a.loop[0] - a.loop[1]) / a.fps || undefined; };
+  const lasting = (name, size) => (id, life) => { if (ART[name]) act(life, (g, k, c) => { const u = unit(id); cycle(g, name, c, u.x, spotY(u, name), u.r * size / ART[name].yard); }, { out: ending(name) }); };
+  STATE.divine = lasting('shield-divine', 1.5); STATE.protection = lasting('shield-protection', 1.5); STATE.repentance = lasting('repentance', YARD);
+  /* Освящённая земля лежит там, где паладин её освятил, под фигурками. Дым клиента густ на 6 ярдов из 8; у нас он накрывает тех, кого бьёт. */
+  STATE.ground = (id, life, t) => {
+    if (!t || !ART.consecration) return; const u = unit(id), x = u.x, y = u.y + u.r * .95 - 10, R = Math.max(110, ...t.map(unit).map(b => Math.abs(b.x - x) + b.r * .9));
+    act(life, (g, k, c) => cycle(g, 'consecration', c, x, y, R / 6 / ART.consecration.yard), { layer: 'under', out: ending('consecration') });
   };
-  STATE.divine = shield('shield-divine'); STATE.protection = shield('shield-protection');
-  fx.warm = skills => { if (pictures) skills.forEach(k => { const n = pictures.skills[k]; if (n) picture(n); if (k === 'divshield' || k === 'divprot') picture('shield-divine'); if (k === 'bprot') picture('shield-protection'); }); }; /* до первого удара: картинки приходят, пока бойцы стоят */
+  function flight(from, to, name, dur) { if (ART[name]) act(dur, (g, k, c) => { const A = unit(from), B = unit(to); cycle(g, name, { t: c.t, life: 9 }, lerp(A.x, B.x, k), lerp(A.y, B.y, k), A.r * YARD / ART[name].yard); }); }
+  /* Свет в руках, пока читается заклинание: рук у фигурки нет, он по её бокам. */
+  const hands = (id, name, sec) => { if (ART[name]) act(sec, (g, k, c) => { const u = unit(id); for (const q of [-1, 1]) cycle(g, name, c, u.x + q * u.r * .98, u.y + u.r * .3, u.r * YARD / ART[name].yard); }, { cast: id }); };
+  fx.warm = skills => { if (pictures) skills.forEach(k => { const s = SKILL_FX[k]; if (s && s.art) s.art.forEach(picture); }); }; /* до первого удара: картинки приходят, пока бойцы стоят */
 
   /* ---------- вызовы ---------- */
-  fx.cast = function (id, skill, sec) { const s = SKILL_FX[skill] || {}, pal = s.cast; if (!pal) return; const c = PAL[pal]; let acc = 0; /* сияние у рук, как precast в WoW */
+  fx.cast = function (id, skill, sec) { const s = SKILL_FX[skill] || {}, pal = s.cast; if (s.hands) { fx.stopCast(id); hands(id, s.hands, sec); } if (!pal) return; const c = PAL[pal]; let acc = 0; /* сияние у рук, как precast в WoW */
     fx.stopCast(id); act(sec, (g, k, a) => { const u = unit(id), v = Math.min(1, a.t * 5), grow = .6 + .6 * k; add(g); img(g, glowT(c[2]), u.x, u.y + u.r * .3, u.r * 3.3, u.r * 2.8, 0, .32 * v * grow); for (const q of [-1, 1]) { const x = u.x + q * u.r * .98, y = u.y + u.r * .3 + Math.sin(a.t * 6 + q) * 2.5, s = u.r * (1.05 + .1 * Math.sin(a.t * 21 + q)) * grow; if (pal === 'shadow') { over(g); img(g, puffT('#14021f', 1), x, y, s * 1.3, s * 1.3, a.t * 5 * q, v * .9); add(g); } img(g, glowT(c[2]), x, y, s * 1.7, s * 1.7, 0, v); img(g, puffT(c[1], 1), x, y, s, s, a.t * 7 * q, v); img(g, glowT(c[0]), x, y, s * .55, s * .55, 0, v); } },
     { cast: id, step(a, dt) { acc += dt * 34 * fx.density; const u = unit(id); while (acc >= 1) { acc--; const q = Math.random() < .5 ? -1 : 1, ang = rnd(0, TAU), d = rnd(16, 34), l = .35, hx = u.x + q * u.r * .98, hy = u.y + u.r * .3; if (pal === 'fire') flame(hx + rnd(-4, 4), hy, rnd(9, 16), rnd(-8, 8), rnd(-60, -30)); else part({ x: hx + Math.cos(ang) * d, y: hy + Math.sin(ang) * d, vx: -Math.cos(ang) * d / l, vy: -Math.sin(ang) * d / l, tex: pal === 'nature' && Math.random() < .3 ? leafT : sparkT(c[1]), s0: rnd(4, 8), s1: 2, life: l }); } } }); };
   fx.stopCast = id => { acts = acts.filter(a => a.cast !== id); };
-  fx.tick = function (id, pal) { const u = unit(id); if (pal === 'fire') for (let i = count(5); i > 0; i--) flame(u.x + rnd(-14, 14), u.y + rnd(0, 14), rnd(12, 20), rnd(-14, 14), rnd(-70, -30)); else burst(u.x, u.y, pal, 7, 80, { grav: pal === 'holy' || pal === 'nature' ? -60 : 40 }); };
+  fx.tick = function (id, pal) { if (pal === 'none') return; const u = unit(id); if (pal === 'fire') for (let i = count(5); i > 0; i--) flame(u.x + rnd(-14, 14), u.y + rnd(0, 14), rnd(12, 20), rnd(-14, 14), rnd(-70, -30)); else burst(u.x, u.y, pal, 7, 80, { grav: pal === 'holy' || pal === 'nature' ? -60 : 40 }); };
   /* Рисунок состояния на бойце. Второй такой же продлевает первый, а не ложится поверх. */
   fx.state = (id, kind, life, pal) => { const key = 'state:' + kind + ':' + id, n = acts.length; if (!STATE[kind]) return; if (acts.some(a => a.key === key)) { fx.extend(key, life); return; } STATE[kind](id, life, pal); acts.slice(n).forEach(a => { a.key = key; }); };
   /* Бойцы, которые не могут действовать или идти, и баблы: [[id, рисунок, цвет, бледнее]] — рисунок горит, пока бойца держат, и гаснет вместе с эффектом. Звать не реже чем раз в sec секунд боя. */
+  function leave(a) { a.held = false; if (a.out) { a.key = null; a.left = a.t; a.life = a.t + a.out; } else a.life = Math.min(a.life, a.t + .25); }
   fx.held = function (list, sec) {
     const on = {}, was = fx.soft; list.forEach(q => { const key = 'state:' + q[1] + ':' + q[0]; on[key] = true; fx.soft = !!q[3]; fx.state(q[0], q[1], sec, q[2]); acts.forEach(a => { if (a.key === key) a.held = true; }); }); fx.soft = was;
-    acts.forEach(a => { if (a.held && !on[a.key]) { a.held = false; if (a.out) { a.key = null; a.left = a.t; a.life = a.t + a.out; } else a.life = Math.min(a.life, a.t + .25); } });
+    acts.forEach(a => { if (a.held && !on[a.key]) leave(a); });
   };
   fx.signs = id => acts.filter(a => a.key && a.key.indexOf('state:') === 0 && a.key.split(':')[2] === id).length; /* сколько знаков состояния горит на бойце */
   /* Сцена удара (weapon-blows.js): s.lead секунд до попадания. До попадания рисунок идёт за целью, дальше стоит там, где её застал, как и прочие метки. */
@@ -328,19 +344,18 @@ function createSpellFx(unit, pictures) {
     wall: shell('phys'), shieldblock: parry(), retaliation: parry(), laststand: rage('holy'), bloodrage: rage('blood'), berserkerrage: rage('blood'), recklessness: rage('blood'), deathwish: rage('blood'),
     /* паладин */
 
-    hoj: { missile: 'hammer', size: 12, dur: .38, hit: 'phys', mark: u => { flash(u.x, u.y, u.r, 'holy', .35, 1.4); burst(u.x, u.y, 'holy', 14, 190); }, state: [['stun', 1.6]] },
+    
     /* владелец 2026-12-23: паладин подходит к врагам, освящает землю вокруг себя и отходит, круг остаётся */
-    consecrate: { melee: 1, stay: 1, area: 1, delay: .2, tone: 'holy', self: (u, id, t) => { const key = 'ground:' + id; fade(key); const L = 3.6, d = t.map(unit), y = ground(u) - 10, F = .5, R = Math.max(110, ...d.map(b => Math.abs(b.x - u.x) + b.r * .9)); flash(u.x, u.y, u.r, 'holy', .4, 1.4); ring(u.x, y, 16, R * 1.1, 'holy', .5, { flat: F, w: 10 }); rune(u.x, y, R, 'holy', L, { star: 1, flat: F, spin: .35, key }); const x = u.x; let acc = 0; act(L, () => {}, { key, step(a, dt) { acc += dt * 46 * fx.density; while (acc >= 1) { acc--; const q = rnd(0, TAU), e = Math.sqrt(Math.random()) * R * .93; part({ x: x + Math.cos(q) * e, y: y + Math.sin(q) * e * F, vy: rnd(-90, -40), tex: puffT(pick([PAL.holy[1], PAL.holy[2]]), 1), s0: rnd(14, 26), s1: 5, life: rnd(.4, .8) }); } } }); }, mark: u => fx.tick(u.id, 'holy') },
-    holylight: heal('holy', 230), flash: heal('holy', 130), layhands: heal('holy', 300), 
+    
     /* «Воскрешение» Утера на весь отряд (script-05/237): ultgather — свет стекается к павшему и ждёт; ultraise — столб света до неба, он встаёт */
     ultgather: { mark: u => { act(1.5, (g, k, a) => { const v = Math.min(1, a.t * 3, (a.life - a.t) * 8), s = .5 + .9 * k; add(g); img(g, glowT(PAL.holy[2]), u.x, ground(u), u.r * 4 * s, u.r * 1.7 * s, 0, .75 * v); img(g, glowT(PAL.holy[0]), u.x, u.y, u.r * 1.5 * s, u.r * 1.5 * s, 0, .5 * v * k); });
       emit(u.id, 1.35, 46, w => { const q = rnd(0, TAU), d = w.r * rnd(1.7, 3), l = rnd(.45, .7); part({ x: w.x + Math.cos(q) * d, y: w.y + Math.sin(q) * d * .8, vx: -Math.cos(q) * d / l, vy: -Math.sin(q) * d * .8 / l, tex: sparkT(PAL.holy[1]), s0: rnd(5, 10), s1: 3, life: l }); }); } },
     ultraise: { tone: 'holy', mark: u => { const y = ground(u); pillar(u.x, y, u.r * 1.9, 620, 'holy', 1.25); flash(u.x, u.y, u.r * 1.5, 'holy', .6, 1.6); ring(u.x, y, u.r * .4, u.r * 2.7, 'holy', .7, { flat: .42, w: 9 }); after(.18, () => ring(u.x, y, u.r * .3, u.r * 1.9, 'holy', .6, { flat: .42, w: 5 }));
       burst(u.x, u.y, 'holy', 22, 190, { grav: -90 }); emit(u.id, 1.1, 34, w => part({ x: w.x + rnd(-1, 1) * w.r, y: w.y + w.r * rnd(.2, 1), vx: rnd(-8, 8), vy: rnd(-150, -70), tex: sparkT(PAL.holy[1]), s0: rnd(5, 11), life: rnd(.6, 1) })); STATE.swirl(u.id, 1.3, 'holy'); shake(.35); } },
     ulthunt: summon('nature'), ultstorm: { cast: 'frost', rain: 'ice', state: [['frozen', 1.2]], tone: 'frost' }, ultstars: { cast: 'moon', rain: 'star', tone: 'moon', mark: u => { starFall(u); fx.tick(u.id, 'moon'); } }, ultavatar: { me: 1, self: u => dust(u, 18), mark: u => { const y = ground(u); pillar(u.x, y, u.r * 1.9, 320, 'holy', .9); flash(u.x, u.y, u.r * 1.4, 'holy', .5, 1.6); ring(u.x, y, u.r * .5, u.r * 3.2, 'holy', .6, { flat: .42, w: 12 }); after(.1, () => ring(u.x, y, u.r * .5, u.r * 2.4, 'phys', .55, { flat: .42, w: 7 })); burst(u.x, u.y, 'holy', 24, 240, { grav: -110 }); shake(.3); } }, /* растёт и бронзовеет (styles.css .grown), как «Аватара» Warcraft III */
-    ultshade: { melee: 1, state: [['vanish', 1]], mark: (u, c) => { cut(.8, 3.6, 'blood', .4, .1)(u, c); after(.05, () => cut(2.35, 3.6, 'shadow', .36, .1)(u, c)); shake(.25); }, hit: 'blood' }, ultgrove: summon('nature'), ultinfernal: blast('fire', { cast: 'shadow', area: 1, mark: u => { pillar(u.x, ground(u), u.r * 1.8, 260, 'fire', .7); rune(u.x, ground(u), 60, 'fire', 1.2); } }), hshock: { hit: 'holy', tone: 'holy' }, exorcism: blast('holy'), holywrath: blast('holy', { area: 1, self: (u, id, t) => reach(u, t, 'holy', 14), delay: .2 }), hammer: { cast: 'holy', missile: 'hammer', size: 15, dur: .36, hit: 'holy' },
-    divshield: { me: 1 }, divprot: { me: 1 }, holyshield: shell('holy'),
-    turnundead: gate({ cast: 'holy', hit: 'holy' }), repentance: { hit: 'holy', state: [['stun', 1.6]] }, purify: cleanse('holy'), cleanse: cleanse('holy'),
+    ultshade: { melee: 1, state: [['vanish', 1]], mark: (u, c) => { cut(.8, 3.6, 'blood', .4, .1)(u, c); after(.05, () => cut(2.35, 3.6, 'shadow', .36, .1)(u, c)); shake(.25); }, hit: 'blood' }, ultgrove: summon('nature'), ultinfernal: blast('fire', { cast: 'shadow', area: 1, mark: u => { pillar(u.x, ground(u), u.r * 1.8, 260, 'fire', .7); rune(u.x, ground(u), 60, 'fire', 1.2); } }), 
+    
+    
     /* жрец */
     smiteh: blast('holy'), holyfire: blast('holy', { mark: u => { for (let i = count(12); i > 0; i--) flame(u.x + rnd(-1, 1) * u.r, ground(u), rnd(16, 28), rnd(-10, 10), rnd(-150, -60)); }, state: [['burn', 1.4]] }),
     pws: { ally: 1, me: 1, state: [['bubble', 2.2, 'frost']], mark: u => { flash(u.x, u.y, u.r, 'holy', .4, 1.2); ring(u.x, u.y, u.r * 2, u.r * 1.2, 'holy', .3, { w: 4 }); } },
@@ -402,15 +417,30 @@ function createSpellFx(unit, pictures) {
     pgrowl: shout('fire', { me: 0 }), phowl: shout('blood'), pclaw: claw(1), pprowl: { me: 1, state: [['vanish', 1]] }, pshell: shell('phys'), pscreech: shout('phys', { me: 0, area: 1 }),
     r_emfh: rage('holy'), r_stoneform: shell('phys'), r_escape: dash(), r_meld: { me: 1, state: [['vanish', 1]] }
   };
-  SKILL_FX.pconsecrate = SKILL_FX.consecrate; SKILL_FX.pbite = SKILL_FX.bite;
-  [['holy', 'rf divinefavor pwf divinespirit'], ['shadow', 'demonskin demonarmor'],
+  SKILL_FX.pbite = SKILL_FX.bite;
+  [['holy', 'pwf divinespirit'], ['shadow', 'demonskin demonarmor'],
     ['frost', 'frostarmor icearmor'], ['arcane', 'arcpower pom magearmor arcint amplifymagic dampenmagic slowfall detectmagic'], ['nature', 'motw thorns hawk monkey wild cheetah trueshot']].forEach(g => g[1].split(' ').forEach(id => { SKILL_FX[id] = boon(g[0]); }));
-  /* Паладин — рисунки клиента. Печать в Classic светится 2,8 с, у нас короче: «коротко засветилось, и всё» (владелец 2027-01-02). Ауру держит картинка под фигуркой (auraLook, script-06/150). */
-  const SEAL = 1;
-  'righteous crusader seal sealcrusader sealjustice seallight sealwisdom'.split(' ').forEach(id => { SKILL_FX[id] = { me: 1, tone: 'holy', mark: u => original(u.id, 'seal', SEAL) }; });
-  Object.entries({ bmight: 'might', bwisdom: 'wisdom', bkings: 'wisdom', bsalv: 'salvation', blight: 'salvation', bfreedom: 'fury', bsacrifice: 'fury', bsanct: 'fury', bprot: 'protection' }).forEach(q => { SKILL_FX[q[0]] = { me: 1, ally: 1, tone: 'holy', mark: u => original(u.id, 'bless-' + q[1]) }; });
-  'judgement pjudgement'.split(' ').forEach(id => { SKILL_FX[id] = { tone: 'holy', mark: u => original(u.id, 'judgement') }; });
-  'devotion retaura concaura sanctaura shadowaura frostaura fireaura'.split(' ').forEach(id => { SKILL_FX[id] = { me: 1, tone: 'holy' }; });
+  /* Паладин — рисунки клиента и их время (владелец 2027-01-02: «все как в классик, включая тайминги»). self — у паладина, mark — на цели; у Вспышки Света в клиенте
+     есть только свет в руках. Ауру держит картинка под фигуркой (auraLook, script-06/150), баблы, Покаяние и освящённую землю — held. */
+  const SELF = { me: 1 }, ALLY = { me: 1, ally: 1 }, LOW = 'hands', HIGH = 'hands-high', FLY = .36, each = n => (id, by) => n.forEach(q => original(id, q, by));
+  const paladin = (ids, base, o) => ids.split(' ').forEach(id => { /* o: hands, self, mark — имена рисунков; fly — что летит */
+    const self = o.self || [], mark = o.mark || [], s = SKILL_FX[id] = Object.assign({ tone: 'holy', hands: o.hands, art: self.concat(mark, o.hands || [], o.fly || [], o.more || []) }, base);
+    if (self.length || o.fly) s.self = (u, from, t) => { each(self)(from); if (o.fly) t.forEach(q => flight(from, q, o.fly, FLY)); }; if (o.fly) s.delay = FLY;
+    if (mark.length) s.mark = (u, c, from) => each(mark)(u.id, from);
+  });
+  paladin('righteous crusader seal sealcrusader sealjustice seallight sealwisdom', SELF, { mark: ['seal'] });
+  Object.entries({ bmight: 'might', bwisdom: 'wisdom', bkings: 'wisdom', bsalv: 'salvation', blight: 'salvation', bfreedom: 'fury', bsacrifice: 'fury', bsanct: 'fury', bprot: 'protection' }).forEach(q => paladin(q[0], ALLY, { mark: ['bless-' + q[1]], more: q[0] === 'bprot' ? ['shield-protection'] : [] }));
+  paladin('devotion retaura concaura sanctaura shadowaura frostaura fireaura', SELF, {}); paladin('divshield divprot', SELF, { more: ['shield-divine'] }); paladin('holyshield', SELF, { mark: ['holy-sparks', 'holy-wrath'] });
+  paladin('rf', SELF, { mark: ['fury'] }); paladin('divinefavor', SELF, { mark: ['favor'] });
+  paladin('judgement pjudgement', {}, { mark: ['judgement'] }); paladin('exorcism', {}, { hands: LOW, mark: ['exorcism'] });
+  paladin('hoj', { state: [['stun', 1.6]] }, { self: ['justice-cast'], mark: ['justice'] }); paladin('hammer', {}, { fly: 'wrath', mark: ['wrath-sparks', 'wrath-hit'] });
+  paladin('holywrath', { area: 1 }, { hands: HIGH, self: ['holy-wrath-cast'], fly: 'holy-wrath-flight', mark: ['holy-sparks', 'holy-wrath'] });
+  paladin('turnundead', { state: [['fear', 1.6]] }, { hands: LOW, self: ['turn-cast'], mark: ['turn'] }); paladin('repentance', { state: [['repentance', 1.6]] }, { mark: ['judgement'], more: ['repentance'] });
+  paladin('holylight', ALLY, { hands: LOW, mark: ['holy-light'] }); paladin('flash', ALLY, { hands: LOW }); paladin('layhands', ALLY, { hands: LOW, mark: ['lay-hands'] });
+  paladin('purify', ALLY, { hands: LOW, mark: ['purify'] }); paladin('cleanse', ALLY, { hands: LOW, mark: ['cleanse'] });
+  paladin('hshock', { either: 1 }, { hands: LOW, more: ['shock', 'shock-heal'] }); SKILL_FX.hshock.mark = (u, c, from) => original(u.id, from && from.charAt(0) === u.id.charAt(0) ? 'shock-heal' : 'shock', from); /* друг или враг — по номеру бойца: h…, e… */
+  paladin('consecrate pconsecrate', { melee: 1, stay: 1, area: 1, tone: 'none' }, { self: ['consecration-cast'], more: ['consecration'] });
+  SKILL_FX.consecrate.self = SKILL_FX.pconsecrate.self = (u, id, t) => { acts.forEach(a => { if (a.key === 'state:ground:' + id) leave(a); }); original(id, 'consecration-cast', id, { x: u.x, y: u.y, r: u.r }); fx.state(id, 'ground', 1.6, t); };
   ['manaagate', 'manajade', 'manacitrine', 'manaruby', 'conjurewater', 'conjurefood'].forEach(id => { SKILL_FX[id] = conjure('arcane'); });
   /* Заклинания врагов Classic (src/generated/classic-creature-spells.json): школа, каст, дальность и действие → общий рецепт. */
   const FOE = {};
