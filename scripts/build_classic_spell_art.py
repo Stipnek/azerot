@@ -53,15 +53,16 @@ ART = {
     # the priest
     'holy-fire': (166189, 'flash', 0, 2000), 'flash-heal': (166197, 'flash'), 'great-heal': (166273, 'flash'), 'lesser-heal': (166463, 'flash'), 'word-shield': (166342, 'shield'), 'renew-hit': (166697, 'flash'), 'renew': (166696, 'shield'), 'prayer': (166656, 'flash'),
     'dispel': (165955, 'flash'), 'cure': (166625, 'flash'), 'fortitude': (166356, 'flash'), 'spirit': (166351, 'flash'), 'fade': (166431, 'hit'), 'embrace': (166922, 'flash'), 'star-shards': (166980, 'loop'), 'mind-control': (166833, 'loop'), 'silence': (166836, 'loop'), 'shackle': (167144, 'shield'),
-    'nova': (166350, 'area'), 'nova-cast': (166334, 'flash'), 'nova-hands': (166335, 'loop'), 'well': (166338, 'flash'), 'well-hands': (166339, 'loop')}
-DARK = 'shadow-hands shadow-hit shadowburn corruption-hit corruption curse-weakness curse-elements curse-exhaustion curse-doom drain-life drain-soul drain-mana life-tap demon-skin shadow-ward stone-hands torment consume silence shackle mind-control'.split()  # black smoke covers what is behind it: these lie over the battle, the rest adds its light
+    'nova': (166350, 'area'), 'nova-cast': (166334, 'flash'), 'nova-hands': (166335, 'loop'), 'well': (166338, 'flash'), 'well-hands': (166339, 'loop'),
+    'shadowform': (166808, 'cloak'), 'lightwell': (201046, 'loop', 3), 'stun': (166988, 'loop'), 'hellfire-hit': (166303, 'flash', 0, 1300)}  # spell 724 summons an object: SpellEffect 50 -> object 181102 -> GameObjectDisplayInfo 6671
+DARK = 'shadow-hands shadow-hit shadowburn corruption-hit corruption curse-weakness curse-elements curse-exhaustion curse-doom drain-life drain-soul drain-mana life-tap demon-skin shadow-ward stone-hands torment consume silence shackle mind-control shadowform lightwell'.split()  # black smoke covers what is behind it: these lie over the battle, the rest adds its light
 AURAS = {'aura-devotion': 'devotion', 'aura-retribution': 'retaura', 'aura-concentration': 'concaura', 'aura-resistance': 'sanctaura shadowaura frostaura fireaura'}
-HOLD, GAIN, FPS = 2.6, {'shock-heal': 2.6, 'fear': 1.7, 'consecration': 1.5, 'seduction': 2.2, 'word-shield': 1.8}, {'aura': 30, 'flash': 24, 'hit': 30, 'shield': 24, 'ground': 20, 'loop': 30, 'missile': 30, 'area': 30, 'sweep': 30, 'patch': 20, 'ring': 30}  # the owner, 2027-01-02: 10-16 pictures a second looked jerky
+HOLD, GAIN, FPS = 2.6, {'shock-heal': 2.6, 'fear': 1.7, 'consecration': 1.5, 'seduction': 2.2, 'word-shield': 1.8, 'renew': 1.8, 'lightwell': .8, 'stun': 1.8}, {'aura': 30, 'flash': 24, 'hit': 30, 'shield': 24, 'ground': 20, 'loop': 30, 'missile': 30, 'area': 30, 'sweep': 30, 'patch': 20, 'ring': 30, 'cloak': 15}  # the owner, 2027-01-02: 10-16 pictures a second looked jerky
 SPARKS = {'fire-hit': (0, .55)}  # which particles are smaller than in the client, and how much (owner 2027-01-02: the sparks after a fireball)
 WIDE = ('wrath-hit', 'holy-wrath', 'turn', 'turn-cast', 'exorcism', 'cleanse')
-YARD = {'aura': 90, 'flash': 64, 'hit': 64, 'shield': 60, 'ground': 18, 'loop': 64, 'missile': 50, 'area': 20, 'sweep': 30, 'patch': 20, 'ring': 20}
-SPAN, MELT = {'fade': 5}, ('holy-fire', 'nova-cast', 'well', 'embrace')  # yards of the picture, where a few sparks fly far and the emptiness would weigh tens of megabytes; what the client cuts off while it still burns goes out in a third of a second
-SMALL, SLOW = {'fade': 48, 'shackle': 48, 'hellfire': 15, 'evocation': 44, 'ice-block': 42, 'flamestrike': 16, 'blink': 40, 'frozen': 40, 'arcane-power': 40, 'blastwave': 16, 'frostnova': 16, 'drain-life': 44, 'drain-soul': 44, 'rain-of-fire': 40, 'banish': 40, 'conflagrate': 44, 'life-tap': 48, 'shadow-ward': 44}, {'ice-block': 20, 'flamestrike': 20, 'drain-life': 20, 'drain-soul': 20, 'drain-mana': 20, 'banish': 20, 'shackle': 20}  # a phone keeps the sheets unfolded, four bytes a pixel: the largest are kept smaller and slower.
+YARD = {'aura': 90, 'flash': 64, 'hit': 64, 'shield': 60, 'ground': 18, 'loop': 64, 'missile': 50, 'area': 20, 'sweep': 30, 'patch': 20, 'ring': 20, 'cloak': 48}
+SPAN, MELT = {'fade': 5}, ('holy-fire', 'nova-cast', 'well', 'embrace', 'hellfire-hit')  # yards of the picture, where a few sparks fly far and the emptiness would weigh tens of megabytes; what the client cuts off while it still burns goes out in a third of a second
+SMALL, SLOW = {'hellfire-hit': 44, 'fade': 48, 'shackle': 48, 'hellfire': 15, 'evocation': 44, 'ice-block': 42, 'flamestrike': 16, 'blink': 40, 'frozen': 40, 'arcane-power': 40, 'blastwave': 16, 'frostnova': 16, 'drain-life': 44, 'drain-soul': 44, 'rain-of-fire': 40, 'banish': 40, 'conflagrate': 44, 'life-tap': 48, 'shadow-ward': 44}, {'ice-block': 20, 'flamestrike': 20, 'drain-life': 20, 'drain-soul': 20, 'drain-mana': 20, 'banish': 20, 'shackle': 20}  # a phone keeps the sheets unfolded, four bytes a pixel: the largest are kept smaller and slower.
 ROUND = ('shield-divine', 'shield-protection', 'ice-barrier', 'mana-shield', 'ice-block', 'word-shield')  # they stand on the ground round the fighter
 STEEP = 53.1  # sin = .8: our fighters stand one row above another, a wave that reaches the other row is seen from higher up
 SPEED = 14  # yards a second of a missile on our field: 0.4 s to an enemy
@@ -114,8 +115,8 @@ def frames(job):
     info = dict({'file': file, 'yard': yard}, **({'dark': 1} if name in DARK else {})); fps = SLOW.get(name) or FPS[kind]; length = model.seqs[0][2]
     if kind == 'aura': run(when[0], model.seqs[when[0]][2], fps)
     elif kind in ('flash', 'hit', 'area', 'sweep'): run(0, when[1] if len(when) > 1 else length, fps, *when[:1])
-    elif kind in ('loop', 'missile', 'ring'):
-        seq = 1 if len(model.seqs) > 1 and model.seqs[1][0] == 158 else 0; turn = model.seqs[seq][2]; turn = turn if turn <= 3300 else 2000
+    elif kind in ('loop', 'missile', 'ring', 'cloak'):
+        seq = when[0] if when else 1 if len(model.seqs) > 1 and model.seqs[1][0] == 158 else 0; turn = model.seqs[seq][2]; turn = 3000 if kind == 'cloak' else turn if turn <= 3300 else 2000
         if model.parts: run(seq, turn, 0)
         hold(0, seq, 0, turn, round(turn * fps / 1000))
     elif kind == 'patch': a, b, c = when; run(0, a, fps); hold(len(shots), 0, a, 2000, 2 * fps); run(0, c, fps, b)  # fire flares up, glows with a turn of two seconds and dies
@@ -129,7 +130,7 @@ def frames(job):
     if name in ROUND and name != 'ice-block':  # the client adds this light to the scene, a canvas covers the scene with it: what lasts came out nearly unseen over the bright map, so it is made brighter, the drawing is the same
         for i in range(len(shots)): shots[i] = (shots[i] * (1 + (HOLD - 1) * min(1, max(0, i * 15 / fps - 6) / 4))).clip(0, 1)
     seen = np.max([s.max(2) for s in shots], 0) > .02; last = max(i for i, s in enumerate(shots) if s.max() > .03) + 1; shots = shots if 'loop' in info else shots[:last]; ys, xs = np.nonzero(seen.any(1))[0], np.nonzero(seen.any(0))[0]; x0, x1, y0, y1 = xs[0], xs[-1] + 1, ys[0], ys[-1] + 1
-    w, h, n = int(x1 - x0), int(y1 - y0), len(shots); shots = [s[y0:y1, x0:x1] for s in shots]; box, sw, sh = grid(w, h, n) if kind == 'aura' else pack(shots); sheet = np.zeros((sh, sw, 4))
+    w, h, n = int(x1 - x0), int(y1 - y0), len(shots); shots = [s[y0:y1, x0:x1] for s in shots]; box, sw, sh = grid(w, h, n) if kind in ('aura', 'cloak') else pack(shots); sheet = np.zeros((sh, sw, 4))
     for s, (l, t, bw, bh, x, y) in zip(shots, box):
         s = s[t:t + bh, l:l + bw]; a = s.max(2, keepdims=True); sheet[y:y + bh, x:x + bw] = np.concatenate([s[..., :3] / np.maximum(a, 1e-4), a], 2)
     Image.fromarray((sheet * 255).round().astype(np.uint8)).save(OUT / (name + '.webp'), quality=78, alpha_quality=80, method=6)
