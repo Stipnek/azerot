@@ -21,6 +21,8 @@ const used = new Set(['fear', 'fear-hit', 'fear-mind'].concat(Object.values(PICT
 for (const k of Object.keys(fx.skills)) (fx.skills[k].art || []).forEach(a => { assert.ok(ART[a], k + ' names a picture that is not there: ' + a); used.add(a); });
 const PALADIN = B.paladinClassic.TRAINER.map(x => x[0]).filter(k => fx.skills[k]); assert.ok(PALADIN.length > 20, 'paladin spells: ' + PALADIN.length);
 for (const k of PALADIN) assert.ok(PICTURES.auras[k] || (fx.skills[k].art || []).length, 'paladin spell without the original: ' + k);
+const MAGE = B.mageClassic && B.mageClassic.TRAINER ? B.mageClassic.TRAINER.map(x => x[0]) : ['fireball', 'frostbolt', 'missiles', 'blizzard', 'flamestrike', 'frostnova', 'cone', 'polymorph', 'evocation', 'manashield'];
+for (const k of MAGE.concat(['pyroblast', 'blastwave', 'combustion', 'arcpower', 'pom', 'coldsnap', 'iceblock', 'icebarrier'])) assert.ok((fx.skills[k].art || []).length, 'mage spell without the original: ' + k);
 for (const a of Object.keys(ART)) { assert.ok(used.has(a), 'a picture nothing shows: ' + a); assert.ok(fs.existsSync(path.join(__dirname, '../src/assets/spells', a + '.webp')), a + '.webp'); }
 
 const none = Object.keys(B.SKILLS).filter(k => !fx.skills[k]);
@@ -41,9 +43,9 @@ for (const id of ids) for (const crit of [false, true]) {
 }
 assert.ok(most < 900, 'particles stay under the cap: ' + most);
 // Whoever cannot act keeps his sign for as long as he is held (owner 2026-12-31: a stunned party looked like a frozen game), one sign, not one over another.
-for (const kind of ['stun', 'fear', 'roots', 'frozen', 'bubble', 'divine', 'protection', 'repentance', 'ground']) {
-  const more = kind === 'ground' ? ['a', 'b'] : 'shadow';
-  fx.clear(); bad = ''; fx.state('a', kind, 1.6, more); const one = 1; let least = 99;
+for (const kind of ['stun', 'fear', 'roots', 'frozen', 'bubble', 'divine', 'protection', 'repentance', 'ground', 'flames', 'chill', 'iceblock', 'barrier', 'manashield', 'arcpower', 'evocation']) {
+  const more = kind === 'ground' || kind === 'flames' ? ['a', 'b'] : 'shadow';
+  fx.clear(); bad = ''; fx.state('a', kind, 1.6, more); const one = kind === 'flames' || kind === 'evocation' ? 2 : 1; /* the pillar over the figures and the burning earth under them; the whirl and the light in the hands */ let least = 99;
   for (let t = 0; t < 10; t += .2) { fx.held([['a', kind, more]], .7); for (let i = 0; i < 6; i++) { fx.step(1 / 30); fx.draw(ctx, 'under'); fx.draw(ctx, 'over'); } least = Math.min(least, fx.signs('a')); assert.equal(fx.signs('a'), one, kind + ': one sign at ' + t.toFixed(1)); }
   assert.equal(least, one, kind + ' burns for all 10 s'); fx.held([], .7); for (let i = 0; i < 9; i++) fx.step(1 / 30);
   assert.equal(fx.signs('a'), 0, kind + ' goes out with the effect'); assert.equal(bad, '', kind + ': ' + bad);

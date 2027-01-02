@@ -11,7 +11,7 @@
      ними, под цифрами (#fx-over). Здесь — только связь с боем: где стоит фигурка, какой рецепт у события, когда долетело. Время
      эффектов идёт со скоростью боя (x1–x8). «Уменьшить движение» — эффектов нет, цифры сразу. */
   const createSpellFx = __AZEROT_CORE_SPELL_FX__;
-  const SPELL_ART = __AZEROT_DATA_SPELL_ART__; /* рисунки паладина из клиента Classic */
+  const SPELL_ART = __AZEROT_DATA_SPELL_ART__; /* рисунки из клиента Classic */
   const spellFx = reduced ? null : createSpellFx(fxUnit, SPELL_ART);
   const weaponBlows = __AZEROT_CORE_WEAPON_BLOWS__();
   let fxSeen = {}, fxAt = {}, fxStage = null, fxRaf = 0, fxPrev = 0, fxTurn = [];
@@ -49,8 +49,11 @@
   function fxSelf(id, key) { if (toks[id]) fxDo(function (fx) { fx.launch(key, id, [id]); fx.land(key, id, id); }, isMine(id)); }
   /* Кто не может действовать или идти: звёзды оглушения, череп страха, лёд, корни, пузырь изгнания горят, пока держит сам эффект (владелец
      2026-12-31: «все стоят, а как будто зависло»). Овца видна по лицу фигурки (155). Зовётся с каждой перерисовкой фигурок (130). */
-  function heldLook(f) {
-    if (f.kind === 'divine') return ['divine']; if (f.kind === 'bop') return ['protection']; /* бабл паладина — всё время, что действует */
+  const FROSTY = {}, GUARDS = { divine: 1, protection: 1, iceblock: 1, arcpower: 1, barrier: 1, manashield: 1 }; ['frostbolt', 'cone', 'blizzard', 'frostarmor', 'icearmor'].forEach(function (k) { FROSTY[B.SKILLS[k].name] = true; });
+  function heldLook(f, u) {
+    if (f.kind === 'divine') return ['divine']; if (f.kind === 'bop') return ['protection']; /* баблы и щиты — всё время, что действуют */
+    if (f.kind === 'iceblock') return ['iceblock']; if (f.kind === 'arcpow') return ['arcpower']; if (f.kind === 'shield' && f.src === u.id && u.cls === 'mage') { if (f.barrier) return ['barrier']; if (f.drain) return ['manashield']; }
+    if (f.kind === 'slow' && f.slowPct && FROSTY[f.name]) return ['chill'];
     if (f.kind === 'stun' && f.wake && /^h/.test(f.src || '') && (B.byId(st, f.src) || {}).cls === 'paladin') return ['repentance'];
     const spell = f.spell && B.enemySkills.DATA.spells[f.spell], ice = f.frozen || f.freeze || spell && spell.school === 'frost';
     if (f.kind === 'root') return [ice ? 'frozen' : 'roots'];
@@ -62,9 +65,9 @@
     if (!spellFx) return; const list = [];
     st.heroes.concat(st.pets, st.enemies).forEach(function (u) {
       if (hpOf(u) <= 0 || u.ghost || !toks[u.id]) return; const had = {};
-      efsOf(u).forEach(function (f) { const l = heldLook(f); if (l && !had[l[0]]) { had[l[0]] = true; list.push([u.id, l[0], l[1], (l[0] === 'divine' || l[0] === 'protection') && !isMine(u.id) && u.id !== aimId]); } });
+      efsOf(u).forEach(function (f) { const l = heldLook(f, u); if (l && !had[l[0]]) { had[l[0]] = true; list.push([u.id, l[0], l[1], GUARDS[l[0]] && !isMine(u.id) && u.id !== aimId]); } });
     });
-    const lit = {}; st.enemies.forEach(function (e) { if (hpOf(e) > 0) efsOf(e).forEach(function (f) { if (f.skill === 'pconsecrate' && !lit[f.src]) { lit[f.src] = true; list.push([f.src, 'ground', null, !isMine(f.src)]); } }); }); /* освящённая земля горит, пока действует */
+    const lit = {}, floor = { pconsecrate: 'ground', flamestrike: 'flames' }; st.enemies.forEach(function (e) { if (hpOf(e) > 0) efsOf(e).forEach(function (f) { const look = floor[f.skill], key = look + f.src; if (look && !lit[key]) { lit[key] = true; list.push([f.src, look, null, !isMine(f.src)]); } }); }); /* освящённая и пылающая земля — пока действует */
     if (!list.length && !fxHeld) return; fxHeld = list.length > 0;
     fxDo(function (fx) { fx.held(list, 0.3 + 0.4 * speed); }); /* знак спутника так же ярок, как свой */
   }
@@ -127,7 +130,7 @@
      at — через сколько мс попадание. Возвращает цели, у которых есть сцена: { id: вид }. */
   /* До первого удара: золотое оружие героя и щиты рисуются по одному, пока бойцы ещё стоят (владелец 2027-01-01: «в начале аж залагало»). */
   function blowsWarm() {
-    if (spellFx) st.heroes.forEach(function (h) { if (h.cls === 'paladin') spellFx.warm(h.skills || []); });
+    if (spellFx) st.heroes.forEach(function (h) { if (h.cls === 'paladin' || h.cls === 'mage') spellFx.warm(h.skills || []); });
     const me = spellFx && meHero(); if (!me) return; const auto = fxAutoKey(me), w = auto === 'swing' ? [heldWeapon(me), heldWeapon(me, true)].filter(Boolean).map(function (k) { return 'blow:' + k; }) : /shot$/.test(auto) ? [autoSound(me, auto)] : [];
     const jobs = w.reduce(function (a, k) { return a.concat(weaponBlows.warm(weaponBlows.weapon(me, k))); }, weaponBlows.warm(null)), next = function () { const job = jobs.shift(); if (job) { job(); setTimeout(next, 30); } }; setTimeout(next, 30);
   }
@@ -270,7 +273,8 @@
 
   function animateStep(evs) {
     evs.forEach(function (e) { if (e.t === 'rising' || e.t === 'rise') partyRise(e); if (e.t === 'pull') voice(B.byId(st, e.id), 'aggro'); if (e.t === 'oom') lackSpeech(B.byId(st, e.id)); if (e.stone) spellSound('moment:soulstone', 'cast'); /* редкий миг: слышен в полную силу, в шуме не пропадает */ });
-    evs.forEach(function (e) { if (e.t === 'chanEnd') { soundRelease(e.id); fxDo(function (fx) { fx.stopChannel(e.id); }); } });
+    evs.forEach(function (e) { const own = e.t === 'chan' && spellFx && spellFx.skills[e.skill]; if (own && own.swirl) fxDo(function (fx) { fx.channel(e.skill, e.id, [], e.left); }, isMine(e.id)); /* вихрь Прилива сил — весь канал */
+      if (e.t === 'chanEnd') { soundRelease(e.id); fxDo(function (fx) { fx.stopChannel(e.id); }); } });
     evs.forEach(function (e) { if (e.t === 'castEnd' && toks[e.id]) { soundRelease(e.id); castBarOff(toks[e.id]); if (isMine(e.id)) setTimeout(function () { float(e.id, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); } }); /* каст героя сбит (castCut, 130) */
     evs.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt] && (e.tgt === aimId || isMine(e.src, e.tgt))) setTimeout(function () { float(e.tgt, 'Иммунитет', 'immune'); }, Math.min(500, 380 / speed)); }); /* владелец 2026-12-05: контроль на босса не лёг */
     evs.forEach(function (e) { if (e.t === 'locked' && toks[e.tgt] && (e.tgt === aimId || isMine(e.src, e.tgt))) setTimeout(function () { float(e.tgt, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); }); /* враг Classic: блок школы (script-05/165, владелец 2026-12-19 В6) */
