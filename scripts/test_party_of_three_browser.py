@@ -95,7 +95,7 @@ with sync_playwright() as p:
         t = lost(hero(party=['me', PRIEST, TANK], tav=only(PRIEST, TANK, TANK2)), {'first': TANK}, low=(TANK,)); assert 'Первым погиб танк' in t and 'танк 20 ур. Вместо: Торбин' in t, t
         t = lost(hero(party=['me', PRIEST, TANK]), {'first': 'me', 'level': 25}); assert 'Враги выше на 5 ур.' in t, t
         t = lost(hero(party=['me', PRIEST, TANK]), {'dry': 1}); assert 'У лекаря кончилась мана' in t, t
-        t = lost(hero(party=['me', PRIEST, TANK]), {}, {k: {'hp': .2, 'mana': 1} for k in ('me', PRIEST, TANK)}); assert 'Отряд был ранен' in t, t
+        t = lost(hero(party=['me', PRIEST, TANK]), {}, {k: {'hp': .2, 'mana': 0} for k in ('me', PRIEST, TANK)}); assert 'Отряд был ранен' in t, t  # no mana: with it the priest healed the party on the map before a slow machine came to the fight
 
         # a dungeon for five: the button puts the companion into the party itself; its window still takes a companion out
         enter(hero(party=['me', MAGE, TANK], tav=only(MAGE, TANK, PRIEST), zone='westfall', at='moonbrook', q={'db4': 3})); pg.evaluate(HOOK, {}); pg.locator('[data-dungeon-entry="deadmines"]').click()
