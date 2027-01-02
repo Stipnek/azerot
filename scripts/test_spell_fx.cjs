@@ -50,6 +50,11 @@ for (const id of ids) for (const crit of [false, true]) {
   play(travel); tgts.forEach(t => fx.land(id, 'me', t, { crit })); if (s.tone) tgts.forEach(t => fx.tick(t, s.tone));
   play(5); assert.equal(bad, '', id + ': ' + bad); assert.equal(fx.load(), 0, id + ': everything ends within 5 s'); n++;
 }
+{ // Volley: arrows fly to two enemies at a time and flash on the same two, next time on the others (owner 2027-01-02)
+  const all = ['e1', 'e2', 'e3', 'e4'], after = f => { const n = fx.load(); f(); return fx.load() - n; }; fx.clear(); const two = after(() => fx.launch('volley', 'me', all.slice(0, 2))); fx.clear();
+  const shown = () => { const four = after(() => fx.launch('volley', 'me', all)); assert.equal(four, two, 'Volley to four enemies draws as much as to two'); return all.filter(t => after(() => fx.land('volley', 'me', t, { many: 4 })) > 0).join(); };
+  const a = shown(), b = shown(); assert.equal(a.split(',').length, 2, a); assert.notEqual(a, b, 'the next volley flashes on the others'); fx.clear();
+}
 assert.ok(most < 900, 'particles stay under the cap: ' + most);
 // Whoever cannot act keeps his sign for as long as he is held (owner 2026-12-31: a stunned party looked like a frozen game), one sign, not one over another.
 for (const kind of ['stun', 'fear', 'roots', 'frozen', 'bubble', 'divine', 'protection', 'repentance', 'ground', 'flames', 'burning', 'chill', 'iceblock', 'barrier', 'manashield', 'arcpower', 'evocation', 'corruption', 'banish', 'seduction', 'wordshield', 'renew', 'shackle', 'silence', 'mindcontrol', 'lightwell', 'sleep', 'swarm', 'faerie', 'bark', 'tigerfury', 'charged', 'huntersmark', 'dazed', 'scattered', 'deter', 'shell']) {

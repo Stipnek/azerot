@@ -308,6 +308,7 @@ const SPR = {};
       if (t.ep) { const value = Math.max(0, Math.min(u.maxEnergy, Number.isFinite(u.energy) ? u.energy : 0)); meter(t.ep, value, u.maxEnergy, 'Энергия ' + Math.floor(value) + ' / ' + u.maxEnergy + ' — тратится на умения'); }
       if (t.cp) putText(t.cp, '●'.repeat(u.cp) + '○'.repeat(u.maxCp - u.cp));
       deathLook(u, hp <= 0); /* 150 */ t.el.classList.toggle('dead', hp <= 0);
+      if (u.pet) t.el.classList.toggle('enraged', hp > 0 && u.effects.some(function (f) { return f.kind === 'bwrath'; })); /* Звериный гнев */
       if (u.legend) t.el.classList.toggle('grown', hp > 0 && u.effects.some(function (f) { return f.kind === 'avatar'; })); /* «Аватара» */
       if (u.shadowform) t.el.classList.toggle('shadowform', hp > 0); /* «Облик Тьмы»: дымка и лиловый свет, пока жрец жив */
       if (hp <= 0 && t.tc.dataset.pose && t.tc.dataset.pose !== 'dead') setPose(u.id, 'dead');

@@ -299,15 +299,16 @@ function createSpellFx(unit, pictures) {
   fx.signs = id => acts.filter(a => a.key && a.key.indexOf('state:') === 0 && a.key.split(':')[2] === id).length; /* сколько знаков состояния горит на бойце */
   /* Сцена удара (weapon-blows.js): s.lead секунд до попадания. До попадания рисунок идёт за целью, дальше стоит там, где её застал, как и прочие метки. */
   fx.play = (s, id) => { let u = unit(id); act(s.life, (g, k, a) => { const t = a.t - s.lead; if (t < 0 && !s.still) u = unit(id); s.draw(g, t, u); }, { layer: s.layer }); };
-  const recipe = id => SKILL_FX[id];
+  const recipe = id => SKILL_FX[id], aimed = {}, picked = {}; /* picked — в кого летит залп, который бьёт немногих */
   fx.land = function (id, from, tgt, o) {
     o = o || {}; const s = recipe(id), c = (o.crit ? 1.4 : 1) * (o.pow || (s.shots ? .7 : s.beam ? .5 : s.rain ? .45 : 1)), u = unit(tgt); if (!s || !u) return;
     if (o.drawn) { if (o.crit) shake(.28); return; } /* удар уже рисует его сцена (play) */
-    if (s.hit) HIT[s.hit](u, c); if (s.mark && !(s.few && (acts.filter(a => a.few === id && a.t < .9).length >= s.few || o.many > s.few && acts.some(a => a.few === id && a.on === tgt && a.t < 1.3)))) { const n = acts.length; s.mark(u, c, from); if (s.few) acts.slice(n).forEach(a => { a.few = id; a.on = tgt; }); } /* few — столько целей вспыхивает за один раз: иначе каждую секунду закрыт весь ряд врагов; в следующий раз — другие */ if (s.state) s.state.forEach(q => fx.state(tgt, q[0], q[1], q[2])); if (o.crit) shake(.28);
+    if (s.hit) HIT[s.hit](u, c); if (s.mark && !(s.few && s.bolt && picked[from + id] && !picked[from + id].includes(tgt)) && !(s.few && !s.bolt && (acts.filter(a => a.few === id && a.t < .9).length >= s.few || o.many > s.few && acts.some(a => a.few === id && a.on === tgt && a.t < 1.3)))) { const n = acts.length; s.mark(u, c, from); if (s.few) acts.slice(n).forEach(a => { a.few = id; a.on = tgt; }); } /* few — столько целей вспыхивает за один раз: иначе каждую секунду закрыт весь ряд врагов; в следующий раз — другие */ if (s.state) s.state.forEach(q => fx.state(tgt, q[0], q[1], q[2])); if (o.crit) shake(.28);
   };
   fx.travel = id => { const s = recipe(id); return !s ? 0 : s.missile ? s.dur || .42 : s.delay || 0; };
   fx.launch = function (id, from, tgts) {
     const s = recipe(id); if (!s) return 0; fx.stopCast(from); if (s.self && (tgts.length || s.self.length < 3)) s.self(unit(from), from, tgts); /* рисунок к целям без целей не нужен */ fx.n = (fx.n || 0) + 1;
+    if (s.few && s.bolt && tgts.length > s.few) { const i = aimed[from] = ((aimed[from] || 0) + s.few) % tgts.length; tgts = tgts.concat(tgts).slice(i, i + s.few); } /* Град стрел: за раз летит в двоих, в следующий — в других (владелец 2027-01-02) */ if (s.few && s.bolt) picked[from + id] = tgts;
     if (s.missile) tgts.forEach(t => { const art = s.bolt && ART[s.bolt]; if (t !== from && art) bolt(from, t, s.bolt, s.dur || .42); if (t !== from && (!art || s.missile === 'arrow')) /* стрела наша, её след — клиента */ missile(from, t, s.missile, { size: s.size, dur: s.dur, arc: s.shots ? (fx.n % 2 ? 1 : -1) * .16 : tgts.length > 1 ? 0 : s.arc || 0, pal: s.pal }); });
     return fx.travel(id);
   };

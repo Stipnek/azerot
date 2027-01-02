@@ -168,7 +168,7 @@
   function blowMove(id, list, at, far) {
     const t = toks[id], k = t && t.tc.offsetWidth / 64, from = list[0][0], span = list[list.length - 1][0] - from, ms = span * 1000 / speed; if (!t || !t.tc.animate) return;
     const delay = Math.max(0, at + from * 1000 / speed); if (far) goes(t, delay + ms);
-    const any = function (i, home) { return list.some(function (p) { return p[i] !== home; }); }, size = (any(4, 1) || any(5, 1)) && !t.el.classList.contains('grown'), shine = any(6, 0); /* «Аватара» держит свой размер */
+    const any = function (i, home) { return list.some(function (p) { return p[i] !== home; }); }, size = (any(4, 1) || any(5, 1)) && !/ (grown|enraged)\b/.test(t.el.className), shine = any(6, 0); /* «Аватара» и Звериный гнев держат свой размер */
     t.tc.animate(list.map(function (p) {
       const f = { offset: (p[0] - from) / span, translate: (p[1] * k).toFixed(1) + 'px ' + (p[2] * k).toFixed(1) + 'px', rotate: p[3].toFixed(3) + 'rad' };
       if (size) f.scale = p[4].toFixed(3) + ' ' + p[5].toFixed(3); if (shine) f.filter = 'brightness(' + (1 + p[6]).toFixed(2) + ')'; return f;
