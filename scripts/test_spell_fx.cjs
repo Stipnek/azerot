@@ -29,6 +29,7 @@ const PRIEST = B.CLASSES.priest.specs.holy.skills.concat('holynova mindflay vamp
 for (const k of PRIEST) assert.ok(B.SKILLS[k] && (fx.skills[k].art || []).length, 'priest spell without the original: ' + k);
 const DRUID = 'wrath starfire moonfire entangle hurricane insectswarm hibernate faeriefire feralfire htouch regrowth swiftmend innervate rejuv natswift curepoison abolishpoison decurse motw thorns natgrasp tranq barkskin bearform direbear catform moonkin regen bearenrage tigersfury maul claw shred ravage rip rake swipe bite pounce bash bearcharge roar challroar demoroar cower'.split(' ');
 for (const k of DRUID) assert.ok(B.SKILLS[k] && (fx.skills[k].art || []).length, 'druid spell without the original: ' + k);
+for (const k of Object.keys(fx.skills)) assert.ok(!fx.skills[k].bolt || fx.skills[k].missile, 'a bolt that does not fly: ' + k);
 for (const a of Object.keys(ART)) { assert.ok(used.has(a), 'a picture nothing shows: ' + a); assert.ok(fs.existsSync(path.join(__dirname, '../src/assets/spells', a + '.webp')), a + '.webp'); }
 
 const none = Object.keys(B.SKILLS).filter(k => !fx.skills[k]);
