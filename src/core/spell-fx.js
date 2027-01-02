@@ -142,11 +142,9 @@ function createSpellFx(unit, pictures) {
   function emit(id, life, rate, fn, o) { let acc = 0; return act(life, (o && o.draw) || (() => {}), Object.assign({ step(a, dt) { acc += dt * rate * fx.density; while (acc >= 1) { acc--; fn(unit(id), a); } } }, o)); }
   const STATE = {
     burn: (id, life) => emit(id, life, 26, u => flame(u.x + rnd(-.7, .7) * u.r, u.y + rnd(-.1, .8) * u.r, rnd(12, 22), rnd(-8, 8), rnd(-60, -25))),
-    chill: (id, life) => emit(id, life, 10, u => part({ x: u.x + rnd(-1, 1) * u.r, y: u.y + rnd(-1, .4) * u.r, vx: rnd(-6, 6), vy: rnd(14, 30), tex: sparkT(PAL.frost[1]), s0: rnd(4, 7), life: .8 }), { draw(g, k, a) { const u = unit(id), v = Math.min(1, a.t * 5, (a.life - a.t) * 4); add(g); img(g, glowT(PAL.frost[2]), u.x, u.y, u.r * 2.6, u.r * 2.6, 0, .55 * v); } }),
     shade: (id, life) => emit(id, life, 24, u => { const a = rnd(0, TAU); smoke(u.x + Math.cos(a) * u.r * .9, u.y + Math.sin(a) * u.r * .9, 27, pick(['#4a1390', '#2a0650']), -Math.sin(a) * 30, Math.cos(a) * 30 - 12, .7); if (Math.random() < .5) part({ x: u.x + rnd(-1, 1) * u.r * .8, y: u.y + u.r * .5, vy: rnd(-50, -25), tex: sparkT(PAL.shadow[1]), s0: 7, life: .6 }); }),
     venom: (id, life) => emit(id, life, 11, u => part({ x: u.x + rnd(-.8, .8) * u.r, y: u.y + rnd(0, .7) * u.r, vy: rnd(-34, -14), tex: sparkT(PAL.poison[1]), s0: rnd(5, 10), s1: 9, life: .7, a: .9 })),
     /* ледяная глыба у ног: кристаллы вырастают и держатся */
-    frozen: (id, life) => act(life, (g, k, a) => { const u = unit(id), up = out3(clamp(a.t / .18)), v = Math.min(1, (a.life - a.t) / .2); over(g); g.globalAlpha = .42 * v; g.fillStyle = '#7fd0ff'; g.beginPath(); g.arc(u.x, u.y, u.r, 0, TAU); g.fill(); for (let i = 0; i < 11; i++) { const q = Math.PI * (i / 10), x = u.x - Math.cos(q) * u.r * 1.02, y = u.y + u.r * (.35 + Math.sin(q) * .72), h = u.r * (.75 + (i * 5 % 4) * .17) * up; img(g, shardT, x, y - h * .3, h * .42, h, (x - u.x) / u.r * .5, .92 * v); } add(g); img(g, glowT(PAL.frost[2]), u.x, u.y + u.r * .5, u.r * 3, u.r * 2, 0, .4 * v); }, { end() { const u = unit(id); burst(u.x, u.y + u.r * .4, 'frost', 9, 150, { shard: true, grav: 260, size: .8 }); } }),
     /* корни: побеги обвивают снизу */
     roots: (id, life) => act(life, (g, k, a) => { const u = unit(id), up = out3(clamp(a.t / .4)), v = Math.min(1, (a.life - a.t) / .25); over(g); g.globalAlpha = v; g.lineCap = 'round'; for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1, bx = u.x + (i - 2.5) * u.r * .42, N = 12; for (const [w, col] of [[7, '#1f1408'], [4.6, '#5a3b18'], [1.6, '#7fae3a']]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (let j = 0; j <= N * up; j++) { const q = j / N, x = bx + Math.sin(q * 5 + i * 1.7) * u.r * .3 * s, y = u.y + u.r * 1.12 - q * u.r * (1.1 + (i % 3) * .28); g[j ? 'lineTo' : 'moveTo'](x, y); } g.stroke(); } } for (let i = 0; i < 9; i++) if (up > i / 9) { const q = (i % 3 + 1) / 3.6; img(g, leafT, u.x + ((i * 7) % 9 - 4) * u.r * .24, u.y + u.r * (1 - q * 1.15), 15, 7.5, i * 1.3, v); } }),
     /* звёзды оглушения над головой */
@@ -165,7 +163,8 @@ function createSpellFx(unit, pictures) {
     { key, step(a, dt) { acc += dt * 34 * fx.density; const A = unit(from), B = unit(to), S = back ? B : A, E = back ? A : B; while (acc >= 1) { acc--; const l = .45; part({ x: S.x + rnd(-10, 10), y: S.y + rnd(-10, 10), vx: (E.x - S.x) / l, vy: (E.y - S.y) / l, tex: sparkT(c[1]), s0: rnd(7, 13), s1: 5, life: l }); } } }); }
   function rain(kind, ids, life, key) { /* по кругу, который накрывает все цели */
     const us = ids.map(unit), x = us.reduce((s, u) => s + u.x, 0) / us.length, y = us.reduce((s, u) => s + u.y, 0) / us.length + 24, R = Math.max(74, ...us.map(u => Math.abs(u.x - x) + u.r * 1.25)), F = Math.max(.42, ...us.map(u => (Math.abs(u.y + 24 - y) + u.r * .7) / R)), pal = { ice: 'frost', fire: 'fire', arrow: 'arcane', storm: 'nature', star: 'moon' }[kind];
-    rune(x, y, R, pal, life, { spin: kind === 'storm' ? 3 : .4, flat: F, key }); let acc = 0;
+    let acc = 0; if (kind === 'ice' && ART.blizzard) { act(life, () => {}, { key, step(a, dt) { if (a.t > a.life - .35) return; acc += dt * (fx.mages > 1 ? 4 : 6) * Math.max(.6, fx.density); while (acc >= 1) { acc--; const q = rnd(0, TAU), d = Math.sqrt(Math.random()) * R * .92; original(ids[0], 'blizzard', null, { x: x + Math.cos(q) * d, y: y + Math.sin(q) * d * F, r: us[0].r }); } } }); return; } /* Снежная буря: осколки клиента, упавшие где придётся; магов двое и больше — реже (владелец 2027-01-02) */
+    rune(x, y, R, pal, life, { spin: kind === 'storm' ? 3 : .4, flat: F, key });
     act(life, (g, k, a) => { if (kind !== 'storm') return; const v = Math.min(1, a.t * 4, (a.life - a.t) * 4); add(g); g.lineCap = 'round'; for (let i = 0; i < 10; i++) { const q = a.t * (6 + i % 3) + i * 1.9, r = R * (.35 + (i % 5) * .15), h = -20 - i * 15; g.globalAlpha = v * .55; g.strokeStyle = i % 2 ? '#d9ffe6' : '#8fe8a0'; g.lineWidth = 2.6; g.beginPath(); g.ellipse(x, y + h, r, r * .3, 0, q, q + 1.5); g.stroke(); }
       if (Math.sin(a.t * 17) > .82) { g.globalAlpha = v; const bx = x + Math.sin(a.t * 91) * R * .7; for (const [w, col] of [[7, '#5fb0ff'], [2.4, '#ffffff']]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(bx, y - 190); for (let i = 1; i < 7; i++) g.lineTo(bx + Math.sin(i * 47 + a.t * 60) * 17, y - 190 + i * 31); g.stroke(); } } },
     { key, step(a, dt) { if (a.t > a.life - .35) return; acc += dt * ({ ice: 62, fire: 18, arrow: 46, storm: 34, star: 16 })[kind] * Math.max(.7, fx.density); while (acc >= 1) { acc--; const q = rnd(0, TAU), d = Math.sqrt(Math.random()) * R * .92, ex = x + Math.cos(q) * d, ey = y + Math.sin(q) * d * F, l = kind === 'fire' ? .42 : .3, H = 250, sx = kind === 'arrow' ? -60 : 70;
@@ -179,24 +178,31 @@ function createSpellFx(unit, pictures) {
   /* ---------- рисунки из клиента Classic (scripts/build_classic_spell_art.py; владелец 2027-01-02: «только оригиналы») ----------
      Лист готовых кадров модели. Свет в клиенте прибавляется к фону, поэтому и здесь 'lighter'; соседние кадры переходят один в другой.
      Ярд модели — YARD кругов бойца. Вспышка у ног чуть бледнее: лицо остаётся видно. Она на одном холсте: второй, под фигурками, стоил бы кадров. */
+  const ground = u => u.y + u.r * .95, middle = t => { const a = t.map(unit); return { x: a.reduce((s, u) => s + u.x, 0) / a.length, y: a.reduce((s, u) => s + u.y, 0) / a.length }; };
   const ART = pictures ? pictures.art : {}, YARD = 1.35, FRONT = .75, shots = {};
   /* Лист раскрывается заранее, в фоне и по одному: createImageBitmap из файла (blob) не занимает поток боя, а из <img> занимал, и начало боя стояло до 0,3 с. Пока не готов — рисунка нет. */
-  let queue = Promise.resolve();
+  /* Раскрытый лист — четыре байта на точку; вместе они не больше KEEP (телефон), лишним уходит тот, который дольше всех не рисовали. */
+  const KEEP = 240e6, used = {}; let queue = Promise.resolve(), clock = 0;
+  const weight = name => { const a = ART[name]; return a.w * a.cols * a.h * Math.ceil(a.n / a.cols) * 4; };
+  function room() {
+    const on = Object.keys(shots).filter(n => shots[n]).sort((a, b) => used[a] - used[b]); let sum = on.reduce((s, n) => s + weight(n), 0);
+    while (sum > KEEP && on.length > 1) { const n = on.shift(); sum -= weight(n); if (shots[n].close) shots[n].close(); delete shots[n]; }
+  }
   const sheet = src => fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => createImageBitmap(b));
   const picture = name => {
-    if (!(name in shots)) { shots[name] = null; queue = queue.then(() => sheet(ART[name].src)).then(b => { shots[name] = b; }, () => { setTimeout(() => { delete shots[name]; }, 5000); }); } /* не пришёл — ещё раз через 5 с */
-    return shots[name];
+    if (!(name in shots)) { shots[name] = null; queue = queue.then(() => sheet(ART[name].src)).then(b => { shots[name] = b; used[name] = ++clock; room(); }, () => { setTimeout(() => { delete shots[name]; }, 5000); }); } /* не пришёл — ещё раз через 5 с */
+    if (shots[name]) used[name] = ++clock; return shots[name];
   };
   function frame(g, name, at, x, y, k, alpha) {
     const a = ART[name], p = picture(name); if (!p || alpha <= 0) return;
-    const one = (i, v) => { if (v <= 0) return; g.globalAlpha = v; g.drawImage(p, i % a.cols * a.w, Math.floor(i / a.cols) * a.h, a.w, a.h, x - a.x * k, y - a.y * k, a.w * k, a.h * k); };
+    const one = (i, v) => { if (v <= 0) return; const [l, t, w, h] = a.box[i]; if (!w) return; g.globalAlpha = v; g.drawImage(p, i % a.cols * a.w + l, Math.floor(i / a.cols) * a.h + t, w, h, x + (l - a.x) * k, y + (t - a.y) * k, w * k, h * k); }; /* box — занятая часть кадра: пустые поля стоили долгих кадров */
     const q = clamp(at / (a.n - 1)) * (a.n - 1), i = Math.floor(q); add(g); one(i, alpha * (1 - q + i)); one(Math.min(a.n - 1, i + 1), alpha * (q - i));
   }
   /* Место рисунка — как у крепления в клиенте: у ног, над головой, иначе на груди. */
-  const FEET = /^(seal|bless|fury|justice-cast|wrath-sparks|holy-sparks|shock-heal|purify|cleanse)/, HEAD = /^(holy-light|repentance|fear-hit|fear-mind)$/, CLEAR = /^(shock-heal|purify|cleanse|wrath-sparks|holy-sparks)$/;
+  const FEET = /^(seal|bless|fury|justice-cast|wrath-sparks|holy-sparks|shock-heal|purify|cleanse|polymorph|dampen|amplify|remove-curse|detect|evocation|presence|frozen|burning)/, HEAD = /^(holy-light|repentance|fear-hit|fear-mind|frost-armor|ice-armor|mage-armor|intellect|slow-fall|chill)$/, CLEAR = /^(shock-heal|purify|cleanse|wrath-sparks|holy-sparks|polymorph|dampen|amplify|remove-curse|detect|evocation)/;
   const spotY = (u, name) => FEET.test(name) ? u.y + u.r * .95 : HEAD.test(name) ? u.y - u.r : name === 'fear' ? u.y - u.r * .4 : u.y;
-  /* Величина — по фигурке того, кто колдует (by): на крупном боссе вспышка не больше. Три самые большие вспышки меньше, чем в клиенте: там они закрыли бы весь ряд врагов. at — место, если не за бойцом. */
-  const BIG = .7, LARGE = /^(wrath-hit|holy-wrath|turn)$/;
+  /* Величина — по фигурке того, кто колдует (by): на крупном боссе вспышка не больше. Самые большие вспышки меньше, чем в клиенте: там они закрыли бы весь ряд врагов; Чародейские снаряды бьют каждую секунду. at — место, если не за бойцом. */
+  const BIG = .7, LARGE = /^(wrath-hit|holy-wrath|turn|arcane-hit)$/;
   function original(id, name, by, at) { /* один раз и столько, сколько в Classic */
     const a = ART[name]; if (!a) return; const size = () => Math.min(unit(id).r, unit(by || id).r) * YARD * (LARGE.test(name) ? BIG : 1) / a.yard;
     const show = alpha => (g, k, c) => { const u = at || unit(id); frame(g, name, c.t * a.fps, u.x, spotY(u, name), size(), alpha); }, ring = FEET.test(name) && !CLEAR.test(name);
@@ -209,18 +215,48 @@ function createSpellFx(unit, pictures) {
     if (q > head + turn - 1) { const w = q - head - turn + 1; frame(g, name, head + turn - 1, x, y, k, v * (1 - w)); frame(g, name, head, x, y, k, v * w); } else frame(g, name, q, x, y, k, v);
   }
   const ending = name => { const a = ART[name]; return (a.n - a.loop[0] - a.loop[1]) / a.fps || undefined; };
-  const lasting = (name, size) => (id, life) => { if (ART[name]) act(life, (g, k, c) => { const u = unit(id); cycle(g, name, c, u.x, spotY(u, name), u.r * size / ART[name].yard); }, { out: ending(name) }); };
+  const lasting = (name, size, layer, alpha) => (id, life) => { if (ART[name]) act(life, (g, k, c) => { const u = unit(id); cycle(g, name, c, u.x, spotY(u, name), u.r * size / ART[name].yard, alpha); }, { out: ending(name), layer: layer || 'over', sheet: true }); };
   STATE.divine = lasting('shield-divine', 1.5); STATE.protection = lasting('shield-protection', 1.5); STATE.repentance = lasting('repentance', YARD);
   /* Страх: череп в рунном круге, пока боец боится, и вспышка в голове, когда страх пришёл. В клиенте он висит над головой; у нас там полоски и значки, поэтому он на фигурке. */
   const dread = lasting('fear', YARD * .85); STATE.fear = (id, life) => { dread(id, life); after(.01, () => original(id, 'fear-mind')); };
+  /* Маг. Лёд на ногах, глыба, щиты и снежинки замедления — пока действуют. Шар Мощи тайной магии — под фигуркой: лицо остаётся видно. */
+  STATE.frozen = lasting('frozen', YARD);
+  STATE.iceblock = lasting('ice-block', YARD * .6); STATE.barrier = lasting('ice-barrier', 1.5); STATE.manashield = lasting('mana-shield', 1.5); STATE.chill = lasting('chill', YARD);
+  STATE.burning = lasting('burning', YARD * .55, 'over', .85); /* горит: Воспламенение, Огненный столб, Жертвенный огонь — в клиенте одно пламя. Перед фигуркой и вдвое ниже, чем там: лицо видно */
+  STATE.arcpower = lasting('arcane-power', YARD, 'under');
+  STATE.evocation = (id, life) => { lasting('evocation', YARD)(id, life); hands(id, 'storm-hands', life, true); };
+  /* Огненный столб: столб перед фигурками, пылающая земля под ними. Место — среди тех, кого бьёт. */
+  STATE.flames = (id, life, t) => {
+    const a = ART.flamestrike; if (!t || !a) return; const m = middle(t), y = m.y + unit(t[0]).r * .8, R = Math.max(70, ...t.map(unit).map(b => Math.abs(b.x - m.x) + b.r * .6)), head = a.loop[0] / a.fps;
+    for (const top of [true, false]) act(life, (g, k, c) => { if (c.t < head === top) cycle(g, 'flamestrike', top ? { t: c.t, life: 99 } : c, m.x, y, R / 6 / a.yard); }, { layer: top ? 'over' : 'under', sheet: !top, out: top ? undefined : ending('flamestrike') });
+  };
+  /* Снаряд: в листе он летит вверх, здесь повёрнут к цели. Хвост не длиннее того, что снаряд пролетел. */
+  function bolt(from, to, name, dur) {
+    const a = ART[name]; if (!a) return; picture(name); const A = unit(from), x0 = A.x, y0 = A.y;
+    act(dur, (g, k, c) => {
+      const p = picture(name), B = unit(to), dx = B.x - x0, dy = B.y - y0, z = A.r * YARD / a.yard, h = Math.min(a.h, a.y + Math.hypot(dx, dy) * k / z); if (!p || h < 1) return;
+      const q = c.t * a.fps, i = Math.floor(q) % a.n, one = (n, v) => { g.globalAlpha = v; g.drawImage(p, n % a.cols * a.w, Math.floor(n / a.cols) * a.h, a.w, h, -a.x * z, -a.y * z, a.w * z, h * z); };
+      g.save(); g.translate(x0 + dx * k, y0 + dy * k); g.rotate(Math.atan2(dy, dx) + Math.PI / 2); add(g); one(i, 1 - q % 1); one((i + 1) % a.n, q % 1); g.restore();
+    });
+  }
+  /* Волна от мага до самого дальнего врага: yards — её радиус в клиенте. Кольца по земле идут под фигурками. */
+  function surge(from, t, name, yards, layer) {
+    const a = ART[name]; if (!a) return; const u = unit(from), y = layer === 'over' ? u.y : ground(u), R = Math.max(120, ...t.map(unit).map(b => Math.hypot(b.x - u.x, (b.y - y) / .8)));
+    act(a.n / a.fps, (g, k, c) => frame(g, name, c.t * a.fps, u.x, y, R / yards / a.yard, 1), { layer });
+  }
+  function sweep(from, t, name, yards) { /* в листе летит вниз */
+    const a = ART[name]; if (!a) return; const u = unit(from), m = middle(t), R = Math.max(120, Math.hypot(m.x - u.x, m.y - u.y)), q = Math.atan2(m.y - u.y, m.x - u.x) - Math.PI / 2;
+    act(a.n / a.fps, (g, k, c) => { g.save(); g.translate(u.x, u.y); g.rotate(q); frame(g, name, c.t * a.fps, 0, 0, R / yards / a.yard, 1); g.restore(); });
+  }
   /* Освящённая земля лежит там, где паладин её освятил, под фигурками. Только свет на полу, без дыма клиента (владелец 2027-01-02); круг накрывает тех, кого бьёт. */
   STATE.ground = (id, life, t) => {
     if (!t || !ART.consecration) return; const u = unit(id), x = u.x, y = u.y + u.r * .95 - 10, R = Math.max(110, ...t.map(unit).map(b => Math.abs(b.x - x) + b.r * .9));
-    act(life, (g, k, c) => cycle(g, 'consecration', c, x, y, R / 6 / ART.consecration.yard), { layer: 'under', out: ending('consecration') });
+    act(life, (g, k, c) => cycle(g, 'consecration', c, x, y, R / 6 / ART.consecration.yard), { layer: 'under', sheet: true, out: ending('consecration') });
   };
   function flight(from, to, name, dur) { if (ART[name]) act(dur, (g, k, c) => { const A = unit(from), B = unit(to); cycle(g, name, { t: c.t, life: 9 }, lerp(A.x, B.x, k), lerp(A.y, B.y, k), A.r * YARD / ART[name].yard); }); }
   /* Свет в руках, пока читается заклинание: рук у фигурки нет, он по её бокам. */
-  const hands = (id, name, sec) => { if (ART[name]) act(sec, (g, k, c) => { const u = unit(id); for (const q of [-1, 1]) cycle(g, name, c, u.x + q * u.r * .98, u.y + u.r * .3, u.r * YARD / ART[name].yard); }, { cast: id }); };
+  const hands = (id, name, sec, free) => { if (ART[name]) act(sec, (g, k, c) => { const u = unit(id); for (const q of [-1, 1]) cycle(g, name, c, u.x + q * u.r * .98, u.y + u.r * .3, u.r * YARD / ART[name].yard); }, free ? {} : { cast: id }); }; /* free — не гаснет с концом каста */
+  const palms = (id, name) => { const a = ART[name]; if (a) act(a.n / a.fps, (g, k, c) => { const u = unit(id); for (const q of [-1, 1]) frame(g, name, c.t * a.fps, u.x + q * u.r * .98, u.y + u.r * .3, u.r * YARD / a.yard, 1); }); };
   fx.warm = skills => { if (pictures) skills.forEach(k => { const s = SKILL_FX[k]; if (!s) return; if (s.art) s.art.forEach(picture); if (s.state && s.state.some(q => q[0] === 'fear')) ['fear', 'fear-mind', 'fear-hit'].forEach(picture); }); }; /* до первого удара: картинки приходят, пока бойцы стоят */
 
   /* ---------- вызовы ---------- */
@@ -249,13 +285,13 @@ function createSpellFx(unit, pictures) {
   fx.travel = id => { const s = recipe(id); return !s ? 0 : s.missile ? s.dur || .42 : s.delay || 0; };
   fx.launch = function (id, from, tgts) {
     const s = recipe(id); if (!s) return 0; fx.stopCast(from); if (s.self && (tgts.length || s.self.length < 3)) s.self(unit(from), from, tgts); /* рисунок к целям без целей не нужен */ fx.n = (fx.n || 0) + 1;
-    if (s.missile) tgts.forEach(t => { if (t !== from) missile(from, t, s.missile, { size: s.size, dur: s.dur, arc: s.shots ? (fx.n % 2 ? 1 : -1) * .16 : tgts.length > 1 ? 0 : s.arc || 0, pal: s.pal }); });
+    if (s.missile) tgts.forEach(t => { if (t !== from && s.bolt && ART[s.bolt]) bolt(from, t, s.bolt, s.dur || .42); else if (t !== from) missile(from, t, s.missile, { size: s.size, dur: s.dur, arc: s.shots ? (fx.n % 2 ? 1 : -1) * .16 : tgts.length > 1 ? 0 : s.arc || 0, pal: s.pal }); });
     return fx.travel(id);
   };
   fx.channel = function (id, from, tgts, sec) {
     const s = recipe(id), key = 'chan:' + from + ':' + id, on = acts.filter(a => a.key === key); if (!s) return;
     if (on.length) { fx.extend(key, sec); return; }
-    fx.stopCast(from); if (s.beam) tgts.forEach(t => beam(from, t, s.beam, sec, s.back, key)); else if (s.rain && tgts.length) rain(s.rain, tgts, sec, key);
+    fx.stopCast(from); if (s.swirl) { const n = acts.length; STATE[s.swirl](from, sec); acts.slice(n).forEach(a => { a.key = key; }); } else if (s.beam) tgts.forEach(t => beam(from, t, s.beam, sec, s.back, key)); else if (s.rain && tgts.length) rain(s.rain, tgts, sec, key);
   };
   fx.extend = (key, sec) => { acts.forEach(a => { if (a.key === key) a.life = Math.max(a.life, a.t + sec); }); };
   const fade = key => acts.forEach(a => { if (a.key && a.key.indexOf(key) === 0) a.life = Math.min(a.life, a.t + .3); });
@@ -285,6 +321,7 @@ function createSpellFx(unit, pictures) {
     }
     drawAll(g, layer, false);
   };
+  fx.slow = layer => acts.every(a => a.layer !== layer || a.sheet); /* на холсте одни листы клиента (10–20 кадров в секунду): его можно обновлять реже экрана */
   fx.any = layer => acts.some(a => a.layer === layer) || layer === 'over' && parts.length > 0; /* есть что рисовать на этом холсте */
   fx.clear = () => { parts = []; acts = []; timers = []; fx.shake = 0; fx.soft = false; };
   fx.load = () => parts.length + acts.length + timers.length;
@@ -293,9 +330,7 @@ function createSpellFx(unit, pictures) {
      cast — цвет рук во время каста; missile / beam / rain — путь к цели (dur — секунды полёта, delay — секунды до попадания без снаряда);
      hit — попадание; mark — рисунок на цели; state — что остаётся на цели; self — рисунок у героя; melee — удар вблизи (выпад портрета
      делает экран боя), stay — герой задерживается у врагов; me — на себя; area — по всем врагам; tone — цвет тиков. */
-  const ground = u => u.y + u.r * .95;
   const cut = (ang, k, pal, w, bend) => (u, c) => slash(u.x, u.y, u.r * k * c, ang, pal || 'phys', { w: u.r * (w || .26), bend });
-  const middle = t => { const a = t.map(unit); return { x: a.reduce((s, u) => s + u.x, 0) / a.length, y: a.reduce((s, u) => s + u.y, 0) / a.length }; };
   const wave = (pal, R, w) => u => ring(u.x, ground(u), 16, R, pal, .6, { flat: .42, w: w || 13 });
   /* волна по земле до самых дальних целей */
   function reach(u, tgts, pal, w) { const d = tgts.map(unit).map(b => [Math.abs(b.x - u.x), Math.abs(b.y - ground(u))]), F = d.some(q => q[1] > q[0] * .5) ? .8 : .42, R = Math.max(120, ...d.map(q => Math.hypot(q[0], q[1] / F))) * 1.25; ring(u.x, ground(u), 16, R, pal, .6, { flat: F, w }); after(.07, () => ring(u.x, ground(u), 16, R * .86, pal, .6, { flat: F, w: w * .45 })); }
@@ -370,18 +405,6 @@ function createSpellFx(unit, pictures) {
     pscream: { area: 1, self: (u, id, t) => { flash(u.x, u.y, u.r * 1.3, 'shadow', .4); reach(u, t, 'shadow', 20); }, delay: .22, state: [['fear', 1.7]] },
     swp: curse('shadow'), vampembrace: curse('shadow'), psilence: hush('shadow'), shackle: { cast: 'holy', hit: 'holy', state: [['stun', 1.6]] }, fade: { me: 1, state: [['vanish', 1]] }, curedisease: cleanse('holy'), abolishdisease: cleanse('holy'), dispelmagic: cleanse('holy'),
     lightwell: summon('holy'), powerinf: boon('arcane'), innerfocus: boon('holy'), elunegrace: boon('moon'),
-    /* маг */
-    fireball: { cast: 'fire', missile: 'fire', size: 12, hit: 'fire', state: [['burn', 1.8]], tone: 'fire' }, pyroblast: { cast: 'fire', missile: 'fire', size: 17, dur: .45, hit: 'fire', state: [['burn', 2]], tone: 'fire' }, scorch: blast('fire'), fireblast: blast('fire', { cast: undefined }), combustion: rage('fire'),
-    flamestrike: { cast: 'fire', area: 1, tone: 'fire', mark: u => { pillar(u.x, ground(u), u.r * 1.5, 170, 'fire', .6); rune(u.x, ground(u), 46, 'fire', 1); for (let i = count(16); i > 0; i--) flame(u.x + rnd(-1, 1) * u.r, ground(u), rnd(18, 34), rnd(-10, 10), rnd(-220, -90)); } },
-    blastwave: { cast: 'fire', area: 1, self: (u, id, t) => { reach(u, t, 'fire', 20); for (let i = count(26); i > 0; i--) { const a = rnd(0, TAU); flame(u.x, u.y, rnd(20, 34), Math.cos(a) * 320, Math.sin(a) * 220); } }, delay: .2, hit: 'fire', tone: 'fire' },
-    frostbolt: { cast: 'frost', missile: 'frost', size: 12, dur: .4, hit: 'frost', state: [['chill', 1.8]], tone: 'frost' },
-    frostnova: { area: 1, self: (u, id, t) => { reach(u, t, 'frost', 20); flash(u.x, u.y, u.r * 1.2, 'frost', .35); burst(u.x, ground(u) - 8, 'frost', 26, 340, { shard: true, grav: 60 }); shake(.2); }, delay: .2, state: [['frozen', 2]], tone: 'frost' },
-    cone: { area: 1, delay: .18, self: (u, id, t) => { const m = middle(t), a = Math.atan2(m.y - u.y, m.x - u.x); burst(u.x, u.y, 'frost', 44, 620, { dir: a, spread: .55, shard: true, grav: 0 }); for (let i = count(16); i > 0; i--) { const q = a + rnd(-.5, .5), v = rnd(200, 480); smoke(u.x, u.y, 38, '#cdeeff', Math.cos(q) * v, Math.sin(q) * v, .5); } }, hit: 'frost', state: [['chill', 1.4]], tone: 'frost' },
-    missiles: { cast: 'arcane', missile: 'arcane', shots: 5, size: 8, dur: .4, hit: 'arcane', tone: 'arcane' }, blizzard: { cast: 'frost', rain: 'ice', state: [['chill', .7]], tone: 'frost' },
-    arcexplosion: { area: 1, self: (u, id, t) => { flash(u.x, u.y, u.r * 1.2, 'arcane', .35, 1.4); reach(u, t, 'arcane', 15); }, delay: .18, hit: 'arcane', tone: 'arcane' },
-    polymorph: { cast: 'arcane', mark: u => { flash(u.x, u.y, u.r, 'arcane', .35, 1); for (let i = count(18); i > 0; i--) { const a = rnd(0, TAU), v = rnd(20, 110); smoke(u.x, u.y, rnd(28, 46), pick(['#e8dcf4', '#c9b4e8']), Math.cos(a) * v, Math.sin(a) * v, rnd(.5, .9)); } burst(u.x, u.y, 'arcane', 12, 150, { grav: -20 }); } },
-    counterspell: hush('arcane'), blink: { me: 1, mark: u => { flash(u.x, u.y, u.r * 1.2, 'arcane', .4, 1.8); burst(u.x, u.y, 'arcane', 24, 260, { streak: true, grav: 0 }); } }, icebarrier: shell('frost'), manashield: shell('arcane'), fireward: shell('fire'), frostward: shell('frost'), iceblock: { me: 1, hit: 'frost', state: [['frozen', 2.4]] },
-    coldsnap: rage('frost'), evocation: { me: 1, chan: 1, mark: u => STATE.swirl(u.id, 1.4, 'arcane') }, removecurse: cleanse('arcane'),
     /* охотник */
     aimed: { cast: 'phys', missile: 'arrow', size: 14, dur: .24, hit: 'phys', mark: (u, c) => { ring(u.x, u.y, 8, u.r * 1.6 * c, 'phys', .3, { w: 5 }); burst(u.x, u.y, 'blood', 9, 200, { drop: true }); } },
     arcshot: arrow('arcane'), multishot: arrow('phys', { size: 11 }), serpent: arrow('poison', { dur: .32, state: [['venom', 2.2]] }), scorpid: arrow('poison', { state: [['venom', 1.6]] }), wyvern: arrow('poison', { state: [['stun', 1.6]] }), distract: arrow('phys'), steady: arrow('phys', { state: [['stun', 1.4]] }), scatter: arrow('phys', { state: [['stun', 1.6]] }),
@@ -422,30 +445,49 @@ function createSpellFx(unit, pictures) {
   };
   SKILL_FX.pbite = SKILL_FX.bite;
   [['holy', 'pwf divinespirit'], ['shadow', 'demonskin demonarmor'],
-    ['frost', 'frostarmor icearmor'], ['arcane', 'arcpower pom magearmor arcint amplifymagic dampenmagic slowfall detectmagic'], ['nature', 'motw thorns hawk monkey wild cheetah trueshot']].forEach(g => g[1].split(' ').forEach(id => { SKILL_FX[id] = boon(g[0]); }));
+    ['nature', 'motw thorns hawk monkey wild cheetah trueshot']].forEach(g => g[1].split(' ').forEach(id => { SKILL_FX[id] = boon(g[0]); }));
   /* Паладин — рисунки клиента и их время (владелец 2027-01-02: «все как в классик, включая тайминги»). self — у паладина, mark — на цели; у Вспышки Света в клиенте
      есть только свет в руках. Ауру держит картинка под фигуркой (auraLook, script-06/150), баблы, Покаяние и освящённую землю — held. */
   const SELF = { me: 1 }, ALLY = { me: 1, ally: 1 }, LOW = 'hands', HIGH = 'hands-high', FLY = .36, each = n => (id, by) => n.forEach(q => original(id, q, by));
-  const paladin = (ids, base, o) => ids.split(' ').forEach(id => { /* o: hands, self, mark — имена рисунков; fly — что летит */
-    const self = o.self || [], mark = o.mark || [], s = SKILL_FX[id] = Object.assign({ tone: 'holy', hands: o.hands, art: self.concat(mark, o.hands || [], o.fly || [], o.more || []) }, base);
-    if (self.length || o.fly) s.self = (u, from, t) => { each(self)(from); if (o.fly) t.forEach(q => flight(from, q, o.fly, FLY)); }; if (o.fly) s.delay = FLY;
+  const client = (ids, base, o) => ids.split(' ').forEach(id => { /* o: hands — руки во время каста, palms — руки в миг броска; self, mark — рисунки у себя и на цели; fly — что летит; bolt — снаряд, повёрнутый к цели; more — что ещё загрузить */
+    const self = o.self || [], mark = o.mark || [], s = SKILL_FX[id] = Object.assign({ tone: 'holy', hands: o.hands, art: self.concat(mark, o.hands || [], o.palms || [], o.fly || [], o.bolt || [], o.more || []) }, o.bolt ? { bolt: o.bolt } : {}, base);
+    if (self.length || o.fly || o.palms || o.go) s.self = (u, from, t) => { each(self)(from); if (o.palms) ART[o.palms] && ART[o.palms].loop ? hands(from, o.palms, .6, true) : palms(from, o.palms); if (o.go && t.length) o.go(from, t); if (o.fly) t.forEach(q => flight(from, q, o.fly, FLY)); }; if (o.fly) s.delay = FLY;
     if (mark.length) s.mark = (u, c, from) => each(mark)(u.id, from);
   });
-  paladin('righteous crusader seal sealcrusader sealjustice seallight sealwisdom', SELF, { mark: ['seal'] });
-  Object.entries({ bmight: 'might', bwisdom: 'wisdom', bkings: 'wisdom', bsalv: 'salvation', blight: 'salvation', bfreedom: 'fury', bsacrifice: 'fury', bsanct: 'fury', bprot: 'protection' }).forEach(q => paladin(q[0], ALLY, { mark: ['bless-' + q[1]], more: q[0] === 'bprot' ? ['shield-protection'] : [] }));
-  paladin('devotion retaura concaura sanctaura shadowaura frostaura fireaura', SELF, {}); paladin('divshield divprot', SELF, { more: ['shield-divine'] }); paladin('holyshield', SELF, { mark: ['holy-sparks', 'holy-wrath'] });
-  paladin('rf', SELF, { mark: ['fury'] }); paladin('divinefavor', SELF, { mark: ['favor'] });
-  paladin('judgement pjudgement', {}, { mark: ['judgement'] }); paladin('exorcism', {}, { hands: LOW, mark: ['exorcism'] });
-  paladin('hoj', { state: [['stun', 1.6]] }, { self: ['justice-cast'], mark: ['justice'] }); paladin('hammer', {}, { fly: 'wrath', mark: ['wrath-sparks', 'wrath-hit'] });
-  paladin('holywrath', { area: 1 }, { hands: HIGH, self: ['holy-wrath-cast'], fly: 'holy-wrath-flight', mark: ['holy-sparks', 'holy-wrath'] });
-  paladin('turnundead', { state: [['fear', 1.6]] }, { hands: LOW, self: ['turn-cast'], mark: ['turn'] }); paladin('repentance', { state: [['repentance', 1.6]] }, { mark: ['judgement'], more: ['repentance'] });
+  const mage = (ids, base, o) => client(ids, Object.assign({ tone: 'none' }, base), o); /* тиков мага в клиенте не видно: горит и мёрзнет сама цель */
+  client('righteous crusader seal sealcrusader sealjustice seallight sealwisdom', SELF, { mark: ['seal'] });
+  Object.entries({ bmight: 'might', bwisdom: 'wisdom', bkings: 'wisdom', bsalv: 'salvation', blight: 'salvation', bfreedom: 'fury', bsacrifice: 'fury', bsanct: 'fury', bprot: 'protection' }).forEach(q => client(q[0], ALLY, { mark: ['bless-' + q[1]], more: q[0] === 'bprot' ? ['shield-protection'] : [] }));
+  client('devotion retaura concaura sanctaura shadowaura frostaura fireaura', SELF, {}); client('divshield divprot', SELF, { more: ['shield-divine'] }); client('holyshield', SELF, { mark: ['holy-sparks', 'holy-wrath'] });
+  client('rf', SELF, { mark: ['fury'] }); client('divinefavor', SELF, { mark: ['favor'] });
+  client('judgement pjudgement', {}, { mark: ['judgement'] }); client('exorcism', {}, { hands: LOW, mark: ['exorcism'] });
+  client('hoj', { state: [['stun', 1.6]] }, { self: ['justice-cast'], mark: ['justice'] }); client('hammer', {}, { fly: 'wrath', mark: ['wrath-sparks', 'wrath-hit'] });
+  client('holywrath', { area: 1 }, { hands: HIGH, self: ['holy-wrath-cast'], fly: 'holy-wrath-flight', mark: ['holy-sparks', 'holy-wrath'] });
+  client('turnundead', { state: [['fear', 1.6]] }, { hands: LOW, self: ['turn-cast'], mark: ['turn'] }); client('repentance', { state: [['repentance', 1.6]] }, { mark: ['judgement'], more: ['repentance'] });
   for (const k of ['fear', 'scarebeast']) SKILL_FX[k].mark = (u, c, from) => original(u.id, 'fear-hit', from);
-  paladin('holylight', ALLY, { hands: LOW, mark: ['holy-light'] }); paladin('flash', ALLY, { hands: LOW }); paladin('layhands', ALLY, { hands: LOW, mark: ['lay-hands'] });
-  paladin('purify', ALLY, { hands: LOW, mark: ['purify'] }); paladin('cleanse', ALLY, { hands: LOW, mark: ['cleanse'] });
-  paladin('hshock', { either: 1 }, { hands: LOW, more: ['shock', 'shock-heal'] }); SKILL_FX.hshock.mark = (u, c, from) => original(u.id, from && from.charAt(0) === u.id.charAt(0) ? 'shock-heal' : 'shock', from); /* друг или враг — по номеру бойца: h…, e… */
-  paladin('consecrate pconsecrate', { melee: 1, stay: 1, area: 1, tone: 'none' }, { more: ['consecration'] });
+  client('holylight', ALLY, { hands: LOW, mark: ['holy-light'] }); client('flash', ALLY, { hands: LOW }); client('layhands', ALLY, { hands: LOW, mark: ['lay-hands'] });
+  client('purify', ALLY, { hands: LOW, mark: ['purify'] }); client('cleanse', ALLY, { hands: LOW, mark: ['cleanse'] });
+  client('hshock', { either: 1 }, { hands: LOW, more: ['shock', 'shock-heal'] }); SKILL_FX.hshock.mark = (u, c, from) => original(u.id, from && from.charAt(0) === u.id.charAt(0) ? 'shock-heal' : 'shock', from); /* друг или враг — по номеру бойца: h…, e… */
+  client('consecrate pconsecrate', { melee: 1, stay: 1, area: 1, tone: 'none' }, { more: ['consecration'] });
   SKILL_FX.consecrate.self = SKILL_FX.pconsecrate.self = (u, id, t) => { acts.forEach(a => { if (a.key === 'state:ground:' + id) leave(a); }); fx.state(id, 'ground', 1.6, t); };
-  ['manaagate', 'manajade', 'manacitrine', 'manaruby', 'conjurewater', 'conjurefood'].forEach(id => { SKILL_FX[id] = conjure('arcane'); });
+  /* Маг — рисунки клиента (владелец 2027-01-02: «все, что можно, сделать оригиналом»). missile — имя для прицела и звука, рисует bolt. */
+  const LIT = ['burning'], FIRE = { hands: 'fire-hands', palms: 'fire-throw' }, FROST = { hands: 'frost-hands', palms: 'frost-hands' }, ICY = { hands: 'frost-hands', palms: 'frost-throw' }, ARCANE = { hands: 'arcane-hands', palms: 'arcane-throw' }, and = Object.assign;
+  mage('fireball', { missile: 'fire' }, and({}, FIRE, { bolt: 'fireball', mark: ['fire-hit'], more: LIT })); mage('pyroblast', { missile: 'fire', dur: .45 }, and({}, FIRE, { bolt: 'pyroblast', mark: ['fire-hit'], more: LIT }));
+  mage('scorch', {}, and({}, FIRE, { mark: ['scorch'], more: LIT })); mage('fireblast', {}, { palms: 'fire-throw', mark: ['fireblast'], more: LIT }); mage('combustion fireward', SELF, { palms: 'fire-throw', mark: ['fire-ward'] });
+  mage('flamestrike', { area: 1 }, and({}, FIRE, { more: ['flamestrike', 'burning'], go: (from, t) => { acts.forEach(a => { if (a.key === 'state:flames:' + from) leave(a); }); fx.state(from, 'flames', 2.4, t); } }));
+  mage('blastwave', { area: 1, delay: .3 }, { palms: 'fire-hands', more: ['blastwave'], go: (from, t) => surge(from, t, 'blastwave', 10, 'under') });
+  mage('frostbolt', { missile: 'frost', dur: .4, state: [['chill', 1.8]] }, and({}, FROST, { bolt: 'frostbolt', mark: ['frost-hit'], more: ['chill'] }));
+  mage('frostnova', { area: 1, delay: .3, state: [['frozen', 2]] }, { more: ['frostnova', 'frozen'], go: (from, t) => surge(from, t, 'frostnova', 10, 'under') });
+  mage('cone', { area: 1, delay: .3, state: [['chill', 1.4]] }, { palms: 'frost-hands', mark: ['frost-hit'], more: ['cone', 'chill'], go: (from, t) => sweep(from, t, 'cone', 9) });
+  mage('blizzard', { rain: 'ice', state: [['chill', .7]] }, { hands: 'frost-throw', more: ['blizzard', 'chill'] });
+  mage('frostarmor', SELF, and({}, FROST, { mark: ['frost-armor'] })); mage('icearmor', SELF, and({}, FROST, { mark: ['ice-armor'] })); mage('frostward', SELF, and({}, ICY, { mark: ['frost-ward'] })); mage('coldsnap', SELF, { palms: 'frost-hands', mark: ['frost-ward'] });
+  mage('icebarrier', SELF, { palms: 'frost-hands', more: ['ice-barrier'] }); mage('iceblock', SELF, { palms: 'frost-hands', more: ['ice-block'] });
+  mage('missiles', { missile: 'arcane', shots: 5, dur: .4 }, { palms: 'arcane-hands', bolt: 'arcane-missile', mark: ['arcane-hit'] });
+  mage('arcexplosion', { area: 1, delay: .25 }, { palms: 'arcane-throw', mark: ['arcane-explosion-hit'], more: ['arcane-explosion'], go: (from, t) => surge(from, t, 'arcane-explosion', 6, 'over') });
+  mage('polymorph', {}, and({}, ARCANE, { mark: ['polymorph'] })); mage('counterspell', {}, { palms: 'arcane-throw', mark: ['counterspell'] }); mage('blink', SELF, { palms: 'arcane-throw', mark: ['blink'] });
+  mage('arcint', ALLY, { palms: 'arcane-throw', mark: ['intellect'] }); mage('dampenmagic', ALLY, { palms: 'arcane-throw', mark: ['dampen-magic'] }); mage('amplifymagic', ALLY, { palms: 'arcane-throw', mark: ['amplify-magic'] });
+  mage('removecurse', ALLY, { palms: 'arcane-throw', mark: ['remove-curse'] }); mage('detectmagic', {}, { palms: LOW, mark: ['detect-magic'] }); mage('slowfall', ALLY, { palms: LOW, mark: ['slow-fall'] });
+  mage('magearmor', SELF, and({}, ARCANE, { mark: ['mage-armor'] })); mage('manashield', SELF, { palms: 'arcane-throw', more: ['mana-shield'] }); mage('arcpower', SELF, { palms: 'storm-hands', more: ['arcane-power'] }); mage('pom', SELF, { mark: ['presence-of-mind'] });
+  mage('evocation', { me: 1, chan: 1, swirl: 'evocation' }, { more: ['evocation', 'storm-hands'] }); mage('manaagate manajade manacitrine manaruby conjurewater conjurefood', SELF, { hands: 'conjure', palms: 'conjure' });
   /* Заклинания врагов Classic (src/generated/classic-creature-spells.json): школа, каст, дальность и действие → общий рецепт. */
   const FOE = {};
   function foeRecipe(sp) {

@@ -156,11 +156,12 @@ def curve(fb,u):
     if len(T)<2:return V[0]
     return np.array([np.interp(u,T,V[:,k]) for k in range(V.shape[1])])
 class Player:
-    def __init__(s,M,V,seed=1):
-        s.M=M;s.V=V;s.r=np.random.default_rng(seed);s.live=[[] for _ in M.parts];s.acc=[0.]*len(M.parts);s.trail=[[] for _ in M.ribs];s.t=0.
+    def __init__(s,M,V,seed=1,speed=0.):
+        """speed: yards a second the model itself flies forward (+x); the picture follows it, what it has thrown off stays behind"""
+        s.speed=speed;s.M=M;s.V=V;s.r=np.random.default_rng(seed);s.live=[[] for _ in M.parts];s.acc=[0.]*len(M.parts);s.trail=[[] for _ in M.ribs];s.t=0.
     def step(s,seq,t,dt):
         """t: ms inside the sequence; dt: seconds"""
-        M=s.M;B=s.B=bones(M,seq,t,s.V);s.seq,s.ms=seq,t;s.t+=dt
+        M=s.M;B=s.B=bones(M,seq,t,s.V);s.seq,s.ms=seq,t;s.t+=dt;back=np.array([s.speed*dt,0,0])
         for i,p in enumerate(M.parts):
             g=lambda k,d=0.:float(M.val(p[k],seq,t,(d,))[0])
             en=g('en',1.);rate=max(0,g('rate')+s.r.uniform(-1,1)*p['rateVar']);life=g('life')
@@ -172,7 +173,7 @@ class Player:
             if en>0:
                 s.acc[i]+=rate*dt
                 while s.acc[i]>=1:
-                    s.acc[i]-=1;L,W=g('len'),g('wid');sp=g('speed')*(1+s.r.uniform(-1,1)*g('speedVar'));vr,hr=g('vrange'),g('hrange');zs=g('zsrc');zs=0 if zs>=255 else zs
+                    s.acc[i]-=1;L,W=g('len'),g('wid');sp=g('speed')*p.get('small',1)*(1+s.r.uniform(-1,1)*g('speedVar'));vr,hr=g('vrange'),g('hrange');zs=g('zsrc');zs=0 if zs>=255 else zs
                     if p['etype']==2:
                         rad=L+s.r.uniform()*(W-L);po=s.r.uniform(-1,1)*vr;az=s.r.uniform(-1,1)*hr;d=np.array([np.cos(po)*np.cos(az),np.cos(po)*np.sin(az),np.sin(po)]);pos=d*rad
                         if zs:d=pos-np.array([0,0,zs]);d/=np.linalg.norm(d)+1e-9
@@ -189,11 +190,11 @@ class Player:
             for q in s.live[i]:
                 q['age']+=dt
                 if q['age']<q['life']:
-                    q['v']=(q['v']+q['g']*dt)*(1-min(1,p['drag']*dt));q['p']=q['p']+q['v']*dt;keep.append(q)
+                    q['v']=(q['v']+q['g']*dt)*(1-min(1,p['drag']*dt));q['p']=q['p']+q['v']*dt-(0 if q['loc'] else back);keep.append(q)
             s.live[i]=keep
         for i,r in enumerate(M.ribs):
             G=B[r['bone']];c=(G@np.append(r['pos'],1))[:3];up=G[:3,:3]@np.array([0,0,1.]);a,b=float(M.val(r['up'],seq,t,(0,))[0]),float(M.val(r['dn'],seq,t,(0,))[0])
-            s.trail[i]=[(c+up*a,c-up*b,s.t)]+[x for x in s.trail[i] if s.t-x[2]<r['life']]
+            s.trail[i]=[(c+up*a,c-up*b,s.t)]+[(x[0]-back,x[1]-back,x[2]) for x in s.trail[i] if s.t-x[2]<r['life']]
     def draw(s,C):
         M,seq,t,B=s.M,s.seq,s.ms,s.B
         if len(M.pos):
@@ -234,7 +235,7 @@ class Player:
             if not ht:ht=1
             gs=np.linalg.norm(G[:3,:3],axis=0).mean() if p['flags']&0x20 or p['flags']&0x10 else 1.
             for q in s.live[i]:
-                u=q['age']/q['life'];c=curve(p['col'],u);c=np.ones(3) if c is None else c/255.;a=curve(p['alpha'],u);a=1. if a is None else float(a[0])/32767.;z=curve(p['scale'],u);z=(np.ones(2) if z is None else z)*q['sv']*gs
+                u=q['age']/q['life'];c=curve(p['col'],u);c=np.ones(3) if c is None else c/255.;a=curve(p['alpha'],u);a=1. if a is None else float(a[0])/32767.;z=curve(p['scale'],u);z=(np.ones(2) if z is None else z)*q['sv']*gs*p.get('small',1)
                 if a<=.002:continue
                 if p['twP']<1 and p['twS']>0 and np.random.default_rng(int(q['tw']*1e6)+int(q['age']*p['twS'])).uniform()>p['twP']:continue
                 w,v=q['p'],q['v']
