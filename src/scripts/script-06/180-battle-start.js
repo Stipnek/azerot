@@ -45,7 +45,7 @@
     const opts = list.map(function (o) { return { id: o, name: B.PETS[o].name, icon: prepIcon(petWowIcon(o)), open: o === pk || (petFree(k) && petOpen(k, o)), from: Math.max(B.PETS[o].level, PET_SELECTION_LEVEL) }; });
     let h = '<div class="az-spec-head"><p class="sect" style="margin:0">Питомец</p>' + (cls === 'hunter' && petFree(k) ? '<button type="button" class="sp" data-cpet="none" data-pk="' + esc(k) + '" aria-pressed="' + !pk + '">Без питомца</button>' : '') + '</div>';
     h += prepCards('Питомец', 'data-cpet', k, opts, pk);
-    if (pd) h += '<ul class="az-book-grid">' + pd.skills.map(function (x) { const from = petSkillLevel(x); const r = B.classic.petSpellRank(x, Math.max(lv, from || 1)); return prepSkill(x, !from || lv >= from, from, r && r.cd ? 'перезарядка ' + (r.cd >= 60 ? r.cd / 60 + ' мин' : r.cd + ' с') : 'без перезарядки'); }).join('') + '</ul>';
+    if (pd) h += '<ul class="az-book-grid">' + pd.skills.map(function (x) { const from = petSkillLevel(x); const r = B.classic.petSpellRank(x, Math.max(lv, from || 1)); return prepSkill(x, !from || lv >= from, from, r && r.cd ? 'перезарядка ' + (r.cd >= 60 ? r.cd / 60 + '\u00a0мин' : r.cd + '\u00a0с') : 'без перезарядки'); }).join('') + '</ul>';
     return '<div class="az-spec az-spec-party" data-prep="pet">' + h + '</div>';
   }
   function trapPanel(k) {
