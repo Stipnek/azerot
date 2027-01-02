@@ -41,7 +41,7 @@
     if (!spellFx || !st) return 0;
     spellFx.soft = own === false;
     fxSeen = {}; fxStage = null;
-    const crowd = st.heroes.concat(st.pets, st.enemies).filter(function (u) { return u.hp > 0; }).length > 6; spellFx.density = crowd ? 0.6 : 1; spellFx.k = crowd ? 0.85 : 1; spellFx.mages = st.heroes.filter(function (h) { return h.cls === 'mage'; }).length;
+    const crowd = st.heroes.concat(st.pets, st.enemies).filter(function (u) { return u.hp > 0; }).length > 6; spellFx.density = crowd ? 0.6 : 1; spellFx.k = crowd ? 0.85 : 1; const many = function (cls) { return st.heroes.filter(function (h) { return h.cls === cls; }).length; }; spellFx.mages = many('mage'); spellFx.warlocks = many('warlock');
     const out = fn(spellFx); if (!fxRaf) { fxPrev = performance.now(); fxRaf = requestAnimationFrame(fxFrame); } return out;
   }
   function fxClear() { if (spellFx) { spellFx.clear(); fxAt = {}; fxDo(function () {}); } }
