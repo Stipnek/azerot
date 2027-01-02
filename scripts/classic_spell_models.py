@@ -104,7 +104,7 @@ def bones(M,seq,t,V):
         G=P@L
         if b['flags']&0x78:
             c=(P@np.append(p+T,1))[:3];ps=np.linalg.norm(P[:3,:3],axis=0).mean()
-            if b['flags']&0x8:B=np.stack([V[2],-V[0],V[1]],1)  # x to the camera, y left, z up
+            if b['flags']&0x8:B=np.stack([V[2],V[0],V[1]],1)  # x to the camera, z up, so y is to the right of the picture
             else:
                 ax=P[:3,:3]@np.array([0,0,1.]) if b['flags']&0x40 else P[:3,:3]@(np.array([1.,0,0]) if b['flags']&0x10 else np.array([0,1.,0]));ax=ax/(np.linalg.norm(ax)+1e-9)
                 if b['flags']&0x40:x=V[2]-ax*(V[2]@ax);x/=np.linalg.norm(x)+1e-9;B=np.stack([x,np.cross(ax,x),ax],1)

@@ -12,7 +12,17 @@ function check(k, a) { a.forEach(v => { if (typeof v === 'number' && !Number.isF
 global.document = { createElement: () => ({ getContext: () => ctx }) };
 const create = (0, eval)(fs.readFileSync(path.join(__dirname, '../src/core/spell-fx.js'), 'utf8'));
 const U = { me: [206, 645], pal: [91, 645], a: [206, 425], b: [99, 425], c: [313, 425] };
-const fx = create(id => ({ id, x: U[id][0], y: U[id][1], r: 32 }));
+/* The client's pictures come at once here: what is checked is the drawing of them. */
+const now = v => ({ then: f => { const x = f(v); return x && x.then ? x : now(x); } });
+global.Image = function () { this.decode = () => now(); }; global.createImageBitmap = () => now({});
+const PICTURES = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/classic-spell-art.json'), 'utf8')), ART = PICTURES.art;
+const fx = create(id => ({ id, x: U[id][0], y: U[id][1], r: 32 }), PICTURES);
+// Every paladin spell shows the client's own model (owner 2027-01-02: only originals); every picture is on disk and is used by something.
+const used = new Set(['fear', 'fear-hit', 'fear-mind'].concat(Object.values(PICTURES.auras)));
+for (const k of Object.keys(fx.skills)) (fx.skills[k].art || []).forEach(a => { assert.ok(ART[a], k + ' names a picture that is not there: ' + a); used.add(a); });
+const PALADIN = B.paladinClassic.TRAINER.map(x => x[0]).filter(k => fx.skills[k]); assert.ok(PALADIN.length > 20, 'paladin spells: ' + PALADIN.length);
+for (const k of PALADIN) assert.ok(PICTURES.auras[k] || (fx.skills[k].art || []).length, 'paladin spell without the original: ' + k);
+for (const a of Object.keys(ART)) { assert.ok(used.has(a), 'a picture nothing shows: ' + a); assert.ok(fs.existsSync(path.join(__dirname, '../src/assets/spells', a + '.webp')), a + '.webp'); }
 
 const none = Object.keys(B.SKILLS).filter(k => !fx.skills[k]);
 assert.deepEqual(none, [], 'abilities without an effect recipe (SKILL_FX in src/core/spell-fx.js)');
@@ -32,9 +42,10 @@ for (const id of ids) for (const crit of [false, true]) {
 }
 assert.ok(most < 900, 'particles stay under the cap: ' + most);
 // Whoever cannot act keeps his sign for as long as he is held (owner 2026-12-31: a stunned party looked like a frozen game), one sign, not one over another.
-for (const kind of ['stun', 'fear', 'roots', 'frozen', 'bubble']) {
-  fx.clear(); bad = ''; fx.state('a', kind, 1.6, 'shadow'); const one = kind === 'fear' ? 2 : 1; let least = 99;
-  for (let t = 0; t < 10; t += .2) { fx.held([['a', kind, 'shadow']], .7); for (let i = 0; i < 6; i++) { fx.step(1 / 30); fx.draw(ctx, 'over'); } least = Math.min(least, fx.signs('a')); assert.equal(fx.signs('a'), one, kind + ': one sign at ' + t.toFixed(1)); }
+for (const kind of ['stun', 'fear', 'roots', 'frozen', 'bubble', 'divine', 'protection', 'repentance', 'ground']) {
+  const more = kind === 'ground' ? ['a', 'b'] : 'shadow';
+  fx.clear(); bad = ''; fx.state('a', kind, 1.6, more); const one = 1; let least = 99;
+  for (let t = 0; t < 10; t += .2) { fx.held([['a', kind, more]], .7); for (let i = 0; i < 6; i++) { fx.step(1 / 30); fx.draw(ctx, 'under'); fx.draw(ctx, 'over'); } least = Math.min(least, fx.signs('a')); assert.equal(fx.signs('a'), one, kind + ': one sign at ' + t.toFixed(1)); }
   assert.equal(least, one, kind + ' burns for all 10 s'); fx.held([], .7); for (let i = 0; i < 9; i++) fx.step(1 / 30);
   assert.equal(fx.signs('a'), 0, kind + ' goes out with the effect'); assert.equal(bad, '', kind + ': ' + bad);
 }

@@ -68,14 +68,17 @@
     if (!list.length && !fxHeld) return; fxHeld = list.length > 0;
     fxDo(function (fx) { fx.held(list, 0.3 + 0.4 * speed); }); /* знак спутника так же ярок, как свой */
   }
-  /* Аура паладина: рисунок, который в Classic вспыхивает на полу, лежит под ним, пока аура действует. Одна готовая картинка, кадры её не трогают.
-     Только под самим паладином, а не под всем отрядом: бой 5 на 5 должен читаться. Зовёт paintTokens (130). */
+  /* Аура паладина: вспышка на полу, как в Classic при смене ауры: узор раскрывается и гаснет. В бою она повторяется каждые AURA_TURN мс, пока аура действует (владелец 2027-01-02).
+     Кадры оригинала лежат столбиком, страница сама сдвигает его; холст боя для этого не рисует. Только под самим паладином, а не под всем отрядом: бой 5 на 5 должен читаться. Зовёт paintTokens (130). */
+  const AURA_TURN = 4000;
   function auraLook(u, t, efs) {
     const f = spellFx && u.cls === 'paladin' ? efs.find(function (x) { return (x.kind === 'aura' || x.kind === 'resaura') && x.src === u.id && SPELL_ART.auras[x.aura]; }) : null, name = f ? SPELL_ART.auras[f.aura] : ''; if ((t.aura || '') === name) return;
-    /* Сосредоточенность в клиенте вдвое уже прочих и вся пряталась за фигуркой: не уже 2,3 ярда */
     t.aura = name; const old = t.el.querySelector('.floor-aura'); if (old) old.remove(); if (!name) return;
-    const a = SPELL_ART.art[name], i = document.createElement('img'), part = function (v) { return (-100 * v).toFixed(1) + '%'; }; i.className = 'floor-aura' + (isMine(u.id) ? ' own' : ''); i.alt = ''; i.src = a.src; i.dataset.aura = f.aura;
-    i.style.setProperty('--yards', Math.max(2.3, a.w / a.yard).toFixed(3)); i.style.transform = 'translate(' + part(a.x / a.w) + ',' + part(a.y / a.h) + ')'; t.el.insertBefore(i, t.el.firstChild);
+    const a = SPELL_ART.art[name], box = document.createElement('div'), i = document.createElement('img'), part = function (v) { return (-100 * v).toFixed(1) + '%'; }; box.className = 'floor-aura' + (isMine(u.id) ? ' own' : ''); box.dataset.aura = f.aura;
+    /* Сосредоточенность в клиенте вдвое уже прочих и вся пряталась за фигуркой: не уже 2,3 ярда */
+    box.style.setProperty('--yards', Math.max(2.3, a.w / a.yard).toFixed(3)); box.style.aspectRatio = a.w + '/' + a.h; box.style.transform = 'translate(' + part(a.x / a.w) + ',' + part(a.y / a.h) + ')';
+    i.alt = ''; i.src = a.src; box.appendChild(i); t.el.insertBefore(box, t.el.firstChild);
+    i.animate([{ transform: 'translateY(0)', easing: 'steps(' + a.n + ')' }, { transform: 'translateY(-100%)', offset: a.n / a.fps * 1000 / AURA_TURN }, { transform: 'translateY(-100%)' }], { duration: AURA_TURN, iterations: Infinity });
   }
   /* Рецепт заклинания врага: Classic (cs + номер, script-05/165) — по данным заклинания, прежние умения — по смыслу. */
   const FX_ENEMY = { bolt: 'wrath', curse: 'weakness', molten: 'immolate', heal: 'htouch', smash: 'slam', crush: 'slam' };
