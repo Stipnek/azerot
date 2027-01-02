@@ -87,8 +87,18 @@ class Model:
     def tex(s,i):
         if not s.tx[i]:i+=1  # the skin of the object itself: a spell names none, its neighbour is the same sheet of the same hammer
         if i not in s.img:
-            im=Image.open(f'{s.folder}/{s.tx[i]}.bin').convert('RGBA');s.img[i]=np.asarray(im,np.float32)/255.
+            f=f'{s.folder}/{s.tx[i]}.bin';s.img[i]=alpha_of(f,np.array(Image.open(f).convert('RGBA'),np.float32))/255.
         return s.img[i]
+def alpha_of(path,a):
+    """A texture with a palette keeps its transparency after the picture; Pillow takes it from the palette, where it is nought, and the whole texture is lost."""
+    d=open(path,'rb').read();kind,depth=d[8],d[9]
+    if d[:4]!=b'BLP2' or kind!=1:return a
+    w,h,at=*struct.unpack('<2I',d[12:20]),struct.unpack('<I',d[20:24])[0]+a.shape[0]*a.shape[1];n=w*h
+    if not depth:a[...,3]=255
+    elif depth==8:a[...,3]=np.frombuffer(d,np.uint8,n,at).reshape(h,w)
+    elif depth==1:a[...,3]=np.unpackbits(np.frombuffer(d,np.uint8,(n+7)//8,at),bitorder='little')[:n].reshape(h,w)*255
+    else:raise ValueError('alpha %d'%depth)
+    return a
 def quat(q):
     x,y,z,w=q;return np.array([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])
 def view(pitch,yaw=0.):
@@ -137,7 +147,8 @@ class Canvas:
         elif blend==3:s.add[iy,ix]+=col*alpha
         elif blend in(0,1):s.add[iy,ix]=col*al;s.keep[iy,ix]=1-al
         elif blend==2:s.add[iy,ix]=s.add[iy,ix]*(1-al)+col*al;s.keep[iy,ix]*=1-al
-        else:raise SystemExit('blend %d'%blend)
+        elif blend==6:m=2*(col*al+.5*(1-al));s.add[iy,ix]*=m;s.keep[iy,ix]=(s.keep[iy,ix]*m.mean(-1,keepdims=True)).clip(0,1)  # times two of what is behind: a picture can only darken what it does not hold itself
+        else:raise ValueError('blend %d'%blend)  # not SystemExit: a pool waits for ever for a worker that left
     def quad(s,P,uv,tx,rgb,alpha,blend):
         s.tri(P[[0,1,2]],[uv[[0,1,2]]],[tx],rgb,alpha,blend,(1,1));s.tri(P[[0,2,3]],[uv[[0,2,3]]],[tx],rgb,alpha,blend,(1,1))
     def over(s,bg):

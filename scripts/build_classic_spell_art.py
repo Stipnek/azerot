@@ -49,15 +49,20 @@ ART = {
     'life-tap': (166470, 'flash'), 'dark-pact': (165762, 'flash'), 'dark-pact-head': (165763, 'flash'), 'shadow-ward': (166830, 'flash'), 'demon-skin': (165918, 'flash'),
     'summon-circle': (166994, 'loop'), 'summon': (166993, 'flash'), 'summon-hands': (166991, 'loop'), 'stone-hands': (165824, 'loop'),
     'fire-shield': (166157, 'flash'), 'blood-pact': (165722, 'flash'), 'blood-pact-hands': (165725, 'hit'), 'torment': (166835, 'hit'), 'consume': (166798, 'hit'), 'consume-hit': (166539, 'hit'), 'seduction': (166783, 'loop'), 'lash': (166443, 'flash'), 'lash-hit': (165646, 'hit'),
-    'beam-life': (186214, 'ribbon'), 'beam-soul': (186185, 'ribbon'), 'beam-mana': (186202, 'ribbon')}  # the band of a drain: SpellVisualKitEffect type 1 -> SpellProceduralEffect type 0 -> SpellChainEffects 8 (Health Funnel 5), 10, 4 -> its texture
-DARK = 'shadow-hands shadow-hit shadowburn corruption-hit corruption curse-weakness curse-elements curse-exhaustion curse-doom drain-life drain-soul drain-mana life-tap demon-skin shadow-ward stone-hands torment consume'.split()  # black smoke covers what is behind it: these lie over the battle, the rest adds its light
+    'beam-life': (186214, 'ribbon'), 'beam-soul': (186185, 'ribbon'), 'beam-mana': (186202, 'ribbon'),  # the band of a drain: SpellVisualKitEffect type 1 -> SpellProceduralEffect type 0 -> SpellChainEffects 8 (Health Funnel 5), 10, 4 -> its texture
+    # the priest
+    'holy-fire': (166189, 'flash', 0, 2000), 'flash-heal': (166197, 'flash'), 'great-heal': (166273, 'flash'), 'lesser-heal': (166463, 'flash'), 'word-shield': (166342, 'shield'), 'renew-hit': (166697, 'flash'), 'renew': (166696, 'shield'), 'prayer': (166656, 'flash'),
+    'dispel': (165955, 'flash'), 'cure': (166625, 'flash'), 'fortitude': (166356, 'flash'), 'spirit': (166351, 'flash'), 'fade': (166431, 'hit'), 'embrace': (166922, 'flash'), 'star-shards': (166980, 'loop'), 'mind-control': (166833, 'loop'), 'silence': (166836, 'loop'), 'shackle': (167144, 'shield'),
+    'nova': (166350, 'area'), 'nova-cast': (166334, 'flash'), 'nova-hands': (166335, 'loop'), 'well': (166338, 'flash'), 'well-hands': (166339, 'loop')}
+DARK = 'shadow-hands shadow-hit shadowburn corruption-hit corruption curse-weakness curse-elements curse-exhaustion curse-doom drain-life drain-soul drain-mana life-tap demon-skin shadow-ward stone-hands torment consume silence shackle mind-control'.split()  # black smoke covers what is behind it: these lie over the battle, the rest adds its light
 AURAS = {'aura-devotion': 'devotion', 'aura-retribution': 'retaura', 'aura-concentration': 'concaura', 'aura-resistance': 'sanctaura shadowaura frostaura fireaura'}
-HOLD, GAIN, FPS = 2.6, {'shock-heal': 2.6, 'fear': 1.7, 'consecration': 1.5, 'seduction': 2.2}, {'aura': 30, 'flash': 24, 'hit': 30, 'shield': 24, 'ground': 20, 'loop': 30, 'missile': 30, 'area': 30, 'sweep': 30, 'patch': 20, 'ring': 30}  # the owner, 2027-01-02: 10-16 pictures a second looked jerky
+HOLD, GAIN, FPS = 2.6, {'shock-heal': 2.6, 'fear': 1.7, 'consecration': 1.5, 'seduction': 2.2, 'word-shield': 1.8}, {'aura': 30, 'flash': 24, 'hit': 30, 'shield': 24, 'ground': 20, 'loop': 30, 'missile': 30, 'area': 30, 'sweep': 30, 'patch': 20, 'ring': 30}  # the owner, 2027-01-02: 10-16 pictures a second looked jerky
 SPARKS = {'fire-hit': (0, .55)}  # which particles are smaller than in the client, and how much (owner 2027-01-02: the sparks after a fireball)
 WIDE = ('wrath-hit', 'holy-wrath', 'turn', 'turn-cast', 'exorcism', 'cleanse')
 YARD = {'aura': 90, 'flash': 64, 'hit': 64, 'shield': 60, 'ground': 18, 'loop': 64, 'missile': 50, 'area': 20, 'sweep': 30, 'patch': 20, 'ring': 20}
-SMALL, SLOW = {'hellfire': 15, 'evocation': 44, 'ice-block': 42, 'flamestrike': 16, 'blink': 40, 'frozen': 40, 'arcane-power': 40, 'blastwave': 16, 'frostnova': 16, 'drain-life': 44, 'drain-soul': 44, 'rain-of-fire': 40, 'banish': 40, 'conflagrate': 44, 'life-tap': 48, 'shadow-ward': 44}, {'ice-block': 20, 'flamestrike': 20, 'drain-life': 20, 'drain-soul': 20, 'drain-mana': 20, 'banish': 20}  # a phone keeps the sheets unfolded, four bytes a pixel: the largest are kept smaller and slower.
-ROUND = ('shield-divine', 'shield-protection', 'ice-barrier', 'mana-shield', 'ice-block')  # they stand on the ground round the fighter
+SPAN, MELT = {'fade': 5}, ('holy-fire', 'nova-cast', 'well', 'embrace')  # yards of the picture, where a few sparks fly far and the emptiness would weigh tens of megabytes; what the client cuts off while it still burns goes out in a third of a second
+SMALL, SLOW = {'fade': 48, 'shackle': 48, 'hellfire': 15, 'evocation': 44, 'ice-block': 42, 'flamestrike': 16, 'blink': 40, 'frozen': 40, 'arcane-power': 40, 'blastwave': 16, 'frostnova': 16, 'drain-life': 44, 'drain-soul': 44, 'rain-of-fire': 40, 'banish': 40, 'conflagrate': 44, 'life-tap': 48, 'shadow-ward': 44}, {'ice-block': 20, 'flamestrike': 20, 'drain-life': 20, 'drain-soul': 20, 'drain-mana': 20, 'banish': 20, 'shackle': 20}  # a phone keeps the sheets unfolded, four bytes a pixel: the largest are kept smaller and slower.
+ROUND = ('shield-divine', 'shield-protection', 'ice-barrier', 'mana-shield', 'ice-block', 'word-shield')  # they stand on the ground round the fighter
 STEEP = 53.1  # sin = .8: our fighters stand one row above another, a wave that reaches the other row is seen from higher up
 SPEED = 14  # yards a second of a missile on our field: 0.4 s to an enemy
 
@@ -86,7 +91,7 @@ def frames(job):
     if kind == 'ribbon':  # a flat picture, its light becomes its transparency
         t = np.asarray(Image.open(folder + '/%d.blp' % file).convert('RGB'), float) / 255; a = t.max(2, keepdims=True); Image.fromarray((np.concatenate([t / np.maximum(a, 1e-4), a], 2) * 255).round().astype(np.uint8)).save(OUT / (name + '.webp'), quality=82, alpha_quality=85, method=6)
         return name, {'file': file, 'yard': 64, 'fps': 1, 'w': t.shape[1], 'h': t.shape[0], 'x': 0, 'y': t.shape[0] // 2, 'n': 1, 'sw': t.shape[1], 'sh': t.shape[0], 'box': [[0, 0, t.shape[1], t.shape[0], 0, 0]]}
-    yard = SMALL.get(name) or (40 if name in WIDE else YARD[kind]); model = Model(folder, file); eye = view({'missile': 90, 'sweep': 0, 'area': STEEP, 'ring': STEEP}.get(kind, PITCH)); play = Player(model, eye, 7, SPEED if kind == 'missile' else 0.); model.parts = [] if kind == 'ground' else model.parts; soften(model, 1) if kind == 'sweep' else None; model.parts[SPARKS[name][0]].update(small=SPARKS[name][1]) if name in SPARKS else None; size = (28 if kind in ('ground', 'area', 'sweep', 'patch', 'ring') else 10) * yard; dt = 1 / 120
+    yard = SMALL.get(name) or (40 if name in WIDE else YARD[kind]); model = Model(folder, file); eye = view({'missile': 90, 'sweep': 0, 'area': STEEP, 'ring': STEEP}.get(kind, PITCH)); play = Player(model, eye, 7, SPEED if kind == 'missile' else 0.); model.parts = [] if kind == 'ground' else model.parts; soften(model, 1) if kind == 'sweep' else None; model.parts[SPARKS[name][0]].update(small=SPARKS[name][1]) if name in SPARKS else None; size = (28 if kind in ('ground', 'area', 'sweep', 'patch', 'ring') else SPAN.get(name, 10)) * yard; dt = 1 / 120
     shots = []
 
     def shot():
@@ -108,7 +113,7 @@ def frames(job):
         del shots[first + n:]; info['loop'] = [first, n]
     info = dict({'file': file, 'yard': yard}, **({'dark': 1} if name in DARK else {})); fps = SLOW.get(name) or FPS[kind]; length = model.seqs[0][2]
     if kind == 'aura': run(when[0], model.seqs[when[0]][2], fps)
-    elif kind in ('flash', 'hit', 'area', 'sweep'): run(0, length, fps, *when)
+    elif kind in ('flash', 'hit', 'area', 'sweep'): run(0, when[1] if len(when) > 1 else length, fps, *when[:1])
     elif kind in ('loop', 'missile', 'ring'):
         seq = 1 if len(model.seqs) > 1 and model.seqs[1][0] == 158 else 0; turn = model.seqs[seq][2]; turn = turn if turn <= 3300 else 2000
         if model.parts: run(seq, turn, 0)
@@ -117,7 +122,8 @@ def frames(job):
     elif kind == 'ground': run(0, 2500, fps); hold(len(shots), 0, 2500, 2000, 2 * fps); run(0, 9600, fps, 7500)  # its light breathes every two seconds
     else: run(0, length, fps); [run(1, model.seqs[1][2], 0) for _ in range(2)]; turn = (1 if name in SLOW else 3) * model.seqs[1][2]; hold(len(shots), 1, 0, model.seqs[1][2], round(turn * fps / 1000)); run(2, model.seqs[2][2], fps)
     info['fps'] = fps
-    if name == 'rain-of-fire':  # it comes from the sky, above the picture: the cut edge melts
+    if name in MELT: shots = [s * min(1, (len(shots) - i) / (fps / 3 + 1)) for i, s in enumerate(shots)]
+    if name in ('rain-of-fire', 'star-shards'):  # it comes from the sky, above the picture: the cut edge melts
         top = np.nonzero(np.max([s.max(2) for s in shots], 0).max(1) > .02)[0][0]; shots = [s * np.clip((np.arange(len(s)) - top) / (1.6 * yard), 0, 1)[:, None, None] for s in shots]
     if name in GAIN: shots = [(s * GAIN[name]).clip(0, 1) for s in shots]  # the same reason as below
     if name in ROUND and name != 'ice-block':  # the client adds this light to the scene, a canvas covers the scene with it: what lasts came out nearly unseen over the bright map, so it is made brighter, the drawing is the same
