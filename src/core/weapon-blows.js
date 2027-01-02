@@ -3,8 +3,9 @@
    эффектов (spell-fx.js, fx.play), фигурки двигает экран боя (script-06/150).
      weapon(u, звук)  — чем бьёт: sword axe mace hammer staff dagger spear arrow gun fist claw bite
      warm(оружие)     — что нарисовать заранее, до первого удара
+     magic(цвет)      — какой смертью умирают от такой магии
      roll(имя, luck)  — вариант из KIT; luck — число 0…1
-     remains({ w, v, dir, side, face }).paint(холст, k) — погибший: куски кружка, k 0…1; назад — встаёт
+     remains({ w, v, dir, side, face, c }).paint(холст, k) — погибший: куски кружка, k 0…1; назад — встаёт
      scene({ type, w, v, dir, side, crit, lit, simple, from, r, seed }) → { life, lead, draw(g, t, u), foe, actor }
        t — секунды от попадания (до него — отрицательные), u — где цель; foe и actor — кадры движения круга цели и бьющего: [[t, dx, dy, поворот, sx, sy, блеск]] */
 (function () {
@@ -18,10 +19,12 @@ function createWeaponBlows() {
   const KIT = { blow: { А: 70, Б: 30 }, dodge: { Б: 40, А: 35, В: 25 }, parry: { А: 50, Б: 30, В: 20 } };
   /* Смерть от оружия, %: что значит буква — у рисунков ниже (DEATH). */
   const DEATHS = { sword: { А: 45, Б: 25, В: 30 }, axe: { А: 40, Б: 35, В: 25 }, dagger: { А: 65, В: 35 }, spear: { А: 65, В: 35 }, arrow: { Б: 50, А: 30, В: 20 }, gun: { Г: 75, В: 25 }, mace: { А: 40, Б: 35, В: 25 }, hammer: { А: 50, Б: 20, В: 30 }, staff: { А: 30, Б: 50, В: 20 },
-    fist: { А: 50, Б: 35, В: 15 }, claw: { А: 50, Б: 30, В: 20 }, bite: { А: 50, Б: 30, В: 20 }, spell: { Б: 100 } };
+    fist: { А: 50, Б: 35, В: 15 }, claw: { А: 50, Б: 30, В: 20 }, bite: { А: 50, Б: 30, В: 20 }, fire: { А: 100 }, frost: { А: 100 }, shadow: { А: 100 }, light: { А: 100 }, spell: { Б: 100 } };
   function roll(name, luck) { const set = KIT[name] || DEATHS[name], keys = Object.keys(set); let q = luck * 100; for (const k of keys) if ((q -= set[k]) < 0) return k; return keys[0]; }
 
-  const KIND = { sword: 'cut', axe: 'cut', mace: 'blunt', hammer: 'blunt', staff: 'blunt', dagger: 'stab', spear: 'stab', arrow: 'stab', gun: 'stab', claw: 'claw', bite: 'bite', fist: 'fist', spell: 'spell' };
+  const KIND = { sword: 'cut', axe: 'cut', mace: 'blunt', hammer: 'blunt', staff: 'blunt', dagger: 'stab', spear: 'stab', arrow: 'stab', gun: 'stab', claw: 'claw', bite: 'bite', fist: 'fist', fire: 'fire', frost: 'frost', shadow: 'shadow', light: 'light', spell: 'spell' };
+  /* Какой магией добит: школа или цвет рисунка → смерть. Природа, яд и кровь — просто лёг. */
+  const MAGIC = { fire: 'fire', frost: 'frost', shadow: 'shadow', fel: 'shadow', holy: 'light', arcane: 'light', moon: 'light' }, magic = tone => MAGIC[tone] || 'spell';
   const HELD = { sword: 'sword', sword2h: 'sword', axe: 'axe', axe2h: 'axe', mace: 'mace', mace2h: 'hammer', polearm: 'spear', staff: 'staff', dagger: 'dagger', bow: 'arrow', gun: 'gun' };
   /* Голой лапой: семейства питомцев Classic с умением «Коготь» (кошки, медведи, ящеры, совы, падальщики, крабы) — когти, остальные звери — зубы.
      Семейство врага видно по его значку. Оборотни (волк на двух ногах), фурболги и гарпии тоже рвут когтями. */
@@ -194,6 +197,12 @@ function createWeaponBlows() {
     claw: () => { for (const o of [-12, 0, 12]) for (const [c, w] of [['#0a0604', 4], ['#a03020', 1.4]]) line(c, w, () => { g.moveTo(o - 9, -19); g.quadraticCurveTo(o + 5, 0, o + 1, 20); }); }
   };
   const mark = (k, o) => part(null, lie(k, 1.4, o.dir), scars[o.w]), ragged = (k, o) => halves(k, { fist: .2, claw: -.9, bite: 1.35 }[o.w], 1, .45);
+  const ashes = k => { if (k <= 0) return; /* горстка золы у ног */
+    g.save(); g.translate(0, 33); g.scale(1.25, 1.35); g.translate(0, -33);
+    g.fillStyle = '#3a3531'; g.beginPath(); g.moveTo(-31 * k, 32); g.quadraticCurveTo(-12, 32 - 9 * k, -3, 32 - 17 * k); g.quadraticCurveTo(12, 32 - 11 * k, 31 * k, 32); g.quadraticCurveTo(0, 37, -31 * k, 32); g.fill();
+    for (let i = 0; i < 120; i++) { const a = (rnd(i) + rnd(i + 77) - 1) * 1.05, h = Math.max(0, 1 - Math.abs(a)) * 17 * k, x = a * 32 * k, y = 33 - h * rnd(i + 11), r = (1 + 1.7 * rnd(i + 21)) * k; g.fillStyle = ['#57514b', '#7d766e', '#a8a29a', '#241f1b'][i % 4]; g.beginPath(); g.ellipse(x, y, r * 1.3, r * .75, rnd(i + 31) * 3, 0, TAU); g.fill(); }
+    g.restore();
+  };
   const DEATH = {
     cut: {
       А: (k, o) => halves(k, o.w === 'axe' ? .75 : -.75, 0, .5), /* наискосок */
@@ -220,6 +229,34 @@ function createWeaponBlows() {
     claw: { А: k => { const e = out(k), X = [-60, -15, 0, 15, 60]; for (let i = 0; i < 4; i++) part(() => { g.moveTo(X[i] - 6, -50); g.lineTo(X[i + 1] - 6, -50); g.lineTo(X[i + 1] + 6, 50); g.lineTo(X[i] + 6, 50); }, { x: (i - 1.5) * 5.5 * e, y: (i % 2 ? 9 : -1) * e + 5 * fall(k), r: (i - 1.5) * .15 * e },
       () => { for (const x of [X[i], X[i + 1]]) if (Math.abs(x) < 30) { const h = Math.sqrt(900 - x * x) - 1; line('#0a0604', 2, () => { g.moveTo(x - 6 * h / 50, -h); g.lineTo(x + 6 * h / 50, h); }); } }); }, Б: mark, В: ragged }, /* А — располосован */
     bite: { А: (k, o) => { const jag = () => { for (let i = 14; i >= 0; i--) { const a = 1.75 + i / 14 * 2.5, r = i % 2 ? 17 : 23; g.lineTo(27 + Math.cos(a) * r * 1.05, -17 + Math.sin(a) * r); } }; part(() => { whole(); g.moveTo(17, -60); jag(); g.lineTo(60, 5); g.lineTo(60, -60); g.closePath(); }, lie(k, 1.1, o.dir), () => line('#0a0604', 2.4, jag)); }, Б: mark, В: ragged }, /* А — откушен край */
+    /* огонь (владелец 2027-01-02: «сгорает в пепел»): обуглился с краёв, осыпался, осталась горстка золы */
+    fire: { А: (k, o) => {
+      const e = clamp(k / .85), R = 35 * (1 - e * e), cy = 15 * e * e, rim = d => { for (let i = 0; i <= 36; i++) { const a = i / 36 * TAU, r = Math.max(0, R + d - (i % 36 ? 9 * e * rnd(i % 36 + 3) : 9 * e * rnd(3))); g.lineTo(Math.cos(a) * r, cy + Math.sin(a) * r); } };
+      ashes(out(k * 1.1));
+      if (R > 1) { g.save(); g.beginPath(); rim(0); g.clip(); g.drawImage(pic, -40, -40, 80, 80); al(clamp(e * 1.5)); g.fillStyle = '#120a06'; g.fillRect(-50, -50, 100, 100); al(1); g.restore(); g.lineJoin = 'round'; if (e > .02) for (const [c, w, a] of [['#1a0d06', 7, .9], ['#ff5a12', 3.6, 1], ['#ffe08a', 1.4, 1]]) { al(a); line(c, w, () => rim(0)); } al(1); }
+      for (let i = 0; i < 34; i++) { const at = rnd(i + 40) * .7, q = clamp((k - at) / .4); if (q <= 0 || q >= 1) continue; const a = rnd(i) * TAU, r = 32 * (1 - at); al(1 - q * .5); g.fillStyle = i % 4 ? i % 2 ? '#3a342f' : '#8b857d' : '#ff8a2a'; const z = 1.6 + 2.6 * rnd(i + 9); g.fillRect(Math.cos(a) * r + 8 * (rnd(i + 5) - .5) * q, lerp(Math.sin(a) * r, 30, q * q), z, z * .8); } al(1);
+    } },
+    /* лёд: покрылся инеем и разлетелся на осколки */
+    frost: { А: (k, o) => {
+      const ice = clamp(k / .3), b = clamp((k - .3) / .7), e = out(b), N = 7, at = (a, r) => g.lineTo(Math.cos(a) * r, Math.sin(a) * r), cold = () => { al(.62 * ice); g.fillStyle = '#9fdcff'; g.fillRect(-50, -50, 100, 100); al(.8 * ice); for (let i = 0; i < 9; i++) line('#f4fcff', 1.3, () => { const a = i * .7, r = 32; g.moveTo(Math.cos(a) * r, Math.sin(a) * r); g.lineTo(Math.cos(a + .5) * r * lerp(1, .35, ice * rnd(i + 2)), Math.sin(a + .5) * r * lerp(1, .35, ice * rnd(i + 2))); }); al(1); };
+      for (let i = 0; i < N * 2; i++) { const inner = i >= N, j = i % N, a = (j + .35 * rnd(j)) * TAU / N, c = (j + 1 + .35 * rnd((j + 1) % N)) * TAU / N, m = (a + c) / 2, d = e * (inner ? 5 + 5 * rnd(i) : 9 + 11 * rnd(i)), q = 15 + 5 * rnd(j + 20), w = 15 + 5 * rnd((j + 1) % N + 20);
+        const px = Math.cos(m) * (inner ? 10 : 25), py = Math.sin(m) * (inner ? 10 : 25), shard = () => { g.beginPath(); if (inner) { g.moveTo(0, 0); at(a, q); at(c, w); } else { at(a, q); at(a, 32); at((a + m) / 2, 32); at(m, 32); at((m + c) / 2, 32); at(c, 32); at(c, w); } g.closePath(); };
+        g.save(); g.translate(Math.cos(m) * d + px, Math.sin(m) * d * .6 + 12 * fall(b) - 12 * hump(b) * rnd(i + 4) + py); g.rotate((rnd(i + 8) - .5) * 2.6 * e); g.translate(-px, -py); g.save(); shard(); g.clip(); g.drawImage(pic, -40, -40, 80, 80); cold(); g.restore();
+        if (b > 0) { g.lineJoin = 'round'; g.strokeStyle = '#eefaff'; g.lineWidth = 1.5; shard(); g.stroke(); } g.restore(); }
+    } },
+    /* Тьма: почернел, затянуло в тёмное пятно на земле */
+    shadow: { А: (k, o) => {
+      const e = clamp(k), s = fall(e), y = 21 * s; g.save(); g.translate(0, 23); g.scale(1, .42); g.globalAlpha = .9 * out(e * 1.3); g.drawImage(spot('#0b0313', .9, 1), -46, -46, 92, 92); for (let i = 0; i < 3; i++) line('#4a2370', 2, () => g.arc(0, 0, 12 + i * 8, i * 2 + e * 5, i * 2 + e * 5 + 2.4)); g.restore(); al(1);
+      g.save(); g.translate(0, y); g.scale(1 - .35 * s, 1 - .7 * s); g.rotate(1.1 * s); g.drawImage(pic, -40, -40, 80, 80); const r = 34 * (1 - e * .8), q = g.createRadialGradient(0, 0, Math.max(0, r * .4), 0, 0, Math.max(1, r)); q.addColorStop(0, 'rgba(14,4,24,' + .55 * e + ')'); q.addColorStop(1, 'rgba(14,4,24,' + Math.min(.94, e * 4) + ')'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 32.5, 0, TAU); g.fill(); g.restore();
+    } },
+    /* Свет и тайная магия: побелел и распался на искры, остался бледный след рамки */
+    light: { А: (k, o) => {
+      const c = o.c || '#ffeb95', e = clamp(k * 1.15), N = 13, S = 68 / N, left = [], off = []; for (let i = 0; i < N * N; i++) { const gy = Math.floor(i / N), x = -34 + (i % N + .5 * (gy % 2) + .25) * S, y = -34 + (gy + .5) * S; if (Math.hypot(x, y) > 35) continue;
+        const q = clamp((e - .5 * (1 - gy / N) - .25 * rnd(i)) / .28); if (q < 1) left.push([x, y, S * .95 * (1 - q)]); if (q > 0 && q < 1 && i % 2) off.push([x + 12 * (rnd(i + 3) - .5) * q, y - 34 * q * (.4 + rnd(i + 6)), 3.4 * (1 - q)]); }
+      g.save(); g.beginPath(); for (const [x, y, r] of left) { g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); } g.clip(); g.drawImage(pic, -40, -40, 80, 80); al(clamp(e * 2.4) * .8); g.fillStyle = c; g.beginPath(); g.arc(0, 0, 32, 0, TAU); g.fill(); al(clamp(e * 2.4 - .3) * .6); g.fillStyle = '#ffffff'; g.fill(); g.restore(); al(1);
+      off.forEach(([x, y, r], i) => { g.fillStyle = i % 3 ? c : '#ffffff'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); });
+      const r = out(e); g.save(); g.translate(0, 22 * r); g.scale(1, lerp(1, .42, r)); for (let i = 0; i < 6; i++) { al(.85 * clamp(e * 3)); line('#d8cfae', 3.4, () => g.arc(0, 0, 30, i * 1.05 + .25 * rnd(i), i * 1.05 + .3 + .5 * rnd(i + 2))); } g.restore(); al(1);
+    } },
     spell: { Б: (k, o) => part(null, lie(k, 1.4, o.dir)) } /* магия, яд, кровь: просто лёг */
   };
   /* Останки: paint(холст, k) — k от 0 (цел) до 1 (лежит); обратно — так встаёт поднятый. face — картинка кружка целиком, 80×80 с целью посередине. */
@@ -229,9 +266,18 @@ function createWeaponBlows() {
       if (k <= 0) g.drawImage(pic, -40, -40, 80, 80); else DEATH[KIND[o.w]][o.v](clamp(k), o); g = pic = null; } };
   }
   /* пыль и искры смерти — на общем холсте, у чужих бледнее */
+  const AIR = { fire: 1, frost: 1, shadow: 1, light: 1 }, LINGER = .9; /* после магии в воздухе ещё держатся дым, искры и иней; бой их не ждёт */
   function fell(o, t) {
-    const k = t / DIE, kind = KIND[o.w], s = o.seed; if (k <= 0 || k >= 1) return;
+    const k = t / DIE, kind = KIND[o.w], s = o.seed; if (AIR[kind]) { gone(kind, t / LINGER, s, o.c); return; } if (k <= 0 || k >= 1) return;
     if (kind === 'blunt' || kind === 'fist') { dust(0, 30, k, 14, 46 * Z, 21 + s); if (kind === 'blunt') wave(0, 31, k, 52 * Z, 6); } else { if (kind !== 'spell') sparks(0, 0, k, 10, kind === 'cut' ? '#ffe2a8' : '#ff8a6a', 60, 31 + s); dust(0, 31, k - .3, 5, 32 * Z, 12 + s); }
+  }
+
+  function gone(kind, k, s, c) {
+    if (k <= 0 || k >= 1) return; const rise = (n, tone, a, H, R, add) => { light(add); const t = spot(tone, .4, a); for (let i = 0; i < n; i++) { const at = .35 * rnd(i + s), q = clamp((k - at) / (1 - at)), r = R * (.5 + rnd(i + s + 7)) * (add ? 1 - q : .6 + q) * Z; if (q <= 0) continue; al(hump(q)); g.drawImage(t, 46 * (rnd(i + s + 3) - .5) + 9 * Math.sin(q * 5 + i) - r, 18 - H * q * (.5 + rnd(i + s + 5)) - r, r * 2, r * 2); } light(0); };
+    if (kind === 'fire') { rise(7, '#2a2420', .5, 62, 13); rise(16, '#ff9a3a', 1, 74, 3.4, 1); }
+    if (kind === 'frost') { const q = (k - .17) / .6; if (q > 0 && q < 1) { light(1); glow(0, 0, 44 * Z, '#bfeaff', .55 * (1 - q)); light(0); sparks(0, 0, q, 18, '#dff6ff', 66, 40 + s); } rise(5, '#bfe6ff', .35, 26, 15); }
+    if (kind === 'shadow') { rise(10, '#16071f', .75, 56, 15); rise(6, '#8a4be0', .8, 50, 6, 1); }
+    if (kind === 'light') { light(1); glow(0, 0, 50 * Z, c || '#ffeb95', .6 * hump(k * 1.6)); light(0); rise(22, c || '#ffeb95', 1, 86, 4.4, 1); }
   }
 
   /* ---------- сцена ---------- */
@@ -241,12 +287,12 @@ function createWeaponBlows() {
   function scene(o) {
     o = Object.assign({ seed: 0, side: 1, from: [0, 0], lead: .2 }, o); const size = o.size || 1, q = (o.r || 32) / 32, m = MOVES[o.type], from = m && Math.max(m[1], -o.lead);
     o.from = [o.from[0] / q, o.from[1] / q];
-    return { life: o.lead + TAIL[o.type], lead: o.lead, layer: o.type === 'dodge' ? 'under' : 'over', foe: m ? frames(m[0], o, from, m[2]) : null, actor: o.type === 'parry' ? frames(parried, o, 0, .4) : null,
+    return { life: o.lead + (o.type === 'death' && AIR[KIND[o.w]] ? LINGER : TAIL[o.type]), lead: o.lead, layer: o.type === 'dodge' ? 'under' : 'over', foe: m ? frames(m[0], o, from, m[2]) : null, actor: o.type === 'parry' ? frames(parried, o, 0, .4) : null,
       draw(ctx, t, u) { g = ctx; Z = size; g.save(); g.translate(u.x, u.y); g.scale(q, q); PLAY[o.type](o, t); g.restore(); al(1); light(0); g = null; } };
   }
   /* Картинки, которые иначе рисовались бы посреди боя (свечение дорогое): список мелких дел, по одному за кадр. w — чем бьёт свой герой. */
   function warm(w) { const glowing = w === 'arrow' ? ['bow', 'arrow'] : ARM[w] ? [w] : []; return glowing.map(k => () => lit(k)).concat([() => plain('sword'), () => shield(true), () => shield(false)]); }
-  return { KIT, DEATHS, DIE, SPAN, KIND, HELD, weapon, roll, scene, remains, warm };
+  return { KIT, DEATHS, magic, DIE, SPAN, KIND, HELD, weapon, roll, scene, remains, warm };
 }
   return createWeaponBlows;
 })()
