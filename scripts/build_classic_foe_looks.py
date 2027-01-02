@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What every spell of an enemy shows in WoW Classic: which pictures of scripts/build_classic_spell_art.py, and where.
 
-Run: python3 -I scripts/build_classic_foe_looks.py <folder with the tables of wago.tools, build 1.15.9.71313, as csv>
+Run: python3 -I scripts/build_classic_foe_looks.py <folder with the tables of wago.tools, build 1.13.0.28211 like the pictures, as csv>
 Tables: SpellXSpellVisual -> SpellVisualEvent -> SpellVisualKitEffect (type 2) -> SpellVisualKitModelAttach -> SpellVisualEffectName; what flies: SpellVisual -> SpellVisualMissile.
 Output: scripts/data/classic-foe-looks.json, spell -> {hands, palms, self, mark, bolt, fly, state} (src/core/spell-fx.js draws them like the spells of the classes).
 A spell that shows nothing in the client is in "bare": it stays a plain blow, a shot of ours or nothing."""

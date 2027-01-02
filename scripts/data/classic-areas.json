@@ -1,5 +1,5 @@
 {
- "source": {"dump": {"repo": "https://github.com/brotalnia/database", "commit": "fc4af48", "file": "world_full_14_june_2021.7z", "sha256": "56040a3edecd9a9dabe328ba368f609933a2501a3ecabe68080892266f8c4212"}, "core": {"repo": "https://github.com/vmangos/core", "commit": "6ac8a74", "migrations": "sql/migrations/*_world.sql", "server": "src/game/AI/CreatureAI.cpp, CreatureEventAI.cpp, Maps/ScriptCommands.cpp, Objects/Creature.cpp, Spells/Spell.cpp"}, "table": "area_template, locales_area", "retrieved": "2026-12-31"},
+ "source": {"dump": {"repo": "https://github.com/brotalnia/database", "commit": "fc4af48", "file": "world_full_14_june_2021.7z", "sha256": "56040a3edecd9a9dabe328ba368f609933a2501a3ecabe68080892266f8c4212"}, "core": {"repo": "https://github.com/vmangos/core", "commit": "6ac8a74", "migrations": "sql/migrations/*_world.sql", "server": "src/game/AI/CreatureAI.cpp, CreatureEventAI.cpp, Maps/ScriptCommands.cpp, Objects/Creature.cpp, Spells/Spell.cpp"}, "table": "area_template, locales_area", "retrieved": "2027-01-02"},
  "areas": {
   "18": {"name": "Crystal Lake", "nameRu": "Озеро Хрустальное", "zone": 12, "level": 7},
   "20": {"name": "Moonbrook", "nameRu": "Луноречье", "zone": 40, "level": 14},
@@ -66,6 +66,7 @@
   "149": {"name": "Silver Stream Mine", "nameRu": "Рудник у Серебряного ручейка", "zone": 38, "level": 12},
   "150": {"name": "Menethil Harbor", "nameRu": "Гавань Менетилов", "zone": 11, "level": 20},
   "159": {"name": "Brill", "nameRu": "Брилл", "zone": 85, "level": 5},
+  "160": {"name": "Whispering Gardens", "nameRu": "Шепчущие сады", "zone": 85, "level": 12},
   "186": {"name": "Dolanaar", "nameRu": "Доланаар", "zone": 141, "level": 5},
   "189": {"name": "Steelgrill's Depot", "nameRu": "Поселок Сталежара", "zone": 1, "level": 5},
   "205": {"name": "Dun Modr", "nameRu": "Дун Модр", "zone": 11, "level": 28},

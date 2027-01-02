@@ -68,6 +68,7 @@ EVENTS = {0: 'timer', 1: 'timerOoc', 2: 'hp', 4: 'aggro', 6: 'death', 8: 'spellH
 EVENT_FRIEND_HP = 14  # EVENT_T_FRIENDLY_HP: a timer that waits until a friend within the range lacks so much health
 EVENT_FRIEND_MISSING = 16  # EVENT_T_FRIENDLY_MISSING_BUFF: a timer that waits until a friend within the range lacks the aura
 SKIP_EVENTS = {7: 'evade (back home)', 33: 'victim rooted: movement only (no positions in the game)'}
+SKIP_HITS = {28441: 'AshBringer Effect: the order kneels to who wears the Corrupted Ashbringer, a sword of Naxxramas that is not in the game'}  # EVENT_T_SPELLHIT
 SKIP_OWN_AURA = {636: 'Defias Blackguard goes back into Stealth'}
 EVENT_FLAGS = {0x01: 'repeatable', 0x02: 'randomAction', 0x04: 'notCasting', 0x08: 'checkResult'}
 # Script commands (ScriptCommands.h): 15 cast, 47 flee, 44 set phase; the rest speak, emote or move and do not touch the fight.
@@ -78,7 +79,8 @@ FORM_LOOKS = {4933, 4934, 4935, 4936}  # Prismatic Form: Fire, Earth, Water, Thu
 GENERIC_ON = {42, 43}  # melee attack and combat movement switched on (datalong 1): what a creature without a ranged spell does in the game anyway
 BY_GUID = 11  # target_type of a script: another creature, by its guid (Ursal's death frees the druids around him)
 CMD_REMOVE_AURA = 14  # removes the aura of a spell from the creature (with a spell of ADAPTED: skipped, its aura is never on the creature)
-SKIP_COMMANDS = {51: 'which weapon is in the hands (looks only)', 0: 'talk', 1: 'emote', 3: 'move to a point', 19: 'set equipment (looks only)', 20: 'movement', 22: 'set faction (every enemy of the fight is hostile already)', 39: 'start a generic script (generic_ok)',
+SKIP_SUMMONS = {14693: 'Scorn rises from Thalnos only during the Scourge Invasion (conditions 14693: game_event 17)'}  # command 10, TEMP_SUMMON_CREATURE
+SKIP_COMMANDS = {51: 'which weapon is in the hands (looks only)', 0: 'talk', 1: 'emote', 3: 'move to a point', 16: 'play a sound', 19: 'set equipment (looks only)', 20: 'movement', 22: 'set faction (every enemy of the fight is hostile already)', 39: 'start a generic script (generic_ok)',
                  50: 'call for help (allies in range join the fight: in the game every enemy of the fight already fights)'}
 SCHOOLS = {1: 'phys', 2: 'holy', 4: 'fire', 8: 'nature', 16: 'frost', 32: 'shadow', 64: 'arcane'}
 DISPEL = {0: None, 1: 'magic', 2: 'curse', 3: 'disease', 4: 'poison'}
@@ -116,7 +118,7 @@ AREA_AURA_PARTY = 35
 # Effects whose amount scales by EffectMultipleValue: health leech heals the caster by damage x it (Spell::EffectHealthLeech), power burn
 # deals mana burned x it (Spell::EffectPowerBurn).
 MULTIPLE_VALUE = {9, 62}
-AURA_TYPES = {25: 'pacify', 53: 'dot', 3: 'dot', 7: 'fear', 8: 'hot', 9: 'atkSpeed', 12: 'stun', 13: 'dmgDone', 14: 'takenFlat', 22: 'armorFlat', 23: 'dot', 26: 'root', 28: 'spellReflect', 29: 'stat',
+AURA_TYPES = {25: 'pacify', 53: 'dot', 3: 'dot', 5: 'stun', 7: 'fear', 8: 'hot', 9: 'atkSpeed', 12: 'stun', 13: 'dmgDone', 14: 'takenFlat', 22: 'armorFlat', 23: 'dot', 26: 'root', 28: 'spellReflect', 29: 'stat',
               34: 'maxHp', 36: 'stance', 39: 'immune', 42: 'proc', 43: 'proc', 51: 'blockPct', 52: 'critPct', 54: 'missPct', 65: 'castSpeed', 67: 'disarm', 69: 'absorb', 79: 'dealtPct', 87: 'takenPct',
               27: 'silence', 6: 'charm', 47: 'parryPct', 60: 'stun', 118: 'healTaken', 137: 'statPct', 99: 'apFlat', 101: 'armorPct', 138: 'atkSpeed'}
 AURA_STEALTH = 16
@@ -151,7 +153,7 @@ PROC_CASTS = {8134: 26369}
 NOT_PLAYED = {25085, 12380, 17174}
 EFFECT_INSTAKILL, EFFECT_DUMMY, EFFECT_INTERRUPT = 1, 3, 68
 DUMMY_CASTS = {3360: (10651, 10653)}  # Curse of the Eye: Curse of the Eye of the male or female model
-DUMMY_NONE = {4043: 'Detonation: no dummy script', 11504: 'Walking Bomb Effect: no dummy script', 9798: 'Radiation: no dummy script', 3204: 'Sapper Explode: no dummy script in VMaNGOS SpellEffects.cpp',
+DUMMY_NONE = {9435: 'Detonation: the dummy does nothing on the server, the blast is its first effect', 4043: 'Detonation: no dummy script', 11504: 'Walking Bomb Effect: no dummy script', 9798: 'Radiation: no dummy script', 3204: 'Sapper Explode: no dummy script in VMaNGOS SpellEffects.cpp',
               7964: 'Smoke Bomb: no dummy script', 8822: 'Stealth: no dummy script', 8377: 'Earthgrab: no dummy script',
               9144: 'Crushridge Death: no script of its own, the ogres it hits react by EventAI (event spellHit: the Warmonger enrages)'}
 IGNORED_EFFECTS = {98: 'knock back (no positions in the game: the damage of the spell stays)', 80: 'combo points (only players have them)', 40: 'dual wield (the off hand comes from the equipment: offhand)', 328: 'added after 1.12 (Classic Era client)'}
@@ -192,6 +194,20 @@ SCRIPTED[7800] = {'source': FACES_CPP, 'skills': [
     {'spell': 11511, 'event': 'timer', 'target': 'self', 'init': [10, 15], 'repeat': [12, 17], 'eventFlags': ['repeatable'], 'phaseMask': 2},
     {'spell': 11130, 'event': 'timer', 'target': 'self', 'init': [12, 12], 'repeat': [12, 12], 'eventFlags': ['repeatable'], 'phaseMask': 1},
     {'spell': 11795, 'event': 'timer', 'target': 'self', 'init': [6, 12], 'repeat': [6, 12], 'eventFlags': ['repeatable'], 'phaseMask': 1}]}
+# Scarlet Monastery: Interrogator Vishas, Houndmaster Loksey and Arcanist Doan. Loksey's hound comes as he is met; Doan's bubble and the blast under it come once, below half his health;
+# waits: the timers of his other spells stand still while that aura is on him.
+MONASTERY_CPP = 'src/scripts/eastern_kingdoms/tirisfal_glades/scarlet_monastery/boss_%s.cpp'
+SCRIPTED[3983] = {'source': MONASTERY_CPP % 'interrogator_vishas', 'skills': [
+    {'spell': 2767, 'event': 'timer', 'target': 'victim', 'init': [5, 5], 'repeat': [5, 15], 'eventFlags': ['repeatable']}]}
+SCRIPTED[3974] = {'source': MONASTERY_CPP % 'houndmaster_loksey', 'skills': [
+    {'spell': 17164, 'event': 'aggro', 'target': 'self'},
+    {'spell': 6742, 'event': 'timer', 'target': 'self', 'init': [20, 20], 'repeat': [20, 20], 'eventFlags': ['repeatable']}]}
+SCRIPTED[6487] = {'source': MONASTERY_CPP % 'arcanist_doan', 'skills': [
+    {'spell': 9438, 'event': 'hp', 'hp': 50, 'hpMin': 0, 'target': 'self', 'eventFlags': ['checkResult']},
+    {'spell': 9435, 'event': 'ownAura', 'aura': 9438, 'target': 'self'},
+    {'spell': 13323, 'event': 'timer', 'target': 'randomNotTop', 'init': [20, 20], 'repeat': [20, 20], 'eventFlags': ['repeatable'], 'waits': 9438},
+    {'spell': 8988, 'event': 'timer', 'target': 'victim', 'init': [15, 15], 'repeat': [15, 20], 'eventFlags': ['repeatable'], 'waits': 9438},
+    {'spell': 9433, 'event': 'timer', 'target': 'victim', 'init': [3, 3], 'repeat': [8, 8], 'eventFlags': ['repeatable'], 'waits': 9438}]}
 # A face drops a walking bomb 0.5-2.5 s after it is switched on and every 21 s after that. The buttons that switch a face off are not in the game (owner 2026-12-31).
 FACES = {sid: {'faces': 6, 'first': [0.5, 2.5], 'every': 21, 'creature': 7915} for sid in (11511, 11795)}
 # Creatures that neither move at the heroes nor strike: they blow up when their time is out and are gone. The bomb walks 32.5 yards to Thermaplugg at 6 yards/s
@@ -368,11 +384,13 @@ def event_skills(events, entry):
     out, flee = [], None
     for ev in events:
         typ, p = ev['type'], ev['params']
+        if EVENTS.get(typ) == 'spellHit' and p[0] in SKIP_HITS:
+            continue
         cmds = [c for act in ev['actions'] for c in act]
         for c in cmds:
             if c['command'] == CMD_GENERIC and c['target_type'] != BY_GUID and not generic_ok(c) and not generic_phases(c):
                 raise SystemExit(f'creature {entry}: event {ev["id"]} starts a generic script that changes the fight (not run by the game yet)')
-        real = [c for c in cmds if not (c['command'] in GENERIC_ON and c['datalong'] == 1) and (c['command'] not in SKIP_COMMANDS or generic_phases(c)) and not (c['command'] in (CMD_CAST, CMD_REMOVE_AURA)
+        real = [c for c in cmds if not (c['command'] == 10 and c['datalong'] in SKIP_SUMMONS) and not (c['command'] in GENERIC_ON and c['datalong'] == 1) and (c['command'] not in SKIP_COMMANDS or generic_phases(c)) and not (c['command'] in (CMD_CAST, CMD_REMOVE_AURA)
                                                                               and ((int(entry), c['datalong']) in DATA_ERRORS or (int(entry), c['datalong']) in ADAPTED))]
         if not real or typ in SKIP_EVENTS or (typ == 27 and int(entry) in SKIP_OWN_AURA):
             continue
@@ -604,10 +622,17 @@ def typed_effects(sid, d, snap):
                 if d['mechanic'] in STUN_GROUP or x['breakOnDamage'] and d['mechanic'] == MECHANIC_STUN:
                     x['group'] = STUN_GROUP.get(d['mechanic'], 'control')
             elif kind == 'immune':  # SPELL_AURA_SCHOOL_IMMUNITY: with a stun of the same spell, Banish (out of the fight, no damage)
-                if e['misc'] != ALL_SCHOOLS or not any(y['effect'] == 6 and y['aura'] == 12 for y in d['effects']):
-                    x.update(type='schoolImmune', schools=[SCHOOLS.get(b, 'phys') for b in SCHOOLS if e['misc'] & b])  # Quick Flame Ward: fire
-                    if e['misc'] & 1:
+                if e['misc'] & 1 and not any(y['effect'] == 6 and y['aura'] == 12 for y in d['effects']):  # Arcane Bubble: one immunity per half of the schools, physical and magic
+                    mask = 0
+                    for y in d['effects']:
+                        mask |= y['misc'] if y['aura'] == 39 else 0
+                    if mask != ALL_SCHOOLS:
                         raise SystemExit(f'spell {sid}: immunity to physical damage')
+                    x.update(type='schoolImmune', schools=list(SCHOOLS.values()))
+                elif any(y['aura'] == 39 and y['misc'] & 1 for y in d['effects'] if y is not e):
+                    continue  # the other half of it
+                elif e['misc'] != ALL_SCHOOLS or not any(y['effect'] == 6 and y['aura'] == 12 for y in d['effects']):
+                    x.update(type='schoolImmune', schools=[SCHOOLS[b] for b in SCHOOLS if e['misc'] & b])  # Quick Flame Ward: fire
             elif kind == 'armorFlat' and e['misc'] != 1:  # SPELL_AURA_MOD_RESISTANCE of magic schools (Demon Armor: shadow)
                 if e['misc'] & 1:
                     raise SystemExit(f'spell {sid}: resistance of school mask {e["misc"]} with armor in it')

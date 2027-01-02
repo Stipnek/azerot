@@ -13,7 +13,7 @@
    "server": "src/game/LootMgr.cpp"
   },
   "items": "https://nether.wowhead.com/classic/tooltip/item/{id}?dataEnv=4&locale={loc}",
-  "retrieved": "2026-12-31"
+  "retrieved": "2027-01-02"
  },
  "creatures": {
   "vancleef": {
@@ -1950,6 +1950,140 @@
     }
    ]
   },
+  "loksey": {
+   "entry": 3974,
+   "name": "Houndmaster Loksey",
+   "gold": [
+    232,
+    729
+   ],
+   "rows": [
+    {
+     "item": 1708,
+     "chance": 1.26215,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4306,
+     "chance": 21.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 5805,
+     "chance": -100.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 7417,
+     "chance": 0.0422731,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30133,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30133,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "vishas": {
+   "entry": 3983,
+   "name": "Interrogator Vishas",
+   "gold": [
+    281,
+    588
+   ],
+   "rows": [
+    {
+     "item": 3797,
+     "chance": 0.163132,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4306,
+     "chance": 25.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 4338,
+     "chance": 0.815661,
+     "group": 0,
+     "min": 2,
+     "max": 2,
+     "condition": 0
+    },
+    {
+     "item": 5805,
+     "chance": -100.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 6389,
+     "chance": 0.0233046,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30137,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30137,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "thalnos": {
+   "entry": 4543,
+   "name": "Bloodmage Thalnos",
+   "gold": [
+    121,
+    720
+   ],
+   "rows": [
+    {
+     "item": 4306,
+     "chance": 22.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 30149,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30149,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
   "gnAmbassador": {
    "entry": 6228,
    "name": "Dark Iron Ambassador",
@@ -2079,6 +2213,126 @@
      "chance": 100.0,
      "group": 0,
      "min": -30177,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "doan": {
+   "entry": 6487,
+   "name": "Arcanist Doan",
+   "gold": [
+    230,
+    770
+   ],
+   "rows": [
+    {
+     "item": 4306,
+     "chance": 20.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 5805,
+     "chance": -100.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30179,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30179,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "smFallen": {
+   "entry": 6488,
+   "name": "Fallen Champion",
+   "gold": [
+    298,
+    453
+   ],
+   "rows": [
+    {
+     "item": 4306,
+     "chance": 25.0,
+     "group": 0,
+     "min": 1,
+     "max": 2,
+     "condition": 0
+    },
+    {
+     "item": 30180,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30180,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "ironspine": {
+   "entry": 6489,
+   "name": "Ironspine",
+   "gold": [
+    182,
+    394
+   ],
+   "rows": [
+    {
+     "item": 4306,
+     "chance": 21.0,
+     "group": 0,
+     "min": 1,
+     "max": 2,
+     "condition": 0
+    },
+    {
+     "item": 9836,
+     "chance": 0.295983,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30181,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30181,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "azshir": {
+   "entry": 6490,
+   "name": "Azshir the Sleepless",
+   "gold": [
+    63,
+    624
+   ],
+   "rows": [
+    {
+     "item": 4306,
+     "chance": 19.0,
+     "group": 0,
+     "min": 1,
+     "max": 2,
+     "condition": 0
+    },
+    {
+     "item": 30182,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30182,
      "max": 1,
      "condition": 0
     }
@@ -2622,6 +2876,68 @@
     "condition": 0
    }
   ],
+  "30133": [
+   {
+    "item": 3456,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7710,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7756,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30137": [
+   {
+    "item": 7682,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7683,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30149": [
+   {
+    "item": 7684,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7685,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
   "30175": [
    {
     "item": 9455,
@@ -2685,6 +3001,118 @@
    },
    {
     "item": 9448,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30179": [
+   {
+    "item": 7711,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7712,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7713,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7714,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30180": [
+   {
+    "item": 7689,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7690,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7691,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30181": [
+   {
+    "item": 7686,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7687,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7688,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30182": [
+   {
+    "item": 7708,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7709,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7731,
     "chance": 0.0,
     "group": 1,
     "min": 1,
@@ -3062,6 +3490,26 @@
    "server": {
     "quality": 2,
     "sellPrice": 600
+   }
+  },
+  "1708": {
+   "name": "Сладкий нектар",
+   "quality": 1,
+   "icon": "inv_drink_12",
+   "requiredLevel": 25,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполнение 1344.6 ед. маны за 27 сек. Действие эффекта прерывается, если персонаж встает с места."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 50,
+   "englishName": "Sweet Nectar",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 25,
+    "sellPrice": 50
    }
   },
   "1711": {
@@ -3672,6 +4120,26 @@
    "recipe": true,
    "sellPrice": 250
   },
+  "3456": {
+   "name": "Собачий свисток",
+   "quality": 2,
+   "icon": "ability_hunter_beastcall",
+   "requiredLevel": 25,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Призыв ищейки, которая будет защищать вас в течение 10 мин. (10 Мин Восстановление)"
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 6375,
+   "englishName": "Dog Whistle",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 25,
+    "sellPrice": 6375
+   }
+  },
   "3608": {
    "name": "Чертеж: тяжелый железный молот",
    "quality": 2,
@@ -3756,6 +4224,24 @@
     "sellPrice": 25
    }
   },
+  "3797": {
+   "name": "Штаны со шнуровкой",
+   "quality": 0,
+   "icon": "inv_pants_06",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 41,
+   "requiredLevel": 34,
+   "sellPrice": 1692,
+   "englishName": "Interlaced Pants",
+   "server": {
+    "quality": 0,
+    "requiredLevel": 34,
+    "sellPrice": 1692,
+    "armor": 41
+   }
+  },
   "3830": {
    "name": "Рецепт: эликсир стойкости",
    "quality": 1,
@@ -3826,6 +4312,18 @@
    "server": {
     "quality": 1,
     "sellPrice": 150
+   }
+  },
+  "4338": {
+   "name": "Магическая ткань",
+   "quality": 1,
+   "icon": "inv_fabric_mageweave_01",
+   "stack": 20,
+   "sellPrice": 250,
+   "englishName": "Mageweave Cloth",
+   "server": {
+    "quality": 1,
+    "sellPrice": 250
    }
   },
   "4346": {
@@ -4586,6 +5084,17 @@
     "sellPrice": 75
    }
   },
+  "5805": {
+   "name": "Сердце Доблести",
+   "quality": 1,
+   "icon": "inv_misc_organ_02",
+   "questItem": true,
+   "stack": 20,
+   "englishName": "Heart of Zeal",
+   "server": {
+    "quality": 1
+   }
+  },
   "5972": {
    "name": "Выкройка: тонкие кожаные штаны",
    "quality": 2,
@@ -4653,6 +5162,31 @@
    },
    "recipe": true,
    "sellPrice": 250
+  },
+  "6389": {
+   "name": "Мерцающий кольчужный капюшон",
+   "quality": 2,
+   "icon": "inv_helmet_39",
+   "invType": "head",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 163,
+   "agility": 6,
+   "spirit": 6,
+   "stamina": 7,
+   "requiredLevel": 26,
+   "bind": "equip",
+   "sellPrice": 2245,
+   "englishName": "Glimmering Mail Coif",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 26,
+    "sellPrice": 2245,
+    "armor": 163,
+    "stamina": 7,
+    "agility": 6,
+    "spirit": 6
+   }
   },
   "6390": {
    "name": "Выкройка: стильная синяя рубашка",
@@ -4789,6 +5323,26 @@
     "quality": 1
    }
   },
+  "7417": {
+   "name": "Строевые сапоги",
+   "quality": 2,
+   "icon": "inv_boots_01",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 144,
+   "requiredLevel": 29,
+   "bind": "equip",
+   "sellPrice": 2903,
+   "englishName": "Phalanx Boots",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 29,
+    "sellPrice": 2903,
+    "armor": 144,
+    "randomProperty": 840
+   }
+  },
   "7422": {
    "name": "Строевой ремень",
    "quality": 2,
@@ -4821,6 +5375,485 @@
    "recipe": true,
    "sellPrice": 625
   },
+  "7682": {
+   "name": "Пыточный инструмент",
+   "quality": 3,
+   "icon": "inv_spear_01",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "dagger",
+   "dmg": [
+    21,
+    39
+   ],
+   "speed": 1.7,
+   "requiredLevel": 29,
+   "bind": "pickup",
+   "sellPrice": 7678,
+   "englishName": "Torturing Poker",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 29,
+    "sellPrice": 7678,
+    "speed": 1.7,
+    "dmg": [
+     21,
+     39
+    ]
+   }
+  },
+  "7683": {
+   "name": "Окровавленный латунный кастет",
+   "quality": 1,
+   "icon": "inv_gauntlets_11",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "fist",
+   "dmg": [
+    18,
+    35
+   ],
+   "speed": 1.6,
+   "requiredLevel": 29,
+   "sellPrice": 3958,
+   "englishName": "Bloody Brass Knuckles",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 29,
+    "sellPrice": 3958,
+    "speed": 1.6,
+    "dmg": [
+     18,
+     35
+    ]
+   }
+  },
+  "7684": {
+   "name": "Оплечье волшебницы крови",
+   "quality": 2,
+   "icon": "inv_shoulder_05",
+   "invType": "shoulder",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 35,
+   "intellect": 8,
+   "spirit": 4,
+   "requiredLevel": 30,
+   "bind": "pickup",
+   "sellPrice": 2184,
+   "englishName": "Bloodmage Mantle",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 30,
+    "sellPrice": 2184,
+    "armor": 35,
+    "intellect": 8,
+    "spirit": 4
+   }
+  },
+  "7685": {
+   "name": "Сфера Забытого Провидца",
+   "quality": 3,
+   "icon": "inv_misc_orb_02",
+   "invType": "offhand",
+   "itemClass": "armor",
+   "subtype": "misc",
+   "requiredLevel": 33,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Увеличение урона и целительного действия магических заклинаний и эффектов не более чем на 12 ед."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 5468,
+   "englishName": "Orb of the Forgotten Seer",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 33,
+    "sellPrice": 5468
+   }
+  },
+  "7686": {
+   "name": "Око Железноспина",
+   "quality": 3,
+   "icon": "inv_jewelry_ring_04",
+   "invType": "finger",
+   "itemClass": "armor",
+   "subtype": "misc",
+   "agility": 9,
+   "strength": 4,
+   "requiredLevel": 30,
+   "bind": "pickup",
+   "sellPrice": 4308,
+   "englishName": "Ironspine's Eye",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 30,
+    "sellPrice": 4308,
+    "agility": 9,
+    "strength": 4
+   }
+  },
+  "7687": {
+   "name": "Кулак Железноспина",
+   "quality": 3,
+   "icon": "inv_hammer_19",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "mace",
+   "strength": 7,
+   "dmg": [
+    38,
+    72
+   ],
+   "speed": 2.4,
+   "requiredLevel": 30,
+   "bind": "pickup",
+   "sellPrice": 8836,
+   "englishName": "Ironspine's Fist",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 30,
+    "sellPrice": 8836,
+    "speed": 2.4,
+    "dmg": [
+     38,
+     72
+    ],
+    "strength": 7
+   }
+  },
+  "7688": {
+   "name": "Бригантина Железноспина",
+   "quality": 3,
+   "icon": "inv_chest_plate15",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 235,
+   "agility": 3,
+   "strength": 6,
+   "stamina": 17,
+   "requiredLevel": 30,
+   "bind": "pickup",
+   "sellPrice": 5320,
+   "englishName": "Ironspine's Ribcage",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 30,
+    "sellPrice": 5320,
+    "armor": 235,
+    "stamina": 17,
+    "strength": 6,
+    "agility": 3
+   }
+  },
+  "7689": {
+   "name": "Гиблый Рассвет",
+   "quality": 3,
+   "icon": "inv_sword_12",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "sword2h",
+   "strength": 10,
+   "stamina": 15,
+   "dmg": [
+    70,
+    105
+   ],
+   "speed": 2.9,
+   "requiredLevel": 30,
+   "bind": "pickup",
+   "sellPrice": 11124,
+   "englishName": "Morbid Dawn",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 30,
+    "sellPrice": 11124,
+    "speed": 2.9,
+    "dmg": [
+     70,
+     105
+    ],
+    "stamina": 15,
+    "strength": 10
+   }
+  },
+  "7690": {
+   "name": "Эбеновые перчатки",
+   "quality": 3,
+   "icon": "inv_gauntlets_32",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 70,
+   "agility": 6,
+   "strength": 4,
+   "stamina": 8,
+   "requiredLevel": 30,
+   "bind": "pickup",
+   "sellPrice": 2232,
+   "englishName": "Ebon Vise",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 30,
+    "sellPrice": 2232,
+    "armor": 70,
+    "strength": 4,
+    "agility": 6,
+    "stamina": 8
+   }
+  },
+  "7691": {
+   "name": "Благоухающий капюшон",
+   "quality": 3,
+   "icon": "inv_helmet_28",
+   "invType": "head",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 42,
+   "intellect": 11,
+   "spirit": 12,
+   "stamina": 7,
+   "requiredLevel": 30,
+   "bind": "pickup",
+   "sellPrice": 2689,
+   "englishName": "Embalmed Shroud",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 30,
+    "sellPrice": 2689,
+    "armor": 42,
+    "spirit": 12,
+    "stamina": 7,
+    "intellect": 11
+   }
+  },
+  "7708": {
+   "name": "Некротический жезл",
+   "quality": 3,
+   "icon": "inv_wand_04",
+   "invType": "ranged",
+   "itemClass": "weapon",
+   "subtype": "wand",
+   "dmg": [
+    32,
+    61
+   ],
+   "speed": 1.4,
+   "requiredLevel": 30,
+   "bind": "pickup",
+   "sellPrice": 6649,
+   "englishName": "Necrotic Wand",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 30,
+    "sellPrice": 6649,
+    "speed": 1.4,
+    "dmg": [
+     32,
+     61
+    ]
+   }
+  },
+  "7709": {
+   "name": "Покрытые гнилью поножи",
+   "quality": 3,
+   "icon": "inv_pants_07",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 45,
+   "spirit": 17,
+   "requiredLevel": 30,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Увеличение урона, наносимого заклинаниями и эффектами темной магии, на 10 ед."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 3559,
+   "englishName": "Blighted Leggings",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 30,
+    "sellPrice": 3559,
+    "armor": 45,
+    "spirit": 17
+   }
+  },
+  "7710": {
+   "name": "Тренировочная палка Локси",
+   "quality": 3,
+   "icon": "inv_staff_18",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "staff",
+   "dmg": [
+    77,
+    117
+   ],
+   "speed": 3.1,
+   "requiredLevel": 31,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Увеличение на 60 ед. силы атаки в бою с животными."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 12279,
+   "englishName": "Loksey's Training Stick",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 31,
+    "sellPrice": 12279,
+    "speed": 3.1,
+    "dmg": [
+     77,
+     117
+    ]
+   }
+  },
+  "7711": {
+   "name": "Одеяние щита",
+   "quality": 2,
+   "icon": "inv_chest_cloth_25",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 50,
+   "spirit": 13,
+   "stamina": 4,
+   "requiredLevel": 33,
+   "bind": "pickup",
+   "sellPrice": 1171,
+   "englishName": "Robe of Doan",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 33,
+    "sellPrice": 1171,
+    "armor": 50,
+    "stamina": 4,
+    "spirit": 13
+   }
+  },
+  "7712": {
+   "name": "Оплечье щита",
+   "quality": 2,
+   "icon": "inv_shoulder_05",
+   "invType": "shoulder",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 38,
+   "intellect": 8,
+   "spirit": 7,
+   "requiredLevel": 33,
+   "bind": "pickup",
+   "sellPrice": 881,
+   "englishName": "Mantle of Doan",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 33,
+    "sellPrice": 881,
+    "armor": 38,
+    "intellect": 8,
+    "spirit": 7
+   }
+  },
+  "7713": {
+   "name": "Иллюзорный жезл",
+   "quality": 3,
+   "icon": "inv_wand_04",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "staff",
+   "intellect": 15,
+   "spirit": 10,
+   "stamina": 7,
+   "dmg": [
+    94,
+    142
+   ],
+   "speed": 3.4,
+   "requiredLevel": 34,
+   "bind": "pickup",
+   "sellPrice": 4777,
+   "englishName": "Illusionary Rod",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 34,
+    "sellPrice": 4777,
+    "speed": 3.4,
+    "dmg": [
+     94,
+     142
+    ],
+    "intellect": 15,
+    "spirit": 10,
+    "stamina": 7
+   }
+  },
+  "7714": {
+   "name": "Гипнотический клинок",
+   "quality": 3,
+   "icon": "inv_weapon_shortblade_07",
+   "invType": "mainhand",
+   "itemClass": "weapon",
+   "subtype": "dagger",
+   "intellect": 8,
+   "spirit": 3,
+   "dmg": [
+    26,
+    49
+   ],
+   "speed": 1.4,
+   "requiredLevel": 34,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Увеличение урона и целительного действия магических заклинаний и эффектов не более чем на 9 ед."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 3835,
+   "englishName": "Hypnotic Blade",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 34,
+    "sellPrice": 3835,
+    "speed": 1.4,
+    "dmg": [
+     26,
+     49
+    ],
+    "intellect": 8,
+    "spirit": 3
+   }
+  },
+  "7731": {
+   "name": "Талисман Призрачного осколка",
+   "quality": 3,
+   "icon": "inv_jewelry_necklace_06",
+   "invType": "neck",
+   "itemClass": "armor",
+   "subtype": "misc",
+   "spirit": 4,
+   "stamina": 9,
+   "requiredLevel": 30,
+   "bind": "pickup",
+   "sellPrice": 3482,
+   "englishName": "Ghostshard Talisman",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 30,
+    "sellPrice": 3482,
+    "stamina": 9,
+    "spirit": 4
+   }
+  },
   "7742": {
    "name": "Чертеж: маскировочный механизм гномов",
    "quality": 1,
@@ -4832,6 +5865,31 @@
    },
    "recipe": true,
    "sellPrice": 600
+  },
+  "7756": {
+   "name": "Перчатки дрессировщика собак",
+   "quality": 2,
+   "icon": "inv_gauntlets_07",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 62,
+   "requiredLevel": 29,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Увеличение на 30 ед. силы атаки в бою с животными."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 1606,
+   "englishName": "Dog Training Gloves",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 29,
+    "sellPrice": 1606,
+    "armor": 62
+   }
   },
   "8490": {
    "name": "Кошачья клетка (сиамская кошка)",
