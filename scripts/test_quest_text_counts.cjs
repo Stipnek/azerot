@@ -19,4 +19,19 @@ for (const [k, e] of Object.entries(B.ENCOUNTERS)) {
 }
 assert.deepEqual(bad, [], 'Quest texts out of step with spawned enemies:\n' + bad.join('\n'));
 assert.deepEqual([...B.ENCOUNTERS.fargo.enemies], [], 'the Fargodeep Mine is explored (1.12), its guard is in the gather data');
+// Owner 2027-01-01: nine quests of Sven showed a stub with the English name of the quest. What the player reads about a quest is Russian; only the word Classic, VII and 7:XT may stay.
+const latin = [], fs = require('node:fs'), path = require('node:path');
+const russian = (at, s) => { const w = String(s || '').replace(/<[^>]*>/g, ' ').replace(/(?<![A-Za-z])Classic(?![A-Za-z])/g, '').match(/[A-Za-z]+[a-z]|[a-z][A-Za-z]+/g); if (w) latin.push(`${at}: «${s}»`); };
+for (const [k, e] of Object.entries(B.ENCOUNTERS)) for (const f of ['name', 'place', 'text', 'tip', 'verb']) russian(`${k}.${f}`, e[f]);
+const data = JSON.parse(fs.readFileSync(path.join(__dirname, '../src/generated/quest-data.json'), 'utf8'));
+for (const [k, d] of Object.entries(data.quests)) {
+  russian(`${k}.npc`, d.quest.npc);
+  (d.quest.goals || []).forEach((g, i) => russian(`${k}.goals[${i}]`, g.label));
+  if (d.gather) { russian(`${k}.gather`, d.gather.name); russian(`${k}.gather`, d.gather.short); Object.values(d.gather.msg || {}).forEach(m => russian(`${k}.gather.msg`, m)); }
+}
+const part = fs.readFileSync(path.join(__dirname, '../src/scripts/script-06/290-quest-story-gather.js'), 'utf8');
+const stories = [...part.slice(part.indexOf('function questStory('), part.indexOf('function questStoryHtml(')).matchAll(/^\s*(\w+): "([^"]*)"/gm)];
+assert.ok(stories.length > 20, 'the retellings of questStory are read');
+for (const [, k, s] of stories) russian(`${k}.story`, s);
+assert.deepEqual(latin, [], 'English in the texts of quests:\n' + latin.join('\n'));
 console.log('quest text counts: ok');
