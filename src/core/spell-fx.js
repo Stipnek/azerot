@@ -180,15 +180,21 @@ function createSpellFx(unit, pictures) {
   const ART = pictures ? pictures.art : {}, YARD = 1.35, FRONT = .75, shots = {};
   /* Лист раскрывается заранее, в фоне и по одному: createImageBitmap из файла (blob) не занимает поток боя, а из <img> занимал, и начало боя стояло до 0,3 с. Пока не готов — рисунка нет. */
   /* Раскрытый лист — четыре байта на точку; вместе они не больше KEEP (телефон), лишним уходит тот, который дольше всех не рисовали. */
-  const KEEP = 240e6, used = {}; let queue = Promise.resolve(), clock = 0;
+  const KEEP = 240e6, used = {}, now = [], later = []; let busy = false, clock = 0;
   const weight = name => { const a = ART[name]; return a.sw * a.sh * 4; };
   function room() {
     const on = Object.keys(shots).filter(n => shots[n]).sort((a, b) => used[a] - used[b]); let sum = on.reduce((s, n) => s + weight(n), 0);
     while (sum > KEEP && on.length > 1) { const n = on.shift(); sum -= weight(n); if (shots[n].close) shots[n].close(); delete shots[n]; }
   }
   const sheet = src => fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => createImageBitmap(b));
-  const picture = name => {
-    if (!(name in shots)) { shots[name] = null; queue = queue.then(() => sheet(ART[name].src)).then(b => { shots[name] = b; used[name] = ++clock; room(); }, () => { setTimeout(() => { delete shots[name]; }, 5000); }); } /* не пришёл — ещё раз через 5 с */
+  /* Сначала лист, который рисуют сейчас, потом заготовки (warm): иначе знак над оглушённым ждал, пока придут рисунки всех умений боя. */
+  function load() {
+    if (busy) return; const name = now.shift() || later.shift(); if (!name) return; busy = true;
+    sheet(ART[name].src).then(b => { shots[name] = b; used[name] = ++clock; room(); }, () => { setTimeout(() => { delete shots[name]; }, 5000); }).then(() => { busy = false; load(); }); /* не пришёл — ещё раз через 5 с */
+  }
+  const picture = (name, early) => {
+    if (!(name in shots)) { shots[name] = null; (early === true ? later : now).push(name); load(); }
+    else if (early !== true && !shots[name]) { const i = later.indexOf(name); if (i >= 0) now.push(later.splice(i, 1)[0]); }
     if (shots[name]) used[name] = ++clock; return shots[name];
   };
   function frame(g, name, at, x, y, k, alpha) {
@@ -285,7 +291,7 @@ function createSpellFx(unit, pictures) {
   /* Свет в руках, пока читается заклинание: рук у фигурки нет, он по её бокам. */
   const hands = (id, name, sec, free) => { if (ART[name]) act(sec, (g, k, c) => { const u = unit(id); for (const q of [-1, 1]) cycle(g, name, c, u.x + q * u.r * .98, u.y + u.r * .3, u.r * YARD / ART[name].yard); }, free ? {} : { cast: id }); }; /* free — не гаснет с концом каста */
   const palms = (id, name) => { const a = ART[name]; if (a) act(a.n / a.fps, (g, k, c) => { const u = unit(id); for (const q of [-1, 1]) frame(g, name, c.t * a.fps, u.x + q * u.r * .98, u.y + u.r * .3, u.r * YARD / a.yard, 1); }); };
-  fx.warm = skills => { if (pictures) skills.forEach(k => { const s = SKILL_FX[k]; if (!s) return; if (s.art) s.art.forEach(picture); if (s.state && s.state.some(q => q[0] === 'fear')) ['fear', 'fear-mind', 'fear-hit'].forEach(picture); }); }; /* до первого удара: картинки приходят, пока бойцы стоят */
+  fx.warm = skills => { if (pictures) skills.forEach(k => { const s = SKILL_FX[k]; if (!s) return; if (s.art) s.art.forEach(n => picture(n, true)); if (s.state && s.state.some(q => q[0] === 'fear')) ['fear', 'fear-mind', 'fear-hit'].forEach(n => picture(n, true)); }); }; /* до первого удара: картинки приходят, пока бойцы стоят */
 
   /* ---------- вызовы ---------- */
   fx.cast = function (id, skill, sec) { const s = SKILL_FX[skill] || {}, pal = s.cast; if (s.hands) { fx.stopCast(id); hands(id, s.hands, sec); if (s.circle && ART[s.circle]) act(sec, (g, k, c) => { const u = unit(id); cycle(g, s.circle, c, u.x, spotY(u, s.circle), u.r * YARD / ART[s.circle].yard, FRONT); }, { cast: id }); } if (!pal) return; const c = PAL[pal]; let acc = 0; /* сияние у рук, как precast в WoW */
