@@ -51,8 +51,8 @@ for (const id of ids) for (const crit of [false, true]) {
   play(5); assert.equal(bad, '', id + ': ' + bad); assert.equal(fx.load(), 0, id + ': everything ends within 5 s'); n++;
 }
 { // Volley: arrows fly to two enemies at a time and flash on the same two, next time on the others (owner 2027-01-02)
-  const all = ['e1', 'e2', 'e3', 'e4'], after = f => { const n = fx.load(); f(); return fx.load() - n; }; fx.clear(); const two = after(() => fx.launch('volley', 'me', all.slice(0, 2))); fx.clear();
-  const shown = () => { const four = after(() => fx.launch('volley', 'me', all)); assert.equal(four, two, 'Volley to four enemies draws as much as to two'); return all.filter(t => after(() => fx.land('volley', 'me', t, { many: 4 })) > 0).join(); };
+  const all = ['a', 'b', 'c'], after = f => { const n = fx.load(); f(); return fx.load() - n; }; fx.clear(); const two = after(() => fx.launch('volley', 'me', all.slice(0, 2))); fx.clear();
+  const shown = () => { const more = after(() => fx.launch('volley', 'me', all)); assert.equal(more, two, 'Volley to three enemies draws as much as to two'); return all.filter(t => after(() => fx.land('volley', 'me', t, { many: 3 })) > 0).join(); };
   const a = shown(), b = shown(); assert.equal(a.split(',').length, 2, a); assert.notEqual(a, b, 'the next volley flashes on the others'); fx.clear();
 }
 assert.ok(most < 900, 'particles stay under the cap: ' + most);
