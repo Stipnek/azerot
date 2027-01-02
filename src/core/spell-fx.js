@@ -180,9 +180,11 @@ function createSpellFx(unit, pictures) {
      Лист готовых кадров модели. Свет в клиенте прибавляется к фону, поэтому и здесь 'lighter'; соседние кадры переходят один в другой.
      Ярд модели — YARD кругов бойца. Вспышка у ног чуть бледнее: лицо остаётся видно. Она на одном холсте: второй, под фигурками, стоил бы кадров. */
   const ART = pictures ? pictures.art : {}, YARD = 1.35, FRONT = .75, shots = {};
-  /* Лист раскрывается заранее и не в кадре (decode, createImageBitmap): раскрытый при первом рисовании останавливал бой на 0,3 с. Пока не готов — рисунка нет. */
+  /* Лист раскрывается заранее, в фоне и по одному: createImageBitmap из файла (blob) не занимает поток боя, а из <img> занимал, и начало боя стояло до 0,3 с. Пока не готов — рисунка нет. */
+  let queue = Promise.resolve();
+  const sheet = src => fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => createImageBitmap(b));
   const picture = name => {
-    if (!(name in shots)) { shots[name] = null; const p = new Image(); p.src = ART[name].src; p.decode().then(() => createImageBitmap(p)).then(b => { shots[name] = b; }, () => { delete shots[name]; }); }
+    if (!(name in shots)) { shots[name] = null; queue = queue.then(() => sheet(ART[name].src)).then(b => { shots[name] = b; }, () => { setTimeout(() => { delete shots[name]; }, 5000); }); } /* не пришёл — ещё раз через 5 с */
     return shots[name];
   };
   function frame(g, name, at, x, y, k, alpha) {

@@ -10,11 +10,10 @@ const ctx = new Proxy({}, {
 });
 function check(k, a) { a.forEach(v => { if (typeof v === 'number' && !Number.isFinite(v)) bad = k + '(' + a.join(', ') + ')'; if (v === undefined) bad = k + ' got undefined'; }); if (/^(arc|ellipse)$/.test(k) && a[2] < 0) bad = k + ' with a negative radius'; }
 global.document = { createElement: () => ({ getContext: () => ctx }) };
-const create = (0, eval)(fs.readFileSync(path.join(__dirname, '../src/core/spell-fx.js'), 'utf8'));
 const U = { me: [206, 645], pal: [91, 645], a: [206, 425], b: [99, 425], c: [313, 425] };
 /* The client's pictures come at once here: what is checked is the drawing of them. */
 const now = v => ({ then: f => { const x = f(v); return x && x.then ? x : now(x); } });
-global.Image = function () { this.decode = () => now(); }; global.createImageBitmap = () => now({});
+const create = (0, eval)('(Promise, fetch, createImageBitmap) => ' + fs.readFileSync(path.join(__dirname, '../src/core/spell-fx.js'), 'utf8'))({ resolve: now }, () => now({ ok: true, blob: () => now({}) }), () => now({}));
 const PICTURES = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/classic-spell-art.json'), 'utf8')), ART = PICTURES.art;
 const fx = create(id => ({ id, x: U[id][0], y: U[id][1], r: 32 }), PICTURES);
 // Every paladin spell shows the client's own model (owner 2027-01-02: only originals); every picture is on disk and is used by something.
