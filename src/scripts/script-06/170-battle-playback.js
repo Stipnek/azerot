@@ -150,7 +150,7 @@
       evs = overTime(evs);
       if (dead) evs = evs.filter(function (e) { return e.t !== 'skill' && e.t !== 'eskill' && e.t !== 'auto'; });
       if (!evs.length) { if (late.length) trackBd((actEv ? [actEv] : []).concat(late)); return; }
-      stealthStep(actor, evs); formStep(actor, evs);
+      stealthStep(actor, evs); trickStep(actor, evs); formStep(actor, evs);
       fxTurn = evs; applyEvents(actEv && !dead ? [actEv].concat(evs) : evs, late);
       evs.forEach(function (e) {
         if (e.t === 'death') { down[e.id] = true; hp[e.id] = 0; }

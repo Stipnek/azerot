@@ -49,7 +49,7 @@
   function fxSelf(id, key) { if (toks[id]) fxDo(function (fx) { fx.launch(key, id, [id]); fx.land(key, id, id); }, isMine(id)); }
   /* Кто не может действовать или идти: звёзды оглушения, череп страха, лёд, корни, пузырь изгнания горят, пока держит сам эффект (владелец
      2026-12-31: «все стоят, а как будто зависло»). Овца видна по лицу фигурки (155). Зовётся с каждой перерисовкой фигурок (130). */
-  const FROSTY = {}, GUARDS = { divine: 1, protection: 1, iceblock: 1, arcpower: 1, barrier: 1, manashield: 1, wordshield: 1, renew: 1, bark: 1, tigerfury: 1, faerie: 1, swarm: 1, huntersmark: 1, dazed: 1, deter: 1, shell: 1 }; ['frostbolt', 'cone', 'blizzard', 'frostarmor', 'icearmor'].forEach(function (k) { FROSTY[B.SKILLS[k].name] = true; });
+  const FROSTY = {}, GUARDS = { divine: 1, protection: 1, iceblock: 1, arcpower: 1, barrier: 1, manashield: 1, wordshield: 1, renew: 1, bark: 1, tigerfury: 1, faerie: 1, swarm: 1, huntersmark: 1, dazed: 1, deter: 1, shell: 1, adrenaline: 1, coldblood: 1 }; ['frostbolt', 'cone', 'blizzard', 'frostarmor', 'icearmor'].forEach(function (k) { FROSTY[B.SKILLS[k].name] = true; });
   function heldLook(f, u) {
     if (f.kind === 'divine') return ['divine']; if (f.kind === 'bop') return ['protection']; /* баблы и щиты — всё время, что действуют */
     if (f.kind === 'iceblock') return ['iceblock']; if (f.kind === 'arcpow' || f.kind === 'pi') return ['arcpower']; if (f.kind === 'shield' && f.src === u.id && u.cls === 'mage') { if (f.barrier) return ['barrier']; if (f.drain) return ['manashield']; }
@@ -57,6 +57,7 @@
     if (f.kind === 'dot' && (f.skill === 'corruption' || f.skill === 'siphon')) return ['corruption']; if (f.kind === 'shield' && f.name === B.SKILLS.psacrifice.name) return ['divine']; if (f.kind === 'stun' && f.name === B.SKILLS.pseduction.name) return ['seduction'];
     const skill = function (k) { return f.name === B.SKILLS[k].name; }; /* друид */ if (f.kind === 'dot' && f.skill === 'insectswarm') return ['swarm']; if (f.kind === 'faeriefire') return ['faerie']; if (f.kind === 'tfury') return ['tigerfury'];
     if (f.kind === 'stun' && skill('hibernate')) return ['sleep']; if (f.kind === 'wall' && skill('barkskin')) return ['bark']; if (f.kind === 'root' && skill('bearcharge')) return ['charged'];
+    /* разбойник */ if (f.kind === 'adrenaline') return ['adrenaline']; if (f.kind === 'coldblood' && f.only) return ['coldblood']; if (f.kind === 'stun' && (skill('sap') || skill('gouge'))) return ['repentance']; if (f.kind === 'stun' && skill('blind')) return ['scattered'];
     /* охотник и питомец */ if (f.kind === 'hmark') return ['huntersmark']; if (f.kind === 'deter') return ['deter']; if (f.shell) return ['shell']; if (f.kind === 'stun' && (skill('freezetrap') || skill('wyvern') || skill('scatter'))) return [skill('freezetrap') ? 'iceblock' : skill('wyvern') ? 'sleep' : 'scattered'];
     if (f.kind === 'slow' && skill('steady')) return ['dazed']; if (f.kind === 'root' && (skill('counterattack') || f.name === 'Удержание')) return ['charged']; if (f.kind === 'dot' && (f.skill === 'immotrap' || f.skill === 'explotrap')) return ['burning'];
     if (f.kind === 'mc') return ['mindcontrol']; if (f.kind === 'silence' && f.name === B.SKILLS.psilence.name) return ['silence']; if (f.kind === 'stun' && f.shackle) return ['shackle']; if (f.kind === 'hot' && f.name === B.SKILLS.renew.name) return ['renew'];
@@ -125,13 +126,16 @@
       const shown = e.immune ? 'Иммунитет' : e.blocked && !e.amt && !e.absorbed ? 'Блок' : e.miss ? 'Промах' : e.dodge ? 'Уклонение' : e.parry ? 'Парирование' : (e.amt ? ((tgt.side === 'hero' ? '−' : '') + Math.round(e.amt) + (e.absorbed ? ' (щит ' + Math.round(e.absorbed) + ')' : '')) : ('щит ' + Math.round(e.absorbed)));
       if (own) float(e.tgt, shown, (tgt.side === 'hero' && e.amt ? 'hurt' : '') + (e.crit ? ' crit' : '') + (e.dot ? ' tick' : '') + (tgt.side === 'enemy' && !e.auto && e.amt ? ' skill' : ''));
       if (!e.dot && e.amt) { setPose(e.tgt, 'hit', 340); if (hpOf(tgt) > 0) voice(tgt, 'hurt', e.crit); /* 175 */ }
-      if (e.dot) fxDo(function (fx) { fx.tick(e.tgt, fxTone(e)); }, own);
+      if (e.dot) fxDo(function (fx) { fx.tick(e.tgt, fxTone(e)); }, own); else if (e.amt && e.fx === B.SKILLS.instantpoison.name) venomFx(e, 'instantpoison', own);
       if (own && !reduced && !moved && !e.dot && !e.dodge && !e.miss) toks[e.tgt].tc.animate([{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: 'translateX(-5px)', filter: 'brightness(2) saturate(.3)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], { duration: 260 });
-    } else if (e.t === 'heal' && e.amt > 0) {
+    } else if (e.t === 'debuff' && e.poison) venomFx(e, e.poison, own);
+    else if (e.t === 'heal' && e.amt > 0) {
       if (own) float(e.tgt, '+' + Math.round(e.amt), 'heal' + (e.crit ? ' crit' : '') + (e.hot ? ' tick' : ''));
       if (e.hot) fxDo(function (fx) { fx.tick(e.tgt, fxTone(e)); }, own);
     }
   }
+  /* Яд с оружия разбойника сработал: зелёная вспышка клиента на том, кого он отравил. */
+  function venomFx(e, id, own) { fxDo(function (fx) { fx.land(id, e.tgt, e.tgt); }, own); }
   function fxLater(ms, fn) { const mySt = st; setTimeout(function () { if (st === mySt && st) fn(); }, Math.max(0, ms)); }
   /* Удары по оружию, блок, уворот и парирование (src/core/weapon-blows.js, владелец 2027-01-01). Исход известен до попадания: уклонение и щит
      начинаются раньше удара. Белый удар рисует сцена вместо общего росчерка; умение рисует свой рецепт, а цель от него уклоняется и закрывается
@@ -139,7 +143,7 @@
      at — через сколько мс попадание. Возвращает цели, у которых есть сцена: { id: вид }. */
   /* До первого удара: золотое оружие героя и щиты рисуются по одному, пока бойцы ещё стоят (владелец 2027-01-01: «в начале аж залагало»). */
   function blowsWarm() {
-    if (spellFx) st.heroes.forEach(function (h) { if (h.cls === 'paladin' || h.cls === 'mage' || h.cls === 'warlock' || h.cls === 'priest' || h.cls === 'druid' || h.cls === 'hunter') spellFx.warm(h.skills || []); }), st.pets.forEach(function (p) { spellFx.warm(p.skills || []); });
+    if (spellFx) st.heroes.forEach(function (h) { if (h.cls === 'paladin' || h.cls === 'mage' || h.cls === 'warlock' || h.cls === 'priest' || h.cls === 'druid' || h.cls === 'hunter' || h.cls === 'rogue') spellFx.warm(h.skills || []); }), st.pets.forEach(function (p) { spellFx.warm(p.skills || []); });
     const me = spellFx && meHero(); if (!me) return; const auto = fxAutoKey(me), w = auto === 'swing' ? [heldWeapon(me), heldWeapon(me, true)].filter(Boolean).map(function (k) { return 'blow:' + k; }) : /shot$/.test(auto) ? [autoSound(me, auto)] : [];
     const jobs = w.reduce(function (a, k) { return a.concat(weaponBlows.warm(weaponBlows.weapon(me, k))); }, weaponBlows.warm(null)), next = function () { const job = jobs.shift(); if (job) { job(); setTimeout(next, 30); } }; setTimeout(next, 30);
   }

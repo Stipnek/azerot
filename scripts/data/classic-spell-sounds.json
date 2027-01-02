@@ -215,6 +215,7 @@
   "powerinf": {"spell":10060,"sounds":{"precast":[568440],"cast":[569763],"aura":[569084]}},
   "pprowl": {"spell":24450,"sounds":{"aura":[569423]}},
   "prayer": {"spell":596,"sounds":{"precast":[568915],"cast":[569763],"impact":[569383]}},
+  "premeditation": {"spell":14183,"sounds":{"cast":[568524]}},
   "preparation": {"spell":14185,"sounds":{"cast":[568524]}},
   "prowl": {"spell":5215,"sounds":{"aura":[569423]}},
   "psacrifice": {"spell":7812,"sounds":{"precast":[568915],"cast":[569763],"aura":[569738]}},
@@ -333,7 +334,7 @@
   "wrath": {"spell":5176,"sounds":{"precast":[569031],"cast":[569767],"impact":[568516],"missile":[569031]}},
   "wyvern": {"spell":19386,"sounds":{"missile":[569781]}}
  },
- "silent": ["feign", "frosttrap", "premeditation"],
+ "silent": ["feign", "frosttrap"],
  "items": {
   "118": {"spell":439,"sounds":{"cast":[567492],"impact":[569570]}},
   "858": {"spell":440,"sounds":{"cast":[567492],"impact":[569570]}},

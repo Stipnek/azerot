@@ -163,7 +163,7 @@
       addEffect(tgt, Object.assign(base, { stacks: n }, r.over ? { kind: 'dot', mult: 1, flat: r.over * n, dur: r.secs, school: 'nature' } : { kind: 'healflat', amt: r.healing * n, desc: 'Получаемое лечение −' + r.healing * n }));
     } else if (r.slow) addEffect(tgt, Object.assign(base, { kind: 'slow', amt: 0, move: true, slowPct: r.slow, desc: 'Бег медленнее на ' + r.slow + '%' }));
     else addEffect(tgt, Object.assign(base, { kind: 'castslow', amt: r.casting / 100 }));
-    emit(st, { t: 'debuff', tgt: tgt.id });
+    emit(st, { t: 'debuff', tgt: tgt.id, poison: id });
   }
   /* После удара разбойника (damage, 120): яды на обоих оружиях, специализации на мечах и дробящем, Шквал клинков, Печать судьбы. */
   function rogueAfterHit(st, h, tgt, opt, type, crit, dealt) {

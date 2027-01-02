@@ -114,6 +114,13 @@
   }
   /* Незаметность: фигурка полупрозрачна, пока разбойника или кошку не видно; в ходе, который идёт по секундам, её снимает первый удар. */
   function stealthLook(u) { const t = toks[u.id]; if (t && sneaks(u) && !hpView) t.el.classList.toggle('stealthed', hpOf(u) > 0 && u.effects.some(function (f) { return f.kind === 'hidden'; })); }
+  /* Подготовка и Умысел действуют мгновенно и эффекта не вешают: их значок секунду стоит первым над героем, чтобы было видно, что он это сделал (владелец 2027-01-02). */
+  const TRICKS = ['preparation', 'premeditation'], TRICK_MS = 1000;
+  function trickStep(actor, evs) {
+    const t = toks[actor.id], e = evs.find(function (e) { return e.t === 'skill' && e.src === actor.id && TRICKS.indexOf(e.skill) !== -1; }); if (!t || !e) return;
+    const s = B.SKILLS[e.skill], mine = t.trick = { skill: e.skill, name: s.name, icon: s.icon, turns: 999, permanent: true }; updateTokens();
+    fxLater(TRICK_MS / speed, function () { if (t.trick === mine) { t.trick = null; updateTokens(); } });
+  }
   function stealthStep(actor, evs) {
     const t = toks[actor.id]; if (!t || !sneaks(actor)) return;
     if (evs.some(function (e) { return e.t === 'skill' && e.skill === 'vanish' && e.src === actor.id; })) t.el.classList.add('stealthed');
