@@ -49,7 +49,7 @@
   function fxSelf(id, key) { if (toks[id]) fxDo(function (fx) { fx.launch(key, id, [id]); fx.land(key, id, id); }, isMine(id)); }
   /* Кто не может действовать или идти: звёзды оглушения, череп страха, лёд, корни, пузырь изгнания горят, пока держит сам эффект (владелец
      2026-12-31: «все стоят, а как будто зависло»). Овца видна по лицу фигурки (155). Зовётся с каждой перерисовкой фигурок (130). */
-  const FROSTY = {}, GUARDS = { divine: 1, protection: 1, iceblock: 1, arcpower: 1, barrier: 1, manashield: 1, wordshield: 1, renew: 1, bark: 1, tigerfury: 1, faerie: 1, swarm: 1, huntersmark: 1, dazed: 1, deter: 1, shell: 1, adrenaline: 1, coldblood: 1 }; ['frostbolt', 'cone', 'blizzard', 'frostarmor', 'icearmor'].forEach(function (k) { FROSTY[B.SKILLS[k].name] = true; });
+  const FROSTY = {}, GUARDS = { divine: 1, protection: 1, iceblock: 1, arcpower: 1, barrier: 1, manashield: 1, wordshield: 1, renew: 1, bark: 1, tigerfury: 1, faerie: 1, swarm: 1, huntersmark: 1, dazed: 1, deter: 1, shell: 1, adrenaline: 1, coldblood: 1, rage: 1, deathwish: 1, reckless: 1, retaliation: 1 }; ['frostbolt', 'cone', 'blizzard', 'frostarmor', 'icearmor'].forEach(function (k) { FROSTY[B.SKILLS[k].name] = true; });
   function heldLook(f, u) {
     if (f.kind === 'divine') return ['divine']; if (f.kind === 'bop') return ['protection']; /* баблы и щиты — всё время, что действуют */
     if (f.kind === 'iceblock') return ['iceblock']; if (f.kind === 'arcpow' || f.kind === 'pi') return ['arcpower']; if (f.kind === 'shield' && f.src === u.id && u.cls === 'mage') { if (f.barrier) return ['barrier']; if (f.drain) return ['manashield']; }
@@ -57,6 +57,7 @@
     if (f.kind === 'dot' && (f.skill === 'corruption' || f.skill === 'siphon')) return ['corruption']; if (f.kind === 'shield' && f.name === B.SKILLS.psacrifice.name) return ['divine']; if (f.kind === 'stun' && f.name === B.SKILLS.pseduction.name) return ['seduction'];
     const skill = function (k) { return f.name === B.SKILLS[k].name; }; /* друид */ if (f.kind === 'dot' && f.skill === 'insectswarm') return ['swarm']; if (f.kind === 'faeriefire') return ['faerie']; if (f.kind === 'tfury') return ['tigerfury'];
     if (f.kind === 'stun' && skill('hibernate')) return ['sleep']; if (f.kind === 'wall' && skill('barkskin')) return ['bark']; if (f.kind === 'root' && skill('bearcharge')) return ['charged'];
+    /* воин */ if (f.kind === 'ragegen' || f.kind === 'berserkrage') return ['rage']; if (f.kind === 'deathwish' || f.kind === 'retaliation' || f.kind === 'reckless') return [f.kind];
     /* разбойник */ if (f.kind === 'adrenaline') return ['adrenaline']; if (f.kind === 'coldblood' && f.only) return ['coldblood']; if (f.kind === 'stun' && (skill('sap') || skill('gouge'))) return ['repentance']; if (f.kind === 'stun' && skill('blind')) return ['scattered'];
     /* охотник и питомец */ if (f.kind === 'hmark') return ['huntersmark']; if (f.kind === 'deter') return ['deter']; if (f.shell) return ['shell']; if (f.kind === 'stun' && (skill('freezetrap') || skill('wyvern') || skill('scatter'))) return [skill('freezetrap') ? 'iceblock' : skill('wyvern') ? 'sleep' : 'scattered'];
     if (f.kind === 'slow' && skill('steady')) return ['dazed']; if (f.kind === 'root' && (skill('counterattack') || f.name === 'Удержание')) return ['charged']; if (f.kind === 'dot' && (f.skill === 'immotrap' || f.skill === 'explotrap')) return ['burning'];
@@ -143,7 +144,7 @@
      at — через сколько мс попадание. Возвращает цели, у которых есть сцена: { id: вид }. */
   /* До первого удара: золотое оружие героя и щиты рисуются по одному, пока бойцы ещё стоят (владелец 2027-01-01: «в начале аж залагало»). */
   function blowsWarm() {
-    if (spellFx) st.heroes.forEach(function (h) { if (h.cls === 'paladin' || h.cls === 'mage' || h.cls === 'warlock' || h.cls === 'priest' || h.cls === 'druid' || h.cls === 'hunter' || h.cls === 'rogue') spellFx.warm(h.skills || []); }), st.pets.forEach(function (p) { spellFx.warm(p.skills || []); });
+    if (spellFx) st.heroes.forEach(function (h) { if (h.cls === 'paladin' || h.cls === 'mage' || h.cls === 'warlock' || h.cls === 'priest' || h.cls === 'druid' || h.cls === 'hunter' || h.cls === 'rogue' || h.cls === 'warrior') spellFx.warm(h.skills || []); }), st.pets.forEach(function (p) { spellFx.warm(p.skills || []); });
     const me = spellFx && meHero(); if (!me) return; const auto = fxAutoKey(me), w = auto === 'swing' ? [heldWeapon(me), heldWeapon(me, true)].filter(Boolean).map(function (k) { return 'blow:' + k; }) : /shot$/.test(auto) ? [autoSound(me, auto)] : [];
     const jobs = w.reduce(function (a, k) { return a.concat(weaponBlows.warm(weaponBlows.weapon(me, k))); }, weaponBlows.warm(null)), next = function () { const job = jobs.shift(); if (job) { job(); setTimeout(next, 30); } }; setTimeout(next, 30);
   }
