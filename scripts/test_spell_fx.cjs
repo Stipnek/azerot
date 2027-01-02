@@ -29,6 +29,8 @@ const PRIEST = B.CLASSES.priest.specs.holy.skills.concat('holynova mindflay vamp
 for (const k of PRIEST) assert.ok(B.SKILLS[k] && (fx.skills[k].art || []).length, 'priest spell without the original: ' + k);
 const DRUID = 'wrath starfire moonfire entangle hurricane insectswarm hibernate faeriefire feralfire htouch regrowth swiftmend innervate rejuv natswift curepoison abolishpoison decurse motw thorns natgrasp tranq barkskin bearform direbear catform moonkin regen bearenrage tigersfury maul claw shred ravage rip rake swipe bite pounce bash bearcharge roar challroar demoroar cower'.split(' ');
 for (const k of DRUID) assert.ok(B.SKILLS[k] && (fx.skills[k].art || []).length, 'druid spell without the original: ' + k);
+const HUNTER = 'arcshot aimed distract steady multishot serpent scorpid wyvern scatter volley freezetrap frosttrap immotrap explotrap raptor mongoose wingclip counterattack disengage deterrence huntersmark hawk monkey cheetah wild trueshot rapidfire bwrath intimidation mendpet revivepet scarebeast pgrowl pclaw pbite pshell pscreech'.split(' ');
+for (const k of HUNTER) assert.ok(B.SKILLS[k] && (fx.skills[k].art || []).length, 'hunter spell without the original: ' + k);
 for (const k of Object.keys(fx.skills)) assert.ok(!fx.skills[k].bolt || fx.skills[k].missile, 'a bolt that does not fly: ' + k);
 for (const a of Object.keys(ART)) { assert.ok(used.has(a), 'a picture nothing shows: ' + a); assert.ok(fs.existsSync(path.join(__dirname, '../src/assets/spells', a + '.webp')), a + '.webp'); }
 
@@ -48,9 +50,14 @@ for (const id of ids) for (const crit of [false, true]) {
   play(travel); tgts.forEach(t => fx.land(id, 'me', t, { crit })); if (s.tone) tgts.forEach(t => fx.tick(t, s.tone));
   play(5); assert.equal(bad, '', id + ': ' + bad); assert.equal(fx.load(), 0, id + ': everything ends within 5 s'); n++;
 }
+{ // Volley: arrows fly to two enemies at a time and flash on the same two, next time on the others (owner 2027-01-02)
+  const all = ['a', 'b', 'c'], after = f => { const n = fx.load(); f(); return fx.load() - n; }; fx.clear(); const two = after(() => fx.launch('volley', 'me', all.slice(0, 2))); fx.clear();
+  const shown = () => { const more = after(() => fx.launch('volley', 'me', all)); assert.equal(more, two, 'Volley to three enemies draws as much as to two'); return all.filter(t => after(() => fx.land('volley', 'me', t, { many: 3 })) > 0).join(); };
+  const a = shown(), b = shown(); assert.equal(a.split(',').length, 2, a); assert.notEqual(a, b, 'the next volley flashes on the others'); fx.clear();
+}
 assert.ok(most < 900, 'particles stay under the cap: ' + most);
 // Whoever cannot act keeps his sign for as long as he is held (owner 2026-12-31: a stunned party looked like a frozen game), one sign, not one over another.
-for (const kind of ['stun', 'fear', 'roots', 'frozen', 'bubble', 'divine', 'protection', 'repentance', 'ground', 'flames', 'burning', 'chill', 'iceblock', 'barrier', 'manashield', 'arcpower', 'evocation', 'corruption', 'banish', 'seduction', 'wordshield', 'renew', 'shackle', 'silence', 'mindcontrol', 'lightwell', 'sleep', 'swarm', 'faerie', 'bark', 'tigerfury', 'charged']) {
+for (const kind of ['stun', 'fear', 'roots', 'frozen', 'bubble', 'divine', 'protection', 'repentance', 'ground', 'flames', 'burning', 'chill', 'iceblock', 'barrier', 'manashield', 'arcpower', 'evocation', 'corruption', 'banish', 'seduction', 'wordshield', 'renew', 'shackle', 'silence', 'mindcontrol', 'lightwell', 'sleep', 'swarm', 'faerie', 'bark', 'tigerfury', 'charged', 'huntersmark', 'dazed', 'scattered', 'deter', 'shell']) {
   const more = kind === 'ground' || kind === 'flames' ? ['a', 'b'] : 'shadow';
   fx.clear(); bad = ''; fx.state('a', kind, 1.6, more); const one = kind === 'flames' || kind === 'evocation' ? 2 : 1; /* the pillar over the figures and the burning earth under them; the whirl and the light in the hands */ let least = 99;
   for (let t = 0; t < 10; t += .2) { fx.held([['a', kind, more]], .7); for (let i = 0; i < 6; i++) { fx.step(1 / 30); fx.draw(ctx, 'under'); fx.draw(ctx, 'over'); } least = Math.min(least, fx.signs('a')); assert.equal(fx.signs('a'), one, kind + ': one sign at ' + t.toFixed(1)); }

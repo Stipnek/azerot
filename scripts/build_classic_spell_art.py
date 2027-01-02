@@ -59,16 +59,22 @@ ART = {
     'wrath-hands': (167214, 'loop'), 'green-bolt': (167213, 'missile'), 'green-hit': (167212, 'flash', 0, 2200), 'nature-hands': (166605, 'loop'), 'nature-throw': (166602, 'flash'), 'healing-touch': (166703, 'flash'), 'paw': (166546, 'hit'), 'moonfire': (166593, 'flash', 0, 2000),
     'rejuvenation': (166694, 'flash'), 'thorns': (167114, 'flash'), 'thorn-sparks': (167115, 'flash'), 'roots': (166042, 'shield'), 'shapeshift': (165970, 'flash'), 'roar': (167093, 'hit'), 'maul': (166549, 'flash', 350), 'bleed': (165737, 'hit'), 'demo-wave': (165930, 'flash'), 'demo-mark': (165931, 'flash'),
     'rage-hands': (165728, 'loop'), 'cure-poison': (166626, 'flash'), 'swipe': (167004, 'flash', 600), 'faerie-fire': (166061, 'shield'), 'sleep': (166891, 'loop'), 'starfire': (166973, 'flash'), 'claws': (166550, 'flash', 100), 'rake': (166679, 'flash', 150), 'tiger-roar': (165672, 'hit'),
-    'tiger-fury': (165673, 'shield'), 'cower': (167117, 'flash'), 'tranquility': (167134, 'loop'), 'tranquility-heal': (167135, 'flash'), 'bite': (166068, 'flash'), 'hurricane': (165768, 'flash'), 'barkskin': (165655, 'shield'), 'swarm': (166421, 'loop'), 'swiftness': (165987, 'flash', 0, 2200), 'charge-dust': (165976, 'flash'), 'charge-hold': (166898, 'shield')}  # spell 724 summons an object: SpellEffect 50 -> object 181102 -> GameObjectDisplayInfo 6671
+    'tiger-fury': (165673, 'shield'), 'cower': (167117, 'flash'), 'tranquility': (167134, 'loop'), 'tranquility-heal': (167135, 'flash'), 'bite': (166068, 'flash'), 'hurricane': (165768, 'flash'), 'barkskin': (165655, 'shield'), 'swarm': (166421, 'loop'), 'swiftness': (165987, 'flash', 0, 2200), 'charge-dust': (165976, 'flash'), 'charge-hold': (166898, 'shield'),
+    # the hunter and his beast; a trap is an object of the world (gameobject_template → GameObjectDisplayInfo), its fourth movement is the spring going off
+    'arcane-shot': (165592, 'missile'), 'volley-shot': (165596, 'missile'), 'serpent-shot': (166648, 'missile'), 'serpent-hit': (165679, 'flash', 0, 1900), 'scorpid-shot': (166767, 'missile'), 'scorpid-hit': (165821, 'flash', 0, 1700), 'multi-shot': (166598, 'missile'), 'multi-hit': (166597, 'hit'),
+    'dazed': (166763, 'loop'), 'scattered': (165815, 'loop'), 'scatter-hit': (166131, 'flash'), 'hawk': (165615, 'hit'), 'monkey': (165616, 'hit'), 'cheetah': (165614, 'hit'), 'wild-aspect': (166664, 'hit'), 'trueshot': (166658, 'flash'), 'rapid-fire': (166682, 'flash'),
+    'mark-arrow': (166363, 'loop'), 'mark-aim': (166362, 'flash'), 'wing-clip': (166534, 'hit'), 'strike-hit': (166986, 'hit'), 'counterattack': (166900, 'flash'), 'deterrence': (165947, 'flash'), 'deterring': (165947, 'loop'), 'pet-mend': (166696, 'flash'), 'pet-revive': (166709, 'flash'),
+    'trap-ice': (201008, 'trap'), 'trap-frost': (201009, 'trap'), 'trap-fire': (201049, 'trap'), 'trap-blast': (200981, 'trap'), 'immolation': (166401, 'flash'), 'shell-shield': (166359, 'loop'), 'screech-wave': (165658, 'flash'), 'screech-hit': (165646, 'flash')}  # spell 724 summons an object: SpellEffect 50 -> object 181102 -> GameObjectDisplayInfo 6671
 DARK = 'shadow-hands shadow-hit shadowburn corruption-hit corruption curse-weakness curse-elements curse-exhaustion curse-doom drain-life drain-soul drain-mana life-tap demon-skin shadow-ward stone-hands torment consume silence shackle mind-control shadowform lightwell'.split()  # black smoke covers what is behind it: these lie over the battle, the rest adds its light
 AURAS = {'aura-devotion': 'devotion', 'aura-retribution': 'retaura', 'aura-concentration': 'concaura', 'aura-resistance': 'sanctaura shadowaura frostaura fireaura'}
-HOLD, GAIN, FPS = 2.6, {'shock-heal': 2.6, 'fear': 1.7, 'consecration': 1.5, 'seduction': 2.2, 'word-shield': 1.8, 'renew': 1.8, 'lightwell': .8, 'stun': 1.8, 'tranquility': 1.8, 'tranquility-heal': 1.5, 'roar': 1.8}, {'aura': 30, 'flash': 24, 'hit': 30, 'shield': 24, 'ground': 20, 'loop': 30, 'missile': 30, 'area': 30, 'sweep': 30, 'patch': 20, 'ring': 30, 'cloak': 15}  # the owner, 2027-01-02: 10-16 pictures a second looked jerky
-SPARKS = {'fire-hit': (0, .55)}  # which particles are smaller than in the client, and how much (owner 2027-01-02: the sparks after a fireball)
+HOLD, GAIN, FPS = 2.6, {'shock-heal': 2.6, 'fear': 1.7, 'consecration': 1.5, 'seduction': 2.2, 'word-shield': 1.8, 'renew': 1.8, 'lightwell': .8, 'stun': 1.8, 'tranquility': 1.8, 'tranquility-heal': 1.5, 'roar': 1.8, 'deterrence': 2.6, 'deterring': 2.6, 'screech-wave': 2.4, 'screech-hit': 1.6, 'shell-shield': 1.4}, {'aura': 30, 'flash': 24, 'trap': 24, 'hit': 30, 'shield': 24, 'ground': 20, 'loop': 30, 'missile': 30, 'area': 30, 'sweep': 30, 'patch': 20, 'ring': 30, 'cloak': 15}  # the owner, 2027-01-02: 10-16 pictures a second looked jerky
+BLOWS = 'judgement justice exorcism wrath-hit wrath-sparks holy-wrath holy-sparks shock turn fire-hit fireblast scorch frost-hit arcane-hit arcane-explosion-hit shadow-hit conflagrate corruption-hit hellfire-hit torment green-hit starfire bite bleed maul serpent-hit scorpid-hit scatter-hit wing-clip hurricane'.split()
+SPARK, BRIEF = .55, {'wrath-sparks': 1.4, 'holy-sparks': 1.4, 'serpent-hit': 1.2, 'scorpid-hit': 1.2}  # what flares on the one who is hit: its flying sparks are about half the client's, and it is over in .9 s (owner 2027-01-02: after a fireball, then for every class: they annoy)
 WIDE = ('wrath-hit', 'holy-wrath', 'turn', 'turn-cast', 'exorcism', 'cleanse')
-YARD = {'aura': 90, 'flash': 64, 'hit': 64, 'shield': 60, 'ground': 18, 'loop': 64, 'missile': 50, 'area': 20, 'sweep': 30, 'patch': 20, 'ring': 20, 'cloak': 48}
-SPAN, MELT = {'fade': 5}, ('holy-fire', 'nova-cast', 'well', 'embrace', 'hellfire-hit', 'rejuvenation', 'swiftness', 'bite', 'charge-dust', 'moonfire')  # yards of the picture, where a few sparks fly far and the emptiness would weigh tens of megabytes; what the client cuts off while it still burns goes out in a third of a second
-BURIED, CENTRE = ('roots',), ('swipe', 'claws', 'rake', 'maul', 'roar', 'demo-mark', 'cower', 'paw')  # what grows out of the ground is cut at the ground; the client shows a claw in front of the beast, here it strikes the very target
-SMALL, SLOW = {'roots': 34, 'shapeshift': 44, 'tranquility': 20, 'swiftness': 44, 'bite': 44, 'moonfire': 48, 'hellfire-hit': 44, 'fade': 48, 'shackle': 48, 'hellfire': 15, 'evocation': 44, 'ice-block': 42, 'flamestrike': 16, 'blink': 40, 'frozen': 40, 'arcane-power': 40, 'blastwave': 16, 'frostnova': 16, 'drain-life': 44, 'drain-soul': 44, 'rain-of-fire': 40, 'banish': 40, 'conflagrate': 44, 'life-tap': 48, 'shadow-ward': 44}, {'ice-block': 20, 'flamestrike': 20, 'drain-life': 20, 'drain-soul': 20, 'drain-mana': 20, 'banish': 20, 'shackle': 20, 'roots': 15}  # a phone keeps the sheets unfolded, four bytes a pixel: the largest are kept smaller and slower.
+YARD = {'aura': 90, 'flash': 64, 'hit': 64, 'shield': 60, 'ground': 18, 'loop': 64, 'missile': 50, 'area': 20, 'sweep': 30, 'patch': 20, 'ring': 20, 'cloak': 48, 'trap': 44}
+SPAN, MELT = {'fade': 5}, ('holy-fire', 'nova-cast', 'well', 'embrace', 'hellfire-hit', 'rejuvenation', 'swiftness', 'bite', 'charge-dust', 'moonfire', 'serpent-hit', 'scorpid-hit', 'pet-revive')  # yards of the picture, where a few sparks fly far and the emptiness would weigh tens of megabytes; what the client cuts off while it still burns goes out in a third of a second
+BURIED, CENTRE = ('roots', 'pet-revive'), ('hawk', 'monkey', 'cheetah', 'mark-arrow', 'swipe', 'claws', 'rake', 'maul', 'roar', 'demo-mark', 'cower', 'paw')  # what grows out of the ground is cut at the ground; the client shows a claw in front of the beast, here it strikes the very target
+SMALL, SLOW = {'pet-revive': 30, 'scorpid-hit': 44, 'trap-ice': 32, 'trap-frost': 36, 'trap-fire': 36, 'trap-blast': 36, 'roots': 34, 'shapeshift': 44, 'tranquility': 20, 'swiftness': 44, 'bite': 44, 'moonfire': 48, 'hellfire-hit': 44, 'fade': 48, 'shackle': 48, 'hellfire': 15, 'evocation': 44, 'ice-block': 42, 'flamestrike': 16, 'blink': 40, 'frozen': 40, 'arcane-power': 40, 'blastwave': 16, 'frostnova': 16, 'drain-life': 44, 'drain-soul': 44, 'rain-of-fire': 40, 'banish': 40, 'conflagrate': 44, 'life-tap': 48, 'shadow-ward': 44}, {'ice-block': 20, 'flamestrike': 20, 'drain-life': 20, 'drain-soul': 20, 'drain-mana': 20, 'banish': 20, 'shackle': 20, 'roots': 15}  # a phone keeps the sheets unfolded, four bytes a pixel: the largest are kept smaller and slower.
 ROUND = ('shield-divine', 'shield-protection', 'ice-barrier', 'mana-shield', 'ice-block', 'word-shield')  # they stand on the ground round the fighter
 STEEP = 53.1  # sin = .8: our fighters stand one row above another, a wave that reaches the other row is seen from higher up
 SPEED = 14  # yards a second of a missile on our field: 0.4 s to an enemy
@@ -93,12 +99,15 @@ def soften(model, i):  # the same picture, fading to its edges
     t = model.tex(i); y, x = np.mgrid[0:t.shape[0], 0:t.shape[1]]; far = np.hypot(x / (t.shape[1] - 1) - .5, y / (t.shape[0] - 1) - .5) * 2; t[..., 3] *= np.clip((1 - far) / .7, 0, 1) ** 1.5
 
 
+def most(track): return max(np.max(np.abs(v)) for _, v in track)  # the greatest value of a model's track
+
+
 def frames(job):
     folder, name = job; file, kind, *when = ART[name]
     if kind == 'ribbon':  # a flat picture, its light becomes its transparency
         t = np.asarray(Image.open(folder + '/%d.blp' % file).convert('RGB'), float) / 255; a = t.max(2, keepdims=True); Image.fromarray((np.concatenate([t / np.maximum(a, 1e-4), a], 2) * 255).round().astype(np.uint8)).save(OUT / (name + '.webp'), quality=82, alpha_quality=85, method=6)
         return name, {'file': file, 'yard': 64, 'fps': 1, 'w': t.shape[1], 'h': t.shape[0], 'x': 0, 'y': t.shape[0] // 2, 'n': 1, 'sw': t.shape[1], 'sh': t.shape[0], 'box': [[0, 0, t.shape[1], t.shape[0], 0, 0]]}
-    yard = SMALL.get(name) or (40 if name in WIDE else YARD[kind]); model = Model(folder, file); eye = view({'missile': 90, 'sweep': 0, 'area': STEEP, 'ring': STEEP}.get(kind, PITCH)); play = Player(model, eye, 7, SPEED if kind == 'missile' else 0.); model.parts = [] if kind == 'ground' else model.parts; soften(model, 1) if kind == 'sweep' else None; model.parts[SPARKS[name][0]].update(small=SPARKS[name][1]) if name in SPARKS else None; size = (28 if kind in ('ground', 'area', 'sweep', 'patch', 'ring') else SPAN.get(name, 10)) * yard; dt = 1 / 120
+    yard = SMALL.get(name) or (40 if name in WIDE else YARD[kind]); model = Model(folder, file); eye = view({'missile': 90, 'sweep': 0, 'area': STEEP, 'ring': STEEP}.get(kind, PITCH)); play = Player(model, eye, 7, SPEED if kind == 'missile' else 0.); model.parts = [] if kind == 'ground' else model.parts; soften(model, 1) if kind == 'sweep' else None; [p.update(small=SPARK) for p in model.parts if name in BLOWS and most(p['speed'][2]) >= 1.5 and np.max(p['scale'][1]) <= .33]; size = (28 if kind in ('ground', 'area', 'sweep', 'patch', 'ring') else SPAN.get(name, 10)) * yard; dt = 1 / 120
     shots = []
 
     def shot():
@@ -121,6 +130,7 @@ def frames(job):
     info = dict({'file': file, 'yard': yard}, **({'dark': 1} if name in DARK else {})); fps = SLOW.get(name) or FPS[kind]; length = model.seqs[0][2]
     if kind == 'aura': run(when[0], model.seqs[when[0]][2], fps)
     elif kind in ('flash', 'hit', 'area', 'sweep'): run(0, when[1] if len(when) > 1 else length, fps, *when[:1])
+    elif kind == 'trap': run(3, model.seqs[3][2], fps)
     elif kind in ('loop', 'missile', 'ring', 'cloak'):
         seq = when[0] if when else 1 if len(model.seqs) > 1 and model.seqs[1][0] == 158 else 0; turn = model.seqs[seq][2]; turn = 3000 if kind == 'cloak' else turn if turn <= 3300 else 2000
         if model.parts: run(seq, turn, 0)
@@ -129,8 +139,9 @@ def frames(job):
     elif kind == 'ground': run(0, 2500, fps); hold(len(shots), 0, 2500, 2000, 2 * fps); run(0, 9600, fps, 7500)  # its light breathes every two seconds
     else: run(0, length, fps); [run(1, model.seqs[1][2], 0) for _ in range(2)]; turn = (1 if name in SLOW else 3) * model.seqs[1][2]; hold(len(shots), 1, 0, model.seqs[1][2], round(turn * fps / 1000)); run(2, model.seqs[2][2], fps)
     info['fps'] = fps
-    if name in MELT: shots = [s * min(1, (len(shots) - i) / (fps / 3 + 1)) for i, s in enumerate(shots)]
-    if name in ('rain-of-fire', 'star-shards', 'moonfire', 'starfire', 'hurricane'):  # it comes from the sky, above the picture: the cut edge melts
+    if name in BLOWS: shots = shots[:round(BRIEF.get(name, .9) * fps)]
+    if name in MELT or name in BLOWS: shots = [s * min(1, (len(shots) - i) / (fps / 3 + 1)) for i, s in enumerate(shots)]
+    if name in ('rain-of-fire', 'star-shards', 'moonfire', 'starfire', 'hurricane', 'pet-revive'):  # it comes from the sky, above the picture: the cut edge melts
         top = np.nonzero(np.max([s.max(2) for s in shots], 0).max(1) > .02)[0][0]; shots = [s * np.clip((np.arange(len(s)) - top) / (1.6 * yard), 0, 1)[:, None, None] for s in shots]
     if name in BURIED:
         shots = [s * np.clip((size / 2 + .55 * yard - np.arange(len(s))) / (.3 * yard), 0, 1)[:, None, None] for s in shots]

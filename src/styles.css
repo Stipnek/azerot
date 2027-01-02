@@ -253,6 +253,8 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .tok.act .tc { box-shadow: 0 0 0 calc(.45 * var(--u)) #ffd75e, 0 0 calc(2.4 * var(--u)) calc(.4 * var(--u)) #ffd75e; }
 .tok.pet { transform: translate(-50%, -100%) scale(.62); transform-origin: 50% 100%; } .tok.dead { opacity: .35; filter: grayscale(1); } .tok .tc { transition: scale .4s; } .tok.grown .tc { scale: 1.25; box-shadow: 0 0 0 calc(.3 * var(--u)) #ffd75e, 0 0 calc(2.6 * var(--u)) calc(.7 * var(--u)) #ffb52e; }
 /* Облик, который виден всё время: «Аватара» — золотистая бронза поверх лица, «Облик Тьмы» — цвет клиента Classic (#270042); его дымка у ног — рисунок клиента (auraLook, 150). */
+/* Звериный гнев: в Classic питомец на половину больше и весь красный, пока гнев действует (SpellEffect 19574, aura 61) */
+.tok.enraged .tc { scale: 1.5; box-shadow: 0 0 calc(1.6 * var(--u)) calc(.5 * var(--u)) #ff2a1a; } .tok.enraged .tc img { filter: sepia(1) saturate(5) hue-rotate(-38deg) brightness(.9); }
 .tok.grown .tc > .az-badge .az-class-face::after, .tok.shadowform .tc > .az-badge .az-class-face::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: linear-gradient(135deg, #fff3b0cc, #d99a2a88 45%, #7a4a1099 70%, #ffe08acc); mix-blend-mode: overlay; }
 .tok.shadowform .tc > .az-badge .az-class-face::after { background: #270042a6; mix-blend-mode: normal; }
 .tok.dead .tc { transform: rotate(80deg); }
