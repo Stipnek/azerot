@@ -52,6 +52,14 @@ try:
             assert abs(rb[-1]['me'][0] - rb[0]['me'][0]) < 2 and abs(rb[-1]['me'][1] - rb[0]['me'][1]) < 2 and not rb[-1]['tr'], ('back in his place', rb[0], rb[-1])
             assert (r['sl'] > 0) == (motion == 'no-preference'), ('slash', r['sl']); assert not errors, errors
             print('ok', name, 'frames behind', len(back), 'slash', r['sl']); c.close()
+        # Evasion and the priest's Fade: the portrait is translucent while it lasts; Premeditation shows its icon for a second (owner 2027-01-02)
+        c = b.new_context(viewport={'width': 412, 'height': 915}); pg = game_clock(c.new_page()); pg.route('https://**/*', lambda r: r.abort()); fight(pg, 'tank', 0)
+        pg.evaluate('''()=>{const o=Battle.step,seen=new WeakSet();Battle.step=function(st){const r=o.apply(this,arguments),me=st.heroes.find(h=>h.cls==='rogue'),i=me?r.findIndex(e=>e.t==='skill'&&e.src===me.id):-1;if(i<0||seen.has(st))return r;seen.add(st);
+          r.splice(i,0,Object.assign({},r[i],{skill:'premeditation'}));const S=Battle.SKILLS,put=(u,f,s)=>u.effects.push(Object.assign(f,{sec:4,src:u.id,name:s.name,icon:s.icon}));
+          put(me,{kind:'dodge',amt:0},S.evasion);put(st.heroes.find(h=>h.cls==='priest'),{kind:'faded'},S.fade);return r}}''')
+        play_for(pg, '()=>document.querySelector(".tok.hero .bf [title=\\"Умысел\\"]")'); play_for(pg, '()=>document.querySelectorAll(".tok.faded").length===2')
+        assert pg.evaluate('[...document.querySelectorAll(".tok.faded .tc")].every(e=>getComputedStyle(e).opacity==="0.5")'), 'translucent'
+        play_for(pg, '()=>!document.querySelector(".tok.hero .bf [title=\\"Умысел\\"]")'); play_for(pg, '()=>!document.querySelector(".tok.faded")'); c.close()
         # an enemy caught in the middle of his own lunge (held 100 px aside here): the place behind him is counted from where he stands
         c = b.new_context(viewport={'width': 1280, 'height': 800}); pg = game_clock(c.new_page()); pg.route('https://**/*', lambda r: r.abort()); fight(pg, 'tank', 0)
         pg.evaluate('''()=>{const k={transform:'translate(calc(-50% - 100px),-100%)'};setInterval(()=>document.querySelectorAll('.tok:not(.hero)').forEach(e=>{if(!e.__a)e.__a=e.animate([k,k],{duration:1e6,fill:'both'})}),5)}''')

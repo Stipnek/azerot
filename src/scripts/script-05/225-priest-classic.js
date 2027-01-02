@@ -15,7 +15,7 @@
     instant: ['pws', 'renew', 'swp', 'holynova', 'pscream', 'fade', 'pwf', 'powerinf', 'divinespirit', 'vampembrace', 'psilence'] };
   /* Длительности Classic, секунды (VMaNGOS spell_template 1.12 и SpellDuration): Затмение 15269, Плетение теней 15258, Благодать Элуны 2651,
      Ментальный крик 8122, Слово силы: Щит 17, Ослабленная душа 6788, Устранение болезни 552, Безмолвие 15487, Сковывание нежити 9484/9485/10955. */
-  const PRIEST_SECS = Object.freeze({ blackout: 3, shadowWeaving: 15, elunegrace: 15, pscream: 8, pws: 30, weakened: 15, abolish: 20, psilence: 5, shackle: [[20, 30], [40, 40], [60, 50]] });
+  const PRIEST_SECS = Object.freeze({ blackout: 3, shadowWeaving: 15, elunegrace: 15, pscream: 8, fade: 10, pws: 30, weakened: 15, abolish: 20, psilence: 5, shackle: [[20, 30], [40, 40], [60, 50]] });
   const VAMP_EMBRACE = 0.20; /* Объятия вампира (15286): 20% урона Тьмой — отряду, 60 с; Улучшенные +5% за ранг (27839, 27840) */
   /* Баффы жреца — числа ранга Classic (CLASSIC_SPELLS, build_classic_data.py): Внутренний огонь — броня, Стойкость — выносливость,
      Божественный дух — дух. Таланты: Улучшенный внутренний огонь +10% за ранг, Улучшенная Стойкость +15% за ранг. */
@@ -287,6 +287,8 @@
     if (sk('fade') && (attackers.length || nearTop) && others.length) {
       go('fade'); if (T.impfade) cdCut(h, 'fade', 3 * T.impfade);
       foes.forEach(function (e) { if (e.threat && e.threat[h.id]) e.threat[h.id] *= PRIEST_CLASSIC.fade; });
+      /* Только для глаз: 10 с, как в Classic (586), жрец полупрозрачный и со значком; угроза уже убавлена выше. */
+      addEffect(h, { kind: 'faded', sec: PRIEST_SECS.fade, src: h.id, name: SKILLS.fade.name, icon: SKILLS.fade.icon, desc: 'Враги меньше хотят его атаковать' });
       emit(st, { t: 'buff', tgt: h.id }); return finish();
     }
     const shieldOn = function (x) { if (!sk('pws') || !x || hasEff(x, 'shield') || hasEff(x, 'weakened')) return false; go('pws'); addEffect(x, { kind: 'shield', amt: absorbOf(h, 'pws', Math.round(h.healPow * PRIEST_CLASSIC.shield * (1 + 0.05 * (T.imppws || 0)))), sec: PRIEST_SECS.pws, src: h.id, name: 'Щит', icon: '🔵' }); addEffect(x, { kind: 'weakened', sec: PRIEST_SECS.weakened, src: h.id, name: 'Ослабленная душа', icon: '💤' }); emit(st, { t: 'buff', tgt: x.id }); return true; };

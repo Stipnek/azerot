@@ -197,13 +197,13 @@ function createSpellFx(unit, pictures) {
     const q = clamp(at / (a.n - 1)) * (a.n - 1), i = Math.floor(q); (a.dark ? over : add)(g); one(i, alpha * (1 - q + i)); one(Math.min(a.n - 1, i + 1), alpha * (q - i));
   }
   /* Место рисунка — как у крепления в клиенте: у ног, над головой, иначе на груди. */
-  const FEET = /^(seal|bless|fury|justice-cast|wrath-sparks|holy-sparks|shock-heal|purify|cleanse|polymorph|dampen|amplify|remove-curse|detect|evocation|presence|frozen|burning|summon-circle|summon$|dark-pact$|howl|lash$|hellfire-hit|holy-fire|flash-heal|great-heal|lesser-heal|renew$|cure$|dispel|fortitude|spirit|star-shards|nova|well$|shackle|starfire|moonfire|healing-touch|rejuvenation|cure-poison|tranquility|hurricane|roots|shapeshift|thorn-sparks|demo-wave|charge-|trap-|trueshot|rapid-fire|counterattack|deterr|pet-|immolation|shell-|screech-wave)/, HEAD = /^(holy-light|repentance|fear-hit|fear-mind|frost-armor|ice-armor|mage-armor|intellect|slow-fall|chill|dark-pact-head|mind-control)$/, CLEAR = /^(shock-heal|purify|cleanse|wrath-sparks|holy-sparks|polymorph|dampen|amplify|remove-curse|detect|evocation|summon|dark-pact|trap-|pet-|immolation)/;
-  const CROWN = /^(paw|roar|demo-mark|sleep|cower|faerie-fire|tiger-roar|hawk|monkey|cheetah|wild-aspect|dazed|scattered|mark-arrow)$/; /* в клиенте — над головой; у нас там полоски и значки, поэтому на самой фигурке */
+  const FEET = /^(seal|bless|fury|justice-cast|wrath-sparks|holy-sparks|shock-heal|purify|cleanse|polymorph|dampen|amplify|remove-curse|detect|evocation|presence|frozen|burning|summon-circle|summon$|dark-pact$|howl|lash$|hellfire-hit|holy-fire|flash-heal|great-heal|lesser-heal|renew$|cure$|dispel|fortitude|spirit|star-shards|nova|well$|shackle|starfire|moonfire|healing-touch|rejuvenation|cure-poison|tranquility|hurricane|roots|shapeshift|thorn-sparks|demo-wave|charge-|trap-|trueshot|rapid-fire|counterattack|deterr|pet-|immolation|shell-|screech-wave|sprint|vanish-smoke|adrenaline)/, HEAD = /^(holy-light|repentance|fear-hit|fear-mind|frost-armor|ice-armor|mage-armor|intellect|slow-fall|chill|dark-pact-head|mind-control)$/, CLEAR = /^(shock-heal|purify|cleanse|wrath-sparks|holy-sparks|polymorph|dampen|amplify|remove-curse|detect|evocation|summon|dark-pact|trap-|pet-|immolation|vanish-smoke|sprint)/;
+  const CROWN = /^(paw|roar|demo-mark|sleep|cower|faerie-fire|tiger-roar|hawk|monkey|cheetah|wild-aspect|dazed|scattered|mark-arrow|armor-break)$/; /* в клиенте — над головой; у нас там полоски и значки, поэтому на самой фигурке */
   const spotY = (u, name) => name === 'holy-fire' ? u.y + u.r * 1.9 /* в клиенте столб стоит над головой; у нас — на самой цели, иначе он висит в воздухе отдельно */ : FEET.test(name) ? u.y + u.r * .95 : HEAD.test(name) ? u.y - u.r : name === 'fear' ? u.y - u.r * .4 : name === 'stun' ? u.y - u.r * .05 : CROWN.test(name) ? u.y + (CROWN_MID.test(name) ? 0 : u.r * .1) : u.y;
   /* Величина — по фигурке того, кто колдует (by): на крупном боссе вспышка не больше. Самые большие вспышки меньше, чем в клиенте: там они закрыли бы весь ряд врагов; Чародейские снаряды бьют каждую секунду. at — место, если не за бойцом. */
-  const CROWN_MID = /^(paw|roar|demo-mark|cower|hawk|monkey|cheetah|wild-aspect)$/;
+  const CROWN_MID = /^(paw|roar|demo-mark|cower|hawk|monkey|cheetah|wild-aspect|armor-break)$/;
   const TINY = /^(roar|demo-mark|cower|hawk|monkey|cheetah)$/; /* знаки над головой: в клиенте меньше полуярда, на фигурке их не видно — вдвое крупнее */
-  const BIG = .7, LARGE = /^(wrath-hit|holy-wrath|turn|arcane-hit|rain-of-fire|hurricane|scorpid-hit)$/;
+  const BIG = .7, LARGE = /^(wrath-hit|holy-wrath|turn|arcane-hit|rain-of-fire|hurricane|scorpid-hit|sprint)$/;
   function original(id, name, by, at) { /* один раз и столько, сколько в Classic */
     const a = ART[name]; if (!a) return; const size = () => Math.min(unit(id).r, unit(by || id).r * (/^p/.test(by) ? 1.6 : 1)) * YARD * (LARGE.test(name) ? BIG : TINY.test(name) ? 2 : 1) / a.yard;
     const show = alpha => (g, k, c) => { const u = at || unit(id); frame(g, name, c.t * a.fps, u.x, spotY(u, name), size(), alpha); }, ring = FEET.test(name) && !CLEAR.test(name);
@@ -235,6 +235,8 @@ function createSpellFx(unit, pictures) {
   /* Охотник: стрела метки над целью, звёзды Шокирующего и Дизориентирующего выстрелов, кольцо Сдерживания, панцирь черепахи — пока действуют. */
   STATE.huntersmark = (id, life) => { const a = ART['mark-arrow']; if (a) act(life, (g, k, c) => { const u = unit(id); cycle(g, 'mark-arrow', c, u.x, u.y - u.r * .55, u.r * .6 * YARD / a.yard); }, { layer: 'over', sheet: true }); };
   STATE.dazed = lasting('dazed', 1.5 * YARD); STATE.scattered = lasting('scattered', 1.5 * YARD); STATE.deter = lasting('deterring', YARD); STATE.shell = lasting('shell-shield', YARD, 'over', .8);
+  /* Разбойник: кольцо Выброса адреналина и холодный свет Хладнокровия — пока действуют. */
+  STATE.adrenaline = lasting('adrenaline', YARD); STATE.coldblood = (id, life) => hands(id, 'frost-throw', life, true);
   STATE.stun = lasting('stun', 1.5 * YARD); /* вихрь оглушения: один на всех, как в Classic; над головой у нас полоски, поэтому он на верхнем крае фигурки */
   STATE.hellfire = (id, life) => { const a = ART.hellfire; if (a) act(life, (g, k, c) => { const u = unit(id); cycle(g, 'hellfire', c, u.x, ground(u), 130 / 6 / a.yard, clamp(c.t * 3)); }, { layer: 'under', sheet: true }); }; /* весь канал, круг без шва */
   STATE.arcpower = lasting('arcane-power', YARD, 'under');
@@ -419,14 +421,8 @@ function createSpellFx(unit, pictures) {
     
     /* охотник — рисунки клиента (ниже); обычный выстрел и Притвориться мёртвым — наши: своего рисунка в клиенте у них нет */
     feign: dash(),
-    /* разбойник */
-    sinister: strike(-.6, 2.4, 'blood', 'phys'), hemorrhage: strike(-.6, 2.7, 'blood', 'blood'), ghostlystrike: strike(-.6, 2.7, 'shadow', 'phys'), riposte: strike(2.3, 2.5), feint: strike(2.6, 1.8), exposearmor: strike(1.2, 2.4), garrote: strike(0, 2.2, 'blood', 'blood'), rupture: strike(-.9, 2.8, 'blood', 'blood'),
-    backstab: { melee: 1, mark: (u, c) => { cut(.8, 2.5, 'phys', .24, .1)(u, c); after(.05, () => cut(2.35, 2.5, 'phys', .24, .1)(u, c)); }, hit: 'blood' }, ambush: { melee: 1, mark: (u, c) => { cut(.8, 3, 'blood', .34, .1)(u, c); after(.05, () => cut(2.35, 3, 'phys', .3, .1)(u, c)); shake(.15); }, hit: 'blood' },
-    eviscerate: { melee: 1, mark: (u, c) => { for (let i = 0; i < 3; i++) after(i * .06, () => slash(u.x, u.y + (i - 1) * u.r * .42, u.r * 2.7 * c, .25 - i * .25, 'blood', { w: u.r * .3, life: .36 })); }, hit: 'blood' },
-    cheapshot: { melee: 1, hit: 'phys', mark: u => ring(u.x, u.y, 8, u.r * 1.5, 'phys', .26, { w: 6 }), state: [['stun', 1.6]] }, kidneyshot: { melee: 1, hit: 'phys', mark: u => ring(u.x, u.y, 8, u.r * 1.7, 'blood', .28, { w: 7 }), state: [['stun', 1.8]] }, sap: { melee: 1, hit: 'phys', state: [['stun', 1.8]] }, gouge: strike(.1, 1.8, 'blood', 'phys', { state: [['stun', 1.4]] }), kick: { melee: 1, hit: 'phys', mark: u => ring(u.x, u.y, 8, u.r * 1.5, 'phys', .28, { w: 6 }) },
-    blind: { mark: u => { for (let i = count(14); i > 0; i--) smoke(u.x + rnd(-14, 14), u.y + rnd(-14, 6), 30, pick(['#e8d8a0', '#8a7a50']), rnd(-60, 60), rnd(-40, 10), .9); flash(u.x, u.y, u.r * .7, 'phys', .3, 1); }, state: [['stun', 1.6]] },
-    vanish: { me: 1, state: [['vanish', 1]] }, stealth: { me: 1, state: [['vanish', 1]] }, evasion: parry(), sprint: dash(), flurry: rage('phys'), sliceanddice: rage('phys'), adrenaline: rage('blood'), coldblood: rage('frost'), preparation: rage('phys'), premeditation: rage('shadow'),
-    instantpoison: venom(), deadlypoison: venom(), cripplingpoison: venom(), mindpoison: venom(), woundpoison: venom(),
+    /* разбойник — рисунки клиента (ниже); у незаметности, Подготовки и Умысла своего рисунка в клиенте нет */
+    stealth: { me: 1, state: [['vanish', 1]] }, preparation: rage('phys'), premeditation: rage('shadow'),
     /* чернокнижник */
     prowl: { me: 1, state: [['vanish', 1]] }, /* друид: остальное — рисунки клиента ниже */
     /* питомцы и расы */
@@ -531,6 +527,14 @@ function createSpellFx(unit, pictures) {
   hunter('rapidfire', SELF, and({}, TUNE, { mark: ['rapid-fire'] })); hunter('bwrath', ALLY, and({}, TUNE, { mark: ['tiger-roar'] })); hunter('intimidation', { state: [['stun', 1.6]] }, { hands: HIGH, palms: HIGH });
   hunter('mendpet', { ally: 1, me: 1, chan: 1 }, and({}, GREEN, { mark: ['shock-heal', 'pet-mend'] })); hunter('revivepet', ALLY, and({}, GREEN, { mark: ['pet-revive'] })); hunter('scarebeast', TERROR, and({}, DUSK, { mark: ['fear-hit'], more: ['fear', 'fear-mind'] }));
   hunter('pgrowl', {}, { mark: ['roar'] }); hunter('pclaw', BEAST, { mark: ['claws', 'bleed'] }); hunter('pshell', { me: 1, state: [['shell', 2.4]] }, { more: ['shell-shield'] }); hunter('pscreech', { area: 1 }, { self: ['screech-wave'], mark: ['screech-hit'] });
+  /* Разбойник. Взмах клинка в клиенте висит перед ним, у нас — на том, кого он бьёт. */
+  const rogue = mage, DAZE = { melee: 1, state: [['repentance', 2.4]] }, KNOCK = { melee: 1, state: [['stun', 1.6]] }, RED = { palms: 'rage-hands' };
+  rogue('sinister', BEAST, { mark: ['sinister'] }); rogue('eviscerate', BEAST, { palms: 'finisher-hands', mark: ['bite'] }); rogue('backstab ambush', BEAST, { mark: ['blade-stroke', 'lash-hit'] }); rogue('hemorrhage garrote', BEAST, { mark: ['bleed'] }); rogue('rupture', BEAST, and({}, RED, { mark: ['bleed'] }));
+  rogue('ghostlystrike', BEAST, { mark: ['ghost-hit'] }); rogue('riposte', BEAST, { mark: ['riposte-hit'] }); rogue('feint', BEAST, { mark: ['blink'] }); rogue('exposearmor', BEAST, and({}, RED, { mark: ['armor-break'] })); rogue('kick', BEAST, { mark: ['kick'] });
+  rogue('cheapshot', KNOCK, { mark: ['sap-stroke', 'low-blow'] }); rogue('kidneyshot', KNOCK, { palms: 'blood-pact-hands', mark: ['kidney-stroke', 'low-blow'] }); rogue('sap', DAZE, { mark: ['sap-stroke'], more: ['repentance'] }); rogue('gouge', DAZE, { palms: 'gouge-hands', mark: ['lash-hit'], more: ['repentance'] });
+  rogue('blind', { state: [['scattered', 2.4]] }, and({}, TUNE, { more: ['scattered'] })); rogue('vanish', SELF, { mark: ['vanish-smoke'] }); rogue('evasion', SELF, and({}, TUNE, { mark: ['fade'] })); rogue('sprint', SELF, { mark: ['sprint'] }); rogue('sliceanddice', SELF, { mark: ['slice-dice'] });
+  rogue('flurry', SELF, { palms: LOW, mark: ['seal'] }); rogue('adrenaline', { me: 1, state: [['adrenaline', 2.4]] }, { more: ['adrenaline'] }); rogue('coldblood', { me: 1, state: [['coldblood', 2.4]] }, { more: ['frost-throw'] });
+  rogue('instantpoison deadlypoison cripplingpoison mindpoison woundpoison', BEAST, { mark: ['poison-hit'] });
   warlock('pspelllock', {}, and({}, DUSK, { mark: ['counterspell'] })); warlock('ptainted', SELF, { palms: 'blood-pact-hands', mark: ['blood-pact'] }); warlock('pseduction', { state: [['seduction', 1.8]] }, { palms: 'shadow-hands', more: ['seduction'] }); warlock('plash', { melee: 1 }, { self: ['lash'], mark: ['lash-hit'] });
   /* Заклинания врагов Classic (src/generated/classic-creature-spells.json): школа, каст, дальность и действие → общий рецепт. */
   const FOE = {};

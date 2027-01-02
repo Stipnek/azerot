@@ -43,7 +43,8 @@ SPELL = dict(
     ultraise=7328, ulthunt=883, ultstars=20687, ultinfernal=1122, ultgrove=6913)  # the ultimates (script-05/237): Redemption, Call Pet, Starfall, Inferno, Force of Nature
 # Two ultimates share their spell with a common ability, so they are put together from fitting Classic sounds (owner 2026-12-31: «нужны подходящие замены»):
 # ability -> (main spell, {event: the spell it is taken from}). Blizzard begins with the Cone of Cold; Vanish and the blow of Ambush.
-MIX = {'ultstorm': (10, {'cast': 120}), 'ultshade': (1856, {'impact': 8676})}
+# Premeditation is silent in the client and has no picture there; the owner asked for a sound (2027-01-02: «звук точно хотя бы надо»), so it sounds like Preparation.
+MIX = {'premeditation': (14183, {'cast': 14185}), 'ultstorm': (10, {'cast': 120}), 'ultshade': (1856, {'impact': 8676})}
 # «Avatar» of Classic (19135) is silent in the client; the owner chose the warrior's Avatar of a later expansion (2026-12-31), the only sound here not
 # from Classic: spell 107574 -> SoundKit 28525 -> file 620872 (wago.tools, the same in builds 5.5.0.61735 and 7.3.5.25864)
 LATER = {'ultavatar': {'spell': 107574, 'sounds': {'cast': [620872]}}}
