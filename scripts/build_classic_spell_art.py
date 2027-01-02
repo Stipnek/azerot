@@ -72,7 +72,7 @@ SPARKS = {'fire-hit': (0, .55)}  # which particles are smaller than in the clien
 WIDE = ('wrath-hit', 'holy-wrath', 'turn', 'turn-cast', 'exorcism', 'cleanse')
 YARD = {'aura': 90, 'flash': 64, 'hit': 64, 'shield': 60, 'ground': 18, 'loop': 64, 'missile': 50, 'area': 20, 'sweep': 30, 'patch': 20, 'ring': 20, 'cloak': 48, 'trap': 44}
 SPAN, MELT = {'fade': 5}, ('holy-fire', 'nova-cast', 'well', 'embrace', 'hellfire-hit', 'rejuvenation', 'swiftness', 'bite', 'charge-dust', 'moonfire', 'serpent-hit', 'scorpid-hit', 'pet-revive')  # yards of the picture, where a few sparks fly far and the emptiness would weigh tens of megabytes; what the client cuts off while it still burns goes out in a third of a second
-BURIED, CENTRE = ('roots',), ('swipe', 'claws', 'rake', 'maul', 'roar', 'demo-mark', 'cower', 'paw')  # what grows out of the ground is cut at the ground; the client shows a claw in front of the beast, here it strikes the very target
+BURIED, CENTRE = ('roots', 'pet-revive'), ('hawk', 'monkey', 'cheetah', 'mark-arrow', 'swipe', 'claws', 'rake', 'maul', 'roar', 'demo-mark', 'cower', 'paw')  # what grows out of the ground is cut at the ground; the client shows a claw in front of the beast, here it strikes the very target
 SMALL, SLOW = {'pet-revive': 30, 'scorpid-hit': 44, 'trap-ice': 32, 'trap-frost': 36, 'trap-fire': 36, 'trap-blast': 36, 'roots': 34, 'shapeshift': 44, 'tranquility': 20, 'swiftness': 44, 'bite': 44, 'moonfire': 48, 'hellfire-hit': 44, 'fade': 48, 'shackle': 48, 'hellfire': 15, 'evocation': 44, 'ice-block': 42, 'flamestrike': 16, 'blink': 40, 'frozen': 40, 'arcane-power': 40, 'blastwave': 16, 'frostnova': 16, 'drain-life': 44, 'drain-soul': 44, 'rain-of-fire': 40, 'banish': 40, 'conflagrate': 44, 'life-tap': 48, 'shadow-ward': 44}, {'ice-block': 20, 'flamestrike': 20, 'drain-life': 20, 'drain-soul': 20, 'drain-mana': 20, 'banish': 20, 'shackle': 20, 'roots': 15}  # a phone keeps the sheets unfolded, four bytes a pixel: the largest are kept smaller and slower.
 ROUND = ('shield-divine', 'shield-protection', 'ice-barrier', 'mana-shield', 'ice-block', 'word-shield')  # they stand on the ground round the fighter
 STEEP = 53.1  # sin = .8: our fighters stand one row above another, a wave that reaches the other row is seen from higher up
@@ -136,7 +136,7 @@ def frames(job):
     else: run(0, length, fps); [run(1, model.seqs[1][2], 0) for _ in range(2)]; turn = (1 if name in SLOW else 3) * model.seqs[1][2]; hold(len(shots), 1, 0, model.seqs[1][2], round(turn * fps / 1000)); run(2, model.seqs[2][2], fps)
     info['fps'] = fps
     if name in MELT: shots = [s * min(1, (len(shots) - i) / (fps / 3 + 1)) for i, s in enumerate(shots)]
-    if name in ('rain-of-fire', 'star-shards', 'moonfire', 'starfire', 'hurricane'):  # it comes from the sky, above the picture: the cut edge melts
+    if name in ('rain-of-fire', 'star-shards', 'moonfire', 'starfire', 'hurricane', 'pet-revive'):  # it comes from the sky, above the picture: the cut edge melts
         top = np.nonzero(np.max([s.max(2) for s in shots], 0).max(1) > .02)[0][0]; shots = [s * np.clip((np.arange(len(s)) - top) / (1.6 * yard), 0, 1)[:, None, None] for s in shots]
     if name in BURIED:
         shots = [s * np.clip((size / 2 + .55 * yard - np.arange(len(s))) / (.3 * yard), 0, 1)[:, None, None] for s in shots]

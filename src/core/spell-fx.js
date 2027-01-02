@@ -202,10 +202,10 @@ function createSpellFx(unit, pictures) {
   const spotY = (u, name) => name === 'holy-fire' ? u.y + u.r * 1.9 /* в клиенте столб стоит над головой; у нас — на самой цели, иначе он висит в воздухе отдельно */ : FEET.test(name) ? u.y + u.r * .95 : HEAD.test(name) ? u.y - u.r : name === 'fear' ? u.y - u.r * .4 : name === 'stun' ? u.y - u.r * .05 : CROWN.test(name) ? u.y + (CROWN_MID.test(name) ? 0 : u.r * .1) : u.y;
   /* Величина — по фигурке того, кто колдует (by): на крупном боссе вспышка не больше. Самые большие вспышки меньше, чем в клиенте: там они закрыли бы весь ряд врагов; Чародейские снаряды бьют каждую секунду. at — место, если не за бойцом. */
   const CROWN_MID = /^(paw|roar|demo-mark|cower|hawk|monkey|cheetah|wild-aspect)$/;
-  const TINY = /^(roar|demo-mark|cower)$/; /* знаки над головой: в клиенте меньше полуярда, на фигурке их не видно — вдвое крупнее */
-  const BIG = .7, LARGE = /^(wrath-hit|holy-wrath|turn|arcane-hit|rain-of-fire|hurricane)$/;
+  const TINY = /^(roar|demo-mark|cower|hawk|monkey|cheetah)$/; /* знаки над головой: в клиенте меньше полуярда, на фигурке их не видно — вдвое крупнее */
+  const BIG = .7, LARGE = /^(wrath-hit|holy-wrath|turn|arcane-hit|rain-of-fire|hurricane|scorpid-hit)$/;
   function original(id, name, by, at) { /* один раз и столько, сколько в Classic */
-    const a = ART[name]; if (!a) return; const size = () => Math.min(unit(id).r, unit(by || id).r) * YARD * (LARGE.test(name) ? BIG : TINY.test(name) ? 2 : 1) / a.yard;
+    const a = ART[name]; if (!a) return; const size = () => Math.min(unit(id).r, unit(by || id).r * (/^p/.test(by) ? 1.6 : 1)) * YARD * (LARGE.test(name) ? BIG : TINY.test(name) ? 2 : 1) / a.yard;
     const show = alpha => (g, k, c) => { const u = at || unit(id); frame(g, name, c.t * a.fps, u.x, spotY(u, name), size(), alpha); }, ring = FEET.test(name) && !CLEAR.test(name);
     act(a.n / a.fps, show(ring ? FRONT : 1));
   }
@@ -233,7 +233,7 @@ function createSpellFx(unit, pictures) {
   /* Друид: корни, сон, рой, огоньки, кора и ярость зверя — пока действуют; Спокойствие идёт дождём вокруг друида весь канал. */
   STATE.roots = lasting('roots', YARD); STATE.sleep = lasting('sleep', YARD); STATE.swarm = lasting('swarm', YARD); STATE.faerie = lasting('faerie-fire', YARD); STATE.bark = lasting('barkskin', YARD); STATE.tigerfury = lasting('tiger-fury', YARD); STATE.charged = lasting('charge-hold', YARD); STATE.tranquility = lasting('tranquility', YARD);
   /* Охотник: стрела метки над целью, звёзды Шокирующего и Дизориентирующего выстрелов, кольцо Сдерживания, панцирь черепахи — пока действуют. */
-  STATE.huntersmark = (id, life) => { const a = ART['mark-arrow']; if (a) act(life, (g, k, c) => { const u = unit(id); cycle(g, 'mark-arrow', c, u.x, u.y - u.r * .25, u.r * .8 * YARD / a.yard); }, { layer: 'over', sheet: true }); };
+  STATE.huntersmark = (id, life) => { const a = ART['mark-arrow']; if (a) act(life, (g, k, c) => { const u = unit(id); cycle(g, 'mark-arrow', c, u.x, u.y - u.r * .55, u.r * .6 * YARD / a.yard); }, { layer: 'over', sheet: true }); };
   STATE.dazed = lasting('dazed', 1.5 * YARD); STATE.scattered = lasting('scattered', 1.5 * YARD); STATE.deter = lasting('deterring', YARD); STATE.shell = lasting('shell-shield', YARD, 'over', .8);
   STATE.stun = lasting('stun', 1.5 * YARD); /* вихрь оглушения: один на всех, как в Classic; над головой у нас полоски, поэтому он на верхнем крае фигурки */
   STATE.hellfire = (id, life) => { const a = ART.hellfire; if (a) act(life, (g, k, c) => { const u = unit(id); cycle(g, 'hellfire', c, u.x, ground(u), 130 / 6 / a.yard, clamp(c.t * 3)); }, { layer: 'under', sheet: true }); }; /* весь канал, круг без шва */
@@ -517,7 +517,7 @@ function createSpellFx(unit, pictures) {
   druid('roar', {}, { mark: ['roar'] }); druid('challroar', { area: 1 }, { mark: ['roar'] }); druid('demoroar', { area: 1 }, { self: ['demo-wave'], mark: ['demo-mark'] }); druid('cower', {}, { mark: ['cower'] });
   SKILL_FX.pbite = SKILL_FX.bite;
   /* Охотник и его питомец. Стрелу и лук рисуем мы, след и вспышку — клиент. Капкан — предмет мира (gameobject): стоит там, где сработал, и захлопывается. */
-  const hunter = mage, ARROW = { missile: 'arrow', pal: 'phys', size: 11, dur: .3 }, TUNE = { palms: 'arcane-throw' }, snare = name => (from, t) => { const m = middle(t), r = unit(from).r; original(from, name, null, { x: m.x, y: m.y, r }); };
+  const hunter = mage, ARROW = { missile: 'arrow', pal: 'phys', size: 11, dur: .3 }, TUNE = { palms: 'arcane-throw' }, snare = name => (from, t) => { const m = middle(t), r = unit(from).r; original(from, name, null, { x: m.x, y: m.y + r * .35, r }); };
   hunter('arcshot', { missile: 'arrow', pal: 'arcane', size: 11, dur: .3 }, { bolt: 'arcane-shot', mark: ['arcane-hit'] }); hunter('aimed distract', ARROW, { bolt: 'arcane-shot', mark: ['arcane-hit'] }); hunter('steady', and({ state: [['dazed', 2.4]] }, ARROW), { bolt: 'arcane-shot', mark: ['arcane-hit'], more: ['dazed'] });
   hunter('multishot', ARROW, { bolt: 'multi-shot', mark: ['multi-hit'] }); hunter('serpent', ARROW, { bolt: 'serpent-shot', mark: ['serpent-hit'] }); hunter('scorpid', ARROW, { bolt: 'scorpid-shot', mark: ['scorpid-hit'] });
   hunter('wyvern', and({ state: [['sleep', 2.4]] }, ARROW), { bolt: 'scorpid-shot', more: ['sleep'] }); hunter('scatter', and({ state: [['scattered', 2.4]] }, ARROW), { bolt: 'fireball', mark: ['scatter-hit'], more: ['scattered'] });
