@@ -225,11 +225,11 @@ li.az-card-cd .az-card-ei>:first-child{filter:grayscale(.8) brightness(.6)}
 
 .az-book-tile.az-book-new .az-book-ic{box-shadow:0 0 10px rgba(255,210,80,.9)}
 @media (prefers-reduced-motion: reduce){.az-ns-in{animation:none}}
-/* narrow phones: four specs stand 2 x 2, and the settings of a hero take the whole card, under the portrait too */
+/* phones: the settings of a hero take the whole card, under the portrait too */
 .az-locked .az-spec-icon{filter:grayscale(1);opacity:.55}.btn.az-locked{opacity:.6}
 .az-form-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.az-form-pick .btn{min-height:44px}
-@media (max-width:350px){#az-specpick .az-ns-in{padding-left:8px;padding-right:8px}.pt-card .pt-info{display:contents}.pt-card .pt-info>*{grid-column:2}.pt-card .pt-model{grid-row:1/span 5;align-self:start}.pt-card .pt-info>.az-spec{grid-column:1/-1}}
-@media (max-width:600px){.pt-card:has(.pt-poisons) .pt-info{display:contents}.pt-card:has(.pt-poisons) .pt-info>*{grid-column:2}.pt-card:has(.pt-poisons) .pt-model{grid-row:1/span 5;align-self:start}.pt-card:has(.pt-poisons) .pt-info>.az-spec{grid-column:1/-1}}
+@media (max-width:350px){#az-specpick .az-ns-in{padding-left:8px;padding-right:8px}}
+@media (max-width:600px){.pt-card .pt-info{display:contents}.pt-card .pt-info>*{grid-column:2}.pt-card .pt-model{grid-row:1/span 5;align-self:start}.pt-card .pt-info>.az-spec{grid-column:1/-1}}
 
 /* Hero stats (step 3 sector 8, В43–В44): Classic character sheet — gold labels, white values, green above base, red below, difference in brackets. */
 #w-hero .hstats.az-stsheet { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 12px; align-items:start; margin:6px 0 0; padding:10px 12px; font-size:14px; }

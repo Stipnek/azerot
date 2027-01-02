@@ -7,7 +7,7 @@ const { spawnSync } = require('node:child_process');
 function inlineCore(text, root = path.resolve(__dirname, '..')) {
   if (text.includes('__AZEROT_CORE_WORLD_MAPS__') || text.includes('__AZEROT_DATA_')) {
     const code = 'import sys; from pathlib import Path; root = Path(sys.argv[1]).resolve(); sys.path.insert(0, str(root / "scripts")); from core_sources import inline_core; sys.stdout.buffer.write(inline_core(sys.stdin.buffer.read(), root))';
-    const result = spawnSync('python3', ['-c', code, root], { input: text, encoding: 'utf8', maxBuffer: 128 * 1024 * 1024 });
+    const result = spawnSync('python3', ['-c', code, root], { input: text, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error((result.stderr || '').trim() || 'Production core inliner failed');
     return result.stdout;

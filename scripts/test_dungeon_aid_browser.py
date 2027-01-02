@@ -44,7 +44,7 @@ try:
         def room(party, lost, shot, before=None, **o):
             pg = game_clock(b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2).new_page())
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
-            pg.goto(URL, wait_until='load', timeout=180000)
+            pg.add_init_script("window.__AZEROT_RUNNING_BUILD__='0'.repeat(64)"); pg.goto(URL, wait_until='load', timeout=180000)
             pg.evaluate("(d)=>{const h=d.h;h.party.forEach(k=>{h.hxp[k]=Battle.xpAt(24)});localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true}))}", {'k': KEY, 'h': hero(party, **o)})
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); shown(pg.locator('#bnav [data-tab="map"]'))
             if before: before(pg)
@@ -81,6 +81,11 @@ try:
         pg, meta, aid = room(['rogue', 'warlock'], [1], 'bag', shop, money=1000)
         assert pg.evaluate(SAVED)[0] == {'422': 5, '1205': 5} and not pg.locator('#runvitals .vit-buff').count(), 'out of the slots nobody eats'
         assert 'нет еды' in pg.locator('#runstat').inner_text(), 'nothing to eat, and the player reads it'
+        # a new version is out: the notice would cover the windows and could not be pressed here, so it waits for the map (owner 2027-01-02)
+        pg.route('**/version.json', lambda r: r.fulfill(json={'build': 'f' * 64})); pg.evaluate("()=>{const f=window.fetch;window.__asked=0;window.fetch=function(u){if(String(u).includes('version.json'))window.__asked++;return f.apply(this,arguments)};window.dispatchEvent(new Event('focus'))}")
+        later(pg, 2500); assert pg.evaluate('()=>window.__asked') > 0 and not pg.locator('#az-update-notice').is_visible(), 'no update notice over the room'
+        pg.locator('#rexit').click(); later(pg, 300); pg.locator('#result button:visible').last.click(); later(pg, 2500)
+        assert pg.locator('#az-update-notice').is_visible() and pg.locator('#az-update-notice button').is_enabled(), 'on the map the notice is there and works'
         assert not errors, errors
         b.close()
 finally:
