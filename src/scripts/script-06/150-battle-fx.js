@@ -41,7 +41,7 @@
     if (!spellFx || !st) return 0;
     spellFx.soft = own === false;
     fxSeen = {}; fxStage = null;
-    const crowd = st.heroes.concat(st.pets, st.enemies).filter(function (u) { return u.hp > 0; }).length > 6; spellFx.density = crowd ? 0.6 : 1; spellFx.k = crowd ? 0.85 : 1;
+    const crowd = st.heroes.concat(st.pets, st.enemies).filter(function (u) { return u.hp > 0; }).length > 6; spellFx.density = crowd ? 0.6 : 1; spellFx.k = crowd ? 0.85 : 1; spellFx.mages = st.heroes.filter(function (h) { return h.cls === 'mage'; }).length;
     const out = fn(spellFx); if (!fxRaf) { fxPrev = performance.now(); fxRaf = requestAnimationFrame(fxFrame); } return out;
   }
   function fxClear() { if (spellFx) { spellFx.clear(); fxAt = {}; fxDo(function () {}); } }
@@ -53,7 +53,7 @@
   function heldLook(f, u) {
     if (f.kind === 'divine') return ['divine']; if (f.kind === 'bop') return ['protection']; /* баблы и щиты — всё время, что действуют */
     if (f.kind === 'iceblock') return ['iceblock']; if (f.kind === 'arcpow') return ['arcpower']; if (f.kind === 'shield' && f.src === u.id && u.cls === 'mage') { if (f.barrier) return ['barrier']; if (f.drain) return ['manashield']; }
-    if (f.kind === 'slow' && f.slowPct && FROSTY[f.name]) return ['chill'];
+    if (f.kind === 'dot' && (f.ignite || f.skill === 'flamestrike' || f.skill === 'immolate')) return ['burning']; if (f.kind === 'slow' && f.slowPct && FROSTY[f.name]) return ['chill'];
     if (f.kind === 'stun' && f.wake && /^h/.test(f.src || '') && (B.byId(st, f.src) || {}).cls === 'paladin') return ['repentance'];
     const spell = f.spell && B.enemySkills.DATA.spells[f.spell], ice = f.frozen || f.freeze || spell && spell.school === 'frost';
     if (f.kind === 'root') return [ice ? 'frozen' : 'roots'];

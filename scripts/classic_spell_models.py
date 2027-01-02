@@ -173,7 +173,7 @@ class Player:
             if en>0:
                 s.acc[i]+=rate*dt
                 while s.acc[i]>=1:
-                    s.acc[i]-=1;L,W=g('len'),g('wid');sp=g('speed')*(1+s.r.uniform(-1,1)*g('speedVar'));vr,hr=g('vrange'),g('hrange');zs=g('zsrc');zs=0 if zs>=255 else zs
+                    s.acc[i]-=1;L,W=g('len'),g('wid');sp=g('speed')*p.get('small',1)*(1+s.r.uniform(-1,1)*g('speedVar'));vr,hr=g('vrange'),g('hrange');zs=g('zsrc');zs=0 if zs>=255 else zs
                     if p['etype']==2:
                         rad=L+s.r.uniform()*(W-L);po=s.r.uniform(-1,1)*vr;az=s.r.uniform(-1,1)*hr;d=np.array([np.cos(po)*np.cos(az),np.cos(po)*np.sin(az),np.sin(po)]);pos=d*rad
                         if zs:d=pos-np.array([0,0,zs]);d/=np.linalg.norm(d)+1e-9
@@ -235,7 +235,7 @@ class Player:
             if not ht:ht=1
             gs=np.linalg.norm(G[:3,:3],axis=0).mean() if p['flags']&0x20 or p['flags']&0x10 else 1.
             for q in s.live[i]:
-                u=q['age']/q['life'];c=curve(p['col'],u);c=np.ones(3) if c is None else c/255.;a=curve(p['alpha'],u);a=1. if a is None else float(a[0])/32767.;z=curve(p['scale'],u);z=(np.ones(2) if z is None else z)*q['sv']*gs
+                u=q['age']/q['life'];c=curve(p['col'],u);c=np.ones(3) if c is None else c/255.;a=curve(p['alpha'],u);a=1. if a is None else float(a[0])/32767.;z=curve(p['scale'],u);z=(np.ones(2) if z is None else z)*q['sv']*gs*p.get('small',1)
                 if a<=.002:continue
                 if p['twP']<1 and p['twS']>0 and np.random.default_rng(int(q['tw']*1e6)+int(q['age']*p['twS'])).uniform()>p['twP']:continue
                 w,v=q['p'],q['v']

@@ -36,7 +36,7 @@ ART = {
     'fear': (166066, 'shield'), 'fear-hit': (166065, 'hit'), 'fear-mind': (166067, 'flash'),
     # the mage
     'fire-hands': (166120, 'loop'), 'fire-throw': (166110, 'hit'), 'fireball': (166129, 'missile'), 'fire-hit': (166583, 'hit'), 'fireblast': (166113, 'hit'), 'scorch': (166766, 'hit'), 'pyroblast': (166674, 'missile'),
-    'flamestrike': (166190, 'patch', 2000, 6500, 8400), 'fire-ward': (166162, 'flash'), 'blastwave': (166144, 'area'),
+    'flamestrike': (166190, 'patch', 2000, 6500, 8400), 'burning': (166403, 'loop'), 'fire-ward': (166162, 'flash'), 'blastwave': (166144, 'area'),
     'frost-hands': (166381, 'loop'), 'frost-throw': (166382, 'loop'), 'frostbolt': (166214, 'missile'), 'frost-hit': (166370, 'hit'), 'chill': (166385, 'loop'), 'frostnova': (166210, 'area'), 'frozen': (166211, 'shield'),
     'cone': (165811, 'sweep'), 'blizzard': (165716, 'hit'), 'frost-armor': (166212, 'flash'), 'ice-armor': (166387, 'flash'), 'frost-ward': (166221, 'flash'), 'ice-barrier': (166392, 'shield'), 'ice-block': (166388, 'shield'),
     'arcane-hands': (166526, 'loop'), 'arcane-throw': (166524, 'hit'), 'arcane-missile': (165570, 'missile'), 'arcane-hit': (166525, 'hit'), 'intellect': (165585, 'flash'), 'polymorph': (166650, 'flash'), 'arcane-explosion': (165576, 'area'), 'arcane-explosion-hit': (165578, 'hit'),
@@ -44,6 +44,7 @@ ART = {
     'mage-armor': (166522, 'flash'), 'arcane-power': (165589, 'shield'), 'presence-of-mind': (166658, 'flash'), 'detect-magic': (165942, 'flash'), 'slow-fall': (166348, 'flash'), 'conjure': (165817, 'loop')}
 AURAS = {'aura-devotion': 'devotion', 'aura-retribution': 'retaura', 'aura-concentration': 'concaura', 'aura-resistance': 'sanctaura shadowaura frostaura fireaura'}
 HOLD, GAIN, FPS = 2.6, {'shock-heal': 2.6, 'fear': 1.7, 'consecration': 1.5}, {'aura': 30, 'flash': 15, 'hit': 24, 'shield': 15, 'ground': 10, 'loop': 15, 'missile': 15, 'area': 20, 'sweep': 24, 'patch': 12}
+SPARKS = {'fire-hit': (0, .55)}  # which particles are smaller than in the client, and how much (owner 2027-01-02: the sparks after a fireball)
 WIDE = ('wrath-hit', 'holy-wrath', 'turn', 'turn-cast', 'exorcism', 'cleanse')
 YARD = {'aura': 90, 'flash': 64, 'hit': 64, 'shield': 60, 'ground': 18, 'loop': 64, 'missile': 50, 'area': 20, 'sweep': 30, 'patch': 20}
 SMALL, SLOW, LEAN = {'ice-block': 42, 'flamestrike': 16, 'blink': 40, 'frozen': 40, 'arcane-power': 40, 'blastwave': 16, 'frostnova': 16}, {'ice-block': 10, 'flamestrike': 10}, 16  # a phone keeps the sheets unfolded, four bytes a pixel: the largest are kept smaller and slower. LEAN: pictures a second of the blows of the mage and of those after him: the battle melts one into another
@@ -72,7 +73,7 @@ def soften(model, i):  # the same picture, fading to its edges
 
 
 def frames(job):
-    folder, name = job; file, kind, *when = ART[name]; yard = SMALL.get(name) or (40 if name in WIDE else YARD[kind]); model = Model(folder, file); eye = view({'missile': 90, 'sweep': 0, 'area': STEEP}.get(kind, PITCH)); play = Player(model, eye, 7, SPEED if kind == 'missile' else 0.); model.parts = [] if kind == 'ground' else model.parts; soften(model, 1) if kind == 'sweep' else None; size = (28 if kind in ('ground', 'area', 'sweep', 'patch') else 10) * yard; dt = 1 / 120
+    folder, name = job; file, kind, *when = ART[name]; yard = SMALL.get(name) or (40 if name in WIDE else YARD[kind]); model = Model(folder, file); eye = view({'missile': 90, 'sweep': 0, 'area': STEEP}.get(kind, PITCH)); play = Player(model, eye, 7, SPEED if kind == 'missile' else 0.); model.parts = [] if kind == 'ground' else model.parts; soften(model, 1) if kind == 'sweep' else None; model.parts[SPARKS[name][0]].update(small=SPARKS[name][1]) if name in SPARKS else None; size = (28 if kind in ('ground', 'area', 'sweep', 'patch') else 10) * yard; dt = 1 / 120
     shots = []
 
     def shot():
