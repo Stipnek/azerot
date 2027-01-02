@@ -44,7 +44,8 @@ SPELL = dict(
 # Two ultimates share their spell with a common ability, so they are put together from fitting Classic sounds (owner 2026-12-31: «нужны подходящие замены»):
 # ability -> (main spell, {event: the spell it is taken from}). Blizzard begins with the Cone of Cold; Vanish and the blow of Ambush.
 # Premeditation is silent in the client and has no picture there; the owner asked for a sound (2027-01-02: «звук точно хотя бы надо»), so it sounds like Preparation.
-MIX = {'premeditation': (14183, {'cast': 14185}), 'ultstorm': (10, {'cast': 120}), 'ultshade': (1856, {'impact': 8676})}
+# Frost Trap is silent in the client too: the ice of the Freezing Trap (owner 2027-01-02: «чтобы звуки были у всех скиллов»).
+MIX = {'premeditation': (14183, {'cast': 14185}), 'frosttrap': (13810, {'aura': 3355}), 'ultstorm': (10, {'cast': 120}), 'ultshade': (1856, {'impact': 8676})}
 # «Avatar» of Classic (19135) is silent in the client; the owner chose the warrior's Avatar of a later expansion (2026-12-31), the only sound here not
 # from Classic: spell 107574 -> SoundKit 28525 -> file 620872 (wago.tools, the same in builds 5.5.0.61735 and 7.3.5.25864)
 LATER = {'ultavatar': {'spell': 107574, 'sounds': {'cast': [620872]}}}
@@ -87,7 +88,7 @@ UI = {'sheetOpen': 839, 'sheetClose': 840, 'sheetTab': 841, 'bookOpen': 829, 'bo
 
 # Moments of the game that are no ability of its tables (owner 2027-01-01): a fallen hero rises by the soulstone (its own spell, not the making of the stone), the priest and
 # the paladin raise the fallen after a fight, a shadow priest takes the Shadowform. Spell ids of Classic.
-MOMENTS = {'soulstone': 20707, 'resurrection': 2006, 'shadowform': 15473}
+MOMENTS = {'soulstone': 20707, 'resurrection': 2006, 'shadowform': 15473, 'battleshout': 6673, 'venom': 8680}  # venom: the poison of a rogue's weapon has worked; all five sound alike
 
 
 def main(folder, build):

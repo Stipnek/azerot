@@ -26,6 +26,8 @@ D.mounts.gryphon.fly.forEach(x => ['flap', 'glide'].forEach(e => (x[e] || []).fo
 assert.equal(Object.keys(D.summon).length, 10); const other = JSON.stringify([D.skills, D.items, D.mounts, D.creatures]); Object.values(D.summon).flat().forEach(f => assert.ok(!other.includes(String(f)), f + ': also a spell'));
 // a letter taken from the mail: coins and a thing into the bag
 assert.deepEqual(D.mail, { coin: [567428], item: [567559] });
+// every moment is played somewhere: the Battle Shout and the poison of a rogue were not heard at all (2027-01-02)
+Object.keys(D.moments).forEach(k => assert.ok(new RegExp("spellSound\\('(?:moment|outside):" + k).test(game) || game.includes("'moment:" + k + "'"), k + ' is played nowhere'));
 // every moment has its loudness: without it the player throws and the sound is never heard (the item of a letter, 2027-01-01)
 { const gain = /const SOUND_GAIN = (\{[\s\S]*?\}), SOUND_MAX/.exec(require('./lib_engine_load.cjs').source('src/scripts/script-06.txt'))[1], G = require('node:vm').runInNewContext('(' + gain + ')');
   const groups = [['skills', x => x.sounds], ['items', x => x.sounds], ['mounts', x => x.sounds], ['creatures', x => x]].flatMap(([g, f]) => Object.values(D[g]).map(x => [g, f(x)])).concat([['summon', D.summon], ['mail', D.mail]]);

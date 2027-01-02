@@ -33,6 +33,9 @@ const HUNTER = 'arcshot aimed distract steady multishot serpent scorpid wyvern s
 for (const k of HUNTER) assert.ok(B.SKILLS[k] && (fx.skills[k].art || []).length, 'hunter spell without the original: ' + k);
 const ROGUE = 'sinister eviscerate backstab ambush hemorrhage garrote rupture ghostlystrike riposte feint exposearmor kick cheapshot kidneyshot sap gouge blind vanish evasion sprint sliceanddice flurry adrenaline coldblood instantpoison deadlypoison cripplingpoison mindpoison woundpoison'.split(' ');
 for (const k of ROGUE) assert.ok(B.SKILLS[k] && (fx.skills[k].art || []).length, 'rogue spell without the original: ' + k);
+const WARRIOR = 'heroicstrike rend charge thunder hamstring bloodrage taunt sunder overpower shieldbash demoshout revenge mockingblow shieldblock disarm cleave retaliation intimshout execute challshout wall slam intercept berserkerrage whirlwind pummel recklessness mortal bloodthirst shieldslam concussion deathwish sweeping piercinghowl laststand'.split(' ');
+assert.ok(fx.skills.battleshout.art.includes('battle-shout'), 'the shout of the start');
+for (const k of WARRIOR) assert.ok(B.SKILLS[k] && (fx.skills[k].art || []).length, 'warrior spell without the original: ' + k);
 for (const k of Object.keys(fx.skills)) assert.ok(!fx.skills[k].bolt || fx.skills[k].missile, 'a bolt that does not fly: ' + k);
 for (const a of Object.keys(ART)) { assert.ok(used.has(a), 'a picture nothing shows: ' + a); assert.ok(fs.existsSync(path.join(__dirname, '../src/assets/spells', a + '.webp')), a + '.webp'); }
 
@@ -59,7 +62,7 @@ for (const id of ids) for (const crit of [false, true]) {
 }
 assert.ok(most < 900, 'particles stay under the cap: ' + most);
 // Whoever cannot act keeps his sign for as long as he is held (owner 2026-12-31: a stunned party looked like a frozen game), one sign, not one over another.
-for (const kind of ['stun', 'fear', 'roots', 'frozen', 'bubble', 'divine', 'protection', 'repentance', 'ground', 'flames', 'burning', 'chill', 'iceblock', 'barrier', 'manashield', 'arcpower', 'evocation', 'corruption', 'banish', 'seduction', 'wordshield', 'renew', 'shackle', 'silence', 'mindcontrol', 'lightwell', 'sleep', 'swarm', 'faerie', 'bark', 'tigerfury', 'charged', 'huntersmark', 'dazed', 'scattered', 'deter', 'shell', 'adrenaline', 'coldblood']) {
+for (const kind of ['stun', 'fear', 'roots', 'frozen', 'bubble', 'divine', 'protection', 'repentance', 'ground', 'flames', 'burning', 'chill', 'iceblock', 'barrier', 'manashield', 'arcpower', 'evocation', 'corruption', 'banish', 'seduction', 'wordshield', 'renew', 'shackle', 'silence', 'mindcontrol', 'lightwell', 'sleep', 'swarm', 'faerie', 'bark', 'tigerfury', 'charged', 'huntersmark', 'dazed', 'scattered', 'deter', 'shell', 'adrenaline', 'coldblood', 'rage', 'deathwish', 'reckless', 'retaliation']) {
   const more = kind === 'ground' || kind === 'flames' ? ['a', 'b'] : 'shadow';
   fx.clear(); bad = ''; fx.state('a', kind, 1.6, more); const one = kind === 'flames' || kind === 'evocation' ? 2 : 1; /* the pillar over the figures and the burning earth under them; the whirl and the light in the hands */ let least = 99;
   for (let t = 0; t < 10; t += .2) { fx.held([['a', kind, more]], .7); for (let i = 0; i < 6; i++) { fx.step(1 / 30); fx.draw(ctx, 'under'); fx.draw(ctx, 'over'); } least = Math.min(least, fx.signs('a')); assert.equal(fx.signs('a'), one, kind + ': one sign at ' + t.toFixed(1)); }
