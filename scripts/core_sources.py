@@ -129,7 +129,8 @@ def spell_art(root):
         if raw[:4] != b'RIFF' or raw[8:12] != b'WEBP':
             raise ValueError('Not a spell picture: ' + name)
         a['src'] = 'data:image/webp;base64,' + base64.b64encode(raw).decode('ascii')
-    return json.dumps({k: table[k] for k in ('art', 'auras')}, separators=(',', ':')).encode()
+    table['foes'] = json.loads((Path(root) / 'scripts/data/classic-foe-looks.json').read_text(encoding='utf-8'))['looks']
+    return json.dumps({k: table[k] for k in ('art', 'auras', 'foes')}, separators=(',', ':')).encode()
 
 ASSET_TABLES = {'SPELL_ART': spell_art, 'SPELL_SOUND': spell_sounds, 'BATTLE_SOUND': battle_sounds, 'PLACE_SOUND': place_sounds, 'ROOM_ART': room_art}
 

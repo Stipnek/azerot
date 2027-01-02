@@ -11,6 +11,7 @@ Run (network):  python3 -I scripts/build_classic_spell_art.py <empty folder for 
 World of Warcraft art is copyright Blizzard Entertainment; no licence is granted.
 """
 import json
+import os
 import subprocess
 import sys
 from multiprocessing import Pool
@@ -70,8 +71,16 @@ ART = {
     'armor-break': (166055, 'flash', 0, 2000), 'vanish-smoke': (167151, 'flash'), 'low-blow': (165786, 'flash'), 'kidney-stroke': (166438, 'flash'), 'poison-hit': (166643, 'flash', 0, 1200), 'adrenaline': (165554, 'loop'), 'ghost-hit': (166239, 'flash'), 'riposte-hit': (165949, 'flash'),
     # the warrior
     'thunder-ground': (167120, 'area', 0, 2000), 'thunder-hands': (166488, 'loop'), 'thunder-hit': (166496, 'flash'), 'sunder-hit': (166996, 'flash'), 'shield-hit': (166841, 'flash'), 'shield-block': (166842, 'flash'), 'cleave-stroke': (165796, 'flash'), 'cleave-hit': (165798, 'flash'),
-    'retaliation': (166705, 'loop'), 'chall-wave': (165783, 'flash'), 'battle-shout': (165658, 'flash'), 'wall': (165914, 'flash'), 'slam-hit': (166890, 'flash'), 'whirl': (167199, 'flash', 300, 1300), 'reckless': (166685, 'loop'), 'deathwish-hands': (165908, 'loop'), 'slow-mark': (166638, 'flash')}  # spell 724 summons an object: SpellEffect 50 -> object 181102 -> GameObjectDisplayInfo 6671
-DARK = 'shadow-hands shadow-hit shadowburn corruption-hit corruption curse-weakness curse-elements curse-exhaustion curse-doom drain-life drain-soul drain-mana life-tap demon-skin shadow-ward stone-hands torment vanish-smoke poison-hit consume silence shackle mind-control shadowform lightwell'.split()  # black smoke covers what is behind it: these lie over the battle, the rest adds its light
+    'retaliation': (166705, 'loop'), 'chall-wave': (165783, 'flash'), 'battle-shout': (165658, 'flash'), 'wall': (165914, 'flash'), 'slam-hit': (166890, 'flash'), 'whirl': (167199, 'flash', 300, 1300), 'reckless': (166685, 'loop'), 'deathwish-hands': (165908, 'loop'), 'slow-mark': (166638, 'flash'),
+    # the enemies: only what no class has (scripts/build_classic_foe_looks.py says which spell shows what)
+    'fire-stream': (166122, 'loop'), 'firebolt': (166128, 'missile'), 'fire-burst': (166134, 'flash', 0, 2200), 'fire-orbs': (166159, 'loop'), 'fire-breath': (165964, 'sweep'), 'fire-shock': (166186, 'flash', 0, 1700), 'ember-hands': (166402, 'loop'),
+    'explosion': (166116, 'flash'), 'great-explosion': (165744, 'flash'), 'dynamite': (165980, 'missile'), 'small-shot': (166158, 'missile'), 'piercing-shot': (166331, 'missile'), 'boulder': (165756, 'missile'), 'wrench': (166579, 'missile'), 'spikes': (166571, 'missile'),
+    'shock-hit': (166844, 'flash', 0, 1700), 'lightning-hit': (165780, 'flash', 0, 1700), 'lightning': (166497, 'missile'), 'lightning-arc': (166504, 'missile'), 'orbs-cast': (166499, 'flash'), 'lightning-orbs': (166500, 'loop'),
+    'poison-burst': (166644, 'flash', 0, 1500), 'plague-burst': (165738, 'flash'), 'poison-bolt': (166254, 'missile'), 'acid-breath': (165552, 'sweep'), 'moss-glow': (166604, 'flash', 0, 1200), 'radiation': (166278, 'loop'),
+    'net': (166616, 'shield'), 'net-throw': (166615, 'loop'), 'web': (167195, 'shield'), 'web-throw': (167194, 'loop'), 'frost-breath': (166215, 'sweep'), 'numbing': (166213, 'flash'), 'frost-guard': (166823, 'flash'),
+    'guard-sign': (165915, 'flash'), 'gaze': (166762, 'flash'), 'hex-hands': (165563, 'loop'), 'hex-ward': (165564, 'shield'), 'blood-curse': (166794, 'flash'), 'curse-hands': (166811, 'loop'), 'shadow-burst': (165837, 'flash'), 'shadow-shroud': (165839, 'loop'), 'slime': (165838, 'loop'),
+    'shadow-change': (166795, 'flash'), 'dead-howl': (166428, 'flash'), 'mana-burn': (166537, 'flash'), 'smoke-burst': (165958, 'flash'), 'smoke-flash': (166834, 'flash'), 'dust-wind': (165862, 'loop'), 'snowmane': (167143, 'flash'), 'mass-dispel': (166932, 'flash'), 'pacify': (166531, 'flash'), 'arcane-bolt': (165573, 'missile')}  # spell 724 summons an object: SpellEffect 50 -> object 181102 -> GameObjectDisplayInfo 6671
+DARK = 'shadow-hands shadow-hit shadowburn corruption-hit corruption curse-weakness curse-elements curse-exhaustion curse-doom drain-life drain-soul drain-mana life-tap demon-skin shadow-ward stone-hands torment vanish-smoke poison-hit consume silence shackle mind-control shadowform lightwell shadow-shroud shadow-change frost-guard mana-burn blood-curse dust-wind slime curse-hands'.split()  # black smoke covers what is behind it: these lie over the battle, the rest adds its light
 AURAS = {'aura-devotion': 'devotion', 'aura-retribution': 'retaura', 'aura-concentration': 'concaura', 'aura-resistance': 'sanctaura shadowaura frostaura fireaura'}
 HOLD, GAIN, FPS = 2.6, {'shock-heal': 2.6, 'fear': 1.7, 'consecration': 1.5, 'seduction': 2.2, 'word-shield': 1.8, 'renew': 1.8, 'lightwell': .8, 'stun': 1.8, 'tranquility': 1.8, 'tranquility-heal': 1.5, 'roar': 1.8, 'deterrence': 2.6, 'deterring': 2.6, 'adrenaline': 2.6, 'sprint': 1.8, 'poison-hit': 1.7, 'riposte-hit': 2, 'sunder-hit': 2.4, 'blade-stroke': 1.8, 'sap-stroke': 1.8, 'screech-wave': 2.4, 'screech-hit': 1.6, 'shell-shield': 1.4}, {'aura': 30, 'flash': 24, 'trap': 24, 'hit': 30, 'shield': 24, 'ground': 20, 'loop': 30, 'missile': 30, 'area': 30, 'sweep': 30, 'patch': 20, 'ring': 30, 'cloak': 15}  # the owner, 2027-01-02: 10-16 pictures a second looked jerky
 BLOWS = 'judgement justice exorcism wrath-hit wrath-sparks holy-wrath holy-sparks shock turn fire-hit fireblast scorch frost-hit arcane-hit arcane-explosion-hit shadow-hit conflagrate corruption-hit hellfire-hit torment green-hit starfire bite bleed maul serpent-hit scorpid-hit scatter-hit wing-clip hurricane sinister low-blow lash-hit thunder-hit shield-hit slam-hit cleave-hit'.split()
@@ -79,8 +88,10 @@ SPARK, BRIEF = .55, {'wrath-sparks': 1.4, 'holy-sparks': 1.4, 'serpent-hit': 1.2
 WIDE = ('wrath-hit', 'holy-wrath', 'turn', 'turn-cast', 'exorcism', 'cleanse')
 YARD = {'aura': 90, 'flash': 64, 'hit': 64, 'shield': 60, 'ground': 18, 'loop': 64, 'missile': 50, 'area': 20, 'sweep': 30, 'patch': 20, 'ring': 20, 'cloak': 48, 'trap': 44}
 SPAN, MELT = {'fade': 5}, ('holy-fire', 'nova-cast', 'well', 'embrace', 'hellfire-hit', 'rejuvenation', 'swiftness', 'bite', 'charge-dust', 'moonfire', 'serpent-hit', 'scorpid-hit', 'pet-revive', 'armor-break', 'poison-hit', 'thunder-ground', 'whirl')  # yards of the picture, where a few sparks fly far and the emptiness would weigh tens of megabytes; what the client cuts off while it still burns goes out in a third of a second
-BURIED, CENTRE = ('roots', 'pet-revive'), ('blade-stroke', 'sap-stroke', 'kidney-stroke', 'cleave-stroke', 'slow-mark', 'hawk', 'monkey', 'cheetah', 'mark-arrow', 'swipe', 'claws', 'rake', 'maul', 'roar', 'demo-mark', 'cower', 'paw')  # what grows out of the ground is cut at the ground; the client shows a claw in front of the beast, here it strikes the very target
-SMALL, SLOW = {'thunder-ground': 24, 'whirl': 40, 'retaliation': 40, 'cleave-hit': 44, 'pet-revive': 30, 'scorpid-hit': 44, 'trap-ice': 32, 'trap-frost': 36, 'trap-fire': 36, 'trap-blast': 36, 'roots': 34, 'shapeshift': 44, 'tranquility': 20, 'swiftness': 44, 'bite': 44, 'moonfire': 48, 'hellfire-hit': 44, 'fade': 48, 'shackle': 48, 'hellfire': 15, 'evocation': 44, 'ice-block': 42, 'flamestrike': 16, 'blink': 40, 'frozen': 40, 'arcane-power': 40, 'blastwave': 16, 'frostnova': 16, 'drain-life': 44, 'drain-soul': 44, 'rain-of-fire': 40, 'banish': 40, 'conflagrate': 44, 'life-tap': 48, 'shadow-ward': 44}, {'ice-block': 20, 'flamestrike': 20, 'drain-life': 20, 'drain-soul': 20, 'drain-mana': 20, 'banish': 20, 'shackle': 20, 'roots': 15, 'retaliation': 20}  # a phone keeps the sheets unfolded, four bytes a pixel: the largest are kept smaller and slower.
+BURIED, CENTRE = ('roots', 'pet-revive'), ('blade-stroke', 'sap-stroke', 'kidney-stroke', 'cleave-stroke', 'slow-mark', 'hawk', 'monkey', 'cheetah', 'mark-arrow', 'swipe', 'claws', 'rake', 'maul', 'roar', 'demo-mark', 'cower', 'paw', 'guard-sign', 'hex-ward')  # what grows out of the ground is cut at the ground; the client shows a claw in front of the beast, here it strikes the very target
+SMALL, SLOW = {'fire-breath': 20, 'frost-breath': 20, 'acid-breath': 24, 'lightning-hit': 48, 'dust-wind': 34, 'hex-ward': 40, 'blood-curse': 44, 'shadow-shroud': 44, 'thunder-ground': 24, 'whirl': 40, 'retaliation': 40, 'cleave-hit': 44, 'pet-revive': 30, 'scorpid-hit': 44, 'trap-ice': 32, 'trap-frost': 36, 'trap-fire': 36, 'trap-blast': 36, 'roots': 34, 'shapeshift': 44, 'tranquility': 20, 'swiftness': 44, 'bite': 44, 'moonfire': 48, 'hellfire-hit': 44, 'fade': 48, 'shackle': 48, 'hellfire': 15, 'evocation': 44, 'ice-block': 42, 'flamestrike': 16, 'blink': 40, 'frozen': 40, 'arcane-power': 40, 'blastwave': 16, 'frostnova': 16, 'drain-life': 44, 'drain-soul': 44, 'rain-of-fire': 40, 'banish': 40, 'conflagrate': 44, 'life-tap': 48, 'shadow-ward': 44}, {'hex-ward': 15, 'dust-wind': 20, 'shadow-shroud': 20, 'ice-block': 20, 'flamestrike': 20, 'drain-life': 20, 'drain-soul': 20, 'drain-mana': 20, 'banish': 20, 'shackle': 20, 'roots': 15, 'retaliation': 20}  # a phone keeps the sheets unfolded, four bytes a pixel: the largest are kept smaller and slower.
+JET = ('fire-breath', 'frost-breath')  # they blow forward: seen from above and turned over, they fly down the picture like the other sweeps
+SOFT = {'cone': (1,), 'whirl': (0,), 'dust-wind': (0, 1)}  # the numbers of its textures with a square edge
 ROUND = ('shield-divine', 'shield-protection', 'ice-barrier', 'mana-shield', 'ice-block', 'word-shield')  # they stand on the ground round the fighter
 STEEP = 53.1  # sin = .8: our fighters stand one row above another, a wave that reaches the other row is seen from higher up
 SPEED = 14  # yards a second of a missile on our field: 0.4 s to an enemy
@@ -113,11 +124,11 @@ def frames(job):
     if kind == 'ribbon':  # a flat picture, its light becomes its transparency
         t = np.asarray(Image.open(folder + '/%d.blp' % file).convert('RGB'), float) / 255; a = t.max(2, keepdims=True); Image.fromarray((np.concatenate([t / np.maximum(a, 1e-4), a], 2) * 255).round().astype(np.uint8)).save(OUT / (name + '.webp'), quality=82, alpha_quality=85, method=6)
         return name, {'file': file, 'yard': 64, 'fps': 1, 'w': t.shape[1], 'h': t.shape[0], 'x': 0, 'y': t.shape[0] // 2, 'n': 1, 'sw': t.shape[1], 'sh': t.shape[0], 'box': [[0, 0, t.shape[1], t.shape[0], 0, 0]]}
-    yard = SMALL.get(name) or (40 if name in WIDE else YARD[kind]); model = Model(folder, file); eye = view({'missile': 90, 'sweep': 0, 'area': STEEP, 'ring': STEEP}.get(kind, PITCH)); play = Player(model, eye, 7, SPEED if kind == 'missile' else 0.); model.parts = [] if kind == 'ground' else model.parts; soften(model, 0 if name == 'whirl' else 1) if kind == 'sweep' or name == 'whirl' else None; [p.update(small=SPARK) for p in model.parts if name in BLOWS and most(p['speed'][2]) >= 1.5 and np.max(p['scale'][1]) <= .33]; size = (28 if kind in ('ground', 'area', 'sweep', 'patch', 'ring') else SPAN.get(name, 10)) * yard; dt = 1 / 120
+    yard = SMALL.get(name) or (40 if name in WIDE else YARD[kind]); model = Model(folder, file); eye = view(90 if name in JET else {'missile': 90, 'sweep': 0, 'area': STEEP, 'ring': STEEP}.get(kind, PITCH)); play = Player(model, eye, 7, SPEED if kind == 'missile' else 0.); model.parts = [] if kind == 'ground' else model.parts; [soften(model, i) for i in SOFT.get(name, ())]; [p.update(small=SPARK) for p in model.parts if name in BLOWS and most(p['speed'][2]) >= 1.5 and np.max(p['scale'][1]) <= .33]; size = (28 if kind in ('ground', 'area', 'sweep', 'patch', 'ring') else SPAN.get(name, 10)) * yard; dt = 1 / 120
     shots = []
 
     def shot():
-        c = Canvas(size, size, yard, size / 2, size / 2, eye, 2); play.draw(c); shots.append(np.concatenate([c.add, 1 - c.keep], 2).reshape(size, 2, size, 2, 4).mean((1, 3)).clip(0, 1))
+        c = Canvas(size, size, yard, size / 2, size / 2, eye, 2); play.draw(c); s = np.concatenate([c.add, 1 - c.keep], 2).reshape(size, 2, size, 2, 4).mean((1, 3)).clip(0, 1); shots.append(s[::-1] if name in JET else s)
 
     def run(seq, ms, fps, start=0):  # a picture every 1/fps of a second
         t, due = start, start
@@ -143,7 +154,7 @@ def frames(job):
         hold(0, seq, 0, turn, round(turn * fps / 1000))
     elif kind == 'patch': a, b, c = when; run(0, a, fps); hold(len(shots), 0, a, 2000, 2 * fps); run(0, c, fps, b)  # fire flares up, glows with a turn of two seconds and dies
     elif kind == 'ground': run(0, 2500, fps); hold(len(shots), 0, 2500, 2000, 2 * fps); run(0, 9600, fps, 7500)  # its light breathes every two seconds
-    else: run(0, length, fps); [run(1, model.seqs[1][2], 0) for _ in range(2)]; turn = (1 if name in SLOW else 3) * model.seqs[1][2]; hold(len(shots), 1, 0, model.seqs[1][2], round(turn * fps / 1000)); run(2, model.seqs[2][2], fps)
+    else: run(0, length, fps); [run(1, model.seqs[1][2], 0) for _ in range(2)]; turn = (1 if name in SLOW else 3) * model.seqs[1][2]; hold(len(shots), 1, 0, model.seqs[1][2], round(turn * fps / 1000)); run(2, model.seqs[2][2], fps) if len(model.seqs) > 2 else None
     info['fps'] = fps
     if name in BLOWS: shots = shots[:round(BRIEF.get(name, .9) * fps)]
     if name in MELT or name in BLOWS: shots = [s * min(1, (len(shots) - i) / (fps / 3 + 1)) for i, s in enumerate(shots)]
@@ -188,7 +199,7 @@ def main(folder, *only):
     folder = Path(folder); OUT.mkdir(parents=True, exist_ok=True)
     asked = {n: a for n, a in ART.items() if not only or n in only}; fetch(folder, ['%d.%s' % (a[0], 'blp' if a[1] == 'ribbon' else 'm2') for a in asked.values()])
     fetch(folder, sorted({'%d.bin' % i for a in asked.values() if a[1] != 'ribbon' for i in ids(folder / ('%d.m2' % a[0]))}))
-    with Pool() as pool: new = dict(pool.map(frames, [(str(folder), n) for n in only or ART], 1))
+    with Pool(int(os.environ.get("JOBS", 0)) or None) as pool: new = dict(pool.map(frames, [(str(folder), n) for n in only or ART], 1))
     old = json.loads(TABLE.read_text(encoding='utf-8'))['art'] if only else {}; art = {n: new.get(n) or old[n] for n in ART if n in new or n in old}
     of = lambda d: {k: name for name, keys in d.items() for k in keys.split()}
     rows = lambda d: '{\n' + ',\n'.join('  %s: %s' % (json.dumps(k), json.dumps(v)) for k, v in d.items()) + '\n }'

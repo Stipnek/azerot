@@ -14,9 +14,13 @@ const U = { me: [206, 645], pal: [91, 645], a: [206, 425], b: [99, 425], c: [313
 /* The client's pictures come at once here: what is checked is the drawing of them. */
 const now = v => ({ then: f => { const x = f(v); return x && x.then ? x : now(x); } });
 const create = (0, eval)('(Promise, fetch, createImageBitmap) => ' + fs.readFileSync(path.join(__dirname, '../src/core/spell-fx.js'), 'utf8'))({ resolve: now }, () => now({ ok: true, blob: () => now({}) }), () => now({}));
-const PICTURES = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/classic-spell-art.json'), 'utf8')), ART = PICTURES.art;
+const PICTURES = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/classic-spell-art.json'), 'utf8')), ART = PICTURES.art, FOES = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/classic-foe-looks.json'), 'utf8')); PICTURES.foes = FOES.looks;
 const fx = create(id => ({ id, x: U[id][0], y: U[id][1], r: 32 }), PICTURES);
 // Every paladin spell shows the client's own model (owner 2027-01-02: only originals); every picture is on disk and is used by something.
+// Every spell of an enemy shows what it shows in the client (owner 2027-01-02: «начинай заклинания врагов») or is listed as one that shows nothing there.
+const spells = B.enemySkills.DATA.spells; for (const id of Object.keys(spells)) { assert.ok(!!FOES.looks[id] !== FOES.bare.includes(id), 'run scripts/build_classic_foe_looks.py: ' + id + ' ' + spells[id].nameRu); fx.foe(id, spells[id]); }
+for (const [id, l] of Object.entries(FOES.looks)) { assert.ok(fx.skills['foe:' + id].art.length, 'an enemy spell without the original: ' + id); if (l.state) assert.ok(fx.foeSign(id), id + ': nothing holds ' + l.state); }
+assert.equal(fx.foe('6435', spells['6435']), 'swing', 'Smite Slam has no picture in the client: a blow of the weapon'); assert.equal(fx.skills['foe:9053'].bolt, 'firebolt');
 const used = new Set(['shadowform', 'stun', 'fear', 'fear-hit', 'fear-mind'].concat(Object.values(PICTURES.auras)));
 for (const k of Object.keys(fx.skills)) (fx.skills[k].art || []).forEach(a => { assert.ok(ART[a], k + ' names a picture that is not there: ' + a); used.add(a); });
 const PALADIN = B.paladinClassic.TRAINER.map(x => x[0]).filter(k => fx.skills[k]); assert.ok(PALADIN.length > 20, 'paladin spells: ' + PALADIN.length);
@@ -41,7 +45,7 @@ for (const a of Object.keys(ART)) { assert.ok(used.has(a), 'a picture nothing sh
 
 const none = Object.keys(B.SKILLS).filter(k => !fx.skills[k]);
 assert.deepEqual(none, [], 'abilities without an effect recipe (SKILL_FX in src/core/spell-fx.js)');
-const spells = B.enemySkills.DATA.spells, ids = Object.keys(fx.skills).concat(Object.keys(spells).map(id => fx.foe(id, spells[id])));
+const ids = Object.keys(fx.skills);
 assert.equal(fx.foe('9613', spells['9613']), 'foe:9613'); assert.equal(fx.skills['foe:9613'].missile, 'shadow', 'enemy Shadow Bolt flies as a Shadow Bolt');
 assert.equal(fx.skills['foe:20822'].missile, 'frost'); assert.equal(fx.skills['foe:6660'].missile, 'arrow', 'enemy Shoot is an arrow');
 let n = 0, most = 0;
@@ -62,7 +66,7 @@ for (const id of ids) for (const crit of [false, true]) {
 }
 assert.ok(most < 900, 'particles stay under the cap: ' + most);
 // Whoever cannot act keeps his sign for as long as he is held (owner 2026-12-31: a stunned party looked like a frozen game), one sign, not one over another.
-for (const kind of ['stun', 'fear', 'roots', 'frozen', 'bubble', 'divine', 'protection', 'repentance', 'ground', 'flames', 'burning', 'chill', 'iceblock', 'barrier', 'manashield', 'arcpower', 'evocation', 'corruption', 'banish', 'seduction', 'wordshield', 'renew', 'shackle', 'silence', 'mindcontrol', 'lightwell', 'sleep', 'swarm', 'faerie', 'bark', 'tigerfury', 'charged', 'huntersmark', 'dazed', 'scattered', 'deter', 'shell', 'adrenaline', 'coldblood', 'rage', 'deathwish', 'reckless', 'retaliation']) {
+for (const kind of ['stun', 'fear', 'roots', 'frozen', 'bubble', 'divine', 'protection', 'repentance', 'ground', 'flames', 'burning', 'chill', 'iceblock', 'barrier', 'manashield', 'arcpower', 'evocation', 'corruption', 'banish', 'seduction', 'wordshield', 'renew', 'shackle', 'silence', 'mindcontrol', 'lightwell', 'sleep', 'swarm', 'faerie', 'bark', 'tigerfury', 'charged', 'huntersmark', 'dazed', 'scattered', 'deter', 'shell', 'adrenaline', 'coldblood', 'rage', 'deathwish', 'reckless', 'retaliation', 'sheet-net', 'sheet-web', 'sheet-radiation', 'sheet-lightning-orbs', 'sheet-hex-ward', 'sheet-shadow-shroud', 'sheet-slime', 'sheet-dust-wind']) {
   const more = kind === 'ground' || kind === 'flames' ? ['a', 'b'] : 'shadow';
   fx.clear(); bad = ''; fx.state('a', kind, 1.6, more); const one = kind === 'flames' || kind === 'evocation' ? 2 : 1; /* the pillar over the figures and the burning earth under them; the whirl and the light in the hands */ let least = 99;
   for (let t = 0; t < 10; t += .2) { fx.held([['a', kind, more]], .7); for (let i = 0; i < 6; i++) { fx.step(1 / 30); fx.draw(ctx, 'under'); fx.draw(ctx, 'over'); } least = Math.min(least, fx.signs('a')); assert.equal(fx.signs('a'), one, kind + ': one sign at ' + t.toFixed(1)); }

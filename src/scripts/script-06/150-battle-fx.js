@@ -51,6 +51,7 @@
      2026-12-31: «все стоят, а как будто зависло»). Овца видна по лицу фигурки (155). Зовётся с каждой перерисовкой фигурок (130). */
   const FROSTY = {}, GUARDS = { divine: 1, protection: 1, iceblock: 1, arcpower: 1, barrier: 1, manashield: 1, wordshield: 1, renew: 1, bark: 1, tigerfury: 1, faerie: 1, swarm: 1, huntersmark: 1, dazed: 1, deter: 1, shell: 1, adrenaline: 1, coldblood: 1, rage: 1, deathwish: 1, reckless: 1, retaliation: 1 }; ['frostbolt', 'cone', 'blizzard', 'frostarmor', 'icearmor'].forEach(function (k) { FROSTY[B.SKILLS[k].name] = true; });
   function heldLook(f, u) {
+    const foe = f.spell && spellFx.foeSign(f.spell); if (foe) return [foe]; /* заклинание врага: знак клиента */
     if (f.kind === 'divine') return ['divine']; if (f.kind === 'bop') return ['protection']; /* баблы и щиты — всё время, что действуют */
     if (f.kind === 'iceblock') return ['iceblock']; if (f.kind === 'arcpow' || f.kind === 'pi') return ['arcpower']; if (f.kind === 'shield' && f.src === u.id && u.cls === 'mage') { if (f.barrier) return ['barrier']; if (f.drain) return ['manashield']; }
     if (f.kind === 'dot' && (f.ignite || f.skill === 'flamestrike' || f.skill === 'immolate')) return ['burning']; if (f.kind === 'slow' && f.slowPct && FROSTY[f.name]) return ['chill'];
@@ -145,7 +146,7 @@
   /* До первого удара: золотое оружие героя и щиты рисуются по одному, пока бойцы ещё стоят (владелец 2027-01-01: «в начале аж залагало»). */
   function blowsWarm() {
     st.heroes.forEach(function (h) { if (spellFx && efsOf(h).some(function (f) { return f.kind === 'bshout' && f.src === h.id; })) { spellFx.warm(['battleshout']); fxLater(700 / speed, function () { fxDo(function (fx) { fx.launch('battleshout', h.id, [h.id]); }, isMine(h.id)); spellSound('moment:battleshout', 'cast', 0, h.id); }); } }); /* Боевой крик начала боя: волна по полу от того, чей крик остался на отряде. Её рисунок грузится первым, иначе не успевает */
-    if (spellFx) st.heroes.forEach(function (h) { spellFx.warm(h.skills || []); }), st.pets.forEach(function (p) { spellFx.warm(p.skills || []); });
+    if (spellFx) st.heroes.forEach(function (h) { spellFx.warm(h.skills || []); }), st.pets.forEach(function (p) { spellFx.warm(p.skills || []); }), st.enemies.forEach(function (e) { spellFx.warm((e.eskills || []).map(function (s) { return fxFoeKey(s.id); })); });
     const me = spellFx && meHero(); if (!me) return; const auto = fxAutoKey(me), w = auto === 'swing' ? [heldWeapon(me), heldWeapon(me, true)].filter(Boolean).map(function (k) { return 'blow:' + k; }) : /shot$/.test(auto) ? [autoSound(me, auto)] : [];
     const jobs = w.reduce(function (a, k) { return a.concat(weaponBlows.warm(weaponBlows.weapon(me, k))); }, weaponBlows.warm(null)), next = function () { const job = jobs.shift(); if (job) { job(); setTimeout(next, 30); } }; setTimeout(next, 30);
   }
@@ -153,7 +154,7 @@
   function blowScenes(actor, key, own, at, heard, mine) {
     const made = {}; if (!spellFx || speed >= BLOWS_TILL) return made;
     const white = key === 'swing' || key === 'autoshot' || key === 'gunshot', by = {}; own.forEach(function (e) { if (e.t === 'dmg' && !e.dot && !e.immune) (by[e.tgt] = by[e.tgt] || []).push(e); });
-    const w = white ? weaponBlows.weapon(actor, /^foe:/.test(heard) ? foeShot(actor) : heard) : null, hero = actor === meHero(), lead = at / 1000 * speed;
+    const w = white ? weaponBlows.weapon(actor, /^foe:/.test(heard) ? (key === 'swing' ? blowKey(actor) : foeShot(actor)) : heard) : null, hero = actor === meHero(), lead = at / 1000 * speed;
     Object.keys(by).forEach(function (id) {
       const es = by[id], has = function (k) { return es.some(function (e) { return e[k]; }); }, hit = es.some(function (e) { return !e.miss && !e.dodge && !e.parry && !e.blocked; }), dry = hit && !es.some(function (e) { return e.amt; }) && has('absorbed');
       const crit = es.some(function (e) { return e.crit && !e.blocked; }), type = dry ? 'absorb' : hit ? (!white ? null : crit && hero ? 'light' : 'blow') : has('blocked') ? 'block' : has('parry') ? 'parry' : has('dodge') ? 'dodge' : white && has('miss') ? 'miss' : null; if (!type) return;
