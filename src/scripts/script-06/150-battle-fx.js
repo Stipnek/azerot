@@ -54,11 +54,12 @@
     if (f.kind === 'divine') return ['divine']; if (f.kind === 'bop') return ['protection']; /* баблы и щиты — всё время, что действуют */
     if (f.kind === 'iceblock') return ['iceblock']; if (f.kind === 'arcpow') return ['arcpower']; if (f.kind === 'shield' && f.src === u.id && u.cls === 'mage') { if (f.barrier) return ['barrier']; if (f.drain) return ['manashield']; }
     if (f.kind === 'dot' && (f.ignite || f.skill === 'flamestrike' || f.skill === 'immolate')) return ['burning']; if (f.kind === 'slow' && f.slowPct && FROSTY[f.name]) return ['chill'];
+    if (f.kind === 'dot' && (f.skill === 'corruption' || f.skill === 'siphon')) return ['corruption']; if (f.kind === 'shield' && f.name === B.SKILLS.psacrifice.name) return ['divine']; if (f.kind === 'stun' && f.name === B.SKILLS.pseduction.name) return ['seduction'];
     if (f.kind === 'stun' && f.wake && /^h/.test(f.src || '') && (B.byId(st, f.src) || {}).cls === 'paladin') return ['repentance'];
     const spell = f.spell && B.enemySkills.DATA.spells[f.spell], ice = f.frozen || f.freeze || spell && spell.school === 'frost';
     if (f.kind === 'root') return [ice ? 'frozen' : 'roots'];
     if (f.kind !== 'stun' || f.poly || f.pacify) return null;
-    return f.banish ? ['bubble', 'shadow'] : f.fear || f.turn ? ['fear'] : ice ? ['frozen'] : ['stun'];
+    return f.banish ? ['banish'] : f.fear || f.turn ? ['fear'] : ice ? ['frozen'] : ['stun'];
   }
   let fxHeld = false;
   function heldFx() {
@@ -130,7 +131,7 @@
      at — через сколько мс попадание. Возвращает цели, у которых есть сцена: { id: вид }. */
   /* До первого удара: золотое оружие героя и щиты рисуются по одному, пока бойцы ещё стоят (владелец 2027-01-01: «в начале аж залагало»). */
   function blowsWarm() {
-    if (spellFx) st.heroes.forEach(function (h) { if (h.cls === 'paladin' || h.cls === 'mage') spellFx.warm(h.skills || []); });
+    if (spellFx) st.heroes.forEach(function (h) { if (h.cls === 'paladin' || h.cls === 'mage' || h.cls === 'warlock') spellFx.warm(h.skills || []); }), st.pets.forEach(function (p) { spellFx.warm(p.skills || []); });
     const me = spellFx && meHero(); if (!me) return; const auto = fxAutoKey(me), w = auto === 'swing' ? [heldWeapon(me), heldWeapon(me, true)].filter(Boolean).map(function (k) { return 'blow:' + k; }) : /shot$/.test(auto) ? [autoSound(me, auto)] : [];
     const jobs = w.reduce(function (a, k) { return a.concat(weaponBlows.warm(weaponBlows.weapon(me, k))); }, weaponBlows.warm(null)), next = function () { const job = jobs.shift(); if (job) { job(); setTimeout(next, 30); } }; setTimeout(next, 30);
   }
@@ -168,8 +169,14 @@
   /* Смерть от оружия: чем ударили последним, так фигурка и погибла; магия, яд и кровь — просто легла. Куски лежат вместо лица до конца боя, а если
      бойца подняли, собираются обратно. Бой этого не ждёт. На x4, x8 и при «уменьшить движение» — прежняя серая фигурка на боку. */
   const MOTES = { arcane: '#ff9df3', moon: '#d5e4ff' }; /* цвет искр, на которые распадается добитый; Свет — золотой */
+  /* Школа эффекта по времени — по имени: умение героя или заклинание врага; чего нет в школах (кровь), то по цвету. */
+  let tickSchools = null;
+  function tickTone(e) {
+    if (!tickSchools) { const C = B.creatureSchools.SKILL_SCHOOL, D = B.enemySkills.DATA.spells; tickSchools = { 'Воспламенение': 'fire' }; Object.keys(C).forEach(function (k) { tickSchools[B.SKILLS[k].name] = C[k]; }); Object.keys(D).forEach(function (k) { const n = D[k].nameRu; if (n && !tickSchools[n]) tickSchools[n] = D[k].school; }); }
+    return tickSchools[e.fx] || fxTone(e);
+  }
   function magicBlow(tone) { return { w: weaponBlows.magic(tone), c: MOTES[tone] || '#ffeb95', dir: -Math.PI / 2 }; }
-  function lastTick(e) { const t = toks[e.tgt]; if (spellFx && t && e.t === 'dmg' && e.amt) t.blow = magicBlow(fxTone(e)); } /* добил эффект по времени: горение, порча */
+  function lastTick(e) { const t = toks[e.tgt]; if (spellFx && t && e.t === 'dmg' && e.amt) t.blow = magicBlow(tickTone(e)); } /* добил эффект по времени: горение, порча */
   /* Школа того, что ударило: умение — по таблице боя, заклинание врага и жезл — по своему имени, остальное — по цвету рисунка. */
   function blowTone(key, r) { const foe = /^foe:(.+)/.exec(key || ''), sp = foe && B.enemySkills.DATA.spells[foe[1]]; return sp ? sp.school : B.creatureSchools.SKILL_SCHOOL[key] || (/^wand_(.+)/.exec(key || '') || [])[1] || r.hit || r.pal; }
   function lastBlow(e, actor, r, key) {
