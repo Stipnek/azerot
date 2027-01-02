@@ -34,6 +34,7 @@ for (const k of HUNTER) assert.ok(B.SKILLS[k] && (fx.skills[k].art || []).length
 const ROGUE = 'sinister eviscerate backstab ambush hemorrhage garrote rupture ghostlystrike riposte feint exposearmor kick cheapshot kidneyshot sap gouge blind vanish evasion sprint sliceanddice flurry adrenaline coldblood instantpoison deadlypoison cripplingpoison mindpoison woundpoison'.split(' ');
 for (const k of ROGUE) assert.ok(B.SKILLS[k] && (fx.skills[k].art || []).length, 'rogue spell without the original: ' + k);
 const WARRIOR = 'heroicstrike rend charge thunder hamstring bloodrage taunt sunder overpower shieldbash demoshout revenge mockingblow shieldblock disarm cleave retaliation intimshout execute challshout wall slam intercept berserkerrage whirlwind pummel recklessness mortal bloodthirst shieldslam concussion deathwish sweeping piercinghowl laststand'.split(' ');
+assert.ok(fx.skills.battleshout.art.includes('battle-shout'), 'the shout of the start');
 for (const k of WARRIOR) assert.ok(B.SKILLS[k] && (fx.skills[k].art || []).length, 'warrior spell without the original: ' + k);
 for (const k of Object.keys(fx.skills)) assert.ok(!fx.skills[k].bolt || fx.skills[k].missile, 'a bolt that does not fly: ' + k);
 for (const a of Object.keys(ART)) { assert.ok(used.has(a), 'a picture nothing shows: ' + a); assert.ok(fs.existsSync(path.join(__dirname, '../src/assets/spells', a + '.webp')), a + '.webp'); }

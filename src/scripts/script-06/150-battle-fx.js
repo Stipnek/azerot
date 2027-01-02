@@ -144,7 +144,8 @@
      at — через сколько мс попадание. Возвращает цели, у которых есть сцена: { id: вид }. */
   /* До первого удара: золотое оружие героя и щиты рисуются по одному, пока бойцы ещё стоят (владелец 2027-01-01: «в начале аж залагало»). */
   function blowsWarm() {
-    if (spellFx) st.heroes.forEach(function (h) { if (h.cls === 'paladin' || h.cls === 'mage' || h.cls === 'warlock' || h.cls === 'priest' || h.cls === 'druid' || h.cls === 'hunter' || h.cls === 'rogue' || h.cls === 'warrior') spellFx.warm(h.skills || []); }), st.pets.forEach(function (p) { spellFx.warm(p.skills || []); });
+    st.heroes.forEach(function (h) { if (spellFx && efsOf(h).some(function (f) { return f.kind === 'bshout' && f.src === h.id; })) { spellFx.warm(['battleshout']); fxLater(700 / speed, function () { fxDo(function (fx) { fx.launch('battleshout', h.id, [h.id]); }, isMine(h.id)); }); } }); /* Боевой крик начала боя: волна по полу от того, чей крик остался на отряде. Её рисунок грузится первым, иначе не успевает */
+    if (spellFx) st.heroes.forEach(function (h) { spellFx.warm(h.skills || []); }), st.pets.forEach(function (p) { spellFx.warm(p.skills || []); });
     const me = spellFx && meHero(); if (!me) return; const auto = fxAutoKey(me), w = auto === 'swing' ? [heldWeapon(me), heldWeapon(me, true)].filter(Boolean).map(function (k) { return 'blow:' + k; }) : /shot$/.test(auto) ? [autoSound(me, auto)] : [];
     const jobs = w.reduce(function (a, k) { return a.concat(weaponBlows.warm(weaponBlows.weapon(me, k))); }, weaponBlows.warm(null)), next = function () { const job = jobs.shift(); if (job) { job(); setTimeout(next, 30); } }; setTimeout(next, 30);
   }
