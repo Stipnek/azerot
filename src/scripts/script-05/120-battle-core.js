@@ -409,7 +409,7 @@
       const foes = alive(st.enemies);
       foes.forEach(function (e) { addThreat(e, src, eff * 0.5 * (src.healThreat || 1) * (opt.threat === undefined ? 1 : opt.threat) / Math.max(1, foes.length)); }); /* Скрытность, Улучшенное спокойствие (223) */
     }
-    emit(st, { t: 'heal', src: src.id, tgt: tgt.id, amt: eff, crit, hot: !!opt.hot, fx: opt.fx || undefined });
+    emit(st, { t: 'heal', src: src.id, tgt: tgt.id, amt: eff, over: amt > eff ? amt - eff : undefined, crit, hot: !!opt.hot, fx: opt.fx || undefined }); /* over — лечение сверх здоровья */
     return eff;
   }
 

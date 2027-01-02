@@ -133,10 +133,10 @@
     const overTime = function (evs) {
       return evs.filter(function (e) {
         if (!(e.t === 'dmg' && e.dot || e.t === 'heal' && e.hot) || e.chan) return true;
-        const k = [e.t, e.src, e.tgt, e.fx].join('|'), a = sums[k] || (sums[k] = { from: now, amt: 0, absorbed: 0 });
-        a.amt += e.amt || 0; a.absorbed += e.absorbed || 0; a.e = e;
+        const k = [e.t, e.src, e.tgt, e.fx].join('|'), a = sums[k] || (sums[k] = { from: now, amt: 0, absorbed: 0, over: 0 });
+        a.amt += e.amt || 0; a.absorbed += e.absorbed || 0; a.over += e.over || 0; a.e = e;
         if (now - a.from < LIVE.sums - 0.1 && !evs.some(function (x) { return x.t === 'death' && x.id === e.tgt; })) return false;
-        e.amt = a.amt; if (a.absorbed) e.absorbed = a.absorbed; delete sums[k]; return true;
+        e.amt = a.amt; if (a.absorbed) e.absorbed = a.absorbed; if (a.over) e.over = a.over; delete sums[k]; return true;
       });
     };
     const show = function (actor, actEv, evs) {

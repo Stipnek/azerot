@@ -1,6 +1,6 @@
 """Slice 1 step 3 sector 4 (В34–В36): floating numbers and spell effects in the combined build, Chromium, isolated synthetic save.
 Polygon «Танк» fight at level 20 (Protection warrior, Holy priest, Fire mage, Affliction warlock): numbers over the target are white for damage,
-yellow for crits, green for heals and red for damage taken by own heroes; every action plays its canvas effect (src/core/spell-fx.js)
+yellow for crits, green for heals (over full health too) and red for damage taken by own heroes; every action plays its canvas effect (src/core/spell-fx.js)
 (physical for auto-attacks, fire, shadow, holy…); parries never float «щит 0»; the stage does not jump on a pet's turn (bar height and padding stay fixed). Presentation only — combat rules are in the Node tests."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -38,6 +38,9 @@ try:
             play_for(pg, """()=>{const f=window.__fx,k=new Set(f.s);
               return f.n.some(n=>/ crit/.test(n.c)&&!/heal|hurt/.test(n.c))&&f.n.some(n=>/heal/.test(n.c))&&f.n.some(n=>/hurt/.test(n.c))&&
                 k.has('swing')&&k.size>=6}""")
+            # owner 2027-01-02: «хил кидает обновление… цифр нету»: a hero with full health sees the healing too, the whole number, as in Classic
+            pg.evaluate("()=>{const o=Battle.step;window.__over=0;Battle.step=function(s){const u=s.heroes.find(h=>h.isMain);if(u&&u.hp>0&&u.effects.some(f=>f.kind==='hot'))u.hp=u.maxHp;const r=o.apply(this,arguments);r.forEach(e=>{if(u&&e.t==='heal'&&e.hot&&e.tgt===u.id&&!e.amt&&e.over>0&&!__over++)__fx.seen=__fx.n.length});return r}}")
+            play_for(pg, "()=>__over>8&&__fx.n.slice(__fx.seen).some(n=>/heal/.test(n.c)&&/tick/.test(n.c)&&!/mate/.test(n.c))")
             fx = pg.evaluate('()=>({n:__fx.n,s:__fx.s,pad:[...__fx.pad],bar:[...__fx.bar],pet:__fx.pet})')
             assert fx['pet'] == 0, 'the bar stays with the main hero while the imp acts (live battle)'
             # owner 2026-12-02 (sector 4 video): the screen jumped on the imp's turn — the stage padding and the bar height never change mid-fight

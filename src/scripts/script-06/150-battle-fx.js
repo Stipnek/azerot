@@ -123,16 +123,16 @@
   function hitFx(e, moved) { /* moved — круг цели уже двигает сцена удара (blowScenes) */
     if (!st) return;
     const tgt = B.byId(st, e.tgt); if (!tgt || !toks[e.tgt]) return;
-    const own = isMine(e.src, e.tgt); /* цифры и вспышки — только своего героя и по нему (владелец 2026-12-25), остальное — в журнале */
+    const own = isMine(e.src, e.tgt), mate = !own && tgt.side === 'hero' && e.amt > 0; /* в полную силу — удары своего героя и всё по нему (владелец 2026-12-25); урон и лечение спутников — мельче и бледнее (2027-01-02: «урона по нам, по группе, тоже не показан»); чужие удары по врагам — в журнале */
     if (e.t === 'dmg') {
       const shown = e.immune ? 'Иммунитет' : e.blocked && !e.amt && !e.absorbed ? 'Блок' : e.miss ? 'Промах' : e.dodge ? 'Уклонение' : e.parry ? 'Парирование' : (e.amt ? ((tgt.side === 'hero' ? '−' : '') + Math.round(e.amt) + (e.absorbed ? ' (щит ' + Math.round(e.absorbed) + ')' : '')) : ('щит ' + Math.round(e.absorbed)));
-      if (own) float(e.tgt, shown, (tgt.side === 'hero' && e.amt ? 'hurt' : '') + (e.crit ? ' crit' : '') + (e.dot ? ' tick' : '') + (tgt.side === 'enemy' && !e.auto && e.amt ? ' skill' : ''));
+      if (own || mate) float(e.tgt, mate ? '−' + Math.round(e.amt) : shown, (mate ? 'mate ' : '') + (tgt.side === 'hero' && e.amt ? 'hurt' : '') + (e.crit ? ' crit' : '') + (e.dot ? ' tick' : '') + (tgt.side === 'enemy' && !e.auto && e.amt ? ' skill' : ''));
       if (!e.dot && e.amt) { setPose(e.tgt, 'hit', 340); if (hpOf(tgt) > 0) voice(tgt, 'hurt', e.crit); /* 175 */ }
       if (e.dot) fxDo(function (fx) { fx.tick(e.tgt, fxTone(e)); }, own); else if (e.amt && e.fx === B.SKILLS.instantpoison.name) venomFx(e, 'instantpoison', own);
       if (own && !reduced && !moved && !e.dot && !e.dodge && !e.miss) toks[e.tgt].tc.animate([{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: 'translateX(-5px)', filter: 'brightness(2) saturate(.3)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], { duration: 260 });
     } else if (e.t === 'debuff' && e.poison) venomFx(e, e.poison, own);
-    else if (e.t === 'heal' && e.amt > 0) {
-      if (own) float(e.tgt, '+' + Math.round(e.amt), 'heal' + (e.crit ? ' crit' : '') + (e.hot ? ' tick' : ''));
+    else if (e.t === 'heal' && (e.amt > 0 || own && e.over > 0)) { /* число — всё лечение, как в Classic: здоровый герой тоже видит, что его лечат */
+      if (own || mate) float(e.tgt, '+' + Math.round(e.amt + (e.over || 0)), (mate ? 'mate ' : '') + 'heal' + (e.crit ? ' crit' : '') + (e.hot ? ' tick' : ''));
       if (e.hot) fxDo(function (fx) { fx.tick(e.tgt, fxTone(e)); }, own);
     }
   }
@@ -319,7 +319,7 @@
     const es = after.find(function (e) { return e.t === 'eskill'; });
     after.filter(function (e) { return e.t === 'eskill' && e.id === 'retreat' && e.ids; }).forEach(function (e) { e.ids.forEach(retreatStep); });
     after.filter(function (e) { return e.t === 'regroup'; }).forEach(function (e) { retreatStep(e.id); }); /* враг вернулся к танку (владелец 2026-12-09) */
-    const effects = after.filter(function (e) { return e.t === 'dmg' || (e.t === 'heal' && e.amt > 0) || e.t === 'buff' || e.t === 'debuff'; });
+    const effects = after.filter(function (e) { return e.t === 'dmg' || (e.t === 'heal' && (e.amt > 0 || e.over > 0)) || e.t === 'buff' || e.t === 'debuff'; });
     const heard = sk ? sk.skill : es ? soundFoeKey(es.id) : null; /* звук — и при «уменьшить движение» */
     const quiet = after.find(function (e) { return e.t === 'trigger' && e.src === actor.id; }), proc = quiet && soundEvents('foe:' + quiet.spell) ? 'foe:' + quiet.spell : null; /* эффект удара врага, который виден только по звуку (foeProcs, 165) */
     if (reduced) { const key = heard || (effects.some(function (e) { return e.t === 'dmg' && !e.dot; }) ? autoSound(actor, fxAutoKey(actor)) : null); effects.forEach(hitFx); if (key) { if (!chanTick) soundLaunch(actor.id, key, 0); soundLand(key, !!chanTick, effects); } if (proc) { soundLaunch(actor.id, proc, 0); soundLand(proc, false, [quiet]); } return; }
