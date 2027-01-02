@@ -116,16 +116,27 @@ def frames(job):
     return name, dict(info, w=w, h=h, x=int(size / 2 - x0), y=round(size / 2 - middle * eye[1][2] * yard - y0), n=n, cols=cols)
 
 
+def boxes(name, a):
+    """[x, y, w, h] of what every frame really holds, with one empty point around it: the page does not paint the emptiness."""
+    alpha = np.asarray(Image.open(OUT / (name + '.webp')).convert('RGBA'))[..., 3]; out = []
+    for i in range(a['n']):
+        y, x = i // a['cols'] * a['h'], i % a['cols'] * a['w']; cell = alpha[y:y + a['h'], x:x + a['w']] > 0; ys, xs = np.nonzero(cell.any(1))[0], np.nonzero(cell.any(0))[0]
+        if not len(ys): out.append([0, 0, 0, 0]); continue
+        x0, y0 = max(0, int(xs[0]) - 1), max(0, int(ys[0]) - 1); out.append([x0, y0, min(a['w'], int(xs[-1]) + 2) - x0, min(a['h'], int(ys[-1]) + 2) - y0])
+    return out
+
+
 def main(folder, *only):
     folder = Path(folder); OUT.mkdir(parents=True, exist_ok=True)
     fetch(folder, ['%d.m2' % a[0] for n, a in ART.items() if not only or n in only])
     fetch(folder, sorted({'%d.bin' % i for n, a in ART.items() if not only or n in only for i in ids(folder / ('%d.m2' % a[0]))}))
     with Pool() as pool: new = dict(pool.map(frames, [(str(folder), n) for n in only or ART], 1))
     old = json.loads(TABLE.read_text(encoding='utf-8'))['art'] if only else {}; art = {n: new.get(n) or old[n] for n in ART if n in new or n in old}
+    for n in art: art[n] = dict(art[n], box=boxes(n, art[n]))
     of = lambda d: {k: name for name, keys in d.items() for k in keys.split()}
     rows = lambda d: '{\n' + ',\n'.join('  %s: %s' % (json.dumps(k), json.dumps(v)) for k, v in d.items()) + '\n }'
     TABLE.write_text('{\n "source": "models and textures of the client, wago.tools/api/casc/<file>?version=%s",\n "art": %s,\n "auras": %s\n}\n' % (BUILD, rows(art), rows(of(AURAS))), encoding='utf-8')
-    for n in new: print(n, art[n], (OUT / (n + '.webp')).stat().st_size)
+    for n in new: print(n, {k: v for k, v in art[n].items() if k != 'box'}, (OUT / (n + '.webp')).stat().st_size)
 
 
 if __name__ == '__main__':

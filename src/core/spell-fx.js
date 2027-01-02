@@ -195,7 +195,7 @@ function createSpellFx(unit, pictures) {
   };
   function frame(g, name, at, x, y, k, alpha) {
     const a = ART[name], p = picture(name); if (!p || alpha <= 0) return;
-    const one = (i, v) => { if (v <= 0) return; g.globalAlpha = v; g.drawImage(p, i % a.cols * a.w, Math.floor(i / a.cols) * a.h, a.w, a.h, x - a.x * k, y - a.y * k, a.w * k, a.h * k); };
+    const one = (i, v) => { if (v <= 0) return; const [l, t, w, h] = a.box[i]; if (!w) return; g.globalAlpha = v; g.drawImage(p, i % a.cols * a.w + l, Math.floor(i / a.cols) * a.h + t, w, h, x + (l - a.x) * k, y + (t - a.y) * k, w * k, h * k); }; /* box — занятая часть кадра: пустые поля стоили долгих кадров */
     const q = clamp(at / (a.n - 1)) * (a.n - 1), i = Math.floor(q); add(g); one(i, alpha * (1 - q + i)); one(Math.min(a.n - 1, i + 1), alpha * (q - i));
   }
   /* Место рисунка — как у крепления в клиенте: у ног, над головой, иначе на груди. */
