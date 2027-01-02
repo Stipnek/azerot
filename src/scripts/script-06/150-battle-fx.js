@@ -167,10 +167,15 @@
   }
   /* Смерть от оружия: чем ударили последним, так фигурка и погибла; магия, яд и кровь — просто легла. Куски лежат вместо лица до конца боя, а если
      бойца подняли, собираются обратно. Бой этого не ждёт. На x4, x8 и при «уменьшить движение» — прежняя серая фигурка на боку. */
-  function lastBlow(e, actor, r) {
-    const t = toks[e.tgt]; if (!t || e.dot) { if (t) t.blow = null; return; } const shot = r.missile === 'arrow' || r.missile === 'bullet', phys = (r.hit || r.pal || 'phys') === 'phys' || r.hit === 'blood' || r.quiet && !r.missile;
+  const MOTES = { arcane: '#ff9df3', moon: '#d5e4ff' }; /* цвет искр, на которые распадается добитый; Свет — золотой */
+  function magicBlow(tone) { return { w: weaponBlows.magic(tone), c: MOTES[tone] || '#ffeb95', dir: -Math.PI / 2 }; }
+  function lastTick(e) { const t = toks[e.tgt]; if (spellFx && t && e.t === 'dmg' && e.amt) t.blow = magicBlow(fxTone(e)); } /* добил эффект по времени: горение, порча */
+  /* Школа того, что ударило: умение — по таблице боя, заклинание врага и жезл — по своему имени, остальное — по цвету рисунка. */
+  function blowTone(key, r) { const foe = /^foe:(.+)/.exec(key || ''), sp = foe && B.enemySkills.DATA.spells[foe[1]]; return sp ? sp.school : B.creatureSchools.SKILL_SCHOOL[key] || (/^wand_(.+)/.exec(key || '') || [])[1] || r.hit || r.pal; }
+  function lastBlow(e, actor, r, key) {
+    const t = toks[e.tgt]; if (!t || e.dot) { lastTick(e); return; } const shot = r.missile === 'arrow' || r.missile === 'bullet', phys = (r.hit || r.pal || 'phys') === 'phys' || r.hit === 'blood' || r.quiet && !r.missile;
     const w = shot && r.pal !== 'arcane' ? weaponBlows.weapon(actor, r.missile === 'bullet' ? 'shot:gun' : 'shot:bow') : r.melee && phys ? weaponBlows.weapon(actor, 'blow:' + heldWeapon(actor)) : 'spell', a = place(toks[actor.id]), b = place(t);
-    t.blow = { w: w, dir: Math.atan2(b.y - a.y, b.x - a.x) };
+    t.blow = w === 'spell' ? magicBlow(blowTone(key, r)) : { w: w }; t.blow.dir = Math.atan2(b.y - a.y, b.x - a.x);
   }
   /* Кружок целиком — картинкой: рамка, лицо и значок спека с их мест на экране. */
   function tokFace(t, d) {
@@ -188,10 +193,10 @@
     const t = toks[u.id]; if (t.fallen === dead) return; const first = t.fallen === undefined; t.fallen = dead; if (dead ? first : !t.remains) return; if (dead) voice(u, 'death'); /* 175 */
     const calm = !spellFx || reduced || speed >= BLOWS_TILL; if (!dead) { riseLook(u, t, calm); return; } if (calm || u.ghost || t.tc.classList.contains('spr')) return;
     if (t.remains) dropRemains(t); const d = Math.min(2, window.devicePixelRatio || 1), b = t.blow || { w: 'spell', dir: -Math.PI / 2 }, c = document.createElement('canvas'), mine = isMine(u.id) || u.id === aimId, at = fxDo(function () { return fxUnit(u.id); }, mine);
-    const look = weaponBlows.remains({ w: b.w, v: weaponBlows.roll(b.w, Math.random()), dir: b.dir, side: at.x < fxStage.width / 2 ? 1 : -1, face: tokFace(t, d) });
+    const look = weaponBlows.remains({ w: b.w, c: b.c, v: weaponBlows.roll(b.w, Math.random()), dir: b.dir, side: at.x < fxStage.width / 2 ? 1 : -1, face: tokFace(t, d) });
     c.className = 'remains'; c.width = c.height = Math.ceil(weaponBlows.SPAN * t.tc.offsetWidth / 64 * d); c.style.width = c.style.height = (weaponBlows.SPAN / 64 * 100) + '%'; c.dataset.look = b.w + ' ' + look.v;
     t.tc.getAnimations().forEach(function (a) { a.cancel(); }); t.tc.appendChild(c); t.tc.classList.add('broken'); t.remains = { el: c, look: look }; playRemains(t, 0, 1);
-    fxDo(function (fx) { fx.play(weaponBlows.scene({ type: 'death', w: b.w, lead: 0, r: at.r, size: mine ? 1 : .72, seed: Math.floor(Math.random() * 90) }), u.id); }, mine);
+    fxDo(function (fx) { fx.play(weaponBlows.scene({ type: 'death', w: b.w, c: b.c, lead: 0, r: at.r, size: mine ? 1 : .72, seed: Math.floor(Math.random() * 90) }), u.id); if (b.w === 'fire') fx.state(u.id, 'burning', .8); }, mine); /* горит пламенем клиента */
   }
   /* Куски едут: вперёд — смерть, назад — встаёт. Последний кадр ставит таймер, даже если страница спала. */
   function playRemains(t, from, to, done) {
@@ -203,7 +208,7 @@
   function riseLook(u, t, calm) { t.blow = null; if (calm) { dropRemains(t); return; } playRemains(t, 1, 0, function () { dropRemains(t); }); }
   /* Одно действие бойца: выпад, если бьёт вблизи, выпуск, и к попаданию — рисунок на целях, цифры и здоровье. Возвращает мс до попадания. */
   function playAction(actor, key, effects, chan, heard) {
-    const land = function () { if (heard && (chan || !(r && (r.beam || r.rain)))) soundLand(heard, chan, effects); effects.forEach(function (e) { hpLand(e); if (e.t === 'dmg' && e.amt) lastBlow(e, actor, r); hitFx(e, !!scenes[e.tgt]); }); updateTokens(); };
+    const land = function () { if (heard && (chan || !(r && (r.beam || r.rain)))) soundLand(heard, chan, effects); effects.forEach(function (e) { hpLand(e); if (e.t === 'dmg' && e.amt) lastBlow(e, actor, r, key); hitFx(e, !!scenes[e.tgt]); }); updateTokens(); };
     let scenes = {}, r = spellFx && spellFx.skills[key]; if (!r) { land(); return 0; }
     if (r.missile === 'arrow' && r.pal === 'phys' && actor.side === 'enemy' && foeShot(actor) === 'shot:gun') r = spellFx.skills[key = 'gunshot']; /* враг с ружьём стреляет пулей */
     const mine = isMine(actor.id) || effects.some(function (e) { return isMine(null, e.tgt); });
@@ -281,7 +286,7 @@
     if (!reduced) evs.forEach(function (e) { if (e.t === 'enrage') st.enemies.forEach(function (x) { if (hpOf(x) > 0) fxSelf(x.id, 'bearenrage'); }); if (e.t === 'item' && toks[e.id]) fxSelf(e.id, 'echo_heal'); }); /* ярость врагов; выпитое зелье */
     const actIdx = evs.findIndex(function (e) { return e.t === 'act'; });
     const pre = actIdx === -1 ? evs : evs.slice(0, actIdx);
-    pre.forEach(function (e) { if (e.t === 'dmg' && e.amt && toks[e.tgt]) toks[e.tgt].blow = null; if (e.t === 'dmg' || e.t === 'heal') hitFx(e); });
+    pre.forEach(function (e) { lastTick(e); if (e.t === 'dmg' || e.t === 'heal') hitFx(e); });
     if (actIdx === -1) return;
     const after = evs.slice(actIdx + 1);
     const actor = B.byId(st, evs[actIdx].id);
@@ -298,7 +303,7 @@
     if (reduced) { const key = heard || (effects.some(function (e) { return e.t === 'dmg' && !e.dot; }) ? autoSound(actor, fxAutoKey(actor)) : null); effects.forEach(hitFx); if (key) { if (!chanTick) soundLaunch(actor.id, key, 0); soundLand(key, !!chanTick, effects); } if (proc) { soundLaunch(actor.id, proc, 0); soundLand(proc, false, [quiet]); } return; }
     after.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt]) effects.push(e); }); /* контроль долетает и до босса, которого не берёт */
     if (after.some(function (e) { return e.t === 'yell'; })) fxSelf(actor.id, 'demoshout');
-    const late = effects.filter(function (e) { return e.dot || e.hot; }); late.forEach(function (e) { if (e.t === 'dmg' && e.amt && toks[e.tgt]) toks[e.tgt].blow = null; hitFx(e); }); /* тики чужих эффектов внутри действия — сразу */
+    const late = effects.filter(function (e) { return e.dot || e.hot; }); late.forEach(function (e) { lastTick(e); hitFx(e); }); /* тики чужих эффектов внутри действия — сразу */
     const autoFx = effects.filter(function (e) { return e.auto && !e.dot; }), skFx = effects.filter(function (e) { return !e.auto && late.indexOf(e) === -1; });
     autoFx.concat(skFx).forEach(hpHold);
     const key = sk ? sk.skill : es ? fxFoeKey(es.id) : null;

@@ -1,5 +1,5 @@
 """The fallen in a real fight (src/core/weapon-blows.js, deathLook in script-06/150), Chromium, isolated synthetic save. Who falls by a weapon lies in pieces of
-its own weapon, below the living; the fight does not wait; who is raised comes together into the whole circle again.
+its own weapon, below the living, who falls by magic burns to ashes, shatters, sinks into the dark or turns into sparks; the fight does not wait; who is raised comes together into the whole circle again.
 x4 and «reduced motion» keep the grey circle on its side, and the fight goes the same way with the pieces and without."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -26,10 +26,10 @@ SEEN = """(id)=>{const t=document.getElementById('t-'+id),c=t.querySelector('.tc
   return {dead:t.classList.contains('dead'),remains:!!r,broken:c.classList.contains('broken'),ink:r?ink/(r.width*r.height):0,face:getComputedStyle(c.firstElementChild).visibility,z:getComputedStyle(t).zIndex,turn:getComputedStyle(c).transform}}"""
 
 
-def start(b, speed, motion='no-preference'):
+def start(b, speed, motion='no-preference', who=None):
     pg = game_clock(b.new_context(viewport={'width': 412, 'height': 915}, reduced_motion=motion).new_page()); pg.errors = []
     pg.on('pageerror', lambda e: pg.errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
-    pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true,allQ:true}))}", {'k': KEY, 'h': hero})
+    pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true,allQ:true}))}", {'k': KEY, 'h': dict(hero, **(who or {}))})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
     pg.locator('#bnav [data-tab="map"]').click(); pg.locator('#dm-map-entry').click(); shown(pg.locator('#dm-lobby [data-dm-start]')); pg.evaluate(MAKE)
     pg.locator('#dm-lobby [data-dm-start]').click(); play_for(pg, "()=>!document.getElementById('battle').hidden&&!!window.__st", seconds=120); pg.locator('[data-speed="%d"]' % speed).click()
@@ -47,6 +47,10 @@ try:
         play_for(pg, "()=>__st.enemies.filter(e=>e.hp<=0&&__w.looks[e.id]).length>=2"); w = pg.evaluate('()=>__w'); looks = [x for l in w['looks'].values() for x in l]
         assert any(not x.startswith('spell') for x in looks), ('a weapon leaves its own pieces', w['looks']); hits = w['hits']
         pg.locator('#pause').click(); assert not pg.errors, pg.errors; print('ok x1:', looks)
+        # who is killed by magic goes the way of its school: a fire mage leaves ashes, by the blow or by the burning
+        pg3 = start(b, 1, who={'cls': 'mage', 'specs': {'me': 'fire', 'warrior': 'prot'}, 'gear': {}}); play_for(pg3, "()=>Object.values(__w.looks).flat().some(x=>x.startsWith('fire'))"); later(pg3, 700)
+        burnt = pg3.evaluate("()=>Object.keys(__w.looks).find(k=>__w.looks[k].some(x=>x.startsWith('fire')))"); ash = pg3.evaluate(SEEN, burnt); pg3.screenshot(path=str(out / 'ashes.png'))
+        assert ash['dead'] and ash['remains'] and ash['face'] == 'hidden' and .01 < ash['ink'] < .2 and not pg3.errors, ('ashes are left of the burnt', ash, pg3.errors); print('ok magic:', pg3.evaluate('()=>__w.looks')); pg3.context.close()
         for speed, motion in ((4, 'no-preference'), (1, 'reduce')):
             pg2 = start(b, speed, motion); play_for(pg2, "()=>__w.fell&&document.getElementById('t-'+__w.rogue).classList.contains('dead')"); calm = pg2.evaluate(SEEN, rogue)
             assert not calm['remains'] and calm['turn'] != 'none' and calm['face'] == 'visible', ('the grey circle lies on its side', speed, motion, calm)
