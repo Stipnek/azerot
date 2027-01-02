@@ -49,12 +49,14 @@
   function fxSelf(id, key) { if (toks[id]) fxDo(function (fx) { fx.launch(key, id, [id]); fx.land(key, id, id); }, isMine(id)); }
   /* Кто не может действовать или идти: звёзды оглушения, череп страха, лёд, корни, пузырь изгнания горят, пока держит сам эффект (владелец
      2026-12-31: «все стоят, а как будто зависло»). Овца видна по лицу фигурки (155). Зовётся с каждой перерисовкой фигурок (130). */
-  const FROSTY = {}, GUARDS = { divine: 1, protection: 1, iceblock: 1, arcpower: 1, barrier: 1, manashield: 1 }; ['frostbolt', 'cone', 'blizzard', 'frostarmor', 'icearmor'].forEach(function (k) { FROSTY[B.SKILLS[k].name] = true; });
+  const FROSTY = {}, GUARDS = { divine: 1, protection: 1, iceblock: 1, arcpower: 1, barrier: 1, manashield: 1, wordshield: 1, renew: 1 }; ['frostbolt', 'cone', 'blizzard', 'frostarmor', 'icearmor'].forEach(function (k) { FROSTY[B.SKILLS[k].name] = true; });
   function heldLook(f, u) {
     if (f.kind === 'divine') return ['divine']; if (f.kind === 'bop') return ['protection']; /* баблы и щиты — всё время, что действуют */
-    if (f.kind === 'iceblock') return ['iceblock']; if (f.kind === 'arcpow') return ['arcpower']; if (f.kind === 'shield' && f.src === u.id && u.cls === 'mage') { if (f.barrier) return ['barrier']; if (f.drain) return ['manashield']; }
+    if (f.kind === 'iceblock') return ['iceblock']; if (f.kind === 'arcpow' || f.kind === 'pi') return ['arcpower']; if (f.kind === 'shield' && f.src === u.id && u.cls === 'mage') { if (f.barrier) return ['barrier']; if (f.drain) return ['manashield']; }
     if (f.kind === 'dot' && (f.ignite || f.skill === 'flamestrike' || f.skill === 'immolate')) return ['burning']; if (f.kind === 'slow' && f.slowPct && FROSTY[f.name]) return ['chill'];
     if (f.kind === 'dot' && (f.skill === 'corruption' || f.skill === 'siphon')) return ['corruption']; if (f.kind === 'shield' && f.name === B.SKILLS.psacrifice.name) return ['divine']; if (f.kind === 'stun' && f.name === B.SKILLS.pseduction.name) return ['seduction'];
+    if (f.kind === 'mc') return ['mindcontrol']; if (f.kind === 'silence' && f.name === B.SKILLS.psilence.name) return ['silence']; if (f.kind === 'stun' && f.shackle) return ['shackle']; if (f.kind === 'hot' && f.name === B.SKILLS.renew.name) return ['renew'];
+    if (f.kind === 'shield' && /^h/.test(f.src || '') && (B.byId(st, f.src) || {}).cls === 'priest') return ['wordshield'];
     if (f.kind === 'stun' && f.wake && /^h/.test(f.src || '') && (B.byId(st, f.src) || {}).cls === 'paladin') return ['repentance'];
     const spell = f.spell && B.enemySkills.DATA.spells[f.spell], ice = f.frozen || f.freeze || spell && spell.school === 'frost';
     if (f.kind === 'root') return [ice ? 'frozen' : 'roots'];
@@ -69,6 +71,7 @@
       efsOf(u).forEach(function (f) { const l = heldLook(f, u); if (l && !had[l[0]]) { had[l[0]] = true; list.push([u.id, l[0], l[1], GUARDS[l[0]] && !isMine(u.id) && u.id !== aimId]); } });
     });
     const lit = {}, floor = { pconsecrate: 'ground', flamestrike: 'flames' }; st.enemies.forEach(function (e) { if (hpOf(e) > 0) efsOf(e).forEach(function (f) { const look = floor[f.skill], key = look + f.src; if (look && !lit[key]) { lit[key] = true; list.push([f.src, look, null, !isMine(f.src)]); } }); }); /* освящённая и пылающая земля — пока действует */
+    st.heroes.concat(st.pets).forEach(function (u) { if (hpOf(u) > 0) efsOf(u).forEach(function (f) { const key = 'well' + f.src; if (f.kind === 'hot' && f.name === B.SKILLS.lightwell.name && toks[f.src] && !lit[key]) { lit[key] = true; list.push([f.src, 'lightwell', null, !isMine(f.src)]); } }); }); /* Колодец Света стоит рядом со жрецом, пока лечит */
     if (!list.length && !fxHeld) return; fxHeld = list.length > 0;
     fxDo(function (fx) { fx.held(list, 0.3 + 0.4 * speed); }); /* знак спутника так же ярок, как свой */
   }
@@ -76,12 +79,13 @@
      Кадры оригинала лежат столбиком, страница сама сдвигает его; холст боя для этого не рисует. Только под самим паладином, а не под всем отрядом: бой 5 на 5 должен читаться. Зовёт paintTokens (130). */
   const AURA_TURN = 4000;
   function auraLook(u, t, efs) {
-    const f = spellFx && u.cls === 'paladin' ? efs.find(function (x) { return (x.kind === 'aura' || x.kind === 'resaura') && x.src === u.id && SPELL_ART.auras[x.aura]; }) : null, name = f ? SPELL_ART.auras[f.aura] : ''; if ((t.aura || '') === name) return;
+    const f = spellFx && u.cls === 'paladin' ? efs.find(function (x) { return (x.kind === 'aura' || x.kind === 'resaura') && x.src === u.id && SPELL_ART.auras[x.aura]; }) : null, name = f ? SPELL_ART.auras[f.aura] : spellFx && u.shadowform && SPELL_ART.art.shadowform ? 'shadowform' : ''; if ((t.aura || '') === name) return;
     t.aura = name; const old = t.el.querySelector('.floor-aura'); if (old) old.remove(); if (!name) return;
-    const a = SPELL_ART.art[name], box = document.createElement('div'), i = document.createElement('img'), part = function (v) { return (-100 * v).toFixed(1) + '%'; }; box.className = 'floor-aura' + (isMine(u.id) ? ' own' : ''); box.dataset.aura = f.aura;
+    const a = SPELL_ART.art[name], box = document.createElement('div'), i = document.createElement('img'), part = function (v) { return (-100 * v).toFixed(1) + '%'; }; box.className = 'floor-aura' + (isMine(u.id) ? ' own' : ''); box.dataset.aura = f ? f.aura : name;
     /* Сосредоточенность в клиенте вдвое уже прочих и вся пряталась за фигуркой: не уже 2,3 ярда */
     box.style.setProperty('--yards', Math.max(2.3, a.w / a.yard).toFixed(3)); box.style.aspectRatio = a.w + '/' + a.h; box.style.transform = 'translate(' + part(a.x / a.w) + ',' + part(a.y / a.h) + ')';
     i.alt = ''; i.src = a.src; box.appendChild(i); t.el.insertBefore(box, t.el.firstChild);
+    if (!f) { box.classList.add('cloak'); i.animate([{ transform: 'translateY(0)', easing: 'steps(' + a.n + ')' }, { transform: 'translateY(-100%)' }], { duration: a.n / a.fps * 1000, iterations: Infinity }); return; } /* дымка Облика Тьмы идёт по кругу, пока жрец в Облике */
     i.animate([{ transform: 'translateY(0)', easing: 'steps(' + a.n + ')' }, { transform: 'translateY(-100%)', offset: a.n / a.fps * 1000 / AURA_TURN }, { transform: 'translateY(-100%)' }], { duration: AURA_TURN, iterations: Infinity });
   }
   /* Рецепт заклинания врага: Classic (cs + номер, script-05/165) — по данным заклинания, прежние умения — по смыслу. */
@@ -131,7 +135,7 @@
      at — через сколько мс попадание. Возвращает цели, у которых есть сцена: { id: вид }. */
   /* До первого удара: золотое оружие героя и щиты рисуются по одному, пока бойцы ещё стоят (владелец 2027-01-01: «в начале аж залагало»). */
   function blowsWarm() {
-    if (spellFx) st.heroes.forEach(function (h) { if (h.cls === 'paladin' || h.cls === 'mage' || h.cls === 'warlock') spellFx.warm(h.skills || []); }), st.pets.forEach(function (p) { spellFx.warm(p.skills || []); });
+    if (spellFx) st.heroes.forEach(function (h) { if (h.cls === 'paladin' || h.cls === 'mage' || h.cls === 'warlock' || h.cls === 'priest') spellFx.warm(h.skills || []); }), st.pets.forEach(function (p) { spellFx.warm(p.skills || []); });
     const me = spellFx && meHero(); if (!me) return; const auto = fxAutoKey(me), w = auto === 'swing' ? [heldWeapon(me), heldWeapon(me, true)].filter(Boolean).map(function (k) { return 'blow:' + k; }) : /shot$/.test(auto) ? [autoSound(me, auto)] : [];
     const jobs = w.reduce(function (a, k) { return a.concat(weaponBlows.warm(weaponBlows.weapon(me, k))); }, weaponBlows.warm(null)), next = function () { const job = jobs.shift(); if (job) { job(); setTimeout(next, 30); } }; setTimeout(next, 30);
   }

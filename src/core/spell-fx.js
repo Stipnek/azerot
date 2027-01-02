@@ -148,7 +148,6 @@ function createSpellFx(unit, pictures) {
     /* корни: побеги обвивают снизу */
     roots: (id, life) => act(life, (g, k, a) => { const u = unit(id), up = out3(clamp(a.t / .4)), v = Math.min(1, (a.life - a.t) / .25); over(g); g.globalAlpha = v; g.lineCap = 'round'; for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1, bx = u.x + (i - 2.5) * u.r * .42, N = 12; for (const [w, col] of [[7, '#1f1408'], [4.6, '#5a3b18'], [1.6, '#7fae3a']]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (let j = 0; j <= N * up; j++) { const q = j / N, x = bx + Math.sin(q * 5 + i * 1.7) * u.r * .3 * s, y = u.y + u.r * 1.12 - q * u.r * (1.1 + (i % 3) * .28); g[j ? 'lineTo' : 'moveTo'](x, y); } g.stroke(); } } for (let i = 0; i < 9; i++) if (up > i / 9) { const q = (i % 3 + 1) / 3.6; img(g, leafT, u.x + ((i * 7) % 9 - 4) * u.r * .24, u.y + u.r * (1 - q * 1.15), 15, 7.5, i * 1.3, v); } }),
     /* звёзды оглушения над головой */
-    stun: (id, life) => act(life, (g, k, a) => { const u = unit(id), v = Math.min(1, a.t * 6, (a.life - a.t) * 5); add(g); for (let i = 0; i < 4; i++) { const q = a.t * 5 + i * TAU / 4; img(g, starT('#ffd84a'), u.x + Math.cos(q) * u.r * .72, u.y - u.r * .92 + Math.sin(q) * u.r * .2, 24, 24, a.t * 4 + i, v * (.65 + .35 * Math.sin(q))); } }),
     /* пузырь щита */
     bubble: (id, life, pal) => { const c = PAL[pal]; act(life, (g, k, a) => { const u = unit(id), v = Math.min(1, a.t * 6, (a.life - a.t) * 4), R = u.r * (1.32 + .22 * Math.pow(1 - clamp(a.t / .3), 2)); add(g); const r = g.createRadialGradient(u.x, u.y, R * .55, u.x, u.y, R); r.addColorStop(0, rgba(c[2], 0)); r.addColorStop(.75, rgba(c[2], .26)); r.addColorStop(.95, rgba(c[1], .85)); r.addColorStop(1, rgba(c[0], 0)); g.globalAlpha = v; g.fillStyle = r; g.beginPath(); g.arc(u.x, u.y, R, 0, TAU); g.fill(); g.strokeStyle = c[0]; g.lineWidth = 2; g.globalAlpha = v * .9; for (let i = 0; i < 2; i++) { const q = a.t * 1.6 + i * Math.PI; g.beginPath(); g.arc(u.x, u.y, R * .93, q, q + .9); g.stroke(); } img(g, glowT('#ffffff'), u.x - R * .42, u.y - R * .5, R * .7, R * .45, -.7, v * .75); }); },
     /* витки света снизу вверх: лечение и усиления */
@@ -199,8 +198,8 @@ function createSpellFx(unit, pictures) {
     const q = clamp(at / (a.n - 1)) * (a.n - 1), i = Math.floor(q); (a.dark ? over : add)(g); one(i, alpha * (1 - q + i)); one(Math.min(a.n - 1, i + 1), alpha * (q - i));
   }
   /* Место рисунка — как у крепления в клиенте: у ног, над головой, иначе на груди. */
-  const FEET = /^(seal|bless|fury|justice-cast|wrath-sparks|holy-sparks|shock-heal|purify|cleanse|polymorph|dampen|amplify|remove-curse|detect|evocation|presence|frozen|burning|summon-circle|summon$|dark-pact$|howl|lash$)/, HEAD = /^(holy-light|repentance|fear-hit|fear-mind|frost-armor|ice-armor|mage-armor|intellect|slow-fall|chill|dark-pact-head)$/, CLEAR = /^(shock-heal|purify|cleanse|wrath-sparks|holy-sparks|polymorph|dampen|amplify|remove-curse|detect|evocation|summon|dark-pact)/;
-  const spotY = (u, name) => FEET.test(name) ? u.y + u.r * .95 : HEAD.test(name) ? u.y - u.r : name === 'fear' ? u.y - u.r * .4 : u.y;
+  const FEET = /^(seal|bless|fury|justice-cast|wrath-sparks|holy-sparks|shock-heal|purify|cleanse|polymorph|dampen|amplify|remove-curse|detect|evocation|presence|frozen|burning|summon-circle|summon$|dark-pact$|howl|lash$|hellfire-hit|holy-fire|flash-heal|great-heal|lesser-heal|renew$|cure$|dispel|fortitude|spirit|star-shards|nova|well$|shackle)/, HEAD = /^(holy-light|repentance|fear-hit|fear-mind|frost-armor|ice-armor|mage-armor|intellect|slow-fall|chill|dark-pact-head|mind-control)$/, CLEAR = /^(shock-heal|purify|cleanse|wrath-sparks|holy-sparks|polymorph|dampen|amplify|remove-curse|detect|evocation|summon|dark-pact)/;
+  const spotY = (u, name) => name === 'holy-fire' ? u.y + u.r * 1.9 /* в клиенте столб стоит над головой; у нас — на самой цели, иначе он висит в воздухе отдельно */ : FEET.test(name) ? u.y + u.r * .95 : HEAD.test(name) ? u.y - u.r : name === 'fear' ? u.y - u.r * .4 : name === 'stun' ? u.y - u.r * .05 : u.y;
   /* Величина — по фигурке того, кто колдует (by): на крупном боссе вспышка не больше. Самые большие вспышки меньше, чем в клиенте: там они закрыли бы весь ряд врагов; Чародейские снаряды бьют каждую секунду. at — место, если не за бойцом. */
   const BIG = .7, LARGE = /^(wrath-hit|holy-wrath|turn|arcane-hit|rain-of-fire)$/;
   function original(id, name, by, at) { /* один раз и столько, сколько в Classic */
@@ -225,6 +224,11 @@ function createSpellFx(unit, pictures) {
   STATE.burning = lasting('burning', YARD * .55, 'over', .85); /* горит: Воспламенение, Огненный столб, Жертвенный огонь — в клиенте одно пламя. Перед фигуркой и вдвое ниже, чем там: лицо видно */
   /* Чернокнижник. Дым порчи, зелёное облако изгнания, сердца соблазна — пока действуют. Чёрный дым клиента закрывает, а не светит (dark в таблице). */
   STATE.corruption = lasting('corruption', YARD); STATE.banish = lasting('banish', YARD * .8, 'over', .85); STATE.seduction = lasting('seduction', YARD * 1.5);
+  /* Жрец. Щит, Обновление, цепи Сковывания, знак Безмолвия и пузырь Контроля над разумом — пока действуют; звёздные осколки падают на цель, пока жрец читает. */
+  STATE.wordshield = lasting('word-shield', 1.5); STATE.renew = lasting('renew', YARD, 'over', .7); STATE.shackle = lasting('shackle', .8 * YARD); STATE.silence = lasting('silence', YARD); STATE.mindcontrol = lasting('mind-control', YARD); STATE.starshards = lasting('star-shards', YARD);
+  /* Колодец Света — предмет на земле справа от жреца (в Classic его призывает заклинание 724), а не знак на самом жреце. */
+  STATE.lightwell = (id, life) => { const a = ART.lightwell; if (a) act(life, (g, k, c) => { const u = unit(id); cycle(g, 'lightwell', c, u.x + u.r * 1.55, u.y + u.r * 1.05, u.r * 1.5 / a.yard); }, { out: ending('lightwell'), layer: 'over', sheet: true }); };
+  STATE.stun = lasting('stun', 1.5 * YARD); /* вихрь оглушения: один на всех, как в Classic; над головой у нас полоски, поэтому он на верхнем крае фигурки */
   STATE.hellfire = (id, life) => { const a = ART.hellfire; if (a) act(life, (g, k, c) => { const u = unit(id); cycle(g, 'hellfire', c, u.x, ground(u), 130 / 6 / a.yard, clamp(c.t * 3)); }, { layer: 'under', sheet: true }); }; /* весь канал, круг без шва */
   STATE.arcpower = lasting('arcane-power', YARD, 'under');
   STATE.evocation = (id, life) => { lasting('evocation', YARD)(id, life); hands(id, 'storm-hands', life, true); };
@@ -303,7 +307,7 @@ function createSpellFx(unit, pictures) {
   fx.channel = function (id, from, tgts, sec) {
     const s = recipe(id), key = 'chan:' + from + ':' + id, on = acts.filter(a => a.key === key); if (!s) return;
     if (on.length) { fx.extend(key, sec); return; }
-    fx.stopCast(from); if (s.swirl) { const n = acts.length; STATE[s.swirl](from, sec); acts.slice(n).forEach(a => { a.key = key; }); } else if (s.band && ART[s.band]) tgts.forEach(t => drain(from, t, s.band, s.glow, sec, s.back, key)); else if (s.beam) tgts.forEach(t => beam(from, t, s.beam, sec, s.back, key)); else if (s.rain && tgts.length) rain(s.rain, tgts, sec, key);
+    fx.stopCast(from); if (s.swirl) { const n = acts.length; STATE[s.swirl](from, sec); acts.slice(n).forEach(a => { a.key = key; }); } else if (s.falls && ART[s.art[s.art.length - 1]]) tgts.forEach(t => { const n = acts.length; STATE[s.falls](t, sec); acts.slice(n).forEach(a => { a.key = key; }); }); else if (s.band && ART[s.band]) tgts.forEach(t => drain(from, t, s.band, s.glow, sec, s.back, key)); else if (s.beam) tgts.forEach(t => beam(from, t, s.beam, sec, s.back, key)); else if (s.rain && tgts.length) rain(s.rain, tgts, sec, key);
   };
   fx.extend = (key, sec) => { acts.forEach(a => { if (a.key === key) a.life = Math.max(a.life, a.t + sec); }); };
   const fade = key => acts.forEach(a => { if (a.key && a.key.indexOf(key) === 0) a.life = Math.min(a.life, a.t + .3); });
@@ -406,17 +410,6 @@ function createSpellFx(unit, pictures) {
     ultshade: { melee: 1, state: [['vanish', 1]], mark: (u, c) => { cut(.8, 3.6, 'blood', .4, .1)(u, c); after(.05, () => cut(2.35, 3.6, 'shadow', .36, .1)(u, c)); shake(.25); }, hit: 'blood' }, ultgrove: summon('nature'), ultinfernal: blast('fire', { cast: 'shadow', area: 1, mark: u => { pillar(u.x, ground(u), u.r * 1.8, 260, 'fire', .7); rune(u.x, ground(u), 60, 'fire', 1.2); } }), 
     
     
-    /* жрец */
-    smiteh: blast('holy'), holyfire: blast('holy', { mark: u => { for (let i = count(12); i > 0; i--) flame(u.x + rnd(-1, 1) * u.r, ground(u), rnd(16, 28), rnd(-10, 10), rnd(-150, -60)); }, state: [['burn', 1.4]] }),
-    pws: { ally: 1, me: 1, state: [['bubble', 2.2, 'frost']], mark: u => { flash(u.x, u.y, u.r, 'holy', .4, 1.2); ring(u.x, u.y, u.r * 2, u.r * 1.2, 'holy', .3, { w: 4 }); } },
-    prayer: heal('holy', 170, { self: u => { rune(u.x, ground(u), 70, 'holy', 1, { star: 1 }); wave('holy', 170, 10)(u); }, delay: .15 }),
-    lesserheal: heal('holy', 110), pheal: heal('holy', 150), flashheal: heal('holy', 130), greatheal: heal('holy', 220), desperate: heal('holy', 200), renew: boon('holy'),
-    holynova: { area: 1, self: (u, id, t) => { flash(u.x, u.y, u.r * 1.2, 'holy', .4, 1.4); reach(u, t, 'holy', 15); }, delay: .2, mark: u => burst(u.x, u.y, 'holy', 12, 150, { grav: -40 }), tone: 'holy' },
-    mindblast: blast('shadow', { mark: (u, c) => { for (let i = 0; i < 3; i++) after(i * .07, () => ring(u.x, u.y - u.r * .2, u.r * 1.7 * c, u.r * .3, 'shadow', .3, { w: 5 })); } }),
-    mindflay: { beam: 'shadow', tone: 'shadow', mark: u => fx.tick(u.id, 'shadow') }, starshards: { rain: 'star', tone: 'moon', mark: u => fx.tick(u.id, 'moon') }, mindcontrol: { cast: 'shadow', beam: 'shadow', tone: 'shadow', mark: u => fx.tick(u.id, 'shadow') },
-    pscream: { area: 1, self: (u, id, t) => { flash(u.x, u.y, u.r * 1.3, 'shadow', .4); reach(u, t, 'shadow', 20); }, delay: .22, state: [['fear', 1.7]] },
-    swp: curse('shadow'), vampembrace: curse('shadow'), psilence: hush('shadow'), shackle: { cast: 'holy', hit: 'holy', state: [['stun', 1.6]] }, fade: { me: 1, state: [['vanish', 1]] }, curedisease: cleanse('holy'), abolishdisease: cleanse('holy'), dispelmagic: cleanse('holy'),
-    lightwell: summon('holy'), powerinf: boon('arcane'), innerfocus: boon('holy'), elunegrace: boon('moon'),
     /* охотник */
     aimed: { cast: 'phys', missile: 'arrow', size: 14, dur: .24, hit: 'phys', mark: (u, c) => { ring(u.x, u.y, 8, u.r * 1.6 * c, 'phys', .3, { w: 5 }); burst(u.x, u.y, 'blood', 9, 200, { drop: true }); } },
     arcshot: arrow('arcane'), multishot: arrow('phys', { size: 11 }), serpent: arrow('poison', { dur: .32, state: [['venom', 2.2]] }), scorpid: arrow('poison', { state: [['venom', 1.6]] }), wyvern: arrow('poison', { state: [['stun', 1.6]] }), distract: arrow('phys'), steady: arrow('phys', { state: [['stun', 1.4]] }), scatter: arrow('phys', { state: [['stun', 1.6]] }),
@@ -499,7 +492,7 @@ function createSpellFx(unit, pictures) {
   Object.entries({ agony: 'agony', weakness: 'weakness', cshadow: 'weakness', elements: 'elements', creckless: 'recklessness', exhaustion: 'exhaustion', doom: 'doom' }).forEach(q => warlock(q[0], {}, and({}, DUSK, { mark: ['curse-' + q[1]] })));
   Object.entries({ drainlife: ['life', 'fel'], drainsoul: ['soul', 'shadow'], drainmana: ['mana', 'frost'] }).forEach(([id, q]) => warlock(id, { beam: q[1], back: 1, band: 'beam-' + q[0], glow: 'drain-' + q[0] }, { more: ['beam-' + q[0], 'drain-' + q[0]] }));
   warlock('healthfunnel', { beam: 'fel', ally: 1, band: 'beam-life', glow: 'drain-life' }, { more: ['beam-life', 'drain-life'] });
-  warlock('rainfire', { rain: 'fire', state: [['burning', .9]] }, { hands: 'fire-hands', more: ['rain-of-fire', 'burning'] }); warlock('hellfire', { area: 1, chan: 1, swirl: 'hellfire' }, { palms: 'fire-hands', more: ['hellfire'] });
+  warlock('rainfire', { rain: 'fire', state: [['burning', .9]] }, { hands: 'fire-hands', more: ['rain-of-fire', 'burning'] }); warlock('hellfire', { area: 1, chan: 1, swirl: 'hellfire' }, { palms: 'fire-hands', mark: ['hellfire-hit'], more: ['hellfire'] });
   warlock('fear', TERROR, and({}, DUSK, { mark: ['fear-hit'], more: ['fear', 'fear-mind'] })); warlock('howl', { area: 1, delay: .2, state: [['fear', 1.7]] }, { hands: 'shadow-hands', more: ['howl', 'fear', 'fear-mind'], go: (from, t) => surge(from, t, 'howl', 1.7, 'under') });
   warlock('banish', { state: [['banish', 2.4]] }, and({}, DUSK, { more: ['banish'] })); warlock('sacrifice', { me: 1, ally: 1, state: [['banish', 2.4]] }, and({}, DUSK, { more: ['banish'] }));
   warlock('lifetap', SELF, and({}, DUSK, { mark: ['life-tap'] })); warlock('darkpact', SELF, and({}, FIRE, { mark: ['dark-pact', 'dark-pact-head'] })); warlock('amplify feldom', SELF, { mark: ['presence-of-mind'] });
@@ -508,6 +501,17 @@ function createSpellFx(unit, pictures) {
   warlock('healthstone soulstone spellstone', SELF, { hands: 'stone-hands', palms: 'stone-hands' }); warlock('firestone', SELF, { hands: 'fire-hands', palms: 'fire-hands' });
   warlock('pfireball', { missile: 'fire', dur: .38 }, and({}, FIRE, { bolt: 'fireball', mark: ['fire-hit'] })); warlock('pfireshield', ALLY, { palms: 'fire-throw', mark: ['fire-shield'] }); warlock('pbloodpact', ALLY, { palms: 'blood-pact-hands', mark: ['blood-pact'] });
   warlock('psacrifice', SELF, { palms: 'hands', more: ['shield-divine'] }); warlock('ptorment', { melee: 1 }, { mark: ['torment'] }); warlock('psuffering', { area: 1 }, { palms: 'shadow-hands', mark: ['torment'] }); warlock('pconsume', { me: 1, chan: 1 }, { self: ['consume'], mark: ['consume-hit'] });
+  /* Жрец — рисунки клиента; у Молитвы исцеления, Пытки разума и Взрыва разума они общие с другими классами, так в Classic. */
+  const priest = mage, PRAY = { hands: LOW, palms: LOW }, NOVA = { hands: 'nova-hands', palms: 'nova-hands' };
+  priest('smiteh', {}, and({}, PRAY, { mark: ['shock'] })); priest('holyfire', {}, and({}, FIRE, { mark: ['holy-fire', 'wrath-hit'] }));
+  priest('pws', { me: 1, ally: 1, state: [['wordshield', 2.4]] }, and({}, PRAY, { more: ['word-shield'] })); priest('renew', { me: 1, ally: 1, state: [['renew', 2.4]] }, and({}, PRAY, { mark: ['renew-hit'], more: ['renew'] }));
+  Object.entries({ lesserheal: 'lesser-heal', pheal: 'shock-heal', flashheal: 'flash-heal', greatheal: 'great-heal', desperate: 'lay-hands', curedisease: 'cure', abolishdisease: 'cure', dispelmagic: 'dispel', pwf: 'fortitude', divinespirit: 'spirit', elunegrace: 'dampen-magic' }).forEach(q => priest(q[0], ALLY, and({}, PRAY, { mark: [q[1]] })));
+  priest('prayer', ALLY, { hands: LOW, self: ['prayer'], mark: ['slow-fall'] }); priest('holynova', { area: 1, delay: .15 }, { palms: 'nova-hands', self: ['nova-cast'], mark: ['holy-wrath'], more: ['nova'], go: (from, t) => surge(from, t, 'nova', 5, 'under') });
+  priest('swp', {}, and({}, DUSK, { mark: ['torment'] })); priest('mindblast', {}, and({}, DUSK, { mark: ['shadowburn'] })); priest('vampembrace', SELF, and({}, DUSK, { mark: ['embrace'] }));
+  priest('mindflay', { beam: 'shadow', back: 1, band: 'beam-mana', glow: 'drain-mana' }, { more: ['beam-mana', 'drain-mana'] }); priest('starshards', { beam: 'moon', falls: 'starshards' }, { hands: 'arcane-hands', more: ['star-shards'] });
+  priest('mindcontrol', { state: [['mindcontrol', 2.4]] }, and({}, DUSK, { more: ['mind-control'] })); priest('psilence', { state: [['silence', 2.4]] }, and({}, DUSK, { more: ['silence'] })); priest('shackle', { state: [['shackle', 2.4]] }, and({}, PRAY, { more: ['shackle'] }));
+  priest('pscream', { area: 1, delay: .2, state: [['fear', 1.7]] }, { more: ['howl', 'fear', 'fear-mind'], go: (from, t) => surge(from, t, 'howl', 1.7, 'under') }); priest('fade', SELF, and({}, ARCANE, { mark: ['fade'] }));
+  priest('innerfocus', SELF, and({}, ARCANE, { mark: ['favor'] })); priest('powerinf', { me: 1, ally: 1, state: [['arcpower', 2.4]] }, { palms: 'nova-hands', self: ['nova-cast'], more: ['arcane-power'] }); priest('lightwell', ALLY, { hands: 'well-hands', palms: 'nova-hands', self: ['well'], more: ['lightwell'] });
   warlock('pspelllock', {}, and({}, DUSK, { mark: ['counterspell'] })); warlock('ptainted', SELF, { palms: 'blood-pact-hands', mark: ['blood-pact'] }); warlock('pseduction', { state: [['seduction', 1.8]] }, { palms: 'shadow-hands', more: ['seduction'] }); warlock('plash', { melee: 1 }, { self: ['lash'], mark: ['lash-hit'] });
   /* Заклинания врагов Classic (src/generated/classic-creature-spells.json): школа, каст, дальность и действие → общий рецепт. */
   const FOE = {};

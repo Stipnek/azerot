@@ -252,12 +252,9 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .tok.warn .warnb { display: grid; }
 .tok.act .tc { box-shadow: 0 0 0 calc(.45 * var(--u)) #ffd75e, 0 0 calc(2.4 * var(--u)) calc(.4 * var(--u)) #ffd75e; }
 .tok.pet { transform: translate(-50%, -100%) scale(.62); transform-origin: 50% 100%; } .tok.dead { opacity: .35; filter: grayscale(1); } .tok .tc { transition: scale .4s; } .tok.grown .tc { scale: 1.25; box-shadow: 0 0 0 calc(.3 * var(--u)) #ffd75e, 0 0 calc(2.6 * var(--u)) calc(.7 * var(--u)) #ffb52e; }
-/* Облик, который виден всё время: «Аватара» — золотистая бронза поверх лица, «Облик Тьмы» — лиловая тьма и дымка вокруг. Дымка крутится без перерисовки (transform). */
+/* Облик, который виден всё время: «Аватара» — золотистая бронза поверх лица, «Облик Тьмы» — цвет клиента Classic (#270042); его дымка у ног — рисунок клиента (auraLook, 150). */
 .tok.grown .tc > .az-badge .az-class-face::after, .tok.shadowform .tc > .az-badge .az-class-face::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: linear-gradient(135deg, #fff3b0cc, #d99a2a88 45%, #7a4a1099 70%, #ffe08acc); mix-blend-mode: overlay; }
-.tok.shadowform .tc > .az-badge .az-class-face::after { background: radial-gradient(circle, #7a2fe066 20%, #2a0650cc 75%, #12021fee); mix-blend-mode: normal; }
-.tok.shadowform .tc::before { content: ""; position: absolute; inset: -24%; border-radius: 50%; z-index: -1; pointer-events: none; background: conic-gradient(#6a22cf00, #8a3cf0dd, #2a065066, #a75cffcc, #6a22cf00, #7a2fe0dd, #1c073866, #6a22cf00); -webkit-mask: radial-gradient(circle, #000 52%, #0000 70%); mask: radial-gradient(circle, #000 52%, #0000 70%); animation: shadow-swirl 5s linear infinite; }
-@keyframes shadow-swirl { to { transform: rotate(-1turn); } }
-@media (prefers-reduced-motion: reduce) { .tok.shadowform .tc::before { animation: none; } }
+.tok.shadowform .tc > .az-badge .az-class-face::after { background: #270042a6; mix-blend-mode: normal; }
 .tok.dead .tc { transform: rotate(80deg); }
 /* Погибший от оружия: вместо лица — куски на своём холсте (deathLook, 150); поднятый собирается обратно. Куски лежат под живыми. */
 .tok .tc.broken { transform: none; background: none; border-color: transparent; box-shadow: none; } .tc.broken > :not(.remains) { visibility: hidden; }
@@ -317,7 +314,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .tok.dead.hasspr { opacity: .85; filter: grayscale(.55) brightness(.8); }
 .tok.dead .tc.spr { transform: none; }
 .shadow { position: absolute; bottom: calc(-1.3 * var(--u)); width: 95%; height: calc(2.4 * var(--u)); background: radial-gradient(closest-side, rgba(0,0,0,.8), rgba(0,0,0,.5) 55%, transparent); z-index: -1; } /* тень на полу: фигурка стоит, а не висит (владелец 2026-12-31) */
-.floor-aura { position: absolute; left: 50%; top: 100%; width: calc(var(--yards) * 5 * var(--u)); overflow: hidden; z-index: -1; pointer-events: none; opacity: .65; } .floor-aura img { display: block; width: 100%; } .floor-aura.own { opacity: .95; } /* аура паладина на полу: рисунок клиента Classic (auraLook, 150) */
+.floor-aura { position: absolute; left: 50%; top: 100%; width: calc(var(--yards) * 5 * var(--u)); overflow: hidden; z-index: -1; pointer-events: none; opacity: .65; } .floor-aura img { display: block; width: 100%; } .floor-aura.own { opacity: .95; } .floor-aura.cloak { z-index: 1; } /* аура паладина на полу: рисунок клиента Classic (auraLook, 150) */
 .ffct { position: absolute; transform: translate(-50%, -50%); font-weight: 700; font-size: calc(2.2 * var(--u)); white-space: nowrap; animation: frise 1s ease-out forwards; }
 .ffct.crit { font-size: calc(3.1 * var(--u)); } .ffct.tick { font-size: calc(1.7 * var(--u)); opacity: .9; }
 @keyframes frise { from { transform: translate(-50%, -30%); opacity: 0; } 12% { opacity: 1; } to { transform: translate(-50%, -190%); opacity: 0; } }
