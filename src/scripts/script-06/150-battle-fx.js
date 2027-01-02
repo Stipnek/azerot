@@ -33,7 +33,7 @@
     const live = st && !$('battle').hidden; if (!live) spellFx.clear();
     const dt = Math.max(0, Math.min(0.1, (now - fxPrev) / 1000)) * speed; fxPrev = now;
     spellFx.step(dt); fxShake();
-    [['fx-under', 'under'], ['fx-over', 'over']].forEach(function (c) { const el = $(c[0]), any = spellFx.any(c[1]); if (!any && !el.painted) return; spellFx.draw(fxCanvas(c[0]), c[1]); el.painted = any; }); /* пустой холст не трогать: браузер не складывает его заново */
+    [['fx-under', 'under'], ['fx-over', 'over']].forEach(function (c) { const el = $(c[0]), any = spellFx.any(c[1]); if (!any && !el.painted || any && el.painted && c[1] === 'under' && spellFx.slow('under') && now - el.painted < 30) return; spellFx.draw(fxCanvas(c[0]), c[1]); el.painted = any ? now || 1 : 0; }); /* пустой холст не трогать: браузер не складывает его заново; земля под фигурками — 30 раз в секунду */
     if (spellFx.load()) fxRaf = requestAnimationFrame(fxFrame);
   }
   /* own === false — не про своего героя: рисуется бледнее. Перед каждым рисованием: свежие места фигурок, меньше частиц в большом бою, кадры идут, пока есть что рисовать. */

@@ -215,7 +215,7 @@ function createSpellFx(unit, pictures) {
     if (q > head + turn - 1) { const w = q - head - turn + 1; frame(g, name, head + turn - 1, x, y, k, v * (1 - w)); frame(g, name, head, x, y, k, v * w); } else frame(g, name, q, x, y, k, v);
   }
   const ending = name => { const a = ART[name]; return (a.n - a.loop[0] - a.loop[1]) / a.fps || undefined; };
-  const lasting = (name, size, layer, alpha) => (id, life) => { if (ART[name]) act(life, (g, k, c) => { const u = unit(id); cycle(g, name, c, u.x, spotY(u, name), u.r * size / ART[name].yard, alpha); }, { out: ending(name), layer: layer || 'over' }); };
+  const lasting = (name, size, layer, alpha) => (id, life) => { if (ART[name]) act(life, (g, k, c) => { const u = unit(id); cycle(g, name, c, u.x, spotY(u, name), u.r * size / ART[name].yard, alpha); }, { out: ending(name), layer: layer || 'over', sheet: true }); };
   STATE.divine = lasting('shield-divine', 1.5); STATE.protection = lasting('shield-protection', 1.5); STATE.repentance = lasting('repentance', YARD);
   /* Страх: череп в рунном круге, пока боец боится, и вспышка в голове, когда страх пришёл. В клиенте он висит над головой; у нас там полоски и значки, поэтому он на фигурке. */
   const dread = lasting('fear', YARD * .85); STATE.fear = (id, life) => { dread(id, life); after(.01, () => original(id, 'fear-mind')); };
@@ -228,7 +228,7 @@ function createSpellFx(unit, pictures) {
   /* Огненный столб: столб перед фигурками, пылающая земля под ними. Место — среди тех, кого бьёт. */
   STATE.flames = (id, life, t) => {
     const a = ART.flamestrike; if (!t || !a) return; const m = middle(t), y = m.y + unit(t[0]).r * .8, R = Math.max(70, ...t.map(unit).map(b => Math.abs(b.x - m.x) + b.r * .6)), head = a.loop[0] / a.fps;
-    for (const top of [true, false]) act(life, (g, k, c) => { if (c.t < head === top) cycle(g, 'flamestrike', top ? { t: c.t, life: 99 } : c, m.x, y, R / 6 / a.yard); }, { layer: top ? 'over' : 'under', out: top ? undefined : ending('flamestrike') });
+    for (const top of [true, false]) act(life, (g, k, c) => { if (c.t < head === top) cycle(g, 'flamestrike', top ? { t: c.t, life: 99 } : c, m.x, y, R / 6 / a.yard); }, { layer: top ? 'over' : 'under', sheet: !top, out: top ? undefined : ending('flamestrike') });
   };
   /* Снаряд: в листе он летит вверх, здесь повёрнут к цели. Хвост не длиннее того, что снаряд пролетел. */
   function bolt(from, to, name, dur) {
@@ -251,7 +251,7 @@ function createSpellFx(unit, pictures) {
   /* Освящённая земля лежит там, где паладин её освятил, под фигурками. Только свет на полу, без дыма клиента (владелец 2027-01-02); круг накрывает тех, кого бьёт. */
   STATE.ground = (id, life, t) => {
     if (!t || !ART.consecration) return; const u = unit(id), x = u.x, y = u.y + u.r * .95 - 10, R = Math.max(110, ...t.map(unit).map(b => Math.abs(b.x - x) + b.r * .9));
-    act(life, (g, k, c) => cycle(g, 'consecration', c, x, y, R / 6 / ART.consecration.yard), { layer: 'under', out: ending('consecration') });
+    act(life, (g, k, c) => cycle(g, 'consecration', c, x, y, R / 6 / ART.consecration.yard), { layer: 'under', sheet: true, out: ending('consecration') });
   };
   function flight(from, to, name, dur) { if (ART[name]) act(dur, (g, k, c) => { const A = unit(from), B = unit(to); cycle(g, name, { t: c.t, life: 9 }, lerp(A.x, B.x, k), lerp(A.y, B.y, k), A.r * YARD / ART[name].yard); }); }
   /* Свет в руках, пока читается заклинание: рук у фигурки нет, он по её бокам. */
@@ -321,6 +321,7 @@ function createSpellFx(unit, pictures) {
     }
     drawAll(g, layer, false);
   };
+  fx.slow = layer => acts.every(a => a.layer !== layer || a.sheet); /* на холсте одни листы клиента (10–20 кадров в секунду): его можно обновлять реже экрана */
   fx.any = layer => acts.some(a => a.layer === layer) || layer === 'over' && parts.length > 0; /* есть что рисовать на этом холсте */
   fx.clear = () => { parts = []; acts = []; timers = []; fx.shake = 0; fx.soft = false; };
   fx.load = () => parts.length + acts.length + timers.length;
