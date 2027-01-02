@@ -1,5 +1,5 @@
-"""One sheet with the original Classic paladin effects. python3 -I sheet.py <code folder> <client files> <out folder>"""
-import sys;sys.path.insert(0,sys.argv[1]);from spell_models import *
+"""One sheet with the original Classic paladin effects. python3 -I sheet.py <scripts folder of the repository> <client files> <out folder>"""
+import sys;sys.path.insert(0,sys.argv[1]);from classic_spell_models import *
 import json
 from multiprocessing import Pool
 F,OUT=sys.argv[2],sys.argv[3]

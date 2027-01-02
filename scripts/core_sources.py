@@ -121,7 +121,17 @@ def room_art(root):
             raise ValueError('A room needs a phone and a PC picture: ' + room)
     return json.dumps(art, separators=(',', ':')).encode()
 
-ASSET_TABLES = {'SPELL_SOUND': spell_sounds, 'BATTLE_SOUND': battle_sounds, 'PLACE_SOUND': place_sounds, 'ROOM_ART': room_art}
+# Pictures of the client's own spell models (scripts/build_classic_spell_art.py): the table and its files.
+def spell_art(root):
+    table = json.loads((Path(root) / 'scripts/data/classic-spell-art.json').read_text(encoding='utf-8'))
+    for name, a in table['art'].items():
+        raw = (Path(root) / 'src/assets/spells' / (name + '.webp')).read_bytes()
+        if raw[:4] != b'RIFF' or raw[8:12] != b'WEBP':
+            raise ValueError('Not a spell picture: ' + name)
+        a['src'] = 'data:image/webp;base64,' + base64.b64encode(raw).decode('ascii')
+    return json.dumps({k: table[k] for k in ('art', 'skills', 'auras')}, separators=(',', ':')).encode()
+
+ASSET_TABLES = {'SPELL_ART': spell_art, 'SPELL_SOUND': spell_sounds, 'BATTLE_SOUND': battle_sounds, 'PLACE_SOUND': place_sounds, 'ROOM_ART': room_art}
 
 def inline_data(data, root):
     for key, table in ASSET_TABLES.items():

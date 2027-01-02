@@ -11,7 +11,8 @@
      ними, под цифрами (#fx-over). Здесь — только связь с боем: где стоит фигурка, какой рецепт у события, когда долетело. Время
      эффектов идёт со скоростью боя (x1–x8). «Уменьшить движение» — эффектов нет, цифры сразу. */
   const createSpellFx = __AZEROT_CORE_SPELL_FX__;
-  const spellFx = reduced ? null : createSpellFx(fxUnit);
+  const SPELL_ART = __AZEROT_DATA_SPELL_ART__; /* рисунки паладина из клиента Classic */
+  const spellFx = reduced ? null : createSpellFx(fxUnit, SPELL_ART);
   const weaponBlows = __AZEROT_CORE_WEAPON_BLOWS__();
   let fxSeen = {}, fxAt = {}, fxStage = null, fxRaf = 0, fxPrev = 0, fxGround = 0, fxTurn = [];
   /* Где фигурка сейчас: один замер на кадр; ушедшая со сцены — на последнем месте. */
@@ -50,6 +51,7 @@
   /* Кто не может действовать или идти: звёзды оглушения, череп страха, лёд, корни, пузырь изгнания горят, пока держит сам эффект (владелец
      2026-12-31: «все стоят, а как будто зависло»). Овца видна по лицу фигурки (155). Зовётся с каждой перерисовкой фигурок (130). */
   function heldLook(f) {
+    if (f.kind === 'divine') return ['divine']; if (f.kind === 'bop') return ['protection']; /* бабл паладина — всё время, что действует */
     const spell = f.spell && B.enemySkills.DATA.spells[f.spell], ice = f.frozen || f.freeze || spell && spell.school === 'frost';
     if (f.kind === 'root') return [ice ? 'frozen' : 'roots'];
     if (f.kind !== 'stun' || f.poly || f.pacify) return null;
@@ -60,10 +62,19 @@
     if (!spellFx) return; const list = [];
     st.heroes.concat(st.pets, st.enemies).forEach(function (u) {
       if (hpOf(u) <= 0 || u.ghost || !toks[u.id]) return; const had = {};
-      efsOf(u).forEach(function (f) { const l = heldLook(f); if (l && !had[l[0]]) { had[l[0]] = true; list.push([u.id].concat(l)); } });
+      efsOf(u).forEach(function (f) { const l = heldLook(f); if (l && !had[l[0]]) { had[l[0]] = true; list.push([u.id, l[0], l[1], (l[0] === 'divine' || l[0] === 'protection') && !isMine(u.id) && u.id !== aimId]); } });
     });
     if (!list.length && !fxHeld) return; fxHeld = list.length > 0;
     fxDo(function (fx) { fx.held(list, 0.3 + 0.4 * speed); }); /* знак спутника так же ярок, как свой */
+  }
+  /* Аура паладина: рисунок, который в Classic вспыхивает на полу, лежит под ним, пока аура действует. Одна готовая картинка, кадры её не трогают.
+     Только под самим паладином, а не под всем отрядом: бой 5 на 5 должен читаться. Зовёт paintTokens (130). */
+  function auraLook(u, t, efs) {
+    const f = spellFx && u.cls === 'paladin' ? efs.find(function (x) { return (x.kind === 'aura' || x.kind === 'resaura') && x.src === u.id && SPELL_ART.auras[x.aura]; }) : null, name = f ? SPELL_ART.auras[f.aura] : ''; if ((t.aura || '') === name) return;
+    /* Сосредоточенность в клиенте вдвое уже прочих и вся пряталась за фигуркой: не уже 2,3 ярда */
+    t.aura = name; const old = t.el.querySelector('.floor-aura'); if (old) old.remove(); if (!name) return;
+    const a = SPELL_ART.art[name], i = document.createElement('img'), part = function (v) { return (-100 * v).toFixed(1) + '%'; }; i.className = 'floor-aura' + (isMine(u.id) ? ' own' : ''); i.alt = ''; i.src = a.src; i.dataset.aura = f.aura;
+    i.style.setProperty('--yards', Math.max(2.3, a.w / a.yard).toFixed(3)); i.style.transform = 'translate(' + part(a.x / a.w) + ',' + part(a.y / a.h) + ')'; t.el.insertBefore(i, t.el.firstChild);
   }
   /* Рецепт заклинания врага: Classic (cs + номер, script-05/165) — по данным заклинания, прежние умения — по смыслу. */
   const FX_ENEMY = { bolt: 'wrath', curse: 'weakness', molten: 'immolate', heal: 'htouch', smash: 'slam', crush: 'slam' };
@@ -112,6 +123,7 @@
      at — через сколько мс попадание. Возвращает цели, у которых есть сцена: { id: вид }. */
   /* До первого удара: золотое оружие героя и щиты рисуются по одному, пока бойцы ещё стоят (владелец 2027-01-01: «в начале аж залагало»). */
   function blowsWarm() {
+    if (spellFx) st.heroes.forEach(function (h) { if (h.cls === 'paladin') spellFx.warm(h.skills || []); });
     const me = spellFx && meHero(); if (!me) return; const auto = fxAutoKey(me), w = auto === 'swing' ? [heldWeapon(me), heldWeapon(me, true)].filter(Boolean).map(function (k) { return 'blow:' + k; }) : /shot$/.test(auto) ? [autoSound(me, auto)] : [];
     const jobs = w.reduce(function (a, k) { return a.concat(weaponBlows.warm(weaponBlows.weapon(me, k))); }, weaponBlows.warm(null)), next = function () { const job = jobs.shift(); if (job) { job(); setTimeout(next, 30); } }; setTimeout(next, 30);
   }
@@ -191,6 +203,8 @@
     const own = effects.filter(function (e) { return (!e.src || e.src === actor.id) && toks[e.tgt]; }), ids = function (a) { return a.map(function (e) { return e.tgt; }).filter(function (id, i, l) { return l.indexOf(id) === i; }); };
     const foes = ids(own.filter(function (e) { return B.byId(st, e.tgt).side !== actor.side; })), pals = ids(own.filter(function (e) { return B.byId(st, e.tgt).side === actor.side; }));
     let tgts = r.me || r.ally ? pals : foes;
+    const blessed = r.ally && r.me ? st.heroes.filter(function (h) { return toks[h.id] && hpOf(h) > 0 && h.effects.some(function (f) { return f.kind === 'bless' && f.bless === key && f.src === actor.id; }); }) : []; /* благословение отряду: вспышка на каждом, кто его получил */
+    if (blessed.length) tgts = blessed.map(function (h) { return h.id; });
     if (!tgts.length && r.me) tgts = [actor.id];
     if (!tgts.length && r.area) tgts = (actor.side === 'hero' ? st.enemies : st.heroes.concat(st.pets)).filter(function (u) { return hpOf(u) > 0 && !u.ghost && toks[u.id]; }).map(function (u) { return u.id; });
     if ((r.beam || r.rain) && !tgts.length) tgts = fxTurn.filter(function (e) { return e.t === 'chan' && e.id === actor.id && toks[e.on]; }).map(function (e) { return e.on; }); /* начало канала: урон придёт первым тиком */

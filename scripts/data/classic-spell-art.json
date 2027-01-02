@@ -1,0 +1,47 @@
+{
+ "source": "models and textures of the client, wago.tools/api/casc/<file>?version=1.13.0.28211",
+ "art": {
+  "aura-devotion": {"file": 165948, "yard": 120, "w": 303, "h": 127, "x": 151, "y": 67, "n": 1, "cols": 1},
+  "aura-retribution": {"file": 166708, "yard": 120, "w": 278, "h": 117, "x": 139, "y": 65, "n": 1, "cols": 1},
+  "aura-concentration": {"file": 166557, "yard": 120, "w": 193, "h": 84, "x": 97, "y": 50, "n": 1, "cols": 1},
+  "aura-resistance": {"file": 166701, "yard": 120, "w": 228, "h": 96, "x": 114, "y": 56, "n": 1, "cols": 1},
+  "seal": {"file": 166417, "yard": 64, "fps": 15, "w": 107, "h": 205, "x": 54, "y": 172, "n": 30, "cols": 8},
+  "judgement": {"file": 166326, "yard": 64, "fps": 24, "w": 252, "h": 259, "x": 127, "y": 127, "n": 23, "cols": 5},
+  "bless-might": {"file": 166774, "yard": 64, "fps": 15, "w": 103, "h": 205, "x": 52, "y": 173, "n": 29, "cols": 8},
+  "bless-wisdom": {"file": 166781, "yard": 64, "fps": 15, "w": 119, "h": 224, "x": 62, "y": 192, "n": 29, "cols": 7},
+  "bless-salvation": {"file": 166779, "yard": 64, "fps": 15, "w": 117, "h": 201, "x": 60, "y": 169, "n": 29, "cols": 7},
+  "bless-fury": {"file": 166772, "yard": 64, "fps": 15, "w": 117, "h": 214, "x": 60, "y": 182, "n": 29, "cols": 7},
+  "bless-protection": {"file": 166776, "yard": 64, "fps": 15, "w": 123, "h": 189, "x": 63, "y": 157, "n": 29, "cols": 7},
+  "shield-divine": {"file": 165961, "yard": 60, "fps": 15, "loop": [11, 28], "w": 154, "h": 189, "x": 78, "y": 94, "n": 56, "cols": 8},
+  "shield-protection": {"file": 165700, "yard": 60, "fps": 15, "loop": [11, 28], "w": 146, "h": 198, "x": 73, "y": 109, "n": 56, "cols": 9}
+ },
+ "skills": {
+  "righteous": "seal",
+  "crusader": "seal",
+  "seal": "seal",
+  "sealcrusader": "seal",
+  "sealjustice": "seal",
+  "seallight": "seal",
+  "sealwisdom": "seal",
+  "judgement": "judgement",
+  "pjudgement": "judgement",
+  "bmight": "bless-might",
+  "bwisdom": "bless-wisdom",
+  "bkings": "bless-wisdom",
+  "bsalv": "bless-salvation",
+  "blight": "bless-salvation",
+  "bfreedom": "bless-fury",
+  "bsacrifice": "bless-fury",
+  "bsanct": "bless-fury",
+  "bprot": "bless-protection"
+ },
+ "auras": {
+  "devotion": "aura-devotion",
+  "retaura": "aura-retribution",
+  "concaura": "aura-concentration",
+  "sanctaura": "aura-resistance",
+  "shadowaura": "aura-resistance",
+  "frostaura": "aura-resistance",
+  "fireaura": "aura-resistance"
+ }
+}
