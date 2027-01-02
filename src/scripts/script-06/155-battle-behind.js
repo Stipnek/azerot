@@ -114,6 +114,8 @@
   }
   /* Незаметность: фигурка полупрозрачна, пока разбойника или кошку не видно; в ходе, который идёт по секундам, её снимает первый удар. */
   function stealthLook(u) { const t = toks[u.id]; if (t && sneaks(u) && !hpView) t.el.classList.toggle('stealthed', hpOf(u) > 0 && u.effects.some(function (f) { return f.kind === 'hidden'; })); }
+  /* Ускользание разбойника и Уход в тень жреца: портрет полупрозрачный, пока действует; полоски видны как всегда (владелец 2027-01-02). */
+  function fadeLook(u, t, efs) { const on = efs.some(function (f) { return f.kind === 'faded' || f.kind === 'dodge' && f.name === B.SKILLS.evasion.name; }); if (t.faded !== on) { t.faded = on; t.el.classList.toggle('faded', on); } }
   /* Подготовка и Умысел действуют мгновенно и эффекта не вешают: их значок секунду стоит первым над героем, чтобы было видно, что он это сделал (владелец 2027-01-02). */
   const TRICKS = ['preparation', 'premeditation'], TRICK_MS = 1000;
   function trickStep(actor, evs) {

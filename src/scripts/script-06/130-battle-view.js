@@ -317,7 +317,7 @@ const SPR = {};
       t.el.classList.toggle('aim', u.id === aimId && hp > 0);
       /* Значки — у врагов все до одного (владелец 2026-12-27) и у всего своего отряда (2026-12-30: «понятно, что хорошее, а что плохое повесили»):
          полезное над полосками, вредное под фигуркой, крупнее и в рамке цвета его вида (владелец 2026-12-31: «хорошее сверху, плохое снизу»; foeAuras, ownAuras). Иконки WoW, как в карточке (cardEffIcon, 230). */
-      const efs = hp > 0 ? efsOf(u) : []; auraLook(u, t, efs); /* 150 */
+      const efs = hp > 0 ? efsOf(u) : []; auraLook(u, t, efs); /* 150 */ fadeLook(u, t, efs); /* 155 */
       if (u.side === 'enemy') auraRow(t, 'bf', foeAuras(u, efs), 99);
       else { const own = ownAuras(u, efs); if (t.trick && hp > 0) own.good.unshift({ g: [t.trick], f: t.trick, cls: '' }); /* 155 */ auraRow(t, 'bf', u.pet || u.dummy ? [] : own.good, 3); auraRow(t, 'bg', own.bad, 99); }
       if (u.side === 'enemy') t.el.classList.toggle('warn', hp > 0 && u.eskills.some(function (s) { return !s.cond && (u.cd[s.id] || 0) <= 1; }));
