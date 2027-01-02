@@ -97,6 +97,7 @@
   function soundLaunch(id, key, flight, crit) {
     soundRelease(id);
     if (isBlow(key)) { const shot = /^shot/.test(key), u = st && B.byId(st, id); spellSound(key, shot ? 'fire' : crit ? 'swingCrit' : 'swing', 0, id); if (u && !shot) voice(u, 'attack', crit); return; }
+    if (key === 'feign') voice(B.byId(st, id), 'death'); /* в клиенте беззвучно; охотник падает со своим предсмертным криком (владелец 2027-01-02) */
     spellSound(key, 'cast', 0, id); spellSound(key, 'area', 0, id); if (flight > 0) spellSound(key, 'missile', flight / 1000, id);
   }
   /* Удар оружием: промах и уклонение — только взмах, парирование — оружием цели (посох деревянный), блок — щитом, иначе материал цели. */

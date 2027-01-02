@@ -17,6 +17,7 @@ ANCHOR = '  function soundClear() {'
 PROBE = r"""  window.__soundProbe = {
     ready: function () { if (!st || !toks[st.heroes[0].id]) return false; paused = true; clearTimeout(timer); speed = 1; return soundOn(); },
     files: function () { return SPELL_SOUND.files; },
+    dying: function () { return BATTLE_SOUND.voices[voiceOf(st.heroes[0])].death.map(function (f) { return String(soundFile(f)); }); },
     cries: function () { return [].concat.apply([], Object.values(BATTLE_SOUND.voices).map(function (v) { return [].concat.apply([], Object.values(v)); })).map(function (f) { return String(soundFile(f)); }); }, /* who is hit cries out: test_battle_voices_browser.py */
     shots: function () { const o = {}; ['bow', 'gun'].forEach(function (k) { o[k] = BATTLE_SOUND.shots[k].fire.map(function (f) { return String(soundFile(f)); }); }); return o; },
     turn: function (id, foe, how, who) {
@@ -66,6 +67,7 @@ try:
                 if not t & own: bad.append((name, 'silent ' + how))
             if 'precast' in files and not files['precast'] & {f for stage, f in turns[0] if stage == 'precast'}: bad.append((name, 'silent while casting'))
             bad += [(name, 'never heard: ' + e) for e in ('cast', 'impact', 'area') + (() if foe else ('channel',)) if e in files and not files[e] & heard]
+        feign = {f for _, f in pg.evaluate("()=>__soundProbe.turn('feign',false,'none')")}; assert feign and feign <= set(pg.evaluate('()=>__soundProbe.dying()')), ('Feign Death is the death cry of the one who feigns (owner 2027-01-02)', feign)
         assert not bad, (len(bad), bad[:30]); print('ok', len(D['skills']), 'abilities and', len(D['creatures']), 'creature spells are heard; silent in Classic:', ', '.join(D['silent']))
         bow = pg.evaluate('()=>__soundProbe.shots()'); shooters = {n: v['ranged'] for n, v in FOES.items() if v.get('ranged')}  # Shoot and Throw have no sound of their own: the weapon is heard
         for who, kind in shooters.items():
